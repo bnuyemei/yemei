@@ -11,24 +11,24 @@
  */
 window.STUDY_SECTIONS = window.STUDY_SECTIONS || {};
 
-/* ---------- 预览页公共样式（蓝色系，与导学打卡墙一致） ---------- */
+/* ---------- 预览页公共样式（绿色系，与系统整体风格一致） ---------- */
 function studyPreviewStyle() {
     return [
         '*{margin:0;padding:0;box-sizing:border-box}',
-        'body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:linear-gradient(135deg,#eef3fb 0%,#f7f9fc 100%);display:flex;flex-direction:column;align-items:center;padding:24px 12px;color:#2c3e50}',
+        'body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:linear-gradient(135deg,#eaf7f2 0%,#f7fcfa 100%);display:flex;flex-direction:column;align-items:center;padding:24px 12px;color:#3f4a4a}',
         '.stage{width:100%;max-width:360px;display:flex;flex-direction:column;gap:14px}',
         '.stage h1{font-size:19px;text-align:center}',
-        '.stage .sub{font-size:12px;text-align:center;color:#7c8798;margin:-6px 0 4px}',
-        '.checkin{background:#fff;border-radius:12px;box-shadow:0 6px 20px rgba(64,92,140,.08);padding:18px 20px}',
-        '.checkin h3{font-size:15px;color:#4f86f7;margin-bottom:8px;letter-spacing:1px}',
-        '.checkin .num{font-size:13px;color:#7c8798;margin-bottom:12px}',
-        '.checkin .num span{color:#2c3e50;font-size:18px;font-weight:700;margin:0 3px}',
-        '.checkin button{width:100%;padding:11px;border:none;border-radius:9px;background:#4f86f7;color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer}',
-        '.checkin button:active{background:#3b74e0}',
+        '.stage .sub{font-size:12px;text-align:center;color:#93a8a3;margin:-6px 0 4px}',
+        '.checkin{background:#fff;border-radius:12px;box-shadow:0 6px 20px rgba(63,120,110,.10);padding:18px 20px}',
+        '.checkin h3{font-size:15px;color:#3e8f83;margin-bottom:8px;letter-spacing:1px}',
+        '.checkin .num{font-size:13px;color:#93a8a3;margin-bottom:12px}',
+        '.checkin .num span{color:#3f4a4a;font-size:18px;font-weight:700;margin:0 3px}',
+        '.checkin button{width:100%;padding:11px;border:none;border-radius:9px;background:#3e8f83;color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer}',
+        '.checkin button:active{background:#2f7a6f}',
         '.wall{display:flex;gap:12px}',
         '.wall .checkin{flex:1}',
-        '.slot{width:100%;max-width:360px;min-height:96px;border:2px dashed #C9D6EA;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-top:14px}',
-        '.slot-cap{font-size:12px;color:#9AA7B8;margin-top:10px}'
+        '.slot{width:100%;max-width:360px;min-height:96px;border:2px dashed #CDE6DF;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-top:14px}',
+        '.slot-cap{font-size:12px;color:#A9BCB7;margin-top:10px}'
     ].join('\n');
 }
 
@@ -123,7 +123,7 @@ function buildScopeDemo(withStray) {
     const lines = [
         '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">',
         '<title>打卡墙 · 注册范围</title>',
-        '<style>' + studyPreviewStyle() + '#app{width:100%;max-width:360px}.wall{display:flex;gap:12px}.slot-in{font-size:12px;color:#9AA7B8}' + '</style></head><body>',
+        '<style>' + studyPreviewStyle() + '#app{width:100%;max-width:360px}.wall{display:flex;gap:12px}.slot-in{font-size:12px;color:#A9BCB7}' + '</style></head><body>',
         '<div id="app">',
         '  <h1>学习打卡墙 · 注册范围</h1>',
         '  <p class="sub">checkin-card 只登记给 CheckinWall 这一个组件</p>',

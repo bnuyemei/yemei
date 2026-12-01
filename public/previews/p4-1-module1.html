@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>目标效果 · 第1关：定义运单卡组件</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            background: linear-gradient(135deg, #eef3fb 0%, #f7f9fc 100%);
+            padding: 20px 14px;
+            color: #2c3e50;
+        }
+        #app { max-width: 480px; margin: 0 auto; }
+        .panel {
+            background: #fff;
+            border: 1px solid #e2e9f0;
+            border-radius: 12px;
+            padding: 16px 18px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 8px rgba(79, 134, 247, .06);
+        }
+        .panel h3 { font-size: 13px; color: #4f86f7; letter-spacing: 1px; margin-bottom: 10px; font-weight: 700; }
+        .badge {
+            display: inline-block;
+            font-size: 11px;
+            color: #2ea86a;
+            background: #eaf8f0;
+            border: 1px solid #c9ecda;
+            border-radius: 10px;
+            padding: 1px 8px;
+            margin-bottom: 8px;
+        }
+        .cards { display: flex; flex-direction: column; gap: 10px; }
+        .waybill-card { border: 1px solid #DFEDE8; border-radius: 9px; padding: 12px 14px; background: #FBFEFD; }
+        .waybill-card .no { font-size: 12px; color: #93A8A3; margin-bottom: 6px; }
+        .waybill-card .name { font-size: 14px; font-weight: 700; }
+        .waybill-card .status { display: inline-block; font-size: 12px; color: #E8574F; background: #FDEDEB; border-radius: 4px; padding: 1px 8px; margin: 8px 0; }
+        .waybill-card .sign-btn { margin-top: 8px; padding: 6px 13px; border: none; border-radius: 6px; background: #3E8F83; color: #fff; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+        .tip { font-size: 12.5px; color: #8a95a5; line-height: 1.8; margin-top: 8px; }
+    </style>
+</head>
+<body>
+<div id="app">
+    <div class="panel">
+        <span class="badge">目标效果</span>
+        <h3>第1关 · 定义运单卡组件</h3>
+        <div class="cards">
+            <waybill-card></waybill-card>
+        </div>
+        <p class="tip">卡片是组件渲染出来的；点「确认签收」，状态从「待揽收」变成「已签收」，按钮随即消失——这份状态就在组件自己的 setup 里。</p>
+    </div>
+</div>
+
+<!-- 模板外置：结构与第 1 关一样，模板住在 template 标签里 -->
+<template id="waybill-card-tpl">
+    <div class="waybill-card">
+        <div class="no">运单号 WX20261201001</div>
+        <div class="name">收件人 张明</div>
+        <div class="status">{{ status }}</div>
+        <button v-if="status === '待揽收'" class="sign-btn" @click="sign">确认签收</button>
+    </div>
+</template>
+
+<script src="../vue.global.js"></script>
+<script>
+const { createApp, ref } = Vue;
+
+const WaybillCard = {
+    template: '#waybill-card-tpl',
+    setup: function () {
+        const status = ref("待揽收");
+        function sign() {
+            status.value = "已签收";
+        }
+        return { status: status, sign: sign };
+    }
+};
+
+const app = createApp({});
+app.component('waybill-card', WaybillCard);
+app.mount("#app");
+</script>
+</body>
+</html>

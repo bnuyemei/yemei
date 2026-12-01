@@ -38,7 +38,7 @@
                     <div class="name">小V老师</div>
                     <div class="status"><span class="dot"></span>在线 · 入门教练</div>
                 </div>
-                <span class="step-badge">第 {{ step }} / 5 幕</span>
+                <span class="step-badge">第 {{ step }} / 4 幕</span>
             </div>
 
             <div class="chat-body" ref="chatBody">
@@ -82,7 +82,7 @@
                 <span class="work-tip">{{ workTip }}</span>
             </div>
 
-            <!-- 代码卡 A：不用组件的写法（第一块给好，后两块让学生照抄，体会重复） -->
+            <!-- 代码卡：不用组件的写法（第一块给好，后两块让学生照抄，体会重复） -->
             <div class="code-card" v-if="showPainCard">
                 <div class="code-bar">
                     <span class="code-name">index.html · 打卡墙</span>
@@ -124,51 +124,9 @@
                 </div>
             </div>
 
-            <!-- 代码卡 B：组件版成品代码（只读展示，小V自动运行，学生不用填） -->
-            <div class="code-card" v-if="showCompCard">
-                <div class="code-bar">
-                    <span class="code-name">index.html · 用组件（小V写好的，只看不填）</span>
-                </div>
-                <div class="code-lines">
-                    <div class="cl" v-pre>&lt;div id="app"&gt;</div>
-                    <div class="cl i1" v-pre>&lt;h1&gt;学习打卡墙&lt;/h1&gt;</div>
-                    <div class="cl i1 cmt">三个标签 = 三个打卡器，模具只写了一次</div>
-                    <div class="cl i1" v-pre>&lt;checkin-card&gt;&lt;/checkin-card&gt;</div>
-                    <div class="cl i1" v-pre>&lt;checkin-card&gt;&lt;/checkin-card&gt;</div>
-                    <div class="cl i1" v-pre>&lt;checkin-card&gt;&lt;/checkin-card&gt;</div>
-                    <div class="cl" v-pre>&lt;/div&gt;</div>
-                    <div class="cl">&nbsp;</div>
-                    <div class="cl" v-pre>&lt;script src="vue.global.js"&gt;&lt;/script&gt;</div>
-                    <div class="cl" v-pre>&lt;script&gt;</div>
-                    <div class="cl i1" v-pre>const { createApp, ref } = Vue;</div>
-                    <div class="cl">&nbsp;</div>
-                    <div class="cl cmt">&lt;!-- 第一步：定义一个组件（模具） --&gt;</div>
-                    <div class="cl i1" v-pre>const CheckinCard = {</div>
-                    <div class="cl i2" v-pre>template: `</div>
-                    <div class="cl i3" v-pre>&lt;div class="checkin"&gt;</div>
-                    <div class="cl i4" v-pre>&lt;h3&gt;每日打卡&lt;/h3&gt;</div>
-                    <div class="cl i4 cmt">&lt;p class="num"&gt;今日 &lt;span&gt;{{ count }}&lt;/span&gt; 次&lt;/p&gt;</div>
-                    <div class="cl i4 cmt">&lt;button @click="add"&gt;打 卡&lt;/button&gt;</div>
-                    <div class="cl i3" v-pre>&lt;/div&gt;</div>
-                    <div class="cl i2" v-pre>`,</div>
-                    <div class="cl i2" v-pre>setup: function () {</div>
-                    <div class="cl i3" v-pre>const count = ref(0);</div>
-                    <div class="cl i3" v-pre>function add() { count.value++; }</div>
-                    <div class="cl i3" v-pre>return { count: count, add: add };</div>
-                    <div class="cl i2" v-pre>}</div>
-                    <div class="cl i1" v-pre>};</div>
-                    <div class="cl">&nbsp;</div>
-                    <div class="cl cmt">&lt;!-- 第二步：全局注册，再挂载 --&gt;</div>
-                    <div class="cl i1" v-pre>const app = createApp({});</div>
-                    <div class="cl i1" v-pre>app.component('checkin-card', CheckinCard);</div>
-                    <div class="cl i1" v-pre>app.mount("#app");</div>
-                    <div class="cl" v-pre>&lt;/script&gt;</div>
-                </div>
-            </div>
-
             <div class="preview-head">
                 <span class="work-title">案例预览</span>
-                <span class="work-tip">{{ phase === 'pain' ? '点「运行预览」后在这里看效果' : '小V会自动运行给你看' }}</span>
+                <span class="work-tip">点「运行预览」后在这里看效果</span>
             </div>
 
             <div class="preview-wrap">
@@ -179,9 +137,6 @@
             <div class="work-foot">
                 <button class="btn-primary" v-if="phase === 'pain'" :disabled="!canWrite || running" @click="run">
                     {{ running ? '运行中…' : '运行预览' }}
-                </button>
-                <button class="btn-primary" v-if="phase === 'concept' || phase === 'wrap'" :disabled="running" @click="runCompDemo">
-                    {{ running ? '运行中…' : '再跑一次' }}
                 </button>
                 <button class="btn-ghost" v-if="phase === 'pain'" :disabled="!canFill" @click="resetHoles">清空重填</button>
             </div>
@@ -205,7 +160,7 @@
 </div>
 
 <script src="js/track.js?v=2"></script>
-<script src="js/guide-component.js?v=12"></script>
+<script src="js/guide-component.js?v=13"></script>
 <script>
 window.PAGE_COACH = {
     key: 'guide-p4-1',
@@ -217,15 +172,15 @@ window.PAGE_COACH = {
         try { return window.__guideCoachContext ? window.__guideCoachContext() : null; } catch (e) { return null; }
     },
     hintTitle: '小V老师提示',
-    hint: '这一页用「三个打卡器」带你认识组件：先感受不用组件时的重复，再看组件怎么做到「定义一次、用好几次、各管各的数据」。组件代码不用你写，小V会写给你看；真正动手写组件，去「助学 · 技能点学习」和「助训」里练。',
+    hint: '这一页先让你照抄两遍、亲手体会重复的麻烦，再引出组件：把重复的一整块写成一个整体，一次写好、处处能用，而且每处各管各的数据。组件代码这一页不写，怎么写、怎么注册，去「助学 · 技能点学习」里跟小V一步一步学。',
     fabSub: '点我问导学怎么用',
     greeting: '我是小V老师。这一页我带你做三个独立打卡器的小案例，边看边体会：为什么要把重复的东西整理出来。下面是常见问题；步骤上的疑问也可以用页面下方的对话框问我。',
     chips: [
-        { q: '导学、助学、助训是什么关系？', a: '导学先看懂（这一页）：体会痛点、认识组件；「助学」里的技能点学习，小V一行一行写代码给你看；「助学」的理论测评检验概念；「助训」闯关才需要你自己写代码。' },
-        { q: '组件到底是什么？', a: '你可以把组件想成一个「模具」：先做好一个带数据和行为的模具，页面上想放几个就复制几个标签，每个实例自己带一份数据、互不影响。' },
-        { q: '为什么导学不让我写组件代码？', a: '这一页的任务是「认识」组件，不是「会写」。所以你只要看清模具长什么样、三个标签怎么用、为什么互不干扰。写组件的完整步骤（创建对象、注册、使用、模板外置），在「助学 · 技能点学习」里小V会逐行演示。' },
-        { q: '为什么三个打卡器的标题一样？', a: '因为我们还没学「父传子传值（props）」，现在组件里的内容是写死的。等后面学到 props，就能给每个打卡器传不同的标题了。' },
-        { q: '运行效果在哪看？', a: '不用组件那一幕，你填完点「运行预览」，右侧显示结果并自动点几下按钮；组件版那一幕由小V自动运行，你也可以点「再跑一次」反复看。' }
+        { q: '导学、助学、助训是什么关系？', a: '导学先看懂（这一页）：体会重复的麻烦、认识组件是什么；「助学」里的技能点学习，小V一行一行写代码给你看；助学里的理论测评检验概念；「助训」闯关才需要你自己写代码。' },
+        { q: '组件到底是什么？', a: '组件就是把页面上重复出现的一整块内容打包成一个整体，写好一次，可以在页面里反复使用；而且每一处使用都有自己的数据，互相不打扰。' },
+        { q: '为什么这一页不展示组件代码？', a: '这一页只负责「认识」组件，不负责「会写」。组件怎么写、怎么注册，属于语法和用法，放到「助学 · 技能点学习」里讲，跟着小V一步一步来更清楚。' },
+        { q: '为什么三个打卡器的标题一样？', a: '因为现在还没学怎么给每一处传不同的内容。等后面学到对应的方法，就能让每个打卡器显示不同的标题了。' },
+        { q: '运行效果在哪看？', a: '填完后点「运行预览」，右侧会显示三块打卡器并自动点几下按钮，你能看到它们各管各的次数。' }
     ]
 };
 </script>

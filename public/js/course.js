@@ -25,8 +25,8 @@ const COURSE = [
         key: 'p4', no: '项目4', title: '组件', biz: '运单卡片组件封装', tag: 'AI技能：组件设计与接口契约', ready: true,
         tasks: [
             {
-                key: 'p4-1', title: '组件注册', biz: '打卡器组件封装', ready: true,
-                modules: { guide: true, assist: true }
+                key: 'p4-1', title: '组件注册', biz: '运单卡片定义与注册', ready: true,
+                modules: { guide: true, assist: true, train: true, extend: true }
             },
             {
                 key: 'p4-2', title: '组件切换', biz: '图书分类视图切换', ready: true,
@@ -65,7 +65,8 @@ const MODULES = [
 /* 各小节的闯关关卡数：和后端 SECTION_MODULE_COUNTS 保持一致，没有记录时也能显示正确的总关数 */
 const SECTION_LEVEL_TOTALS = {
     'p3-1': 6,
-    'p3-3': 3
+    'p3-3': 3,
+    'p4-1': 3
 };
 
 let student = null;

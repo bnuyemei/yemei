@@ -7,11 +7,11 @@
 <link rel="stylesheet" href="css/main.css?v=43">
 <style>
     /* ===== 助学两段式：技能点学习 / 理论测评 ===== */
-    .assist-tabs { display: flex; gap: 4px; width: fit-content; max-width: calc(100% - 24px); margin: 16px auto 0; padding: 5px; background: rgba(255,255,255,.78); border: 1px solid #DCE7F5; border-radius: 14px; box-shadow: 0 6px 18px rgba(64,92,140,.08); backdrop-filter: blur(6px); }
-    .assist-tab { display: flex; align-items: center; gap: 7px; border: none; background: transparent; color: #5A6B84; padding: 8px 18px; border-radius: 10px; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: background .18s, color .18s, box-shadow .18s; }
-    .assist-tab .tab-no { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: #E7EEFA; color: #6C82A3; font: 700 11px/1 Consolas, monospace; transition: background .18s, color .18s; }
-    .assist-tab:hover { background: rgba(79,134,247,.08); color: #3468CE; }
-    .assist-tab.on { background: #4F86F7; color: #fff; box-shadow: 0 4px 12px rgba(79,134,247,.35); }
+    .assist-tabs { display: flex; gap: 4px; width: fit-content; max-width: calc(100% - 24px); margin: 16px auto 0; padding: 5px; background: rgba(255,255,255,.78); border: 1px solid #DCEBE6; border-radius: 14px; box-shadow: 0 6px 18px rgba(63,120,110,.08); backdrop-filter: blur(6px); }
+    .assist-tab { display: flex; align-items: center; gap: 7px; border: none; background: transparent; color: #5C6B68; padding: 8px 18px; border-radius: 10px; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: background .18s, color .18s, box-shadow .18s; }
+    .assist-tab .tab-no { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: #E8F2EE; color: #7E9791; font: 700 11px/1 Consolas, monospace; transition: background .18s, color .18s; }
+    .assist-tab:hover { background: rgba(62,143,131,.10); color: #2F7A6F; }
+    .assist-tab.on { background: #3E8F83; color: #fff; box-shadow: 0 4px 12px rgba(62,143,131,.32); }
     .assist-tab.on .tab-no { background: rgba(255,255,255,.25); color: #fff; }
     @media (max-width: 560px) {
         .assist-tabs { width: auto; margin: 12px 12px 0; gap: 2px; }
@@ -20,58 +20,58 @@
 
     /* --- 技能点学习：可展开的技能点清单 --- */
     .learn-wrap { display: flex; flex-direction: column; gap: 12px; max-width: 1080px; margin: 0 auto; width: 100%; }
-    .skill-picker { background: #fff; border-radius: 14px; box-shadow: 0 8px 24px rgba(64,92,140,.08); overflow: hidden; }
+    .skill-picker { background: #fff; border-radius: 14px; box-shadow: 0 8px 24px rgba(63,120,110,.08); overflow: hidden; }
     .skill-toggle { display: flex; align-items: center; gap: 10px; width: 100%; padding: 11px 16px; border: none; background: transparent; font: inherit; text-align: left; cursor: pointer; transition: background .18s; }
-    .skill-toggle:hover { background: #F7FAFF; }
-    .sp-badge { flex: 0 0 auto; width: 24px; height: 24px; border-radius: 8px; background: #EAF1FE; color: #4F86F7; font: 700 13px/24px Consolas, monospace; text-align: center; }
+    .skill-toggle:hover { background: #F7FCFA; }
+    .sp-badge { flex: 0 0 auto; width: 24px; height: 24px; border-radius: 8px; background: #E4F4EF; color: #3E8F83; font: 700 13px/24px Consolas, monospace; text-align: center; }
     .sp-now { flex: 1; display: flex; align-items: baseline; gap: 8px; min-width: 0; }
-    .sp-label { font-size: 12px; color: #7C8798; }
-    .sp-name { font-size: 14.5px; font-weight: 700; color: #2C3E50; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .sp-count { flex: 0 0 auto; font-size: 12px; color: #7C8798; background: #F2F5FA; border-radius: 999px; padding: 2px 9px; }
-    .sp-caret { flex: 0 0 auto; color: #7C8798; font-size: 11px; transition: transform .2s; }
+    .sp-label { font-size: 12px; color: #93A8A3; }
+    .sp-name { font-size: 14.5px; font-weight: 700; color: #3F4A4A; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sp-count { flex: 0 0 auto; font-size: 12px; color: #93A8A3; background: #F1F6F4; border-radius: 999px; padding: 2px 9px; }
+    .sp-caret { flex: 0 0 auto; color: #93A8A3; font-size: 11px; transition: transform .2s; }
     .sp-caret.open { transform: rotate(180deg); }
-    .skill-list { border-top: 1px solid #EDF2F9; padding: 6px; display: flex; flex-direction: column; gap: 4px; }
+    .skill-list { border-top: 1px solid #EDF4F1; padding: 6px; display: flex; flex-direction: column; gap: 4px; }
     .skill-item { display: flex; align-items: center; gap: 10px; border: 1px solid transparent; background: transparent; border-radius: 10px; padding: 9px 12px; font: inherit; text-align: left; cursor: pointer; transition: background .16s, border-color .16s; }
-    .skill-item:hover { background: #F5F9FF; }
-    .skill-item.on { background: #F0F6FF; border-color: #CFE0FB; }
-    .si-no { flex: 0 0 auto; width: 20px; height: 20px; border-radius: 50%; background: #E7EEFA; color: #6C82A3; font: 700 11px/20px Consolas, monospace; text-align: center; }
-    .skill-item.on .si-no { background: #4F86F7; color: #fff; }
+    .skill-item:hover { background: #F5FBF8; }
+    .skill-item.on { background: #F0F9F5; border-color: #CDE6DF; }
+    .si-no { flex: 0 0 auto; width: 20px; height: 20px; border-radius: 50%; background: #E8F2EE; color: #7E9791; font: 700 11px/20px Consolas, monospace; text-align: center; }
+    .skill-item.on .si-no { background: #3E8F83; color: #fff; }
     .si-main { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
     .si-head { display: flex; align-items: center; gap: 6px; }
-    .si-name { font-size: 13.5px; font-weight: 700; color: #2C3E50; }
-    .si-desc { font-size: 12px; color: #7C8798; }
-    .si-tag { flex: 0 0 auto; font-size: 11.5px; color: #4F86F7; background: #EAF1FE; border-radius: 999px; padding: 2px 9px; }
+    .si-name { font-size: 13.5px; font-weight: 700; color: #3F4A4A; }
+    .si-desc { font-size: 12px; color: #93A8A3; }
+    .si-tag { flex: 0 0 auto; font-size: 11.5px; color: #3E8F83; background: #E4F4EF; border-radius: 999px; padding: 2px 9px; }
 
     /* --- 技能点学习：左讲解右代码 --- */
     .study-wrap { display: grid; grid-template-columns: 360px 1fr; gap: 14px; max-width: 1080px; margin: 0 auto; width: 100%; align-items: start; }
-    .study-chat { display: flex; flex-direction: column; background: #fff; border-radius: 14px; box-shadow: 0 8px 24px rgba(64,92,140,.08); overflow: hidden; height: calc(100vh - 262px); min-height: 410px; }
+    .study-chat { display: flex; flex-direction: column; background: #fff; border-radius: 14px; box-shadow: 0 8px 24px rgba(63,120,110,.08); overflow: hidden; height: calc(100vh - 262px); min-height: 410px; }
     .study-chat .chat-body { padding: 12px; }
-    .study-v { flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%; background: #4F86F7; color: #fff; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+    .study-v { flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%; background: #3E8F83; color: #fff; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
     .study-say .bubble, .study-chat .bubble { max-width: 100%; }
     .study-chat .msg .bubble { padding: 8px 12px; }
     .study-chat .msg .msg-text { font-size: 13px; line-height: 1.75; }
-    .study-chat .bubble.outro { background: #F0F6FF; border: 1px solid #D8E4F2; }
-    .study-step-head { background: #4F86F7; color: #fff; border-radius: 10px; padding: 9px 13px; font-size: 14px; font-weight: 700; animation: msgIn .22s ease both; }
+    .study-chat .bubble.outro { background: #F0F9F5; border: 1px solid #DFEDE8; }
+    .study-step-head { background: #3E8F83; color: #fff; border-radius: 10px; padding: 9px 13px; font-size: 14px; font-weight: 700; animation: msgIn .22s ease both; }
     .study-step-head .sh-no { display: inline-block; background: rgba(255,255,255,.22); border-radius: 6px; padding: 1px 8px; margin-right: 8px; font-size: 12px; }
     .study-step-head .sh-intro { margin-top: 5px; font-size: 12.5px; font-weight: 400; opacity: .94; line-height: 1.6; }
     .study-done { background: #F0FFF4; border: 1px solid #B7E1C4; border-radius: 12px; padding: 12px 14px; animation: msgIn .22s ease both; }
     .study-done .sd-tag { font-weight: 700; color: #2E7D46; margin-bottom: 9px; }
     .study-done .sd-btns { display: flex; flex-wrap: wrap; gap: 8px; }
-    .study-ctrl { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--line, #E6ECF4); background: #FAFBFE; flex: 0 0 auto; }
-    .ctrl-btn { flex: 1; padding: 9px 6px; border: 1px solid #D8E4F2; background: #fff; color: #4F86F7; border-radius: 9px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .study-ctrl { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--line, #E6EFEB); background: #F8FBFA; flex: 0 0 auto; }
+    .ctrl-btn { flex: 1; padding: 9px 6px; border: 1px solid #DFEDE8; background: #fff; color: #3E8F83; border-radius: 9px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
     .ctrl-btn:disabled { opacity: .45; cursor: not-allowed; }
-    .ctrl-btn.main { background: #4F86F7; border-color: #4F86F7; color: #fff; }
+    .ctrl-btn.main { background: #3E8F83; border-color: #3E8F83; color: #fff; }
     .study-code-panel { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
     .study-code-card { flex-shrink: 0; }
     .study-code-card .code-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .study-pills { display: flex; gap: 6px; }
-    .study-pills .pill { border: 1px solid #D8E4F2; background: #fff; color: #5A6B84; border-radius: 999px; padding: 3px 10px; font: inherit; font-size: 12px; cursor: pointer; }
-    .study-pills .pill.on { background: #4F86F7; border-color: #4F86F7; color: #fff; font-weight: 700; }
+    .study-pills .pill { border: 1px solid #DFEDE8; background: #fff; color: #5C6B68; border-radius: 999px; padding: 3px 10px; font: inherit; font-size: 12px; cursor: pointer; }
+    .study-pills .pill.on { background: #3E8F83; border-color: #3E8F83; color: #fff; font-weight: 700; }
     .study-lines { font-size: 12.5px; }
     /* IDE 风格代码区 */
-    .code-lines.ide { background: #FBFCFE; font-family: Consolas, "Courier New", Monaco, monospace; line-height: 1.9; padding: 6px 0; }
-    .code-lines.ide .cl-no { flex: 0 0 34px; color: #C4CEDC; }
-    .code-lines.ide .cl.cur { background: #E8F0FE; }
+    .code-lines.ide { background: #FBFDFC; font-family: Consolas, "Courier New", Monaco, monospace; line-height: 1.9; padding: 6px 0; }
+    .code-lines.ide .cl-no { flex: 0 0 34px; color: #C0D1CC; }
+    .code-lines.ide .cl.cur { background: #E4F4EF; }
     .study-code-card .code-lines.ide { max-height: 220px; overflow-y: auto; position: relative; }
     .study-code-card .code-lines.ide.js { max-height: 330px; }
     /* 右侧醒目提示气泡：带左箭头指向当前讲解行，跟着行走 */
@@ -86,19 +86,19 @@
     .hl-num { color: #098658; }
     .hl-tag { color: #800000; }
     .hl-attr { color: #CC0000; }
-    .hl-interp { color: #0451A5; background: #EAF2FF; border-radius: 3px; }
+    .hl-interp { color: #2F7A6F; background: #E4F4EF; border-radius: 3px; }
     .hl-bi { color: #267F99; }
     .hl-fn { color: #795E26; }
     .hl-punc { color: #4B5563; }
     .cl { display: flex; }
-    .cl .cl-no { flex: 0 0 30px; text-align: right; padding-right: 10px; color: #B9C6D8; user-select: none; }
+    .cl .cl-no { flex: 0 0 30px; text-align: right; padding-right: 10px; color: #BFCFCA; user-select: none; }
     .cl .cl-code { white-space: pre-wrap; word-break: break-all; flex: 1; }
     .cl.i1 .cl-code { padding-left: 0; }
     .cl.dim { opacity: .4; }
-    .cl.cur { background: #EAF2FF; border-radius: 4px; }
-    .cl.cur .cl-no { color: #4F86F7; font-weight: 700; }
+    .cl.cur { background: #E4F4EF; border-radius: 4px; }
+    .cl.cur .cl-no { color: #3E8F83; font-weight: 700; }
     /* 写入顺序编号：标的是「第几个动作写出来的」 */
-    .cl .cl-ord { flex: 0 0 16px; text-align: center; color: #C3CEDE; font-size: 10px; font-family: Consolas, monospace; user-select: none; }
+    .cl .cl-ord { flex: 0 0 16px; text-align: center; color: #C5D5D0; font-size: 10px; font-family: Consolas, monospace; user-select: none; }
     /* 回填：正在改的这一行闪一下，改过的留一道绿边 */
     .cl.editing { background: #FFF6E5; box-shadow: inset 3px 0 0 #F0A93B; border-radius: 4px; }
     .cl.edited { box-shadow: inset 3px 0 0 #7BC39A; border-radius: 4px; }
@@ -106,16 +106,16 @@
     .study-recap { background: #F5FBF7; border: 1px solid #CBE7D5; border-radius: 12px; padding: 11px 14px; animation: msgIn .22s ease both; }
     .study-recap .sr-tag { font-size: 12.5px; font-weight: 700; color: #2E7D46; margin-bottom: 7px; }
     .study-recap ul { margin: 0; padding-left: 18px; }
-    .study-recap li { font-size: 12.5px; line-height: 1.85; color: #33475E; }
+    .study-recap li { font-size: 12.5px; line-height: 1.85; color: #42514D; }
     .cl.bad { background: #FDECEC; border-radius: 4px; }
     .study-run-row { display: flex; align-items: center; gap: 10px; }
-    .study-run-tip { font-size: 12.5px; color: #7C8798; }
+    .study-run-tip { font-size: 12.5px; color: #93A8A3; }
 
     /* --- 技能点重点 / 难点标记 --- */
     .lv-tag { flex: 0 0 auto; font-size: 11px; font-weight: 700; border-radius: 5px; padding: 1px 6px; }
     .lv-key { color: #D9534F; background: #FDEDEB; }
     .lv-hard { color: #7C5CE0; background: #F1EDFE; }
-    .study-empty { max-width: 860px; margin: 40px auto; text-align: center; color: #7C8798; font-size: 14px; background: #fff; border-radius: 14px; padding: 36px 20px; box-shadow: 0 8px 24px rgba(64,92,140,.08); }
+    .study-empty { max-width: 860px; margin: 40px auto; text-align: center; color: #93A8A3; font-size: 14px; background: #fff; border-radius: 14px; padding: 36px 20px; box-shadow: 0 8px 24px rgba(63,120,110,.08); }
     @media (max-width: 900px) {
         .study-wrap { grid-template-columns: 1fr; }
         .study-chat { height: 420px; }
@@ -432,9 +432,9 @@
 
 <script src="vue.global.js"></script>
 <script src="js/track.js?v=2"></script>
-<script src="js/study-data.js?v=7"></script>
+<script src="js/study-data.js?v=8"></script>
 <script src="js/study-player.js?v=10"></script>
-<script src="js/quiz.js?v=16"></script>
+<script src="js/quiz.js?v=17"></script>
 <script src="js/fab-drag.js?v=1"></script>
 <script src="js/quiz-coach.js?v=2"></script>
 </body>

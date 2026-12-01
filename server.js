@@ -86,14 +86,18 @@ function loadAttempts(studentId) {
 /* 闯关任务标题（成绩展示按任务归属），新任务开闯关时在这里补一行 */
 const TRAIN_SECTION_TITLES = {
     'p3-1': '计算属性 · 面单费用自动核算',
-    'p3-3': '生命周期 · 寄件页初始化与营业时钟'
+    'p3-3': '生命周期 · 寄件页初始化与营业时钟',
+    'p4-1': '组件注册 · 运单卡片组件封装'
 };
 
 /* 每个 section 的关卡总数：用于解锁逻辑、进度统计、接口校验上限 */
 const SECTION_MODULE_COUNTS = {
     'p3-1': 6,
-    'p3-3': 3
+    'p3-3': 3,
+    'p4-1': 3
 };
+/* 强制闯关的任务：关卡有严格前后时序，不开放自由通关，后端也按顺序校验防绕过 */
+const FORCE_CHALLENGE_SECTIONS = { 'p4-1': 1 };
 function sectionModuleCount(sectionId) {
     return SECTION_MODULE_COUNTS[sectionId] || 6;
 }
@@ -343,6 +347,32 @@ function lifecycleRuleReply(message, moduleNo) {
     return '我可能没听明白。你可以这样问我：\n• onMounted 什么时候执行？\n• onUpdated 为什么会一直触发？\n• onUnmounted 为什么要清理定时器？\n• 我的代码报错了怎么办？\n也可以直接说说你现在卡在哪一步。';
 }
 
+/* 组件注册助训（p4-1）的规则库问答：不出现计算属性的说法 */
+function componentRuleReply(message, moduleNo) {
+    const text = String(message || '').toLowerCase();
+    const has = (arr) => arr.some(function (k) { return text.indexOf(k) >= 0; });
+
+    if (has(['报错', '错误', 'error', '白屏'])) {
+        return '先看控制台第一条红字。组件这一章最常见的是：模板字符串少了一个反引号、标签名和注册名不一致（注册 waybill-card，写标签也得是 waybill-card）、或者忘了在 setup 里 return 数据。';
+    }
+    if (has(['注册范围', '局部', 'components', '只能', '为什么不显示', '没显示'])) {
+        return '记住一句话：谁登记，谁才能用。全局注册 app.component(...) 登记给整个应用，哪儿都能用；局部注册写在组件的 components 选项里，只登记给这一个组件。没登记给根组件，根组件里的标签就当普通 HTML 放着，不渲染也不报错。';
+    }
+    if (has(['注册', 'app.component', '全局'])) {
+        return '全局注册的写法：app.component("waybill-card", WaybillCard)。前面是小写连字符的标签名，后面是组件对象，顺序别写反。注册完还要在模板里写标签才算真正用上。';
+    }
+    if (has(['template', '模板', '长什么样'])) {
+        return '组件的 template 决定它长什么样，用的就是你已经会的 HTML 标签 + 插值表达式。注意：写在 script 里要用反引号包成模板字符串。';
+    }
+    if (has(['setup', 'ref', '状态', '数据'])) {
+        return 'setup 是组件造数据的地方。这一章用 ref 造一份属于这张卡自己的状态（比如 status，初值「待揽收」），再写函数改它，最后 return 出去给模板用。每张卡都有自己的那一份，互不影响。';
+    }
+    if (has(['复用', '重复', '多个'])) {
+        return '复用就是写好一次、标签写几处就出现几个。第 2 关写三个标签就有三张卡；每张卡自带一份数据，点第一张不影响第二第三张，这就是组件隔离。';
+    }
+    return '我可能没听明白。你可以这样问我：\n• 组件对象怎么写？\n• app.component 怎么注册？\n• 全局注册和局部注册差在哪？\n• 我的代码报错了怎么办？\n也可以直接说说你现在卡在哪一步。';
+}
+
 /* ==================== 导学：买苹果案例对话 ==================== */
 const GUIDE_STAGE_NAMES = {
     1: '看案例、领骨架',
@@ -416,6 +446,17 @@ const EXTEND_TASK_META = {
                 { title: '自测通关', point: '填完刷新看恢复，清空后再刷看消失' }
             ]
         }
+    },
+    'p4-1': {
+        1: {
+            name: '驿站包裹寄存架',
+            steps: [
+                { title: '看清目标', point: '从零造一个包裹卡组件，然后在货架上写三次标签复用；不涉及 props、插槽' },
+                { title: '写模板结构', point: '<template id="parcel-card-tpl"> 里写卡片结构：class="parcel-card"、{{ status }}、按钮用 v-if="status === \'待取\'" 并绑定 @click="take"' },
+                { title: '组件对象 + 注册', point: 'template: \'#parcel-card-tpl\'；setup 里 ref(\'待取\') + take 改状态 + return；app.component(\'parcel-card\', ParcelCard)' },
+                { title: '复用三次并自测', point: '货架上写三行标签；点第 1 张只有第 1 张变「已取」，说明每张卡各有自己的 status' }
+            ]
+        }
     }
 };
 
@@ -436,8 +477,9 @@ function buildExtendPrompt(sectionId, extendNo, step) {
     const st = meta.steps[stepNo - 1];
     const titles = meta.steps.map(function (s) { return s.title; }).join('、');
     const isP33 = (sectionId === 'p3-3');
-    const taskLabel = isP33
-        ? '拓学 · ' + meta.name + '（生命周期）'
+    const isP41 = (sectionId === 'p4-1');
+    const taskLabel = (isP33 || isP41)
+        ? '拓学 · ' + meta.name + '（' + (isP33 ? '生命周期' : '组件注册') + '）'
         : ('拓学' + (no === 1 ? '一' : '二') + ' · ' + meta.name + '（计算属性）');
     return [
         '你是"小V老师"，一位耐心、说大白话的 Vue 入门教练，正在答疑学生的课后拓展任务。',
@@ -448,10 +490,14 @@ function buildExtendPrompt(sectionId, extendNo, step) {
         '1. 拓学的参考答案已经公开在页面卡片下方的「查看参考答案」里，默认只讲思路给最小提示；学生明确要求"直接给代码 / 给答案"时，可以贴出对应这一步的参考代码。',
         (isP33
             ? '2. 本题只用 onMounted / onUpdated 两个生命周期钩子。不要引 watch、computed 来做这件事；localStorage 三个 key 是 draftName / draftPhone / draftAddress，取值后要先 if 判断再赋值，否则 null 会当字符串显示。'
-            : '2. 素材里的 watch 是下一节《侦听器》的内容且已写好，不展开教 watch 写法，只说明"识别结果是计算属性，watch 会自动回填表单"。'),
+            : (isP41
+                ? '2. 本题只考组件注册三件事：写模板（template 引用 id）、写组件对象（setup 造 status 和 take 并 return）、app.component 全局注册，最后在页面里写标签复用。不要引入 props、emit、插槽、单文件组件 / Vite 等后续内容。'
+                : '2. 素材里的 watch 是下一节《侦听器》的内容且已写好，不展开教 watch 写法，只说明"识别结果是计算属性，watch 会自动回填表单"。')),
         (isP33
             ? '3. 学生问 onMounted / onUpdated / localStorage 用法时，先用两三句大白话解释，再拉回当前步骤。'
-            : '3. 学生问计算属性引用计算属性、三目运算符、split / trim 等概念时，先用两三句大白话解释，再拉回当前步骤。'),
+            : (isP41
+                ? '3. 学生问 template 引用、setup、ref、return、app.component 等概念时，先用两三句大白话解释，再拉回当前步骤。'
+                : '3. 学生问计算属性引用计算属性、三目运算符、split / trim 等概念时，先用两三句大白话解释，再拉回当前步骤。')),
         '4. 中文回答，150 字以内，先接住学生的话，再给一个可操作的最小提示。',
         '5. 不评价代码风格，语气鼓励轻松。'
     ].join('\n');
@@ -460,6 +506,24 @@ function buildExtendPrompt(sectionId, extendNo, step) {
 function extendRuleReply(message, sectionId, extendNo) {
     const t = String(message || '').toLowerCase();
     const no = extendNo === 2 ? 2 : 1;
+    if (sectionId === 'p4-1') {
+        if (/直接给|给代码|给答案|参考答案/.test(t)) {
+            return '参考答案就在卡片下方「查看参考答案」里，点开对照。建议先自己写模板和 setup，卡住了再对照差别。';
+        }
+        if (/template|模板|id|引用/.test(t)) {
+            return "组件对象的 template 写成字符串 '#parcel-card-tpl'，对应上面 <template id=\"parcel-card-tpl\"> 的 id。模板里状态用 {{ status }} 显示，按钮用 v-if=\"status === '待取'\"，不用写 .value。";
+        }
+        if (/setup|ref|状态|取件|函数|return/.test(t)) {
+            return "setup 用 function 写：const status = ref('待取')；function take() { status.value = '已取'; }；最后 return { status: status, take: take }。脚本里取值要加 .value，模板里不用。";
+        }
+        if (/注册|component|不显示|空白|没出现|空的/.test(t)) {
+            return "三步自查：① 有没有写 app.component('parcel-card', ParcelCard)；② 页面标签名和注册名是否一致；③ template 的 id 和 <template id=\"...\"> 是否对得上。";
+        }
+        if (/复用|隔离|一起变|三张|多张/.test(t)) {
+            return '标签写几次就出现几张卡，每张卡在 setup 里各有一份 status，所以互不影响。三张一起变，说明状态写到组件外面去了。';
+        }
+        return '四步：写模板 → 写组件对象（template 引用 + setup 造 status 和 take）→ app.component 注册 → 货架上写三行标签。你现在卡在哪一步？';
+    }
     if (sectionId === 'p3-3') {
         if (/直接给|给代码|给答案|参考答案/.test(t)) {
             return '参考答案就在页面卡片下方的「查看参考答案」里，点开对照。建议先自己写 onMounted + onUpdated，卡住了再对照。';
@@ -748,7 +812,9 @@ app.get('/api/train/mode', ah(async (req, res) => {
     if (!/^[a-z0-9-]{2,20}$/.test(sectionId)) return res.status(400).json({ ok: false, message: '任务编号不正确' });
     // 表还没建（未执行新 schema.sql）时不影响助训页正常使用，回退闯关模式
     let mode = 'challenge';
-    try { mode = await trainModeOf(stu.id, sectionId); } catch (e) { console.warn('[train/mode] 读取失败，回退闯关：', e.message); }
+    if (!FORCE_CHALLENGE_SECTIONS[sectionId]) {
+        try { mode = await trainModeOf(stu.id, sectionId); } catch (e) { console.warn('[train/mode] 读取失败，回退闯关：', e.message); }
+    }
     res.json({ ok: true, mode: mode });
 }));
 
@@ -759,6 +825,9 @@ app.post('/api/train/mode', ah(async (req, res) => {
     const sectionId = String(b.sectionId || 'p3-1');
     if (!/^[a-z0-9-]{2,20}$/.test(sectionId)) return res.status(400).json({ ok: false, message: '任务编号不正确' });
     if (!TRAIN_MODES[b.mode]) return res.status(400).json({ ok: false, message: '模式不正确' });
+    if (FORCE_CHALLENGE_SECTIONS[sectionId] && b.mode !== 'challenge') {
+        return res.status(403).json({ ok: false, message: '这个任务的关卡有先后顺序，只能按顺序闯关' });
+    }
     try {
         await db.upsert('train_modes', {
             student_id: stu.id, section_id: sectionId, mode: b.mode, updated_at: now()
@@ -815,7 +884,9 @@ app.post('/api/submit', ah(async (req, res) => {
     }
     // 后端校验解锁，防止绕过前端跳关。
     // 自由通关模式不校验顺序；闯关模式要求第 1 ~ N-1 关全部通过（严格连续，防止过了 1、3 关直接交第 4 关）
-    const trainMode = await trainModeOf(stu.id, sectionId).catch(function () { return 'challenge'; });
+    const trainMode = FORCE_CHALLENGE_SECTIONS[sectionId]
+        ? 'challenge'
+        : await trainModeOf(stu.id, sectionId).catch(function () { return 'challenge'; });
     if (trainMode !== 'free' && moduleNo > 1) {
         const passedRows = await db.select('attempts', {
             student_id: 'eq.' + stu.id,
@@ -1713,7 +1784,9 @@ app.post('/api/chat', ah(async (req, res) => {
             : (isGuide
                 ? guideRuleReply(message)
                 : (isExtend ? extendRuleReply(message, chatSectionId, Number(b.extendNo) || 1)
-                    : (chatSectionId === 'p3-3' ? lifecycleRuleReply(message, moduleNo) : ruleReply(message, moduleNo))));
+                    : (chatSectionId === 'p3-3'
+                        ? lifecycleRuleReply(message, moduleNo)
+                        : (chatSectionId === 'p4-1' ? componentRuleReply(message, moduleNo) : ruleReply(message, moduleNo)))));
         await db.insert('usage_logs', {
             student_id: stu.id, module_no: moduleNo, source: 'rule',
             tokens: 0, latency_ms: 0, created_at: now()

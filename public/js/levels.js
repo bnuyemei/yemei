@@ -951,10 +951,422 @@ createApp({
     }
 ];
 
+/* ==================== p4-1：组件注册（运单卡片） ====================
+ * 组件关卡和计算属性关卡不一样：学生写的是「组件对象 / 注册语句 / 局部注册」，
+ * 没有模板绑定那一处空，所以 kind = 'component'，判对错全靠真实挂载后读 DOM、点按钮看变化。
+ * DOM 约定（骨架里已经把样式给好）：
+ *   .waybill-card 卡片外层  .status 状态文字  .sign-btn 签收按钮  .waybill-list 列表外层
+ */
+const P4_1_LEVELS = [
+    {
+        no: 1,
+        title: '定义运单卡组件',
+        kind: 'component',
+        file: 'p4-1-1.html',
+        targetSrc: '/previews/p4-1-module1.html',
+        prop: 'waybillCard',
+        holeTip: 'setup 里的状态数据（TODO_A）、组件对象里的模板引用 id（TODO_C）、模板里的数据渲染（TODO_B）、把组件全局注册成标签（TODO_E）、根模板里的组件标签（TODO_D）',
+        needC: true,
+        needD: true,
+        needE: true,
+        codeTemplate: `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <title>第 1 关 · 定义运单卡组件</title>
+    <style>
+        body { font-family: "Microsoft YaHei", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 14px; }
+        .wrap { max-width: 480px; margin: 0 auto; }
+        .panel { background: #fff; border: 1px solid #DFEDE8; border-radius: 10px; padding: 14px 16px; }
+        .panel h3 { font-size: 12.5px; color: #3E8F83; letter-spacing: 1px; margin-bottom: 10px; }
+        .cards { display: flex; flex-direction: column; gap: 10px; }
+        .waybill-card { border: 1px solid #DFEDE8; border-radius: 9px; padding: 12px 14px; background: #FBFEFD; }
+        .waybill-card .no { font-size: 12px; color: #93A8A3; margin-bottom: 6px; }
+        .waybill-card .name { font-size: 14px; font-weight: 700; }
+        .waybill-card .status { display: inline-block; font-size: 12px; color: #E8574F; background: #FDEDEB; border-radius: 4px; padding: 1px 8px; margin: 8px 0; }
+        .waybill-card .sign-btn { margin-top: 8px; padding: 6px 13px; border: none; border-radius: 6px; background: #3E8F83; color: #fff; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+        .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 8px; }
+    </style>
+</head>
+<body>
+    <div class="wrap" id="app">
+        <div class="panel">
+            <h3>今日运单</h3>
+            <div class="cards">
+                <!-- TODO_D 在这里写一行组件标签，把组件用到页面上（写 <waybill-card></waybill-card>） -->
+                <!-- TODO_D_END -->
+            </div>
+            <p class="tip">组件写好、模板接上数据、注册成标签，最后在页面里写上标签，它才会出现。</p>
+        </div>
+    </div>
+
+    <!-- 模板仓库：结构已经写好了，只留数据渲染的位置给你 -->
+    <template id="waybill-card-tpl">
+        <div class="waybill-card">
+            <div class="no">运单号 WX20261201001</div>
+            <div class="name">收件人 张明</div>
+            <!-- 数据渲染位置：把 TODO_B 换成 setup 里 return 出来的数据名 -->
+            <div class="status">{{ TODO_B }}</div>
+            <!-- v-if 已经写好了：只有「待揽收」时才显示按钮，签收后按钮自动消失 -->
+            <button v-if="status === '待揽收'" class="sign-btn" @click="sign">确认签收</button>
+        </div>
+    </template>
+
+    <!-- vue.global.js 与本文件放在同一目录时，把路径改成 ./vue.global.js -->
+    <script src="../vue.global.js"><\/script>
+    <script>
+        const { createApp, ref } = Vue;
+
+        const WaybillCard = {
+            // 模板外置：这一行要引用上面 <template> 标签的 id，把 TODO_C 换成那个 id
+            template: '#TODO_C',
+            setup: function () {
+                // TODO_A 在这行和下面的 TODO_A_END 之间写这张卡自己的数据：
+                //   ① const status = ref("待揽收");
+                //   ② 写 sign 函数，把 status 改成 "已签收"
+                //   ③ return 出 status 和 sign（模板里的插值和按钮都靠它）
+                // TODO_A_END
+            }
+        };
+
+        // 全局注册要自己写：组件不登记，页面上写了标签也不会显示
+        const app = createApp({});
+        // TODO_E 在这里把 WaybillCard 注册成 waybill-card 标签（格式：app.component('标签名', 组件对象);）
+        // TODO_E_END
+        app.mount("#app");
+    <\/script>
+</body>
+</html>`,
+        goal: '用模板外置的写法定义一个运单卡组件：填好模板引用、把卡片数据接上、把组件注册成标签，再在页面里写上标签，点按钮能把状态改成「已签收」',
+        points: [
+            'TODO_A：setup 里造 status（初始「待揽收」）和 sign 函数，最后 return 出去',
+            "TODO_C：组件对象的 template 填 '#waybill-card-tpl'，照抄上面 template 标签的 id",
+            'TODO_B：模板里写 {{ status }}，页面才会显示这份数据',
+            "TODO_E：把组件注册成标签：app.component('waybill-card', WaybillCard);",
+            'TODO_D：在根模板 .cards 里写一行 <waybill-card></waybill-card>',
+            '按钮不用改：v-if 已经写好，签收后自动消失'
+        ],
+        hints: {
+            1: '这一关结构和模板已经全部写好了，你要填五处，顺序就是它诞生的顺序：① 在 setup 里造这份数据——const status = ref("待揽收")，写 sign 函数把 status 改成"已签收"，最后 return 出 status 和 sign；② 组件对象里 template: \'#TODO_C\'，把 TODO_C 换成上面那个 <template> 标签的 id（看它 id="..." 写的是什么）；③ 模板里状态那一行现在是 {{ TODO_B }} 占位，换成 setup 里 return 出来的数据名（status）；④ 在 TODO_E 处把组件登记成标签——app.component(\'waybill-card\', WaybillCard)；⑤ 根模板的 .cards 里写一行 <waybill-card></waybill-card>，把组件摆到页面上。注册就是"把模具发下去"，不注册，页面上写的标签没人认领，不会显示。',
+            2: "setup 里写：\nconst status = ref(\"待揽收\");\nfunction sign() {\n    ____________\n}\nreturn { status: status, sign: sign };\n\ntemplate: '#waybill-card-tpl'\n\n模板那一行改成：<div class=\"status\">{{ status }}</div>\n\n注册：\napp.component('waybill-card', WaybillCard);\n\n根模板里写：<waybill-card></waybill-card>",
+            3: "完整写法：\n\nsetup：\nconst status = ref(\"待揽收\");\nfunction sign() {\n    status.value = \"已签收\";\n}\nreturn { status: status, sign: sign };\n\ntemplate: '#waybill-card-tpl'\n\n模板：\n<div class=\"status\">{{ status }}</div>\n\n注册：\nconst app = createApp({});\napp.component('waybill-card', WaybillCard);\napp.mount(\"#app\");\n\n根模板：<waybill-card></waybill-card>"
+        },
+        check: async function (win, doc, tick) {
+            const checks = [];
+            const cardsOf = function () { return doc.querySelectorAll('.waybill-card'); };
+            const statusOf = function (card) {
+                if (!card) return '';
+                const el = card.querySelector('.status');
+                const txt = el ? el.textContent : card.textContent;
+                if (txt.indexOf('已签收') !== -1) return '已签收';
+                if (txt.indexOf('待揽收') !== -1) return '待揽收';
+                return '';
+            };
+            const n = cardsOf().length;
+            checks.push({
+                name: '渲染出 1 张运单卡',
+                ok: n === 1,
+                detail: n === 1 ? '卡片已出现'
+                    : (n === 0 ? '一张卡都没有：先检查 TODO_E 的注册语句写没写，再看标签写没写'
+                        : '现在有 ' + n + ' 张，卡片最外层 class 要用 waybill-card')
+            });
+            const s0 = statusOf(cardsOf()[0]);
+            checks.push({
+                name: '状态初始是「待揽收」',
+                ok: s0 === '待揽收',
+                detail: s0 ? '读到「' + s0 + '」' : '没读到状态文字，检查 .status 那一行'
+            });
+            const card = cardsOf()[0];
+            const btn = card ? (card.querySelector('.sign-btn') || card.querySelector('button')) : null;
+            if (btn) btn.click();
+            await tick();
+            const s1 = statusOf(cardsOf()[0]);
+            let btnDetail;
+            if (s1) {
+                btnDetail = '点完读到「' + s1 + '」';
+            } else if (!btn) {
+                btnDetail = '卡片里没有按钮：按钮上的 v-if 依赖 status，先把模板里的数据名和 setup 补好';
+            } else {
+                btnDetail = '点完没读到状态文字';
+            }
+            checks.push({
+                name: '点「确认签收」后变成「已签收」',
+                ok: s1 === '已签收',
+                detail: btnDetail
+            });
+            const stillHasBtn = !!(cardsOf()[0] && cardsOf()[0].querySelector('.sign-btn'));
+            checks.push({
+                name: '签收后按钮消失',
+                ok: !stillHasBtn,
+                detail: stillHasBtn ? '状态变了但按钮还在，检查模板里按钮那行的 v-if' : '按钮已隐藏，签收只能做一次'
+            });
+            return { checks: checks };
+        }
+    },
+    {
+        no: 2,
+        title: '运单卡组件复用',
+        kind: 'component',
+        file: 'p4-1-2.html',
+        targetSrc: '/previews/p4-1-module2.html',
+        prop: 'waybillCard',
+        holeTip: '根模板里的三个组件标签（TODO_A）',
+        needB: true,
+        blockKey: 'A',
+        codeTemplate: `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <title>第 2 关 · 运单卡组件复用</title>
+    <style>
+        body { font-family: "Microsoft YaHei", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 14px; }
+        .wrap { max-width: 480px; margin: 0 auto; }
+        .panel { background: #fff; border: 1px solid #DFEDE8; border-radius: 10px; padding: 14px 16px; }
+        .panel h3 { font-size: 12.5px; color: #3E8F83; letter-spacing: 1px; margin-bottom: 10px; }
+        .cards { display: flex; flex-direction: column; gap: 10px; }
+        .waybill-card { border: 1px solid #DFEDE8; border-radius: 9px; padding: 12px 14px; background: #FBFEFD; }
+        .waybill-card .no { font-size: 12px; color: #93A8A3; margin-bottom: 6px; }
+        .waybill-card .name { font-size: 14px; font-weight: 700; }
+        .waybill-card .status { display: inline-block; font-size: 12px; color: #E8574F; background: #FDEDEB; border-radius: 4px; padding: 1px 8px; margin: 8px 0; }
+        .waybill-card .sign-btn { margin-top: 8px; padding: 6px 13px; border: none; border-radius: 6px; background: #3E8F83; color: #fff; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+        .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 8px; }
+    </style>
+</head>
+<body>
+    <div class="wrap" id="app">
+        <div class="panel">
+            <h3>今日运单</h3>
+            <div class="cards">
+                <!-- TODO_A 在这里写三个标签，一行一个：<waybill-card></waybill-card> -->
+                <!-- TODO_A_END -->
+            </div>
+            <p class="tip">同一个组件，标签写几个就出现几张卡，每张卡各管各的状态。</p>
+        </div>
+    </div>
+
+    <!-- 模板仓库：结构已经写好了，这一关不用改它 -->
+    <template id="waybill-card-tpl">
+        <div class="waybill-card">
+            <div class="no">运单号 WX20261201001</div>
+            <div class="name">收件人 张明</div>
+            <div class="status">{{ status }}</div>
+            <button v-if="status === '待揽收'" class="sign-btn" @click="sign">确认签收</button>
+        </div>
+    </template>
+
+    <!-- vue.global.js 与本文件放在同一目录时，把路径改成 ./vue.global.js -->
+    <script src="../vue.global.js"><\/script>
+    <script>
+        const { createApp, ref } = Vue;
+
+        // 组件对象已经写好了，这一关不用改它：模板外置，setup 造状态
+        const WaybillCard = {
+            template: '#waybill-card-tpl',
+            setup: function () {
+                const status = ref("待揽收");
+                function sign() {
+                    status.value = "已签收";
+                }
+                return { status: status, sign: sign };
+            }
+        };
+
+        // 全局注册上一关已经练过，这一关写好了：把 WaybillCard 登记成 waybill-card 标签
+        const app = createApp({});
+        app.component('waybill-card', WaybillCard);
+        app.mount("#app");
+    <\/script>
+</body>
+</html>`,
+        goal: '注册和模板都已经写好，这一关只做一件事：在页面上把 waybill-card 标签写三次，得到三张各管各状态的运单卡',
+        points: [
+            '组件已经注册好了：app.component(\'waybill-card\', WaybillCard)，标签名就是 waybill-card',
+            '模板也外置好了：组件对象的 template 指向 <template id="waybill-card-tpl">',
+            'TODO_A：在根模板 .cards 里写三行 <waybill-card></waybill-card>',
+            '标签写几个就出现几张卡，每张卡各管各的 status：点第 1 张，另外两张不受影响'
+        ],
+        hints: {
+            1: '这一关组件对象、模板、注册都写好了，只剩一个空：在 HTML 的 TODO_A 处把 <waybill-card></waybill-card> 写三遍。组件只登记了一次，标签写几个就复用它几次，每张卡各自拥有一份 status。',
+            2: '模板里写三行：\n<waybill-card></waybill-card>\n<waybill-card></waybill-card>\n<waybill-card></waybill-card>',
+            3: '完整写法：\n<div class="cards">\n    <waybill-card></waybill-card>\n    <waybill-card></waybill-card>\n    <waybill-card></waybill-card>\n</div>\n\n注意：注册语句 app.component(\'waybill-card\', WaybillCard) 已经写好了，不用再写一遍。'
+        },
+        check: async function (win, doc, tick) {
+            const checks = [];
+            const cardsOf = function () { return doc.querySelectorAll('.waybill-card'); };
+            const statusOf = function (card) {
+                if (!card) return '';
+                const el = card.querySelector('.status');
+                const txt = el ? el.textContent : card.textContent;
+                if (txt.indexOf('已签收') !== -1) return '已签收';
+                if (txt.indexOf('待揽收') !== -1) return '待揽收';
+                return '';
+            };
+            const n = cardsOf().length;
+            checks.push({
+                name: '渲染出 3 张运单卡',
+                ok: n === 3,
+                detail: n === 3 ? '三张卡都出现了' : '现在有 ' + n + ' 张，检查 .cards 里的标签写了几行'
+            });
+            const init = [0, 1, 2].map(function (i) { return statusOf(cardsOf()[i]); });
+            checks.push({
+                name: '三张卡初始都是「待揽收」',
+                ok: init.length === 3 && init[0] === '待揽收' && init[1] === '待揽收' && init[2] === '待揽收',
+                detail: init.join('、') || '没读到状态'
+            });
+            const c0 = cardsOf()[0];
+            const btn = c0 ? (c0.querySelector('.sign-btn') || c0.querySelector('button')) : null;
+            if (btn) btn.click();
+            await tick();
+            const after = [0, 1, 2].map(function (i) { return statusOf(cardsOf()[i]); });
+            checks.push({
+                name: '点第 1 张，只有它变成「已签收」',
+                ok: after[0] === '已签收' && after[1] === '待揽收' && after[2] === '待揽收',
+                detail: after.join('、') || '没读到状态'
+            });
+            const btnState = [0, 1, 2].map(function (i) {
+                const c = cardsOf()[i];
+                return !!(c && c.querySelector('.sign-btn'));
+            });
+            checks.push({
+                name: '只有第 1 张的签收按钮消失',
+                ok: btnState[0] === false && btnState[1] === true && btnState[2] === true,
+                detail: btnState[0] === false && btnState[1] === true && btnState[2] === true
+                    ? '第 1 张按钮没了，另两张还在'
+                    : '三张按钮状态是 ' + btnState.map(function (b) { return b ? '在' : '没了'; }).join('、') + '，检查模板里按钮那行的 v-if'
+            });
+            return { checks: checks };
+        }
+    },
+    {
+        no: 3,
+        title: '组件的注册范围',
+        kind: 'component',
+        file: 'p4-1-3.html',
+        targetSrc: '/previews/p4-1-module3.html',
+        prop: 'waybillList',
+        holeTip: '列表组件的局部注册与模板（TODO_A）、把列表组件注册成标签（TODO_B）、根模板里使用列表标签（TODO_C）',
+        needE: true,
+        needD: true,
+        regKey: 'B',
+        tagKey: 'C',
+        regTip: "在 TODO_B 处把列表组件注册成 waybill-list 标签：app.component('waybill-list', WaybillList);",
+        tagTip: '在根模板「运单列表」下面写一行 <waybill-list></waybill-list>，把列表组件摆到页面上',
+        codeTemplate: `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <title>第 3 关 · 组件的注册范围</title>
+    <style>
+        body { font-family: "Microsoft YaHei", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 14px; }
+        .wrap { max-width: 480px; margin: 0 auto; }
+        .panel { background: #fff; border: 1px solid #DFEDE8; border-radius: 10px; padding: 14px 16px; }
+        .panel h3 { font-size: 12.5px; color: #3E8F83; letter-spacing: 1px; margin-bottom: 10px; }
+        .waybill-list { display: flex; flex-direction: column; gap: 10px; }
+        .waybill-card { border: 1px solid #DFEDE8; border-radius: 9px; padding: 12px 14px; background: #FBFEFD; }
+        .waybill-card .no { font-size: 12px; color: #93A8A3; margin-bottom: 6px; }
+        .waybill-card .name { font-size: 14px; font-weight: 700; }
+        .waybill-card .status { display: inline-block; font-size: 12px; color: #E8574F; background: #FDEDEB; border-radius: 4px; padding: 1px 8px; margin: 8px 0; }
+        .waybill-card .sign-btn { margin-top: 8px; padding: 6px 13px; border: none; border-radius: 6px; background: #3E8F83; color: #fff; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+        .stray { border: 2px dashed #E8574F; border-radius: 9px; padding: 10px; margin-top: 12px; min-height: 62px; background: #FDF3F2; }
+        .stray-badge { display: inline-block; font-size: 11px; font-weight: 700; color: #fff; background: #E8574F; border-radius: 4px; padding: 1px 7px; margin-bottom: 6px; }
+        .stray-cap { font-size: 12px; color: #B4574F; line-height: 1.7; }
+        .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 8px; }
+    </style>
+</head>
+<body>
+    <div class="wrap" id="app">
+        <div class="panel">
+            <h3>运单列表</h3>
+            <!-- TODO_C 在这里写一行列表组件标签，把列表摆到页面上（写 <waybill-list></waybill-list>） -->
+            <!-- TODO_C_END -->
+
+            <div class="stray">
+                <span class="stray-badge">✗ 错误示范</span>
+                <!-- ❌ 错误示范：这一行 <waybill-card> 别写在这儿，根组件没登记它，渲染不出来 -->
+                <waybill-card></waybill-card>
+                <span class="stray-cap">这一行标签写在根组件里，但 waybill-card 只登记给了列表组件，所以这里渲染不出卡片。</span>
+            </div>
+            <p class="tip">列表里的卡片是正确用法；标着「✗ 错误示范」的这一段，别照它写。</p>
+        </div>
+    </div>
+
+    <!-- vue.global.js 与本文件放在同一目录时，把路径改成 ./vue.global.js -->
+    <script src="../vue.global.js"><\/script>
+    <script>
+        const { createApp, ref } = Vue;
+
+        // 组件对象已经写好了，这一关不用改它
+        const WaybillCard = {
+            template: \`
+                <div class="waybill-card">
+                    <div class="no">运单号 WX20261201001</div>
+                    <div class="name">收件人 张明</div>
+                    <div class="status">{{ status }}</div>
+                    <button v-if="status === '待揽收'" class="sign-btn" @click="sign">确认签收</button>
+                </div>
+            \`,
+            setup: function () {
+                const status = ref("待揽收");
+                function sign() {
+                    status.value = "已签收";
+                }
+                return { status: status, sign: sign };
+            }
+        };
+
+        const WaybillList = {
+            // TODO_A 在这里写列表组件：
+            //   ① 用 components 把 waybill-card 局部注册进来（只登记给这个列表组件）
+            //   ② template 里用一个 class="waybill-list" 的 div 包住两张 <waybill-card> 标签
+            // TODO_A_END
+        };
+
+        // 列表组件本身要出现在页面上，所以它也要注册成标签
+        const app = createApp({});
+        // TODO_B 在这里把列表组件全局注册成 waybill-list 标签（格式：app.component('标签名', 组件对象);）
+        // TODO_B_END
+        app.mount("#app");
+    <\/script>
+</body>
+</html>`,
+        goal: '写三处：列表组件本体、把列表组件注册成 waybill-list 标签、在根模板里用一次标签；代码里标着「✗ 错误示范」的 waybill-card 不要照它写',
+        points: [
+            'TODO_A：列表组件里用 components 局部注册 waybill-card，模板用 class="waybill-list" 包住两张卡',
+            'TODO_B：把列表组件注册成标签：app.component(\'waybill-list\', WaybillList);',
+            'TODO_C：在根模板「运单列表」下面写一行 <waybill-list></waybill-list>，列表才会出现',
+            '代码里标着「✗ 错误示范」的那段 <waybill-card> 别照写：根组件没登记 waybill-card，写在这里也渲染不出来'
+        ],
+        hints: {
+            1: '这一关要写三处：① TODO_A 列表组件本体——用 components 局部注册 waybill-card，模板用 .waybill-list 包住两张卡；② TODO_B 把列表组件注册成 waybill-list，页面上的 <waybill-list> 才认得出它；③ TODO_C 在根模板「运单列表」下面写一行 <waybill-list></waybill-list>。代码里标着「✗ 错误示范」的那段 <waybill-card> 是反面例子：它写在根组件里，而根组件没登记 waybill-card，所以渲染不出来，也别把 waybill-card 注册给整个应用。',
+            2: '列表组件（TODO_A）：\nconst WaybillList = {\n    components: { \'waybill-card\': WaybillCard },\n    template: `\n        <div class="waybill-list">\n            <waybill-card></waybill-card>\n            <waybill-card></waybill-card>\n        </div>\n    `\n};\n\n注册这一行（TODO_B）：\napp.component(\'waybill-list\', WaybillList);\n\n根模板里写（TODO_C）：\n<waybill-list></waybill-list>',
+            3: '完整写法：\n// TODO_A：列表组件\nconst WaybillList = {\n    components: { \'waybill-card\': WaybillCard },\n    template: `\n        <div class="waybill-list">\n            <waybill-card></waybill-card>\n            <waybill-card></waybill-card>\n        </div>\n    `\n};\n\n// TODO_B：把列表组件注册成标签\nconst app = createApp({});\napp.component(\'waybill-list\', WaybillList);\napp.mount("#app");\n\n<!-- TODO_C：根模板里用一次列表标签 -->\n<waybill-list></waybill-list>'
+        },
+        check: async function (win, doc, tick) {
+            const checks = [];
+            const inList = doc.querySelectorAll('.waybill-list .waybill-card').length;
+            checks.push({
+                name: '列表里渲染出 2 张运单卡',
+                ok: inList === 2,
+                detail: inList === 2 ? '两张卡都在列表里' : '现在有 ' + inList + ' 张，先看列表组件有没有注册成 waybill-list，再检查局部注册和两个标签'
+            });
+            const stray = doc.querySelectorAll('.stray .waybill-card').length;
+            checks.push({
+                name: '根组件里那一行标签没有渲染出卡片',
+                ok: stray === 0,
+                detail: stray
+                    ? '渲染出了 ' + stray + ' 张——说明你把 waybill-card 登记给了整个应用，这一关要的是只登记给列表组件'
+                    : '没有渲染，符合预期：范围之外用不了'
+            });
+            return { checks: checks };
+        }
+    }
+];
+
 /* ==================== 按 section 分组的关卡索引 ==================== */
 window.LEVELS_BY_SECTION = {
     'p3-1': P3_1_LEVELS,
-    'p3-3': P3_3_LEVELS
+    'p3-3': P3_3_LEVELS,
+    'p4-1': P4_1_LEVELS
 };
 
 /* 向后兼容：默认指向 p3-1 */
@@ -974,5 +1386,10 @@ window.LEVEL_TALK = {
         '第 1 关：onMounted 是"页面渲染完成后自动执行"的钩子。你要在里面把"上次寄件人"的信息重新带出来，让用户不用每次重填。',
         '第 2 关：数据一变，页面重新渲染完成，onUpdated 就会触发一次。这关用计数器记录"件数改动了几次"，顺便看清一个坑：计数器自己也是响应式数据，直接在里面 ++ 会无限触发，得先判断件数有没有变。',
         '第 3 关：onMounted 里启动一个 setInterval 让时钟每秒跳一次。注意：组件被卸载时（比如点"离开寄件页"）必须用 clearInterval 清掉，否则即使组件没了定时器还在后台跑，这叫"内存泄漏"。'
+    ],
+    'p4-1': [
+        '第 1 关：先把「一张运单卡」写成一个组件对象——setup 造一份「待揽收」的状态，template 指向写好的模板，再把它注册成 waybill-card 标签，页面上写一次标签就能看到这张卡。',
+        '第 2 关：注册上一关已经练过了，这一关只做一件事——组件登记了一次，标签写几个就复用它几次，三张卡各管各的状态。',
+        '第 3 关：这是难点。先把列表组件注册成 waybill-list 标签，让它出现在页面上；再让它把运单卡只登记给自己——列表里两张卡正常，根组件里那一行同样的标签没登记，就显示不出来。谁登记，谁才能用。'
     ]
 };

@@ -131,6 +131,10 @@ body {
 }
 .mode-seg button:hover { background: var(--brand-soft); }
 .mode-seg button.on { background: var(--brand-soft); border-color: var(--brand); color: var(--brand-deep); font-weight: 600; }
+/* 强制闯关：只保留一个「闯关模式」，占满整行且不可点击 */
+.mode-seg.single button { flex: 1 1 100%; }
+.mode-seg button:disabled { cursor: default; }
+.mode-note { margin: 0 14px 8px; padding: 8px 10px; background: var(--brand-soft); border: 1px solid var(--line); border-radius: 8px; font-size: 12px; color: var(--ink2); line-height: 1.7; }
 
 /* ---- 中栏 ---- */
 .chat { flex: 0 0 430px; overflow: hidden; transition: flex-basis .18s ease; }
@@ -269,8 +273,20 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
     padding: 2px 7px; border-radius: 4px; font-weight: 700; letter-spacing: 0.5px;
 }
 .task-name { font-size: 13.5px; font-weight: 700; color: var(--brand-deep); }
+/* 点击标题整行可收起/展开，把空间让给代码编辑区 */
+.task-title-bar { align-items: center; cursor: pointer; user-select: none; }
+.task-fold {
+    margin-left: auto; font-size: 11px; font-weight: 600; color: var(--brand-deep);
+    background: #fff; border: 1px solid #CDE6DF; border-radius: 10px;
+    padding: 1px 8px; line-height: 1.6;
+}
+.task-card.folded { padding-bottom: 8px; }
+.task-card.folded .task-title { margin-bottom: 0; }
 .task-rows { display: flex; flex-direction: column; gap: 3px; font-size: 11.5px; color: var(--ink2); line-height: 1.75; }
 .task-row b { color: var(--ink); font-weight: 600; }
+/* 通关要点：一个意思一行，不挤在一起 */
+.task-points { margin: 2px 0 0; padding-left: 16px; }
+.task-points li { margin: 1px 0; }
 .task-row code {
     background: #fff; border: 1px solid #B8D7CE; border-radius: 3px;
     padding: 0 5px; font-family: Consolas, Monaco, monospace;

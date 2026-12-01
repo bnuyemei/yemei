@@ -143,47 +143,6 @@ function buildPainPreview(holes) {
     ].join('\n');
 }
 
-/* ---- 预览 B：用组件的版本（小V写好的成品代码，学生只看不写，并埋探针检验隔离） ---- */
-function buildCompPreview() {
-    return [
-        '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">',
-        '<title>打卡器 · 用组件</title>',
-        '<style>' + previewStyle() + '</style></head><body>',
-        '<div id="app">',
-        '  <h1>学习打卡墙</h1>',
-        '  <p class="sub">三个标签 = 三个打卡器，模具只写了一次</p>',
-        '  <checkin-card></checkin-card>',
-        '  <checkin-card></checkin-card>',
-        '  <checkin-card></checkin-card>',
-        '</div>',
-        '<script src="vue.global.js"><\/script>',
-        '<script>',
-        'const { createApp, ref } = Vue;',
-        'const CheckinCard = {',
-        '  template: `',
-        '    <div class="checkin">',
-        '      <h3>每日打卡</h3>',
-        '      <p class="num">今日 <span>{{ count }}</span> 次</p>',
-        '      <button @click="add">打 卡</button>',
-        '    </div>',
-        '  `,',
-        '  setup: function () {',
-        '    const count = ref(0);',
-        '    function add() {',
-        '      count.value++;',
-        '    }',
-        '    return { count: count, add: add };',
-        '  }',
-        '};',
-        'const app = createApp({});',
-        "app.component('checkin-card', CheckinCard);",
-        'app.mount("#app");',
-        '<\/script>',
-        probeScript('comp-result'),
-        '</body></html>'
-    ].join('\n');
-}
-
 /* ==================== Vue 应用 ==================== */
 createApp({
     setup() {
@@ -193,7 +152,7 @@ createApp({
             student: readStudent(),
             sectionId: 'p4-1',
             step: 1,
-            phase: 'intro',     // intro -> pain -> reflect -> concept -> wrap
+            phase: 'intro',     // intro -> pain -> reflect -> concept（讲完概念和好处就结束）
             messages: [],
             painHoles: ['', '', '', ''],
             draft: '',
@@ -214,15 +173,12 @@ createApp({
         const showPainCard = computed(function () {
             return state.phase === 'intro' || state.phase === 'pain' || state.phase === 'reflect';
         });
-        const showCompCard = computed(function () {
-            return state.phase === 'concept' || state.phase === 'wrap';
-        });
         const workTip = computed(function () {
             switch (state.phase) {
                 case 'intro': return '先看右边要做出来的样子';
                 case 'pain': return '照着第一块补齐后两块，再点「运行预览」';
                 case 'reflect': return '数一数右边代码里 count 重复了几套';
-                case 'concept': return '右边是小V写好的组件版，会自动跑给你看';
+                case 'concept': return '导学马上结束';
                 default: return '导学已完成';
             }
         });
@@ -239,7 +195,6 @@ createApp({
         };
 
         let chain = Promise.resolve();
-        let compRetry = 0;
 
         function scrollBottom() {
             nextTick(function () {
@@ -344,15 +299,6 @@ createApp({
             /* 结果由 iframe 探针通过 postMessage 回传，在 onPainResult 里处理 */
         }
 
-        /* ---------- 组件版演示：代码是小V写好的，学生只看不写 ---------- */
-        function runCompDemo() {
-            if (state.phase !== 'concept' || state.running) return;
-            state.previewHtml = buildCompPreview();
-            state.running = true;
-            setTimeout(function () { state.running = false; }, 300);
-            /* 结果由 iframe 探针通过 postMessage 回传，在 onCompResult 里处理 */
-        }
-
         /* ---------- 幕3：反思重复 ---------- */
         function startReflect() {
             const askMsg = pushAsk('刚才你已经抄了两遍。现在数数右边代码里，`count` 这个变量一共出现了几套？', ['1 套', '2 套', '3 套'], function (i) {
@@ -384,21 +330,15 @@ createApp({
             });
         }
 
-        /* ---------- 幕4：认识组件（小V演示，学生只看不写） ---------- */
+        /* ---------- 幕4：引出组件（只讲概念与好处，不讲语法） ---------- */
         function startConcept() {
             state.phase = 'concept';
             state.step = 4;
-            compRetry = 0;
-            coachSay('组件就是来解决这个的。把「一个打卡器」做成一个模具：模具里自带一份 count 和一个 +1 函数，定义一次就好。')
+            coachSay('你现在应该体会到了：三块卡片长得一样，可结构、数据、函数还得各写一份。重复的其实是「一整块东西」。')
                 .then(function () {
-                    return coachSay('右边是小V写好的组件版代码，你只管看形状，不用动手：上面定义了一个 `CheckinCard` 模具，下面只要写三个 `<checkin-card>` 标签，页面上就有三个打卡器了。');
+                    return coachSay('如果把这一整块打包起来，写一次、到处用，这种可以反复使用的整体就叫**组件**。它有两个好处：一是**复用**——写好一次，页面里想用几处就用几处；二是**隔离**——每一处各带一份数据，点这个不影响那个。');
                 })
-                .then(function () {
-                    return coachSay('我先跑一遍给你看。注意看两件事：`count` 只在模具里写了一次，页面却有三个打卡器；三个打卡器各有各的次数。');
-                })
-                .then(function () {
-                    runCompDemo();
-                });
+                .then(finish);
         }
 
         /* ---------- 探针回传：检查「不用组件」三块是不是真的各管各的 ---------- */
@@ -431,62 +371,11 @@ createApp({
             coachSay('我自动在第 1 块点了两次、第 2 块点了一次，第 3 块没点，但三块实际增加的次数是 ' + delta.join('、') + '，没有做到点哪块就只更新哪块。检查第二、三块：显示的是不是各自的 `count2`、`count3`，按钮绑的是不是各自的 `add2`、`add3`。');
         }
 
-        /* ---------- 探针回传：检验组件版是否做到隔离（演示代码由小V预置，失败只重跑一次） ---------- */
-        function onCompResult(d) {
-            if (state.phase !== 'concept') return;
-            if (!d.ok) {
-                if (compRetry < 1) {
-                    compRetry++;
-                    coachSay('这次预览没跑起来，我再跑一遍。')
-                        .then(runCompDemo);
-                } else {
-                    coachSay('预览有点问题，你可以点下面「再跑一次」自己看看效果。不影响结论：组件版里 `count` 只写了一次，三个打卡器却各有各的次数。')
-                        .then(startWrap);
-                    state.phase = 'wrap';
-                    state.step = 5;
-                }
-                return;
-            }
-            const before = d.before || [0, 0, 0];
-            if (before[0] !== 0 || before[1] !== 0 || before[2] !== 0) {
-                coachSay('刚打开预览时，三个打卡器的次数都是 0，现在是 ' + before.join('、') + '——每个组件实例都从自己的一份 `ref(0)` 开始。');
-            }
-            const delta = d.delta || [0, 0, 0];
-            const perfect = delta[0] === 2 && delta[1] === 1 && delta[2] === 0;
-            if (perfect) {
-                state.phase = 'wrap';
-                state.step = 5;
-                coachSay('看到了吧：三个打卡器一开始都是 0。我在第一个点了 2 次、第二个点了 1 次，第三个没点。前两个只更新了自己的次数，第三个保持不变，各管各的，这就是「隔离」。')
-                    .then(function () {
-                        return coachSay('而且整个 count 只在模具里写了一次，却用在三个打卡器上——这就是「复用」。组件的两大好处，你刚刚亲眼看到了。');
-                    })
-                    .then(startWrap);
-                return;
-            }
-            coachSay('我自动在第一个点了 2 次、第二个点了 1 次，第三个没点，但三块实际增加的次数是 ' + delta.join('、') + '。这套代码是本该各管各的，可能是预览加载慢了一下，你点「再跑一次」看看。');
-        }
-
-        /* ---------- 幕5：收束 + 钩子 ---------- */
-        function startWrap() {
-            const askMsg = pushAsk('组件给你带来的两个核心好处是？',
-                ['复用（定义一次用多次）+ 隔离（每个实例各管各的数据）', '跑得更快 + 页面更美观', '代码更少 + 再也不会有 bug'],
-                function (i) {
-                    if (i === 0) {
-                        coachSay('没错。复用让你少写重复代码，隔离让每个实例的数据互不干扰——这就是组件存在的意义。')
-                            .then(finish);
-                    } else {
-                        askMsg.answered = false;
-                        askMsg.picked = -1;
-                        coachSay('再想想：刚才三个打卡器，count 只写了一次却用了三次（这是？），而且点第一个不影响第二个（这是？）。');
-                    }
-                });
-        }
-
         function finish() {
             state.completed = true;
             state.replaying = false;
             localStorage.setItem(guideDoneKey(state.sectionId), 'done');
-            coachSay('导学完成！你已经认识了组件：一个模具、注册一下、写几个标签，就能复用出多个互不干扰的实例。具体怎么写代码不在这里动手——「助学」里的技能点学习，小V会一行一行写给你看。', { fast: true });
+            coachSay('导学完成！组件是什么、有什么好处，你现在已经清楚了。至于怎么写、怎么注册、怎么用标签，属于语法和用法——去「助学 · 技能点学习」，小V会一行一行写给你看。', { fast: true });
         }
 
         /* ---------- 学生自由提问 ---------- */
@@ -550,7 +439,6 @@ createApp({
         window.addEventListener('message', function (e) {
             const d = e.data || {};
             if (d.type === 'pain-result') onPainResult(d);
-            if (d.type === 'comp-result') onCompResult(d);
         });
 
         boot();
@@ -560,10 +448,8 @@ createApp({
             canWrite: canWrite,
             canFill: canFill,
             showPainCard: showPainCard,
-            showCompCard: showCompCard,
             workTip: workTip,
             run: run,
-            runCompDemo: runCompDemo,
             pick: pick,
             ask: ask,
             resetHoles: resetHoles,

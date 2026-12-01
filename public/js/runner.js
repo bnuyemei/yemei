@@ -22,16 +22,19 @@ window.Runner = (function () {
     }
 
     // 预览页在 srcdoc 里跑，外链脚本会被拦，所以由父页面把 Vue 注入进去，再执行页内的启动脚本
-    function assemble(html, codeA, codeB) {
+    function assemble(html, codeA, codeB, codeC, codeD, codeE) {
         // 用 split/join，避免学生代码里的 $ 被当成替换模式
         // 只替换占位符本身，保留外面那对 {{ }}，这样填属性名就能变成插值表达式
         return html.split('/*__BLANK_A__*/').join(codeA || '')
-            .split('__BLANK_B__').join(codeB || '');
+            .split('__BLANK_B__').join(codeB || '')
+            .split('__BLANK_C__').join(codeC || '')
+            .split('__BLANK_D__').join(codeD || '')
+            .split('__BLANK_E__').join(codeE || '');
     }
 
-    function mount(level, codeA, codeB) {
+    function mount(level, codeA, codeB, codeC, codeD, codeE) {
         return Promise.all([fetchLevel(level.file), getVueSource()]).then(function (arr) {
-            const full = assemble(arr[0], codeA, codeB);
+            const full = assemble(arr[0], codeA, codeB, codeC, codeD, codeE);
             const vueSrc = arr[1];
             return new Promise(function (resolve) {
                 let settled = false;
@@ -144,15 +147,149 @@ window.Runner = (function () {
         return { ok: true, why: '' };
     }
 
-    function renderInto(level, codeA, codeB) {
-        return mount(level, codeA, codeB);
+    function renderInto(level, codeA, codeB, codeC, codeD, codeE) {
+        return mount(level, codeA, codeB, codeC, codeD, codeE);
+    }
+
+    /**
+     * 组件关卡评测：学生写的是组件对象 / 注册语句 / 局部注册，
+     * 没有「模板绑定」这一处空，判对错完全靠真实挂载后读 DOM + 点按钮看变化。
+     * 每关在 levels.js 里提供 check(win, doc, tick)，返回 { checks, cases }。
+     */
+    async function evaluateComponent(level, codeA, codeB, codeC, codeD, codeE) {
+        const checks = [];
+        const cases = [];
+
+        // 有的关卡要求学生在根模板里自己写组件标签
+        if (level.needD) {
+            const tagFilled = norm(codeD) !== '';
+            checks.push({
+                name: '页面里写了组件标签',
+                ok: tagFilled,
+                detail: tagFilled ? '已写：' + norm(codeD) : '根模板里还没写组件标签，组件没摆到页面上'
+            });
+            if (!tagFilled) {
+                return {
+                    passed: false, checks, cases,
+                    failReason: '组件标签还没写：' + (level.tagTip || '在根模板 .cards 里写一行 <waybill-card></waybill-card>')
+                };
+            }
+        }
+
+        // 有的关卡还要求填「模板引用 id」（template: '#xxx'）
+        if (level.needC) {
+            const idFilled = norm(codeC) !== '';
+            checks.push({
+                name: '模板引用 id 已填写',
+                ok: idFilled,
+                detail: idFilled ? '已引用：# ' + norm(codeC) : "组件对象里的 template 还写着 '#TODO_C'，要换成上面 template 标签的 id"
+            });
+            if (!idFilled) {
+                return {
+                    passed: false, checks, cases,
+                    failReason: "组件对象里 template 后面的 id 还没填，去上面 <template id=\"...\"> 抄过来"
+                };
+            }
+        }
+
+        // 有的关卡还要求学生自己写全局注册语句（app.component(...)）
+        if (level.needE) {
+            const regFilled = /\.component\s*\(/.test(codeE || '');
+            checks.push({
+                name: '组件已全局注册',
+                ok: regFilled,
+                detail: regFilled ? '已注册：' + norm(codeE) : 'TODO_E 处还是空的，组件没登记成标签'
+            });
+            if (!regFilled) {
+                return {
+                    passed: false, checks, cases,
+                    failReason: '还没注册：' + (level.regTip || "在 TODO_E 处写 app.component('waybill-card', WaybillCard);")
+                };
+            }
+        }
+
+        // 有的关卡只要求学生写模板里的组件标签（组件对象和注册都已给好）
+        if (level.needB) {
+            const tagsFilled = norm(codeB) !== '';
+            checks.push({
+                name: '页面里写了组件标签',
+                ok: tagsFilled,
+                detail: tagsFilled ? '已写：' + norm(codeB) : '根模板的 .cards 里还是空的，组件没摆到页面上'
+            });
+            if (!tagsFilled) {
+                return {
+                    passed: false, checks, cases,
+                    failReason: '组件标签还没写：在根模板 .cards 里写三行 <waybill-card></waybill-card>'
+                };
+            }
+        }
+
+        const filled = norm(codeA) !== '' || norm(codeB) !== '';
+        checks.push({
+            name: '代码区已填写',
+            ok: filled,
+            detail: filled ? '已填写' : '挖空处还是空的'
+        });
+        if (!filled) {
+            return {
+                passed: false, checks, cases,
+                failReason: '代码区还是空的，先把这一关要写的组件代码补上'
+            };
+        }
+
+        const mounted = await mount(level, codeA, codeB, codeC, codeD, codeE);
+        if (!mounted.ok) {
+            checks.push({ name: '代码能正常运行', ok: false, detail: mounted.message });
+            return {
+                passed: false, checks, cases,
+                failReason: '代码没能运行起来：' + mounted.message
+            };
+        }
+        checks.push({ name: '代码能正常运行', ok: true, detail: '页面已成功挂载' });
+
+        const win = frame.contentWindow;
+        const doc = frame.contentDocument;
+        const tick = function () {
+            return new Promise(function (r) { setTimeout(r, 40); });
+        };
+
+        let res = { checks: [], cases: [] };
+        try {
+            if (typeof level.check === 'function') {
+                res = await level.check(win, doc, tick);
+            }
+        } catch (e) {
+            checks.push({ name: '检查过程出错', ok: false, detail: String(e && e.message ? e.message : e) });
+        }
+        (res.checks || []).forEach(function (c) { checks.push(c); });
+        (res.cases || []).forEach(function (c) { cases.push(c); });
+
+        const failed = checks.filter(function (c) { return !c.ok; })[0];
+        const caseFail = cases.filter(function (c) { return !c.ok; })[0];
+        const passed = !failed && !caseFail;
+
+        let failReason = '';
+        if (!passed) {
+            if (failed) {
+                failReason = failed.name + (failed.detail ? '：' + failed.detail : '');
+            } else if (caseFail) {
+                failReason = '「' + caseFail.name + '」：' + (caseFail.detail || '');
+            }
+        }
+
+        return { passed: passed, checks: checks, cases: cases, failReason: failReason };
     }
 
     /**
      * 评测一关
      * 返回 { passed, checks, cases, failReason, stars }
      */
-    async function evaluate(level, codeA, codeB) {
+    async function evaluate(level, codeA, codeB, codeC, codeD, codeE) {
+        // 组件关卡走单独的判定：没有模板绑定空，靠真实渲染结果判断
+        if (level.kind === 'component') {
+            return evaluateComponent(level, codeA, codeB, codeC, codeD, codeE);
+        }
+
         const checks = [];
         const cases = [];
 

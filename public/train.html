@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>助训 · 编码闯关</title>
-<link rel="stylesheet" href="/css/main.css?v=30" />
+<link rel="stylesheet" href="/css/main.css?v=33" />
 </head>
 <body>
 <div id="app" v-cloak>
@@ -35,10 +35,15 @@
                         {{ menuCollapsed ? '»' : '«' }}
                     </button>
                 </div>
-                <!-- 助训模式切换：闯关按顺序解锁，自由通关任选关卡，成绩两边通用 -->
-                <div class="mode-seg" v-if="!menuCollapsed">
-                    <button :class="{ on: trainMode === 'challenge' }" title="按顺序解锁，通过上一关才能挑战下一关" @click="setMode('challenge')">🔒 闯关模式</button>
-                    <button :class="{ on: trainMode === 'free' }" title="不锁关，所有关卡任你挑战，成绩照常记录" @click="setMode('free')">🧭 自由通关</button>
+                <!-- 助训模式切换：闯关按顺序解锁，自由通关任选关卡，成绩两边通用；强制闯关的任务只保留闯关模式并给出说明 -->
+                <div class="mode-seg" :class="{ single: sectionUi.forceChallenge }" v-if="!menuCollapsed">
+                    <button :class="{ on: trainMode === 'challenge' }" :disabled="!!sectionUi.forceChallenge"
+                            :title="sectionUi.forceChallenge ? '本任务关卡有先后顺序，只能按顺序闯关' : '按顺序解锁，通过上一关才能挑战下一关'"
+                            @click="setMode('challenge')">🔒 闯关模式</button>
+                    <button v-if="!sectionUi.forceChallenge" :class="{ on: trainMode === 'free' }" title="不锁关，所有关卡任你挑战，成绩照常记录" @click="setMode('free')">🧭 自由通关</button>
+                </div>
+                <div class="mode-note" v-if="!menuCollapsed && sectionUi.forceChallenge">
+                    {{ sectionUi.forceChallengeNote }}
                 </div>
                 <div class="menu-list">
                     <div v-for="lv in allLevels" :key="lv.no"
@@ -152,20 +157,28 @@
 
                 <div class="work-body code-body" v-show="tab === 'code'">
                     <!-- 关卡任务描述卡 -->
-                    <div class="task-card">
-                        <div class="task-title">
+                    <div class="task-card" :class="{ folded: !taskCardOpen }">
+                        <div class="task-title task-title-bar" @click="taskCardOpen = !taskCardOpen">
                             <span class="task-no">第 {{ level.no }} 关</span>
                             <span class="task-name">{{ level.title }}</span>
+                            <span class="task-fold">{{ taskCardOpen ? '收起' : '展开' }}</span>
                         </div>
-                        <div class="task-rows">
+                        <div class="task-rows" v-show="taskCardOpen">
                             <div class="task-row"><b>🎯 目标：</b>{{ level.goal }}</div>
-                            <div class="task-row"><b>💡 通关要点：</b>{{ level.points.join('；') }}</div>
-                            <div class="task-row"><b>📝 {{ sectionUi.propLabel }}：</b><code>{{ level.bAnswer || level.prop }}</code>{{ sectionUi.propTip }}</div>
-                            <div class="task-row"><b>📍 模板绑定：</b>在下面代码的 <code>TODO_B</code> 位置，把 TODO_B 改成 <code>{{ level.bAnswer || level.prop }}</code></div>
+                            <div class="task-row">
+                                <b>💡 通关要点：</b>
+                                <ul class="task-points">
+                                    <li v-for="(p, pi) in level.points" :key="pi">{{ p }}</li>
+                                </ul>
+                            </div>
+                            <div class="task-row" v-if="!sectionUi.component"><b>📝 {{ sectionUi.propLabel }}：</b><code>{{ level.bAnswer || level.prop }}</code>{{ sectionUi.propTip }}</div>
+                            <div class="task-row" v-if="!sectionUi.component"><b>📍 模板绑定：</b>在下面代码的 <code>TODO_B</code> 位置，把 TODO_B 改成 <code>{{ level.bAnswer || level.prop }}</code></div>
+                            <div class="task-row" v-if="sectionUi.component"><b>🛠 本关挖空：</b>{{ level.holeTip }}</div>
                         </div>
                     </div>
 
-                    <div class="hint-line">下面是本关完整可运行的 Vue 页面（HTML 结构 + CSS 样式 + 模板 + script 全都有），可整块复制到 IDE 开发后整块粘回。只有两处挖空：TODO_A（{{ sectionUi.todoLabel }}）、TODO_B（模板绑定），其它部分原样保留。</div>
+                    <div class="hint-line" v-if="sectionUi.component">下面是本关完整可运行的 Vue 页面（HTML 结构 + CSS 样式 + 模板 + script 全都有），可整块复制到 IDE 开发后整块粘回。按代码里的 TODO 注释填写挖空处，其它部分原样保留。</div>
+                    <div class="hint-line" v-else>下面是本关完整可运行的 Vue 页面（HTML 结构 + CSS 样式 + 模板 + script 全都有），可整块复制到 IDE 开发后整块粘回。只有两处挖空：TODO_A（{{ sectionUi.todoLabel }}）、TODO_B（模板绑定），其它部分原样保留。</div>
 
                     <!-- 完整可运行的 Vue 页面代码，带语法高亮，可整块复制/粘贴 -->
                     <div class="code-box">
@@ -235,9 +248,9 @@
 </div>
 
 <script src="/vue.global.js"></script>
-<script src="/js/levels.js?v=14"></script>
-<script src="/js/runner.js?v=14"></script>
+<script src="/js/levels.js?v=21"></script>
+<script src="/js/runner.js?v=17"></script>
 <script src="/js/track.js?v=2"></script>
-<script src="/js/app.js?v=19"></script>
+<script src="/js/app.js?v=27"></script>
 </body>
 </html>

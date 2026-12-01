@@ -21,6 +21,16 @@
             propLabel: '模板里要绑定的数据',
             propTip: '（用 ref 声明，script 里取值加 .value）',
             todoLabel: '生命周期钩子'
+        },
+        'p4-1': {
+            name: '组件注册',
+            biz: '运单卡片组件封装',
+            propLabel: '本关要写的代码',
+            propTip: '（组件对象 / 注册语句 / 局部注册）',
+            todoLabel: '组件代码',
+            component: true,
+            forceChallenge: true,
+            forceChallengeNote: '必须使用闯关模式：代码有严格的前后逻辑，得按顺序一关一关来。'
         }
     };
     const SECTION_UI_CUR = SECTION_UI[SECTION_ID] || SECTION_UI['p3-1'];
@@ -302,6 +312,11 @@
             const modeConfirmOpen = ref(false);
 
             async function loadMode() {
+                // 强制闯关的任务不看服务端记录，直接定死顺序模式
+                if (SECTION_UI_CUR.forceChallenge) {
+                    trainMode.value = 'challenge';
+                    return;
+                }
                 const r = await getJSON('/api/train/mode?studentId=' + student.value.id + '&sectionId=' + SECTION_ID);
                 if (r.ok) trainMode.value = r.mode === 'free' ? 'free' : 'challenge';
             }
@@ -319,6 +334,8 @@
             }
 
             function setMode(mode) {
+                // 强制闯关的任务不提供切换
+                if (SECTION_UI_CUR.forceChallenge) return;
                 if (trainMode.value === mode) return;
                 // 切回闯关且有跳关成果时，先确认重新上锁，其余情况直接切
                 if (mode === 'challenge' && hasSkipPass()) {
@@ -375,6 +392,9 @@
             /* ---------- 代码存储（整块完整代码 + 自动提取挖空） ---------- */
             const codeA = ref('');      // 自动从 fullCode 提取，不直接给学生编辑
             const codeB = ref('');      // 同上
+            const codeC = ref('');      // 同上（组件关卡里 template 引用的 id）
+            const codeD = ref('');      // 同上（组件关卡里根模板的组件标签）
+            const codeE = ref('');      // 同上（组件关卡里的全局注册语句）
             const fullCode = ref('');   // 整块可运行 Vue setup 代码，学生直接编辑这一块
             let codeStore = {};
             const previewDot = ref(false);
@@ -533,7 +553,7 @@
 
             // 代码草稿按「学生 + 任务小节 + 模板版本」隔离：
             // 各 section 的关卡号都从 1 开始，只用学生 ID 做 key 会让 p3-3 第1关读到 p3-1 第1关的代码
-            const CODE_TEMPLATE_VER = 2;
+            const CODE_TEMPLATE_VER = 6;
             function storeKey() {
                 return 'wb_codes_' + SECTION_ID + '_v' + CODE_TEMPLATE_VER + '_' + (student.value ? student.value.id : 'guest');
             }
@@ -544,6 +564,16 @@
                 } catch (e) {
                     codeStore = {};
                 }
+            }
+
+            /** 模板指纹：模板一改，学生上次保存的旧版代码就作废，避免沿用旧结构 */
+            function tplStamp(tpl) {
+                const s = String(tpl || '').replace(/\s+/g, '');
+                let h = 0;
+                for (let i = 0; i < s.length; i++) {
+                    h = (h * 31 + s.charCodeAt(i)) | 0;
+                }
+                return s.length + ':' + h;
             }
 
             /** 从 position 处的左括号开始，按括号配平找配对的右括号，跳过字符串和注释内容 */
@@ -611,8 +641,46 @@
                 return out;
             }
 
+            /** 组件关卡里 template: '#xxx' 的 id，学生没填时返回空 */
+            function findTemplateId(full) {
+                const m = String(full || '').match(/template:\s*'#([^']*)'/);
+                if (!m) return '';
+                const v = m[1].trim();
+                if (!v || v.indexOf('TODO') !== -1) return '';
+                return v;
+            }
+
+            /** 组件关卡里根模板的组件标签：<!-- TODO_X --> ... <!-- TODO_X_END -->，字母由关卡配置 */
+            function findTagHole(full, key) {
+                const k = key || 'D';
+                const re = new RegExp('<!--\\s*TODO_' + k + '[^\\n]*-->([\\s\\S]*?)<!--\\s*TODO_' + k + '_END\\s*-->');
+                const m = String(full || '').match(re);
+                return m ? m[1].trim() : '';
+            }
+
+            /** 组件关卡里的注册语句：// TODO_X ... // TODO_X_END，字母由关卡配置 */
+            function findRegHole(full, key) {
+                const k = key || 'E';
+                const text = String(full || '');
+                const m = text.match(new RegExp('\\/\\/\\s*TODO_' + k + '[^\\n]*\\n([\\s\\S]*?)\\/\\/\\s*TODO_' + k + '_END'));
+                if (m) {
+                    const raw = m[1];
+                    // 区间里只剩注释时视为没写
+                    return stripComments(raw).trim() ? raw.trim() : '';
+                }
+                // 兜底：学生把 TODO_E 注释删了，就在代码里找注册语句
+                const line = text.split('\n').find(function (l) {
+                    return /\.component\s*\(/.test(l) && l.trim().indexOf('//') !== 0;
+                });
+                return line ? line.trim() : '';
+            }
+
             /** 从完整 Vue 代码里自动提取 codeA（JS 挖空）和 codeB（模板属性名） */
-            function extractHoles(full, propName) {
+            function extractHoles(full, propName, level) {
+                // 组件关卡里注册 / 标签用的 TODO 字母，默认 E / D，个别关卡可以按自然顺序改成 B / C
+                const regKey = (level && level.regKey) || 'E';
+                const tagKey = (level && level.tagKey) || 'D';
+                const blockKey = (level && level.blockKey) || 'B';
                 // 1. codeA：优先取 TODO_A ... TODO_A_END 之间的代码
                 let holeA = '';
                 const aMatch = full.match(/\/\/ TODO_A[^\n]*\n([\s\S]*?)\/\/ TODO_A_END/);
@@ -620,6 +688,18 @@
                     const raw = aMatch[1].trim();
                     // 区间里只剩注释（例如旧版被注释掉了）时视为没写，交给下面的名字兜底
                     if (raw && stripComments(raw).trim()) holeA = raw;
+                }
+
+                // 组件关卡：模板挖空是一个 HTML 区块 <!-- TODO_X --> ... <!-- TODO_X_END -->，字母由关卡配置
+                const bBlock = full.match(new RegExp('<!--\\s*TODO_' + blockKey + '[^\\n]*-->([\\s\\S]*?)<!--\\s*TODO_' + blockKey + '_END\\s*-->'));
+                if (bBlock) {
+                    return {
+                        codeA: holeA,
+                        codeB: bBlock[1].trim(),
+                        codeC: findTemplateId(full),
+                        codeD: findTagHole(full, tagKey),
+                        codeE: findRegHole(full, regKey)
+                    };
                 }
 
                 // 兜底：学生把 TODO 注释删了，就按属性名找 X = computed(...) 整段
@@ -678,16 +758,19 @@
                         }
                     }
                 }
-                return { codeA: holeA, codeB: holeB };
+                return { codeA: holeA, codeB: holeB, codeC: findTemplateId(full), codeD: findTagHole(full, tagKey), codeE: findRegHole(full, regKey) };
             }
 
             function resetCode() {
-                // 恢复到关卡原始模板（两处 TODO 占位）
+                // 恢复到关卡原始模板（TODO 占位）
                 fullCode.value = level.value.codeTemplate || '';
-                const holes = extractHoles(fullCode.value, level.value.prop);
+                const holes = extractHoles(fullCode.value, level.value.prop, level.value);
                 codeA.value = holes.codeA;
                 codeB.value = holes.codeB;
-                codeStore[currentNo.value] = { full: fullCode.value, a: codeA.value, b: codeB.value };
+                codeC.value = holes.codeC;
+                codeD.value = holes.codeD;
+                codeE.value = holes.codeE;
+                codeStore[currentNo.value] = { tv: tplStamp(level.value.codeTemplate), full: fullCode.value, a: codeA.value, b: codeB.value, c: codeC.value, d: codeD.value, e: codeE.value };
                 localStorage.setItem(storeKey(), JSON.stringify(codeStore));
                 toast('已恢复到关卡原始代码模板');
                 schedulePreview();
@@ -739,14 +822,18 @@
                 const lv = allLevels[no - 1];
                 const talks = (window.LEVEL_TALK && window.LEVEL_TALK[SECTION_ID]) || [];
                 coachSay(talks[no - 1] || ('第 ' + no + ' 关：' + lv.goal + '。'));
-                pushCard('📋 第 ' + no + ' 关任务', [
-                    '目标：' + lv.goal,
-                    '通关要点：' + lv.points.join('；'),
-                    SECTION_UI_CUR.propLabel + '：' + (lv.bAnswer || lv.prop) + SECTION_UI_CUR.propTip,
-                    SECTION_ID === 'p3-3'
+                const comp = !!SECTION_UI_CUR.component;
+                const items = ['🎯 目标：' + lv.goal];
+                // 通关要点已显示在代码编辑区上方的任务卡里，小V不再重复
+                items.push(comp
+                    ? '🛠 本关要写：' + (lv.holeTip || '按代码里的 TODO 注释填写')
+                    : SECTION_UI_CUR.propLabel + '：' + (lv.bAnswer || lv.prop) + SECTION_UI_CUR.propTip);
+                items.push(comp
+                    ? '写完后点「提交评价」，小V会真实运行你的代码来批改'
+                    : (SECTION_ID === 'p3-3'
                         ? '模板绑定处写要显示的数据，比如 sender.name，不用写双大括号'
-                        : '模板绑定处只写名字，不用写双大括号'
-                ]);
+                        : '模板绑定处只写名字，不用写双大括号'));
+                pushCard('📋 第 ' + no + ' 关任务', items);
                 // 生命周期第 2 关：onUpdated 死循环是难点，布置任务后单独高亮提示
                 if (SECTION_ID === 'p3-3' && no === 2) {
                     pushTip('🔥 本关难点提示：lastCount 不能省', '这一关最容易踩的坑：在 onUpdated 里直接给 updateCount 加 1，会把你自己的这次更新再次触发，形成死循环，计数器一下子跳到 100。\n\n破解办法：在 onUpdated 外面用 let 记住「上一次的件数」lastCount。每次进来先判断件数有没有真的变化——没变就直接 return，变了才更新记事本并 +1。\n\n一句话：lastCount 是拿来「对暗号」的记事本，删掉它就会死循环，所以不能省。');
@@ -764,12 +851,17 @@
                 // 优先用学生上次保存的完整代码；没有就用关卡原始模板
                 const saved = codeStore[no];
                 const tpl = (allLevels[no - 1].codeTemplate || '').trim();
-                // 旧版模板只有 script 片段，没有完整页面结构，直接丢弃换新模板
-                const savedOk = saved && saved.full && saved.full.indexOf('<!DOCTYPE') !== -1;
+                // 旧版模板只有 script 片段，没有完整页面结构，直接丢弃换新模板；
+                // 模板指纹对不上（老师改过模板）也丢弃，避免沿用旧结构
+                const savedOk = saved && saved.full && saved.full.indexOf('<!DOCTYPE') !== -1
+                    && saved.tv === tplStamp(tpl);
                 fullCode.value = (savedOk ? saved.full : tpl).replace(/\r\n?/g, '\n');
-                const holes = extractHoles(fullCode.value, allLevels[no - 1].prop);
+                const holes = extractHoles(fullCode.value, allLevels[no - 1].prop, allLevels[no - 1]);
                 codeA.value = holes.codeA;
                 codeB.value = holes.codeB;
+                codeC.value = holes.codeC;
+                codeD.value = holes.codeD;
+                codeE.value = holes.codeE;
                 previewDot.value = false;
                 if (!silent) scrollBottom();
                 if (!talked[no]) {
@@ -854,13 +946,14 @@
 
             async function renderPreview() {
                 if (!previewFrame.value) return;
-                const r = await Runner.renderInto(level.value, codeA.value, codeB.value);
+                const r = await Runner.renderInto(level.value, codeA.value, codeB.value, codeC.value, codeD.value, codeE.value);
                 if (!r.ok) toast('代码暂时跑不起来：' + r.message);
             }
 
             /* ---------- 提交 ---------- */
             const failCount = {};
             const tab = ref('code');
+            const taskCardOpen = ref(true);   // 任务描述卡展开/收起，收起后给代码区让出空间
 
             function switchTab(t) {
                 tab.value = t;
@@ -873,10 +966,13 @@
             async function submit() {
                 if (thinking.value) return;
                 if (window.track) window.track.action('submit_attempt', SECTION_ID);
-                // 提交前先从完整代码里抠出 codeA/codeB
-                const holes = extractHoles(fullCode.value, level.value.prop);
+                // 提交前先从完整代码里抠出各处理挖空
+                const holes = extractHoles(fullCode.value, level.value.prop, level.value);
                 codeA.value = holes.codeA;
                 codeB.value = holes.codeB;
+                codeC.value = holes.codeC;
+                codeD.value = holes.codeD;
+                codeE.value = holes.codeE;
 
                 thinking.value = true;
                 scrollBottom();
@@ -884,7 +980,7 @@
                 const lv = level.value;
                 let result;
                 try {
-                    result = await Runner.evaluate(lv, codeA.value, codeB.value);
+                    result = await Runner.evaluate(lv, codeA.value, codeB.value, codeC.value, codeD.value, codeE.value);
                 } catch (e) {
                     result = { passed: false, checks: [], cases: [], failReason: '评测出错：' + e.message };
                 }
@@ -1081,11 +1177,14 @@
             /* ---------- 初始化 ---------- */
             // 学生编辑完整代码时：自动提取挖空 → 持久化 → 触发预览
             watch(fullCode, function (val) {
-                const holes = extractHoles(val || '', level.value.prop);
+                const holes = extractHoles(val || '', level.value.prop, level.value);
                 codeA.value = holes.codeA;
                 codeB.value = holes.codeB;
+                codeC.value = holes.codeC;
+                codeD.value = holes.codeD;
+                codeE.value = holes.codeE;
                 if (student.value) {
-                    codeStore[currentNo.value] = { full: val, a: codeA.value, b: codeB.value };
+                    codeStore[currentNo.value] = { tv: tplStamp(level.value.codeTemplate), full: val, a: codeA.value, b: codeB.value, c: codeC.value, d: codeD.value, e: codeE.value };
                     localStorage.setItem(storeKey(), JSON.stringify(codeStore));
                 }
                 previewDot.value = true;
@@ -1131,11 +1230,11 @@
                 student, loginName, loginNo, loginClass, loginErr, logging, canLogin, doLogin, switchAccount,
                 progress, currentNo, level, targetSrc, isUnlocked, levelIcon, starText, canNext,
                 trainMode, setMode, modeConfirmOpen, applyMode,
-                codeA, codeB, fullCode, previewFrame, codeFrame, previewDot, resetCode,
+                codeA, codeB, codeC, codeD, codeE, fullCode, previewFrame, codeFrame, previewDot, resetCode,
                 codeHtml, syncCodeScroll, codeKeydown, codePaste,
                 messages, question, chatBody, thinking, ask,
                 hintOpen, takeHint, hintName,
-                tab, submit, nextLevel, switchTab,
+                tab, submit, nextLevel, switchTab, taskCardOpen,
                 teacherOpen, teacherPwd, teacherErr, teacherLogin,
                 menuCollapsed, chatCollapsed, chatWidth, toggleMenu,
                 startDrag, resetChatWidth,

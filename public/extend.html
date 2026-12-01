@@ -187,9 +187,61 @@ function clearDraft() {
             </details>
         </article>
 
+        <!-- ============ 拓学 · 驿站包裹寄存架（组件注册） ============ -->
+        <article class="extend-card" data-section="p4-1">
+            <img class="extend-preview" src="images/extend-p4-1-parcel.png?v=3" alt="驿站包裹寄存架效果预览">
+
+            <h3>拓学 · 驿站包裹寄存架<span class="lv">⭐⭐</span></h3>
+            <p class="scene">
+                驿站把包裹放在货架上，顾客凭短信来取件。货架上每张包裹卡长得一模一样，
+                点哪张卡、哪张卡才变成「已取」。
+                素材里样式和页面骨架都写好了，就差你从零造一个「包裹卡」组件：写模板、写组件对象、注册，再在货架上复用三次。
+            </p>
+            <ul class="extend-tasks">
+                <li data-n="①"><code>模板</code>：在 <code>&lt;template id="parcel-card-tpl"&gt;</code> 里写卡片结构，状态用 <code>{{ status }}</code> 显示，按钮用 <code>v-if</code> 控制</li>
+                <li data-n="②"><code>组件对象</code>：<code>template: '#parcel-card-tpl'</code>，setup 里造 <code>status</code>（初始「待取」）和 <code>take</code> 函数，最后 return 出去</li>
+                <li data-n="③"><code>注册</code>：<code>app.component('parcel-card', ParcelCard)</code>，标签名用小写连字符</li>
+                <li data-n="④"><code>复用</code>：在货架上写三行 <code>&lt;parcel-card&gt;&lt;/parcel-card&gt;</code>，点第 1 张只有第 1 张变「已取」</li>
+            </ul>
+            <div class="extend-acts">
+                <a class="btn primary" href="materials/extend-p4-1-parcel.html" download>下载素材</a>
+            </div>
+            <details class="extend-ans">
+                <summary>查看参考答案</summary>
+<pre>// ① 模板：写在 &lt;template id="parcel-card-tpl"&gt; 里
+&lt;div class="parcel-card"&gt;
+    &lt;div class="p-icon"&gt;📦&lt;/div&gt;
+    &lt;div class="p-title"&gt;您的包裹&lt;/div&gt;
+    &lt;div class="p-status" :class="{ done: status === '已取' }"&gt;{{ status }}&lt;/div&gt;
+    &lt;button v-if="status === '待取'" class="take-btn" @click="take"&gt;签收取件&lt;/button&gt;
+    &lt;span v-else class="taken-tip"&gt;已取件，欢迎再来&lt;/span&gt;
+&lt;/div&gt;
+
+// ② 组件对象：模板外置 + setup 造自己的状态
+const ParcelCard = {
+    template: '#parcel-card-tpl',
+    setup: function () {
+        const status = ref('待取');
+        function take() {
+            status.value = '已取';
+        }
+        return { status: status, take: take };
+    }
+};
+
+// ③ 注册：全局登记成 parcel-card 标签
+app.component('parcel-card', ParcelCard);
+
+// ④ 复用：页面里写三次，每张卡各管各的状态
+&lt;parcel-card&gt;&lt;/parcel-card&gt;
+&lt;parcel-card&gt;&lt;/parcel-card&gt;
+&lt;parcel-card&gt;&lt;/parcel-card&gt;</pre>
+            </details>
+        </article>
+
     </div>
 
-    <div class="extend-foot">
+    <div class="extend-foot" id="extendFoot">
         <b>交作业前自查三件事：</b>
         ① 页面能跑起来，面单上的数字不再全是 0；
         ② 后写的计算属性里没有把前一个的公式再抄一遍；
@@ -265,9 +317,39 @@ function clearDraft() {
                     '素材里页面、表单、寄件人填写区全部已经写好并可以运行。' +
                     '你只需要把标着 <b>TODO</b> 的 <code>onMounted</code> 和 <code>onUpdated</code> 两个生命周期钩子补完。' +
                     '改完刷新页面，草稿自动恢复就算通关。';
+                var foot33 = document.getElementById('extendFoot');
+                if (foot33) foot33.innerHTML =
+                    '<b>交作业前自查三件事：</b>' +
+                    '① onMounted 里读草稿，没草稿时要先 if 判断；' +
+                    '② onUpdated 里把三个字段写回 localStorage；' +
+                    '③ 刷新页面能恢复，点「清空草稿」再刷变空。';
+                var draft33 = document.getElementById('coachDraft');
+                if (draft33) draft33.placeholder = '有疑问随时问，例如：onMounted 怎么写？';
+            } else if (SECTION_ID === 'p4-1') {
+                pageTitle.textContent = '拓学 · 组件注册 · 课后拓展任务';
+                brandTitle.innerHTML = '组件注册 · 课后拓展任务<small>一个进阶任务，从零造一个包裹卡组件并复用三次</small>';
+                lead.innerHTML =
+                    '本模块是<b>课后拓展</b>，课上只做展示。任务建立在助训的运单卡组件上，' +
+                    '素材里样式和页面骨架都已经写好并可以运行。' +
+                    '你要从零造一个「包裹卡」组件：写模板、写组件对象、注册成 <code>parcel-card</code> 标签，再在货架上复用三次。' +
+                    '点哪张卡、哪张卡才变成已取，就算通关。';
+                var foot41 = document.getElementById('extendFoot');
+                if (foot41) foot41.innerHTML =
+                    '<b>交作业前自查三件事：</b>' +
+                    '① 货架上出现三张包裹卡；' +
+                    '② 点第 1 张，只有第 1 张变成「已取」，另两张还是「待取」；' +
+                    '③ 注册语句、标签名、template 引用的 id 三者对得上。';
+                var draft41 = document.getElementById('coachDraft');
+                if (draft41) draft41.placeholder = '有疑问随时问，例如：组件怎么注册？';
             } else {
                 /* p3-1 默认文案 */
                 pageTitle.textContent = '拓学 · 计算属性 · 课后拓展任务';
+            }
+
+            /* 单个任务的 section：提示语里不要再说"两个任务" */
+            if (SECTION_ID === 'p3-3' || SECTION_ID === 'p4-1') {
+                var hintText = document.querySelector('.hint-text');
+                if (hintText) hintText.textContent = '拓学任务不知道从哪下手？点右下角问我，我带你一步一步改。';
             }
 
             /* 根据 data-section 控制卡片显隐 */
@@ -366,6 +448,33 @@ function clearDraft() {
                         }
                     ]
                 }
+            },
+            'p4-1': {
+                1: {
+                    tag: '拓学 · 驿站包裹寄存架',
+                    steps: [
+                        {
+                            title: '看清目标',
+                            text: '打开素材，货架现在是空的。左边样式全部写好了，你要造一个「包裹卡」组件，然后在货架上写三次标签——一张组件，复用三张卡。',
+                            pit: '这一题不写 props、不写插槽，只做三件事：写模板、写组件对象、注册；后面任务才会学传值。'
+                        },
+                        {
+                            title: '写模板结构',
+                            text: 'TODO ① 在 `<template id="parcel-card-tpl">` 里写卡片结构：外层 div 用 class="parcel-card"，里面放图标、标题、状态文字和取件按钮。状态写 `{{ status }}`，按钮用 `v-if="status === \'待取\'"`，点击触发 `take`。',
+                            pit: '最外层一定是单个 div，别把图标、标题平铺成好几个同级标签；模板里引用的是 setup 里 return 出来的名字，不是 status.value。'
+                        },
+                        {
+                            title: '组件对象 + 注册',
+                            text: 'TODO ② 写组件对象：`template: \'#parcel-card-tpl\'` 引用上面的模板 id；setup 用 function 写，`const status = ref(\'待取\')`，`take` 里把 `status.value` 改成「已取」，最后 `return { status: status, take: take }`。TODO ③ 注册：`app.component(\'parcel-card\', ParcelCard)`。',
+                            pit: '注册这一步最容易漏：只写组件对象不注册，页面上的 <parcel-card> 没人认识，货架还是空的；标签名要和模板里写的一致，是小写连字符。'
+                        },
+                        {
+                            title: '复用三次并自测',
+                            text: 'TODO ④ 在货架上写三行 `<parcel-card></parcel-card>`。刷新页面，三张卡都出现；点第 1 张，只有第 1 张变成「已取」、按钮消失，另外两张还是「待取」——这就说明每张卡各有一份自己的 status。',
+                            pit: '三张全部一起变，说明你把状态写在了组件外面（比如 data 或全局变量里）；卡不显示，先查注册那一行和 template 的 id 有没有对上。'
+                        }
+                    ]
+                }
             }
         };
 
@@ -443,11 +552,12 @@ function clearDraft() {
         }
 
         function renderTasks() {
-            var isP33 = SECTION_ID === 'p3-3';
-            var names = isP33
-                ? { 1: '拓学 · 草稿自动保存' }
-                : { 1: '拓学一 · 体积重', 2: '拓学二 · 智能识别' };
-            var max = isP33 ? 1 : 2;
+            var conf = {
+                'p3-3': { max: 1, names: { 1: '拓学 · 草稿自动保存' } },
+                'p4-1': { max: 1, names: { 1: '拓学 · 驿站包裹寄存架' } }
+            }[SECTION_ID] || { max: 2, names: { 1: '拓学一 · 体积重', 2: '拓学二 · 智能识别' } };
+            var names = conf.names;
+            var max = conf.max;
             taskChips.innerHTML = '';
             for (var n = 1; n <= max; n++) {
                 (function (no) {
@@ -541,7 +651,8 @@ function clearDraft() {
         function greet() {
             if (state.booted) return;
             state.booted = true;
-            var biz = SECTION_ID === 'p3-3' ? '生命周期' : '计算属性';
+            var bizMap = { 'p3-3': '生命周期', 'p4-1': '组件注册' };
+            var biz = bizMap[SECTION_ID] || '计算属性';
             coachSay('同学你好，我是小V老师。这里是「' + biz + '」的答疑间：点下面的序号听单步讲解，或点「演示 4 步」连播；想问什么直接打字。');
         }
 
