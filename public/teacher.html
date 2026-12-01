@@ -1,0 +1,2700 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>小V智学 · 教师工作台</title>
+<link rel="stylesheet" href="/css/main.css?v=52" />
+<style>
+    body { overflow: auto; }
+    .page { max-width: 1180px; margin: 0 auto; padding: 18px 18px 40px; }
+    .head {
+        background: #fff; border-radius: 12px; padding: 14px 18px; margin-bottom: 14px;
+        box-shadow: 0 6px 20px rgba(63,120,110,.10); display: flex; align-items: center; gap: 12px;
+    }
+    .head .mark { background: var(--brand-deep); color: #fff; font-size: 13px; font-weight: 700; padding: 5px 10px; border-radius: 6px; }
+    .head h1 { font-size: 16px; }
+    .head .right { margin-left: auto; display: flex; gap: 8px; }
+    .block { background: #fff; border-radius: 12px; padding: 16px 18px; margin-bottom: 14px; box-shadow: 0 6px 20px rgba(63,120,110,.10); }
+    .block h2 { font-size: 14px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+    .block h2 .sub { font-size: 11.5px; font-weight: 400; color: var(--ink3); }
+    .llm-grid { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 11.5px; color: var(--ink3); }
+    .field input { padding: 8px 10px; font: inherit; font-size: 12.5px; border: 1px solid #D9E9E3; border-radius: 8px; background: #F7FCFA; outline: none; }
+    .field select { padding: 8px 10px; font: inherit; font-size: 12.5px; border: 1px solid #D9E9E3; border-radius: 8px; background: #F7FCFA; outline: none; }
+    .field input:focus { border-color: var(--brand); background: #fff; }
+    .field.url input { width: 300px; }
+    .field.model input { width: 150px; }
+    .field.key input { width: 220px; }
+    .switch { display: flex; align-items: center; gap: 9px; font-size: 12.5px; color: var(--ink2); }
+    .switch .track {
+        width: 44px; height: 24px; border-radius: 12px; background: #D8E7E2; position: relative;
+        cursor: pointer; transition: background .18s;
+    }
+    .switch .track i {
+        position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%;
+        background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.2); transition: left .18s;
+    }
+    .switch.on .track { background: var(--brand); }
+    .switch.on .track i { left: 23px; }
+    .state { font-size: 11.5px; padding: 3px 9px; border-radius: 10px; background: var(--brand-soft); color: var(--brand-deep); }
+    .state.off { background: #F1F4F3; color: var(--ink3); }
+    .msg-line { font-size: 12px; color: var(--ink3); margin-top: 10px; min-height: 16px; }
+    .usage { display: flex; gap: 26px; margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--line); }
+    .usage div { font-size: 12px; color: var(--ink3); }
+    .usage b { display: block; font-size: 19px; color: var(--brand-deep); margin-bottom: 2px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { padding: 8px 6px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    th { color: var(--ink3); font-weight: 600; font-size: 11.5px; }
+    /* 思政素材库：与思政学习页统一的红色主题 + 长城华表背景 */
+    .ethics-theme {
+        background-image:
+            linear-gradient(180deg, rgba(255, 252, 246, .62) 0%, rgba(255, 252, 246, .82) 100%),
+            url('images/ethics-bg.jpg');
+        background-size: cover;
+        background-position: center top;
+        border: 1px solid #F0D9D6;
+        box-shadow: 0 6px 20px rgba(192, 57, 43, .08);
+    }
+    .ethics-theme h2 { color: #B03A36; }
+    .ethics-theme h2 .sub { color: #8A6F6A; }
+    .ethics-theme table { background: rgba(255, 255, 255, .78); border-radius: 10px; overflow: hidden; }
+    .ethics-theme th { color: #B03A36; }
+    .ethics-theme td { border-bottom-color: #F0D9D6; }
+    /* 长文本换行，避免表格横向溢出 */
+    .eth-table-wrap {
+        overflow-x: auto;
+        overflow-y: hidden;
+        margin: 20px 0 8px;
+        padding-bottom: 6px;
+        scrollbar-width: thin;
+    }
+    .eth-table-wrap::-webkit-scrollbar { height: 8px; }
+    .eth-table-wrap::-webkit-scrollbar-thumb { background: #D9C2BE; border-radius: 4px; }
+    .eth-table-wrap::-webkit-scrollbar-track { background: #FBF1EF; border-radius: 4px; }
+    .eth-table { min-width: 1000px; }
+    .eth-table th { white-space: nowrap; position: relative; }
+    /* 列宽拖动：表头右侧的拖拽手柄 */
+    .eth-table th .eth-col-grip {
+        position: absolute; top: 0; right: -4px; width: 9px; height: 100%;
+        cursor: col-resize; z-index: 3;
+    }
+    .eth-table th .eth-col-grip::after {
+        content: ''; position: absolute; left: 4px; top: 7px; bottom: 7px; width: 1px;
+        background: transparent; transition: background .15s, width .15s;
+    }
+    .eth-table th .eth-col-grip:hover::after { background: #C9705B; width: 2px; }
+    body.eth-resizing { cursor: col-resize; user-select: none; -webkit-user-select: none; }
+    body.eth-resizing .eth-table th .eth-col-grip::after { background: #C9705B; width: 2px; }
+    /* 进入拖动模式后：锁定表格布局，放开原有的最小宽度限制 */
+    .eth-table.resize-on { table-layout: fixed; min-width: 0; }
+    .eth-table.resize-on th:nth-child(2),
+    .eth-table.resize-on td.eth-title-cell,
+    .eth-table.resize-on td:nth-child(4),
+    .eth-table.resize-on td:last-child { min-width: 0; width: auto; }
+    .eth-table td { white-space: nowrap; vertical-align: middle; word-break: break-word; }
+    .eth-table th:nth-child(2) { width: 320px; min-width: 320px; }
+    .eth-table td.eth-title-cell {
+        width: 320px; min-width: 320px; white-space: normal;
+        display: table-cell;
+    }
+    .eth-table td.eth-title-cell span {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        line-height: 1.5;
+    }
+    .eth-table td:nth-child(4) { white-space: normal; min-width: 180px; }
+    .eth-table td:last-child { min-width: 150px; }
+    .eth-table .eth-link { white-space: nowrap; }
+    /* 分隔线：去掉纵向网格线，只保留淡淡的横向行线；表头下方略重一点作为标题分隔 */
+    .eth-table th, .eth-table td { padding-left: 10px; padding-right: 10px; border-left: 0; }
+    .eth-table thead th {
+        border-bottom: 1px solid #E9C1BB;
+        background: rgba(253, 243, 241, .6);
+    }
+    .eth-table tbody td { border-bottom: 1px solid #F8EAE7; }
+    /* 切换到思政库时，整页切换为红色主题 */
+    body.ethics-page-bg {
+        --brand: #D9534F;
+        --brand-deep: #B03A36;
+        --brand-soft: #FDEDEB;
+        --line: #F0D9D6;
+        background-image:
+            linear-gradient(180deg, rgba(253, 241, 238, .88) 0%, rgba(255, 245, 242, .94) 100%),
+            url('images/ethics-bg.jpg');
+        background-size: cover;
+        background-position: center top;
+        background-attachment: fixed;
+        background-repeat: no-repeat;
+        background-color: #FDF0EE;
+    }
+    /* 思政库页内所有浅绿色元素统一换成红色系，避免红绿混杂 */
+    body.ethics-page-bg .head { background: #FFFBF9; box-shadow: 0 6px 20px rgba(176, 58, 54, .10); }
+    body.ethics-page-bg .head .mark { background: #B03A36; }
+    body.ethics-page-bg .block { box-shadow: 0 6px 20px rgba(176, 58, 54, .10); }
+    body.ethics-page-bg .nav a { box-shadow: 0 4px 14px rgba(176, 58, 54, .08); }
+    body.ethics-page-bg .nav a:hover { background: #FFF6F4; }
+    body.ethics-page-bg .nav a.on { color: #fff; background: #B03A36; }
+    body.ethics-page-bg .btn.ghost:hover { background: #F6DCD8; }
+    body.ethics-page-bg .entry-card { border-color: #F0D9D6; background: #FFFCFB; }
+    body.ethics-page-bg .entry-card:hover { border-color: #C9705B; background: #FFF6F3; }
+    body.ethics-page-bg .entry-card .ec-icon { background: #FBE9E5; }
+    body.ethics-page-bg .eth-tools select,
+    body.ethics-page-bg .tools select,
+    body.ethics-page-bg .tools input,
+    body.ethics-page-bg .field input,
+    body.ethics-page-bg .field select { border-color: #EBD3CF; background: #FFFBFA; }
+    body.ethics-page-bg .drawer { background: #FFFBF9; }
+    body.ethics-page-bg .drawer-mask { background: rgba(80, 45, 45, .24); }
+    .ethics-theme tbody tr:hover { background: #FFF6F4; }
+    tbody tr:hover { background: #F7FCFA; cursor: pointer; }
+    td .st { color: var(--accent); letter-spacing: 1px; font-size: 11px; }
+    /* 闯关成绩：每人一行，各关星级用图标星星；内容超宽时横向滚动 */
+    .gate-num { font-size: 12px; color: var(--ink3); }
+    .gate-num b { font-size: 12.5px; color: var(--brand-deep); }
+    .lv-stars { display: inline-flex; align-items: center; gap: 7px; }
+    .lv-star { display: inline-flex; align-items: center; gap: 1px; }
+    .lv-star em { font-style: normal; font-size: 11px; color: var(--ink3); margin-right: 1px; }
+    .lv-star.none { opacity: .5; }
+    .lv-star .dash { color: #C6D6D2; font-size: 11px; }
+    .star-icons { display: inline-flex; align-items: center; gap: 2px; vertical-align: middle; }
+    .star-icons svg, .lv-star svg { display: block; }
+    .score-table-wrap { overflow-x: auto; overflow-y: hidden; padding-bottom: 6px; scrollbar-width: thin; }
+    .score-table-wrap::-webkit-scrollbar { height: 8px; }
+    .score-table-wrap::-webkit-scrollbar-thumb { background: #CFE3DD; border-radius: 4px; }
+    .score-table-wrap::-webkit-scrollbar-track { background: #F3F9F7; border-radius: 4px; }
+    /* 助学测评：聚合行 + 展开的逐次明细 */
+    .score-toggle {
+        padding: 3px 10px; border: 1px solid #CFE3DD; border-radius: 12px; background: #fff;
+        color: var(--brand-deep); font-size: 12px; cursor: pointer; white-space: nowrap;
+    }
+    .score-toggle:hover { background: var(--brand-soft); border-color: var(--brand); }
+    .score-detail-row > td { background: #F7FCFA; padding: 0 !important; }
+    .score-detail-row { cursor: default; }
+    tbody tr.score-detail-row:hover { background: transparent; cursor: default; }
+    .score-detail { padding: 10px 14px 12px; }
+    .score-detail-tip { font-size: 12px; color: var(--ink3); margin-bottom: 8px; }
+    .score-detail-table { width: auto; min-width: 420px; }
+    .score-detail-table th {
+        font-size: 11.5px; color: var(--ink3); font-weight: 500; padding: 5px 10px;
+        border-bottom: 1px solid var(--line); background: transparent;
+    }
+    .score-detail-table td { font-size: 12.5px; padding: 5px 10px; border-bottom: 1px dashed #E4EFEC; }
+    .score-detail-table tbody tr:last-child td { border-bottom: none; }
+    tbody .score-detail-table tr:hover { background: transparent; }
+    .empty { color: var(--ink3); font-size: 12.5px; padding: 14px 0; }
+    .drawer-mask { position: fixed; inset: 0; background: rgba(45,80,72,.26); z-index: 40; display: flex; justify-content: flex-end; }
+    .drawer { width: 620px; max-width: 92vw; background: #F7FCFA; height: 100%; overflow-y: auto; padding: 18px; }
+    .drawer .d-head { display: flex; align-items: center; margin-bottom: 12px; }
+    .drawer h3 { font-size: 15px; }
+    .drawer .d-head .btn { margin-left: auto; }
+    .attempt { background: #fff; border: 1px solid var(--line); border-radius: 9px; padding: 11px 13px; margin-bottom: 10px; }
+    .attempt .a-head { display: flex; align-items: center; gap: 9px; font-size: 12px; color: var(--ink3); margin-bottom: 7px; }
+    .attempt .tag { padding: 2px 8px; border-radius: 9px; font-size: 11px; }
+    .attempt .tag.ok { background: var(--brand-soft); color: var(--brand-deep); }
+    .attempt .tag.no { background: var(--accent-soft); color: var(--accent); }
+    .attempt pre {
+        font-family: Consolas, Monaco, monospace; font-size: 12px; line-height: 1.7; background: #F7FCFA;
+        border: 1px solid var(--line); border-radius: 6px; padding: 8px; white-space: pre-wrap; word-break: break-all;
+        color: var(--ink2); margin: 5px 0;
+    }
+    .attempt .fail { font-size: 12px; color: var(--accent); line-height: 1.7; }
+    .qh { margin-top: 4px; }
+    .qh-title { font-size: 13px; font-weight: 700; margin-bottom: 10px; }
+    .qh-title span { font-weight: 400; color: var(--ink3); font-size: 12px; margin-left: 8px; }
+    .qh-wrong { font-size: 12px; color: var(--ink2); margin-top: 6px; line-height: 1.7; }
+    .qh-wrong.ok { color: var(--brand-deep); }
+    .login-gate { max-width: 340px; margin: 80px auto; }
+    /* 思政素材库 */
+    .eth-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+    .eth-tools select {
+        padding: 8px 10px; font: inherit; font-size: 12.5px; border: 1px solid #D9E9E3;
+        border-radius: 8px; background: #F7FCFA; outline: none;
+    }
+    .eth-tools select:focus { border-color: var(--brand); background: #fff; }
+    .eth-badge { display: inline-block; padding: 2px 9px; border-radius: 9px; font-size: 11px; }
+    .eth-badge.on { background: var(--brand-soft); color: var(--brand-deep); }
+    .eth-badge.off { background: #F1F4F3; color: var(--ink3); }
+    .eth-link {
+        background: none; border: none; padding: 0; margin-right: 10px; font: inherit;
+        font-size: 12px; color: var(--brand-deep); cursor: pointer; text-decoration: underline;
+    }
+    .eth-link.danger { color: var(--accent); }
+    .eth-grade-row { margin-top: 4px; font-size: 12px; color: var(--ink3); }
+    .eth-grade-input {
+        width: 56px; padding: 2px 6px; font: inherit; font-size: 12px;
+        border: 1px solid #D9E9E3; border-radius: 6px; background: #F7FCFA; color: var(--ink);
+    }
+    .drawer.wide { width: 780px; }
+    .field.full { flex: 1 1 100%; }
+    .field.full input { width: 100%; box-sizing: border-box; }
+    .field.full textarea { width: 80%; margin: 0 auto; box-sizing: border-box; }
+    .field textarea {
+        display: block; width: 80%; margin: 0 auto;
+        padding: 8px 10px; font: inherit; font-size: 12.5px; line-height: 1.8;
+        border: 1px solid #D9E9E3; border-radius: 8px; background: #F7FCFA;
+        outline: none; resize: vertical; min-height: 110px;
+        box-sizing: border-box;
+    }
+    .field textarea:focus { border-color: var(--brand); background: #fff; }
+    /* 粘贴报道原文的输入框：占父容器 80% 并居中 */
+    #efRaw { width: 80%; margin: 0 auto; display: block; box-sizing: border-box; }
+    .field select {
+        padding: 8px 10px; font: inherit; font-size: 12.5px; border: 1px solid #D9E9E3;
+        border-radius: 8px; background: #F7FCFA; outline: none;
+    }
+    .field select:disabled { opacity: .6; }
+    .btn:disabled { opacity: .5; cursor: default; }
+    .mt-grid { display: flex; flex-wrap: wrap; gap: 12px; }
+    .mt-grid .field { flex: 1 1 180px; }
+    .mt-soft { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-top: 12px; }
+    /* AI 入口头像 */
+    .ai-head { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+    .ai-avatar {
+        width: 38px; height: 38px; border-radius: 50%; object-fit: cover; flex: none;
+        background: #EAF6F2; box-shadow: 0 2px 8px rgba(63,120,110,.18);
+    }
+    .ai-head h3, .ai-head h4 { margin: 0; }
+    .mt-soft h4 { font-size: 12.5px; margin-bottom: 10px; }
+    .q-edit { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-top: 12px; }
+    .q-edit .q-head { font-size: 12px; font-weight: 700; color: var(--ink2); margin-bottom: 8px; }
+    .q-opt { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+    .q-opt span { width: 16px; font-size: 11px; color: var(--ink3); }
+    .q-opt input { flex: 1; }
+    .q-foot { display: flex; gap: 12px; align-items: flex-end; margin-top: 10px; }
+    .q-foot .field { flex: 0 0 130px; }
+    .q-foot .field.grow { flex: 1 1 240px; }
+    .mt-foot { display: flex; gap: 10px; align-items: center; margin-top: 16px; flex-wrap: wrap; }
+    .mt-foot .msg-line { margin: 0; min-height: 0; }
+    /* ===== 多页面导航 ===== */
+    .nav { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+    .nav a {
+        padding: 8px 15px; border-radius: 9px; background: #fff; color: var(--ink2);
+        font-size: 12.5px; text-decoration: none; box-shadow: 0 4px 14px rgba(63,120,110,.08);
+    }
+    .nav a:hover { background: #F3FAF7; }
+    .nav a.on { background: var(--brand); color: #fff; font-weight: 700; }
+    .tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+    .tools select, .tools input {
+        padding: 7px 10px; font: inherit; font-size: 12.5px;
+        border: 1px solid #D9E9E3; border-radius: 8px; background: #F7FCFA; outline: none;
+    }
+    .tools input { width: 180px; }
+    .tabs { display: flex; gap: 6px; }
+    .tabs button {
+        padding: 7px 16px; font: inherit; font-size: 12.5px; border: 1px solid var(--line);
+        background: #fff; border-radius: 8px; cursor: pointer; color: var(--ink2);
+    }
+    .tabs button.on { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 700; }
+    .pager {
+        display: flex; gap: 8px; align-items: center; justify-content: flex-end;
+        margin-top: 12px; font-size: 12px; color: var(--ink3);
+    }
+    .pager button {
+        padding: 5px 12px; font: inherit; font-size: 12px; border: 1px solid var(--line);
+        background: #fff; border-radius: 7px; cursor: pointer;
+    }
+    .pager button:disabled { opacity: .45; cursor: default; }
+    .cls-input {
+        width: 140px; padding: 5px 8px; font: inherit; font-size: 12px;
+        border: 1px solid #D9E9E3; border-radius: 7px; background: #fff;
+    }
+    .txt-cell { white-space: normal; min-width: 260px; line-height: 1.6; color: var(--ink2); }
+    /* ===== 思政素材库两个入口 ===== */
+    .entry-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+    .entry-card { display: flex; gap: 12px; align-items: center; padding: 14px 16px; border-radius: 11px;
+        border: 1px dashed #D9E9E3; background: #FBFEFD; cursor: pointer; transition: .15s; }
+    .entry-card:hover { border-color: var(--brand); background: #F3FAF7; }
+    .entry-card.ai { border-color: #F0D9D6; background: #FFFCFB; }
+    .entry-card.ai:hover { border-color: #C9705B; background: #FFF6F3; }
+    .entry-card .ec-icon { width: 38px; height: 38px; border-radius: 10px; display: flex; flex-shrink: 0;
+        align-items: center; justify-content: center; font-size: 19px; background: #E8F4EF; }
+    .entry-card.ai .ec-icon { background: #FBE9E5; }
+    .entry-card h4 { font-size: 13px; margin-bottom: 3px; }
+    .entry-card p { font-size: 11.5px; color: var(--ink3); line-height: 1.5; }
+    .entry-card .ec-go { margin-left: auto; font-size: 12px; color: var(--brand-deep); white-space: nowrap; }
+    .entry-card.ai .ec-go { color: #B85E4A; }
+    .src-tag { font-size: 11px; padding: 2px 7px; border-radius: 8px; background: #EEF5F2; color: var(--ink2); }
+    .src-tag.ai { background: #FBE9E5; color: #A9523F; }
+    /* ===== 概览图表 ===== */
+    .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .stat-card { background: #F7FCFA; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+    .stat-card b { display: block; font-size: 22px; color: var(--brand-deep); line-height: 1.2; }
+    .stat-card span { font-size: 11.5px; color: var(--ink3); }
+    .chart-row { display: flex; gap: 14px; flex-wrap: wrap; }
+    .chart-card { flex: 1 1 320px; background: #F7FCFA; border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px 12px; }
+    .chart-card h4 { font-size: 12.5px; color: var(--ink2); margin-bottom: 14px; }
+    .bar-chart { display: flex; align-items: flex-end; gap: 12px; height: 170px; padding-top: 8px; }
+    .bar-item { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; }
+    .bar-num { font-size: 11.5px; color: var(--brand-deep); font-weight: 700; margin-bottom: 4px; }
+    .bar-body { width: 100%; max-width: 46px; flex: 1; display: flex; align-items: flex-end; }
+    .bar-fill {
+        width: 100%; border-radius: 6px 6px 0 0; min-height: 3px;
+        background: linear-gradient(180deg, #57A99A, var(--brand));
+        transition: height .3s;
+    }
+    .bar-label { font-size: 11px; color: var(--ink3); margin-top: 6px; }
+    .stack-bar { display: flex; height: 26px; border-radius: 13px; overflow: hidden; background: #EEF4F2; }
+    .stack-bar i { display: block; height: 100%; transition: width .3s; }
+    .stack-legend { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; font-size: 12px; }
+    .stack-legend div { display: flex; align-items: center; gap: 8px; color: var(--ink2); }
+    .stack-legend em { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+    .stack-legend u { margin-left: auto; text-decoration: none; color: var(--ink3); }
+    .cls-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+    .cls-card { background: #F7FCFA; border: 1px solid var(--line); border-radius: 10px; padding: 13px 15px; }
+    .cls-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 11px; }
+    .cls-head b { font-size: 13px; color: var(--ink); }
+    .cls-head span { margin-left: auto; font-size: 11.5px; color: var(--ink3); }
+    .mini { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 11.5px; color: var(--ink3); }
+    .mini > span { width: 68px; flex: none; }
+    .mini-track { flex: 1; height: 8px; background: #E6EFEC; border-radius: 4px; overflow: hidden; }
+    .mini-track i { display: block; height: 100%; border-radius: 4px; transition: width .3s; }
+    .mini > b { width: 52px; text-align: right; color: var(--ink2); font-weight: 600; }
+    /* 使用数据页：功能热度条形 */
+    .feat-row { display: flex; align-items: center; gap: 10px; padding: 7px 0; }
+    .feat-row + .feat-row { border-top: 1px solid #EEF4F2; }
+    .feat-name { flex: none; width: 88px; font-size: 12.5px; color: var(--ink2); }
+    .feat-track { flex: 1; height: 14px; background: #E6EFEC; border-radius: 7px; overflow: hidden; }
+    .feat-fill { display: block; height: 100%; border-radius: 7px; background: linear-gradient(90deg, #57A99A, var(--brand)); transition: width .3s; }
+    .feat-num { flex: none; width: 56px; text-align: right; font-size: 13px; color: var(--brand-deep); }
+    .feat-sub { flex: none; width: 64px; font-size: 11px; color: var(--ink3); text-align: right; }
+/* 自定义确认弹窗（替代浏览器原生 confirm，避免露出域名与简陋样式） */
+.ask-mask {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(30, 20, 18, 0.38);
+    backdrop-filter: blur(2px);
+    animation: askFade .16s ease-out;
+}
+.ask-card {
+    width: 360px;
+    max-width: calc(100vw - 48px);
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 18px 48px rgba(60, 30, 20, 0.22);
+    padding: 22px 24px 18px;
+    animation: askIn .18s cubic-bezier(.2, .9, .3, 1.2);
+}
+.ask-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+.ask-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    background: #FCEBE6;
+    color: #B03A36;
+    flex: 0 0 auto;
+}
+.ask-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #2E2622;
+}
+.ask-msg {
+    font-size: 13.5px;
+    line-height: 1.75;
+    color: #6B5B55;
+    white-space: pre-line;
+    margin-bottom: 18px;
+}
+.ask-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+.ask-btn {
+    border: 0;
+    border-radius: 10px;
+    padding: 9px 20px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .15s;
+}
+.ask-btn.cancel {
+    background: #F4EFEC;
+    color: #7A6A63;
+}
+.ask-btn.cancel:hover { background: #ECE5E1; }
+.ask-btn.ok {
+    background: #B03A36;
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(176, 58, 54, .28);
+}
+.ask-btn.ok:hover { background: #9C322E; }
+@keyframes askFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes askIn { from { opacity: 0; transform: translateY(8px) scale(.97); } to { opacity: 1; transform: none; } }
+</style>
+</head>
+<body>
+
+<div class="login-gate" id="gate" style="display:none;">
+    <div class="block">
+        <h2>小V智学 · Vue 前端开发 · 教师工作台</h2>
+        <div class="field"><label>教师口令</label><input type="password" id="gatePwd" /></div>
+        <div class="field" style="margin-top:8px;"><label>审核人姓名</label><input id="gateName" placeholder="用于素材入库记录，可留空" /></div>
+        <div class="msg-line" id="gateMsg"></div>
+        <div style="margin-top:12px; text-align:right;">
+            <button class="btn primary" id="gateBtn">进入</button>
+        </div>
+    </div>
+</div>
+
+<div class="page" id="main" style="display:none;">
+    <div class="head">
+        <span class="mark">小V智学</span>
+        <h1>前端开发 · 教师工作台</h1>
+        <div class="right">
+            <a class="btn ghost" href="/course.html">课程地图</a>
+            <button class="btn ghost" id="refreshBtn">刷新</button>
+            <button class="btn ghost" id="exportBtn">导出 CSV</button>
+            <button class="btn line" id="logoutBtn">退出</button>
+        </div>
+    </div>
+
+    <nav class="nav">
+        <a href="#/overview" data-view="overview">📊 概览</a>
+        <a href="#/students" data-view="students">👥 学生名单</a>
+        <a href="#/scores" data-view="scores">📝 测评成绩</a>
+        <a href="#/usage" data-view="usage">📈 使用数据</a>
+        <a href="#/survey" data-view="survey">📝 问卷反馈</a>
+        <a href="#/ethics" data-view="ethics">🚩 思政素材库</a>
+    </nav>
+
+    <div class="block ethics-theme" data-view="ethics">
+        <h2>思政素材库 <span class="sub">两种入口都能出素材；生成结果一律先进草稿，教师核对确认后才上架</span></h2>
+        <div class="entry-grid">
+            <div class="entry-card" id="entryTeacher">
+                <div class="ec-icon">📄</div>
+                <div>
+                    <h4>教师提供原文</h4>
+                    <p>已有可回查的官方报道？粘贴原文，AI 只做整理，不改事实</p>
+                </div>
+                <span class="ec-go">开始 →</span>
+            </div>
+            <div class="entry-card ai" id="entryAi">
+                <div class="ec-icon">✨</div>
+                <div>
+                    <h4>AI 联网生成</h4>
+                    <p>只给思政元素，AI 检索官方报道并生成故事与题目，确认后上架</p>
+                </div>
+                <span class="ec-go">生成 →</span>
+            </div>
+        </div>
+        <div class="eth-tools">
+            <select id="ethSection"></select>
+            <select id="ethStatus">
+                <option value="">全部状态</option>
+                <option value="published">已上架</option>
+                <option value="draft">草稿</option>
+            </select>
+            <select id="ethSource">
+                <option value="">全部生成方式</option>
+                <option value="teacher">教师提供</option>
+                <option value="ai">AI</option>
+            </select>
+            <select id="ethSort">
+                <option value="point">按思政元素排序</option>
+                <option value="updated">按更新时间排序</option>
+            </select>
+            <button class="btn line" id="ethResetDemo" style="margin-left:auto">重置演示素材</button>
+            <span class="msg-line" id="ethMsg" style="margin:0;"></span>
+        </div>
+        <div class="eth-table-wrap">
+        <table class="eth-table">
+            <thead>
+                <tr>
+                    <th>思政元素</th><th>素材标题</th><th>生成方式</th><th>来源机构</th><th>状态</th><th>审核人</th><th>更新时间</th><th>操作</th>
+                </tr>
+            </thead>
+            <tbody id="ethTbody"></tbody>
+        </table>
+        </div>
+        <div class="empty" id="ethEmpty">还没有素材，从上方任选一个入口开始</div>
+    </div>
+
+    <div class="block" data-view="overview">
+        <h2>学习概况 <span class="sub">按班级汇总，个人明细请到「测评成绩」页查看</span></h2>
+        <div class="stat-grid" id="ovStats"></div>
+        <div class="chart-row">
+            <div class="chart-card">
+                <h4>各关卡通关人数</h4>
+                <div class="bar-chart" id="ovBars"></div>
+            </div>
+            <div class="chart-card">
+                <h4>整体进度分布</h4>
+                <div class="stack-bar" id="ovStack"></div>
+                <div class="stack-legend" id="ovLegend"></div>
+            </div>
+        </div>
+        <div class="empty" id="ovEmpty" style="display:none">还没有学生登录</div>
+    </div>
+
+    <div class="block" data-view="overview">
+        <h2>分班学习情况 <span class="sub">通关进度 / 助学测评均分 / 思政参与率</span></h2>
+        <div class="cls-grid" id="ovClasses"></div>
+    </div>
+
+    <div class="block" data-view="overview">
+        <h2>大模型配置 <span class="sub">开启后学生提问由模型回答；关闭时走本地规则库，判定始终走本地规则。思政素材「AI 联网生成」需要智谱 GLM（接口地址含 bigmodel.cn）</span></h2>
+        <div class="llm-grid">
+            <div class="switch" id="llmSwitch">
+                <div class="track"><i></i></div>
+                <span id="llmState" class="state off">未开启</span>
+            </div>
+            <div class="field url"><label>接口地址（OpenAI 兼容）</label><input id="llmBase" placeholder="https://open.bigmodel.cn/api/paas/v4" /></div>
+            <div class="field model"><label>模型名</label><input id="llmModel" placeholder="glm-4-flash" /></div>
+            <div class="field key"><label>API Key</label><input id="llmKey" type="password" placeholder="留空则不改动" /></div>
+            <div class="field"><label>联网搜索</label><select id="llmSearch">
+                <option value="">不启用</option>
+                <option value="ark">豆包联网（方舟开通插件后可用）</option>
+                <option value="bocha">博查搜索（任意模型可用）</option>
+                <option value="zhipu">智谱 GLM 内置检索</option>
+            </select></div>
+            <div class="field key"><label>搜索 API Key</label><input id="llmSearchKey" type="password" placeholder="博查 Key（可不填）" /></div>
+            <button class="btn ghost" id="llmSave">保存</button>
+            <button class="btn line" id="llmTest">测试连通</button>
+        </div>
+        <div class="msg-line" id="llmMsg"></div>
+        <div class="usage">
+            <div><b id="uCalls">0</b>模型调用次数</div>
+            <div><b id="uTokens">0</b>累计 tokens</div>
+            <div><b id="uKey">未配置</b>API Key 状态</div>
+        </div>
+    </div>
+
+    <div class="block" data-view="usage" style="display:none;">
+        <h2>平台使用数据 <span class="sub">功能级埋点：页面访问、关键动作与小V助教对话次数；数据长期留存，可按班级与时间范围筛选</span></h2>
+        <div class="tools">
+            <select id="usageClass"></select>
+            <select id="usageRange">
+                <option value="7">近 7 天</option>
+                <option value="30" selected>近 30 天</option>
+                <option value="90">近 90 天</option>
+            </select>
+            <button class="btn ghost" id="usageQuery">查询</button>
+            <button class="btn line" id="usageReset">重置</button>
+            <span class="msg-line" id="usageMsg" style="margin:0;"></span>
+        </div>
+        <div class="stat-grid" id="usageStats"></div>
+        <div class="chart-row">
+            <div class="chart-card" style="flex:1 1 100%;">
+                <h4>每日活跃人数 <span class="sub">每天上过平台的不同学生数</span></h4>
+                <div id="usageDaily"></div>
+            </div>
+        </div>
+        <div class="chart-row">
+            <div class="chart-card" style="flex:1 1 100%;">
+                <h4>功能使用热度 <span class="sub">按页面访问次数排序</span></h4>
+                <div id="usageFeat"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="block" data-view="usage" style="display:none;">
+        <h2>小V助教对话统计 <span class="sub">小V说出的每一个消息气泡、思政一次AI生成，都算 1 次对话</span></h2>
+        <table>
+            <thead>
+                <tr><th>环节</th><th>对话次数</th><th>参与人数</th><th>人均次数</th></tr>
+            </thead>
+            <tbody id="usageSceneTbody"></tbody>
+        </table>
+        <div class="empty" id="usageSceneEmpty" style="display:none">筛选范围内还没有对话数据</div>
+        <div id="usageSectionAgg" style="margin:8px 2px 0;color:#93A8A3;font-size:12px;"></div>
+    </div>
+
+    <div class="block" data-view="usage" style="display:none;">
+        <h2>班级对比 <span class="sub">活跃人数 = 筛选时间范围内上过平台的不同学生数</span></h2>
+        <table>
+            <thead>
+                <tr><th>班级</th><th>班级人数</th><th>活跃人数</th><th>活跃率</th></tr>
+            </thead>
+            <tbody id="usageClsTbody"></tbody>
+        </table>
+        <div class="empty" id="usageClsEmpty" style="display:none">还没有班级数据</div>
+    </div>
+
+    <div class="block" data-view="survey" style="display:none;">
+        <h2>学生反馈问卷 <span class="sub">匿名收集，只按班级汇总；可筛选班级查看各题分布、NPS 与主观建议</span></h2>
+        <div class="tools">
+            <select id="surveyClass"></select>
+            <button class="btn ghost" id="surveyQuery">查询</button>
+            <button class="btn line" id="surveyExport">导出 CSV</button>
+            <span class="msg-line" id="surveyMsg" style="margin:0;"></span>
+        </div>
+        <div class="stat-grid" id="surveyStats"></div>
+        <div class="chart-row">
+            <div class="chart-card" style="flex:1 1 100%;">
+                <h4>各题作答分布</h4>
+                <div id="surveyDist"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="block" data-view="survey" style="display:none;">
+        <h2>主观建议 <span class="sub">学生填写的主观题原文</span></h2>
+        <div id="surveyOpens"></div>
+        <div class="empty" id="surveyOpensEmpty" style="display:none">还没有主观建议</div>
+    </div>
+
+    <div class="block" data-view="students" style="display:none;">
+        <h2>学生名单 <span class="sub">学号、姓名、班级；班级可直接修改后保存</span></h2>
+        <div class="tools">
+            <select id="stuClass"></select>
+            <input id="stuQ" placeholder="搜索姓名或学号" />
+            <button class="btn ghost" id="stuSearch">查询</button>
+            <button class="btn" id="stuDelBtn" style="display:none;background:#C9705B;border-color:#B85E4A;color:#fff;">删除选中</button>
+            <span class="msg-line" id="stuMsg" style="margin:0;"></span>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th style="width:36px"><input type="checkbox" id="stuAll" title="选择本页全部" /></th>
+                    <th style="width:64px">#</th><th>学号</th><th>姓名</th><th>班级</th><th style="width:86px">操作</th>
+                </tr>
+            </thead>
+            <tbody id="stuTbody"></tbody>
+        </table>
+        <div class="empty" id="stuEmpty">还没有学生登录</div>
+        <div class="pager" id="stuPager"></div>
+    </div>
+
+    <div class="block" data-view="scores" style="display:none;">
+        <h2>测评成绩 <span class="sub">助学按「学生 + 小节」聚合，展示最好分/最近分/次数，点「展开」看每次明细；闯关按「学生 + 任务」聚合；思政为单次提交</span></h2>
+        <div class="tools" style="flex-wrap:wrap;align-items:center;gap:8px;">
+            <select id="scoreClass"></select>
+            <!-- 助学测评：小节下拉（动态显示） -->
+            <select id="scoreQuizSection" style="display:none;"><option value="">全部小节</option></select>
+            <!-- 闯关测评：关卡下拉 -->
+            <select id="scoreAttemptSection" style="display:none;"><option value="">全部任务</option><option value="p3-1">计算属性 · 面单费用自动核算</option></select>
+            <select id="scoreAttemptModule" style="display:none;"><option value="">全部关卡</option><option value="1">第 1 关</option><option value="2">第 2 关</option><option value="3">第 3 关</option><option value="4">第 4 关</option><option value="5">第 5 关</option><option value="6">第 6 关</option></select>
+            <!-- 思政测评：思政元素下拉 -->
+            <select id="scoreSection" style="display:none;"><option value="">全部思政元素</option></select>
+            <!-- 通用：学号/姓名搜索 -->
+            <input type="text" id="scoreStuKeyword" placeholder="学号/姓名搜索" style="padding:6px 10px;border:1px solid #D9E1DE;border-radius:6px;font-size:13px;width:140px;" />
+            <!-- 通用：时间范围 -->
+            <input type="date" id="scoreFrom" title="起始日期" style="padding:6px 8px;border:1px solid #D9E1DE;border-radius:6px;font-size:13px;" />
+            <span style="color:#93A8A3;font-size:13px;">至</span>
+            <input type="date" id="scoreTo" title="结束日期" style="padding:6px 8px;border:1px solid #D9E1DE;border-radius:6px;font-size:13px;" />
+            <button id="scoreFilterClear" style="padding:6px 12px;border:1px solid #D9E1DE;border-radius:6px;background:#fff;cursor:pointer;font-size:13px;color:#5A6E69;">清除筛选</button>
+            <div class="tabs" style="margin-left:auto;">
+                <button data-tab="quiz" class="on">助学测评</button>
+                <button data-tab="attempt">助训闯关测评</button>
+                <button data-tab="ethics">思政测评</button>
+            </div>
+            <span class="msg-line" id="scoreMsg" style="margin:0;"></span>
+        </div>
+        <div class="score-table-wrap">
+            <table><thead id="scoreHead"></thead><tbody id="scoreTbody"></tbody></table>
+        </div>
+        <div class="empty" id="scoreEmpty">还没有成绩记录</div>
+        <div class="pager" id="scorePager"></div>
+    </div>
+</div>
+
+<div id="drawerRoot"></div>
+
+<script src="js/fab-drag.js?v=1"></script>
+<script src="js/page-coach.js?v=3"></script>
+<script>
+var pwd = sessionStorage.getItem('teacherPwd') || '';
+var token = sessionStorage.getItem('teacherToken') || '';
+var teacherName = sessionStorage.getItem('teacherName') || '';
+var $ = function (id) { return document.getElementById(id); };
+
+/* ---------- 各页 AI 助手：预设问答 + 自由提问（教师身份，口令认证，不限次数） ---------- */
+var TEACHER_COACH = {
+    overview: {
+        key: 'teacher-overview',
+        hintTitle: '小V老师提示',
+        hint: '先看活跃和平均分，再往下看趋势；单个学生明细去「学生名单」和「测评成绩」。',
+        fabSub: '点我问本页数据怎么读',
+        greeting: '我是小V老师，负责讲这一页的数据怎么看。下面几个问题是老师们最常问的，点一下就能看答案。',
+        chips: [
+            { q: '这一页能看什么？', a: '这一页是班级整体学习情况：学生规模、活跃情况、各环节参与度和测评平均分。单个学生的明细不在这里，要看具体人就去「学生名单」和「测评成绩」。' },
+            { q: '大模型配置在哪？', a: '在这一页最底部「大模型配置」。填好接口地址、模型名和 API Key 后点保存，再点「测试连通」确认；留空则沿用环境变量里的配置。' },
+            { q: '数据多久更新？', a: '每次进入页面都实时从数据库拉取，没有缓存延迟。学生刚提交完，刷新一下就能看到最新数字。' },
+            { q: '数据太少怎么办？', a: '先确认学生用的是同一个学号登录；再让他们把导学、助学、助训、拓学、思政各走一遍，五个维度的数据才会齐。' }
+        ]
+    },
+    students: {
+        key: 'teacher-students',
+        hintTitle: '小V老师提示',
+        hint: '班级列可以直接点开修改，改完记得保存；删除学生会连带删除他的成绩记录。',
+        fabSub: '点我问名单怎么管',
+        greeting: '这一页管学生名单。班级、删除、筛选这些操作，先看我下面的说明再动手。',
+        chips: [
+            { q: '班级怎么补录？', a: '在班级列点一下直接改，改完保存即写入。登录页现在暂时不收集班级，所以新老学生都可以在这一列补齐，方便后续按班级筛选统计。' },
+            { q: '删除学生会删掉什么？', a: '会级联删除他的闯关记录、理论测评成绩和思政记录，删除前有二次确认。需要留档的话，先点右上角「导出 CSV」再删。' },
+            { q: '怎么按班级筛选？', a: '左上角下拉选班级后点「查询」；要恢复到全部学生，把下拉选回「全部班级」再查询。搜索框支持姓名或学号。' },
+            { q: '能批量操作吗？', a: '勾表头的复选框可以选中本页全部学生，再点「删除选中」。跨页的不会一起选中，逐页处理更稳妥。' }
+        ]
+    },
+    scores: {
+        key: 'teacher-scores',
+        hintTitle: '小V老师提示',
+        hint: '三个 Tab 分别是助学理论题、助训闯关、思政测评，统计口径不一样，看表头先确认在哪个 Tab。',
+        fabSub: '点我问成绩怎么看',
+        greeting: '这一页是三类测评的成绩。聚合口径、星级含义和导出方式，都在下面的问题里。',
+        chips: [
+            { q: '三个 Tab 有什么区别？', a: '助学测评是理论题，按「学生 + 小节」聚合；助训闯关是编码关卡，按「学生 + 任务」聚合；思政测评是单次提交流水，一次一行，不做聚合。' },
+            { q: '为什么一个学生只有一行？', a: '助学和闯关都做了聚合：一行里给出最好分、最近分、提交次数和最近时间，点「展开」才看逐次明细。想看总流水就切到思政 Tab。' },
+            { q: '闯关星级怎么读？', a: '星级按每一关的最好成绩换算，金色星星越多说明那一关掌握得越稳。星星偏少的关卡，建议回到对应的助训任务重做一次。' },
+            { q: '怎么导出成绩？', a: '先在筛选器里选好班级、小节或任务、时间范围，再点右上角「导出 CSV」。导出的是当前 Tab 当前的筛选结果，不是全量。' }
+        ]
+    },
+    usage: {
+        key: 'teacher-usage',
+        hintTitle: '小V老师提示',
+        hint: '这一页看的是使用行为，不是学习成绩；对话次数按消息气泡计数，看趋势比看绝对值更有意义。',
+        fabSub: '点我问指标怎么算',
+        greeting: '这一页统计学生怎么用平台。每个指标的口径我都写清楚了，写教改材料可以直接引用。',
+        chips: [
+            { q: '五类数据怎么分？', a: '按导学、助学、助训、拓学、思政五个维度统计，不额外增加维度。页面访问和关键动作都归到对应的维度里，所以五个维度加起来就是全平台行为。' },
+            { q: '对话次数怎么算？', a: '小V 每说出一句消息气泡就记 1 次对话，思政里一次 AI 生成也记 1 次。所以这个数字天然比较大，适合看趋势和班级对比，不适合当绝对值考核。' },
+            { q: '活跃学生怎么算？', a: '筛选时间范围内上过平台的不同学生数，同一天登录多次只算 1 人。所以活跃学生不会超过学生总数。' },
+            { q: '日活曲线很平怎么办？', a: '课后集中提交会让曲线出现尖峰。如果一直很平，说明学生只在课堂用；这时看「功能使用热度」判断他们实际在用哪几块，再针对性引导。' }
+        ]
+    },
+    survey: {
+        key: 'teacher-survey',
+        hintTitle: '小V老师提示',
+        hint: 'NPS 反映学生愿不愿意推荐这门课，不是考试分数；主观建议是学生原话，可直接摘用。',
+        fabSub: '点我问问卷怎么读',
+        greeting: '这一页是问卷结果。NPS 的算法和建议怎么写进材料，看下面几个问题。',
+        chips: [
+            { q: 'NPS 是什么？', a: '净推荐值：打 9-10 分的算推荐者，7-8 分中立，0-6 分算贬损者；NPS = 推荐者占比 − 贬损者占比，范围是 −100 到 100。' },
+            { q: '多少分算好？', a: '教育场景里 30 以上算不错，50 以上很好，接近 0 说明口碑两极分化，要回到主观建议里找具体原因。' },
+            { q: '主观建议在哪看？', a: '同一个页面向下就是「主观建议」，是学生原话，没有改写。写教改材料需要学生视角的证据时，可以直接引用并注明来源。' },
+            { q: '各题分布怎么看？', a: '看每道题的选项分布找争议点：某一题选「一般」特别多，说明这块的教学设计或平台体验需要调整，比总分更有指导意义。' }
+        ]
+    },
+    ethics: {
+        key: 'teacher-ethics',
+        theme: 'red',
+        hintTitle: '小V老师提示',
+        hint: 'AI 生成的素材不会直接给学生：先核来源，再上架；改过的已上架素材会自动变回草稿。',
+        fabSub: '点我问素材怎么上架',
+        greeting: '这一页是思政素材库。上架流程、排序规则和分值结构，看下面的问题。',
+        chips: [
+            { q: 'AI 生成能直接用吗？', a: '不能。所有生成结果先进草稿，你要核对真实事件、报道标题和链接，完成来源核查并确认后才能上架；核查时间由系统自动记录，改了来源信息要重新核查。' },
+            { q: '改了已上架的素材会怎样？', a: '保存后自动变成草稿并下架，学生立刻看不到，必须重新点「上架」才恢复可见。这是为了防止未核过的内容流到学生端。' },
+            { q: '排序规则是什么？', a: '按个人层面 → 职业层面 → 国家层面排列，同层内按素材序号升序；大标题固定为「能复用 · 懂权衡 · 会节约」。' },
+            { q: '「重置演示素材」做什么？', a: '只把预置演示素材的演示计数清零，方便课堂重新演示；不会删除你已经保存的素材记录。' },
+            { q: '分值怎么分？', a: '3 道客观题每题 15 分共 45 分，主观题合计 55 分；主观题可以拆成多道小题，拆分后分值自动分配，教师可改最终分数。' }
+        ]
+    }
+};
+
+/* 教师端统一开启自由提问：走口令认证，不占学生每日配额 */
+Object.keys(TEACHER_COACH).forEach(function (k) {
+    TEACHER_COACH[k].freeChat = true;
+    TEACHER_COACH[k].teacherMode = true;
+    TEACHER_COACH[k].placeholder = '问这一页的数据口径或操作，按回车发送';
+    TEACHER_COACH[k].footNote = '自由提问 · 教师不限次 · 小V能看到你正在看的页面';
+    TEACHER_COACH[k].getContext = function () {
+        return { page: k, teacher: true };
+    };
+});
+
+/* 统一的站内确认框：返回 Promise<boolean> */
+function askConfirm(msg, opt) {
+    var o = opt || {};
+    return new Promise(function (resolve) {
+        var mask = document.createElement('div');
+        mask.className = 'ask-mask';
+        mask.innerHTML =
+            '<div class="ask-card" role="dialog" aria-modal="true">' +
+            '<div class="ask-head"><span class="ask-icon"></span><span class="ask-title"></span></div>' +
+            '<div class="ask-msg"></div>' +
+            '<div class="ask-actions">' +
+            (o.hideCancel ? '' : '<button class="ask-btn cancel">取消</button>') +
+            '<button class="ask-btn ok"></button></div></div>';
+        mask.querySelector('.ask-icon').textContent = o.icon || '!';
+        mask.querySelector('.ask-title').textContent = o.title || '确认操作';
+        mask.querySelector('.ask-msg').textContent = msg;
+        mask.querySelector('.ask-btn.ok').textContent = o.okText || '确定';
+        function close(v) {
+            mask.remove();
+            document.removeEventListener('keydown', onKey);
+            resolve(v);
+        }
+        function onKey(e) {
+            if (e.key === 'Escape') close(false);
+        }
+        var cancelBtn = mask.querySelector('.ask-btn.cancel');
+        if (cancelBtn) cancelBtn.onclick = function () { close(false); };
+        mask.querySelector('.ask-btn.ok').onclick = function () { close(true); };
+        mask.addEventListener('click', function (e) { if (e.target === mask) close(false); });
+        document.addEventListener('keydown', onKey);
+        document.body.appendChild(mask);
+    });
+}
+
+function askAlert(msg, opt) {
+    var o = opt || {};
+    var p = o.title;
+    o.title = p || '提示';
+    o.hideCancel = true;
+    o.okText = o.okText || '知道了';
+    return askConfirm(msg, o);
+}
+
+function headers() {
+    var h = { 'Content-Type': 'application/json', 'x-teacher-pwd': pwd };
+    if (token) h['x-teacher-token'] = token;
+    return h;
+}
+
+async function api(url, opt) {
+    var options = opt || {};
+    options.headers = headers();
+    options.cache = 'no-store';
+    var r = await fetch(url, options);
+    return await r.json();
+}
+
+/* ---------- 口令 ---------- */
+function showGate() {
+    $('gate').style.display = 'block';
+    $('main').style.display = 'none';
+    if (window.PageCoach) PageCoach.show(false);
+}
+function showMain() {
+    $('gate').style.display = 'none';
+    $('main').style.display = 'block';
+    loadClasses();
+    setView(currentHash(), true);
+    if (window.PageCoach) PageCoach.show(true);
+}
+
+$('gateBtn').onclick = async function () {
+    var p = $('gatePwd').value.trim();
+    if (!p) { $('gateMsg').textContent = '请输入教师口令'; return; }
+    var r = await fetch('/api/teacher/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pwd: p })
+    }).then(function (x) { return x.json(); });
+    if (r.ok) {
+        pwd = p;
+        token = r.token || '';
+        teacherName = $('gateName').value.trim();
+        sessionStorage.setItem('teacherPwd', p);
+        sessionStorage.setItem('teacherToken', token);
+        sessionStorage.setItem('teacherName', teacherName);
+        showMain();
+    } else {
+        $('gateMsg').textContent = r.message || '口令不正确';
+    }
+};
+
+$('logoutBtn').onclick = function () {
+    sessionStorage.removeItem('teacherPwd');
+    sessionStorage.removeItem('teacherToken');
+    sessionStorage.removeItem('teacherName');
+    pwd = '';
+    token = '';
+    teacherName = '';
+    showGate();
+};
+
+/* ---------- 看板 ---------- */
+var students = [];
+
+/* ---------- 视图切换（hash 路由） ---------- */
+var VIEWS = ['overview', 'students', 'scores', 'usage', 'survey', 'ethics'];
+var loadedView = {};
+var currentView = '';
+
+function currentHash() {
+    var h = String(location.hash || '').replace(/^#\/?/, '').trim();
+    return VIEWS.indexOf(h) >= 0 ? h : 'overview';
+}
+
+function setView(name, force) {
+    if (VIEWS.indexOf(name) < 0) name = 'overview';
+    currentView = name;
+    document.body.classList.toggle('ethics-page-bg', name === 'ethics');
+    var blocks = document.querySelectorAll('.block[data-view]');
+    for (var i = 0; i < blocks.length; i++) {
+        blocks[i].style.display = blocks[i].getAttribute('data-view') === name ? '' : 'none';
+    }
+    var links = document.querySelectorAll('.nav a');
+    for (var j = 0; j < links.length; j++) {
+        links[j].classList.toggle('on', links[j].getAttribute('data-view') === name);
+    }
+    if (window.PageCoach) PageCoach.set(TEACHER_COACH[name]);
+    loadView(name, force);
+}
+
+function loadView(name, force) {
+    if (loadedView[name] && !force) return;
+    loadedView[name] = true;
+    if (name === 'overview') { loadOverview(); loadLLM(); }
+    else if (name === 'students') loadStudents(1);
+    else if (name === 'scores') loadScores(1);
+    else if (name === 'usage') loadUsage();
+    else if (name === 'survey') loadSurvey();
+    else if (name === 'ethics') loadEthicsSections().then(loadEthicsMaterials);
+}
+
+window.addEventListener('hashchange', function () { setView(currentHash(), false); });
+
+function loadAll() {
+    loadClasses();
+    loadedView = {};
+    setView(currentView || currentHash(), true);
+}
+
+/* ---------- 使用数据页 ---------- */
+async function loadUsage() {
+    var cls = $('usageClass').value;
+    var days = $('usageRange').value;
+    $('usageMsg').textContent = '';
+    var r;
+    try {
+        r = await api('/api/teacher/usage?class=' + encodeURIComponent(cls) + '&days=' + encodeURIComponent(days));
+    } catch (e) {
+        $('usageMsg').textContent = '加载失败，请稍后重试';
+        return;
+    }
+    if (!r.ok) { $('usageMsg').textContent = r.message || '加载失败'; return; }
+
+    var cards = [
+        { v: r.totalStudents, t: '学生总数' },
+        { v: r.activeStudents, t: '活跃学生（' + r.days + ' 天内上过平台）' },
+        { v: r.totalDialogues, t: 'AI助教互动次数' },
+        { v: r.avgDialogues, t: '活跃学生人均互动' },
+        { v: r.totalVisits, t: '页面访问总量' }
+    ];
+    var statHtml = '';
+    cards.forEach(function (c) {
+        statHtml += '<div class="stat-card"><b>' + c.v + '</b><span>' + c.t + '</span></div>';
+    });
+    $('usageStats').innerHTML = statHtml;
+
+    renderDailyChart(r.daily || []);
+    renderFeatures(r.features || []);
+    renderScenes(r.scenes || []);
+    renderUsageClasses(r.classes || []);
+
+    var sec = (r.bySection || []).map(function (s) { return s.section + '：' + s.count + ' 次'; }).join('　·　');
+    $('usageSectionAgg').textContent = sec ? '按任务细分 — ' + sec : '';
+}
+
+/* 日活曲线：手绘 SVG 折线，无外部依赖 */
+function renderDailyChart(daily) {
+    var el = $('usageDaily');
+    if (!daily.length) { el.innerHTML = '<div class="empty">暂无数据</div>'; return; }
+    var w = 860, h = 250, padL = 40, padR = 16, padT = 18, padB = 62;
+    var innerW = w - padL - padR, innerH = h - padT - padB;
+    var max = 1;
+    daily.forEach(function (d) { if (d.count > max) max = d.count; });
+    var step = Math.max(1, Math.ceil(max / 4));
+    var yMax = step * 4;
+    var n = daily.length;
+    var pts = daily.map(function (d, i) {
+        var x = n === 1 ? padL + innerW / 2 : padL + innerW * i / (n - 1);
+        var y = padT + innerH - innerH * d.count / yMax;
+        return [x, y, d];
+    });
+    var line = pts.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ');
+    var area = padL + ',' + (padT + innerH) + ' ' + line + ' ' + (padL + innerW) + ',' + (padT + innerH);
+    var svg = '';
+    for (var g = 0; g <= 4; g++) {
+        var gy = padT + innerH - innerH * g / 4;
+        svg += '<line x1="' + padL + '" y1="' + gy.toFixed(1) + '" x2="' + (padL + innerW) + '" y2="' + gy.toFixed(1) + '" stroke="#E4ECEA" stroke-width="1"/>' +
+            '<text x="' + (padL - 6) + '" y="' + (gy + 4).toFixed(1) + '" text-anchor="end" font-size="11" fill="#93A8A3">' + (step * g) + '</text>';
+    }
+    // 日期标签：稀疏化（最多约 7 个）+ 去前导零短格式（M/D）+ 奇偶行错位，避免相邻日期挤在一起
+    function fmtDay(s) { var p = String(s).split('-'); return parseInt(p[1], 10) + '/' + parseInt(p[2], 10); }
+    var labelEvery = Math.max(2, Math.round(n / 7));
+    var labelIdx = 0;
+    var chartBottom = padT + innerH;        // 折线最低点 y
+    var yTop = chartBottom + 26;            // 上排标签：与折线固定间距 26px，不再贴线
+    var yBot = yTop + 22;                   // 下排标签：两行间距 22px
+    pts.forEach(function (p, i) {
+        if (i % labelEvery === 0 || i === n - 1) {
+            var ly = (labelIdx % 2 === 1) ? yBot : yTop;
+            svg += '<text x="' + p[0].toFixed(1) + '" y="' + ly + '" text-anchor="middle" font-size="11" fill="#93A8A3">' + fmtDay(p[2].day) + '</text>';
+            labelIdx += 1;
+        }
+        svg += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + (p[2].count ? 3 : 1.5) + '" fill="' + (p[2].count ? '#2F7D6D' : '#C7D6D2') + '"><title>' + p[2].day + '：' + p[2].count + ' 人</title></circle>';
+    });
+    el.innerHTML = '<svg viewBox="0 0 ' + w + ' ' + h + '" width="100%" preserveAspectRatio="xMidYMid meet" style="display:block;">' +
+        svg +
+        '<polygon points="' + area + '" fill="rgba(47,125,109,0.10)"/>' +
+        '<polyline points="' + line + '" fill="none" stroke="#2F7D6D" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>' +
+        '</svg>';
+}
+
+/* 功能热度：横向条形 */
+function renderFeatures(features) {
+    var el = $('usageFeat');
+    if (!features.length) { el.innerHTML = '<div class="empty">暂无数据</div>'; return; }
+    var max = features[0].visits || 1;
+    var html = '';
+    features.forEach(function (f) {
+        var pct = Math.max(2, Math.round(f.visits / max * 100));
+        html += '<div class="feat-row">' +
+            '<span class="feat-name">' + escapeHtml(f.title) + '</span>' +
+            '<div class="feat-track"><div class="feat-fill" style="width:' + pct + '%"></div></div>' +
+            '<b class="feat-num">' + f.visits + '</b>' +
+            '<span class="feat-sub">' + f.students + ' 人访问</span>' +
+            '</div>';
+    });
+    el.innerHTML = html;
+}
+
+/* AI 对话统计表 */
+function renderScenes(scenes) {
+    var tbody = $('usageSceneTbody');
+    var hasData = scenes.some(function (s) { return s.count > 0; });
+    $('usageSceneEmpty').style.display = hasData ? 'none' : 'block';
+    var html = '';
+    scenes.forEach(function (s) {
+        html += '<tr><td>' + escapeHtml(s.title) + '</td><td><b>' + s.count + '</b></td><td>' + s.students + '</td><td>' + s.avg + '</td></tr>';
+    });
+    tbody.innerHTML = html;
+}
+
+/* 班级对比表 */
+function renderUsageClasses(classes) {
+    var tbody = $('usageClsTbody');
+    var hasData = classes.length > 0;
+    $('usageClsEmpty').style.display = hasData ? 'none' : 'block';
+    var html = '';
+    classes.forEach(function (c) {
+        var rate = c.total ? Math.round(c.active / c.total * 100) : 0;
+        html += '<tr><td>' + escapeHtml(c.name) + '</td><td>' + c.total + '</td><td>' + c.active + '</td><td>' + rate + '%</td></tr>';
+    });
+    tbody.innerHTML = html;
+}
+
+$('usageQuery').onclick = function () { loadUsage(); };
+$('usageReset').onclick = function () {
+    $('usageClass').value = '';
+    $('usageRange').value = '30';
+    loadUsage();
+};
+
+/* ---------- 班级下拉 ---------- */
+async function loadClasses() {
+    var r = await api('/api/teacher/classes');
+    if (!r.ok) return;
+    var list = r.classes || [];
+    var opts = '<option value="">全部班级</option>';
+    if (r.blank) opts += '<option value="__blank__">未填班级（' + r.blank + '）</option>';
+    list.forEach(function (c) {
+        opts += '<option value="' + escapeHtml(c.name) + '">' + escapeHtml(c.name) + '（' + c.count + '）</option>';
+    });
+    ['stuClass', 'scoreClass', 'usageClass', 'surveyClass'].forEach(function (id) {
+        var sel = $(id);
+        if (!sel) return;
+        var keep = sel.value;
+        sel.innerHTML = opts;
+        if (keep && sel.querySelector('option[value="' + keep.replace(/"/g, '\\"') + '"]')) sel.value = keep;
+    });
+}
+
+/* ---------- 分页条 ---------- */
+function renderPager(id, page, total, size, go) {
+    var box = $(id);
+    if (!box) return;
+    var pages = Math.max(1, Math.ceil(total / size));
+    if (total <= size) { box.innerHTML = '<span>共 ' + total + ' 条</span>'; return; }
+    box.innerHTML = '';
+    var prev = document.createElement('button');
+    prev.textContent = '上一页';
+    prev.disabled = page <= 1;
+    prev.onclick = function () { go(page - 1); };
+    var info = document.createElement('span');
+    info.textContent = '第 ' + page + ' / ' + pages + ' 页 · 共 ' + total + ' 条';
+    var next = document.createElement('button');
+    next.textContent = '下一页';
+    next.disabled = page >= pages;
+    next.onclick = function () { go(page + 1); };
+    box.appendChild(prev);
+    box.appendChild(info);
+    box.appendChild(next);
+}
+
+/* ---------- 学生名单 ---------- */
+async function loadStudents(page) {
+    var url = '/api/teacher/students?page=' + page + '&pageSize=50';
+    var cls = $('stuClass').value;
+    if (cls) url += '&class=' + encodeURIComponent(cls);
+    var q = $('stuQ').value.trim();
+    if (q) url += '&q=' + encodeURIComponent(q);
+    var r = await api(url);
+    if (!r.ok) { $('stuMsg').textContent = r.message || '加载失败'; return; }
+    $('stuMsg').textContent = '';
+    var tb = $('stuTbody');
+    tb.innerHTML = '';
+    $('stuEmpty').style.display = r.list.length ? 'none' : 'block';
+    r.list.forEach(function (s, i) {
+        var tr = document.createElement('tr');
+        tr.innerHTML =
+            '<td><input type="checkbox" class="stu-check" value="' + s.id + '" /></td>' +
+            '<td>' + ((page - 1) * 50 + i + 1) + '</td>' +
+            '<td>' + escapeHtml(s.stuNo) + '</td>' +
+            '<td>' + escapeHtml(s.name) + '</td>' +
+            '<td><input class="cls-input" data-id="' + s.id + '" /></td>' +
+            '<td><button class="eth-link" data-save="' + s.id + '">保存</button></td>';
+        tb.appendChild(tr);
+        tr.querySelector('.cls-input').value = s.className || '';
+    });
+    renderPager('stuPager', page, r.total, 50, loadStudents);
+    updateStuSel();
+}
+
+/* 选中状态：只作用于当前页，避免翻页误删 */
+function stuCheckedIds() {
+    var out = [];
+    var boxes = $('stuTbody').querySelectorAll('.stu-check:checked');
+    for (var i = 0; i < boxes.length; i++) out.push(Number(boxes[i].value));
+    return out;
+}
+
+function updateStuSel() {
+    var n = stuCheckedIds().length;
+    $('stuDelBtn').style.display = n ? '' : 'none';
+    $('stuDelBtn').textContent = '删除选中 (' + n + ')';
+    var boxes = $('stuTbody').querySelectorAll('.stu-check');
+    $('stuAll').checked = boxes.length > 0 && n === boxes.length;
+}
+
+$('stuAll').onchange = function () {
+    var boxes = $('stuTbody').querySelectorAll('.stu-check');
+    for (var i = 0; i < boxes.length; i++) boxes[i].checked = $('stuAll').checked;
+    updateStuSel();
+};
+
+$('stuTbody').addEventListener('change', function (e) {
+    if (e.target.classList.contains('stu-check')) updateStuSel();
+});
+
+$('stuDelBtn').onclick = async function () {
+    var ids = stuCheckedIds();
+    if (!ids.length) return;
+    var okDel = await askConfirm('确定删除选中的 ' + ids.length + ' 名学生？\n\n' +
+        'TA 们的闯关记录、助学测评、思政成绩会一并删除，且不可恢复。',
+        { title: '删除学生', okText: '删除' });
+    if (!okDel) return;
+    $('stuDelBtn').disabled = true;
+    var r = await api('/api/teacher/students/delete', {
+        method: 'POST',
+        body: JSON.stringify({ ids: ids })
+    });
+    $('stuDelBtn').disabled = false;
+    if (!r.ok) { $('stuMsg').textContent = r.message || '删除失败'; return; }
+    $('stuMsg').textContent = '已删除 ' + r.deleted + ' 名学生';
+    loadStudents(1);
+    loadClasses();
+};
+
+$('stuSearch').onclick = function () { loadStudents(1); };
+$('stuQ').onkeyup = function (e) { if (e.key === 'Enter') loadStudents(1); };
+$('stuClass').onchange = function () { loadStudents(1); };
+
+$('stuTbody').addEventListener('click', async function (e) {
+    var btn = e.target.closest('[data-save]');
+    if (!btn) return;
+    var id = Number(btn.getAttribute('data-save'));
+    var input = $('stuTbody').querySelector('.cls-input[data-id="' + id + '"]');
+    if (!input) return;
+    var r = await api('/api/teacher/students/' + id, {
+        method: 'PUT',
+        body: JSON.stringify({ className: input.value.trim() })
+    });
+    $('stuMsg').textContent = r.ok ? '已保存：' + (input.value.trim() || '未填班级') : (r.message || '保存失败');
+    if (r.ok) loadClasses();
+});
+
+/* ---------- 测评成绩 ---------- */
+var scoreTab = 'quiz';
+/* 三套下拉各自独立填充标记，避免互相覆盖 */
+var scoreQuizReady = false, scoreAttemptReady = false, scoreEthicsReady = false;
+
+/* 防抖函数：搜索输入时避免每敲一个字母就请求一次 */
+function debounce(fn, wait) {
+    var timer = null;
+    return function () {
+        var args = arguments;
+        var self = this;
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(function () { fn.apply(self, args); }, wait);
+    };
+}
+
+/* 根据当前 Tab 动态显示/隐藏各下拉筛选器 */
+function showScoreFilters() {
+    $('scoreQuizSection').style.display = scoreTab === 'quiz' ? '' : 'none';
+    $('scoreAttemptSection').style.display = scoreTab === 'attempt' ? '' : 'none';
+    $('scoreAttemptModule').style.display = scoreTab === 'attempt' ? '' : 'none';
+    $('scoreSection').style.display = scoreTab === 'ethics' ? '' : 'none';
+}
+
+/* 各任务的关卡总数：不同任务关数不同，取"全部任务"时按 6 兜底展示 */
+var SECTION_LV_TOTAL = { 'p3-1': 6, 'p3-3': 3 };
+function refreshAttemptModuleOptions() {
+    var sel = $('scoreAttemptModule');
+    var total = SECTION_LV_TOTAL[$('scoreAttemptSection').value] || 6;
+    var cur = sel.value;
+    var html = '<option value="">全部关卡</option>';
+    for (var i = 1; i <= total; i++) html += '<option value="' + i + '">第 ' + i + ' 关</option>';
+    sel.innerHTML = html;
+    sel.value = Number(cur) <= total ? cur : '';
+}
+
+function renderScoreHead() {
+    var head = $('scoreHead');
+    if (scoreTab === 'quiz') {
+        head.innerHTML = '<tr><th>姓名</th><th>学号</th><th>班级</th><th>测评模块</th><th>最好分</th><th>最近分</th><th>次数</th><th>最近提交</th><th>明细</th></tr>';
+    } else if (scoreTab === 'attempt') {
+        head.innerHTML = '<tr><th>姓名</th><th>学号</th><th>班级</th><th>任务</th><th>通关进度</th><th>各关星级</th><th>累计星级</th><th>提交次数</th><th>最近提交</th></tr>';
+    } else {
+        head.innerHTML = '<tr><th>姓名</th><th>学号</th><th>班级</th><th>思政元素</th><th>成绩</th><th>主观题</th><th>提交时间</th></tr>';
+    }
+}
+
+var STAR_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" focusable="false" aria-hidden="true">' +
+    '<path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.6l1.2-6.5L2.5 9.5l6.6-.9z" fill="#EFB53C" stroke="#D99F1E" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+var STAR_SVG_SM = STAR_SVG.replace('width="13" height="13"', 'width="11" height="11"');
+
+/* 通关进度只保留文字，省出横向空间给各关星级 */
+function gateCell(passed, total) {
+    return '<span class="gate-num"><b>' + passed + '</b> / ' + total + ' 关</span>';
+}
+
+/* 各关星级：第 N 关 + 该关最好成绩星数，未通过显示短横线 */
+function levelStarsCell(stars) {
+    if (!stars || !stars.length) return '<span style="color:#C6D6D2">—</span>';
+    var html = '<div class="lv-stars">';
+    for (var i = 0; i < stars.length; i++) {
+        var n = stars[i] || 0;
+        var icons = '';
+        for (var j = 0; j < n; j++) icons += STAR_SVG_SM;
+        html += '<span class="lv-star' + (n ? '' : ' none') + '" title="第 ' + (i + 1) + ' 关 · ' +
+            (n ? n + ' 星通关' : '尚未通过') + '">' +
+            '<em>' + (i + 1) + '</em>' + (icons || '<span class="dash">—</span>') +
+            '</span>';
+    }
+    return html + '</div>';
+}
+
+
+/* 星级用星星图标表示，数量 = 各关最好成绩累计 */
+function starCell(total, passedCount) {
+    if (!passedCount || !total) return '<span style="color:#C6D6D2">—</span>';
+    var icons = '';
+    for (var i = 0; i < total; i++) icons += STAR_SVG;
+    return '<span class="star-icons" title="累计 ' + total + ' 星（每关取最好成绩）">' + icons + '</span>';
+}
+
+async function loadScores(page) {
+    renderScoreHead();
+    showScoreFilters();
+    var path = '/api/teacher/quiz/results';
+    if (scoreTab === 'attempt') path = '/api/teacher/attempts';
+    else if (scoreTab === 'ethics') path = '/api/teacher/ethics/results';
+    var url = path + '?page=' + page + '&pageSize=50';
+    var cls = $('scoreClass').value;
+    if (cls) url += '&class=' + encodeURIComponent(cls);
+    // 各 Tab 专属下拉
+    if (scoreTab === 'quiz') {
+        var qs = $('scoreQuizSection').value;
+        if (qs) url += '&sectionId=' + encodeURIComponent(qs);
+    } else if (scoreTab === 'attempt') {
+        var as = $('scoreAttemptSection').value;
+        if (as) url += '&sectionId=' + encodeURIComponent(as);
+        var am = $('scoreAttemptModule').value;
+        if (am) url += '&moduleNo=' + encodeURIComponent(am);
+    } else if (scoreTab === 'ethics') {
+        var sec = $('scoreSection').value;
+        if (sec) url += '&sectionId=' + encodeURIComponent(sec);
+    }
+    // 通用筛选：学号/姓名、时间范围
+    var kw = $('scoreStuKeyword').value.trim();
+    if (kw) url += '&stuKeyword=' + encodeURIComponent(kw);
+    var from = $('scoreFrom').value;
+    if (from) url += '&from=' + encodeURIComponent(from);
+    var to = $('scoreTo').value;
+    if (to) url += '&to=' + encodeURIComponent(to);
+    var r = await api(url);
+    if (!r.ok) { $('scoreMsg').textContent = r.message || '加载失败'; return; }
+    $('scoreMsg').textContent = '';
+    // 首次加载：填下拉选项
+    if (scoreTab === 'quiz' && !scoreQuizReady && Array.isArray(r.sections)) {
+        var opts = '<option value="">全部小节</option>';
+        r.sections.forEach(function (s) {
+            opts += '<option value="' + escapeHtml(s.sectionId) + '">' + escapeHtml(s.title) + '</option>';
+        });
+        $('scoreQuizSection').innerHTML = opts;
+        scoreQuizReady = true;
+    }
+    if (scoreTab === 'attempt' && !scoreAttemptReady && Array.isArray(r.sections)) {
+        var opts = '<option value="">全部任务</option>';
+        r.sections.forEach(function (s) {
+            opts += '<option value="' + escapeHtml(s.sectionId) + '">' + escapeHtml(s.title) + '</option>';
+        });
+        $('scoreAttemptSection').innerHTML = opts;
+        scoreAttemptReady = true;
+    }
+    if (scoreTab === 'ethics' && !scoreEthicsReady && Array.isArray(r.sections)) {
+        var opts = '<option value="">全部思政元素</option>';
+        r.sections.forEach(function (s) {
+            opts += '<option value="' + escapeHtml(s.sectionId) + '">' + escapeHtml(s.title) + '</option>';
+        });
+        $('scoreSection').innerHTML = opts;
+        scoreEthicsReady = true;
+    }
+    var tb = $('scoreTbody');
+    tb.innerHTML = '';
+    $('scoreEmpty').style.display = r.list.length ? 'none' : 'block';
+    r.list.forEach(function (row) {
+        var tr = document.createElement('tr');
+        var head3 = escapeHtml(row.name) + '</td><td>' + escapeHtml(row.stuNo) + '</td><td>' + escapeHtml(row.className || '—');
+        if (scoreTab === 'quiz') {
+            tr.innerHTML = '<td>' + head3 + '</td>' +
+                '<td>' + escapeHtml(row.sectionTitle) + '</td>' +
+                '<td><b style="color:#3E8F83;font-size:14px">' + row.bestScore + '</b></td>' +
+                '<td>' + row.lastScore + '</td>' +
+                '<td>' + row.attemptCount + ' 次</td>' +
+                '<td>' + escapeHtml(fmtShortTime(row.lastAt)) + '</td>' +
+                '<td><button type="button" class="score-toggle">展开</button></td>';
+        } else if (scoreTab === 'attempt') {
+            tr.innerHTML = '<td>' + head3 + '</td>' +
+                '<td>' + escapeHtml(row.sectionTitle || '—') + '</td>' +
+                '<td>' + gateCell(row.passedCount, row.levelTotal || r.levelTotal || 6) + '</td>' +
+                '<td>' + levelStarsCell(row.levelStars) + '</td>' +
+                '<td>' + starCell(row.totalStars, row.passedCount) + '</td>' +
+                '<td>' + row.attemptCount + ' 次</td>' +
+                '<td>' + escapeHtml(fmtShortTime(row.lastAt)) + '</td>';
+        } else {
+            var texts = (row.texts && row.texts.length)
+                ? row.texts.map(function (t) {
+                    var grade = '';
+                    if (t.maxPoints) {
+                        grade = '<div class="eth-grade-row">' +
+                            '评分 <input type="number" class="eth-grade-input" data-qid="' + escapeHtml(t.qid) + '"' +
+                            ' min="0" max="' + t.maxPoints + '" value="' + t.score + '" /> / ' + t.maxPoints + ' 分' +
+                            (t.comment ? ' <span style="color:#93A8A3">' + escapeHtml(t.comment) + '</span>' : '') +
+                            '</div>';
+                    }
+                    return '<div><span style="color:#93A8A3">' + escapeHtml(t.stem) + '</span><br>' +
+                        (t.answered ? escapeHtml(t.text) : '<span style="color:#C6D6D2">未作答</span>') + grade + '</div>';
+                }).join('')
+                : '<span style="color:#C6D6D2">—</span>';
+            var canGrade = (row.texts || []).some(function (t) { return t.maxPoints; });
+            if (canGrade) texts += '<button type="button" class="eth-link eth-grade-save">保存评分</button>';
+            tr.innerHTML = '<td>' + head3 + '</td>' +
+                '<td>' + escapeHtml(row.sectionTitle + ' · ' + row.layerName) + '</td>' +
+                '<td><b style="color:#3E8F83">' + row.score + '</b> <span style="color:#93A8A3">(' + row.correctCount + '/' + row.totalCount + ')</span></td>' +
+                '<td class="txt-cell">' + texts + '</td>' +
+                '<td>' + escapeHtml(fmtShortTime(row.createdAt)) + '</td>';
+        }
+        tr.onclick = function () { openStudent(row.studentId); };
+        if (scoreTab === 'quiz') {
+            var toggleBtn = tr.querySelector('.score-toggle');
+            toggleBtn.onclick = function (e) {
+                e.stopPropagation();
+                var opened = tr.nextElementSibling;
+                if (opened && opened.className === 'score-detail-row') {
+                    opened.parentNode.removeChild(opened);
+                    toggleBtn.textContent = '展开';
+                    return;
+                }
+                var attempts = row.attempts || [];
+                var detailRows = '';
+                for (var ai = 0; ai < attempts.length; ai++) {
+                    var at = attempts[ai];
+                    detailRows += '<tr>' +
+                        '<td>第 ' + (attempts.length - ai) + ' 次</td>' +
+                        '<td><b style="color:#3E8F83">' + at.score + '</b></td>' +
+                        '<td>' + at.correctCount + ' / ' + at.totalCount + '</td>' +
+                        '<td>' + at.durationSec + ' 秒</td>' +
+                        '<td>' + escapeHtml(fmtShortTime(at.createdAt)) + '</td>' +
+                        '</tr>';
+                }
+                var detail = document.createElement('tr');
+                detail.className = 'score-detail-row';
+                detail.innerHTML = '<td colspan="9"><div class="score-detail">' +
+                    '<div class="score-detail-tip">共 ' + row.attemptCount + ' 次提交（最新在上）· 最好 ' +
+                    row.bestScore + ' 分 / 最近 ' + row.lastScore + ' 分</div>' +
+                    '<table class="score-detail-table"><thead><tr><th>次序</th><th>得分</th><th>答对</th><th>用时</th><th>提交时间</th></tr></thead>' +
+                    '<tbody>' + detailRows + '</tbody></table></div></td>';
+                detail.onclick = function (ev) { ev.stopPropagation(); };
+                tr.parentNode.insertBefore(detail, tr.nextSibling);
+                toggleBtn.textContent = '收起';
+            };
+        }
+        if (scoreTab === 'ethics') {
+            Array.prototype.forEach.call(tr.querySelectorAll('.eth-grade-input, .eth-grade-save'), function (el) {
+                el.onclick = function (e) { e.stopPropagation(); };
+            });
+            var gradeBtn = tr.querySelector('.eth-grade-save');
+            if (gradeBtn) gradeBtn.onclick = async function (e) {
+                e.stopPropagation();
+                var items = [];
+                Array.prototype.forEach.call(tr.querySelectorAll('.eth-grade-input'), function (el) {
+                    items.push({ qid: el.getAttribute('data-qid'), score: Number(el.value) });
+                });
+                gradeBtn.disabled = true;
+                var r = await api('/api/teacher/ethics/attempts/' + row.id + '/grade', {
+                    method: 'POST', body: JSON.stringify({ items: items, reviewedBy: teacherName || '教师' })
+                });
+                gradeBtn.disabled = false;
+                if (!r.ok) { $('scoreMsg').textContent = r.message || '评分保存失败'; return; }
+                await loadScores(page);
+                $('scoreMsg').textContent = '已保存评分，总分 ' + r.score + ' 分';
+            };
+        }
+        tb.appendChild(tr);
+    });
+    renderPager('scorePager', page, r.total, 50, loadScores);
+}
+
+$('scoreClass').onchange = function () { loadScores(1); };
+$('scoreSection').onchange = function () { loadScores(1); };
+$('scoreQuizSection').onchange = function () { loadScores(1); };
+$('scoreAttemptSection').onchange = function () { refreshAttemptModuleOptions(); loadScores(1); };
+$('scoreAttemptModule').onchange = function () { loadScores(1); };
+$('scoreFrom').onchange = function () { loadScores(1); };
+$('scoreTo').onchange = function () { loadScores(1); };
+$('scoreStuKeyword').addEventListener('input', debounce(function () { loadScores(1); }, 350));
+$('scoreFilterClear').onclick = function () {
+    $('scoreClass').value = '';
+    $('scoreQuizSection').value = '';
+    $('scoreAttemptSection').value = '';
+    $('scoreAttemptModule').value = '';
+    $('scoreSection').value = '';
+    $('scoreStuKeyword').value = '';
+    $('scoreFrom').value = '';
+    $('scoreTo').value = '';
+    loadScores(1);
+};
+document.querySelectorAll('.tabs button').forEach(function (btn) {
+    btn.onclick = function () {
+        document.querySelectorAll('.tabs button').forEach(function (b) { b.classList.remove('on'); });
+        btn.classList.add('on');
+        scoreTab = btn.getAttribute('data-tab');
+        loadScores(1);
+    };
+});
+
+async function loadOverview() {
+    var r = await api('/api/teacher/overview');
+    if (!r.ok) { showGate(); return; }
+    students = r.students || [];
+    renderOverviewCharts(students);
+}
+
+/* ---------- 概览图表 ---------- */
+function renderOverviewCharts(list) {
+    var total = list.length;
+    $('ovEmpty').style.display = total ? 'none' : 'block';
+
+    // 按班级聚合
+    var clsMap = {};
+    list.forEach(function (s) {
+        var k = s.className || '未填班级';
+        if (!clsMap[k]) {
+            clsMap[k] = { name: k, count: 0, passedSum: 0, quizSum: 0, quizCount: 0, ethicsCount: 0, done: 0 };
+        }
+        var c = clsMap[k];
+        c.count += 1;
+        c.passedSum += (s.passedCount || 0);
+        if (s.quiz && s.quiz.count) { c.quizSum += s.quiz.best; c.quizCount += 1; }
+        if (s.ethics && s.ethics.count) c.ethicsCount += 1;
+        if ((s.passedCount || 0) >= 6) c.done += 1;
+    });
+    var classArr = Object.keys(clsMap).map(function (k) { return clsMap[k]; });
+    classArr.sort(function (a, b) {
+        if (a.name === '未填班级') return 1;
+        if (b.name === '未填班级') return -1;
+        return a.name.localeCompare(b.name, 'zh');
+    });
+
+    // 顶部统计卡
+    var doneAll = list.filter(function (s) { return (s.passedCount || 0) >= 6; }).length;
+    var starsSum = 0;
+    list.forEach(function (s) { starsSum += (s.totalStars || 0); });
+    var avgStars = total ? (starsSum / total) : 0;
+    var quizUsers = list.filter(function (s) { return s.quiz && s.quiz.count; });
+    var quizSum = 0;
+    quizUsers.forEach(function (s) { quizSum += s.quiz.best; });
+    var quizAvg = quizUsers.length ? Math.round(quizSum / quizUsers.length) : 0;
+    var ethicsUsers = list.filter(function (s) { return s.ethics && s.ethics.count; }).length;
+    var ethicsRate = total ? Math.round(ethicsUsers / total * 100) : 0;
+
+    var cards = [
+        { v: total, t: '学生总数' },
+        { v: classArr.filter(function (c) { return c.name !== '未填班级'; }).length, t: '班级数' },
+        { v: doneAll, t: '六关已通关' },
+        { v: avgStars.toFixed(1), t: '人均星数' },
+        { v: quizAvg + ' 分', t: '助学测评均分' },
+        { v: ethicsRate + '%', t: '思政参与率' }
+    ];
+    var statHtml = '';
+    cards.forEach(function (c) {
+        statHtml += '<div class="stat-card"><b>' + c.v + '</b><span>' + c.t + '</span></div>';
+    });
+    $('ovStats').innerHTML = statHtml;
+
+    // 各关卡通关人数柱状图
+    var barsHtml = '';
+    for (var i = 1; i <= 6; i++) {
+        var passed = 0;
+        list.forEach(function (s) { if ((s.stars[i] || 0) > 0) passed += 1; });
+        var h = total ? Math.round(passed / total * 100) : 0;
+        barsHtml += '<div class="bar-item"><div class="bar-num">' + passed + '</div>' +
+            '<div class="bar-body"><div class="bar-fill" style="height:' + (h > 0 ? h + '%' : '3px') + '"></div></div>' +
+            '<div class="bar-label">第 ' + i + ' 关</div></div>';
+    }
+    $('ovBars').innerHTML = barsHtml;
+
+    // 整体进度堆叠条
+    var none = 0, doing = 0, done = 0;
+    list.forEach(function (s) {
+        var started = !!s.lastAt || (s.quiz && s.quiz.count) || (s.ethics && s.ethics.count);
+        if (!started) none += 1;
+        else if ((s.passedCount || 0) >= 6) done += 1;
+        else doing += 1;
+    });
+    var groups = [
+        { v: none, color: '#D8E7E2', t: '未开始' },
+        { v: doing, color: '#3E8F83', t: '学习中' },
+        { v: done, color: '#2C5F57', t: '已通关' }
+    ];
+    var stackHtml = '', legendHtml = '';
+    groups.forEach(function (g) {
+        var w = total ? (g.v / total * 100) : 0;
+        stackHtml += '<i style="width:' + w + '%;background:' + g.color + '"></i>';
+        legendHtml += '<div><em style="background:' + g.color + '"></em>' + g.t +
+            '<u>' + g.v + ' 人 · ' + Math.round(w) + '%</u></div>';
+    });
+    $('ovStack').innerHTML = stackHtml;
+    $('ovLegend').innerHTML = legendHtml;
+
+    // 分班卡片
+    var clsHtml = '';
+    classArr.forEach(function (c) {
+        var passRate = Math.round(c.passedSum / (c.count * 6) * 100);
+        var quizRate = c.quizCount ? Math.round(c.quizSum / c.quizCount) : 0;
+        var ethicsRate2 = Math.round(c.ethicsCount / c.count * 100);
+        clsHtml += '<div class="cls-card">' +
+            '<div class="cls-head"><b>' + escapeHtml(c.name) + '</b>' +
+            '<span>' + c.count + ' 人 · 已通关 ' + c.done + ' 人</span></div>' +
+            '<div class="mini"><span>通关进度</span><div class="mini-track"><i style="width:' + passRate + '%;background:#3E8F83"></i></div><b>' + passRate + '%</b></div>' +
+            '<div class="mini"><span>助学测评</span><div class="mini-track"><i style="width:' + quizRate + '%;background:#C9A227"></i></div><b>' + quizRate + ' 分</b></div>' +
+            '<div class="mini"><span>思政参与</span><div class="mini-track"><i style="width:' + ethicsRate2 + '%;background:#C9705B"></i></div><b>' + ethicsRate2 + '%</b></div>' +
+            '</div>';
+    });
+    $('ovClasses').innerHTML = clsHtml;
+}
+
+async function openStudent(id) {
+    var r = await api('/api/teacher/student/' + id);
+    if (!r.ok) return;
+    var root = $('drawerRoot');
+    var html = '<div class="drawer-mask"><div class="drawer">' +
+        '<div class="d-head"><h3>' + r.student.name + ' · ' + r.student.stuNo + '</h3>' +
+        '<button class="btn line" id="closeDrawer">关闭</button></div>';
+    // AI 学情报告：默认读缓存（秒开），点按钮才现场生成
+    html += '<div class="attempt" style="border:1.5px solid #D8CFF5;background:#FBFAFF;">' +
+        '<div class="a-head"><span style="font-weight:700;color:#4A3E9E">🧠 AI 学情报告</span>' +
+        '<span style="margin-left:auto"><button id="tLearnRefresh" style="border:1px solid #6B5BD2;background:#fff;color:#6B5BD2;font-size:12px;border-radius:14px;padding:4px 12px;cursor:pointer;">生成 / 刷新报告</button></span></div>' +
+        '<div id="tLearnBody" style="font-size:13px;color:#4A4660;line-height:1.8;">正在加载…</div></div>';
+    if (!r.attempts.length && !(r.quizAttempts || []).length) {
+        html += '<div class="empty">还没有提交记录</div>';
+    }
+    if ((r.quizAttempts || []).length) {
+        var bestScore = Math.max.apply(null, r.quizAttempts.map(function (q) { return q.score; }));
+        html += '<div class="qh"><div class="qh-title">助学 · 理论测评 <span>共 ' + r.quizAttempts.length + ' 次，最高 ' + bestScore + ' 分</span></div>';
+        r.quizAttempts.forEach(function (q, i) {
+            html += '<div class="attempt">' +
+                '<div class="a-head">' +
+                '<span>' + escapeHtml(q.sectionTitle || '理论测评') + ' · 第 ' + (r.quizAttempts.length - i) + ' 次</span>' +
+                '<span class="tag ' + (q.score >= 60 ? 'ok' : 'no') + '">' + q.score + ' 分</span>' +
+                '<span>答对 ' + q.correctCount + ' / ' + q.totalCount + '</span>' +
+                '<span>用时 ' + q.durationSec + ' 秒</span>' +
+                '<span style="margin-left:auto">' + q.createdAt + '</span>' +
+                '</div>';
+            if (q.wrong.length) {
+                var txt = q.wrong.map(function (w) {
+                    return (w.name || w.topic) + '（错 ' + w.count + ' 题）';
+                }).join('、');
+                html += '<div class="qh-wrong">错题考点：' + escapeHtml(txt) + '</div>';
+            } else {
+                html += '<div class="qh-wrong ok">全部答对</div>';
+            }
+            html += '</div>';
+        });
+        html += '</div>';
+    }
+    r.attempts.forEach(function (a) {
+        html += '<div class="attempt">' +
+            '<div class="a-head">' +
+            '<span>第 ' + a.moduleNo + ' 关 · 第 ' + a.attemptNo + ' 次提交</span>' +
+            '<span class="tag ' + (a.passed ? 'ok' : 'no') + '">' + (a.passed ? '通过 ' + (a.stars || 0) + ' 星' : '未通过') + '</span>' +
+            '<span>提示级别：' + a.hintsLevel + '</span>' +
+            '<span style="margin-left:auto">' + a.createdAt + '</span>' +
+            '</div>' +
+            '<pre>' + escapeHtml(a.codeA || '（空）') + '</pre>' +
+            '<pre>' + escapeHtml(a.codeB || '（空）') + '</pre>' +
+            (a.failReason ? '<div class="fail">' + escapeHtml(a.failReason) + '</div>' : '') +
+            '</div>';
+    });
+    html += '</div></div>';
+    root.innerHTML = html;
+    $('closeDrawer').onclick = function () { root.innerHTML = ''; };
+    root.querySelector('.drawer-mask').onclick = function (e) {
+        if (e.target === e.currentTarget) root.innerHTML = '';
+    };
+    $('tLearnRefresh').onclick = function () { loadTeacherLearn(id, true); };
+    loadTeacherLearn(id, false);
+}
+
+/* 教师：AI 学情报告（默认只读缓存，refresh=1 才现场生成） */
+async function loadTeacherLearn(id, refresh) {
+    var body = document.getElementById('tLearnBody');
+    if (!body) return;
+    var btn = document.getElementById('tLearnRefresh');
+    if (btn) btn.disabled = true;
+    body.textContent = refresh ? '正在生成报告，约需十几秒，请稍候…' : '正在加载…';
+    try {
+        var r = await api('/api/teacher/learning/report/' + id + (refresh ? '?refresh=1' : ''));
+        if (!r.ok) {
+            body.innerHTML = '<div class="fail">' + escapeHtml(r.message || '加载失败') + '</div>';
+        } else if (r.ai) {
+            var h = '<div style="margin-bottom:6px;color:#9A93C4;font-size:12px;">' +
+                (refresh ? '刚刚生成' : '生成于 ' + escapeHtml(fmtShortTime(r.generatedAt))) +
+                ' · 数据由系统统计，AI 仅做解读</div>';
+            h += '<div><b>总体评价：</b>' + escapeHtml(r.ai.summary) + '</div>';
+            if ((r.ai.strengths || []).length) {
+                h += '<div style="margin-top:6px;"><b>做得不错：</b><ul style="margin:4px 0 0;padding-left:20px;">';
+                r.ai.strengths.forEach(function (s) { h += '<li>' + escapeHtml(s) + '</li>'; });
+                h += '</ul></div>';
+            }
+            if ((r.ai.weaknesses || []).length) {
+                h += '<div style="margin-top:6px;"><b>需要补强：</b><ul style="margin:4px 0 0;padding-left:20px;">';
+                r.ai.weaknesses.forEach(function (s) { h += '<li>' + escapeHtml(s) + '</li>'; });
+                h += '</ul></div>';
+            }
+            if ((r.ai.actions || []).length) {
+                h += '<div style="margin-top:6px;"><b>建议动作：</b><ul style="margin:4px 0 0;padding-left:20px;">';
+                r.ai.actions.forEach(function (s) { h += '<li>' + escapeHtml(s) + '</li>'; });
+                h += '</ul></div>';
+            }
+            if (r.ai.outlook) h += '<div style="margin-top:6px;color:#6B5BD2;">' + escapeHtml(r.ai.outlook) + '</div>';
+            body.innerHTML = h;
+        } else {
+            body.innerHTML = '<div style="color:#93A8A3;">还没有生成过报告。点右上角「生成 / 刷新报告」让 AI 分析该生的过程数据。</div>';
+        }
+    } catch (e) {
+        body.innerHTML = '<div class="fail">网络异常，请稍后重试</div>';
+    }
+    if (btn) btn.disabled = false;
+}
+
+function fmtShortTime(v) {
+    if (!v) return '';
+    var d = new Date(v);
+    if (isNaN(d.getTime())) return String(v);
+    return d.toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
+}
+
+function escapeHtml(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+/* ---------- 大模型 ---------- */
+var llmEnabled = false;
+
+async function loadLLM() {
+    var r = await api('/api/teacher/llm');
+    if (!r.ok) return;
+    llmEnabled = r.enabled;
+    $('llmBase').value = r.baseUrl || '';
+    $('llmModel').value = r.model || '';
+    $('llmKey').value = '';
+    $('llmKey').placeholder = r.hasKey ? '已配置，留空不改动' : '请输入 API Key';
+    var sp = (r.search && r.search.provider) || '';
+    $('llmSearch').value = sp;
+    $('llmSearchKey').value = '';
+    $('llmSearchKey').placeholder = (r.search && r.search.hasKey) ? '已配置，留空不改动' : '博查 Key（可不填）';
+    $('uCalls').textContent = r.usage.calls;
+    $('uTokens').textContent = r.usage.tokens;
+    $('uKey').textContent = r.hasKey ? '已配置' : '未配置';
+    renderSwitch();
+}
+
+function renderSwitch() {
+    var sw = $('llmSwitch');
+    var st = $('llmState');
+    sw.classList.toggle('on', llmEnabled);
+    st.textContent = llmEnabled ? '已开启' : '未开启';
+    st.classList.toggle('off', !llmEnabled);
+}
+
+$('llmSwitch').onclick = async function () {
+    llmEnabled = !llmEnabled;
+    renderSwitch();
+    var r = await api('/api/teacher/llm', {
+        method: 'POST',
+        body: JSON.stringify({ enabled: llmEnabled })
+    });
+    if (!r.ok) {
+        llmEnabled = !llmEnabled;
+        renderSwitch();
+        $('llmMsg').textContent = '保存失败：' + (r.message || '');
+        return;
+    }
+    $('llmMsg').textContent = llmEnabled
+        ? '已开启：学生提问将走大模型（若 Key 未配置会自动回退到规则库）'
+        : '已关闭：学生提问走本地规则库，不产生任何外网请求';
+};
+
+$('llmSave').onclick = async function () {
+    var body = {
+        baseUrl: $('llmBase').value.trim(),
+        model: $('llmModel').value.trim(),
+        searchProvider: $('llmSearch').value
+    };
+    var key = $('llmKey').value.trim();
+    if (key) body.apiKey = key;
+    var sk = $('llmSearchKey').value.trim();
+    if (sk) body.searchApiKey = sk;
+    var r = await api('/api/teacher/llm', { method: 'POST', body: JSON.stringify(body) });
+    if (r.ok) {
+        $('llmMsg').textContent = '已保存';
+        $('llmKey').value = '';
+        $('llmSearchKey').value = '';
+        loadLLM();
+    } else {
+        $('llmMsg').textContent = '保存失败';
+    }
+};
+
+$('llmTest').onclick = async function () {
+    $('llmMsg').textContent = '正在测试…';
+    var r = await api('/api/teacher/llm/test', { method: 'POST', body: '{}' });
+    $('llmMsg').textContent = (r.ok ? '✅ ' : '❌ ') + r.message;
+};
+
+/* ---------- 思政素材库 ---------- */
+var ethicsSections = [];
+var ethicsMaterials = [];
+
+function fmtShortTime(v) {
+    if (!v) return '—';
+    var d = new Date(v);
+    if (isNaN(d.getTime())) return String(v).slice(0, 16);
+    var p = function (n) { return (n < 10 ? '0' : '') + n; };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' +
+        p(d.getHours()) + ':' + p(d.getMinutes());
+}
+
+function ethicsSectionMeta(sectionId) {
+    for (var i = 0; i < ethicsSections.length; i++) {
+        if (ethicsSections[i].sectionId === sectionId) return ethicsSections[i];
+    }
+    return null;
+}
+
+function ethicsLayerMeta(sectionId, layerKey) {
+    var s = ethicsSectionMeta(sectionId);
+    if (!s) return null;
+    for (var i = 0; i < s.layers.length; i++) {
+        if (s.layers[i].key === layerKey) return s.layers[i];
+    }
+    return null;
+}
+
+/* 把 p3-1 这类内部编号转成看得懂的项目任务说明，如「项目3 · 任务1」 */
+function ethicsSectionLabel(s) {
+    var m = /^p(\d+)-(\d+)$/.exec((s && s.sectionId) || '');
+    return s.title + (m ? '（项目' + m[1] + ' · 任务' + m[2] + '）' : '');
+}
+
+async function loadEthicsSections() {
+    var r = await api('/api/teacher/ethics/sections');
+    if (!r.ok) return;
+    ethicsSections = r.sections || [];
+    var sel = $('ethSection');
+    var keep = sel.value;
+    sel.innerHTML = '<option value="">全部思政元素</option>';
+    ethicsSections.forEach(function (s) {
+        s.layers.forEach(function (L) {
+            var o = document.createElement('option');
+            o.value = s.sectionId + '::' + L.key;
+            o.textContent = L.name + '（' + L.point + '）';
+            sel.appendChild(o);
+        });
+    });
+    if (keep) sel.value = keep;
+    else sel.selectedIndex = 0;
+}
+
+function parseEthSelection() {
+    var v = $('ethSection').value;
+    if (!v) return null;
+    var p = v.split('::');
+    return { sectionId: p[0], layer: p[1] || '' };
+}
+
+async function loadEthicsMaterials() {
+    var pick = parseEthSelection();
+    var url = '/api/teacher/ethics/materials?';
+    if (pick) {
+        url += 'sectionId=' + encodeURIComponent(pick.sectionId) + '&layer=' + encodeURIComponent(pick.layer);
+    }
+    if ($('ethStatus').value) url += '&status=' + $('ethStatus').value;
+    var r = await api(url);
+    if (!r.ok) {
+        $('ethMsg').textContent = r.message || '素材加载失败（检查素材表是否已建）';
+        return;
+    }
+    ethicsMaterials = r.materials || [];
+    renderEthicsMaterials();
+}
+
+function renderEthicsMaterials() {
+    var tb = $('ethTbody');
+    tb.innerHTML = '';
+    var srcFilter = $('ethSource').value;
+    var list = ethicsMaterials.filter(function (m) {
+        var st = m.source_type || 'teacher';
+        if (!srcFilter) return true;
+        if (srcFilter === 'ai') return st !== 'teacher';
+        return st === srcFilter;
+    });
+    if ($('ethSort').value === 'updated') {
+        list = list.slice().sort(function (a, b) {
+            return new Date(b.updated_at || 0) - new Date(a.updated_at || 0);
+        });
+    }
+    $('ethEmpty').style.display = list.length ? 'none' : 'block';
+    list.forEach(function (m) {
+        var lm = ethicsLayerMeta(m.section_id, m.layer) || { no: '', point: m.layer };
+        var ops = '<button class="eth-link" data-act="edit" data-id="' + m.id + '">编辑</button>';
+        ops += m.status === 'published'
+            ? '<button class="eth-link" data-act="down" data-id="' + m.id + '">下架</button>'
+            : '<button class="eth-link" data-act="up" data-id="' + m.id + '">上架</button>';
+        ops += '<button class="eth-link danger" data-act="del" data-id="' + m.id + '">删除</button>';
+        var st = m.source_type || 'teacher';
+        var srcLabel = st === 'teacher' ? '教师提供' : 'AI';
+        var srcCls = st === 'teacher' ? 'src-tag' : 'src-tag ai';
+        var verifyTag = (st === 'ai-generated' && !m.real_verified_at)
+            ? ' <span class="src-tag ai">待核验</span>' : '';
+        var tr = document.createElement('tr');
+        tr.innerHTML =
+            '<td class="nowrap">' + escapeHtml(lm.no + ' ' + lm.point) + '</td>' +
+            '<td class="eth-title-cell"><span title="' + escapeHtml(m.title) + '">' + escapeHtml(m.title) + '</span></td>' +
+            '<td><span class="' + srcCls + '">' + srcLabel + '</span></td>' +
+            '<td>' + escapeHtml(m.real_org || '—') + '</td>' +
+            '<td><span class="eth-badge ' + (m.status === 'published' ? 'on' : 'off') + '">' +
+                (m.status === 'published' ? '已上架' : '草稿') + '</span>' + verifyTag + '</td>' +
+            '<td>' + escapeHtml(m.reviewed_by || '—') + '</td>' +
+            '<td>' + escapeHtml(fmtShortTime(m.updated_at)) + '</td>' +
+            '<td>' + ops + '</td>';
+        tb.appendChild(tr);
+    });
+}
+
+$('ethSection').onchange = loadEthicsMaterials;
+$('ethStatus').onchange = loadEthicsMaterials;
+$('ethSource').onchange = renderEthicsMaterials;
+$('ethSort').onchange = renderEthicsMaterials;
+$('entryTeacher').onclick = function () { openEthicsEditor(null); };
+$('entryAi').onclick = openEthicsGenerate;
+$('ethResetDemo').onclick = async function () {
+    if (!(await askConfirm('把所有思政元素的演示计数归零？\n\n已保存的素材不会被删除，只影响「AI 生成」时返回预置素材的顺序。',
+        { title: '重置演示素材', okText: '重置' }))) return;
+    await api('/api/teacher/ethics/preset/reset', { method: 'POST' });
+    $('ethMsg').textContent = '演示计数已归零';
+};
+
+$('ethTbody').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-act]');
+    if (!btn) return;
+    var act = btn.getAttribute('data-act');
+    var id = Number(btn.getAttribute('data-id'));
+    var m = null;
+    for (var i = 0; i < ethicsMaterials.length; i++) {
+        if (Number(ethicsMaterials[i].id) === id) { m = ethicsMaterials[i]; break; }
+    }
+    if (!m) return;
+    if (act === 'edit') openEthicsEditor(m);
+    else if (act === 'up') toggleEthicsStatus(m, true);
+    else if (act === 'down') toggleEthicsStatus(m, false);
+    else if (act === 'del') deleteEthicsMaterial(m);
+});
+
+async function toggleEthicsStatus(m, published) {
+    if (published && !m.real_verified_at) {
+        $('ethMsg').textContent = '请先点「编辑」进入素材，点击「核查来源」后再上架';
+        return;
+    }
+    var r = await api('/api/teacher/ethics/materials/' + m.id + '/status', {
+        method: 'POST',
+        body: JSON.stringify({ status: published ? 'published' : 'draft', reviewedBy: teacherName || '教师' })
+    });
+    if (!r.ok) {
+        $('ethMsg').textContent = r.message || '操作失败';
+        return;
+    }
+    $('ethMsg').textContent = published ? '已上架，学生端现在可见' : '已下架，学生端不再显示';
+    loadEthicsMaterials();
+}
+
+async function deleteEthicsMaterial(m) {
+    if (!(await askConfirm('确定删除《' + m.title + '》？删除后不可恢复。',
+        { title: '删除素材', okText: '删除' }))) return;
+    var r = await api('/api/teacher/ethics/materials/' + m.id, { method: 'DELETE' });
+    if (!r.ok) {
+        $('ethMsg').textContent = r.message || '删除失败';
+        return;
+    }
+    $('ethMsg').textContent = '已删除';
+    loadEthicsMaterials();
+}
+
+function infoBlock(gen) {
+    var links = '';
+    (gen.search || []).forEach(function (s) {
+        if (!s.link) return;
+        links += '<div style="margin-top:4px;font-size:11.5px;line-height:1.6;">' +
+            '<a href="' + escapeHtml(s.link) + '" target="_blank" rel="noopener" style="color:#B85E4A;text-decoration:none;">' +
+            '《' + escapeHtml(s.title || '查看来源') + '》</a></div>';
+    });
+    var tip = gen.urlVerified
+        ? '原文链接已与检索结果匹配，可直接沿用。'
+        : '未匹配到可回查链接：请核实后手动填写「原文链接」，或把真实事件换成检索到的报道。';
+    return '<div class="mt-soft"><div class="ai-head"><img class="ai-avatar" src="images/coach-bot.png" alt="AI"><h4>AI 联网检索结果 · 已填入下方各项</h4></div>' +
+        '<p class="eth-story-tip">' + (links ? '检索到以下来源，请逐一核对：' : '本次未检索到可用来源。') + '</p>' +
+        links +
+        '<p class="eth-story-tip" style="margin-top:8px;">' + tip + '</p></div>';
+}
+
+function fillLayerOptions(sel, section, layerKey) {
+    sel.innerHTML = '';
+    section.layers.forEach(function (L) {
+        var o = document.createElement('option');
+        o.value = L.key;
+        o.textContent = L.no + ' ' + L.name + ' · ' + L.point;
+        sel.appendChild(o);
+    });
+    sel.value = layerKey;
+}
+
+/* 入口二：AI 联网生成 —— 只选思政元素，模型检索报道后产出草稿，进编辑器由教师确认 */
+function openEthicsGenerate() {
+    var root = $('drawerRoot');
+    var pick = parseEthSelection();
+    var firstId = (pick ? pick.sectionId : '') || (ethicsSections[0] && ethicsSections[0].sectionId);
+    var firstLayer = pick && pick.layer ? pick.layer : '';
+    var secHtml = '';
+    ethicsSections.forEach(function (s) {
+        secHtml += '<option value="' + s.sectionId + '">' + escapeHtml(ethicsSectionLabel(s)) + '</option>';
+    });
+    var sec = ethicsSectionMeta(firstId);
+
+    root.innerHTML = '<div class="drawer-mask"><div class="drawer">' +
+        '<div class="d-head"><div class="ai-head"><img class="ai-avatar" src="images/coach-bot.png" alt="AI"><h3>AI 联网生成素材</h3></div>' +
+        '<button class="btn line" id="agClose">关闭</button></div>' +
+        '<div class="mt-grid">' +
+        '<div class="field"><label>教学任务</label><select id="agSection">' + secHtml + '</select></div>' +
+        '<div class="field"><label>对接思政元素</label><select id="agLayer"></select></div>' +
+        '</div>' +
+        '<div class="field full" style="margin-top:12px"><label>场景方向（可选）</label>' +
+        '<input id="agDir" placeholder="例如：前端开发实习 / 项目组迭代 / 代码评审 / 组件复用" /></div>' +
+        '<div class="mt-soft" style="margin-top:14px"><div class="ai-head"><img class="ai-avatar" src="images/coach-bot.png" alt="AI"><h4>生成流程</h4></div>' +
+        '<p class="eth-story-tip">① AI 先联网检索官方媒体、政府网站的报道；② 选一条作真实事件；③ 据它写情境故事、3 道客观题和 1 道主观题。' +
+        '生成结果只进编辑器，不会自动上架——你核对来源、改好内容后点「保存并上架」才对学生可见。</p></div>' +
+        '<div style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">' +
+        '<button class="btn primary" id="agGo">开始生成</button>' +
+        '<span class="msg-line" id="agMsg" style="margin:0"></span></div>' +
+        '</div></div>';
+
+    $('agSection').value = firstId;
+    fillLayerOptions($('agLayer'), sec, (firstLayer || sec.layers[0].key));
+
+    $('agSection').onchange = function () {
+        var s = ethicsSectionMeta($('agSection').value);
+        if (s) fillLayerOptions($('agLayer'), s, s.layers[0].key);
+    };
+    $('agClose').onclick = function () { root.innerHTML = ''; };
+    root.querySelector('.drawer-mask').onclick = function (e) {
+        if (e.target === e.currentTarget) root.innerHTML = '';
+    };
+
+    $('agGo').onclick = async function () {
+        var msg = $('agMsg');
+        var goBtn = $('agGo');
+        var sectionId = $('agSection').value;
+        var layerKey = $('agLayer').value;
+        goBtn.disabled = true;
+        msg.textContent = '正在联网检索并生成，通常需要 20-60 秒…';
+        var r = await api('/api/teacher/ethics/generate', {
+            method: 'POST',
+            body: JSON.stringify({
+                sectionId: sectionId,
+                layer: layerKey,
+                direction: $('agDir').value.trim()
+            })
+        });
+        goBtn.disabled = false;
+        if (!r.ok) { msg.textContent = r.message || '生成失败'; return; }
+        root.innerHTML = '';
+        openEthicsEditor(null, {
+            draft: r.draft,
+            urlVerified: r.urlVerified,
+            search: r.search || [],
+            sectionId: sectionId,
+            layer: layerKey
+        });
+    };
+}
+
+function openEthicsEditor(m, gen) {
+    var pick = parseEthSelection();
+    var sectionId = m ? m.section_id : (gen ? gen.sectionId : (pick ? pick.sectionId : (ethicsSections[0] && ethicsSections[0].sectionId)));
+    var section = ethicsSectionMeta(sectionId);
+    if (!section) { $('ethMsg').textContent = '请先选择教学任务'; return; }
+    var layerKey = m ? m.layer : (gen ? gen.layer : (pick && pick.layer ? pick.layer : section.layers[0].key));
+    var quiz = (m && Array.isArray(m.quiz)) ? m.quiz : [];
+    var aiUsed = false;
+    var presetKey = '';
+    var presetUnitId = '';
+    var aiSource = (m && (m.source_type === 'ai-generated' || m.source_type === 'ai-assisted')) ? m.source_type : '';
+    var mediaUrl = m ? (m.real_media_url || '') : '';
+    var mediaType = m ? (m.real_media_type || '') : '';
+    var verifiedAt = m ? (m.real_verified_at || '') : '';
+
+    var quizHtml = '';
+    var qNames = ['事实理解', '情境判断', '概念辨析'];
+    for (var i = 0; i < 3; i++) {
+        var optRows = '';
+        for (var j = 0; j < 4; j++) {
+            optRows += '<div class="q-opt"><span>' + 'ABCD'.charAt(j) + '</span><input id="eq' + i + 'op' + j + '" /></div>';
+        }
+        quizHtml += '<div class="q-edit">' +
+            '<div class="q-head">第 ' + (i + 1) + ' 题 · ' + qNames[i] + '</div>' +
+            '<div class="field full"><label>题干</label><input id="eq' + i + 'stem" /></div>' +
+            optRows +
+            '<div class="q-foot">' +
+            '<div class="field"><label>正确答案</label><select id="eq' + i + 'ans">' +
+                '<option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option>' +
+            '</select></div>' +
+            '<div class="field grow"><label>解析</label><input id="eq' + i + 'expl" /></div>' +
+            '</div></div>';
+    }
+
+    var root = $('drawerRoot');
+    root.innerHTML = '<div class="drawer-mask"><div class="drawer wide">' +
+        '<div class="d-head"><h3>' + (m ? '编辑思政素材' : (gen ? 'AI 生成素材 · 核对后上架' : '新增思政素材')) + '</h3>' +
+        (gen ? '<button class="btn line" id="ethRegen" style="margin-left:auto">重新生成</button>' : '') +
+        '<button class="btn line" id="ethClose"' + (gen ? ' style="margin-left:8px"' : '') + '>关闭</button></div>' +
+
+        '<div class="mt-grid">' +
+        '<div class="field"><label>教学任务</label><input id="efSection" disabled /></div>' +
+        '<div class="field"><label>对接思政元素</label><select id="efLayer"></select></div>' +
+        '</div>' +
+        '<div class="field full" style="margin-top:12px"><label>素材标题</label><input id="efTitle" /></div>' +
+
+        (gen ? infoBlock(gen)
+            : '<div class="mt-soft"><div class="ai-head"><img class="ai-avatar" src="images/coach-bot.png" alt="AI"><h4>AI 整理草稿 · 先粘贴检索到的报道原文，AI 只在原文范围内整理</h4></div>' +
+                '<textarea id="efRaw" rows="12" style="min-height:240px" placeholder="粘贴官方报道全文（至少 200 字）"></textarea>' +
+                '<div style="margin-top:8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">' +
+                '<button class="btn ghost" id="efAi">AI 帮我整理</button>' +
+                '<span class="msg-line" id="efAiMsg" style="margin:0"></span></div></div>') +
+
+        '<div class="qh-title" style="margin-top:16px">① 真实事件 <span>必须来自可回查的公开来源</span></div>' +
+        '<div class="field full"><label>真实事件标题</label><input id="efRealTitle" /></div>' +
+        '<div class="field full" style="margin-top:10px"><label>真实事件正文</label><textarea id="efRealBody" rows="6"></textarea></div>' +
+        '<div class="mt-grid" style="margin-top:10px">' +
+        '<div class="field"><label>来源机构</label><input id="efOrg" /></div>' +
+        '<div class="field"><label>来源标题</label><input id="efSrcTitle" /></div>' +
+        '<div class="field"><label>发布日期</label><input id="efDate" placeholder="2025-09-19" /></div>' +
+        '<div class="field"><label>原文链接</label><input id="efUrl" placeholder="https://..." /></div>' +
+        '<div class="field"><label>核查时间</label><input id="efVerified" readonly placeholder="未核查，点「核查来源」后自动记录" style="background:#F3F7F6;color:#5A6B67" /></div>' +
+        '</div>' +
+        '<div class="field full" style="margin-top:10px"><label>真实故事配图 / 视频（可选，上传后显示在真实故事顶部）</label>' +
+        '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">' +
+        '<input type="file" id="efMediaFile" accept="image/*,video/*" style="max-width:340px" />' +
+        '<span class="msg-line" id="efMediaMsg" style="margin:0"></span></div>' +
+        '<div id="efMediaPrev" style="margin-top:10px"></div></div>' +
+
+        '<div class="qh-title" style="margin-top:16px">② 情境故事 <span>学生视角，与真实事件同构</span></div>' +
+        '<div class="field full"><label>情境故事标题</label><input id="efStoryTitle" /></div>' +
+        '<div class="field full" style="margin-top:10px"><label>情境故事正文</label><textarea id="efStoryBody" rows="8"></textarea></div>' +
+        '<div class="qh-title" style="margin-top:16px">③ 客观题 <span>3 道（事实理解 → 情境判断 → 概念辨析），每题 15 分</span></div>' +
+        quizHtml +
+        '<div class="qh-title" style="margin-top:16px">④ 主观题 <span>共 55 分，可拆成多道小题，分值按小题数自动分配</span></div>' +
+        '<div class="field full" style="margin-top:10px"><label>主观题情境（可选，显示在所有主观小题之前，不计分）</label>' +
+        '<textarea id="efSubIntro" rows="5" placeholder="例如：假设你是…团队骨干，近期…请结合素材回答以下问题"></textarea></div>' +
+        '<div class="field full" style="margin-top:10px"><label>情境标题（可选）</label><input id="efSubTitle" placeholder="课后主观题：寻找你身边的“重复造轮子”" /></div>' +
+        '<div id="efSubList"></div>' +
+        '<div style="margin-top:8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">' +
+        '<button type="button" class="btn ghost" id="efSubAdd">+ 添加主观小题</button>' +
+        '<span class="msg-line" id="efSubMsg" style="margin:0"></span></div>' +
+
+
+        '<div class="mt-foot">' +
+        '<button class="btn ghost" id="efSave">保存草稿</button>' +
+        '<button class="btn ghost" id="efVerify">核查来源</button>' +
+        '<button class="btn primary" id="efPublish">保存并上架</button>' +
+        '<span class="msg-line" id="efMsg" style="margin:0"></span>' +
+        '</div>' +
+        '</div></div>';
+
+    $('efSection').value = ethicsSectionLabel(section);
+    var sel = $('efLayer');
+    section.layers.forEach(function (L) {
+        var o = document.createElement('option');
+        o.value = L.key;
+        o.textContent = L.no + ' ' + L.name + ' · ' + L.point;
+        sel.appendChild(o);
+    });
+    sel.value = layerKey;
+    if (m) sel.disabled = true;
+
+    // 主观题小题列表：默认 1 道，可增删，最多 4 道
+    var subStems = [''];
+    function renderSubList() {
+        var box = $('efSubList');
+        box.innerHTML = '';
+        subStems.forEach(function (stem, i) {
+            var row = document.createElement('div');
+            row.className = 'field full';
+            row.style.marginTop = '10px';
+            row.innerHTML = '<label>主观小题 ' + (i + 1) + '</label>' +
+                '<div style="display:flex;gap:8px;align-items:flex-start;">' +
+                '<textarea class="ef-sub-stem" rows="2" style="flex:1" placeholder="例如：痛点诊断：对照素材中的困境，指出你身边的“重复造轮子”现象"></textarea>' +
+                '<button type="button" class="btn line ef-sub-del">删除</button></div>';
+            row.querySelector('.ef-sub-stem').value = stem;
+            row.querySelector('.ef-sub-del').onclick = function () {
+                if (subStems.length <= 1) { $('efSubMsg').textContent = '至少要保留一道主观题'; return; }
+                subStems.splice(i, 1);
+                renderSubList();
+            };
+            box.appendChild(row);
+        });
+        $('efSubMsg').textContent = '共 ' + subStems.length + ' 道（合计 55 分，保存后自动分配）';
+    }
+    function collectSubStems() {
+        var inputs = $('efSubList').querySelectorAll('.ef-sub-stem');
+        subStems = Array.prototype.map.call(inputs, function (x) { return x.value.trim(); });
+        return subStems;
+    }
+    function setSubStems(list) {
+        subStems = (list && list.length) ? list.slice() : [''];
+        renderSubList();
+    }
+    // 重新生成前把所有内容清空，让教师看到从无到有的生成过程
+    function clearEditorForm() {
+        ['efTitle', 'efRealTitle', 'efRealBody', 'efOrg', 'efSrcTitle', 'efDate', 'efUrl', 'efVerified',
+         'efStoryTitle', 'efStoryBody', 'efSubIntro', 'efSubTitle'].forEach(function (id) {
+            if ($(id)) $(id).value = '';
+        });
+        verifiedAt = '';
+        for (var k = 0; k < 3; k++) {
+            if ($('eq' + k + 'stem')) $('eq' + k + 'stem').value = '';
+            for (var n = 0; n < 4; n++) if ($('eq' + k + 'op' + n)) $('eq' + k + 'op' + n).value = '';
+            if ($('eq' + k + 'ans')) $('eq' + k + 'ans').value = '0';
+            if ($('eq' + k + 'expl')) $('eq' + k + 'expl').value = '';
+        }
+        setSubStems(['']);
+    }
+    renderSubList();
+    $('efSubAdd').onclick = function () {
+        if (subStems.length >= 4) { $('efSubMsg').textContent = '最多 4 道主观小题'; return; }
+        collectSubStems();
+        subStems.push('');
+        renderSubList();
+    };
+
+    $('ethClose').onclick = function () { root.innerHTML = ''; };
+    if ($('ethRegen')) $('ethRegen').onclick = async function () {
+        var btn = $('ethRegen');
+        if (btn.disabled) return;
+        if (!(await askConfirm('重新生成会覆盖当前编辑内容，继续吗？',
+            { title: '重新生成', okText: '重新生成' }))) return;
+        var layerNow = $('efLayer').value || layerKey;
+        btn.disabled = true;
+        btn.textContent = '正在重新生成…';
+        clearEditorForm();
+        var info = root.querySelector('.mt-soft');
+        if (info) {
+            info.innerHTML = '<h4>正在重新联网检索…</h4>' +
+                '<p class="eth-story-tip">已清空上一次的内容，生成完成后会自动填入，请稍候。</p>';
+        }
+        $('efMsg').textContent = '正在生成，通常需要 20-60 秒…';
+        var r = await api('/api/teacher/ethics/generate', {
+            method: 'POST',
+            body: JSON.stringify({ sectionId: sectionId, layer: layerNow })
+        });
+        if (!r.ok) {
+            btn.disabled = false;
+            btn.textContent = '重新生成';
+            await askAlert(r.message || '重新生成失败');
+            // 失败时恢复原来的内容
+            openEthicsEditor(null, gen);
+            return;
+        }
+        root.innerHTML = '';
+        openEthicsEditor(null, {
+            draft: r.draft,
+            urlVerified: r.urlVerified,
+            search: r.search || [],
+            sectionId: sectionId,
+            layer: layerNow
+        });
+    };
+    root.querySelector('.drawer-mask').onclick = function (e) {
+        if (e.target === e.currentTarget) root.innerHTML = '';
+    };
+
+    // 回填已有素材
+    if (m) {
+        $('efTitle').value = m.title || '';
+        $('efRealTitle').value = m.real_title || '';
+        $('efRealBody').value = m.real_body || '';
+        $('efOrg').value = m.real_org || '';
+        $('efSrcTitle').value = m.real_source_title || '';
+        $('efDate').value = m.real_date || '';
+        $('efUrl').value = m.real_url || '';
+        verifiedAt = m.real_verified_at || '';
+        $('efVerified').value = verifiedAt;
+        $('efStoryTitle').value = m.story_title || '';
+        $('efStoryBody').value = m.story_body || '';
+        var subExisting = quiz.filter(function (q) { return q && q.type === 'text'; })
+            .map(function (q) { return q.stem || ''; });
+        var introExisting = quiz.filter(function (q) { return q && q.type === 'intro'; })[0];
+        $('efSubIntro').value = introExisting ? (introExisting.stem || '') : '';
+        $('efSubTitle').value = introExisting ? (introExisting.title || '') : '';
+        setSubStems(subExisting.length ? subExisting : [m.question || '']);
+        for (var k = 0; k < 3; k++) {
+            var q = quiz[k] || { options: [], answer: 0, explain: '' };
+            $('eq' + k + 'stem').value = q.stem || '';
+            for (var n = 0; n < 4; n++) $('eq' + k + 'op' + n).value = (q.options || [])[n] || '';
+            $('eq' + k + 'ans').value = String(q.answer === undefined ? 0 : q.answer);
+            $('eq' + k + 'expl').value = q.explain || '';
+        }
+    } else if (gen) {
+        fillDraft(gen.draft || {});
+        aiUsed = true;
+        aiSource = 'ai-generated';
+    }
+
+    function renderMediaPreview() {
+        var box = $('efMediaPrev');
+        if (!box) return;
+        box.innerHTML = '';
+        if (!mediaUrl) {
+            box.innerHTML = '<span class="eth-story-tip">尚未上传，可留空</span>';
+            return;
+        }
+        var el;
+        if (mediaType === 'video') {
+            el = document.createElement('video');
+            el.controls = true;
+            el.preload = 'metadata';
+            el.src = mediaUrl;
+        } else {
+            el = document.createElement('img');
+            el.alt = '真实故事配图';
+            el.src = mediaUrl;
+        }
+        el.style.maxWidth = '100%';
+        el.style.maxHeight = '200px';
+        el.style.borderRadius = '8px';
+        el.style.display = 'block';
+        box.appendChild(el);
+        var rm = document.createElement('button');
+        rm.type = 'button';
+        rm.className = 'btn line';
+        rm.style.marginTop = '8px';
+        rm.textContent = '移除素材';
+        rm.onclick = function () {
+            mediaUrl = '';
+            mediaType = '';
+            renderMediaPreview();
+        };
+        box.appendChild(rm);
+    }
+    renderMediaPreview();
+
+    $('efMediaFile').onchange = async function () {
+        var f = this.files && this.files[0];
+        if (!f) return;
+        var msg = $('efMediaMsg');
+        var isVideo = f.type.indexOf('video/') === 0;
+        var maxMb = isVideo ? 30 : 10;
+        if (f.size > maxMb * 1024 * 1024) {
+            msg.textContent = '文件超过 ' + maxMb + 'MB，请先压缩后再上传';
+            this.value = '';
+            return;
+        }
+        msg.textContent = '上传中…';
+        try {
+            var dataUrl = await new Promise(function (resolve, reject) {
+                var fr = new FileReader();
+                fr.onload = function () { resolve(fr.result); };
+                fr.onerror = reject;
+                fr.readAsDataURL(f);
+            });
+            var resp = await fetch('/api/teacher/ethics/media', {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain', 'x-teacher-pwd': pwd, 'x-teacher-token': token },
+                body: JSON.stringify({ fileName: f.name, mime: f.type, dataUrl: dataUrl })
+            });
+            var r = await resp.json();
+            if (!r.ok) {
+                msg.textContent = r.message || '上传失败';
+                return;
+            }
+            mediaUrl = r.url;
+            mediaType = r.type;
+            msg.textContent = '已上传，保存素材后生效';
+            renderMediaPreview();
+        } catch (e) {
+            msg.textContent = '上传失败，请重试';
+        }
+    };
+
+    function fillDraft(d) {
+        $('efTitle').value = d.title || '';
+        $('efRealTitle').value = (d.real && d.real.title) || '';
+        $('efRealBody').value = (d.real && d.real.body) || '';
+        var src = (d.real && d.real.source) || {};
+        $('efOrg').value = src.org || '';
+        $('efSrcTitle').value = src.title || '';
+        $('efDate').value = src.date || '';
+        $('efUrl').value = src.url || '';
+        verifiedAt = '';
+        $('efVerified').value = '';
+        $('efStoryTitle').value = (d.story && d.story.title) || '';
+        $('efStoryBody').value = (d.story && d.story.body) || '';
+        var subList = Array.isArray(d.subjectives) && d.subjectives.length ? d.subjectives : [d.question || ''];
+        setSubStems(subList);
+        $('efSubIntro').value = d.subjectiveIntro || '';
+        $('efSubTitle').value = d.subjectiveTitle || '';
+        presetKey = d.presetKey || '';
+        presetUnitId = d.presetUnitId || '';
+        for (var k = 0; k < 3; k++) {
+            var q = (d.quiz || [])[k] || { options: [], answer: 0, explain: '' };
+            $('eq' + k + 'stem').value = q.stem || '';
+            for (var n = 0; n < 4; n++) $('eq' + k + 'op' + n).value = (q.options || [])[n] || '';
+            $('eq' + k + 'ans').value = String(q.answer === undefined ? 0 : q.answer);
+            $('eq' + k + 'expl').value = q.explain || '';
+        }
+        syncVerifyBtn();
+    }
+
+    if ($('efAi')) $('efAi').onclick = async function () {
+        var raw = $('efRaw').value.trim();
+        var msg = $('efAiMsg');
+        if (!raw) { msg.textContent = '先粘贴检索到的报道原文'; return; }
+        msg.textContent = 'AI 正在整理…';
+        var r = await api('/api/teacher/ethics/draft', {
+            method: 'POST',
+            body: JSON.stringify({ sectionId: sectionId, layer: sel.value, rawText: raw })
+        });
+        if (!r.ok) { msg.textContent = r.message || 'AI 整理失败'; return; }
+        fillDraft(r.draft || {});
+        aiUsed = true;
+        aiSource = 'ai-assisted';
+        msg.textContent = '已填入草稿：请逐项核实来源、事实与题目答案后再上架';
+    };
+
+    async function save(publish) {
+        if (publish && !verifiedAt) {
+            $('efMsg').textContent = '请先点击「核查来源」，核查通过后才能上架';
+            return;
+        }
+        var stems = collectSubStems();
+        if (stems.some(function (x) { return !x; })) {
+            $('efMsg').textContent = '主观题题干要填';
+            return;
+        }
+        var quizArr = [];
+        for (var i = 0; i < 3; i++) {
+            var options = [];
+            for (var j = 0; j < 4; j++) options.push($('eq' + i + 'op' + j).value.trim());
+            quizArr.push({
+                stem: $('eq' + i + 'stem').value.trim(),
+                options: options,
+                answer: Number($('eq' + i + 'ans').value),
+                explain: $('eq' + i + 'expl').value.trim()
+            });
+        }
+        var body = {
+            id: m ? m.id : 0,
+            sectionId: sectionId,
+            layer: sel.value,
+            title: $('efTitle').value.trim(),
+            real: {
+                title: $('efRealTitle').value.trim(),
+                body: $('efRealBody').value.trim(),
+                media: { type: mediaType, url: mediaUrl },
+                source: {
+                    org: $('efOrg').value.trim(),
+                    title: $('efSrcTitle').value.trim(),
+                    date: $('efDate').value.trim(),
+                    url: $('efUrl').value.trim(),
+                    verifiedAt: verifiedAt
+                }
+            },
+            story: {
+                title: $('efStoryTitle').value.trim(),
+                body: $('efStoryBody').value.trim()
+            },
+            question: stems[0],
+            subjectives: stems,
+            subjectiveIntro: $('efSubIntro').value.trim(),
+            subjectiveTitle: $('efSubTitle').value.trim(),
+            presetKey: presetKey,
+            presetUnitId: presetUnitId,
+            quiz: quizArr,
+            publish: publish,
+            aiUsed: aiUsed,
+            aiSource: aiSource,
+            reviewedBy: teacherName || '教师'
+        };
+        var r = await api('/api/teacher/ethics/materials', { method: 'POST', body: JSON.stringify(body) });
+        if (!r.ok) { $('efMsg').textContent = r.message || '保存失败'; return; }
+        var wasPublished = m && m.status === 'published';
+        if (!m && r.id) {
+            m = { id: r.id, section_id: sectionId, layer: sel.value, status: publish ? 'published' : 'draft', title: body.title };
+            sel.disabled = true;
+        } else if (m) {
+            m.status = publish ? 'published' : 'draft';
+        }
+        $('efMsg').textContent = publish
+            ? '已上架，学生端现在可见'
+            : (wasPublished ? '已保存为草稿：该素材已从学生端下架，核实后请重新上架' : '已保存草稿');
+        await loadEthicsMaterials();
+        $('ethMsg').textContent = publish ? '素材已上架' : '素材已保存为草稿';
+        if (publish) root.innerHTML = '';
+    }
+
+    var verifyBtn = $('efVerify');
+    function syncVerifyBtn() {
+        var btn = $('efVerify');
+        if (!btn) return;
+        btn.textContent = verifiedAt ? '已核查' : '核查来源';
+        btn.disabled = !!verifiedAt;
+        $('efVerified').value = verifiedAt;
+    }
+    function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+    verifyBtn.onclick = function () {
+        var org = $('efOrg').value.trim();
+        var srcTitle = $('efSrcTitle').value.trim();
+        var url = $('efUrl').value.trim();
+        if (!org && !srcTitle) { $('efMsg').textContent = '请先填写来源机构或来源标题'; return; }
+        if (!url) { $('efMsg').textContent = '请先填写原文链接，核查需要可回查的来源'; return; }
+        var d = new Date();
+        verifiedAt = d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) +
+            ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+        syncVerifyBtn();
+        $('efMsg').textContent = '已核查，核查时间：' + verifiedAt;
+    };
+    ['efOrg', 'efSrcTitle', 'efUrl'].forEach(function (id) {
+        $(id).oninput = function () {
+            if (!verifiedAt) return;
+            verifiedAt = '';
+            syncVerifyBtn();
+            $('efMsg').textContent = '来源信息已修改，请重新核查';
+        };
+    });
+    syncVerifyBtn();
+
+    $('efSave').onclick = function () { save(false); };
+    $('efPublish').onclick = function () { save(true); };
+}
+
+/* ---------- 思政素材库列宽拖动 ---------- */
+(function initEthColumnResize() {
+    var table = document.querySelector('.eth-table');
+    if (!table) return;
+    var ths = Array.prototype.slice.call(table.querySelectorAll('thead th'));
+    if (ths.length < 2) return;
+
+    function totalWidth() {
+        var total = 0;
+        for (var i = 0; i < ths.length; i++) total += parseFloat(ths[i].style.width) || 0;
+        return total;
+    }
+
+    // 首次拖动时把当前自适应列宽固化为固定像素，再切换到固定布局
+    function lockLayout() {
+        if (table.dataset.colFixed === '1') return;
+        var widths = [];
+        ths.forEach(function (th) {
+            widths.push(Math.round(th.getBoundingClientRect().width));
+        });
+        table.classList.add('resize-on');
+        ths.forEach(function (th, i) { th.style.width = widths[i] + 'px'; });
+        table.style.width = totalWidth() + 'px';
+        table.dataset.colFixed = '1';
+    }
+
+    function startDrag(e, idx) {
+        e.preventDefault();
+        lockLayout();
+        var startX = e.clientX;
+        var startW = parseFloat(ths[idx].style.width) || ths[idx].getBoundingClientRect().width;
+        var minW = 70;
+        document.body.classList.add('eth-resizing');
+
+        function onMove(ev) {
+            var w = Math.max(minW, Math.round(startW + ev.clientX - startX));
+            ths[idx].style.width = w + 'px';
+            table.style.width = totalWidth() + 'px';
+        }
+        function onUp() {
+            document.removeEventListener('mousemove', onMove);
+            document.removeEventListener('mouseup', onUp);
+            document.body.classList.remove('eth-resizing');
+        }
+        document.addEventListener('mousemove', onMove);
+        document.addEventListener('mouseup', onUp);
+    }
+
+    ths.forEach(function (th, idx) {
+        if (idx === ths.length - 1) return; // 最后一列（操作）不提供拖动手柄
+        var grip = document.createElement('span');
+        grip.className = 'eth-col-grip';
+        grip.title = '拖动调整列宽';
+        th.appendChild(grip);
+        grip.addEventListener('mousedown', function (e) { startDrag(e, idx); });
+    });
+})();
+
+/* ---------- 导出 ---------- */
+$('exportBtn').onclick = async function () {
+    var res = await fetch('/api/teacher/export.csv', { headers: { 'x-teacher-pwd': pwd, 'x-teacher-token': token } });
+    if (!res.ok) { askAlert('导出失败，口令可能已失效'); return; }
+    var blob = await res.blob();
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = '小V智学-全班进度.csv';
+    a.click();
+    URL.revokeObjectURL(a.href);
+};
+
+/* ---------- 问卷反馈 ---------- */
+var SURVEY_AGREE = ['非常不同意', '不太同意', '一般', '比较同意', '非常同意'];
+var SURVEY_DEF = {
+    q2: { title: '平台对学习 Vue 的帮助', options: ['几乎没有帮助', '帮助较小', '一般', '帮助较大', '帮助很大'] },
+    q3: { title: '小V 讲解通俗易懂', options: SURVEY_AGREE },
+    q4: { title: '小V 能定位问题、给思路', options: SURVEY_AGREE },
+    q5: { title: '助学测评能发现薄弱点', options: SURVEY_AGREE },
+    q6: { title: '闯关模式更有动力', options: SURVEY_AGREE },
+    q7: { title: '三级提示设计合理', options: ['很合理', '比较合理', '一般', '不太合理', '很不合理'] },
+    q8: { title: '课程地图有助于规划', options: SURVEY_AGREE },
+    q9: { title: '拓学使用情况', options: ['经常用且有用', '偶尔用有点用', '很少用', '没用过', '用过没帮助'] },
+    q10: { title: '思政与价值思考结合', options: SURVEY_AGREE }
+};
+
+async function loadSurvey() {
+    var cls = $('surveyClass') ? $('surveyClass').value : '';
+    if ($('surveyMsg')) $('surveyMsg').textContent = '';
+    var r;
+    try { r = await api('/api/teacher/survey/results?class=' + encodeURIComponent(cls)); }
+    catch (e) { if ($('surveyMsg')) $('surveyMsg').textContent = '加载失败，请稍后重试'; return; }
+    if (!r.ok) { if ($('surveyMsg')) $('surveyMsg').textContent = r.message || '加载失败'; return; }
+
+    var nps = r.nps || {};
+    $('surveyStats').innerHTML =
+        '<div class="stat-card"><b>' + (r.total || 0) + '</b><span>有效问卷数</span></div>' +
+        '<div class="stat-card"><b>' + (nps.score || 0) + '</b><span>NPS 净推荐值</span></div>' +
+        '<div class="stat-card"><b>' + (nps.promoters || 0) + '</b><span>推荐者 (9-10)</span></div>' +
+        '<div class="stat-card"><b>' + (nps.passives || 0) + '</b><span>中立者 (7-8)</span></div>' +
+        '<div class="stat-card"><b>' + (nps.detractors || 0) + '</b><span>贬损者 (0-6)</span></div>';
+
+    if (!r.total) {
+        $('surveyDist').innerHTML = '<div class="empty">还没有问卷数据</div>';
+    } else {
+        var html = '';
+        Object.keys(SURVEY_DEF).forEach(function (k) {
+            var def = SURVEY_DEF[k];
+            var q = (r.questions && r.questions[k]) || { dist: {}, avg: 0, count: 0 };
+            var cnt = q.count || 0;
+            html += '<div style="margin-bottom:16px;">';
+            html += '<div style="font-size:12.5px;color:var(--ink);margin-bottom:6px;">' + def.title +
+                ' <span style="color:var(--ink3);">（平均 ' + (q.avg || 0) + '）</span></div>';
+            def.options.forEach(function (label, i) {
+                var v = i + 1;
+                var c = (q.dist && q.dist[v]) || 0;
+                var pct = cnt ? Math.round(c / cnt * 100) : 0;
+                html += '<div style="display:flex;align-items:center;gap:8px;margin:4px 0;font-size:12px;color:var(--ink2);">' +
+                    '<span style="flex:0 0 132px;text-align:right;color:var(--ink3);">' + escapeHtml(label) + '</span>' +
+                    '<span style="flex:1 1 auto;background:#E9F3F0;border-radius:6px;height:14px;overflow:hidden;">' +
+                    '<span style="display:block;height:100%;width:' + pct + '%;background:var(--brand);"></span></span>' +
+                    '<span style="flex:0 0 64px;color:var(--ink3);">' + c + ' 人 · ' + pct + '%</span>' +
+                    '</div>';
+            });
+            html += '</div>';
+        });
+        $('surveyDist').innerHTML = html;
+    }
+
+    var opens = (r.opens || []).filter(function (o) { return String(o.text || '').trim(); });
+    $('surveyOpensEmpty').style.display = opens.length ? 'none' : 'block';
+    var oh = '';
+    opens.forEach(function (o) {
+        oh += '<div style="border-left:3px solid var(--brand);background:#F7FCFA;border-radius:8px;padding:10px 12px;margin-bottom:10px;">' +
+            '<div style="font-size:11.5px;color:var(--ink3);margin-bottom:4px;">' +
+            escapeHtml(o.className || '未填班级') + ' · ' +
+            escapeHtml(String(o.createdAt || '').replace('T', ' ').slice(0, 19)) + '</div>' +
+            '<div style="font-size:13px;color:var(--ink2);line-height:1.7;white-space:pre-wrap;">' +
+            escapeHtml(o.text) + '</div></div>';
+    });
+    $('surveyOpens').innerHTML = oh;
+}
+
+$('surveyQuery').onclick = loadSurvey;
+$('surveyExport').onclick = async function () {
+    var res = await fetch('/api/teacher/survey/export.csv', { headers: { 'x-teacher-pwd': pwd, 'x-teacher-token': token } });
+    if (!res.ok) { askAlert('导出失败，口令可能已失效'); return; }
+    var blob = await res.blob();
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = '学生反馈问卷.csv';
+    a.click();
+    URL.revokeObjectURL(a.href);
+};
+
+$('refreshBtn').onclick = loadAll;
+
+/* ---------- 启动 ---------- */
+if (pwd) {
+    api('/api/teacher/llm').then(function (r) {
+        if (r.ok) showMain(); else showGate();
+    });
+} else {
+    showGate();
+}
+</script>
+</body>
+</html>

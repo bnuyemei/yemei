@@ -1,0 +1,56 @@
+<Slide notes={`平台支撑里有两件事值得单独讲。第一是过关判定：系统把学生代码填进骨架页，在iframe里真实注入Vue运行，先确认目标计算属性存在，再改依赖数据读取页面上的文本，确认反应性成立，最后逐条跑用例，两项都通过才算过关，不是拿字符串去比对。第二是答疑：默认走本地规则库，不产生外网请求；教师可以按需要开启兼容OpenAI接口的模型，并配置每日配额。即便开了模型，过关判定仍然由本地评测给出，AI不会改变评分。`} style={{ width: '1280px', height: '720px', padding: '60px', background: '#FFFFFF', flexDirection: 'column' }}>
+    <Box style={{ position: 'absolute', bottom: 28, left: 60, right: 60, flexDirection: 'row', justifyContent: 'space-between' }}>
+        <Text style={{ fontSize: 14, color: '#666666' }}>4A+思政 · 计算属性任务 · 平台建设汇报</Text>
+        <Text style={{ fontSize: 14, color: '#666666' }}>10</Text>
+    </Box>
+    <Box style={{ height: 62, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#1A3358' }}>过关判定跑真实 Vue 挂载，答疑采用规则库与模型双通道</Text>
+        <Text style={{ fontSize: 15, color: '#234B80', marginTop: 8 }}>03 计算属性案例</Text>
+    </Box>
+    <Box style={{ height: 1, background: '#D3DBE5', marginTop: 16, marginBottom: 22 }} />
+    <Box style={{ height: 478, flexDirection: 'column', gap: 20 }}>
+        <Box style={{ height: 390, flexDirection: 'row', gap: 24 }}>
+            <Box style={{ width: 694, height: 390, background: '#F4F4F4', borderRadius: 12, padding: 18, gap: 12 }}>
+                <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#1A3358' }}>本地评测引擎的判定链（runner.js）</Text>
+                <Box style={{ height: 56, flexDirection: 'row', gap: 14, alignItems: 'center', background: '#FFFFFF', borderRadius: 8, padding: 12 }}>
+                    <Box style={{ width: 34, height: 34, borderRadius: 17, background: '#234B80', justifyContent: 'center', alignItems: 'center' }}><Text style={{ fontSize: 15, color: '#FFFFFF' }}>1</Text></Box>
+                    <Text style={{ fontSize: 17, color: '#26282E' }}>填模板：替换 /*__BLANK_A__*/ 与 __BLANK_B__ 两处占位</Text>
+                </Box>
+                <Box style={{ height: 56, flexDirection: 'row', gap: 14, alignItems: 'center', background: '#FFFFFF', borderRadius: 8, padding: 12 }}>
+                    <Box style={{ width: 34, height: 34, borderRadius: 17, background: '#234B80', justifyContent: 'center', alignItems: 'center' }}><Text style={{ fontSize: 15, color: '#FFFFFF' }}>2</Text></Box>
+                    <Text style={{ fontSize: 17, color: '#26282E' }}>真实运行：iframe 内注入 Vue 与骨架脚本，5 秒超时保护</Text>
+                </Box>
+                <Box style={{ height: 56, flexDirection: 'row', gap: 14, alignItems: 'center', background: '#FFFFFF', borderRadius: 8, padding: 12 }}>
+                    <Box style={{ width: 34, height: 34, borderRadius: 17, background: '#4A73A8', justifyContent: 'center', alignItems: 'center' }}><Text style={{ fontSize: 15, color: '#FFFFFF' }}>3</Text></Box>
+                    <Text style={{ fontSize: 17, color: '#26282E' }}>找属性：确认存在目标名字的计算属性，而非任意写法</Text>
+                </Box>
+                <Box style={{ height: 56, flexDirection: 'row', gap: 14, alignItems: 'center', background: '#FFFFFF', borderRadius: 8, padding: 12 }}>
+                    <Box style={{ width: 34, height: 34, borderRadius: 17, background: '#4A73A8', justifyContent: 'center', alignItems: 'center' }}><Text style={{ fontSize: 15, color: '#FFFFFF' }}>4</Text></Box>
+                    <Text style={{ fontSize: 17, color: '#26282E' }}>验反应性：改依赖数据，读 [data-check] 的文本是否跟着变</Text>
+                </Box>
+                <Box style={{ height: 56, flexDirection: 'row', gap: 14, alignItems: 'center', background: '#FFFFFF', border: '2px solid #1A3358', borderRadius: 8, padding: 11 }}>
+                    <Box style={{ width: 34, height: 34, borderRadius: 17, background: '#1A3358', justifyContent: 'center', alignItems: 'center' }}><Text style={{ fontSize: 15, color: '#FFFFFF' }}>5</Text></Box>
+                    <Text style={{ fontSize: 17, fontWeight: 'bold', color: '#1A3358' }}>跑用例：reactive 且 allOk 才通过，文字类支持语义放宽</Text>
+                </Box>
+            </Box>
+            <Box style={{ width: 442, height: 390, flexDirection: 'column', gap: 14 }}>
+                <Box style={{ height: 196, background: '#FFFFFF', border: '1px solid #D3DBE5', borderRadius: 10, padding: 16, gap: 9 }}>
+                    <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#234B80' }}>答疑双通道</Text>
+                    <Text style={{ fontSize: 16, color: '#26282E' }}>默认：本地规则库，不产生外网请求</Text>
+                    <Text style={{ fontSize: 16, color: '#26282E' }}>可选：教师开启兼容 OpenAI 接口的模型</Text>
+                    <Text style={{ fontSize: 16, color: '#26282E' }}>配额：每生每关每天 30 次</Text>
+                    <Text style={{ fontSize: 15, color: '#666666' }}>三套 Prompt 分别约束导学、助训、拓学</Text>
+                </Box>
+                <Box style={{ height: 180, background: '#EAF0F7', borderRadius: 10, padding: 16, gap: 9 }}>
+                    <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#1A3358' }}>过程数据沉淀</Text>
+                    <Text style={{ fontSize: 16, color: '#26282E' }}>attempts：提交结果与星级</Text>
+                    <Text style={{ fontSize: 16, color: '#26282E' }}>hint_logs / usage_logs：提示与调用</Text>
+                    <Text style={{ fontSize: 16, color: '#26282E' }}>quiz_attempts / ethics_attempts：测评记录</Text>
+                </Box>
+            </Box>
+        </Box>
+        <Box style={{ height: 58, background: '#EAF0F7', borderLeft: '4px solid #234B80', borderRadius: 6, paddingLeft: 20, paddingRight: 20, justifyContent: 'center' }}>
+            <Text style={{ fontSize: 19, color: '#1A3358', fontWeight: 'bold' }}>AI 只负责答疑；是否过关，始终由本地评测说了算。</Text>
+        </Box>
+    </Box>
+</Slide>

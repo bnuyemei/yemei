@@ -1,0 +1,57 @@
+<Slide notes={`助学这部分有三十六道题，按六个考点各六题组织。它不是固定抽卷：每个考点至少出一题，再从最近五次测评里错得最多的两个考点各补一题，剩下随机补满十题，每题十分。答案和解析只放在服务端，下发题目时把正确选项剔除掉。考完会按考点给出诊断，直接告诉学生建议回看第几关，这些薄弱考点又会影响下一次抽题。这样测评才真正回到课堂里，而不是一个孤立分数。`} style={{ width: '1280px', height: '720px', padding: '60px', background: '#FFFFFF', flexDirection: 'column' }}>
+    <Box style={{ position: 'absolute', bottom: 28, left: 60, right: 60, flexDirection: 'row', justifyContent: 'space-between' }}>
+        <Text style={{ fontSize: 14, color: '#666666' }}>4A+思政 · 计算属性任务 · 平台建设汇报</Text>
+        <Text style={{ fontSize: 14, color: '#666666' }}>08</Text>
+    </Box>
+    <Box style={{ height: 62, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#1A3358' }}>助学从 36 题库自适应抽题，把错题定位到具体关卡</Text>
+        <Text style={{ fontSize: 15, color: '#234B80', marginTop: 8 }}>03 计算属性案例</Text>
+    </Box>
+    <Box style={{ height: 1, background: '#D3DBE5', marginTop: 16, marginBottom: 22 }} />
+    <Box style={{ height: 478, flexDirection: 'column', gap: 20 }}>
+        <Box style={{ height: 380, flexDirection: 'row', gap: 24 }}>
+            <Box style={{ width: 466, height: 380, background: '#F4F4F4', borderRadius: 12, padding: 18, gap: 12 }}>
+                <Box style={{ flexDirection: 'row', gap: 16, alignItems: 'center' }}>
+                    <Box style={{ width: 96, height: 96, borderRadius: 48, background: '#1A3358', justifyContent: 'center', alignItems: 'center' }}>
+                        <Text style={{ fontSize: 36, fontWeight: 'bold', color: '#FFFFFF' }}>36</Text>
+                        <Text style={{ fontSize: 14, color: '#D3DBE5' }}>道题</Text>
+                    </Box>
+                    <Box style={{ gap: 6 }}>
+                        <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#1A3358' }}>6 个考点 × 6 题</Text>
+                        <Text style={{ fontSize: 15, color: '#666666' }}>范围：只读计算属性</Text>
+                        <Text style={{ fontSize: 15, color: '#666666' }}>ref + computed + 模板绑定</Text>
+                    </Box>
+                </Box>
+                <Box style={{ flexDirection: 'column', gap: 6 }}>
+                    <Box style={{ height: 34, flexDirection: 'row', gap: 12, alignItems: 'center' }}><Box style={{ width: 30, height: 30, borderRadius: 6, background: '#234B80', justifyContent: 'center', alignItems: 'center' }}><Text style={{ fontSize: 15, color: '#FFFFFF' }}>A</Text></Box><Text style={{ fontSize: 16, color: '#26282E' }}>基本写法与返回值</Text></Box>
+                    <Box style={{ height: 34, flexDirection: 'row', gap: 12, alignItems: 'center' }}><Box style={{ width: 30, height: 30, borderRadius: 6, background: '#234B80', justifyContent: 'center', alignItems: 'center' }}><Text style={{ fontSize: 15, color: '#FFFFFF' }}>B</Text></Box><Text style={{ fontSize: 16, color: '#26282E' }}>缓存与依赖追踪</Text></Box>
+                    <Box style={{ height: 34, flexDirection: 'row', gap: 12, alignItems: 'center' }}><Box style={{ width: 30, height: 30, borderRadius: 6, background: '#234B80', justifyContent: 'center', alignItems: 'center' }}><Text style={{ fontSize: 15, color: '#FFFFFF' }}>C</Text></Box><Text style={{ fontSize: 16, color: '#26282E' }}>computed 与 methods</Text></Box>
+                    <Box style={{ height: 34, flexDirection: 'row', gap: 12, alignItems: 'center' }}><Box style={{ width: 30, height: 30, borderRadius: 6, background: '#4A73A8', justifyContent: 'center', alignItems: 'center' }}><Text style={{ fontSize: 15, color: '#FFFFFF' }}>D</Text></Box><Text style={{ fontSize: 16, color: '#26282E' }}>computed 与 ref、.value</Text></Box>
+                    <Box style={{ height: 34, flexDirection: 'row', gap: 12, alignItems: 'center' }}><Box style={{ width: 30, height: 30, borderRadius: 6, background: '#4A73A8', justifyContent: 'center', alignItems: 'center' }}><Text style={{ fontSize: 15, color: '#FFFFFF' }}>E</Text></Box><Text style={{ fontSize: 16, color: '#26282E' }}>计算属性依赖计算属性</Text></Box>
+                    <Box style={{ height: 34, flexDirection: 'row', gap: 12, alignItems: 'center' }}><Box style={{ width: 30, height: 30, borderRadius: 6, background: '#4A73A8', justifyContent: 'center', alignItems: 'center' }}><Text style={{ fontSize: 15, color: '#FFFFFF' }}>F</Text></Box><Text style={{ fontSize: 16, color: '#26282E' }}>模板绑定与常见错误</Text></Box>
+                </Box>
+            </Box>
+            <Box style={{ width: 670, height: 380, flexDirection: 'column', gap: 12 }}>
+                <Box style={{ height: 108, background: '#FFFFFF', border: '1px solid #D3DBE5', borderRadius: 10, padding: 16, gap: 7 }}>
+                    <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#234B80' }}>01 / 抽题规则：每次 10 题，每题 10 分</Text>
+                    <Text style={{ fontSize: 16, color: '#26282E' }}>每考点至少 1 题 + 最近 5 次薄弱考点优先补 2 题 + 随机补满</Text>
+                    <Text style={{ fontSize: 15, color: '#666666' }}>选项每次乱序，避免背答案</Text>
+                </Box>
+                <Box style={{ height: 108, background: '#FFFFFF', border: '1px solid #D3DBE5', borderRadius: 10, padding: 16, gap: 7 }}>
+                    <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#234B80' }}>02 / 答案与判分：题目与答案分离</Text>
+                    <Text style={{ fontSize: 16, color: '#26282E' }}>下发时剔除正确项，判分后才返回答案与解析</Text>
+                    <Text style={{ fontSize: 15, color: '#666666' }}>成绩卡含用时、历史最高、第几次测评与错题回顾</Text>
+                </Box>
+                <Box style={{ height: 140, background: '#EAF0F7', borderRadius: 10, padding: 16, gap: 7 }}>
+                    <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#1A3358' }}>03 / 诊断回流：错题指向具体关卡</Text>
+                    <Text style={{ fontSize: 16, color: '#26282E' }}>A→第1关 · B→第3关 · C→第4关 · D→第3关</Text>
+                    <Text style={{ fontSize: 16, color: '#26282E' }}>E→第6关 · F→第2关</Text>
+                    <Text style={{ fontSize: 15, color: '#666666' }}>薄弱考点同时作为下一次抽题的加权依据</Text>
+                </Box>
+            </Box>
+        </Box>
+        <Box style={{ height: 60, background: '#EAF0F7', borderLeft: '4px solid #234B80', borderRadius: 6, paddingLeft: 20, paddingRight: 20, justifyContent: 'center' }}>
+            <Text style={{ fontSize: 19, color: '#1A3358', fontWeight: 'bold' }}>测评不是终点：错题变成回看建议，也变成下一次抽题的输入。</Text>
+        </Box>
+    </Box>
+</Slide>

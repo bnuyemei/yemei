@@ -1,0 +1,43 @@
+<Slide notes={`最后这一页，我想把能展示和不能说的分清楚。可以展示的是四项系统能力：五个环节真的串起来了；过关判定真的跑了Vue并检查反应性；学习过程真的留下代码、提示、错题和记录；模型真的可以关闭，离线也能用。至于成效，我们目前没有采集平均分、通过率或者满意度，所以我不在这里报数字。可预期的是，课堂会多出过程记录和诊断依据，教师讲评能定位到具体学生、具体关卡、具体错误，这就足够作为下一步评价的基础。`} style={{ width: '1280px', height: '720px', padding: '60px', background: '#FFFFFF', flexDirection: 'column' }}>
+    <Box style={{ position: 'absolute', bottom: 28, left: 60, right: 60, flexDirection: 'row', justifyContent: 'space-between' }}>
+        <Text style={{ fontSize: 14, color: '#666666' }}>4A+思政 · 计算属性任务 · 平台建设汇报</Text>
+        <Text style={{ fontSize: 14, color: '#666666' }}>14</Text>
+    </Box>
+    <Box style={{ height: 62, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#1A3358' }}>可展示的是可核验的系统能力，不引用未采集的成效数据</Text>
+        <Text style={{ fontSize: 15, color: '#234B80', marginTop: 8 }}>06 成效与亮点</Text>
+    </Box>
+    <Box style={{ height: 1, background: '#D3DBE5', marginTop: 16, marginBottom: 22 }} />
+    <Box style={{ height: 478, flexDirection: 'column', gap: 12 }}>
+        <Box style={{ height: 24, justifyContent: 'center' }}>
+            <Text style={{ fontSize: 17, color: '#666666' }}>四项能力都能在现有代码中逐条核验，不需依赖外部统计口径。</Text>
+        </Box>
+        <Box style={{ position: 'relative', width: 1160, height: 260, background: '#F4F4F4', borderRadius: 14 }}>
+            <Box style={{ position: 'absolute', left: 505, top: 55, width: 150, height: 150, borderRadius: 75, background: '#1A3358', justifyContent: 'center', alignItems: 'center' }}>
+                <Text style={{ fontSize: 21, fontWeight: 'bold', color: '#FFFFFF', textAlign: 'center' }}>可核验的<br />系统能力</Text>
+            </Box>
+            <Box style={{ position: 'absolute', left: 20, top: 10, width: 400, height: 90, background: '#FFFFFF', border: '1px solid #D3DBE5', borderRadius: 10, padding: 12, gap: 6 }}>
+                <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#234B80' }}>贯通 · 五环节一个任务</Text>
+                <Text style={{ fontSize: 15, color: '#26282E' }}>统一入口，导学后可分流，学习位置可续接</Text>
+            </Box>
+            <Box style={{ position: 'absolute', left: 740, top: 10, width: 400, height: 90, background: '#FFFFFF', border: '1px solid #D3DBE5', borderRadius: 10, padding: 12, gap: 6 }}>
+                <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#234B80' }}>可测 · 真实运行再判定</Text>
+                <Text style={{ fontSize: 15, color: '#26282E' }}>挂载 Vue、改数据读 DOM、逐条用例验证</Text>
+            </Box>
+            <Box style={{ position: 'absolute', left: 20, top: 160, width: 400, height: 90, background: '#FFFFFF', border: '1px solid #D3DBE5', borderRadius: 10, padding: 12, gap: 6 }}>
+                <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#4A73A8' }}>可溯 · 过程留痕可导出</Text>
+                <Text style={{ fontSize: 15, color: '#26282E' }}>提交代码、提示级别、错题与测评历史可查</Text>
+            </Box>
+            <Box style={{ position: 'absolute', left: 740, top: 160, width: 400, height: 90, background: '#FFFFFF', border: '1px solid #D3DBE5', borderRadius: 10, padding: 12, gap: 6 }}>
+                <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#4A73A8' }}>可选 · 模型按需开启</Text>
+                <Text style={{ fontSize: 15, color: '#26282E' }}>默认本地规则库，不联网也能完整运行</Text>
+            </Box>
+        </Box>
+        <Box style={{ height: 60, background: '#F4F4F4', borderLeft: '4px solid #666666', borderRadius: 6, paddingLeft: 20, paddingRight: 20, justifyContent: 'center' }}>
+            <Text style={{ fontSize: 16, color: '#26282E', fontWeight: 'bold' }}>口径说明：未采集平均分、通过率、满意度等成效数据；本地测试库中的记录不作为教学成效证据。</Text>
+        </Box>
+        <Box style={{ height: 58, background: '#EAF0F7', borderLeft: '4px solid #234B80', borderRadius: 6, paddingLeft: 20, paddingRight: 20, justifyContent: 'center' }}>
+            <Text style={{ fontSize: 19, color: '#1A3358', fontWeight: 'bold' }}>预期成效是：课堂多出过程记录与诊断依据，讲评能定位到具体关卡和具体错误。</Text>
+        </Box>
+    </Box>
+</Slide>

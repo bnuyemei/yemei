@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>模块6：计算属性——总费用（计算属性依赖计算属性）</title>
+    <style>
+        body { font-family: "Microsoft YaHei", sans-serif; max-width: 520px; margin: 32px auto; padding: 0 16px; color: #2c3e50; line-height: 1.8; }
+        h1 { font-size: 20px; }
+        .card { border: 1px solid #dfe6ec; border-radius: 10px; padding: 14px 16px; margin: 12px 0; }
+        label { display: block; margin: 6px 0; cursor: pointer; }
+        .result { font-size: 17px; font-weight: bold; color: #2ea86a; }
+        .tip { font-size: 13px; color: #8a94a0; }
+    </style>
+</head>
+<body>
+    <h1>📦 模块6：总费用 = 运费 + 服务费</h1>
+
+    <div id="app">
+        <div class="card">
+            <label v-for="t in expressTypes" :key="t.value">
+                <input type="radio" :value="t.value" v-model="expressType" />
+                {{ t.label }}（¥{{ t.price }}）
+            </label>
+            <label v-for="s in serviceOptions" :key="s.name">
+                <input type="checkbox" :value="s.name" v-model="extraServices" />
+                {{ s.name }}（¥{{ s.price }}）
+            </label>
+        </div>
+
+        <!-- 使用的计算属性：postage、serviceFee、totalFee -->
+        <div class="card">
+            <p>运费：¥{{ postage }}</p>
+            <p>增值服务费：¥{{ serviceFee }}</p>
+            <p class="result">预计总费用：¥{{ totalFee }}</p>
+        </div>
+
+        <p class="tip">通关要点：totalFee 依赖另外两个计算属性，postage 或 serviceFee 一变，totalFee 自动跟着重算，不用手动算、也不用侦听器。</p>
+    </div>
+
+    <script src="../vue.global.js"></script>
+    <script>
+        const { createApp, ref, computed } = Vue;
+
+        createApp({
+            setup() {
+                const expressType = ref("standard");
+                const expressTypes = ref([
+                    { value: "standard", label: "标准快递", price: 8 },
+                    { value: "urgent", label: "加急快递", price: 12 },
+                    { value: "nextday", label: "次日达", price: 15 }
+                ]);
+                const extraServices = ref([]);
+                const serviceOptions = ref([
+                    { name: "签收回执", price: 3 },
+                    { name: "包装服务", price: 5 },
+                    { name: "代收货款", price: 8 },
+                    { name: "定时配送", price: 4 }
+                ]);
+
+                // 计算属性 postage：查表得出运费
+                const postage = computed(function () {
+                    for (let i in expressTypes.value) {
+                        if (expressTypes.value[i].value === expressType.value) {
+                            return expressTypes.value[i].price;
+                        }
+                    }
+                    return 0;
+                });
+
+                // 计算属性 serviceFee：累加选中的服务费
+                const serviceFee = computed(function () {
+                    let sum = 0;
+                    for (let i in extraServices.value) {
+                        for (let j in serviceOptions.value) {
+                            if (serviceOptions.value[j].name === extraServices.value[i]) {
+                                sum = sum + serviceOptions.value[j].price;
+                            }
+                        }
+                    }
+                    return sum;
+                });
+
+                // 计算属性 totalFee：依赖上面两个计算属性（链式派生）
+                const totalFee = computed(function () {
+                    return postage.value + serviceFee.value;
+                });
+
+                return { expressType, expressTypes, extraServices, serviceOptions, postage, serviceFee, totalFee };
+            }
+        }).mount("#app");
+    </script>
+</body>
+</html>

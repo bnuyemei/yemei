@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>我的成绩 · AI协同前端框架开发实战</title>
+<link rel="stylesheet" href="/css/main.css?v=37" />
+<style>
+/* ========== 学生成绩总览 · 独立页面样式 ========== */
+body.grade-page { background: #F3F8F6; min-height: 100vh; overflow: auto; }
+.grade-shell { max-width: 880px; margin: 0 auto; padding: 24px 20px 60px; }
+
+/* 登录门禁 */
+.grade-gate { text-align: center; padding: 80px 20px; }
+.grade-gate h1 { font-size: 22px; color: #2F4F49; margin: 0 0 12px; }
+.grade-gate .desc { color: #6C847D; margin-bottom: 24px; }
+
+/* 顶部标题栏 */
+.grade-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+.grade-top h2 { margin: 0; font-size: 20px; color: #2F4F49; font-weight: 700; }
+.grade-top .who { font-size: 13px; color: #6C847D; }
+
+/* 汇总条 */
+.grade-summary { background: linear-gradient(135deg, #3E8F83, #4DB8A7); color: #fff; border-radius: 14px; padding: 18px 22px; margin-bottom: 20px; box-shadow: 0 4px 16px rgba(62,143,131,.22); }
+.grade-summary .gs-label { font-size: 12.5px; opacity: .9; letter-spacing: .5px; }
+.grade-summary .gs-nums { font-size: 24px; font-weight: 700; margin-top: 6px; }
+
+/* Tab 切换 */
+.grade-tabs { display: flex; gap: 6px; margin-bottom: 18px; background: #fff; padding: 6px; border-radius: 12px; box-shadow: 0 2px 8px rgba(16,34,31,.06); border: 1px solid #E8EFEC; }
+.grade-tab { flex: 1; padding: 10px 14px; border: none; background: transparent; border-radius: 8px; font-size: 14px; font-weight: 500; color: #6C847D; cursor: pointer; transition: all .18s; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.grade-tab:hover { color: #2F4F49; background: #F3F8F6; }
+.grade-tab.active { background: #E7F4F1; color: #3E8F83; font-weight: 700; box-shadow: 0 1px 4px rgba(62,143,131,.18); }
+.grade-tab .count { font-size: 11.5px; padding: 1px 8px; border-radius: 10px; background: rgba(0,0,0,.08); }
+.grade-tab.active .count { background: rgba(62,143,131,.2); color: #2F7F73; }
+
+/* 区块 */
+.grade-section { background: #fff; border-radius: 14px; padding: 20px 22px; box-shadow: 0 2px 10px rgba(16,34,31,.04); border: 1px solid #E8EFEC; }
+.grade-section-title { font-size: 15px; font-weight: 700; color: #2F4F49; padding-bottom: 10px; margin-bottom: 14px; border-bottom: 2px solid #3E8F83; display: flex; align-items: center; gap: 8px; }
+.grade-section-title .badge { margin-left: auto; font-size: 12px; font-weight: 500; color: #3E8F83; background: #E7F4F1; padding: 2px 10px; border-radius: 10px; }
+
+/* 成绩卡片 */
+.grade-card { background: #F6FAF8; border-radius: 10px; padding: 14px 16px; margin-bottom: 10px; border: 1px solid #E3EEE9; transition: border-color .15s; }
+.grade-card:hover { border-color: #3E8F83; }
+.grade-card-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.grade-card-name { font-size: 14.5px; color: #2F4F49; font-weight: 600; }
+.grade-card-score { font-size: 20px; font-weight: 700; color: #3E8F83; margin-left: auto; }
+.grade-card-score.zero { color: #C6D6D2; font-size: 14px; }
+.grade-card-meta { font-size: 12px; color: #93A8A3; margin-top: 6px; display: flex; gap: 16px; flex-wrap: wrap; }
+.grade-card-meta span { display: inline-flex; align-items: center; gap: 3px; }
+
+/* 星级 */
+.grade-stars-row { display: inline-flex; align-items: center; gap: 2px; }
+.grade-levels-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.grade-level-item { display: inline-flex; align-items: center; gap: 4px; padding: 6px 10px; background: #fff; border: 1px solid #E3EEE9; border-radius: 8px; font-size: 12px; color: #5A6E69; }
+.grade-level-item.passed { background: #E7F4F1; border-color: #3E8F83; color: #3E8F83; }
+.grade-level-item .n { font-weight: 700; min-width: 32px; }
+
+/* 空态 / 加载 */
+.grade-empty { text-align: center; padding: 32px 0; color: #93A8A3; font-size: 13px; }
+.grade-loading { text-align: center; padding: 48px 0; color: #3E8F83; font-size: 14px; }
+
+/* 响应式 */
+@media (max-width: 600px) {
+    .grade-shell { padding: 16px 14px 40px; }
+    .grade-summary { padding: 16px; }
+    .grade-summary .gs-nums { font-size: 18px; }
+    .grade-section { padding: 16px 14px; }
+    .grade-tab { padding: 8px 10px; font-size: 13px; }
+}
+</style>
+</head>
+<body class="grade-page">
+
+<div class="grade-shell">
+    <div class="grade-top">
+        <h2>📊 我的学习成绩</h2>
+        <div style="display:flex;gap:8px;">
+            <a class="link-btn" href="/learn.html" style="background:#F1EFFB;color:#6B5BD2;text-decoration:none;">🧭 学情分析</a>
+            <a class="link-btn" href="/wrong.html" style="background:#FDEEEC;color:#C0504A;">🔁 巩固题库</a>
+            <a class="link-btn" href="/course.html">← 返回课程地图</a>
+        </div>
+    </div>
+
+    <div id="gradeMain">
+        <div class="grade-loading">加载中…</div>
+    </div>
+</div>
+
+<script>
+/* ==================== 常量与工具函数 ==================== */
+var STAR = '<svg viewBox="0 0 24 24" width="14" height="14" focusable="false" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.6l1.2-6.5L2.5 9.5l6.6-.9z" fill="#EFB53C" stroke="#D99F1E" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+var STAR_EMPTY = '<svg viewBox="0 0 24 24" width="14" height="14" focusable="false" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.6l1.2-6.5L2.5 9.5l6.6-.9z" fill="none" stroke="#C6D6D2" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+
+function fmtDate(v) {
+    if (!v) return '';
+    var d = new Date(v);
+    if (isNaN(d.getTime())) return '';
+    return d.toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+}
+
+function renderStarRow(n, total) {
+    var html = '<span class="grade-stars-row">';
+    for (var i = 0; i < (total || 3); i++) html += (i < n) ? STAR : STAR_EMPTY;
+    html += '</span>';
+    return html;
+}
+
+/* ==================== 登录态 ==================== */
+function readStudent() {
+    try { return JSON.parse(localStorage.getItem('wb_student') || 'null'); } catch (e) { return null; }
+}
+
+/* ==================== Tab 切换 ==================== */
+var currentTab = 'quiz';
+function showGradeTab(tab) {
+    currentTab = tab;
+    var buttons = document.querySelectorAll('.grade-tab');
+    for (var i = 0; i < buttons.length; i++) {
+        buttons[i].classList.toggle('active', buttons[i].getAttribute('data-tab') === tab);
+    }
+    var q = document.getElementById('panel-quiz');
+    var a = document.getElementById('panel-attempt');
+    var e = document.getElementById('panel-ethics');
+    if (q) q.style.display = (tab === 'quiz') ? '' : 'none';
+    if (a) a.style.display = (tab === 'attempt') ? '' : 'none';
+    if (e) e.style.display = (tab === 'ethics') ? '' : 'none';
+}
+
+/* ==================== 渲染 ==================== */
+function renderGradePage(r) {
+    var main = document.getElementById('gradeMain');
+    var stu = r.student || {};
+    window.__gradeData = r;   // 悬浮球上下文读取用
+
+    var quizDone = (r.quiz || []).filter(function (q) { return q.bestScore > 0; }).length;
+    var passCnt = 0;
+    var totalLv = 0;
+    var totalStars = 0;
+    if (r.attempts && r.attempts.length) {
+        r.attempts.forEach(function (t) {
+            passCnt += t.passedCount || 0;
+            totalLv += t.totalLevels || 6;
+            totalStars += t.totalStars || 0;
+        });
+    }
+    var ethDone = (r.ethics || []).length;
+
+    var html = '';
+
+    // ===== 顶部汇总条 =====
+    html += '<div class="grade-summary">';
+    html += '<div class="gs-label">👤 ' + (stu.name || '—') + ' · ' + (stu.stuNo || '—') + (stu.className ? ' · ' + stu.className : '') + '</div>';
+    html += '<div class="gs-nums">学习进度：助学 ' + quizDone + ' 项 · 闯关 ' + passCnt + '/' + totalLv + ' 关（' + totalStars + '⭐） · 思政 ' + ethDone + ' 项</div>';
+    html += '</div>';
+
+    // ===== Tab 按钮 =====
+    html += '<div class="grade-tabs">';
+    html += '<button class="grade-tab active" data-tab="quiz">📝 助学测评<span class="count">' + (r.quiz ? r.quiz.length : 0) + '</span></button>';
+    html += '<button class="grade-tab" data-tab="attempt">🎮 闯关进度<span class="count">' + passCnt + '/' + totalLv + '</span></button>';
+    html += '<button class="grade-tab" data-tab="ethics">💡 思政测评<span class="count">' + ethDone + '</span></button>';
+    html += '</div>';
+
+    // ===== Panel 容器 =====
+    // --- 📝 助学测评 ---
+    html += '<div id="panel-quiz" class="grade-panel">';
+    html += '<div class="grade-section">';
+    html += '<div class="grade-section-title">📝 助学测评 · 小节理论得分<span class="badge">最高分 / 尝试次数</span></div>';
+    if (!r.quiz || !r.quiz.length) {
+        html += '<div class="grade-empty">还没有做过助学测评，去课程地图「助学」模块试试吧</div>';
+    } else {
+        r.quiz.forEach(function (q) {
+            html += '<div class="grade-card">';
+            html += '<div class="grade-card-row">';
+            html += '<span class="grade-card-name">' + q.sectionTitle + '</span>';
+            html += '<span class="grade-card-score' + (q.bestScore ? '' : ' zero') + '">' + (q.bestScore ? q.bestScore + ' 分' : '未完成') + '</span>';
+            html += '</div>';
+            html += '<div class="grade-card-meta">';
+            html += '<span>尝试 ' + q.attemptCount + ' 次</span>';
+            if (q.lastAt) html += '<span>最近 ' + fmtDate(q.lastAt) + '</span>';
+            html += '</div>';
+            html += '</div>';
+        });
+    }
+    html += '</div></div>';
+
+    // --- 🎮 闯关进度（任务选择器 + 单任务展示） ---
+    html += '<div id="panel-attempt" class="grade-panel" style="display:none;">';
+    if (!r.attempts || !r.attempts.length) {
+        html += '<div class="grade-section">';
+        html += '<div class="grade-section-title">🎮 闯关进度</div>';
+        html += '<div class="grade-empty">还没有闯过关，去课程地图「助训」模块开始吧</div>';
+        html += '</div>';
+    } else {
+        // 任务选择器（tab-like 按钮，数量角标显示通关进度）
+        html += '<div class="grade-tabs" id="attemptTabs">';
+        r.attempts.forEach(function (t, ti) {
+            html += '<button class="grade-tab' + (ti === 0 ? ' active' : '') + '" data-attempt-sec="' + t.sectionId + '">🎮 ' + t.sectionTitle + '<span class="count">' + t.passedCount + '/' + t.totalLevels + '</span></button>';
+        });
+        html += '</div>';
+        // 每个任务一个独立面板，初始只显示第一个
+        r.attempts.forEach(function (t, ti) {
+            html += '<div class="grade-section attempt-task-panel" data-attempt-sec="' + t.sectionId + '" style="' + (ti === 0 ? '' : 'display:none;') + '">';
+            html += '<div class="grade-section-title">🎮 ' + t.sectionTitle + '<span class="badge">' + t.passedCount + '/' + t.totalLevels + ' 关 · 累计 ' + t.totalStars + '⭐</span></div>';
+            // 6关星级网格
+            html += '<div class="grade-levels-grid">';
+            t.list.forEach(function (a) {
+                var passed = a.bestStars > 0;
+                html += '<span class="grade-level-item' + (passed ? ' passed' : '') + '">';
+                html += '<span class="n">第' + a.moduleNo + '关</span>';
+                html += renderStarRow(a.bestStars, 3);
+                html += '</span>';
+            });
+            html += '</div>';
+            // 每关详细卡片
+            var hasAnyAttempt = t.list.some(function (a) { return a.attemptCount > 0; });
+            if (!hasAnyAttempt) {
+                html += '<div class="grade-empty">这个任务还没开始闯关，去课程地图「助训」模块开始吧</div>';
+            } else {
+                t.list.forEach(function (a) {
+                    if (!a.attemptCount) return;
+                    html += '<div class="grade-card">';
+                    html += '<div class="grade-card-row">';
+                    html += '<span class="grade-card-name">第 ' + a.moduleNo + ' 关</span>';
+                    html += renderStarRow(a.bestStars, 3);
+                    html += '</div>';
+                    html += '<div class="grade-card-meta">';
+                    html += '<span>尝试 ' + a.attemptCount + ' 次</span>';
+                    if (a.lastAt) html += '<span>最近 ' + fmtDate(a.lastAt) + '</span>';
+                    html += '</div>';
+                    html += '</div>';
+                });
+            }
+            html += '</div>';
+        });
+    }
+    html += '</div>';
+
+    // --- 💡 思政测评 ---
+    html += '<div id="panel-ethics" class="grade-panel" style="display:none;">';
+    html += '<div class="grade-section">';
+    html += '<div class="grade-section-title">💡 思政测评 · 元素得分<span class="badge">最高分 / 尝试次数</span></div>';
+    if (!r.ethics || !r.ethics.length) {
+        html += '<div class="grade-empty">还没有做过思政测评，去课程地图「🚩 思政」模块试试吧</div>';
+    } else {
+        r.ethics.forEach(function (e) {
+            html += '<div class="grade-card">';
+            html += '<div class="grade-card-row">';
+            html += '<span class="grade-card-name">' + e.sectionTitle + ' · ' + e.layerName + '</span>';
+            html += '<span class="grade-card-score' + (e.bestScore ? '' : ' zero') + '">' + (e.bestScore ? e.bestScore + ' 分' : '未完成') + '</span>';
+            html += '</div>';
+            html += '<div class="grade-card-meta">';
+            html += '<span>尝试 ' + e.attemptCount + ' 次</span>';
+            if (e.lastAt) html += '<span>最近 ' + fmtDate(e.lastAt) + '</span>';
+            html += '</div>';
+            html += '</div>';
+        });
+    }
+    html += '</div></div>';
+
+    main.innerHTML = html;
+
+    // Tab 切换 / 闯关任务切换 统一事件委托
+    main.addEventListener('click', function (e) {
+        var btn = e.target.closest('.grade-tab');
+        if (!btn) return;
+        var tabKey = btn.getAttribute('data-tab');
+        var secKey = btn.getAttribute('data-attempt-sec');
+        if (tabKey) {
+            showGradeTab(tabKey);
+        } else if (secKey) {
+            var allTabs = document.querySelectorAll('#attemptTabs .grade-tab');
+            for (var i = 0; i < allTabs.length; i++) {
+                allTabs[i].classList.toggle('active', allTabs[i].getAttribute('data-attempt-sec') === secKey);
+            }
+            var panels = document.querySelectorAll('.attempt-task-panel');
+            for (var j = 0; j < panels.length; j++) {
+                panels[j].style.display = (panels[j].getAttribute('data-attempt-sec') === secKey) ? '' : 'none';
+            }
+        }
+    });
+}
+
+/* ==================== 启动 ==================== */
+async function boot() {
+    var stu = readStudent();
+    if (!stu) {
+        document.getElementById('gradeMain').innerHTML =
+            '<div class="grade-gate">' +
+            '<h1>还没有登录</h1>' +
+            '<p class="desc">请先在入口页输入姓名和学号，再查看成绩</p>' +
+            '<a class="link-btn" href="/index.html" style="display:inline-block;text-decoration:none;">去登录</a>' +
+            '</div>';
+        return;
+    }
+    try {
+        var res = await fetch('/api/student/my-progress?studentId=' + stu.id);
+        var r = await res.json();
+        if (!r.ok) {
+            document.getElementById('gradeMain').innerHTML =
+                '<div class="grade-empty">' + (r.message || '加载失败') + ' <a href="/course.html">返回课程地图</a></div>';
+            return;
+        }
+        renderGradePage(r);
+    } catch (e) {
+        document.getElementById('gradeMain').innerHTML =
+            '<div class="grade-empty">网络异常，请稍后重试 · <a href="/course.html">返回课程地图</a></div>';
+    }
+}
+
+boot();
+</script>
+<script>
+/* 小V悬浮球：感知当前 Tab 与成绩数据，支持自由提问 */
+window.PAGE_COACH = {
+    key: 'grade',
+    freeChat: true,
+    trackScene: 'assist',
+    placeholder: '问这一页的成绩怎么看，按回车发送',
+    footNote: '自由提问 · 每天 40 次 · 小V能看到你正在看的成绩',
+    getContext: function () {
+        var d = window.__gradeData || {};
+        var passCnt = 0, totalLv = 0;
+        (d.attempts || []).forEach(function (t) { passCnt += t.passedCount || 0; totalLv += t.totalLevels || 6; });
+        return {
+            page: 'grade', tab: currentTab,
+            quizSections: (d.quiz || []).length,
+            quizBest: (d.quiz || []).map(function (q) { return q.sectionTitle + ' 最高' + (q.bestScore || 0) + '分/试' + q.attemptCount + '次'; }),
+            trainLevels: passCnt + '/' + totalLv,
+            ethicsCount: (d.ethics || []).length
+        };
+    },
+    hintTitle: '小V老师提示',
+    hint: '三个 Tab 分别是助学测评、闯关进度、思政测评；看不懂某个数字的含义，直接打字问我。',
+    fabSub: '点我问成绩怎么读',
+    greeting: '我是小V老师。这一页汇总你的三类成绩：📝 助学测评看每节理论最高分，🎮 闯关进度看每关星级，💡 思政测评看元素得分。下面是常见问题，也可以直接打字问我。',
+    chips: [
+        { q: '这一页都有什么成绩？', a: '三类：助学测评（每小节理论题的最高分和尝试次数）、闯关进度（按任务分组看每关的星级）、思政测评（每个思政元素的得分）。顶部汇总条是整体学习进度。' },
+        { q: '闯关的星星怎么算？', a: '每一关按表现给 1~3 颗星，通过的关卡会亮起来。想刷星级就回课程地图进「助训」重闯，成绩取你历史最好的那一次。' },
+        { q: '为什么显示「未完成」或 0 分？', a: '说明这门测评还没做，或者做了但还没有得分记录。去课程地图点对应任务的「助学」或「思政」模块完成一次就会显示。' },
+        { q: '「最高分」是什么意思？', a: '同一小节可以反复测评，这一栏永远显示你历史最好的一次，所以多测几次只会更好看，不用担心越测越低。' },
+        { q: '答错的题去哪里练？', a: '点右上角「巩固题库」。测评答错的题会自动收进去，也支持把没把握的题自己加进去，连对 2 次可以申请移出。' }
+    ]
+};
+</script>
+<script src="js/fab-drag.js?v=1"></script>
+<script src="js/page-coach.js?v=3"></script>
+</body>
+</html>

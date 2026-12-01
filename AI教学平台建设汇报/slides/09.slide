@@ -1,0 +1,41 @@
+<Slide notes={`助训的主线是快递面单，一共六关。第一关把快递代号翻译成文字，第二关拼目的地，第三关算运费，第四关生成一段计费说明，第五关累加增值服务费，第六关让一个计算属性依赖另一个，算出总费用。每一关学生要补两处：脚本里的计算属性和模板里的绑定。系统线性解锁，后端会拦住跳关；提示分三级，用得越多星级越低，但没有徽章体系，只有一到三星。这套设计把抽象的计算属性拆成了可以一步步验证的动作。`} style={{ width: '1280px', height: '720px', padding: '60px', background: '#FFFFFF', flexDirection: 'column' }}>
+    <Box style={{ position: 'absolute', bottom: 28, left: 60, right: 60, flexDirection: 'row', justifyContent: 'space-between' }}>
+        <Text style={{ fontSize: 14, color: '#666666' }}>4A+思政 · 计算属性任务 · 平台建设汇报</Text>
+        <Text style={{ fontSize: 14, color: '#666666' }}>09</Text>
+    </Box>
+    <Box style={{ height: 62, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#1A3358' }}>助训用 6 关快递面单，把概念变成可验证的代码</Text>
+        <Text style={{ fontSize: 15, color: '#234B80', marginTop: 8 }}>03 计算属性案例</Text>
+    </Box>
+    <Box style={{ height: 1, background: '#D3DBE5', marginTop: 16, marginBottom: 22 }} />
+    <Box style={{ height: 478, flexDirection: 'column', gap: 20 }}>
+        <Box style={{ height: 230, flexDirection: 'column', gap: 10 }}>
+            <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#234B80' }}>关卡按能力递进，每关都要写出一个具名计算属性</Text>
+            <Box style={{ height: 190, flexDirection: 'row', gap: 12, alignItems: 'flex-end' }}>
+                <Box style={{ width: 180, height: 96, marginBottom: 0, background: '#234B80', borderRadius: 8, padding: 12, gap: 6 }}><Text style={{ fontSize: 15, color: '#D3DBE5' }}>第 1 关</Text><Text style={{ fontSize: 19, fontWeight: 'bold', color: '#FFFFFF' }}>typeLabel</Text><Text style={{ fontSize: 14, color: '#FFFFFF' }}>代号翻译为文字</Text></Box>
+                <Box style={{ width: 180, height: 96, marginBottom: 12, background: '#2E5A96', borderRadius: 8, padding: 12, gap: 6 }}><Text style={{ fontSize: 15, color: '#D3DBE5' }}>第 2 关</Text><Text style={{ fontSize: 19, fontWeight: 'bold', color: '#FFFFFF' }}>destAddress</Text><Text style={{ fontSize: 14, color: '#FFFFFF' }}>拼接目的地地址</Text></Box>
+                <Box style={{ width: 180, height: 96, marginBottom: 24, background: '#2E5A96', borderRadius: 8, padding: 12, gap: 6 }}><Text style={{ fontSize: 15, color: '#D3DBE5' }}>第 3 关</Text><Text style={{ fontSize: 19, fontWeight: 'bold', color: '#FFFFFF' }}>postage</Text><Text style={{ fontSize: 14, color: '#FFFFFF' }}>首重 + 续重计费</Text></Box>
+                <Box style={{ width: 180, height: 96, marginBottom: 36, background: '#4A73A8', borderRadius: 8, padding: 12, gap: 6 }}><Text style={{ fontSize: 15, color: '#FFFFFF' }}>第 4 关</Text><Text style={{ fontSize: 19, fontWeight: 'bold', color: '#FFFFFF' }}>postageDetail</Text><Text style={{ fontSize: 14, color: '#FFFFFF' }}>返回一段计费说明</Text></Box>
+                <Box style={{ width: 180, height: 96, marginBottom: 48, background: '#4A73A8', borderRadius: 8, padding: 12, gap: 6 }}><Text style={{ fontSize: 15, color: '#FFFFFF' }}>第 5 关</Text><Text style={{ fontSize: 19, fontWeight: 'bold', color: '#FFFFFF' }}>serviceFee</Text><Text style={{ fontSize: 14, color: '#FFFFFF' }}>累加增值服务费</Text></Box>
+                <Box style={{ width: 180, height: 96, marginBottom: 60, background: '#1A3358', borderRadius: 8, padding: 12, gap: 6 }}><Text style={{ fontSize: 15, color: '#D3DBE5' }}>第 6 关</Text><Text style={{ fontSize: 19, fontWeight: 'bold', color: '#FFFFFF' }}>totalFee</Text><Text style={{ fontSize: 14, color: '#FFFFFF' }}>计算属性依赖计算属性</Text></Box>
+            </Box>
+        </Box>
+        <Box style={{ height: 130, flexDirection: 'row', gap: 24 }}>
+            <Box style={{ width: 566, height: 130, background: '#FFFFFF', border: '1px solid #D3DBE5', borderRadius: 10, padding: 16, gap: 8 }}>
+                <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#234B80' }}>每关的动作与约束</Text>
+                <Text style={{ fontSize: 16, color: '#26282E' }}>补 TODO_A（脚本里的计算属性）与 TODO_B（模板绑定）</Text>
+                <Text style={{ fontSize: 16, color: '#26282E' }}>三级提示：1 级思路 / 2 级关键代码 / 3 级参考答案</Text>
+                <Text style={{ fontSize: 15, color: '#666666' }}>对应 3 / 2 / 1 星；线性解锁，后端拦截跳关</Text>
+            </Box>
+            <Box style={{ width: 570, height: 130, background: '#EAF0F7', borderRadius: 10, padding: 16, gap: 8 }}>
+                <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#1A3358' }}>能力链条的最后一步</Text>
+                <Text style={{ fontSize: 16, color: '#26282E' }}>第 6 关参考写法：</Text>
+                <Text style={{ fontSize: 16, color: '#1A3358', fontWeight: 'bold' }}>totalFee = postage.value + serviceFee.value</Text>
+                <Text style={{ fontSize: 15, color: '#666666' }}>从单一派生走到链式派生，完整覆盖本任务的核心概念</Text>
+            </Box>
+        </Box>
+        <Box style={{ height: 58, background: '#EAF0F7', borderLeft: '4px solid #234B80', borderRadius: 6, paddingLeft: 20, paddingRight: 20, justifyContent: 'center' }}>
+            <Text style={{ fontSize: 19, color: '#1A3358', fontWeight: 'bold' }}>六关把"计算属性"从一个语法点，拆成六个可运行、可判分的能力台阶。</Text>
+        </Box>
+    </Box>
+</Slide>

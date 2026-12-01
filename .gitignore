@@ -1,0 +1,16 @@
+node_modules/
+data/
+.env
+*.log
+
+# 临时生成/缓存文件（部署打包必须排除）
+.cache/
+_ark_gen_tmp.js
+*.tmp
+*.bak
+
+# 本地素材与工具运行产物（体积大/非代码，不纳入仓库）
+操作视频/
+.workbuddy/
+.slidep/
+

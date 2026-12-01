@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>学习反馈问卷 · AI协同前端框架开发实战</title>
+<link rel="stylesheet" href="/css/main.css">
+<style>
+    .sv-page { background: #F1F8F6; min-height: 100vh; }
+    /* 覆盖全局 body 的 overflow:hidden，让整页可滚动 */
+    body.sv-page { height: auto; overflow-y: auto; }
+    .sv-wrap { max-width: 720px; margin: 0 auto; padding: 18px 16px 60px; }
+    .sv-head { padding: 8px 2px 4px; }
+    .sv-head h1 { font-size: 20px; color: var(--brand-deep); margin: 0 0 8px; }
+    .sv-head p { font-size: 13px; color: var(--ink2); line-height: 1.7; margin: 0; }
+    .sv-repeat { margin-top: 10px; padding: 8px 12px; border-radius: 8px; background: #FFF8E6;
+        border: 1px solid #F2D28A; color: #8A6A1E; font-size: 12.5px; }
+    .sv-card { background: #fff; border: 1px solid #E2F1EC; border-radius: 12px;
+        padding: 16px 16px 14px; margin-top: 14px; box-shadow: 0 2px 10px rgba(63,120,110,.06); }
+    .sv-label { display: block; font-size: 14px; font-weight: 700; color: var(--ink); margin-bottom: 8px; }
+    .sv-req { color: var(--accent); }
+    .sv-hint { font-size: 12px; color: var(--ink3); margin: 8px 0 0; line-height: 1.6; }
+    .sv-card select, .sv-card textarea {
+        width: 100%; box-sizing: border-box; padding: 10px 12px; font: inherit; font-size: 13.5px;
+        color: var(--ink); background: #F7FBFA; border: 1px solid #D6E7E2; border-radius: 9px; outline: none;
+    }
+    .sv-card select:focus, .sv-card textarea:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(79,169,155,.14); background: #fff; }
+    .sv-card textarea { resize: vertical; line-height: 1.7; }
+    .sv-q-title { font-size: 14px; font-weight: 700; color: var(--ink); line-height: 1.6; }
+    .sv-no { display: inline-block; min-width: 18px; color: var(--brand-deep); font-weight: 800; }
+    .sv-opts { margin-top: 10px; }
+    .sv-opt { display: flex; align-items: center; gap: 9px; padding: 9px 12px; margin: 7px 0;
+        border: 1px solid #E2F1EC; border-radius: 9px; background: #fff; cursor: pointer; transition: .15s; }
+    .sv-opt:hover { border-color: #9BD3C8; background: #F4FBF8; }
+    .sv-opt input { position: absolute; opacity: 0; pointer-events: none; }
+    .sv-dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #C6D9D4; flex: 0 0 16px; position: relative; }
+    .sv-txt { font-size: 13px; color: var(--ink2); line-height: 1.5; }
+    .sv-opt:has(input:checked) { border-color: var(--brand); background: var(--brand-soft); }
+    .sv-opt input:checked + .sv-dot { border-color: var(--brand); }
+    .sv-opt input:checked + .sv-dot::after { content: ''; position: absolute; inset: 2px; border-radius: 50%; background: var(--brand); }
+    .sv-opt input:checked ~ .sv-txt { color: var(--brand-deep); font-weight: 600; }
+    .sv-scale-tip { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--ink3); margin-top: 8px; }
+    .sv-scale { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .sv-scale .sv-opt { flex: 1 1 42px; justify-content: center; margin: 0; padding: 9px 0; }
+    .sv-scale .sv-dot { display: none; }
+    .sv-scale .sv-opt:has(input:checked) { background: var(--brand); border-color: var(--brand); }
+    .sv-scale .sv-opt:has(input:checked) .sv-txt { color: #fff; }
+    /* JS 兜底：老浏览器不支持 :has 时，用 .sel 类高亮选中项 */
+    .sv-opt.sel { border-color: var(--brand); background: var(--brand-soft); }
+    .sv-opt.sel .sv-txt { color: var(--brand-deep); font-weight: 600; }
+    .sv-scale .sv-opt.sel { background: var(--brand); border-color: var(--brand); }
+    .sv-scale .sv-opt.sel .sv-txt { color: #fff; }
+    .sv-actions { display: flex; align-items: center; gap: 12px; margin-top: 18px; }
+    .sv-btn { border: none; background: var(--brand); color: #fff; font: inherit; font-size: 14px;
+        font-weight: 700; padding: 11px 26px; border-radius: 9px; cursor: pointer; }
+    .sv-btn:hover { background: var(--brand-deep); }
+    .sv-btn:disabled { opacity: .6; cursor: default; }
+    .sv-btn.ghost { background: #fff; color: var(--brand-deep); border: 1px solid #CFE6E0; }
+    .sv-msg { font-size: 12.5px; color: var(--accent); }
+    .sv-done { text-align: center; padding: 48px 16px; }
+    .sv-done-icon { font-size: 46px; margin-bottom: 12px; }
+    .sv-done h2 { font-size: 19px; color: var(--brand-deep); margin: 0 0 10px; }
+    .sv-done p { font-size: 13px; color: var(--ink2); margin: 0 0 20px; }
+    .sv-done .sv-btn { margin: 6px; }
+</style>
+</head>
+<body class="sv-page">
+<div class="sv-wrap">
+    <header class="sv-head">
+        <h1>学习反馈问卷</h1>
+        <p>共 10 道选择题 + 1 道主观题，约 3 分钟。本次为匿名填写，只记录你选择的班级，不记录姓名和学号，也不会影响你的成绩。请根据真实感受作答。</p>
+        <div class="sv-repeat" id="svRepeat" style="display:none;">你已经提交过一次啦，仍然可以再填一份，我们会一并参考。</div>
+    </header>
+
+    <main id="svForm">
+        <div class="sv-card">
+            <label class="sv-label" for="svClass">你的班级 <span class="sv-req">*</span></label>
+            <select id="svClass"><option value="">正在加载班级…</option></select>
+            <p class="sv-hint">用于按班级汇总反馈，不会关联到个人。</p>
+        </div>
+
+        <div id="svQuestions"></div>
+
+        <div class="sv-card">
+            <label class="sv-label" for="svOpen">11. 你最想提的一条建议，或印象最深 / 最不满意的功能 <span class="sv-req">*</span></label>
+            <textarea id="svOpen" rows="4" maxlength="2000" placeholder="例如：哪一关 / 哪个按钮卡住了；或小V 哪句讲解帮到了你…（没有想法可以写「暂无」）"></textarea>
+            <p class="sv-hint">描述得越具体越好，方便我们定位改进。</p>
+        </div>
+
+        <div class="sv-actions">
+            <button id="svSubmit" class="sv-btn">提交问卷</button>
+            <span id="svMsg" class="sv-msg"></span>
+        </div>
+    </main>
+
+    <section id="svDone" class="sv-done" style="display:none;">
+        <div class="sv-done-icon">✅</div>
+        <h2>提交成功，谢谢你的反馈！</h2>
+        <p>你的每一条意见，都会用来把这个平台做得更好。</p>
+        <div>
+            <a class="sv-btn ghost" href="/course.html" style="text-decoration:none;display:inline-block;">返回课程地图</a>
+            <button class="sv-btn ghost" id="svAgain">再填一份</button>
+        </div>
+    </section>
+</div>
+
+<script src="/js/track.js?v=2"></script>
+<script>
+(function () {
+    var AGREE = ['非常不同意', '不太同意', '一般', '比较同意', '非常同意'];
+    var SURVEY = [
+        { k: 'q1', title: '你有多大可能把这个平台推荐给同学？', type: 'scale0', low: '完全不会', high: '一定会' },
+        { k: 'q2', title: '平台对你学习 Vue 的帮助有多大？', type: 'option', options: ['几乎没有帮助', '帮助较小', '一般', '帮助较大', '帮助很大'] },
+        { k: 'q3', title: '小V 老师的讲解是否通俗易懂、说人话？', type: 'agree' },
+        { k: 'q4', title: '遇到问题时，小V 老师能否帮你定位问题、给出有用的思路？', type: 'agree' },
+        { k: 'q5', title: '助学测评（选择题测验）能否帮你发现自己的薄弱点？', type: 'agree' },
+        { k: 'q6', title: '闯关模式（星级评价 + 逐关解锁）是否让你更有动力完成任务？', type: 'agree' },
+        { k: 'q7', title: '三级提示（1 级讲思路 / 2 级给关键代码 / 3 级看答案，且会降星）的设计，你觉得如何？', type: 'option', options: ['很合理，能帮我学会独立思考', '比较合理', '一般', '不太合理，容易让人直接看答案', '很不合理'] },
+        { k: 'q8', title: '课程地图（学习路径、进度、"继续学习"）对你规划学习有帮助吗？', type: 'agree' },
+        { k: 'q9', title: '拓学（拓展学习）模块你使用的情况是？', type: 'option', options: ['经常用，对我有帮助', '偶尔用，有点帮助', '很少用', '从没用过，不知道有这个功能', '用过，但没帮助'] },
+        { k: 'q10', title: '思政模块（真实事件 + 讨论题）是否让你觉得"技术学习"和"价值思考"有结合？', type: 'agree' }
+    ];
+
+    function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+    }
+
+    function render() {
+        var wrap = document.getElementById('svQuestions');
+        var html = '';
+        SURVEY.forEach(function (q, idx) {
+            var no = idx + 1;
+            var labels, base;
+            if (q.type === 'scale0') {
+                labels = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10'];
+                base = 0;
+            } else if (q.type === 'agree') {
+                labels = AGREE; base = 1;
+            } else {
+                labels = q.options; base = 1;
+            }
+            html += '<div class="sv-card sv-q" data-q="' + q.k + '">' +
+                '<div class="sv-q-title"><span class="sv-no">' + no + '.</span>' + esc(q.title) + ' <span class="sv-req">*</span></div>';
+            html += '<div class="sv-opts' + (q.type === 'scale0' ? ' sv-scale' : '') + '">';
+            labels.forEach(function (lb, i) {
+                var val = base + i;
+                html += '<label class="sv-opt"><input type="radio" name="' + q.k + '" value="' + val + '">' +
+                    '<span class="sv-dot"></span><span class="sv-txt">' + esc(lb) + '</span></label>';
+            });
+            html += '</div>';
+            if (q.type === 'scale0') {
+                html += '<div class="sv-scale-tip"><span>' + esc(q.low) + '</span><span>' + esc(q.high) + '</span></div>';
+            }
+            html += '</div>';
+        });
+        wrap.innerHTML = html;
+    }
+
+    async function loadClasses() {
+        var sel = document.getElementById('svClass');
+        try {
+            var r = await fetch('/api/survey/classes');
+            var d = await r.json();
+            var arr = (d && d.classes) || [];
+            var opts = '<option value="">请选择班级</option>';
+            arr.forEach(function (c) {
+                opts += '<option value="' + esc(c.name) + '">' + esc(c.name) + '（' + c.count + '人）</option>';
+            });
+            sel.innerHTML = opts;
+            // 已登录学生：自动带入其班级（若该班级不在列表里就临时补一个）
+            var stu = null;
+            try { stu = JSON.parse(localStorage.getItem('wb_student') || 'null'); } catch (e) { stu = null; }
+            if (stu && stu.className) {
+                var exists = arr.some(function (c) { return c.name === stu.className; });
+                if (!exists) {
+                    sel.insertAdjacentHTML('beforeend', '<option value="' + esc(stu.className) + '">' + esc(stu.className) + '</option>');
+                }
+                sel.value = stu.className;
+            }
+        } catch (e) {
+            sel.innerHTML = '<option value="">班级加载失败，请刷新重试</option>';
+        }
+    }
+
+    function setMsg(t) { document.getElementById('svMsg').textContent = t || ''; }
+
+    async function submit() {
+        setMsg('');
+        var cls = document.getElementById('svClass').value;
+        if (!cls) { setMsg('请先选择班级'); scrollToTop(); return; }
+        var answers = {};
+        for (var i = 0; i < SURVEY.length; i++) {
+            var q = SURVEY[i];
+            var el = document.querySelector('input[name="' + q.k + '"]:checked');
+            if (!el) {
+                setMsg('还有题目没作答（第 ' + (i + 1) + ' 题）');
+                scrollToQ(q.k);
+                return;
+            }
+            answers[q.k] = Number(el.value);
+        }
+        var open = document.getElementById('svOpen').value.trim();
+        if (!open) { setMsg('请填写主观题，没有想法可以写「暂无」'); return; }
+
+        var btn = document.getElementById('svSubmit');
+        btn.disabled = true;
+        btn.textContent = '提交中…';
+        try {
+            var res = await fetch('/api/survey', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ className: cls, answers: answers, openText: open })
+            });
+            var data = await res.json();
+            if (!res.ok || !data.ok) throw new Error((data && data.message) || '提交失败');
+            localStorage.setItem('wb_survey_done', '1');
+            document.getElementById('svForm').style.display = 'none';
+            document.getElementById('svDone').style.display = 'block';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        } catch (e) {
+            setMsg(e.message || '提交失败，请稍后重试');
+            btn.disabled = false;
+            btn.textContent = '提交问卷';
+        }
+    }
+
+    function scrollToQ(k) {
+        var el = document.querySelector('.sv-q[data-q="' + k + '"]');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    function scrollToTop() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+    render();
+    loadClasses();
+
+    // 单选变化时维护 .sel 高亮（兼容不支持 :has 的浏览器）
+    document.getElementById('svQuestions').addEventListener('change', function (e) {
+        var input = e.target;
+        if (!input || input.type !== 'radio') return;
+        var group = document.querySelectorAll('input[name="' + input.name + '"]');
+        group.forEach(function (ip) {
+            var box = ip.closest('.sv-opt');
+            if (box) box.classList.toggle('sel', ip.checked);
+        });
+    });
+
+    if (localStorage.getItem('wb_survey_done') === '1') {
+        document.getElementById('svRepeat').style.display = 'block';
+    }
+    document.getElementById('svSubmit').addEventListener('click', submit);
+    document.getElementById('svAgain').addEventListener('click', function () {
+        document.getElementById('svDone').style.display = 'none';
+        document.getElementById('svForm').style.display = 'block';
+        document.getElementById('svOpen').value = '';
+        document.getElementById('svQuestions').querySelectorAll('input[type="radio"]').forEach(function (r) { r.checked = false; });
+        document.getElementById('svQuestions').querySelectorAll('.sv-opt.sel').forEach(function (b) { b.classList.remove('sel'); });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+})();
+</script>
+</body>
+</html>

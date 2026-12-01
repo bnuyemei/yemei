@@ -1,0 +1,58 @@
+<Slide notes={`课程本身是有完整地图的：六个项目、二十六个任务，这个数字来自课程页面的文案。但代码里真正开放的只有项目三的任务一，也就是计算属性；侦听器、生命周期，以及另外五个项目都标记为未开放。所以我们没有铺开做一套空壳，而是先把一个任务从导学到思政完整做通，把内容结构、评测规则和过程数据这三件事跑实，再谈扩展。`} style={{ width: '1280px', height: '720px', padding: '60px', background: '#FFFFFF', flexDirection: 'column' }}>
+    <Box style={{ position: 'absolute', bottom: 28, left: 60, right: 60, flexDirection: 'row', justifyContent: 'space-between' }}>
+        <Text style={{ fontSize: 14, color: '#666666' }}>4A+思政 · 计算属性任务 · 平台建设汇报</Text>
+        <Text style={{ fontSize: 14, color: '#666666' }}>03</Text>
+    </Box>
+    <Box style={{ height: 62, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#1A3358' }}>课程地图已按 6 项目 26 任务搭好，本次先做通一个完整任务</Text>
+        <Text style={{ fontSize: 15, color: '#234B80', marginTop: 8 }}>01 背景与痛点</Text>
+    </Box>
+    <Box style={{ height: 1, background: '#D3DBE5', marginTop: 16, marginBottom: 22 }} />
+    <Box style={{ height: 478, flexDirection: 'column', gap: 20 }}>
+        <Box style={{ height: 398, flexDirection: 'row', gap: 28 }}>
+            <Box style={{ width: 694, background: '#F4F4F4', borderRadius: 12, padding: 22, flexDirection: 'column', gap: 18 }}>
+                <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#234B80' }}>课程层级与当前开放范围</Text>
+                <Box style={{ flexDirection: 'row', gap: 10 }}>
+                    <Box style={{ width: 96, height: 62, background: '#FFFFFF', borderRadius: 8, border: '1px solid #D3DBE5', justifyContent: 'center', alignItems: 'center' }}><Text style={{ fontSize: 16, color: '#666666' }}>项目1</Text></Box>
+                    <Box style={{ width: 96, height: 62, background: '#FFFFFF', borderRadius: 8, border: '1px solid #D3DBE5', justifyContent: 'center', alignItems: 'center' }}><Text style={{ fontSize: 16, color: '#666666' }}>项目2</Text></Box>
+                    <Box style={{ width: 96, height: 62, background: '#234B80', borderRadius: 8, justifyContent: 'center', alignItems: 'center' }}><Text style={{ fontSize: 16, fontWeight: 'bold', color: '#FFFFFF' }}>项目3</Text></Box>
+                    <Box style={{ width: 96, height: 62, background: '#FFFFFF', borderRadius: 8, border: '1px solid #D3DBE5', justifyContent: 'center', alignItems: 'center' }}><Text style={{ fontSize: 16, color: '#666666' }}>项目4</Text></Box>
+                    <Box style={{ width: 96, height: 62, background: '#FFFFFF', borderRadius: 8, border: '1px solid #D3DBE5', justifyContent: 'center', alignItems: 'center' }}><Text style={{ fontSize: 16, color: '#666666' }}>项目5</Text></Box>
+                    <Box style={{ width: 96, height: 62, background: '#FFFFFF', borderRadius: 8, border: '1px solid #D3DBE5', justifyContent: 'center', alignItems: 'center' }}><Text style={{ fontSize: 16, color: '#666666' }}>项目6</Text></Box>
+                </Box>
+                <Box style={{ height: 1, background: '#D3DBE5', marginLeft: 190, marginRight: 190 }} />
+                <Box style={{ background: '#FFFFFF', borderRadius: 8, border: '1px solid #82A1C4', padding: 16, flexDirection: 'column', gap: 14 }}>
+                    <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#1A3358' }}>项目3 · 任务1 计算属性 —— 五个模块全部开放</Text>
+                    <Box style={{ flexDirection: 'row', gap: 8 }}>
+                        <Box style={{ width: 116, height: 46, background: '#234B80', borderRadius: 6, justifyContent: 'center', alignItems: 'center' }}><Text style={{ fontSize: 15, color: '#FFFFFF' }}>AI 导学</Text></Box>
+                        <Box style={{ width: 116, height: 46, background: '#4A73A8', borderRadius: 6, justifyContent: 'center', alignItems: 'center' }}><Text style={{ fontSize: 15, color: '#FFFFFF' }}>AI 助学</Text></Box>
+                        <Box style={{ width: 116, height: 46, background: '#4A73A8', borderRadius: 6, justifyContent: 'center', alignItems: 'center' }}><Text style={{ fontSize: 15, color: '#FFFFFF' }}>AI 助训</Text></Box>
+                        <Box style={{ width: 116, height: 46, background: '#4A73A8', borderRadius: 6, justifyContent: 'center', alignItems: 'center' }}><Text style={{ fontSize: 15, color: '#FFFFFF' }}>AI 拓学</Text></Box>
+                        <Box style={{ width: 116, height: 46, background: '#4A73A8', borderRadius: 6, justifyContent: 'center', alignItems: 'center' }}><Text style={{ fontSize: 15, color: '#FFFFFF' }}>思政课堂</Text></Box>
+                    </Box>
+                    <Text style={{ fontSize: 16, color: '#666666' }}>任务2 侦听器、任务3 生命周期：配置中标记为未开放</Text>
+                </Box>
+            </Box>
+            <Box style={{ width: 438, flexDirection: 'column', gap: 14 }}>
+                <Box style={{ height: 122, background: '#FFFFFF', border: '1px solid #D3DBE5', borderRadius: 10, padding: 18, flexDirection: 'column', gap: 8 }}>
+                    <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#234B80' }}>课程口径</Text>
+                    <Text style={{ fontSize: 19, color: '#26282E' }}>6 个项目 · 26 个任务</Text>
+                    <Text style={{ fontSize: 15, color: '#666666' }}>课程地图页面文案，非运行统计</Text>
+                </Box>
+                <Box style={{ height: 122, background: '#FFFFFF', border: '1px solid #D3DBE5', borderRadius: 10, padding: 18, flexDirection: 'column', gap: 8 }}>
+                    <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#234B80' }}>实现范围</Text>
+                    <Text style={{ fontSize: 19, color: '#26282E' }}>仅 p3-1 五个模块可用</Text>
+                    <Text style={{ fontSize: 15, color: '#666666' }}>其余任务在配置中为未开放状态</Text>
+                </Box>
+                <Box style={{ height: 122, background: '#FFFFFF', border: '1px solid #D3DBE5', borderRadius: 10, padding: 18, flexDirection: 'column', gap: 8 }}>
+                    <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#234B80' }}>技术底座</Text>
+                    <Text style={{ fontSize: 19, color: '#26282E' }}>Vue 3 全局版 + Node 服务</Text>
+                    <Text style={{ fontSize: 15, color: '#666666' }}>数据走 Supabase PostgREST 接口</Text>
+                </Box>
+            </Box>
+        </Box>
+        <Box style={{ height: 60, background: '#EAF0F7', borderLeft: '4px solid #234B80', borderRadius: 6, paddingLeft: 20, paddingRight: 20, justifyContent: 'center' }}>
+            <Text style={{ fontSize: 19, color: '#1A3358', fontWeight: 'bold' }}>先做通一个任务，把内容结构、评测规则与过程数据跑实，再谈规模化复制。</Text>
+        </Box>
+    </Box>
+</Slide>

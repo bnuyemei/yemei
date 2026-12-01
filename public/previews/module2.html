@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>模块2：计算属性——拼接目的地地址</title>
+    <style>
+        body { font-family: "Microsoft YaHei", sans-serif; max-width: 520px; margin: 32px auto; padding: 0 16px; color: #2c3e50; line-height: 1.8; }
+        h1 { font-size: 20px; }
+        .card { border: 1px solid #dfe6ec; border-radius: 10px; padding: 14px 16px; margin: 12px 0; }
+        label { display: block; margin: 6px 0; cursor: pointer; }
+        .result { font-size: 17px; font-weight: bold; color: #2ea86a; }
+        .tip { font-size: 13px; color: #8a94a0; }
+    </style>
+</head>
+<body>
+    <h1>📦 模块2：拼接目的地地址</h1>
+
+    <div id="app">
+        <div class="card">
+            <label>
+                目的地省份：
+                <select v-model="province">
+                    <option value="">请选择省份</option>
+                    <option v-for="p in provinces" :key="p" :value="p">{{ p }}</option>
+                </select>
+            </label>
+            <label>
+                详细地址：<input type="text" v-model.trim="address" placeholder="市 / 区 / 街道 / 门牌号" style="width: 240px" />
+            </label>
+        </div>
+
+        <!-- 使用的计算属性：destAddress -->
+        <div class="card">
+            面单上的目的地：<span class="result">{{ destAddress }}</span>
+        </div>
+
+        <p class="tip">通关要点：怎么拼、缺了怎么显示，逻辑全写在计算属性里，模板只留一个显示位置；省份没选时也能正常显示地址。</p>
+    </div>
+
+    <script src="../vue.global.js"></script>
+    <script>
+        const { createApp, ref, computed } = Vue;
+
+        createApp({
+            setup() {
+                const province = ref("");
+                const address = ref("");
+                const provinces = ref(["广东省", "浙江省", "江苏省", "四川省", "北京市", "上海市"]);
+
+                // 计算属性 destAddress：省份 + 详细地址的拼接逻辑
+                // 和原案例行为一致：有地址就先显示地址，省份为空时也能显示
+                const destAddress = computed(function () {
+                    if (address.value) {
+                        return province.value ? province.value + " " + address.value : address.value;
+                    }
+                    return province.value || "未填写";
+                });
+
+                return { province, address, provinces, destAddress };
+            }
+        }).mount("#app");
+    </script>
+</body>
+</html>

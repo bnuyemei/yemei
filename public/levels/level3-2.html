@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>第 2 关 · 数据改了就记一次重绘</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+        font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+        background: #F7FCFA; color: #3F4A4A; padding: 14px;
+    }
+    .wrap { max-width: 480px; margin: 0 auto; }
+    .panel { background: #fff; border: 1px solid #DFEDE8; border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; }
+    .panel h3 { font-size: 12.5px; color: #3E8F83; letter-spacing: 1px; margin-bottom: 10px; font-weight: 700; }
+    label { display: flex; align-items: center; gap: 7px; font-size: 13px; margin: 7px 0; cursor: pointer; }
+    .row { display: flex; padding: 5px 0; font-size: 13px; }
+    .row .k { width: 90px; color: #93A8A3; flex: 0 0 auto; }
+    .result { color: #E8574F; font-weight: 700; font-size: 15px; }
+    .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 6px; }
+    input[type="number"] { width: 80px; padding: 3px 6px; border: 1px solid #DFEDE8; border-radius: 4px; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+    <div class="panel">
+        <h3>包裹信息</h3>
+        <div class="row">
+            <span class="k">件数</span>
+            <input type="number" v-model.number="packageCount" min="1" /> 件
+        </div>
+    </div>
+
+    <div class="panel">
+        <h3>重绘计数器</h3>
+        <div class="row"><span class="k">已触发次数</span><span class="result" data-check="updateCount">{{ __BLANK_B__ }}</span></div>
+        <p class="tip">每次改件数、页面重绘，onUpdated 就会触发一次。这里用它来<b>直观看见生命周期钩子的触发时机</b>。</p>
+    </div>
+</div>
+
+<script type="text/plain" id="boot">
+window.onerror = function (msg) {
+    parent.postMessage({ type: "waybill-error", message: String(msg) }, "*");
+};
+const { createApp, ref, onUpdated } = Vue;
+
+createApp({
+    setup() {
+        const packageCount = ref(1);
+        const updateCount = ref(0);
+
+        /*__BLANK_A__*/
+
+        if (typeof updateCount === "undefined") {
+            window.__test__ = { packageCount, updateCount: { value: "" }, missing: true };
+            return { packageCount, updateCount: "" };
+        }
+        window.__test__ = { packageCount, updateCount };
+        return { packageCount, updateCount };
+    }
+}).mount("#app");
+</script>
+</body>
+</html>

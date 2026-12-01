@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>模块5：计算属性——累加增值服务费</title>
+    <style>
+        body { font-family: "Microsoft YaHei", sans-serif; max-width: 520px; margin: 32px auto; padding: 0 16px; color: #2c3e50; line-height: 1.8; }
+        h1 { font-size: 20px; }
+        .card { border: 1px solid #dfe6ec; border-radius: 10px; padding: 14px 16px; margin: 12px 0; }
+        label { display: block; margin: 6px 0; cursor: pointer; }
+        .result { font-size: 17px; font-weight: bold; color: #2ea86a; }
+        .tip { font-size: 13px; color: #8a94a0; }
+    </style>
+</head>
+<body>
+    <h1>📦 模块5：累加增值服务费</h1>
+
+    <div id="app">
+        <div class="card">
+            <label v-for="s in serviceOptions" :key="s.name">
+                <input type="checkbox" :value="s.name" v-model="extraServices" />
+                {{ s.name }}（¥{{ s.price }}）
+            </label>
+        </div>
+
+        <!-- 使用的计算属性：serviceFee -->
+        <div class="card">
+            增值服务费：<span class="result">¥{{ serviceFee }}</span>
+        </div>
+
+        <p class="tip">通关要点：计算属性可以依赖数组，选中的服务挨个去价格表里查价、累加；服务和价格写在同一个对象里，不用维护两份数据。</p>
+    </div>
+
+    <script src="../vue.global.js"></script>
+    <script>
+        const { createApp, ref, computed } = Vue;
+
+        createApp({
+            setup() {
+                const extraServices = ref([]);
+                const serviceOptions = ref([
+                    { name: "签收回执", price: 3 },
+                    { name: "包装服务", price: 5 },
+                    { name: "代收货款", price: 8 },
+                    { name: "定时配送", price: 4 }
+                ]);
+
+                // 计算属性 serviceFee：把选中的服务逐个查价后累加
+                const serviceFee = computed(function () {
+                    let sum = 0;  // 服务费合计
+                    for (let i in extraServices.value) {
+                        const name = extraServices.value[i];  // 第 i 个选中的服务名
+                        for (let j in serviceOptions.value) {
+                            if (serviceOptions.value[j].name === name) {
+                                sum = sum + serviceOptions.value[j].price;  // 找到就累加价格
+                            }
+                        }
+                    }
+                    return sum;
+                });
+
+                return { extraServices, serviceOptions, serviceFee };
+            }
+        }).mount("#app");
+    </script>
+</body>
+</html>

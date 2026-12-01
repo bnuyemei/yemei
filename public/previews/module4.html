@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>模块4：计算属性——生成计费说明</title>
+    <style>
+        body { font-family: "Microsoft YaHei", sans-serif; max-width: 520px; margin: 32px auto; padding: 0 16px; color: #2c3e50; line-height: 1.8; }
+        h1 { font-size: 20px; }
+        .card { border: 1px solid #dfe6ec; border-radius: 10px; padding: 14px 16px; margin: 12px 0; }
+        label { display: block; margin: 6px 0; cursor: pointer; }
+        .result { font-size: 16px; font-weight: bold; color: #2ea86a; }
+        .tip { font-size: 13px; color: #8a94a0; }
+    </style>
+</head>
+<body>
+    <h1>📦 模块4：生成计费说明</h1>
+
+    <div id="app">
+        <div class="card">
+            <label v-for="t in expressTypes" :key="t.value">
+                <input type="radio" :value="t.value" v-model="expressType" />
+                {{ t.label }}（首重 ¥{{ t.first }} / 续重 ¥{{ t.next }}/kg）
+            </label>
+            <label>
+                预计重量：<input type="number" v-model.number="weight" min="0" step="0.5" placeholder="单位：kg" style="width: 120px" /> kg
+            </label>
+        </div>
+
+        <!-- 使用的计算属性：postageDetail -->
+        <div class="card">
+            计费说明：<span class="result">{{ postageDetail }}</span>
+        </div>
+
+        <p class="tip">通关要点：计算属性不只能算数字，也能返回一段文字，文字内容会跟着数据自动更新。</p>
+    </div>
+
+    <script src="../vue.global.js"></script>
+    <script>
+        const { createApp, ref, computed } = Vue;
+
+        createApp({
+            setup() {
+                const expressType = ref("standard");
+                const expressTypes = ref([
+                    { value: "standard", label: "标准快递", first: 8, next: 2 },
+                    { value: "urgent", label: "加急快递", first: 12, next: 4 },
+                    { value: "nextday", label: "次日达", first: 15, next: 5 }
+                ]);
+                const weight = ref(1);
+
+                // 计算属性 postageDetail：根据类型和重量，生成一句说明文字
+                const postageDetail = computed(function () {
+                    let type = expressTypes.value[0];
+                    for (let i in expressTypes.value) {
+                        if (expressTypes.value[i].value === expressType.value) {
+                            type = expressTypes.value[i];
+                        }
+                    }
+                    const w = Number(weight.value);
+                    if (w <= 0) {
+                        return "重量未填写，运费暂按 0 元估算";
+                    }
+                    if (w <= 1) {
+                        return type.label + "：首重 " + type.first + " 元（" + w + " kg 未超 1 kg）";
+                    }
+                    return type.label + "：首重 " + type.first + " 元 + 续重 " + type.next + " 元/kg × " + Math.ceil(w - 1) + " kg";
+                });
+
+                return { expressType, expressTypes, weight, postageDetail };
+            }
+        }).mount("#app");
+    </script>
+</body>
+</html>

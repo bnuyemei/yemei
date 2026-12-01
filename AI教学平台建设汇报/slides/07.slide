@@ -1,0 +1,62 @@
+<Slide notes={`导学这一步，我们刻意不讲计算属性是什么。学生先看买苹果的案例，写三处插值表达式，接着数同一个算式出现了几次，再把运费从六元改成六加斤数乘三。这时候页面里三处金额开始不一致，点支付就会被校验拦住。学生自己感到该把算式收成一处，这时候引导题才收束到概念。我们的提示词里明确写了，导学阶段绝不出现computed的写法，也不替学生写出完整表达式。`} style={{ width: '1280px', height: '720px', padding: '60px', background: '#FFFFFF', flexDirection: 'column' }}>
+    <Box style={{ position: 'absolute', bottom: 28, left: 60, right: 60, flexDirection: 'row', justifyContent: 'space-between' }}>
+        <Text style={{ fontSize: 14, color: '#666666' }}>4A+思政 · 计算属性任务 · 平台建设汇报</Text>
+        <Text style={{ fontSize: 14, color: '#666666' }}>07</Text>
+    </Box>
+    <Box style={{ height: 62, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#1A3358' }}>导学用买苹果制造一次"改一处漏两处"的体感</Text>
+        <Text style={{ fontSize: 15, color: '#234B80', marginTop: 8 }}>03 计算属性案例</Text>
+    </Box>
+    <Box style={{ height: 1, background: '#D3DBE5', marginTop: 16, marginBottom: 22 }} />
+    <Box style={{ height: 478, flexDirection: 'column', gap: 24 }}>
+        <Box style={{ height: 180, flexDirection: 'row', gap: 10 }}>
+            <Box style={{ width: 180, height: 180, background: '#F4F4F4', borderRadius: 10, padding: 14, gap: 12 }}>
+                <Box style={{ width: 44, height: 44, borderRadius: 22, background: '#234B80', justifyContent: 'center', alignItems: 'center' }}><Text style={{ fontSize: 18, fontWeight: 'bold', color: '#FFFFFF' }}>01</Text></Box>
+                <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#26282E' }}>看案例领骨架</Text>
+                <Text style={{ fontSize: 15, color: '#666666' }}>三处金额待填写</Text>
+            </Box>
+            <Box style={{ width: 180, height: 180, background: '#F4F4F4', borderRadius: 10, padding: 14, gap: 12 }}>
+                <Box style={{ width: 44, height: 44, borderRadius: 22, background: '#234B80', justifyContent: 'center', alignItems: 'center' }}><Text style={{ fontSize: 18, fontWeight: 'bold', color: '#FFFFFF' }}>02</Text></Box>
+                <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#26282E' }}>写三处插值</Text>
+                <Text style={{ fontSize: 15, color: '#666666' }}>同一算式写三遍</Text>
+            </Box>
+            <Box style={{ width: 180, height: 180, background: '#F4F4F4', borderRadius: 10, padding: 14, gap: 12 }}>
+                <Box style={{ width: 44, height: 44, borderRadius: 22, background: '#4A73A8', justifyContent: 'center', alignItems: 'center' }}><Text style={{ fontSize: 18, fontWeight: 'bold', color: '#FFFFFF' }}>03</Text></Box>
+                <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#26282E' }}>数算式次数</Text>
+                <Text style={{ fontSize: 15, color: '#666666' }}>引导题：几次？</Text>
+            </Box>
+            <Box style={{ width: 180, height: 180, background: '#F4F4F4', borderRadius: 10, padding: 14, gap: 12 }}>
+                <Box style={{ width: 44, height: 44, borderRadius: 22, background: '#4A73A8', justifyContent: 'center', alignItems: 'center' }}><Text style={{ fontSize: 18, fontWeight: 'bold', color: '#FFFFFF' }}>04</Text></Box>
+                <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#26282E' }}>改运费规则</Text>
+                <Text style={{ fontSize: 15, color: '#666666' }}>6 元改为 6+斤数×3</Text>
+            </Box>
+            <Box style={{ width: 180, height: 180, background: '#FFFFFF', border: '2px solid #234B80', borderRadius: 10, padding: 13, gap: 12 }}>
+                <Box style={{ width: 44, height: 44, borderRadius: 22, background: '#1A3358', justifyContent: 'center', alignItems: 'center' }}><Text style={{ fontSize: 18, fontWeight: 'bold', color: '#FFFFFF' }}>05</Text></Box>
+                <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#1A3358' }}>支付校验</Text>
+                <Text style={{ fontSize: 15, color: '#666666' }}>三处金额不一致即失败</Text>
+            </Box>
+            <Box style={{ width: 180, height: 180, background: '#F4F4F4', borderRadius: 10, padding: 14, gap: 12 }}>
+                <Box style={{ width: 44, height: 44, borderRadius: 22, background: '#234B80', justifyContent: 'center', alignItems: 'center' }}><Text style={{ fontSize: 18, fontWeight: 'bold', color: '#FFFFFF' }}>06</Text></Box>
+                <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#26282E' }}>引导题收束</Text>
+                <Text style={{ fontSize: 15, color: '#666666' }}>流向助学或助训</Text>
+            </Box>
+        </Box>
+        <Box style={{ height: 170, flexDirection: 'row', gap: 24 }}>
+            <Box style={{ width: 594, height: 170, background: '#FFFFFF', border: '1px solid #D3DBE5', borderRadius: 10, padding: 18, gap: 10 }}>
+                <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#234B80' }}>案例里的真实数据</Text>
+                <Text style={{ fontSize: 17, color: '#26282E' }}>单价 3.5 元/斤 · 数量 2 斤 · 运费 6 元</Text>
+                <Text style={{ fontSize: 17, color: '#26282E' }}>三处显示应付金额：小计 / 应付 / 去支付按钮</Text>
+                <Text style={{ fontSize: 16, color: '#666666' }}>预览在 iframe 中真实运行 Vue，点击支付回传三处金额比对</Text>
+            </Box>
+            <Box style={{ width: 542, height: 170, background: '#EAF0F7', borderRadius: 10, padding: 18, gap: 10 }}>
+                <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#1A3358' }}>导学纪律写进 Prompt</Text>
+                <Text style={{ fontSize: 17, color: '#26282E' }}>不出现 computed / 计算属性的写法</Text>
+                <Text style={{ fontSize: 17, color: '#26282E' }}>不替学生写出完整表达式，回复 150 字以内</Text>
+                <Text style={{ fontSize: 16, color: '#666666' }}>自由提问带 stage=guide，回答失败时回退本地规则库</Text>
+            </Box>
+        </Box>
+        <Box style={{ height: 60, background: '#EAF0F7', borderLeft: '4px solid #234B80', borderRadius: 6, paddingLeft: 20, paddingRight: 20, justifyContent: 'center' }}>
+            <Text style={{ fontSize: 19, color: '#1A3358', fontWeight: 'bold' }}>导学不给答案，只让学生先感到"这段算式应该收成一处"。</Text>
+        </Box>
+    </Box>
+</Slide>

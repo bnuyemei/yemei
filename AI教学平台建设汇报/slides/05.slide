@@ -1,0 +1,55 @@
+<Slide notes={`所谓4A加思政，在这套系统里不是墙上的框架图，而是五个真的能点开的页面：导学、助学、助训、拓学、思政小课堂，入口统一在课程地图。往下看是三层支撑：内容层放六关、三十六道题和思政素材；运行层做真实评测和答疑，默认走本地规则库，模型由教师按需开启，判定始终在本地；数据层把提交、提示、测评和用量写进数据表，教师端可以查看和导出。这样讲架构，领导能对应到具体文件和具体能力。`} style={{ width: '1280px', height: '720px', padding: '60px', background: '#FFFFFF', flexDirection: 'column' }}>
+    <Box style={{ position: 'absolute', bottom: 28, left: 60, right: 60, flexDirection: 'row', justifyContent: 'space-between' }}>
+        <Text style={{ fontSize: 14, color: '#666666' }}>4A+思政 · 计算属性任务 · 平台建设汇报</Text>
+        <Text style={{ fontSize: 14, color: '#666666' }}>05</Text>
+    </Box>
+    <Box style={{ height: 62, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#1A3358' }}>4A+思政落成五个页面，下面由三层能力支撑</Text>
+        <Text style={{ fontSize: 15, color: '#234B80', marginTop: 8 }}>02 整体架构</Text>
+    </Box>
+    <Box style={{ height: 1, background: '#D3DBE5', marginTop: 16, marginBottom: 22 }} />
+    <Box style={{ height: 478, flexDirection: 'column', gap: 16 }}>
+        <Box style={{ height: 54, flexDirection: 'row', gap: 18, alignItems: 'center' }}>
+            <Box style={{ width: 90, height: 54, background: '#1A3358', borderRadius: 6, justifyContent: 'center', alignItems: 'center' }}><Text style={{ fontSize: 17, color: '#FFFFFF', fontWeight: 'bold' }}>入口层</Text></Box>
+            <Box style={{ width: 1052, height: 54, background: '#F4F4F4', borderRadius: 6, paddingLeft: 20, justifyContent: 'center' }}>
+                <Text style={{ fontSize: 19, color: '#26282E' }}>index.html 登录 → course.html 课程地图 → 按任务与模块跳转，并记录学习位置</Text>
+            </Box>
+        </Box>
+        <Box style={{ height: 108, flexDirection: 'row', gap: 18 }}>
+            <Box style={{ width: 90, height: 108, background: '#1A3358', borderRadius: 6, justifyContent: 'center', alignItems: 'center' }}><Text style={{ fontSize: 17, color: '#FFFFFF', fontWeight: 'bold' }}>模块层</Text></Box>
+            <Box style={{ width: 1052, height: 108, flexDirection: 'row', gap: 12 }}>
+                <Box style={{ width: 200, height: 108, background: '#234B80', borderRadius: 8, padding: 14, gap: 8 }}><Text style={{ fontSize: 20, fontWeight: 'bold', color: '#FFFFFF' }}>AI 导学</Text><Text style={{ fontSize: 15, color: '#D3DBE5' }}>guide.html</Text><Text style={{ fontSize: 15, color: '#D3DBE5' }}>六幕对话 + 买苹果动手区</Text></Box>
+                <Box style={{ width: 200, height: 108, background: '#4A73A8', borderRadius: 8, padding: 14, gap: 8 }}><Text style={{ fontSize: 20, fontWeight: 'bold', color: '#FFFFFF' }}>AI 助学</Text><Text style={{ fontSize: 15, color: '#FFFFFF' }}>quiz.html</Text><Text style={{ fontSize: 15, color: '#FFFFFF' }}>聊天式测评 + 错题诊断</Text></Box>
+                <Box style={{ width: 200, height: 108, background: '#4A73A8', borderRadius: 8, padding: 14, gap: 8 }}><Text style={{ fontSize: 20, fontWeight: 'bold', color: '#FFFFFF' }}>AI 助训</Text><Text style={{ fontSize: 15, color: '#FFFFFF' }}>train.html</Text><Text style={{ fontSize: 15, color: '#FFFFFF' }}>六关编码 + 编辑预览评测</Text></Box>
+                <Box style={{ width: 200, height: 108, background: '#4A73A8', borderRadius: 8, padding: 14, gap: 8 }}><Text style={{ fontSize: 20, fontWeight: 'bold', color: '#FFFFFF' }}>AI 拓学</Text><Text style={{ fontSize: 15, color: '#FFFFFF' }}>extend.html</Text><Text style={{ fontSize: 15, color: '#FFFFFF' }}>离线素材 + 剧本答疑</Text></Box>
+                <Box style={{ width: 200, height: 108, background: '#4A73A8', borderRadius: 8, padding: 14, gap: 8 }}><Text style={{ fontSize: 20, fontWeight: 'bold', color: '#FFFFFF' }}>思政课堂</Text><Text style={{ fontSize: 15, color: '#FFFFFF' }}>ethics.html</Text><Text style={{ fontSize: 15, color: '#FFFFFF' }}>三层素材 + 三题判断</Text></Box>
+            </Box>
+        </Box>
+        <Box style={{ height: 146, flexDirection: 'row', gap: 18 }}>
+            <Box style={{ width: 90, height: 146, background: '#1A3358', borderRadius: 6, justifyContent: 'center', alignItems: 'center' }}><Text style={{ fontSize: 17, color: '#FFFFFF', fontWeight: 'bold' }}>支撑层</Text></Box>
+            <Box style={{ width: 1052, height: 146, flexDirection: 'row', gap: 14 }}>
+                <Box style={{ width: 340, height: 146, background: '#FFFFFF', border: '1px solid #D3DBE5', borderRadius: 8, padding: 16, gap: 8 }}>
+                    <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#234B80' }}>内容与规则</Text>
+                    <Text style={{ fontSize: 16, color: '#26282E' }}>levels.js 六关 · quiz-bank.js 36 题</Text>
+                    <Text style={{ fontSize: 16, color: '#26282E' }}>ethics-bank.js 三层 9 题 · 导学六幕</Text>
+                    <Text style={{ fontSize: 15, color: '#666666' }}>内容以配置文件形式独立存放</Text>
+                </Box>
+                <Box style={{ width: 340, height: 146, background: '#FFFFFF', border: '1px solid #D3DBE5', borderRadius: 8, padding: 16, gap: 8 }}>
+                    <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#234B80' }}>运行与评测</Text>
+                    <Text style={{ fontSize: 16, color: '#26282E' }}>规则库 / 模型双通道，模型默认关闭</Text>
+                    <Text style={{ fontSize: 16, color: '#26282E' }}>iframe 内真实 Vue 挂载 + 用例判定</Text>
+                    <Text style={{ fontSize: 15, color: '#666666' }}>判定始终由本地评测引擎给出</Text>
+                </Box>
+                <Box style={{ width: 344, height: 146, background: '#FFFFFF', border: '1px solid #D3DBE5', borderRadius: 8, padding: 16, gap: 8 }}>
+                    <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#234B80' }}>数据与反馈</Text>
+                    <Text style={{ fontSize: 16, color: '#26282E' }}>提交 / 提示 / 测评 / 用量写入数据表</Text>
+                    <Text style={{ fontSize: 16, color: '#26282E' }}>教师端查看进度、明细并导出 CSV</Text>
+                    <Text style={{ fontSize: 15, color: '#666666' }}>数据访问统一走 Supabase 接口</Text>
+                </Box>
+            </Box>
+        </Box>
+        <Box style={{ height: 60, background: '#EAF0F7', borderLeft: '4px solid #234B80', borderRadius: 6, paddingLeft: 20, paddingRight: 20, justifyContent: 'center' }}>
+            <Text style={{ fontSize: 19, color: '#1A3358', fontWeight: 'bold' }}>五个页面是看得见的部分；三层支撑才是可以复用的部分。</Text>
+        </Box>
+    </Box>
+</Slide>

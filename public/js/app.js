@@ -1,0 +1,1146 @@
+/* 小V智学 · 主界面逻辑 */
+(function () {
+    const { createApp, ref, reactive, computed, watch, nextTick } = Vue;
+
+    /* 入口页与助训页分工：入口页只做登录，已登录就直接回课程地图；助训页没有登录信息则回登录页 */
+    const isTrainPage = location.pathname.endsWith('train.html');
+    /* 当前闯关归属的任务小节，来自 ?section= 参数（缺省 p3-1 计算属性） */
+    const SECTION_ID = new URLSearchParams(location.search).get('section') || 'p3-1';
+    /* 各任务小节的文案：助训页的标题、挖空说明都要跟着小节变，不能写死"计算属性" */
+    const SECTION_UI = {
+        'p3-1': {
+            name: '计算属性',
+            biz: '快递寄件单升级',
+            propLabel: '要写的计算属性',
+            propTip: '（用 computed 创建，script 里取值加 .value）',
+            todoLabel: '计算属性'
+        },
+        'p3-3': {
+            name: '生命周期',
+            biz: '寄件页初始化与营业时钟',
+            propLabel: '模板里要绑定的数据',
+            propTip: '（用 ref 声明，script 里取值加 .value）',
+            todoLabel: '生命周期钩子'
+        }
+    };
+    const SECTION_UI_CUR = SECTION_UI[SECTION_ID] || SECTION_UI['p3-1'];
+    let savedStudent = null;
+    try { savedStudent = JSON.parse(localStorage.getItem('wb_student') || 'null'); } catch (e) { savedStudent = null; }
+    if (isTrainPage && !savedStudent) {
+        location.replace('index.html');
+        return;
+    }
+    if (!isTrainPage && savedStudent) {
+        location.replace('course.html');
+        return;
+    }
+
+    const COACH_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' +
+        '<path d="M4 8h16v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/>' +
+        '<path d="M9 8V6a3 3 0 0 1 6 0v2"/>' +
+        '<path d="M9 13h6"/></svg>';
+
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+    function esc(s) {
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    /** 轻量语法着色：关键字、函数名、字符串、注释 */
+    function hl(code) {
+        const KW = ['const', 'let', 'var', 'function', 'return', 'for', 'in', 'of', 'if', 'else', 'new',
+            'true', 'false', 'null', 'undefined', 'typeof', 'break', 'continue'];
+        const out = [];
+        let i = 0;
+        const src = String(code || '');
+        while (i < src.length) {
+            const ch = src[i];
+            if (ch === '/' && src[i + 1] === '/') {
+                let j = src.indexOf('\n', i);
+                if (j < 0) j = src.length;
+                out.push('<span class="c">' + esc(src.slice(i, j)) + '</span>');
+                i = j;
+                continue;
+            }
+            if (ch === '"' || ch === "'") {
+                let j = i + 1;
+                while (j < src.length && src[j] !== ch) {
+                    if (src[j] === '\\') j++;
+                    j++;
+                }
+                j = Math.min(j + 1, src.length);
+                out.push('<span class="s">' + esc(src.slice(i, j)) + '</span>');
+                i = j;
+                continue;
+            }
+            if (/[A-Za-z_$]/.test(ch)) {
+                let j = i;
+                while (j < src.length && /[A-Za-z0-9_$]/.test(src[j])) j++;
+                const word = src.slice(i, j);
+                if (KW.indexOf(word) >= 0) out.push('<span class="k">' + word + '</span>');
+                else if (src[j] === '(') out.push('<span class="f">' + esc(word) + '</span>');
+                else out.push(esc(word));
+                i = j;
+                continue;
+            }
+            out.push(esc(ch));
+            i++;
+        }
+        return out.join('');
+    }
+
+    /* 代码编辑器语法高亮：HTML 标签 / 属性 / CSS 属性 / 字符串 / 注释 / 关键字 / 插值 / 数字 */
+    function codeHighlight(code) {
+        const KW = ['const', 'let', 'var', 'function', 'return', 'for', 'in', 'of', 'if', 'else', 'new',
+            'true', 'false', 'null', 'undefined', 'typeof', 'break', 'continue', 'while', 'class',
+            'import', 'export', 'await', 'async', 'this', 'try', 'catch', 'switch', 'case'];
+        const src = String(code || '');
+        const out = [];
+        let i = 0;
+        let inStyle = false;   // 是否位于 <style> 区块内，用于给 CSS 属性名着色
+
+        function emit(cls, text) {
+            if (!text) return;
+            out.push(cls ? '<span class="h-' + cls + '">' + esc(text) + '</span>' : esc(text));
+        }
+
+        while (i < src.length) {
+            const ch = src[i];
+            const nx = src[i + 1] || '';
+
+            // HTML 注释
+            if (ch === '<' && src.substr(i, 4) === '<!--') {
+                let end = src.indexOf('-->', i + 4);
+                end = end === -1 ? src.length : end + 3;
+                emit('cm', src.slice(i, end));
+                i = end;
+                continue;
+            }
+
+            // JS 单行注释
+            if (ch === '/' && nx === '/') {
+                let end = src.indexOf('\n', i);
+                end = end === -1 ? src.length : end;
+                emit('cm', src.slice(i, end));
+                i = end;
+                continue;
+            }
+
+            // JS 块注释
+            if (ch === '/' && nx === '*') {
+                let end = src.indexOf('*/', i + 2);
+                end = end === -1 ? src.length : end + 2;
+                emit('cm', src.slice(i, end));
+                i = end;
+                continue;
+            }
+
+            // 字符串（引号、单引号、反引号）
+            if (ch === '"' || ch === "'" || ch === '`') {
+                let j = i + 1;
+                while (j < src.length && src[j] !== ch) {
+                    if (src[j] === '\\') { j = j + 2; continue; }
+                    if (ch !== '`' && src[j] === '\n') break;
+                    j++;
+                }
+                j = Math.min(j + 1, src.length);
+                emit('st', src.slice(i, j));
+                i = j;
+                continue;
+            }
+
+            // Vue 插值 {{ ... }}
+            if (ch === '{' && nx === '{') {
+                let end = src.indexOf('}}', i + 2);
+                end = end === -1 ? src.length : end + 2;
+                emit('mu', src.slice(i, end));
+                i = end;
+                continue;
+            }
+
+            // HTML 标签：<div ...> / </div> / <script ...>
+            if (ch === '<' && /[A-Za-z\/]/.test(nx)) {
+                const tagIsClose = nx === '/';
+                let j = i + 1;
+                if (tagIsClose) j++;
+                let nameEnd = j;
+                while (nameEnd < src.length && /[A-Za-z0-9-]/.test(src[nameEnd])) nameEnd++;
+                const tagName = src.slice(j, nameEnd).toLowerCase();
+                out.push('<span class="h-tg">' + esc(src.slice(i, nameEnd)) + '</span>');
+                i = nameEnd;
+                if (tagName === 'style') inStyle = !tagIsClose;
+                // 标签内部的属性，直到遇到 > 或 />
+                while (i < src.length) {
+                    const c2 = src[i];
+                    if (c2 === '"' || c2 === "'") {
+                        let k = i + 1;
+                        while (k < src.length && src[k] !== c2) k++;
+                        k = Math.min(k + 1, src.length);
+                        emit('st', src.slice(i, k));
+                        i = k;
+                        continue;
+                    }
+                    if (c2 === '/' && src[i + 1] === '>') { emit(null, '/>'); i = i + 2; break; }
+                    if (c2 === '>') { emit(null, '>'); i++; break; }
+                    if (/[A-Za-z_@:[\]]/.test(c2)) {
+                        let k = i;
+                        while (k < src.length && /[A-Za-z0-9_@:.[\]()-]/.test(src[k])) k++;
+                        emit('at', src.slice(i, k));
+                        i = k;
+                        continue;
+                    }
+                    emit(null, c2);
+                    i++;
+                }
+                continue;
+            }
+
+            // 数字
+            if (/[0-9]/.test(ch)) {
+                let j = i;
+                while (j < src.length && /[0-9.]/.test(src[j])) j++;
+                emit('nm', src.slice(i, j));
+                i = j;
+                continue;
+            }
+
+            // 标识符：关键字 / 函数名 / CSS 属性名
+            if (/[A-Za-z_$]/.test(ch)) {
+                let j = i;
+                while (j < src.length && /[A-Za-z0-9_$-]/.test(src[j])) j++;
+                const word = src.slice(i, j);
+                let k = j;
+                while (k < src.length && (src[k] === ' ' || src[k] === '\t')) k++;
+                if (KW.indexOf(word) >= 0) emit('kw', word);
+                else if (src[j] === '(') emit('fn', word);
+                else if (inStyle && src[k] === ':' && src[k + 1] !== ':') emit('pr', word);
+                else emit(null, word);
+                i = j;
+                continue;
+            }
+
+            emit(null, ch);
+            i++;
+        }
+        return out.join('');
+    }
+
+    async function getJSON(url) {
+        try {
+            const r = await fetch(url);
+            const data = await r.json();
+            if (data && typeof data === 'object') data.status = r.status;
+            return data;
+        } catch (e) {
+            // 页面跳转导致请求中断（net::ERR_ABORTED）也走这里，此时拿不到 status
+            return { ok: false, status: 0, message: '服务没有响应' };
+        }
+    }
+
+    async function postJSON(url, body) {
+        try {
+            const r = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body || {})
+            });
+            return await r.json();
+        } catch (e) {
+            return { ok: false, message: '服务没有响应' };
+        }
+    }
+
+    createApp({
+        setup() {
+            // 按 section 取关卡组：LEVELS_BY_SECTION 不存在时回退到 window.LEVELS（旧版本兼容）
+            const allLevels = (window.LEVELS_BY_SECTION && window.LEVELS_BY_SECTION[SECTION_ID]) || window.LEVELS || [];
+            const coachSvg = COACH_SVG;
+            document.title = '助训 · ' + SECTION_UI_CUR.name + '编码闯关';
+
+            /* ---------- 登录 ---------- */
+            const student = ref(null);
+            const loginName = ref('');
+            const loginNo = ref('');
+            const loginClass = ref('');
+            const loginErr = ref('');
+            const logging = ref(false);
+            const canLogin = computed(() => !logging.value && loginName.value.trim() !== '' && loginNo.value.trim() !== '');
+
+            const saved = localStorage.getItem('wb_student');
+            if (saved) {
+                try { student.value = JSON.parse(saved); } catch (e) { student.value = null; }
+            }
+
+            /* ---------- 进度与关卡 ---------- */
+            const progress = ref({ passedCount: 0, totalStars: 0, unlocked: 1, stars: {}, attempts: {} });
+            const currentNo = ref(1);
+            const level = computed(() => allLevels[currentNo.value - 1]);
+            const targetSrc = computed(() => {
+                const lv = allLevels[currentNo.value - 1];
+                return (lv && lv.targetSrc) ? lv.targetSrc : '';
+            });
+
+            function isUnlocked(no) {
+                // 自由通关模式不锁关，任选挑战；闯关模式按连续通过位置解锁
+                if (trainMode.value === 'free') return true;
+                return no <= progress.value.unlocked;
+            }
+            function levelIcon(no) {
+                if (progress.value.stars[no]) return '✅';
+                if (no === currentNo.value) return '▶️';
+                return isUnlocked(no) ? '📘' : '🔒';
+            }
+            function starText(no) {
+                const s = progress.value.stars[no] || 0;
+                return s ? '⭐'.repeat(s) : '';
+            }
+            const totalLevels = computed(() => allLevels.length);
+            const canNext = computed(() => currentNo.value < totalLevels.value && !!progress.value.stars[currentNo.value]);
+
+            /* ---------- 助训模式：闯关 / 自由通关（按任务独立记忆，切换不动成绩） ---------- */
+            const trainMode = ref('challenge');
+            const modeConfirmOpen = ref(false);
+
+            async function loadMode() {
+                const r = await getJSON('/api/train/mode?studentId=' + student.value.id + '&sectionId=' + SECTION_ID);
+                if (r.ok) trainMode.value = r.mode === 'free' ? 'free' : 'challenge';
+            }
+
+            /* 是否存在跳关成果：后面的关过了、前面的关没过（切回闯关时这些关要重新上锁） */
+            function hasSkipPass() {
+                const stars = progress.value.stars || {};
+                for (let i = 1; i <= allLevels.length; i++) {
+                    if (!stars[i]) continue;
+                    for (let j = 1; j < i; j++) {
+                        if (!stars[j]) return true;
+                    }
+                }
+                return false;
+            }
+
+            function setMode(mode) {
+                if (trainMode.value === mode) return;
+                // 切回闯关且有跳关成果时，先确认重新上锁，其余情况直接切
+                if (mode === 'challenge' && hasSkipPass()) {
+                    modeConfirmOpen.value = true;
+                    return;
+                }
+                applyMode(mode);
+            }
+
+            async function applyMode(mode) {
+                const r = await postJSON('/api/train/mode', {
+                    studentId: student.value.id,
+                    sectionId: SECTION_ID,
+                    mode: mode
+                });
+                if (!r.ok) {
+                    toast(r.message || '切换失败，稍后再试');
+                    return;
+                }
+                trainMode.value = mode;
+                modeConfirmOpen.value = false;
+                if (mode === 'free') {
+                    toast('已切换到自由通关，所有关卡都能挑战，成绩照常记录');
+                } else {
+                    toast('已切回闯关模式，未按顺序通过的关卡暂时上锁，星级保留');
+                    // 当前正停在重新上锁的关卡时，退回到闯关模式下能进的关卡
+                    if (!isUnlocked(currentNo.value)) openLevel(progress.value.unlocked, true);
+                }
+            }
+
+            /* 服务端返回的是全部小节的汇总进度；助训页只认当前小节的星级与解锁 */
+            function unlockedFromStars(stars, total) {
+                let level = 1;
+                while (level < total && stars[level]) level++;
+                return level;
+            }
+            function applyProgress(p) {
+                const sec = p && p.attemptsBySection ? p.attemptsBySection[SECTION_ID] : null;
+                if (!sec) {
+                    progress.value = { unlocked: 1, stars: {}, attempts: {}, passedCount: 0, totalStars: 0, totalLevels: allLevels.length };
+                    return;
+                }
+                const total = sec.totalLevels || allLevels.length;
+                progress.value = {
+                    unlocked: unlockedFromStars(sec.stars || {}, total),
+                    stars: sec.stars || {},
+                    attempts: sec.attempts || {},
+                    passedCount: sec.passedCount || 0,
+                    totalStars: sec.totalStars || 0,
+                    totalLevels: total
+                };
+            }
+
+            /* ---------- 代码存储（整块完整代码 + 自动提取挖空） ---------- */
+            const codeA = ref('');      // 自动从 fullCode 提取，不直接给学生编辑
+            const codeB = ref('');      // 同上
+            const fullCode = ref('');   // 整块可运行 Vue setup 代码，学生直接编辑这一块
+            let codeStore = {};
+            const previewDot = ref(false);
+
+            /* 代码高亮：编辑区文字透明，颜色由这一层负责显示 */
+            const codeHtml = computed(() => codeHighlight(fullCode.value));
+
+            function syncCodeScroll(e) {
+                const el = e && e.target ? e.target : e;
+                if (!el || !el.previousElementSibling) return;
+                const pre = el.previousElementSibling;
+                // 输入层有横向滚动条时会占掉一部分高度，可滚动范围比高亮层大；
+                // 补一节等高内边距，让两层的最大滚动量一致，滚到底也不会错行
+                const extra = el.offsetHeight - el.clientHeight;
+                pre.style.paddingBottom = (48 + extra) + 'px';
+                pre.scrollTop = el.scrollTop;
+                pre.scrollLeft = el.scrollLeft;
+            }
+
+            /* ---------- 编辑区自动缩进（模仿 IDE） ---------- */
+            const INDENT_UNIT = '    ';   // 4 个空格，与代码模板的缩进一致
+
+            /** 粘贴：统一换行 + 按当前行缩进对齐整块代码。
+                默认粘贴只会给第一行带上光标前的空格，后面几行会回到列首，看起来就"错位"了 */
+            function codePaste(e) {
+                const clip = e.clipboardData || window.clipboardData;
+                if (!clip) return;
+                const raw = clip.getData('text');
+                if (!raw) return;
+
+                const el = e.target;
+                const start = el.selectionStart;
+                const end = el.selectionEnd;
+                let text = raw.replace(/\r\n?/g, '\n');
+
+                if (text.indexOf('\n') !== -1) {
+                    const lineStart = el.value.lastIndexOf('\n', start - 1) + 1;
+                    const before = el.value.slice(lineStart, start);
+                    const lead = (before.match(/^[ \t]*/) || [''])[0];
+
+                    // 1. 先去掉粘贴块自身的公共缩进（常见于从别处带缩进复制）
+                    let rows = text.split('\n');
+                    let common = null;
+                    rows.forEach(function (row) {
+                        if (!row.trim()) return;
+                        const m = (row.match(/^[ \t]*/) || [''])[0];
+                        if (common === null || m.length < common.length) common = m;
+                    });
+                    if (common) {
+                        text = rows.map(function (row) {
+                            return row.trim() ? row.slice(common.length) : row;
+                        }).join('\n');
+                    }
+
+                    // 2. 再按当前行的缩进补齐后面每一行，整块才会和所在层级对齐
+                    if (lead) {
+                        rows = text.split('\n');
+                        for (let i = 1; i < rows.length; i++) {
+                            if (rows[i].trim()) rows[i] = lead + rows[i];
+                        }
+                        text = rows.join('\n');
+                    }
+                }
+
+                if (text === raw) return;   // 不需要调整就交给浏览器默认粘贴
+                e.preventDefault();
+                el.value = el.value.slice(0, start) + text + el.value.slice(end);
+                el.dispatchEvent(new Event('input'));
+                nextTick(function () {
+                    const at = start + text.length;
+                    el.setSelectionRange(at, at);
+                    syncCodeScroll(el);
+                });
+            }
+
+            function codeKeydown(e) {
+                // 中文输入法组字期间不拦截按键
+                if (e.isComposing || e.keyCode === 229) return;
+                if (e.ctrlKey || e.altKey || e.metaKey) return;
+
+                const el = e.target;
+                const val = el.value;
+                const start = el.selectionStart;
+                const end = el.selectionEnd;
+                const lineStart = val.lastIndexOf('\n', start - 1) + 1;
+                const before = val.slice(lineStart, start);
+                const lead = (before.match(/^[ \t]*/) || [''])[0];
+
+                /** 替换文本并把光标落回指定位置 */
+                function replace(newVal, caretAt) {
+                    e.preventDefault();
+                    el.value = newVal;
+                    el.dispatchEvent(new Event('input'));
+                    nextTick(function () {
+                        el.setSelectionRange(caretAt, caretAt);
+                        // 立刻同步高亮层滚动，避免它比输入层慢一帧导致光标和文字错行
+                        syncCodeScroll(el);
+                    });
+                }
+
+                // Tab 缩进 / Shift+Tab 反缩进
+                if (e.key === 'Tab') {
+                    e.preventDefault();
+                    const selLineStart = lineStart;
+                    let selEndPos = end;
+                    if (end > start && val[end - 1] === '\n') selEndPos = end - 1;
+                    const nl = val.indexOf('\n', selEndPos);
+                    const blockStop = nl === -1 ? val.length : nl;
+                    const lines = val.slice(selLineStart, blockStop).split('\n');
+                    let firstDelta = 0;
+                    let totalDelta = 0;
+                    const out = lines.map(function (line, i) {
+                        if (e.shiftKey) {
+                            let cut = 0;
+                            while (cut < INDENT_UNIT.length && line[cut] === ' ') cut++;
+                            if (cut === 0 && line[0] === '\t') cut = 1;
+                            if (cut > 0) {
+                                line = line.slice(cut);
+                                if (i === 0) firstDelta -= cut;
+                                totalDelta -= cut;
+                            }
+                            return line;
+                        }
+                        if (line === '') return line;
+                        if (i === 0) firstDelta += INDENT_UNIT.length;
+                        totalDelta += INDENT_UNIT.length;
+                        return INDENT_UNIT + line;
+                    });
+                    const newVal2 = val.slice(0, selLineStart) + out.join('\n') + val.slice(blockStop);
+                    el.value = newVal2;
+                    el.dispatchEvent(new Event('input'));
+                    const ns = Math.max(selLineStart, start + firstDelta);
+                    const ne = Math.max(ns, end + totalDelta);
+                    nextTick(function () { el.setSelectionRange(ns, ne); });
+                    return;
+                }
+
+                // Enter 自动缩进：上一行以 { ( [ => 结尾时进一级；下一行是右括号时退一级
+                if (e.key === 'Enter') {
+                    let indent = lead;
+                    if (/(?:[{(\[]|=>)\s*$/.test(before)) indent += INDENT_UNIT;
+                    const nextChar = (val.slice(end).match(/^\s*(.)/) || [])[1] || '';
+                    if (nextChar && ')]}'.indexOf(nextChar) !== -1 && indent.length >= INDENT_UNIT.length) {
+                        indent = indent.slice(0, indent.length - INDENT_UNIT.length);
+                    }
+                    replace(val.slice(0, start) + '\n' + indent + val.slice(end), start + 1 + indent.length);
+                    return;
+                }
+
+                // 行首输入右大括号时自动退回一级
+                if (e.key === '}' && start === end && before.trim() === '' && lead.length >= INDENT_UNIT.length) {
+                    const newLead = lead.slice(0, lead.length - INDENT_UNIT.length);
+                    replace(val.slice(0, lineStart) + newLead + '}' + val.slice(end), lineStart + newLead.length + 1);
+                }
+            }
+
+            // 代码草稿按「学生 + 任务小节 + 模板版本」隔离：
+            // 各 section 的关卡号都从 1 开始，只用学生 ID 做 key 会让 p3-3 第1关读到 p3-1 第1关的代码
+            const CODE_TEMPLATE_VER = 2;
+            function storeKey() {
+                return 'wb_codes_' + SECTION_ID + '_v' + CODE_TEMPLATE_VER + '_' + (student.value ? student.value.id : 'guest');
+            }
+
+            function loadCodes() {
+                try {
+                    codeStore = JSON.parse(localStorage.getItem(storeKey()) || '{}');
+                } catch (e) {
+                    codeStore = {};
+                }
+            }
+
+            /** 从 position 处的左括号开始，按括号配平找配对的右括号，跳过字符串和注释内容 */
+            function findClosingParen(text, start) {
+                let depth = 0;
+                let quote = '';
+                for (let i = start; i < text.length; i++) {
+                    const ch = text[i];
+                    if (quote) {
+                        if (ch === '\\') { i++; continue; }
+                        if (ch === quote) quote = '';
+                        continue;
+                    }
+                    // 注释里的括号不参与配平，否则注释写了「(」就会截断代码
+                    if (ch === '/' && text[i + 1] === '/') {
+                        const nl = text.indexOf('\n', i);
+                        if (nl === -1) return -1;
+                        i = nl;
+                        continue;
+                    }
+                    if (ch === '/' && text[i + 1] === '*') {
+                        const endC = text.indexOf('*/', i + 2);
+                        if (endC === -1) return -1;
+                        i = endC + 1;
+                        continue;
+                    }
+                    if (ch === '"' || ch === "'" || ch === '`') { quote = ch; continue; }
+                    if (ch === '(') depth++;
+                    else if (ch === ')') {
+                        depth--;
+                        if (depth === 0) return i;
+                    }
+                }
+                return -1;
+            }
+
+            /** 去掉代码里的注释（字符串里的 // 和 /* 不算注释） */
+            function stripComments(text) {
+                let out = '';
+                let quote = '';
+                for (let i = 0; i < text.length; i++) {
+                    const ch = text[i];
+                    if (quote) {
+                        out += ch;
+                        if (ch === '\\') { out += text[i + 1] || ''; i++; continue; }
+                        if (ch === quote) quote = '';
+                        continue;
+                    }
+                    if (ch === '"' || ch === "'" || ch === '`') { quote = ch; out += ch; continue; }
+                    if (ch === '/' && text[i + 1] === '/') {
+                        const nl = text.indexOf('\n', i);
+                        if (nl === -1) break;
+                        out += '\n';
+                        i = nl;
+                        continue;
+                    }
+                    if (ch === '/' && text[i + 1] === '*') {
+                        const endC = text.indexOf('*/', i + 2);
+                        if (endC === -1) break;
+                        i = endC + 1;
+                        continue;
+                    }
+                    out += ch;
+                }
+                return out;
+            }
+
+            /** 从完整 Vue 代码里自动提取 codeA（JS 挖空）和 codeB（模板属性名） */
+            function extractHoles(full, propName) {
+                // 1. codeA：优先取 TODO_A ... TODO_A_END 之间的代码
+                let holeA = '';
+                const aMatch = full.match(/\/\/ TODO_A[^\n]*\n([\s\S]*?)\/\/ TODO_A_END/);
+                if (aMatch) {
+                    const raw = aMatch[1].trim();
+                    // 区间里只剩注释（例如旧版被注释掉了）时视为没写，交给下面的名字兜底
+                    if (raw && stripComments(raw).trim()) holeA = raw;
+                }
+
+                // 兜底：学生把 TODO 注释删了，就按属性名找 X = computed(...) 整段
+                // 声明关键字 const / let / var 都算；先剔掉注释，避免抓到注释掉的旧版
+                if (!holeA && propName) {
+                    const clean = stripComments(full);
+                    const re = new RegExp('(?:const|let|var)\\s+' + propName + '\\s*=\\s*computed(?:\\s*<[^>]*>)?\\s*\\(');
+                    const m = clean.match(re);
+                    if (m) {
+                        const openIdx = m.index + m[0].length - 1; // 指向 computed 后面的左括号
+                        const closeIdx = findClosingParen(clean, openIdx);
+                        if (closeIdx !== -1) {
+                            let end = closeIdx + 1;
+                            if (clean[end] === ';') end++;
+                            holeA = clean.slice(m.index, end).trim();
+                        }
+                    }
+                }
+
+                // 2. codeB：优先取 data-check 元素里的插值内容
+                //    学生写成表达式（如 {{ destAddress || '未填写' }}）也能取对，
+                //    不会误抓 v-for 的循环变量（如 {{ p }}）
+                let holeB = '';
+                const bTodo = /\{\{\s*TODO_B\s*\}\}/.test(full);
+                if (bTodo) {
+                    holeB = '';
+                } else if (propName) {
+                    // a) data-check="属性名" 元素里的 {{ ... }}（前面可能有 ¥ 等文字）
+                    const dcRe = new RegExp('data-check="' + propName + '"[^>]*>([^<]*?)\\{\\{([\\s\\S]*?)\\}\\}');
+                    const dcMatch = full.match(dcRe);
+                    if (dcMatch) {
+                        const inner = dcMatch[2].trim();
+                        if (inner && inner.indexOf('TODO') === -1) holeB = inner;
+                    }
+                    // b) 页面上任意位置出现 {{ 属性名 }}
+                    if (!holeB) {
+                        const bRe = new RegExp('\\{\\{\\s*' + propName + '\\s*\\}\\}');
+                        if (bRe.test(full)) holeB = propName;
+                    }
+                }
+                if (!holeB && !bTodo) {
+                    // 兜底：学生给属性改了别的名字，从后往前取最后一个纯标识符插值
+                    // 排除 v-for 的循环变量，避免抓成 {{ p }}
+                    const loopVars = [];
+                    const forRe = /v-for\s*=\s*"\s*(\w+)\s+in\s+/g;
+                    let fm;
+                    while ((fm = forRe.exec(full)) !== null) loopVars.push(fm[1]);
+                    const allMustache = full.match(/\{\{\s*(\w+)\s*\}\}/g) || [];
+                    for (let i = allMustache.length - 1; i >= 0; i--) {
+                        const name = allMustache[i].replace(/[{}]/g, '').trim();
+                        if (name.indexOf('TODO') === -1 &&
+                            /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(name) &&
+                            loopVars.indexOf(name) === -1) {
+                            holeB = name;
+                            break;
+                        }
+                    }
+                }
+                return { codeA: holeA, codeB: holeB };
+            }
+
+            function resetCode() {
+                // 恢复到关卡原始模板（两处 TODO 占位）
+                fullCode.value = level.value.codeTemplate || '';
+                const holes = extractHoles(fullCode.value, level.value.prop);
+                codeA.value = holes.codeA;
+                codeB.value = holes.codeB;
+                codeStore[currentNo.value] = { full: fullCode.value, a: codeA.value, b: codeB.value };
+                localStorage.setItem(storeKey(), JSON.stringify(codeStore));
+                toast('已恢复到关卡原始代码模板');
+                schedulePreview();
+            }
+
+            /* ---------- 对话 ---------- */
+            const messages = ref([]);
+            const question = ref('');
+            const chatBody = ref(null);
+            const thinking = ref(false);
+            const talked = {};
+
+            function scrollBottom() {
+                nextTick(function () {
+                    if (chatBody.value) chatBody.value.scrollTop = chatBody.value.scrollHeight;
+                });
+            }
+
+            function coachSay(text, instant) {
+                // 埋点：小V每说一个气泡记 1 次对话（预设台词统一 origin=preset）
+                if (window.track) window.track.dialogue('train', 'preset', SECTION_ID);
+                // 必须是响应式对象，否则打字机改 shown 不会触发重新渲染，最后一条会一直空白
+                const m = reactive({ role: 'coach', type: 'text', full: String(text), shown: instant ? String(text) : '' });
+                messages.value.push(m);
+                if (instant) {
+                    scrollBottom();
+                    return;
+                }
+                let i = 0;
+                m.timer = setInterval(function () {
+                    i += 1;
+                    m.shown = m.full.slice(0, i);
+                    scrollBottom();
+                    if (i >= m.full.length) clearInterval(m.timer);
+                }, 22);
+            }
+
+            function pushCard(title, items) {
+                messages.value.push({ role: 'coach', type: 'card', title: title, items: items || [] });
+                scrollBottom();
+            }
+
+            function pushTip(title, text) {
+                messages.value.push({ role: 'coach', type: 'tip', title: title, text: text });
+                scrollBottom();
+            }
+
+            function enterLevel(no) {
+                const lv = allLevels[no - 1];
+                const talks = (window.LEVEL_TALK && window.LEVEL_TALK[SECTION_ID]) || [];
+                coachSay(talks[no - 1] || ('第 ' + no + ' 关：' + lv.goal + '。'));
+                pushCard('📋 第 ' + no + ' 关任务', [
+                    '目标：' + lv.goal,
+                    '通关要点：' + lv.points.join('；'),
+                    SECTION_UI_CUR.propLabel + '：' + (lv.bAnswer || lv.prop) + SECTION_UI_CUR.propTip,
+                    SECTION_ID === 'p3-3'
+                        ? '模板绑定处写要显示的数据，比如 sender.name，不用写双大括号'
+                        : '模板绑定处只写名字，不用写双大括号'
+                ]);
+                // 生命周期第 2 关：onUpdated 死循环是难点，布置任务后单独高亮提示
+                if (SECTION_ID === 'p3-3' && no === 2) {
+                    pushTip('🔥 本关难点提示：lastCount 不能省', '这一关最容易踩的坑：在 onUpdated 里直接给 updateCount 加 1，会把你自己的这次更新再次触发，形成死循环，计数器一下子跳到 100。\n\n破解办法：在 onUpdated 外面用 let 记住「上一次的件数」lastCount。每次进来先判断件数有没有真的变化——没变就直接 return，变了才更新记事本并 +1。\n\n一句话：lastCount 是拿来「对暗号」的记事本，删掉它就会死循环，所以不能省。');
+                }
+            }
+
+            function openLevel(no, silent) {
+                if (!isUnlocked(no)) {
+                    toast('先通过第 ' + (no - 1) + ' 关，这一关才会解锁');
+                    return;
+                }
+                currentNo.value = no;
+                // 记录学习位置，供课程地图的「继续学习」使用
+                localStorage.setItem('wb_last_pos', JSON.stringify({ section: SECTION_ID, module: 'train', level: no }));
+                // 优先用学生上次保存的完整代码；没有就用关卡原始模板
+                const saved = codeStore[no];
+                const tpl = (allLevels[no - 1].codeTemplate || '').trim();
+                // 旧版模板只有 script 片段，没有完整页面结构，直接丢弃换新模板
+                const savedOk = saved && saved.full && saved.full.indexOf('<!DOCTYPE') !== -1;
+                fullCode.value = (savedOk ? saved.full : tpl).replace(/\r\n?/g, '\n');
+                const holes = extractHoles(fullCode.value, allLevels[no - 1].prop);
+                codeA.value = holes.codeA;
+                codeB.value = holes.codeB;
+                previewDot.value = false;
+                if (!silent) scrollBottom();
+                if (!talked[no]) {
+                    talked[no] = true;
+                    enterLevel(no);
+                }
+                schedulePreview();
+                // 切换关卡时两层都回到顶部，保证光标和文字从第一行就对齐
+                nextTick(function () {
+                    if (!codeFrame.value) return;
+                    codeFrame.value.scrollTop = 0;
+                    codeFrame.value.scrollLeft = 0;
+                    syncCodeScroll(codeFrame.value);
+                });
+            }
+
+            /* ---------- 提示 ---------- */
+            const hintOpen = ref(false);
+            const hintMax = ref(0);
+
+            function hintName(lv) {
+                return lv === 1 ? '思路提示' : (lv === 2 ? '关键代码' : '参考答案');
+            }
+
+            async function takeHint(lv) {
+                hintOpen.value = false;
+                const r = await postJSON('/api/hint', {
+                    studentId: student.value.id,
+                    sectionId: SECTION_ID,
+                    moduleNo: currentNo.value,
+                    level: lv
+                });
+                if (r.ok) hintMax.value = Math.max(hintMax.value, lv);
+                messages.value.push({
+                    role: 'coach',
+                    type: 'hint',
+                    title: lv + ' 级提示 · ' + hintName(lv),
+                    text: level.value.hints[lv]
+                });
+                if (lv >= 2) toast('用了 ' + lv + ' 级提示，本关最高 ' + (lv === 2 ? 2 : 1) + ' 星');
+                scrollBottom();
+            }
+
+            /* ---------- 提问 ---------- */
+            let lastResultText = '';
+
+            async function ask() {
+                const text = question.value.trim();
+                if (!text) return;
+                messages.value.push({ role: 'me', type: 'text', shown: text });
+                question.value = '';
+                // 先放一个“正在思考”占位，避免等模型时看起来没反应
+                const waiting = reactive({ role: 'coach', type: 'text', full: '正在思考…', shown: '正在思考…' });
+                messages.value.push(waiting);
+                scrollBottom();
+                const r = await postJSON('/api/chat', {
+                    studentId: student.value.id,
+                    sectionId: SECTION_ID,
+                    moduleNo: currentNo.value,
+                    message: text,
+                    codeA: codeA.value,
+                    codeB: codeB.value,
+                    lastResult: lastResultText,
+                    hintLevel: hintMax.value
+                });
+                // 模型回复通常较长，直接整段显示，不再逐字打
+                if (window.track) window.track.dialogue('train', r.source === 'llm' ? 'llm' : 'rule', SECTION_ID);
+                waiting.full = String(r.reply || '我这边没听清，你再说一遍？');
+                waiting.shown = waiting.full;
+                scrollBottom();
+            }
+
+            /* ---------- 预览 ---------- */
+            const previewFrame = ref(null);
+            const codeFrame = ref(null);
+            let previewTimer = null;
+
+            function schedulePreview() {
+                clearTimeout(previewTimer);
+                previewTimer = setTimeout(renderPreview, 700);
+            }
+
+            async function renderPreview() {
+                if (!previewFrame.value) return;
+                const r = await Runner.renderInto(level.value, codeA.value, codeB.value);
+                if (!r.ok) toast('代码暂时跑不起来：' + r.message);
+            }
+
+            /* ---------- 提交 ---------- */
+            const failCount = {};
+            const tab = ref('code');
+
+            function switchTab(t) {
+                tab.value = t;
+                if (t === 'preview') {
+                    previewDot.value = false;
+                    renderPreview();
+                }
+            }
+
+            async function submit() {
+                if (thinking.value) return;
+                if (window.track) window.track.action('submit_attempt', SECTION_ID);
+                // 提交前先从完整代码里抠出 codeA/codeB
+                const holes = extractHoles(fullCode.value, level.value.prop);
+                codeA.value = holes.codeA;
+                codeB.value = holes.codeB;
+
+                thinking.value = true;
+                scrollBottom();
+                const started = Date.now();
+                const lv = level.value;
+                let result;
+                try {
+                    result = await Runner.evaluate(lv, codeA.value, codeB.value);
+                } catch (e) {
+                    result = { passed: false, checks: [], cases: [], failReason: '评测出错：' + e.message };
+                }
+                const wait = 1200 - (Date.now() - started);
+                if (wait > 0) await sleep(wait);
+                thinking.value = false;
+
+                const resp = await postJSON('/api/submit', {
+                    studentId: student.value.id,
+                    sectionId: SECTION_ID,
+                    moduleNo: lv.no,
+                    passed: result.passed,
+                    codeA: codeA.value,
+                    codeB: codeB.value,
+                    resultDetail: { checks: result.checks, cases: result.cases },
+                    failReason: result.failReason || ''
+                });
+
+                let stars = 0;
+                if (resp.ok) {
+                    stars = resp.stars;
+                    applyProgress(resp.progress);
+                } else if (resp.message) {
+                    // 闯关模式下提交了还没解锁的关卡等后端拦截，提示原因
+                    toast(resp.message);
+                }
+
+                messages.value.push({
+                    role: 'coach',
+                    type: 'result',
+                    title: result.passed ? '📮 成绩单 · 第 ' + lv.no + ' 关通过' : '📮 成绩单 · 第 ' + lv.no + ' 关还没过',
+                    passed: result.passed,
+                    stars: stars,
+                    checks: result.checks || [],
+                    cases: result.cases || []
+                });
+                scrollBottom();
+
+                if (result.passed) {
+                    lastResultText = '已通过';
+                    failCount[lv.no] = 0;
+                    coachSay('漂亮！这一关过了，' + (lv.no < totalLevels.value
+                        ? '第 ' + (lv.no + 1) + ' 关已经解锁，点"下一关"继续。'
+                        : SECTION_ID === 'p3-3'
+                            ? '恭喜！生命周期三个钩子你都用明白了，onMounted 做事、onUpdated 记变化、onUnmounted 清尾巴！'
+                            : SECTION_ID === 'p3-2'
+                                ? '全部通关，侦听器的变化追踪已经掌握了！'
+                                : '六关全部通关，你已经把计算属性用明白了！'));
+                } else {
+                    lastResultText = result.failReason || '未通过';
+                    failCount[lv.no] = (failCount[lv.no] || 0) + 1;
+                    const n = failCount[lv.no];
+                    let extra = '';
+                    if (n === 1) {
+                        extra = '先别急着改代码，回到题目想一想：这一步到底要算什么？';
+                    } else if (n === 2) {
+                        extra = '你的框架部分都没问题，重点看你自己填的这两处，是不是漏了某种情况。';
+                    } else {
+                        extra = '要不点一下"提示"，我给你个思路，1 级提示不降星。';
+                        if (n === 3) takeHint(1);
+                    }
+                    coachSay((result.failReason || '这次还没过。') + '\n' + extra);
+                }
+            }
+
+            function nextLevel() {
+                if (canNext.value) openLevel(currentNo.value + 1);
+            }
+
+            /* ---------- 教师入口 ---------- */
+            const teacherOpen = ref(false);
+            const teacherPwd = ref('');
+            const teacherErr = ref('');
+
+            async function teacherLogin() {
+                teacherErr.value = '';
+                // 去掉首尾空格，避免复制粘贴带空格导致口令对不上
+                const pwdText = String(teacherPwd.value || '').trim();
+                if (!pwdText) {
+                    teacherErr.value = '请输入教师口令';
+                    return;
+                }
+                const r = await postJSON('/api/teacher/login', { pwd: pwdText });
+                if (r.ok) {
+                    sessionStorage.setItem('teacherPwd', pwdText);
+                    location.href = '/teacher';
+                } else {
+                    teacherErr.value = r.message || '口令不正确';
+                }
+            }
+
+            /* ---------- 布局 ---------- */
+            const menuCollapsed = ref(localStorage.getItem('wb_menu') === '1');
+            const chatCollapsed = ref(localStorage.getItem('wb_chatc') === '1');
+            const chatWidth = ref(Number(localStorage.getItem('wb_chatw') || 430));
+
+            watch(menuCollapsed, function (v) { localStorage.setItem('wb_menu', v ? '1' : '0'); });
+            watch(chatCollapsed, function (v) { localStorage.setItem('wb_chatc', v ? '1' : '0'); });
+            watch(chatWidth, function (v) { localStorage.setItem('wb_chatw', String(v)); });
+
+            function toggleMenu() { menuCollapsed.value = !menuCollapsed.value; }
+
+            let dragging = false, startX = 0, startW = 0;
+            function startDrag(e) {
+                if (chatCollapsed.value) return;
+                dragging = true;
+                startX = e.clientX;
+                startW = chatWidth.value;
+                document.body.style.cursor = 'col-resize';
+                document.body.style.userSelect = 'none';
+            }
+            function onMove(e) {
+                if (!dragging) return;
+                let w = startW + (e.clientX - startX);
+                if (w < 360) w = 360;
+                if (w > 560) w = 560;
+                chatWidth.value = w;
+            }
+            function onUp() {
+                if (!dragging) return;
+                dragging = false;
+                document.body.style.cursor = '';
+                document.body.style.userSelect = '';
+            }
+            function resetChatWidth() {
+                chatWidth.value = 430;
+                chatCollapsed.value = false;
+                toast('已恢复默认宽度 430px');
+            }
+
+            document.addEventListener('mousemove', onMove);
+            document.addEventListener('mouseup', onUp);
+
+            /* ---------- 弹提示 ---------- */
+            const toastText = ref('');
+            const toastShow = ref(false);
+            let toastTimer = null;
+            function toast(text) {
+                toastText.value = text;
+                toastShow.value = true;
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(function () { toastShow.value = false; }, 1600);
+            }
+
+            /* ---------- 登录 / 进度 ---------- */
+            async function doLogin() {
+                if (!canLogin.value) return;
+                logging.value = true;
+                loginErr.value = '';
+                const r = await postJSON('/api/login', {
+                    name: loginName.value.trim(),
+                    stu_no: loginNo.value.trim(),
+                    class_name: loginClass.value.trim()
+                });
+                logging.value = false;
+                if (!r.ok) {
+                    loginErr.value = r.message || '登录失败，稍后再试';
+                    return;
+                }
+                student.value = r.student;
+                progress.value = r.progress;
+                localStorage.setItem('wb_student', JSON.stringify(r.student));
+                // 登录成功后先进入课程地图
+                location.href = 'course.html';
+            }
+
+            async function refreshProgress() {
+                const r = await getJSON('/api/progress?studentId=' + student.value.id);
+                if (!r.ok) {
+                    // 只有 401（学生确实不存在）才清除登录态。
+                    // 刚登录就跳转课程地图时，这个请求会被跳转中断（net::ERR_ABORTED），
+                    // 若当作未登录处理会把刚写入的登录态删掉，导致线上反复被踢回登录页。
+                    if (r.status === 401) {
+                        student.value = null;
+                        localStorage.removeItem('wb_student');
+                        return false;
+                    }
+                    return true;
+                }
+                applyProgress(r.progress);
+                return true;
+            }
+
+            function switchAccount() {
+                localStorage.removeItem('wb_student');
+                student.value = null;
+                loginName.value = '';
+                loginNo.value = '';
+                loginClass.value = '';
+                loginErr.value = '';
+                messages.value = [];
+            }
+
+            /* ---------- 初始化 ---------- */
+            // 学生编辑完整代码时：自动提取挖空 → 持久化 → 触发预览
+            watch(fullCode, function (val) {
+                const holes = extractHoles(val || '', level.value.prop);
+                codeA.value = holes.codeA;
+                codeB.value = holes.codeB;
+                if (student.value) {
+                    codeStore[currentNo.value] = { full: val, a: codeA.value, b: codeB.value };
+                    localStorage.setItem(storeKey(), JSON.stringify(codeStore));
+                }
+                previewDot.value = true;
+                schedulePreview();
+            });
+
+            watch(student, async function (v) {
+                if (!v) {
+                    if (isTrainPage) location.href = 'index.html';
+                    return;
+                }
+                await nextTick();
+                if (previewFrame.value) Runner.bind(previewFrame.value);
+                loadCodes();
+                const ok = await refreshProgress();
+                if (!ok) return;
+                await loadMode();
+                messages.value = [];
+                const passed = progress.value.passedCount;
+                let target = progress.value.unlocked;
+                try {
+                    const pos = JSON.parse(localStorage.getItem('wb_last_pos') || 'null');
+                    const lv = pos && pos.section === SECTION_ID ? Number(pos.level) : 0;
+                    if (lv && (trainMode.value === 'free' || lv <= progress.value.unlocked)) target = lv;
+                } catch (e) { /* 位置记录损坏时忽略 */ }
+                coachSay('欢迎回来，' + v.name + '！' +
+                    (trainMode.value === 'free'
+                        ? '自由通关模式进行中，全部关卡任你挑战。'
+                        : passed
+                            ? '你已经通关 ' + passed + ' 关，今天从第 ' + target + ' 关继续。'
+                            : '这是你的第一关，我们一步步来。'), true);
+                openLevel(target, true);
+            }, { immediate: true });
+
+            if (window.innerWidth < 1180) menuCollapsed.value = true;
+            if (window.innerWidth < 980) chatCollapsed.value = true;
+            window.addEventListener('resize', function () {
+                if (window.innerWidth < 980) chatCollapsed.value = true;
+            });
+
+            return {
+                allLevels, totalLevels, coachSvg, sectionUi: SECTION_UI_CUR,
+                student, loginName, loginNo, loginClass, loginErr, logging, canLogin, doLogin, switchAccount,
+                progress, currentNo, level, targetSrc, isUnlocked, levelIcon, starText, canNext,
+                trainMode, setMode, modeConfirmOpen, applyMode,
+                codeA, codeB, fullCode, previewFrame, codeFrame, previewDot, resetCode,
+                codeHtml, syncCodeScroll, codeKeydown, codePaste,
+                messages, question, chatBody, thinking, ask,
+                hintOpen, takeHint, hintName,
+                tab, submit, nextLevel, switchTab,
+                teacherOpen, teacherPwd, teacherErr, teacherLogin,
+                menuCollapsed, chatCollapsed, chatWidth, toggleMenu,
+                startDrag, resetChatWidth,
+                toastText, toastShow, hl, openLevel
+            };
+        }
+    }).mount('#app');
+})();

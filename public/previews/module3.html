@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>模块3：计算属性——计算运费</title>
+    <style>
+        body { font-family: "Microsoft YaHei", sans-serif; max-width: 520px; margin: 32px auto; padding: 0 16px; color: #2c3e50; line-height: 1.8; }
+        h1 { font-size: 20px; }
+        .card { border: 1px solid #dfe6ec; border-radius: 10px; padding: 14px 16px; margin: 12px 0; }
+        label { display: block; margin: 6px 0; cursor: pointer; }
+        .result { font-size: 17px; font-weight: bold; color: #2ea86a; }
+        .tip { font-size: 13px; color: #8a94a0; }
+    </style>
+</head>
+<body>
+    <h1>📦 模块3：计算运费</h1>
+
+    <div id="app">
+        <div class="card">
+            <label v-for="t in expressTypes" :key="t.value">
+                <input type="radio" :value="t.value" v-model="expressType" />
+                {{ t.label }}（首重 ¥{{ t.first }} / 续重 ¥{{ t.next }}/kg）
+            </label>
+            <label>
+                预计重量：<input type="number" v-model.number="weight" min="0" step="0.5" placeholder="单位：kg" style="width: 120px" /> kg
+            </label>
+        </div>
+
+        <!-- 使用的计算属性：postage -->
+        <div class="card">
+            运费：<span class="result">¥{{ postage }}</span>
+        </div>
+
+        <p class="tip">通关要点：运费同时依赖"快递类型"和"重量"两个数据，任何一个变了都会重新计算；不满 1 kg 按首重算，超出部分不足 1 kg 按 1 kg 算。</p>
+    </div>
+
+    <script src="../vue.global.js"></script>
+    <script>
+        const { createApp, ref, computed } = Vue;
+
+        createApp({
+            setup() {
+                const expressType = ref("standard");
+                const expressTypes = ref([
+                    { value: "standard", label: "标准快递", first: 8, next: 2 },
+                    { value: "urgent", label: "加急快递", first: 12, next: 4 },
+                    { value: "nextday", label: "次日达", first: 15, next: 5 }
+                ]);
+                const weight = ref(1);
+
+                // 计算属性 postage：运费 = 首重 + 续重
+                const postage = computed(function () {
+                    // 第一步：找出当前选中的快递类型对象
+                    let type = expressTypes.value[0];
+                    for (let i in expressTypes.value) {
+                        if (expressTypes.value[i].value === expressType.value) {
+                            type = expressTypes.value[i];
+                        }
+                    }
+                    // 第二步：按重量算钱
+                    const w = Number(weight.value);
+                    if (w <= 0) {
+                        return 0;
+                    }
+                    if (w <= 1) {
+                        return type.first;
+                    }
+                    return type.first + Math.ceil(w - 1) * type.next;
+                });
+
+                return { expressType, expressTypes, weight, postage };
+            }
+        }).mount("#app");
+    </script>
+</body>
+</html>

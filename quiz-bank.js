@@ -1,0 +1,1898 @@
+/**
+ * 助学 · 理论测评题库
+ * p3-1 只覆盖「只读计算属性」：ref + computed + 模板绑定，不含 setter/getter、组件、工程化内容。
+ * p3-2 只覆盖「侦听器基础」：watch + immediate/deep + watchEffect，不含组件、工程化内容。
+ * p3-3 只覆盖「生命周期函数」：onMounted/onUpdated/onUnmounted + 定时器营业时钟，不含组件、路由、工程化内容。
+ * p4-1 只覆盖「组件注册与基本使用」：组件概念（复用/隔离）、定义组件（template + setup）、全局注册、
+ *      局部注册对比（导入后讲解的注册方式区别）、使用标签，
+ *      不含 props/事件/插槽等通信内容（后续任务）、工程化内容。
+ * 答案与解析只留在服务端，不下发给前端（判分后按题返回）。
+ */
+module.exports = {
+    'p3-1': {
+        title: '计算属性',
+        topics: {
+            A: '基本写法与返回值',
+            B: '缓存与依赖追踪',
+            C: 'computed 与 methods',
+            D: 'computed 与 ref、.value',
+            E: '计算属性依赖计算属性',
+            F: '模板绑定与常见错误'
+        },
+        questions: [
+            /* ---------- A 基本写法 ---------- */
+            {
+                id: 'A1', topic: 'A',
+                stem: '要定义一个只读计算属性 total，下面哪种写法是正确的？',
+                options: [
+                    'const total = computed(function () { return price.value * count.value })',
+                    'const total = computed(price.value * count.value)',
+                    'const total = computed(() => { price.value * count.value })',
+                    'let total = price.value * count.value'
+                ],
+                answer: 0,
+                explain: 'computed 要传一个函数，函数体里用 return 返回结果；直接传表达式或箭头函数忘了 return 都拿不到值。'
+            },
+            {
+                id: 'A2', topic: 'A',
+                stem: '用 function () { ... } 写计算属性时，函数体里忘了写 return，页面会显示什么？',
+                options: [
+                    '显示上一次计算的旧值',
+                    '显示 undefined',
+                    '自动返回最后一行表达式的结果',
+                    '报错，页面直接白屏'
+                ],
+                answer: 1,
+                explain: '没有 return 的函数返回 undefined，计算属性的值也就是 undefined。'
+            },
+            {
+                id: 'A3', topic: 'A',
+                stem: '计算属性里的函数，什么时候会执行？',
+                options: [
+                    '页面一创建就立刻执行一次',
+                    '每次页面重新渲染都执行',
+                    '第一次被用到时执行，之后依赖不变就直接用缓存',
+                    '只有点了保存才会执行'
+                ],
+                answer: 2,
+                explain: '计算属性是"懒执行 + 缓存"：第一次被读取时才算，依赖没变就不重复算。'
+            },
+            {
+                id: 'A4', topic: 'A',
+                stem: '计算属性能返回下面哪种值？',
+                options: [
+                    '只能是数字',
+                    '只能是字符串',
+                    '只能是数字或字符串',
+                    '数字、字符串、数组、对象都可以'
+                ],
+                answer: 3,
+                explain: '计算属性只要求"返回一个值"，值的类型不限，运费说明就是返回一段文字。'
+            },
+            {
+                id: 'A5', topic: 'A',
+                stem: '在计算属性里顺手修改另一个 ref 的值，合适吗？',
+                options: [
+                    '合适，反正都能改',
+                    '不合适，计算属性只负责算出值，改数据应放在事件或侦听器里',
+                    '只有数字类型的 ref 可以改',
+                    '只要写在 return 前面就可以'
+                ],
+                answer: 1,
+                explain: '计算属性的职责是"算值"，不应产生副作用；改数据放在 click 事件或 watch 里。'
+            },
+            {
+                id: 'A6', topic: 'A',
+                stem: '下面哪一条不是计算属性的特点？',
+                options: [
+                    '依赖的数据变化时会自动重算',
+                    '算出的结果会被缓存',
+                    '可以像普通函数那样传参数调用',
+                    '在模板里用双大括号直接显示'
+                ],
+                answer: 2,
+                explain: '计算属性不能传参；需要传参就用 methods 或让计算属性返回一个函数。'
+            },
+
+            /* ---------- B 缓存与依赖 ---------- */
+            {
+                id: 'B1', topic: 'B',
+                stem: '计算属性用到的数据没有变化，在模板里多次使用它，会怎样？',
+                options: [
+                    '每用一次就算一次',
+                    '只在第一次算，之后直接用缓存结果',
+                    '每次都报错',
+                    '随机取一次结果'
+                ],
+                answer: 1,
+                explain: '依赖不变时计算属性不会重算，多次使用共用同一个缓存结果。'
+            },
+            {
+                id: 'B2', topic: 'B',
+                stem: '模板里有 3 个地方同时显示计算属性 total，total 的函数执行几次？',
+                options: ['1 次', '2 次', '3 次', '每次渲染 3 次'],
+                answer: 0,
+                explain: '同一轮渲染里依赖没变，3 处显示共用一次计算结果。'
+            },
+            {
+                id: 'B3', topic: 'B',
+                stem: '计算属性依赖的 ref 被改动了，接下来会发生什么？',
+                options: [
+                    '计算属性立刻失效，需要手动重置',
+                    '下一次读取时自动重新计算',
+                    '必须刷新页面才会更新',
+                    '需要重新创建计算属性'
+                ],
+                answer: 1,
+                explain: '依赖变化会把缓存标记为过期，下一次读取时自动重算。'
+            },
+            {
+                id: 'B4', topic: 'B',
+                stem: '计算属性里根本没用到某个 ref，这个 ref 变化了，计算属性会重算吗？',
+                options: [
+                    '会，任何 ref 变化都会重算',
+                    '不会，只跟踪函数里实际用到的依赖',
+                    '会，但结果不变',
+                    '取决于 ref 的类型'
+                ],
+                answer: 1,
+                explain: 'Vue 只追踪计算属性函数执行时真正读取过的数据。'
+            },
+            {
+                id: 'B5', topic: 'B',
+                stem: '计算属性做缓存，主要是为了什么？',
+                options: [
+                    '让代码看起来更高级',
+                    '避免同一份数据被重复计算，提升性能',
+                    '让数据能永久保存',
+                    '让模板写法更简单'
+                ],
+                answer: 1,
+                explain: '缓存的意义就是把重复计算省掉，依赖不变就不再做同样的工作。'
+            },
+            {
+                id: 'B6', topic: 'B',
+                stem: '下面哪种情况会让计算属性重新计算？',
+                options: [
+                    '浏览器窗口大小变化',
+                    '页面滚动',
+                    '它用到的 ref 的值发生变化',
+                    '另一个没被用到的 ref 发生变化'
+                ],
+                answer: 2,
+                explain: '只有被它读取过的依赖发生变化，才会触发重算。'
+            },
+
+            /* ---------- C computed 与 methods ---------- */
+            {
+                id: 'C1', topic: 'C',
+                stem: '模板里显示计算属性 total 和显示方法 getTotal()，写法上有什么区别？',
+                options: [
+                    '计算属性写 {{ total }}，方法写 {{ getTotal() }}',
+                    '两者都要加括号',
+                    '两者都不能加括号',
+                    '计算属性必须写 {{ total() }}'
+                ],
+                answer: 0,
+                explain: '计算属性是"值"，直接写名字；方法是函数，要加括号才能调用。'
+            },
+            {
+                id: 'C2', topic: 'C',
+                stem: '同一轮渲染里，计算属性和普通方法被模板多次用到，计算次数有什么不同？',
+                options: [
+                    '都一样，用几次算几次',
+                    '计算属性只算一次（有缓存），方法每调用一次就执行一次',
+                    '方法只算一次，计算属性每次重算',
+                    '都不计算'
+                ],
+                answer: 1,
+                explain: '计算属性有缓存，方法没有缓存，每次调用都会重新执行。'
+            },
+            {
+                id: 'C3', topic: 'C',
+                stem: '能像调用函数那样给计算属性传参数吗？例如 total(2)。',
+                options: [
+                    '可以，参数会传给 computed 的回调',
+                    '不可以，计算属性不接受参数',
+                    '可以，但只能传数字',
+                    '可以，只是参数不起作用'
+                ],
+                answer: 1,
+                explain: '计算属性定义时就不接收参数，需要按参数算结果应该用方法。'
+            },
+            {
+                id: 'C4', topic: 'C',
+                stem: '需求是"根据传入的重量算出运费"，每次重量不同，应该用什么？',
+                options: [
+                    '计算属性，直接传重量',
+                    '方法，接收重量参数并返回运费',
+                    'ref，把重量存起来',
+                    '计算属性返回一个固定值'
+                ],
+                answer: 1,
+                explain: '需要按参数计算时用 methods；计算属性更适合由已有数据派生的固定结果。'
+            },
+            {
+                id: 'C5', topic: 'C',
+                stem: '关于计算属性和方法，下面哪种说法是正确的？',
+                options: [
+                    '计算属性依赖变化会自动更新，方法不会自动缓存结果',
+                    '方法依赖变化会自动更新，计算属性不会',
+                    '两者都没有缓存',
+                    '两者都必须手动调用才能更新'
+                ],
+                answer: 0,
+                explain: '计算属性会跟着依赖自动更新并缓存；方法只在被调用时执行。'
+            },
+            {
+                id: 'C6', topic: 'C',
+                stem: '把同样的计算逻辑写成方法 getTotal()，和写成计算属性相比，主要差别是？',
+                options: [
+                    '方法里不能用 ref',
+                    '方法没有缓存，每次调用都会重新算一遍',
+                    '方法不能返回数字',
+                    '方法不能写在 setup 里'
+                ],
+                answer: 1,
+                explain: '方法内部同样能用 ref，但每次调用都会执行，没有 computed 的缓存。'
+            },
+
+            /* ---------- D computed 与 ref、.value ---------- */
+            {
+                id: 'D1', topic: 'D',
+                stem: 'ref 和 computed 的关系，下面哪种说法最准确？',
+                options: [
+                    'ref 是源数据，computed 是由源数据派生出来的值',
+                    'computed 是源数据，ref 是派生值',
+                    '两者完全一样，只是名字不同',
+                    'computed 可以替代所有 ref'
+                ],
+                answer: 0,
+                explain: 'ref 存原始数据，computed 负责根据源数据算出新值。'
+            },
+            {
+                id: 'D2', topic: 'D',
+                stem: '在脚本（setup）里读取计算属性 total 的值，正确写法是？',
+                options: ['total', 'total()', 'total.value', 'total.$value'],
+                answer: 2,
+                explain: '计算属性在脚本里是 ref 对象，读取值要加 .value。'
+            },
+            {
+                id: 'D3', topic: 'D',
+                stem: '在模板里显示计算属性 total，正确写法是？',
+                options: [
+                    '{{ total.value }}',
+                    '{{ total }}',
+                    '{{ total() }}',
+                    '{{ $total }}'
+                ],
+                answer: 1,
+                explain: '模板会自动解包 ref，计算属性直接写名字，不加 .value。'
+            },
+            {
+                id: 'D4', topic: 'D',
+                stem: '直接给计算属性赋值（例如 total.value = 100），会发生什么？',
+                options: [
+                    '值被永久改掉',
+                    '计算属性是只读的，改了也不会保留，应该去改源数据',
+                    '页面会报错并崩溃',
+                    '会自动同步回源数据'
+                ],
+                answer: 1,
+                explain: '只读计算属性由源数据决定，改它没有意义；要改结果就去改它依赖的 ref。'
+            },
+            {
+                id: 'D5', topic: 'D',
+                stem: '刚把源数据 price.value 改成新值，紧接着读取 total.value，拿到的是？',
+                options: [
+                    '旧值，需要等下一次渲染',
+                    '最新算出的值',
+                    'undefined',
+                    '随机值'
+                ],
+                answer: 1,
+                explain: '计算属性在读取时才计算，源数据已变，读到的是重新算出的最新值。'
+            },
+            {
+                id: 'D6', topic: 'D',
+                stem: '为什么不能把计算属性当成普通变量去存数据？',
+                options: [
+                    '因为它每次都会随机变化',
+                    '因为它的值由依赖决定，自己不能主动写入',
+                    '因为它只能存数字',
+                    '因为它只能在模板里用'
+                ],
+                answer: 1,
+                explain: '计算属性是派生结果，源头在 ref；要存数据应该用 ref。'
+            },
+
+            /* ---------- E 链式依赖 ---------- */
+            {
+                id: 'E1', topic: 'E',
+                stem: 'totalFee 要用已有的两个计算属性 postage 和 serviceFee 相加，正确写法是？',
+                options: [
+                    'postage + serviceFee',
+                    'postage.value + serviceFee.value',
+                    'postage() + serviceFee()',
+                    'postage.$value + serviceFee.$value'
+                ],
+                answer: 1,
+                explain: '计算属性在脚本里也是 ref 对象，相加必须取 .value。'
+            },
+            {
+                id: 'E2', topic: 'E',
+                stem: '写 totalFee 时漏掉了 .value，直接写 postage + serviceFee，结果会怎样？',
+                options: [
+                    '正常运行，Vue 会自动解包',
+                    '拿到的是 ref 对象，相加会得到错误结果',
+                    '会和预期一样得到数字',
+                    '编译时报错，代码无法保存'
+                ],
+                answer: 1,
+                explain: '脚本里不会自动解包，两个对象相加得不到正确的数值结果。'
+            },
+            {
+                id: 'E3', topic: 'E',
+                stem: 'postage 的值变了，依赖它的 totalFee 会怎样？',
+                options: [
+                    '保持不变，需要手动更新',
+                    '自动跟着重新计算',
+                    '变成 undefined',
+                    '需要重新创建计算属性'
+                ],
+                answer: 1,
+                explain: '计算属性可以依赖计算属性，上游一变，下游自动重算。'
+            },
+            {
+                id: 'E4', topic: 'E',
+                stem: '链式依赖的更新顺序是怎样的？',
+                options: [
+                    '下游先算，再算上游',
+                    '上游先更新，下游再跟着重算',
+                    '同时算，互不影响',
+                    '顺序随机，每次不同'
+                ],
+                answer: 1,
+                explain: '依赖关系决定顺序：先算被依赖的，再算依赖它的。'
+            },
+            {
+                id: 'E5', topic: 'E',
+                stem: '一个计算属性依赖另一个计算属性，这种写法可以吗？',
+                options: [
+                    '可以，只要不形成循环依赖',
+                    '不可以，计算属性只能依赖 ref',
+                    '可以，但最多依赖一层',
+                    '只有数字类型可以这样写'
+                ],
+                answer: 0,
+                explain: '计算属性之间可以互为基础，形成派生链，前提是不能互相循环。'
+            },
+            {
+                id: 'E6', topic: 'E',
+                stem: '下面哪种写法会导致问题？',
+                options: [
+                    'totalFee 依赖 postage',
+                    'postage 依赖 weight',
+                    'A 依赖 B，B 又依赖 A',
+                    '一个计算属性依赖两个 ref'
+                ],
+                answer: 2,
+                explain: '互相依赖会形成循环，Vue 无法确定计算顺序，必须打断环。'
+            },
+
+            /* ---------- F 模板绑定与常见错误 ---------- */
+            {
+                id: 'F1', topic: 'F',
+                stem: '计算属性写好了，但函数里忘了 return，页面通常会显示什么？',
+                options: ['0', '空白或 undefined', '上一次的旧值', '自动变成 null 并隐藏'],
+                answer: 1,
+                explain: '没有返回值就是 undefined，模板里通常显示为空白。'
+            },
+            {
+                id: 'F2', topic: 'F',
+                stem: 'total 是计算属性，模板里写成 {{ total() }} 会怎样？',
+                options: [
+                    '正常显示结果',
+                    '计算属性不是函数，调用会出错或拿不到值',
+                    '自动兼容，等同于 {{ total }}',
+                    '会变成 0'
+                ],
+                answer: 1,
+                explain: '计算属性是值不是函数，模板里不能加括号调用。'
+            },
+            {
+                id: 'F3', topic: 'F',
+                stem: 'isVIP 是返回布尔值的计算属性，用 v-if 控制显示，正确写法是？',
+                options: [
+                    'v-if="isVIP()"',
+                    'v-if="isVIP"',
+                    'v-if="{{ isVIP }}"',
+                    'v-if="isVIP.value"'
+                ],
+                answer: 1,
+                explain: '指令表达式中直接写计算属性名即可，不加括号也不加 .value。'
+            },
+            {
+                id: 'F4', topic: 'F',
+                stem: 'list 是计算属性，返回一个数组，模板里遍历它的正确写法是？',
+                options: [
+                    'v-for="item in list()"',
+                    'v-for="item in list"',
+                    'v-for="(item in list.value)"',
+                    'v-for="list as item"'
+                ],
+                answer: 1,
+                explain: '计算属性返回数组后可直接遍历，写法与普通数组一致。'
+            },
+            {
+                id: 'F5', topic: 'F',
+                stem: '计算属性返回的是数组，模板里能直接对它做 v-for 吗？',
+                options: [
+                    '能，返回什么类型就按什么类型用',
+                    '不能，必须先转成 ref',
+                    '不能，只能遍历 ref',
+                    '必须先调用一次才能遍历'
+                ],
+                answer: 0,
+                explain: '计算属性的返回值类型不受限制，返回数组就能直接遍历。'
+            },
+            {
+                id: 'F6', topic: 'F',
+                stem: '改了计算属性依赖的源数据后，页面上显示的值会怎样？',
+                options: [
+                    '自动更新为新的计算结果',
+                    '保持不变，直到刷新页面',
+                    '变成 0',
+                    '需要手动重新赋值'
+                ],
+                answer: 0,
+                explain: '源数据一变，计算属性重算，模板随之自动更新。'
+            }
+        ]
+    },
+
+    'p3-2': {
+        title: '侦听器',
+        topics: {
+            A: '基本写法与回调参数',
+            B: '触发时机与执行规律',
+            C: 'watch 与 computed 的分工',
+            D: '侦听目标与 .value',
+            E: 'immediate、deep 与多源侦听',
+            F: 'watchEffect 与常见错误'
+        },
+        questions: [
+            /* ---------- A 基本写法与回调参数 ---------- */
+            {
+                id: 'A1', topic: 'A',
+                stem: '要侦听重量 ref（weight），重量变化后修改超重提示 tip，下面哪种写法是正确的？',
+                options: [
+                    "watch(weight, (newVal, oldVal) => { if (newVal > 10) { tip.value = '超重' } })",
+                    "watch(weight.value, (newVal) => { if (newVal > 10) { tip.value = '超重' } })",
+                    "watch((newVal) => { if (newVal > 10) { tip.value = '超重' } })",
+                    "weight.watch((newVal) => { tip.value = '超重' })"
+                ],
+                answer: 0,
+                explain: 'watch 有两个参数：第一个是盯住的数据源（ref 本身），第二个是回调函数；数据一变，回调就被执行。'
+            },
+            {
+                id: 'A2', topic: 'A',
+                stem: 'watch 回调的两个参数，正确的顺序是？',
+                options: [
+                    '(oldVal, newVal)，旧值在前',
+                    '(newVal, oldVal)，新值在前',
+                    '顺序随意，两个值一样',
+                    '只有一个参数'
+                ],
+                answer: 1,
+                explain: '回调参数固定是新值在前、旧值在后：(newVal, oldVal) => { ... }。'
+            },
+            {
+                id: 'A3', topic: 'A',
+                stem: '客户把包裹重量从 3 公斤改成 12 公斤，watch 回调 (newVal, oldVal) 收到的两个值分别是？',
+                options: [
+                    '3 和 12',
+                    '12 和 12',
+                    '12 和 3',
+                    '3 和 3'
+                ],
+                answer: 2,
+                explain: 'newVal 是变化后的新值 12，oldVal 是变化前的旧值 3，新值永远排在前面。'
+            },
+            {
+                id: 'A4', topic: 'A',
+                stem: '在页面里使用 watch，正确的引入方式是？',
+                options: [
+                    '不用引入，任何地方直接写 watch',
+                    "const watch = new Watch()",
+                    "const watch = document.watch",
+                    '和 ref 一样从 Vue 里解构出来：const { createApp, ref, watch } = Vue'
+                ],
+                answer: 3,
+                explain: 'watch 和 ref、computed 一样都是 Vue 提供的能力，从 Vue 里解构出来就能用。'
+            },
+            {
+                id: 'A5', topic: 'A',
+                stem: "寄件页有这样的侦听器：watch(weight, (n, o) => { if (n > 10) { tip.value = '超重，建议保价' } else { tip.value = '' } })。客户把重量从 12 改成 8，回调执行后 tip.value 是？",
+                options: [
+                    "''（空字符串，因为 8 不大于 10）",
+                    "'超重，建议保价'",
+                    'undefined',
+                    '报错'
+                ],
+                answer: 0,
+                explain: '回调拿到的新值 n 是 8，8 > 10 不成立，走 else 分支，提示被清空。'
+            },
+            {
+                id: 'A6', topic: 'A',
+                stem: 'watch(weight, ...) 的第二个参数是什么？',
+                options: [
+                    '一个数字',
+                    '一个函数（回调），数据变化时它被执行',
+                    '一个字符串',
+                    '一个模板'
+                ],
+                answer: 1,
+                explain: '第二个参数是回调函数：你把"变化后要做的事"写在这个函数里。'
+            },
+
+            /* ---------- B 触发时机与执行规律 ---------- */
+            {
+                id: 'B1', topic: 'B',
+                stem: '页面刚打开时，重量框里已经预填了 12 公斤（没有加任何配置），超重提醒会触发吗？',
+                options: [
+                    '会触发，watch 创建时自动执行一次',
+                    '不会触发：watch 默认只在数据发生变化时执行',
+                    '会触发，页面每次渲染都执行',
+                    '要看浏览器'
+                ],
+                answer: 1,
+                explain: 'watch 的默认规则是"变化才触发"：初始就有值不算变化，所以回调不执行。想让初始值也校验一次，要加 immediate。'
+            },
+            {
+                id: 'B2', topic: 'B',
+                stem: '重量本来是 12，又执行了 weight.value = 12（值没变），回调触发吗？',
+                options: [
+                    '触发，赋值就触发',
+                    '触发两次',
+                    '不触发：新值和旧值相同，Vue 认为数据没变',
+                    '报错'
+                ],
+                answer: 2,
+                explain: '数据要"真的变了"才触发；赋一个相同的值不会触发回调。'
+            },
+            {
+                id: 'B3', topic: 'B',
+                stem: 'watch 侦听的是 weight，但客户改的是收件人姓名（另一个 ref），回调会执行吗？',
+                options: [
+                    '不会：watch 只盯它自己指定的数据源',
+                    '会：任何数据变化都会触发所有 watch',
+                    '会，但参数是 undefined',
+                    '看浏览器'
+                ],
+                answer: 0,
+                explain: 'watch 是"一对一盯梢"：只侦听第一个参数指定的数据源，别的数据变化与它无关。'
+            },
+            {
+                id: 'B4', topic: 'B',
+                stem: '关于缓存，watch 和 computed 的区别是？',
+                options: [
+                    'watch 有缓存，computed 没有',
+                    '两者都有缓存',
+                    '两者都没有缓存',
+                    'computed 有缓存（依赖不变不重算），watch 没有缓存，每次变化都执行回调'
+                ],
+                answer: 3,
+                explain: 'computed 是"算值"，靠缓存省掉重复计算；watch 是"做事"，每次数据变化都要执行一次回调。'
+            },
+            {
+                id: 'B5', topic: 'B',
+                stem: '客户在一秒内连续把重量改了 3 次（3 → 12 → 8 → 5），watch 回调执行几次？',
+                options: [
+                    '1 次，只看最终结果',
+                    '3 次，每变化一次就执行一次',
+                    '0 次',
+                    '6 次'
+                ],
+                answer: 1,
+                explain: 'watch 没有缓存，数据每变化一次就触发一次，改 3 次就执行 3 次。'
+            },
+            {
+                id: 'B6', topic: 'B',
+                stem: '回调执行时，在回调里读取 weight.value，拿到的是？',
+                options: [
+                    '旧值，回调先执行数据后变',
+                    'undefined',
+                    '新值：数据先变化，回调后执行',
+                    '随机'
+                ],
+                answer: 2,
+                explain: '触发流程是"数据先变、回调后跑"，所以回调里读到的已经是新值；想拿旧值就用参数 oldVal。'
+            },
+
+            /* ---------- C watch 与 computed 的分工 ---------- */
+            {
+                id: 'C1', topic: 'C',
+                stem: '一句话口诀，正确的是？',
+                options: [
+                    '要值找 computed，要做事找 watch',
+                    '要值找 watch，要做事找 computed',
+                    '两个完全等价，随便选',
+                    '侦听器是计算属性的一部分'
+                ],
+                answer: 0,
+                explain: 'computed 产出"一个值"（如运费），watch 执行"一段动作"（如弹提醒）。先分清要的是值还是动作，选型就不会错。'
+            },
+            {
+                id: 'C2', topic: 'C',
+                stem: '需求：根据快递类型和重量算出运费，并显示在面单上。应该用？',
+                options: [
+                    'watch，等它变化再说',
+                    '两者都不行，要手写',
+                    'computed，要的是一个"值"，还能自动更新',
+                    'setTimeout 定时计算'
+                ],
+                answer: 2,
+                explain: '运费是"算出来的值"，要用 computed：依赖一变自动重算，模板直接绑定显示。'
+            },
+            {
+                id: 'C3', topic: 'C',
+                stem: '需求：重量一超过 10 公斤，就弹出提醒框并把重量输入框清空。最适合用？',
+                options: [
+                    'computed',
+                    'watch',
+                    'ref',
+                    '插值表达式'
+                ],
+                answer: 1,
+                explain: '弹框、清空输入框都是"动作"不是"值"，这正是 watch 的职责：数据一变就执行你安排的动作。'
+            },
+            {
+                id: 'C4', topic: 'C',
+                stem: '像"超重提示文字"这种要显示在页面上的值，为什么推荐用 computed 而不是 watch？',
+                options: [
+                    'watch 不能修改数据',
+                    'watch 执行太慢',
+                    'watch 默认初始不执行，页面刚打开时提示可能是空白的，得手动先算一次；computed 首次使用就会算好',
+                    'computed 可以用来弹提醒框'
+                ],
+                answer: 2,
+                explain: 'watch 默认"变化才触发"，初始那次不会执行，用 watch 维护显示值很容易漏掉初始状态；显示"值"交给 computed 更稳。'
+            },
+            {
+                id: 'C5', topic: 'C',
+                stem: '在 watch 回调里修改另一个 ref 的值（比如把超重提示 tip.value 改掉），合适吗？',
+                options: [
+                    '合适，"变化后做动作、改数据"正是 watch 的职责',
+                    '不合适，watch 只能读不能写',
+                    '只有数字类型的 ref 可以改',
+                    '合适，但必须写成 return'
+                ],
+                answer: 0,
+                explain: 'watch 回调就是放副作用的地方：改 ref、弹提醒、调接口都可以，这是它和 computed 最大的不同。'
+            },
+            {
+                id: 'C6', topic: 'C',
+                stem: '下面哪个需求最适合用 watch 而不是 computed？',
+                options: [
+                    '根据单价和数量算出总价',
+                    '把省和市拼成完整地址显示',
+                    '根据 isVIP 决定显示"会员价"还是"普通价"',
+                    '重量一变化，就把上一次的重量记录到 history ref 里'
+                ],
+                answer: 3,
+                explain: '前三项都是"算一个值"该用 computed；记录日志是"变化后的动作"，该用 watch。'
+            },
+
+            /* ---------- D 侦听目标与 .value ---------- */
+            {
+                id: 'D1', topic: 'D',
+                stem: 'watch 的第一个参数应该写？',
+                options: [
+                    'weight（ref 本身，不带 .value）',
+                    'weight.value',
+                    "'weight'（字符串）",
+                    '{{ weight }}'
+                ],
+                answer: 0,
+                explain: '数据源要传 ref 本身，Vue 才能持续追踪它；加了 .value 就变成传一个固定的值了。'
+            },
+            {
+                id: 'D2', topic: 'D',
+                stem: 'weight 当前是 12，有人写成 watch(weight.value, (n) => { ... })，后果是？',
+                options: [
+                    '正常侦听，没影响',
+                    '它盯住的其实是数字 12，数字不会再"变化"，回调永远不触发',
+                    '每次变化触发两次',
+                    '页面报错'
+                ],
+                answer: 1,
+                explain: 'weight.value 是取出当前的值 12，watch 盯着一个不会变的数字，自然永远不触发。这是侦听器最经典的坑。'
+            },
+            {
+                id: 'D3', topic: 'D',
+                stem: 'watch 回调的参数 newVal 是什么？',
+                options: [
+                    '是一个 ref，要用 newVal.value 读',
+                    '是裸值（比如数字），直接用',
+                    '是字符串',
+                    '是 DOM 元素'
+                ],
+                answer: 1,
+                explain: '回调参数已经是解开包装的值，直接比较、直接显示，不需要再加 .value。'
+            },
+            {
+                id: 'D4', topic: 'D',
+                stem: 'weight 是数字类型的 ref，回调里写成 if (newVal.value > 10)，结果是？',
+                options: [
+                    '正常判断',
+                    '自动解包，和 newVal > 10 一样',
+                    '报错白屏',
+                    'newVal 是数字，数字身上没有 .value，取出来是 undefined，undefined > 10 永远不成立，超重提醒永远不弹'
+                ],
+                answer: 3,
+                explain: '回调参数是裸值不是 ref，再加 .value 就是画蛇添足，取出来是 undefined，判断永远为假。'
+            },
+            {
+                id: 'D5', topic: 'D',
+                stem: "想在总费用 totalFee（计算属性）超过 100 时提醒保价，正确的写法是？",
+                options: [
+                    "watch(totalFee, (n) => { if (n > 100) { tip.value = '建议保价' } })",
+                    'watch(totalFee.value, ...)',
+                    "watch('totalFee', ...)",
+                    '计算属性不能被侦听'
+                ],
+                answer: 0,
+                explain: '计算属性也是 ref，同样可以被 watch 侦听，数据源照样传 ref 本身，不加 .value。'
+            },
+            {
+                id: 'D6', topic: 'D',
+                stem: '关于 .value 的使用位置，下面说法正确的是？',
+                options: [
+                    '模板里显示 ref 也要加 .value',
+                    '脚本里读写 ref 的值要加 .value，但 watch 的数据源要传 ref 本身、不能加',
+                    'watch 的数据源必须加 .value',
+                    '回调参数也要加 .value'
+                ],
+                answer: 1,
+                explain: '记住两条：脚本里取值/赋值用 .value；watch 数据源、回调参数都用裸的，不用加。'
+            },
+
+            /* ---------- E immediate、deep 与多源侦听 ---------- */
+            {
+                id: 'E1', topic: 'E',
+                stem: '配置 { immediate: true } 的作用是？',
+                options: [
+                    '让回调延迟执行',
+                    '让回调执行两次',
+                    '创建侦听器时立即执行一次回调',
+                    '开启深度侦听'
+                ],
+                answer: 2,
+                explain: 'immediate 解决"初始那次不执行"的问题：侦听器一创建就先跑一遍回调。'
+            },
+            {
+                id: 'E2', topic: 'E',
+                stem: '加了 { immediate: true }，页面打开时首次回调里的 oldVal 是？',
+                options: [
+                    '0',
+                    "''（空字符串）",
+                    'null',
+                    'undefined，因为之前没有旧值'
+                ],
+                answer: 3,
+                explain: '首次执行时数据还没"变过"，没有旧值，所以 oldVal 是 undefined；回调里用旧值前要先判断。'
+            },
+            {
+                id: 'E3', topic: 'E',
+                stem: '寄件页打开时重量预填 12 公斤，想"一进页面就校验一次超重"，应该？',
+                options: [
+                    '给 watch 的配置加 { immediate: true }',
+                    '做不到，只能等用户先改一次',
+                    '手动把重量改成 13 再改回 12',
+                    '把初始重量设为 0'
+                ],
+                answer: 0,
+                explain: 'immediate: true 让回调创建时立即执行一次，预填的 12 公斤马上就会被校验。'
+            },
+            {
+                id: 'E4', topic: 'E',
+                stem: '配置 { deep: true } 的作用是？',
+                options: [
+                    '提升计算性能',
+                    '对象内部属性的变化也能被侦听到',
+                    '让回调变慢',
+                    '只能用于数组'
+                ],
+                answer: 1,
+                explain: 'deep 深度侦听：盯住对象整体的同时，对象内部的字段变了也能听到。'
+            },
+            {
+                id: 'E5', topic: 'E',
+                stem: "寄件单是 form = ref({ phone: '', name: '' })，侦听器是 watch(form, ...)（默认配置）。执行 form.value.phone = '13800001111' 后，回调会触发吗？",
+                options: [
+                    '会触发，ref 包装的对象默认就是深度侦听',
+                    '会触发两次',
+                    '不会触发：form.value 的引用没变，默认只盯"整体替换"，要加 { deep: true }',
+                    '直接报错'
+                ],
+                answer: 2,
+                explain: '默认情况下只有 form.value 整个被替换才触发；改内部字段要加 deep: true 才能听到。'
+            },
+            {
+                id: 'E6', topic: 'E',
+                stem: 'watch([weight, isInsured], (nv, ov) => { ... }) 多源侦听，下面说法正确的是？',
+                options: [
+                    '只有 weight 变化才触发',
+                    '两个数据源都变化才触发',
+                    '不支持侦听多个数据源',
+                    '任一数据源变化都会触发，nv 是 [新重量, 新保价状态] 这样的数组'
+                ],
+                answer: 3,
+                explain: '数据源写成数组就是多源侦听：任何一个变化都触发，新值和旧值也变成对应的数组。'
+            },
+
+            /* ---------- F watchEffect 与常见错误 ---------- */
+            {
+                id: 'F1', topic: 'F',
+                stem: 'watchEffect 的两个特点是？',
+                options: [
+                    '立即执行一次回调，并自动收集回调里用到的依赖',
+                    '有 newVal 和 oldVal 两个参数，默认不执行',
+                    '需要手动声明依赖数组',
+                    '只能侦听对象'
+                ],
+                answer: 0,
+                explain: 'watchEffect 一创建就立即执行一次，回调里用到哪个 ref，就自动盯住哪个，不用手动指定数据源。'
+            },
+            {
+                id: 'F2', topic: 'F',
+                stem: "watchEffect(() => { if (weight.value > 10) { tip.value = '超重' } })，它侦听的依赖是谁？",
+                options: [
+                    '要在第二个参数里手动声明',
+                    'weight.value：回调里用到什么，就自动追踪什么',
+                    '所有 ref',
+                    '没有依赖'
+                ],
+                answer: 1,
+                explain: 'watchEffect 靠"自动收集"：回调执行时读到的 ref 都会被追踪，weight 一变就重新执行回调。'
+            },
+            {
+                id: 'F3', topic: 'F',
+                stem: 'watchEffect 的回调能拿到 newVal 和 oldVal 吗？',
+                options: [
+                    '能，和 watch 一样',
+                    '只能拿到 oldVal',
+                    '不能，watchEffect 没有新旧值参数',
+                    '能，但要加 .value'
+                ],
+                answer: 2,
+                explain: 'watchEffect 只负责"重新执行回调"，不关心前后值；需要新旧值就老老实实用 watch。'
+            },
+            {
+                id: 'F4', topic: 'F',
+                stem: 'watchEffect 首次立即执行的特点，等价于 watch 的哪个配置？',
+                options: [
+                    'deep: true',
+                    "flush: 'sync'",
+                    'once: true',
+                    'immediate: true'
+                ],
+                answer: 3,
+                explain: 'watchEffect 相当于"自动追踪依赖 + immediate: true"的 watch 简化版。'
+            },
+            {
+                id: 'F5', topic: 'F',
+                stem: '需求：重量变化时对比新值和旧值，如果重量一下子减少超过 5 公斤，就自动撤销保价。选哪个 API 最合适？',
+                options: [
+                    'watch，只有它有新旧值参数',
+                    'watchEffect，自动追踪',
+                    'computed',
+                    '都不行'
+                ],
+                answer: 0,
+                explain: '要对比"变化前后"就必须拿到 oldVal，watch 是三者中唯一提供新旧值的。'
+            },
+            {
+                id: 'F6', topic: 'F',
+                stem: "下面代码有个 bug，超重提醒时灵时不灵，是哪一个问题？watch(weight, (oldVal, newVal) => { if (newVal > 10) { tip.value = '超重' } })",
+                options: [
+                    'watch 回调里不能用 if 判断',
+                    '回调参数顺序写反了：新值在前、旧值在后，正确写法是 (newVal, oldVal)',
+                    'tip 不能在回调里修改',
+                    'weight 必须写成 weight.value'
+                ],
+                answer: 1,
+                explain: '参数名叫什么 Vue 不管，位置才决定含义：第一个永远是新值。名字写成 oldVal 的参数拿到的其实是新值，判断自然时对时错。'
+            }
+        ]
+    },
+
+    'p3-3': {
+        title: '生命周期函数',
+        topics: {
+            A: '基本写法与回调函数',
+            B: '执行时机与顺序',
+            C: 'onMounted 与 DOM、初始化',
+            D: '定时器与营业时钟',
+            E: 'onUnmounted 与清理',
+            F: '分工与常见错误'
+        },
+        questions: [
+            /* ---------- A 基本写法与回调函数 ---------- */
+            {
+                id: 'A1', topic: 'A',
+                stem: '页面挂载完成后要启动营业时钟，下面哪种写法是正确的？',
+                options: [
+                    'onMounted(function () { startClock() })',
+                    'onMounted(startClock())',
+                    'onMounted { startClock() }',
+                    'mounted(startClock)'
+                ],
+                answer: 0,
+                explain: 'onMounted 要传一个函数，把要做的事放进函数体；写成 startClock() 加了括号是立刻执行，交上去的是返回值不是函数。'
+            },
+            {
+                id: 'A2', topic: 'A',
+                stem: '下面哪一组都是生命周期钩子？',
+                options: [
+                    'computed、watch、onMounted',
+                    'ref、onMounted、onUnmounted',
+                    'onMounted、onUpdated、onUnmounted',
+                    'computed、onMounted、setInterval'
+                ],
+                answer: 2,
+                explain: '生命周期钩子都以 on 开头，对应页面出生、更新、卸载几个阶段；computed 和 ref 是响应式工具，setInterval 是浏览器自带的定时器。'
+            },
+            {
+                id: 'A3', topic: 'A',
+                stem: 'onMounted 的回调函数什么时候执行？',
+                options: [
+                    'setup 一执行就马上跟着执行',
+                    '页面结构真正挂到网页上之后',
+                    '数据每次变化之后',
+                    '用户点击按钮之后'
+                ],
+                answer: 1,
+                explain: 'onMounted 意思就是「已经挂载好了」——页面骨架渲染完、真正显示出来之后才执行。'
+            },
+            {
+                id: 'A4', topic: 'A',
+                stem: '同一个页面里写了两个 onMounted，会怎样？',
+                options: [
+                    '报错，只能写一个',
+                    '只有第一个生效',
+                    '只有最后一个生效',
+                    '两个都会执行，按书写顺序先后来'
+                ],
+                answer: 3,
+                explain: '可以注册多个，Vue 会按顺序都执行；但为了好维护，一般把初始化逻辑写在一个回调里。'
+            },
+            {
+                id: 'A5', topic: 'A',
+                stem: 'onMounted 这些生命周期钩子从哪里来？',
+                options: [
+                    '需要自己定义，名字随便起',
+                    '和 ref、computed 一样，从 vue 里引入后直接用',
+                    '写在 window 上，全局直接用',
+                    '需要安装额外插件才能用'
+                ],
+                answer: 1,
+                explain: 'onMounted 这类钩子和 ref、computed 一样都是 Vue 提供的 API，引入后直接调用。'
+            },
+            {
+                id: 'A6', topic: 'A',
+                stem: '在 onMounted 的回调里写了 console.log("初始化")，页面刷新后它打印几次？',
+                options: [
+                    '0 次，不会执行',
+                    '每秒 1 次',
+                    '1 次，页面挂载完成时打印',
+                    '每次数据变化都打印'
+                ],
+                answer: 2,
+                explain: 'onMounted 只在挂载时执行一次。要每秒打印一次，那是 setInterval 定时器的活。'
+            },
+
+            /* ---------- B 执行时机与顺序 ---------- */
+            {
+                id: 'B1', topic: 'B',
+                stem: 'setup 和 onMounted 里各写了一句 console.log，刷新页面后先打印的是哪个？',
+                options: [
+                    'setup 里的先打印',
+                    'onMounted 里的先打印',
+                    '两句同时打印',
+                    '顺序随机，不确定'
+                ],
+                answer: 0,
+                explain: 'setup 先执行：先把数据准备好，然后页面才渲染，最后 onMounted 才轮到执行。'
+            },
+            {
+                id: 'B2', topic: 'B',
+                stem: 'onUpdated 的回调什么时候执行？',
+                options: [
+                    '页面第一次打开时执行一次',
+                    '页面用到的数据变化、重新渲染之后',
+                    '只在离开页面时执行',
+                    '永远不执行'
+                ],
+                answer: 1,
+                explain: 'onUpdated 对应「更新了」：依赖的数据变了、页面重新画完之后触发。'
+            },
+            {
+                id: 'B3', topic: 'B',
+                stem: '营业时间每秒变化一次，onMounted 的回调会跟着每秒执行一次吗？',
+                options: [
+                    '会，数据变了就执行',
+                    '会，但延迟一秒',
+                    '不会，它只在挂载时执行一次',
+                    '只在第一次数据变化时执行一次'
+                ],
+                answer: 2,
+                explain: 'onMounted 是一次性钩子，只管挂载那一下；跟着数据变化反复跑的是 onUpdated 和 watch。'
+            },
+            {
+                id: 'B4', topic: 'B',
+                stem: '从寄件页切换到别的页面，哪个钩子会执行？',
+                options: [
+                    'onMounted',
+                    'onUpdated',
+                    'computed',
+                    'onUnmounted'
+                ],
+                answer: 3,
+                explain: '离开页面就是页面被卸载，对应 onUnmounted，清理定时器的代码就写在这里。'
+            },
+            {
+                id: 'B5', topic: 'B',
+                stem: '寄件页从打开到关闭，钩子的完整执行顺序是？',
+                options: [
+                    'setup → onMounted → onUnmounted',
+                    'onMounted → setup → onUnmounted',
+                    'setup → onUnmounted → onMounted',
+                    'onUnmounted → onMounted → setup'
+                ],
+                answer: 0,
+                explain: '先创建（setup 准备数据），再挂载（页面显示），最后卸载（离开页面）。'
+            },
+            {
+                id: 'B6', topic: 'B',
+                stem: '营业时钟每秒更新一次营业时间，onUpdated 的回调大概多久执行一次？',
+                options: [
+                    '一次都不执行',
+                    '差不多每秒一次',
+                    '只执行一次',
+                    '每分钟一次'
+                ],
+                answer: 1,
+                explain: '营业时间这个数据每秒变一次，页面每秒重新渲染一次，onUpdated 也就跟着每秒跑一次。'
+            },
+
+            /* ---------- C onMounted 与 DOM、初始化 ---------- */
+            {
+                id: 'C1', topic: 'C',
+                stem: '打开寄件页时想让重量输入框自动聚焦，inputRef.value.focus() 应该写在哪里？',
+                options: [
+                    'computed 里',
+                    'setup 顶层',
+                    'onMounted 里',
+                    'watch 里'
+                ],
+                answer: 2,
+                explain: '聚焦要求输入框已经在页面上，onMounted 执行时 DOM 已就绪，是做这类事的合适位置。'
+            },
+            {
+                id: 'C2', topic: 'C',
+                stem: '为什么把 inputRef.value.focus() 直接写在 setup 顶层会没效果？',
+                options: [
+                    'setup 执行时页面还没渲染，DOM 元素还不存在',
+                    'setup 里不能调用任何函数',
+                    'focus 是鼠标事件，不能用代码触发',
+                    '输入框必须手动绑定 focus 事件才行'
+                ],
+                answer: 0,
+                explain: 'setup 先跑、页面后渲染。setup 执行那一刻输入框还没出生，ref 里是 null，聚焦自然无效。'
+            },
+            {
+                id: 'C3', topic: 'C',
+                stem: '在 onMounted 里读取面单打印区域的宽度 divRef.value.offsetWidth，能拿到吗？',
+                options: [
+                    '拿不到，宽度要等用户拖动后才有',
+                    '能拿到，挂载完成后元素已经在页面上',
+                    '拿不到，宽度必须写在 watch 里',
+                    '只能在 click 事件里拿'
+                ],
+                answer: 1,
+                explain: 'onMounted 执行时页面已经真正显示，元素的宽高这些信息都能正常读取。'
+            },
+            {
+                id: 'C4', topic: 'C',
+                stem: '打开寄件页时要加载一次历史运单列表，这个动作的特点是？',
+                options: [
+                    '每次重量变化都要重新加载',
+                    '需要等用户手动触发',
+                    '必须写在 computed 里',
+                    '打开页面时只需要执行一次'
+                ],
+                answer: 3,
+                explain: '加载历史运单是「进入页面时做一次」的初始化动作，天然适合放在 onMounted。'
+            },
+            {
+                id: 'C5', topic: 'C',
+                stem: 'setup 顶层写 console.log(A)，onMounted 里写 console.log(B)，刷新页面后输出的顺序是？',
+                options: [
+                    'B 然后 A',
+                    '交替输出',
+                    'A 然后 B',
+                    '只输出 A'
+                ],
+                answer: 2,
+                explain: 'setup 先执行完，页面渲染完才轮到 onMounted，所以 A 在前 B 在后。'
+            },
+            {
+                id: 'C6', topic: 'C',
+                stem: '想让重量输入框初始就显示 1，下面哪种做法是对的？',
+                options: [
+                    '定义 ref 时直接写初始值 ref(1)',
+                    '必须在 onMounted 里手动赋值',
+                    '必须在 onUpdated 里赋值',
+                    'ref 没办法设初始值'
+                ],
+                answer: 0,
+                explain: 'ref 可以直接带初始值，跟 DOM 无关的初始数据在 setup 里就定好；onMounted 留给真正需要页面就绪后做的事。'
+            },
+
+            /* ---------- D 定时器与营业时钟 ---------- */
+            {
+                id: 'D1', topic: 'D',
+                stem: '营业时钟要每秒刷新一次时间，应该用哪个浏览器自带函数？',
+                options: [
+                    'setInterval，按固定间隔重复执行',
+                    'setTimeout，只执行一次',
+                    'clearInterval，负责停止',
+                    'new Date()，负责取时间'
+                ],
+                answer: 0,
+                explain: 'setInterval 每隔指定毫秒就执行一次回调，正好配合「每秒刷新」；setTimeout 只跑一次，clearInterval 是用来停的，new Date 只是取当前时间。'
+            },
+            {
+                id: 'D2', topic: 'D',
+                stem: '定时器回调里写 time.value = new Date().toLocaleTimeString()，页面上的时间会自动每秒更新吗？',
+                options: [
+                    '不会，必须手动刷新页面才能看到新时间',
+                    '不会，还需要手动调用一次渲染函数',
+                    '会，time 是 ref，值一变页面就自动跟着更新',
+                    '只在第一次显示，之后时间不再变化'
+                ],
+                answer: 2,
+                explain: '定时器回调里改的是 ref 的值，响应式系统自动把新时间刷到页面上——不需要任何手动刷新操作。'
+            },
+            {
+                id: 'D3', topic: 'D',
+                stem: 'setInterval(fn, 1000) 里的 1000 表示什么？',
+                options: [
+                    '总共执行 1000 次',
+                    '每隔 1000 毫秒执行一次，也就是 1 秒',
+                    '延迟 1000 秒后才执行',
+                    '最多运行 1000 秒'
+                ],
+                answer: 1,
+                explain: '第二个参数是间隔毫秒数，1000 毫秒就是 1 秒，所以营业时钟每秒走一格。'
+            },
+            {
+                id: 'D4', topic: 'D',
+                stem: '启动营业时钟的完整写法，下面哪个是对的？',
+                options: [
+                    'timer = setInterval(getTime(), 1000)',
+                    'timer = setInterval(function () { time.value = getTime() })',
+                    'timer = setInterval(1000, function () { time.value = getTime() })',
+                    'timer = setInterval(function () { time.value = getTime() }, 1000)'
+                ],
+                answer: 3,
+                explain: '间隔参数必须明确写出来，不写会变成近乎不停执行；getTime() 加括号又成了立刻执行；参数顺序是回调在前、间隔毫秒在后。'
+            },
+            {
+                id: 'D5', topic: 'D',
+                stem: '定时器编号 timer（setInterval 的返回值）需要用 ref 包起来吗？',
+                options: [
+                    '需要，所有变量都要用 ref 包起来',
+                    '不需要，它只是内部记号，不参与页面显示，用普通变量保存即可',
+                    '必须用 ref，否则 clearInterval 会报错',
+                    '只能存在 localStorage 里'
+                ],
+                answer: 1,
+                explain: 'ref 只服务于「要在页面上显示的数据」；定时器编号只在清理时用一下，普通变量就够了，别什么都往 ref 里塞。'
+            },
+            {
+                id: 'D6', topic: 'D',
+                stem: '同事写的营业时钟只刷新了一次就停了，代码是 timer = setTimeout(function () { time.value = getTime() }, 1000)，问题出在哪？',
+                options: [
+                    '1000 写成了毫秒，应该写成 1',
+                    'time.value 赋值写法不对',
+                    '用错了 API：setTimeout 只执行一次，重复执行要用 setInterval',
+                    '回调函数必须用箭头函数写'
+                ],
+                answer: 2,
+                explain: 'setTimeout 是「闹钟」，到点响一次就完；setInterval 是「每隔固定时间响一次」。要每秒刷新就得用 setInterval。'
+            },
+
+            /* ---------- E onUnmounted 与清理 ---------- */
+            {
+                id: 'E1', topic: 'E',
+                stem: '寄件页打开时启动了营业时钟定时器，用户切到别的页面后，如果代码里没有清理，会发生什么？',
+                options: [
+                    '定时器自动停止，浏览器会帮忙清理',
+                    '定时器还在后台每秒执行，白白消耗资源，还可能对已离开的页面继续赋值',
+                    '定时器会自己暂停，回来时继续',
+                    '页面会立刻报错崩溃'
+                ],
+                answer: 1,
+                explain: '浏览器不会自动帮你停定时器。页面卸载后定时器仍在跑，时间一长堆积起来页面就会越来越卡。'
+            },
+            {
+                id: 'E2', topic: 'E',
+                stem: '清理定时器的代码应该写在哪里？',
+                options: [
+                    'onMounted 里，启动和清理放在一起',
+                    'computed 里，让它自动算出该不该清理',
+                    'onUnmounted 里，页面卸载时执行清理',
+                    '不用写，定时器到时间会自己停'
+                ],
+                answer: 2,
+                explain: 'onUnmounted 在页面卸载时执行，正好用来做「收尾」：停定时器、解绑监听都在这里。setInterval 不清理是不会自己停的。'
+            },
+            {
+                id: 'E3', topic: 'E',
+                stem: 'timer 保存了定时器编号，停止它的正确写法是？',
+                options: [
+                    'stop(timer)',
+                    'clearInterval(timer)',
+                    'timer.stop()',
+                    'delete setInterval'
+                ],
+                answer: 1,
+                explain: 'clearInterval 接收 setInterval 返回的编号，找到对应的定时器停掉；setInterval 和 clearInterval 是一对，就像开灯和关灯。'
+            },
+            {
+                id: 'E4', topic: 'E',
+                stem: '用户反复进出寄件页 10 次，每次都启动定时器但从不清理，最后一次离开页面时后台有几个定时器还在跑？',
+                options: [
+                    '1 个，只保留最后一次的',
+                    '0 个，离开页面全部自动停了',
+                    '10 个，每次进入启动的都还在跑',
+                    '不确定，看运气'
+                ],
+                answer: 2,
+                explain: '每次进入页面都新开一个定时器，旧的没人清理就一直活着——这就是「定时器泄漏」，页面越用越卡的典型原因。'
+            },
+            {
+                id: 'E5', topic: 'E',
+                stem: '除了定时器，下面哪类东西在页面卸载时也需要清理？',
+                options: [
+                    '定义的 ref 数据，它们会自动回收，无需处理',
+                    'computed 计算属性',
+                    '给 window 添加的事件监听、还在进行中的网络请求等占用资源的操作',
+                    '模板里写的双大括号绑定'
+                ],
+                answer: 2,
+                explain: '凡是「占着资源持续工作」的东西——定时器、全局事件监听、未完成的请求——都应该在 onUnmounted 里收尾；ref 和 computed 由 Vue 自动管理。'
+            },
+            {
+                id: 'E6', topic: 'E',
+                stem: '下面这段代码有问题吗？onMounted(function () { timer = setInterval(tick, 1000); clearInterval(timer) })，问题在哪？',
+                options: [
+                    '没问题，启动完顺手清理，很规范',
+                    'clearInterval 写在了 onMounted 里，等于刚启动就停掉，时钟永远不会走',
+                    'timer 必须用 ref 包起来才能被清理',
+                    'tick 不能作为函数名'
+                ],
+                answer: 1,
+                explain: '启动和清理是一对反操作：启动放 onMounted（进页面时），清理放 onUnmounted（出页面时）。写在同一个钩子里等于自己跟自己打架。'
+            },
+
+            /* ---------- F 分工与常见错误 ---------- */
+            {
+                id: 'F1', topic: 'F',
+                stem: '打开寄件页时要先加载一次历史运单列表。这个动作最应该放在哪里？',
+                options: [
+                    'computed，因为历史运单也是数据',
+                    'watch，侦听运单列表的变化',
+                    'onMounted，进入页面时执行一次',
+                    'onUnmounted，离开页面前加载'
+                ],
+                answer: 2,
+                explain: '「进页面做一次」的初始化动作属于生命周期的事；computed 负责算值，watch 负责跟数据变化。'
+            },
+            {
+                id: 'F2', topic: 'F',
+                stem: '计算属性、侦听器、生命周期钩子三者的分工，下面说法对的是？',
+                options: [
+                    'computed 算值、watch 响应数据变化做事、生命周期钩子管页面出生到卸载各阶段',
+                    '三者功能一样，随便用哪个都行',
+                    'computed 负责定时器，watch 负责渲染',
+                    '生命周期钩子只在你写组件时才用得上'
+                ],
+                answer: 0,
+                explain: '三者各管一摊：算值找 computed，跟着数据变做事找 watch，页面阶段的动作（初始化、清理）找生命周期钩子。'
+            },
+            {
+                id: 'F3', topic: 'F',
+                stem: '代码里写成了 mounted(function () { startClock() })，运行时报 mounted is not defined，原因是什么？',
+                options: [
+                    '函数名 startClock 没定义',
+                    '组合式 API 里钩子名是 onMounted，必须先从 vue 引入再使用，mounted 不存在',
+                    '括号里的写法不对',
+                    'vue 没有安装成功'
+                ],
+                answer: 1,
+                explain: '组合式 API 的钩子都带 on 前缀。写 mounted 要么忘写 on，要么混进了选项式 API 的写法——两种风格别混用。'
+            },
+            {
+                id: 'F4', topic: 'F',
+                stem: '页面里直接写了 onMounted(...) 却忘了从 vue 引入，浏览器控制台会报什么？',
+                options: [
+                    'onMounted is not defined',
+                    '页面正常显示，没有影响',
+                    '只会报警告，功能不受影响',
+                    '定时器会自动启动'
+                ],
+                answer: 0,
+                explain: '和 ref、computed 一样，钩子也是从 vue 引入的名字，没引入就直接用会报「未定义」。'
+            },
+            {
+                id: 'F5', topic: 'F',
+                stem: '需求：进页面立刻显示当前时间，并且每秒自动刷新。下面的做法哪个是对的？',
+                options: [
+                    '交给 computed，让它每秒自动算出新时间',
+                    '在 onMounted 里先用 new Date() 显示一次，再启动 setInterval 每秒更新 time.value',
+                    '把 new Date() 直接写进模板的双大括号里，它自己会刷新',
+                    '用 watch 侦听时间变化，等时间变了再显示'
+                ],
+                answer: 1,
+                explain: 'computed 和模板都不会自己「动」，时间的跳动来自定时器。正确姿势：onMounted 里立刻显示一次并启动定时器，onUnmounted 里清理。'
+            },
+            {
+                id: 'F6', topic: 'F',
+                stem: '完整走一遍「打开寄件页 → 关闭寄件页」，setup、onMounted、onUnmounted 里分别写了 console.log(1)、console.log(2)、console.log(3)，输出顺序是？',
+                options: [
+                    '1、2、3',
+                    '2、1、3',
+                    '1、3、2',
+                    '3、2、1'
+                ],
+                answer: 0,
+                explain: '出生（setup）→ 挂载（onMounted）→ 卸载（onUnmounted），生命周期按时间顺序走，不会乱。'
+            }
+        ]
+    },
+    'p4-1': {
+        title: '组件注册',
+        topics: {
+            A: '组件是什么与为什么',
+            B: '定义组件：template 与 setup',
+            C: '全局注册 app.component',
+            D: '使用组件标签',
+            E: '组件隔离',
+            F: '分工与常见错误',
+            G: '全局注册与局部注册'
+        },
+        questions: [
+            /* ---------- A 组件是什么与为什么 ---------- */
+            {
+                id: 'A1', topic: 'A',
+                stem: '打卡墙页面上要放三张一模一样的打卡卡片，最该想到用组件的原因是？',
+                options: [
+                    '组件能让页面打开速度变快',
+                    '同样的结构写一遍就够，哪里要用就在哪里放一个标签',
+                    '组件能把页面样式自动变好看',
+                    '浏览器规定自定义内容必须用组件'
+                ],
+                answer: 1,
+                explain: '组件的核心价值是复用：一个打卡器只写一遍，要用几个就写几个标签，不用再把代码抄三遍。'
+            },
+            {
+                id: 'A2', topic: 'A',
+                stem: '导学案例里亲手验证了组件的两大好处，下面哪一组是对的？',
+                options: [
+                    '变快、变省钱',
+                    '自动排版、自动命名',
+                    '复用（写一次用多次）、隔离（各实例数据互不干扰）',
+                    '加密、压缩'
+                ],
+                answer: 2,
+                explain: '复用：count 只在模具里写了一次，却用在三个打卡器上；隔离：点第一个打卡器，第二个纹丝不动。'
+            },
+            {
+                id: 'A3', topic: 'A',
+                stem: '下面哪种内容最适合封装成组件？',
+                options: [
+                    '页面上重复出现、结构相同的块，比如三张打卡卡',
+                    '只出现一次的页面大标题',
+                    '页脚的一行备案号文字',
+                    '只弹一次的欢迎提示语'
+                ],
+                answer: 0,
+                explain: '组件适合「同样的东西要用很多次」的场景；只出现一次的内容，直接写在页面里更简单。'
+            },
+            {
+                id: 'A4', topic: 'A',
+                stem: '把组件理解成一样东西，最贴切的是？',
+                options: [
+                    '一段加密过的 HTML',
+                    '一种新的 CSS 样式',
+                    '浏览器自带的官方标签',
+                    '一副自带模板、数据和逻辑的「模具」，按它生成一个个独立的部分'
+                ],
+                answer: 3,
+                explain: '组件像模具：定义一次，每写一个标签就「印」出一个实例，每个实例都有自己的数据和行为。'
+            },
+            {
+                id: 'A5', topic: 'A',
+                stem: '不用组件时，三个打卡器要写 count1/count2/count3、add1/add2/add3 三套，最麻烦的是？',
+                options: [
+                    '变量名太长，打字慢',
+                    '同样的结构复制了三遍，以后改一处就得跟着改三处',
+                    '三套代码没法同时运行',
+                    '浏览器只认第一套代码'
+                ],
+                answer: 1,
+                explain: '重复三遍的真正代价是维护：改样式或逻辑要动三个地方，漏一处就出 bug。组件就是把「同样的东西」收敛成一份。'
+            },
+            {
+                id: 'A6', topic: 'A',
+                stem: '组件标签 <checkin-card> 和普通 HTML 标签（比如 <div>）最大的区别是？',
+                options: [
+                    '组件标签不用写闭合',
+                    '组件标签只能写在 script 里',
+                    '组件标签是注册后 Vue 认识的自定义标签，显示的是组件模具里的内容',
+                    '普通标签不能加 class，组件标签才能加'
+                ],
+                answer: 2,
+                explain: '<checkin-card> 不是浏览器自带的标签，Vue 从注册表里按名字找到组件，把模具内容渲染到这个位置；普通标签浏览器直接认识。'
+            },
+
+            /* ---------- B 定义组件 ---------- */
+            {
+                id: 'B1', topic: 'B',
+                stem: '定义一个打卡器组件 CheckinCard，下面哪种形状是正确的？',
+                options: [
+                    'const CheckinCard = { template: `……`, setup() { …… } }',
+                    'const CheckinCard = new Template("……")',
+                    'function CheckinCard() { return "<div>……</div>" }',
+                    'const CheckinCard = Vue.make("checkin-card")'
+                ],
+                answer: 0,
+                explain: '组件就是一个对象：template 写长什么样，setup 里写数据和逻辑。没有 new Template、Vue.make 这些东西。'
+            },
+            {
+                id: 'B2', topic: 'B',
+                stem: '组件对象里的 template 负责什么？',
+                options: [
+                    '负责向服务器要数据',
+                    '负责保存页面数据',
+                    '描述这个组件长什么样，里面写 HTML 结构和插值表达式',
+                    '负责把组件注册到页面上'
+                ],
+                answer: 2,
+                explain: 'template 是组件的「外观图纸」，写 HTML；数据和逻辑由组件自己的 setup 提供。'
+            },
+            {
+                id: 'B3', topic: 'B',
+                stem: '打卡器组件的 count 应该定义在哪里？',
+                options: [
+                    '写在页面的 setup 里，三个打卡器共用',
+                    '写在组件自己的 setup 里，每个实例生成时各有一份',
+                    '写在 template 字符串里',
+                    '写在 app.component 的第一个参数里'
+                ],
+                answer: 1,
+                explain: 'count 写进组件的 setup，每写一个 <checkin-card> 标签，就会生成一份自己的 count——这正是隔离的基础。'
+            },
+            {
+                id: 'B4', topic: 'B',
+                stem: '组件的模板为什么用反引号 ` 包起来？',
+                options: [
+                    '反引号能让代码运行更快',
+                    '这是 Vue 规定的装饰符号，没有实际作用',
+                    '反引号能把模板变成加密文字',
+                    '模板有很多行，反引号里可以直接换行写，不用拿加号拼接'
+                ],
+                answer: 3,
+                explain: '反引号是 JS 的模板字符串，天生支持多行，正适合写多行 HTML；普通引号想换行得一行行加号拼接。'
+            },
+            {
+                id: 'B5', topic: 'B',
+                stem: '组件 setup 里写了 const count = ref(0) 和 function add() { count.value++ }，模板想用到它们，最后还要做什么？',
+                options: [
+                    '什么都不用做，setup 里的东西模板自动都能用',
+                    '在 return 里把它们交出去，比如 return { count, add }',
+                    '把它们的名字抄进 template 里',
+                    '给每个名字前面加上 $ 符号'
+                ],
+                answer: 1,
+                explain: '和页面里的 setup 一样：return 是「交接单」，交出去的 count 和 add 模板才拿得到。'
+            },
+            {
+                id: 'B6', topic: 'B',
+                stem: '组件的 setup 里能不能用 ref？',
+                options: [
+                    '不能，组件里只能用普通变量',
+                    '只能用一个 ref，多了会冲突',
+                    '能，用法和页面里完全一样：count.value 更新，模板里 {{ count }} 显示',
+                    '能，但变量名必须叫 ref0、ref1'
+                ],
+                answer: 2,
+                explain: '组件的 setup 和页面的 setup 规则一致：ref 定义响应式数据，改值走 .value，用完记得 return。'
+            },
+
+            /* ---------- C 全局注册 ---------- */
+            {
+                id: 'C1', topic: 'C',
+                stem: '把组件 CheckinCard 注册成全局组件，下面哪种写法是正确的？',
+                options: [
+                    "app.component('checkin-card', CheckinCard)",
+                    'app.component(CheckinCard, "checkin-card")',
+                    'component.add("checkin-card")',
+                    'app.template("checkin-card", CheckinCard)'
+                ],
+                answer: 0,
+                explain: 'app.component 接两个参数：第一个是标签名（字符串），第二个是组件对象，顺序不能反。'
+            },
+            {
+                id: 'C2', topic: 'C',
+                stem: "app.component('checkin-card', CheckinCard) 的两个参数分别是什么？",
+                options: [
+                    '两个都是组件对象',
+                    '第一个是组件对象，第二个是页面元素的 id',
+                    '第一个是组件标签名，第二个是定义好的组件对象',
+                    '第一个是 CSS 类名，第二个是模板字符串'
+                ],
+                answer: 2,
+                explain: '先告诉 Vue「这个标签叫什么名字」，再给它「对应哪副模具」，之后页面里就能用这个标签了。'
+            },
+            {
+                id: 'C3', topic: 'C',
+                stem: '全局注册（app.component）的特点是？',
+                options: [
+                    '只能在定义它的那行代码附近使用',
+                    '注册一次之后，整个应用的页面里都能用这个组件标签',
+                    '每用一个标签就要重新注册一次',
+                    '注册完必须刷新浏览器才能生效'
+                ],
+                answer: 1,
+                explain: '全局注册等于「向整个应用登记」，登记一次到处能用。另一种按需登记的方式（局部注册）后面单独讲。'
+            },
+            {
+                id: 'C4', topic: 'C',
+                stem: "给组件取标签名，'checkin-card' 这种写法体现了什么习惯？",
+                options: [
+                    '全部用大写字母，更醒目',
+                    '可以用中文命名',
+                    '名字随意，不用和页面里写的标签保持一致',
+                    '小写字母，多个单词用中划线连接'
+                ],
+                answer: 3,
+                explain: '自定义组件标签习惯用「小写 + 中划线」，比如 checkin-card、todo-item，和 HTML 标签风格统一。'
+            },
+            {
+                id: 'C5', topic: 'C',
+                stem: 'app.component 这一行通常写在哪里？',
+                options: [
+                    'createApp 创建应用之后、mount 挂载之前——先注册，再挂载页面',
+                    '写在页面的 <body> 标签里',
+                    '写在组件自己的 template 字符串里',
+                    '写在 onMounted 的回调里'
+                ],
+                answer: 0,
+                explain: '标准顺序：createApp 创建应用 → app.component 注册组件 → mount 挂载。页面渲染时才能按名字找到组件。'
+            },
+            {
+                id: 'C6', topic: 'C',
+                stem: '定义好了 CheckinCard，但忘了写 app.component(...) 这一行，页面里的 <checkin-card> 会怎样？',
+                options: [
+                    '浏览器会自动猜出它是 CheckinCard 并显示',
+                    '照常显示，注册只是可写可不写的步骤',
+                    'Vue 不认识这个标签，这个位置不会显示组件内容',
+                    '页面直接报错，整页空白'
+                ],
+                answer: 2,
+                explain: '注册就是给 Vue「点名报到」。没报到的标签 Vue 不认识，不会渲染成组件，控制台还会给出未知标签的警告。'
+            },
+
+            /* ---------- D 使用组件标签 ---------- */
+            {
+                id: 'D1', topic: 'D',
+                stem: '组件注册好之后，页面上怎么使用打卡器组件？',
+                options: [
+                    '在 script 里调用 CheckinCard.render()',
+                    '像写普通标签一样，写 <checkin-card></checkin-card>',
+                    '在 CSS 里写 checkin-card { display: block }',
+                    '用 document.querySelector 手动创建'
+                ],
+                answer: 1,
+                explain: '全局注册后，把标签名当普通 HTML 标签写进页面模板，Vue 渲染时会把它换成组件模具的内容。'
+            },
+            {
+                id: 'D2', topic: 'D',
+                stem: '页面上要三个打卡器，用组件的写法应该怎么做？',
+                options: [
+                    '把组件的 template 复制三份',
+                    '把 setup 里的代码复制三份',
+                    '调用三次 app.component 注册三个组件',
+                    '模板里写三个 <checkin-card></checkin-card> 标签，模具不用动'
+                ],
+                answer: 3,
+                explain: '模具定义一次就够，要几个就写几个标签。对比导学里复制三套代码的写法，这就是复用的意义。'
+            },
+            {
+                id: 'D3', topic: 'D',
+                stem: '在页面 HTML 里使用组件标签，下面哪种写法是规范的？',
+                options: [
+                    '<checkin-card></checkin-card>，写成一对完整的开始和结束标签',
+                    '<checkin-card>，只写开始标签也可以',
+                    '<CHECKIN-CARD></CHECKIN-CARD>，全大写更醒目',
+                    '<checkin_card></checkin_card>，中划线换下划线也一样'
+                ],
+                answer: 0,
+                explain: '页面 HTML 里自定义标签要写完整的一对；名字必须和注册时一模一样，中划线也不能换成下划线。'
+            },
+            {
+                id: 'D4', topic: 'D',
+                stem: '组件标签 <checkin-card> 应该写在哪里？',
+                options: [
+                    '只能写在 script 的 setup 里',
+                    '必须写在单独的 CSS 文件里',
+                    '写在页面模板（比如 <div id="app"> 里）想显示打卡器的位置',
+                    '必须写在 app.component 的第一个参数里'
+                ],
+                answer: 2,
+                explain: '组件标签就是页面模板的一部分：标签摆在哪，打卡器就出现在哪。'
+            },
+            {
+                id: 'D5', topic: 'D',
+                stem: '页面里写了 <checkin-card>，Vue 是怎么找到对应组件的？',
+                options: [
+                    '按标签在页面里出现的先后顺序自动匹配',
+                    '按注册时的标签名匹配，页面里的标签名必须和注册名一样',
+                    '按 template 字符串的长短匹配',
+                    '随机挑一个已注册的组件'
+                ],
+                answer: 1,
+                explain: '注册时的名字就是「门牌号」：页面标签按名字找组件，名字对不上就找不到。'
+            },
+            {
+                id: 'D6', topic: 'D',
+                stem: '模板里写了三个 <checkin-card> 标签，页面上会出现什么？',
+                options: [
+                    '只出现一个打卡器，重复标签会被自动去掉',
+                    '三个标签互相覆盖，只剩最后一个',
+                    '暂时什么都没有，刷新一次才出现',
+                    '三个独立的打卡器实例，各占一个标签的位置'
+                ],
+                answer: 3,
+                explain: '写几个标签就生成几个实例。每个实例都按同一副模具「印」出来，但数据是各自独立的。'
+            },
+
+            /* ---------- E 组件隔离 ---------- */
+            {
+                id: 'E1', topic: 'E',
+                stem: '三个打卡器都由 CheckinCard 生成，点第一个的 +1 按钮，另外两个的次数会跟着变吗？',
+                options: [
+                    '会，三个一起加 1',
+                    '会，另外两个减 1 保持总数不变',
+                    '不会，每个打卡器有自己独立的 count，各管各的',
+                    '说不准，取决于浏览器'
+                ],
+                answer: 2,
+                explain: '这就是隔离：每个 <checkin-card> 标签生成实例时，都会拿到自己的一份 count，互不干扰。'
+            },
+            {
+                id: 'E2', topic: 'E',
+                stem: '「隔离」能成立的关键前提是什么？',
+                options: [
+                    '把 count 写在页面的 setup 里',
+                    'count 定义在组件自己的 setup 里，每个实例各生成一份',
+                    '给三个打卡器标签起三个不同的名字',
+                    '在 CSS 里给每个打卡器加不同的颜色'
+                ],
+                answer: 1,
+                explain: '数据写在谁的 setup 里就归谁所有：写进组件 setup，实例各自一份；写到外面就变成共享的了。'
+            },
+            {
+                id: 'E3', topic: 'E',
+                stem: '如果把 count 写到组件外面（页面 setup 里），让三个打卡器共用它，会看到什么现象？',
+                options: [
+                    '三个打卡器显示三个不同的数',
+                    '页面报错，一个都显示不出来',
+                    '只有第一个打卡器能点',
+                    '点任何一个，三个打卡器的数字一起变'
+                ],
+                answer: 3,
+                explain: '外面的 count 是大家共享的同一份数据，谁点都会改同一个数。导学里专门验证过这个反面现象。'
+            },
+            {
+                id: 'E4', topic: 'E',
+                stem: '模具里 count 只定义了一次，页面上写了三个 <checkin-card> 标签，运行时实际有几份 count？',
+                options: [
+                    '三份，每个实例各一份，互不相干',
+                    '一份，三个实例共用',
+                    '零份，count 只是摆设',
+                    '六份，每个实例分两份'
+                ],
+                answer: 0,
+                explain: '模具只有一份，但每个标签都会生成一个实例，setup 会各自执行一次，所以有几份 count。'
+            },
+            {
+                id: 'E5', topic: 'E',
+                stem: '导学里小V自动点了第一个打卡器 2 次、第二个 1 次、第三个没点，三个打卡器分别显示多少？',
+                options: [
+                    '三个都显示 3',
+                    '三个分别显示 2、1、0',
+                    '三个分别显示 1、1、1',
+                    '三个都显示 0'
+                ],
+                answer: 1,
+                explain: '各点各的、各管各的：第一份 count 加了 2，第二份加了 1，第三份没动——这正是隔离的表现。'
+            },
+            {
+                id: 'E6', topic: 'E',
+                stem: '隔离给页面带来的直接好处是？',
+                options: [
+                    '页面加载速度提高三倍',
+                    '从此不用再写 HTML',
+                    '每个打卡器的数据互不干扰，点哪个只更新哪个，不会误伤别的',
+                    '组件里的代码自动加密'
+                ],
+                answer: 2,
+                explain: '隔离保证一个实例的操作只影响自己。多个相同的组件放在同一页，也能安然共处。'
+            },
+
+            /* ---------- F 分工与常见错误 ---------- */
+            {
+                id: 'F1', topic: 'F',
+                stem: '组件模板里的 {{ count }} 显示的是哪个 count？',
+                options: [
+                    '页面 setup 里定义的 count',
+                    '组件自己 setup 里 return 出去的 count',
+                    'app.component 第一个参数里写的名字',
+                    '浏览器全局的 count 变量'
+                ],
+                answer: 1,
+                explain: '组件模板只认自己组件 setup return 出来的数据，不会跑到页面 setup 里去找。'
+            },
+            {
+                id: 'F2', topic: 'F',
+                stem: '组件的 add 写成 function add() { count++ }，漏了 .value，点按钮会怎样？',
+                options: [
+                    '次数正常加 1',
+                    '页面立刻报错白屏',
+                    '次数一次加 10',
+                    '次数不变、页面也不更新，count 被当成了普通变量'
+                ],
+                answer: 3,
+                explain: 'ref 的读写必须走 .value。漏了 .value 改的只是普通变量，页面不会响应——和页面里的规则一样。'
+            },
+            {
+                id: 'F3', topic: 'F',
+                stem: "注册的名字是 'checkin-card'，页面里却写成了 <CheckinCard></CheckinCard>，会怎样？",
+                options: [
+                    '名字对不上，Vue 找不到组件，这个位置不显示内容',
+                    'Vue 自动忽略大小写，照常显示',
+                    '会显示两个打卡器',
+                    '显示一个空白边框的打卡器'
+                ],
+                answer: 0,
+                explain: '标签名要和注册名完全一致才找得到组件。页面 HTML 里的标签会被当成小写处理，大驼峰写法对不上 checkin-card。'
+            },
+            {
+                id: 'F4', topic: 'F',
+                stem: '组件 setup 里定义了 count 和 add，但 return 时漏掉了 count，页面会怎样？',
+                options: [
+                    '正常显示，return 少一样没关系',
+                    '三个打卡器共享同一个数字',
+                    '模板拿不到 count，数字显示不出来',
+                    '打卡器会变成页面标题'
+                ],
+                answer: 2,
+                explain: 'return 是 setup 和模板之间的「交接单」，少交一样，模板就少一样可用的东西。'
+            },
+            {
+                id: 'F5', topic: 'F',
+                stem: '用了组件之后，页面和组件各自的分工是？',
+                options: [
+                    '页面负责摆几个标签（要几个打卡器、放哪里），组件负责打卡器内部长什么样、怎么运作',
+                    '页面负责所有数据和逻辑，组件只负责显示文字',
+                    '组件负责整页布局，页面只管点击事件',
+                    '两者没有分工，随便谁写都一样'
+                ],
+                answer: 0,
+                explain: '组件把「内部的事」打包好，页面只管放标签决定数量和位置。分工清楚，复用才顺。'
+            },
+            {
+                id: 'F6', topic: 'F',
+                stem: '要给打卡墙加第四个打卡器，用组件的写法需要做什么？',
+                options: [
+                    '把 CheckinCard 的 template 加长一段',
+                    '把 app.component 再执行一遍',
+                    '模板里多写一个 <checkin-card></checkin-card>，其他什么都不用改',
+                    '新建一个 CheckinCard4 组件，把代码再抄一份'
+                ],
+                answer: 2,
+                explain: '模具不动，多一个标签就多一个实例——这正是和「复制三套代码」最大的区别。'
+            },
+
+            /* ---------- G 全局注册与局部注册 ---------- */
+            {
+                id: 'G1', topic: 'G',
+                stem: '局部注册是把组件登记到哪里？',
+                options: [
+                    '用到它的那个组件自己的 components 选项里',
+                    '也是 app.component，只是写在页面的最后面',
+                    '写在组件 template 字符串的第一行',
+                    '写在 <head> 标签里'
+                ],
+                answer: 0,
+                explain: '局部注册不走 app.component，而是在用到它的组件定义里加一个 components 选项，登记给「这一个组件」。'
+            },
+            {
+                id: 'G2', topic: 'G',
+                stem: '用局部注册登记的打卡器组件，能在哪里使用？',
+                options: [
+                    '整个应用里随便哪个页面都能用',
+                    '只能在浏览器控制台里用',
+                    '只能在登记了它的那个组件的模板里用',
+                    '用之前每次都要重新定义一遍组件'
+                ],
+                answer: 2,
+                explain: '局部注册是「给谁登记给谁用」：登记在 A 组件里，就只有 A 的模板能用；别的组件要用，得各自登记。'
+            },
+            {
+                id: 'G3', topic: 'G',
+                stem: '什么情况下更适合用局部注册？',
+                options: [
+                    '全站到处都要用的组件',
+                    '只在个别页面里用的组件，按需登记，不必把所有组件都挂到全局',
+                    '需要跨页面共享数据的组件',
+                    '想让标签名每次都不同的组件'
+                ],
+                answer: 1,
+                explain: '只在个别地方用的组件用局部注册，按需登记更清爽；全局注册留给到处都要用的通用组件。'
+            },
+            {
+                id: 'G4', topic: 'G',
+                stem: '局部注册的 components 选项里，登记的内容是什么形状？',
+                options: [
+                    "键是标签名，值是组件对象，比如 components: { 'checkin-card': CheckinCard }",
+                    "一串标签名字符串，比如 components: ['checkin-card']",
+                    '组件对象数组，比如 components: [CheckinCard]',
+                    '一段模板字符串，比如 components: `<checkin-card/>`'
+                ],
+                answer: 0,
+                explain: 'components 是个对象：键写页面里要用的标签名，值写定义好的组件对象，和 app.component 的两个参数一一对应。'
+            },
+            {
+                id: 'G5', topic: 'G',
+                stem: '下面哪一行代码是全局注册？',
+                options: [
+                    "components: { 'checkin-card': CheckinCard }",
+                    'const CheckinCard = { template: `……` }',
+                    'const count = ref(0)',
+                    "app.component('checkin-card', CheckinCard)"
+                ],
+                answer: 3,
+                explain: '挂在 app 上登记的是全局注册；写进 components 选项的是局部注册；定义组件对象和定义 ref 都不是注册。'
+            },
+            {
+                id: 'G6', topic: 'G',
+                stem: '关于全局注册和局部注册的区别，下面说法哪个是对的？',
+                options: [
+                    '两种写法完全一样，混着用没有任何区别',
+                    '局部注册也是写 app.component，只是函数名不同',
+                    '全局登记在应用（app）上，哪里都能用；局部登记在某个组件的 components 里，只在它里面能用',
+                    '全局注册的组件只能用一次，局部注册的才能重复用'
+                ],
+                answer: 2,
+                explain: '区别就在登记的位置和能用的范围：登记在 app 上到处能用，登记在某个组件里只有它自己能用。'
+            }
+        ]
+    }
+};

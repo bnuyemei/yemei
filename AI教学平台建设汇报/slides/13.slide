@@ -1,0 +1,48 @@
+<Slide notes={`我特别想说明可复制的是什么。不是把这一个课件再复制五份，而是内容配置和规则分离：换一个任务，主要替换六关数据、题库、思政素材和导学剧本，页面与评测流程不用重写；服务端按任务编号和模块编号通用处理，数据表也带这两个字段，所以记录可以累积。模型默认关闭，走本地规则库也能完整运行，不依赖外网。同时我也要把边界讲清楚：目前只有计算属性这一个任务开放，其他任务还没有实现，那是下一步，不是已经建成的成果。`} style={{ width: '1280px', height: '720px', padding: '60px', background: '#FFFFFF', flexDirection: 'column' }}>
+    <Box style={{ position: 'absolute', bottom: 28, left: 60, right: 60, flexDirection: 'row', justifyContent: 'space-between' }}>
+        <Text style={{ fontSize: 14, color: '#666666' }}>4A+思政 · 计算属性任务 · 平台建设汇报</Text>
+        <Text style={{ fontSize: 14, color: '#666666' }}>13</Text>
+    </Box>
+    <Box style={{ height: 62, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#1A3358' }}>内容与规则分离，是这套模式可复制到其他任务的关键</Text>
+        <Text style={{ fontSize: 15, color: '#234B80', marginTop: 8 }}>05 落地与推广机制</Text>
+    </Box>
+    <Box style={{ height: 1, background: '#D3DBE5', marginTop: 16, marginBottom: 22 }} />
+    <Box style={{ height: 478, flexDirection: 'column', gap: 16 }}>
+        <Box style={{ height: 28, justifyContent: 'center' }}>
+            <Text style={{ fontSize: 18, color: '#666666' }}>推广的前提是把可变的部分收在配置里，把不变的部分固化在规则里。</Text>
+        </Box>
+        <Box style={{ height: 276, flexDirection: 'column', gap: 16 }}>
+            <Box style={{ height: 130, flexDirection: 'row', gap: 16 }}>
+                <Box style={{ width: 572, height: 130, background: '#FFFFFF', border: '1px solid #D3DBE5', borderRadius: 10, padding: 14, gap: 8 }}>
+                    <Box style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}><Box style={{ width: 28, height: 28, borderRadius: 6, background: '#234B80', justifyContent: 'center', alignItems: 'center' }}><Text style={{ fontSize: 15, color: '#FFFFFF' }}>1</Text></Box><Text style={{ fontSize: 19, fontWeight: 'bold', color: '#1A3358' }}>内容可配置</Text></Box>
+                    <Text style={{ fontSize: 16, color: '#26282E' }}>替换六关数据、题库、思政素材与导学剧本</Text>
+                    <Text style={{ fontSize: 15, color: '#666666' }}>五个页面结构与交互方式保持不变</Text>
+                </Box>
+                <Box style={{ width: 572, height: 130, background: '#FFFFFF', border: '1px solid #D3DBE5', borderRadius: 10, padding: 14, gap: 8 }}>
+                    <Box style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}><Box style={{ width: 28, height: 28, borderRadius: 6, background: '#234B80', justifyContent: 'center', alignItems: 'center' }}><Text style={{ fontSize: 15, color: '#FFFFFF' }}>2</Text></Box><Text style={{ fontSize: 19, fontWeight: 'bold', color: '#1A3358' }}>规则可复用</Text></Box>
+                    <Text style={{ fontSize: 16, color: '#26282E' }}>服务端按任务编号与模块编号通用处理</Text>
+                    <Text style={{ fontSize: 15, color: '#666666' }}>解锁、星级、抽题、判分规则与题目内容解耦</Text>
+                </Box>
+            </Box>
+            <Box style={{ height: 130, flexDirection: 'row', gap: 16 }}>
+                <Box style={{ width: 572, height: 130, background: '#FFFFFF', border: '1px solid #D3DBE5', borderRadius: 10, padding: 14, gap: 8 }}>
+                    <Box style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}><Box style={{ width: 28, height: 28, borderRadius: 6, background: '#4A73A8', justifyContent: 'center', alignItems: 'center' }}><Text style={{ fontSize: 15, color: '#FFFFFF' }}>3</Text></Box><Text style={{ fontSize: 19, fontWeight: 'bold', color: '#1A3358' }}>数据可沉淀</Text></Box>
+                    <Text style={{ fontSize: 16, color: '#26282E' }}>数据表带任务与模块字段，可同表累积</Text>
+                    <Text style={{ fontSize: 15, color: '#666666' }}>提交、提示、测评、思政记录分表存放</Text>
+                </Box>
+                <Box style={{ width: 572, height: 130, background: '#FFFFFF', border: '1px solid #D3DBE5', borderRadius: 10, padding: 14, gap: 8 }}>
+                    <Box style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}><Box style={{ width: 28, height: 28, borderRadius: 6, background: '#4A73A8', justifyContent: 'center', alignItems: 'center' }}><Text style={{ fontSize: 15, color: '#FFFFFF' }}>4</Text></Box><Text style={{ fontSize: 19, fontWeight: 'bold', color: '#1A3358' }}>模型可开关</Text></Box>
+                    <Text style={{ fontSize: 16, color: '#26282E' }}>默认本地规则库，不联网也能完整运行</Text>
+                    <Text style={{ fontSize: 15, color: '#666666' }}>教师按需配置兼容模型与每日调用配额</Text>
+                </Box>
+            </Box>
+        </Box>
+        <Box style={{ height: 60, background: '#F4F4F4', borderLeft: '4px solid #666666', borderRadius: 6, paddingLeft: 20, paddingRight: 20, justifyContent: 'center' }}>
+            <Text style={{ fontSize: 17, color: '#26282E', fontWeight: 'bold' }}>边界说明：当前仅 p3-1 五个模块开放，其余任务在配置中仍未开放，属于下一步工作。</Text>
+        </Box>
+        <Box style={{ height: 58, background: '#EAF0F7', borderLeft: '4px solid #234B80', borderRadius: 6, paddingLeft: 20, paddingRight: 20, justifyContent: 'center' }}>
+            <Text style={{ fontSize: 19, color: '#1A3358', fontWeight: 'bold' }}>能复制的是结构与规则，不是某一页课件；换任务主要是换内容配置。</Text>
+        </Box>
+    </Box>
+</Slide>

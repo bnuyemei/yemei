@@ -1,0 +1,15 @@
+<Slide notes={`我的汇报就到这里。一句话概括：我们把计算属性这一个任务，做成了导学、助学、助训、拓学、思政五个可用环节，并把内容、评测和数据沉淀成了可以迁移的结构。接下来如果这个方向得到认可，下一步就是按同样的结构把侦听器和生命周期两个任务补齐。谢谢。`} style={{ width: '1280px', height: '720px', padding: '0px', background: '#FFFFFF', position: 'relative' }}>
+    <Box style={{ position: 'absolute', left: 0, top: 0, width: 14, height: 720, background: '#234B80' }} />
+    <Box style={{ position: 'absolute', left: 120, top: 222, width: 1040, flexDirection: 'column', gap: 44 }}>
+        <Text style={{ fontSize: 52, fontWeight: 'bold', color: '#1A3358', lineHeight: 1.25 }}>把一次课堂实践，<br />做成一套可复制的配置</Text>
+        <Box style={{ width: 720, height: 1, background: '#D3DBE5' }} />
+        <Box style={{ flexDirection: 'row', gap: 18, alignItems: 'center' }}>
+            <Box style={{ width: 46, height: 46, borderRadius: 23, background: '#234B80', justifyContent: 'center', alignItems: 'center' }}><Text style={{ fontSize: 14, color: '#FFFFFF' }}>导学</Text></Box>
+            <Box style={{ width: 46, height: 46, borderRadius: 23, background: '#4A73A8', justifyContent: 'center', alignItems: 'center' }}><Text style={{ fontSize: 14, color: '#FFFFFF' }}>助学</Text></Box>
+            <Box style={{ width: 46, height: 46, borderRadius: 23, background: '#4A73A8', justifyContent: 'center', alignItems: 'center' }}><Text style={{ fontSize: 14, color: '#FFFFFF' }}>助训</Text></Box>
+            <Box style={{ width: 46, height: 46, borderRadius: 23, background: '#4A73A8', justifyContent: 'center', alignItems: 'center' }}><Text style={{ fontSize: 14, color: '#FFFFFF' }}>拓学</Text></Box>
+            <Box style={{ width: 46, height: 46, borderRadius: 23, background: '#1A3358', justifyContent: 'center', alignItems: 'center' }}><Text style={{ fontSize: 14, color: '#FFFFFF' }}>思政</Text></Box>
+            <Text style={{ fontSize: 20, color: '#666666', marginLeft: 14 }}>谢谢</Text>
+        </Box>
+    </Box>
+</Slide>

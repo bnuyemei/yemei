@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI协同前端框架开发实战 · 学习系统</title>
+<script>
+/* 已登录用户直接进课程地图，避免登录页先渲染再跳转的闪现 */
+try {
+    if (JSON.parse(localStorage.getItem('wb_student') || 'null')) location.replace('/course.html');
+} catch (e) {}
+</script>
+<link rel="stylesheet" href="/css/main.css?v=29" />
+</head>
+<body>
+<div id="app" v-cloak>
+
+    <!-- ============ 登录页 ============ -->
+    <div class="login-wrap">
+        <div class="login-card">
+            <div class="logo">小V智学 · Vue 前端开发</div>
+            <h1>AI协同前端框架开发实战</h1>
+            <p class="desc">输入姓名和学号进入课程。导学、理论测评、编码闯关，跟着课程地图一步步学习。</p>
+            <label>姓名</label>
+            <input v-model="loginName" placeholder="例如：张三" @keyup.enter="doLogin" />
+            <label>学号</label>
+            <input v-model="loginNo" placeholder="例如：20260101" @keyup.enter="doLogin" />
+            <!-- 班级暂时隐藏（不收集也不覆盖库里的班级），需要时取消下面两行注释即可 -->
+            <!--
+            <label>班级（选填）</label>
+            <input v-model="loginClass" placeholder="例如：2026级旅游1班" @keyup.enter="doLogin" />
+            -->
+            <button class="go" :disabled="!canLogin" @click="doLogin">{{ logging ? '正在进入…' : '进入课程' }}</button>
+            <div class="err">{{ loginErr }}</div>
+            <div style="text-align:right;">
+                <button class="link-btn" @click="teacherOpen = true">教师入口</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 教师口令弹框 -->
+    <div v-if="teacherOpen" class="mask" @click.self="teacherOpen = false">
+        <div class="dialog">
+            <h3>教师入口</h3>
+            <p>请输入教师口令</p>
+            <input v-model="teacherPwd" type="password" placeholder="请输入口令" @keyup.enter="teacherLogin" />
+            <div class="msg-err">{{ teacherErr }}</div>
+            <div class="acts">
+                <button class="btn line" @click="teacherOpen = false">取消</button>
+                <button class="btn primary" @click="teacherLogin">进入</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" :class="{ show: toastShow }">{{ toastText }}</div>
+</div>
+
+<script src="/vue.global.js"></script>
+<script src="/js/levels.js?v=12"></script>
+<script src="/js/runner.js?v=12"></script>
+<script src="/js/track.js?v=2"></script>
+<script src="/js/app.js?v=17"></script>
+</body>
+</html>

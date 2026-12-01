@@ -1,0 +1,62 @@
+<Slide notes={`我在代码里看到的是四个很具体的教学难题，平台没有绕开它们。学生能读懂买苹果的例子，但运费一改就漏掉另外两处金额，所以导学专门设计了支付校验。输出正确不代表真正理解响应性，所以评测不是比对字符串，而是真实挂载 Vue 之后改数据、读页面。答疑最容易直接给答案，于是我们写了三套提示纪律，并用星级约束提示级别。教师要看到的是过程，不是只有一个分数，所以提交代码、提示级别和错题都被记录并可导出。`} style={{ width: '1280px', height: '720px', padding: '60px', background: '#FFFFFF', flexDirection: 'column' }}>
+    <Box style={{ position: 'absolute', bottom: 28, left: 60, right: 60, flexDirection: 'row', justifyContent: 'space-between' }}>
+        <Text style={{ fontSize: 14, color: '#666666' }}>4A+思政 · 计算属性任务 · 平台建设汇报</Text>
+        <Text style={{ fontSize: 14, color: '#666666' }}>04</Text>
+    </Box>
+    <Box style={{ height: 62, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#1A3358' }}>四个教学难点被直接写进平台规则，而不是停留在口号</Text>
+        <Text style={{ fontSize: 15, color: '#234B80', marginTop: 8 }}>01 背景与痛点</Text>
+    </Box>
+    <Box style={{ height: 1, background: '#D3DBE5', marginTop: 16, marginBottom: 22 }} />
+    <Box style={{ height: 478, flexDirection: 'column', gap: 18 }}>
+        <Box style={{ height: 388, flexDirection: 'column', gap: 12 }}>
+            <Box style={{ height: 88, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+                <Box style={{ width: 400, height: 88, background: '#F4F4F4', borderRadius: 8, padding: 14, justifyContent: 'center', gap: 6 }}>
+                    <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#26282E' }}>同一算式写三处，改一处漏两处</Text>
+                    <Text style={{ fontSize: 16, color: '#666666' }}>学生看懂案例，不等于会维护代码</Text>
+                </Box>
+                <Box style={{ width: 60, justifyContent: 'center', alignItems: 'center' }}><FAIcon name='arrow-right' style={{ fill: '#82A1C4', width: 30, height: 30 }} /></Box>
+                <Box style={{ width: 646, height: 88, background: '#FFFFFF', border: '1px solid #D3DBE5', borderRadius: 8, padding: 14, justifyContent: 'center', gap: 6 }}>
+                    <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#234B80' }}>导学：买苹果三处金额 + 支付校验</Text>
+                    <Text style={{ fontSize: 16, color: '#666666' }}>运费规则改为 6 + 斤数×3，支付时比对三处金额是否一致</Text>
+                </Box>
+            </Box>
+            <Box style={{ height: 88, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+                <Box style={{ width: 400, height: 88, background: '#F4F4F4', borderRadius: 8, padding: 14, justifyContent: 'center', gap: 6 }}>
+                    <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#26282E' }}>输出对了，不等于掌握响应性</Text>
+                    <Text style={{ fontSize: 16, color: '#666666' }}>静态比对无法判断依赖是否成立</Text>
+                </Box>
+                <Box style={{ width: 60, justifyContent: 'center', alignItems: 'center' }}><FAIcon name='arrow-right' style={{ fill: '#82A1C4', width: 30, height: 30 }} /></Box>
+                <Box style={{ width: 646, height: 88, background: '#FFFFFF', border: '1px solid #D3DBE5', borderRadius: 8, padding: 14, justifyContent: 'center', gap: 6 }}>
+                    <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#234B80' }}>助训：真实挂载 Vue，改数据读 DOM</Text>
+                    <Text style={{ fontSize: 16, color: '#666666' }}>评测先验证反应性，再逐条跑用例，两者都通过才算过关</Text>
+                </Box>
+            </Box>
+            <Box style={{ height: 88, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+                <Box style={{ width: 400, height: 88, background: '#F4F4F4', borderRadius: 8, padding: 14, justifyContent: 'center', gap: 6 }}>
+                    <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#26282E' }}>答疑一问就直接给完整答案</Text>
+                    <Text style={{ fontSize: 16, color: '#666666' }}>提示越过思考，练习就失去意义</Text>
+                </Box>
+                <Box style={{ width: 60, justifyContent: 'center', alignItems: 'center' }}><FAIcon name='arrow-right' style={{ fill: '#82A1C4', width: 30, height: 30 }} /></Box>
+                <Box style={{ width: 646, height: 88, background: '#FFFFFF', border: '1px solid #D3DBE5', borderRadius: 8, padding: 14, justifyContent: 'center', gap: 6 }}>
+                    <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#234B80' }}>三套 Prompt 纪律 + 三级提示与星级约束</Text>
+                    <Text style={{ fontSize: 16, color: '#666666' }}>2 级提示降为 2 星、3 级降为 1 星，过关判定始终走本地评测</Text>
+                </Box>
+            </Box>
+            <Box style={{ height: 88, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+                <Box style={{ width: 400, height: 88, background: '#F4F4F4', borderRadius: 8, padding: 14, justifyContent: 'center', gap: 6 }}>
+                    <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#26282E' }}>教师只看到分数，看不到过程</Text>
+                    <Text style={{ fontSize: 16, color: '#666666' }}>讲评缺少可定位的证据</Text>
+                </Box>
+                <Box style={{ width: 60, justifyContent: 'center', alignItems: 'center' }}><FAIcon name='arrow-right' style={{ fill: '#82A1C4', width: 30, height: 30 }} /></Box>
+                <Box style={{ width: 646, height: 88, background: '#FFFFFF', border: '1px solid #D3DBE5', borderRadius: 8, padding: 14, justifyContent: 'center', gap: 6 }}>
+                    <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#234B80' }}>教师端：逐生代码、提示级别、错题考点、CSV 导出</Text>
+                    <Text style={{ fontSize: 16, color: '#666666' }}>把学习过程留成可查看、可导出的记录</Text>
+                </Box>
+            </Box>
+        </Box>
+        <Box style={{ height: 60, background: '#EAF0F7', borderLeft: '4px solid #234B80', borderRadius: 6, paddingLeft: 20, paddingRight: 20, justifyContent: 'center' }}>
+            <Text style={{ fontSize: 19, color: '#1A3358', fontWeight: 'bold' }}>这四个难点决定了平台的设计顺序：先造问题，再验理解，最后留过程。</Text>
+        </Box>
+    </Box>
+</Slide>

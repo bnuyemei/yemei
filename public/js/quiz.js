@@ -1,0 +1,502 @@
+/* 助学页：① 技能点学习（小V逐行写代码剧本） ② 理论测评 */
+const { createApp, reactive, ref, nextTick } = window.Vue;
+
+const LETTERS = ['A', 'B', 'C', 'D'];
+
+/* 各小节的页面文案与考点名称，按 ?section= 参数切换 */
+const SECTION_META = {
+    'p3-1': {
+        title: '计算属性',
+        crumb: '项目3 计算属性、侦听器、生命周期（快递驿站寄件业务办理） › 任务1 计算属性（面单费用自动核算） › 助学',
+        tagline: '只读计算属性专项'
+    },
+    'p3-2': {
+        title: '侦听器',
+        crumb: '项目3 计算属性、侦听器、生命周期（快递驿站寄件业务办理） › 任务2 侦听器（超重与保价实时提醒） › 助学',
+        tagline: 'watch · immediate · deep · watchEffect 专项'
+    },
+    'p3-3': {
+        title: '生命周期函数',
+        crumb: '项目3 计算属性、侦听器、生命周期（快递驿站寄件业务办理） › 任务3 生命周期函数（寄件页初始化与营业时钟） › 助学',
+        tagline: 'onMounted · onUpdated · onUnmounted · 定时器营业时钟专项'
+    },
+    'p4-1': {
+        title: '组件注册',
+        crumb: '项目4 组件（运单卡片组件封装） › 任务1 组件注册（打卡器组件封装） › 助学',
+        tagline: '组件定义 · 全局注册 · 组件隔离专项'
+    }
+};
+
+const TOPIC_NAMES = {
+    'p3-1': {
+        A: '基本写法与返回值',
+        B: '缓存与依赖追踪',
+        C: 'computed 与 methods',
+        D: 'computed 与 ref、.value',
+        E: '计算属性依赖计算属性',
+        F: '模板绑定与常见错误'
+    },
+    'p3-2': {
+        A: '基本写法与回调参数',
+        B: '触发时机与执行规律',
+        C: 'watch 与 computed 的分工',
+        D: '侦听目标与 .value',
+        E: 'immediate、deep 与多源侦听',
+        F: 'watchEffect 与常见错误'
+    },
+    'p3-3': {
+        A: '基本写法与回调函数',
+        B: '执行时机与顺序',
+        C: 'onMounted 与 DOM、初始化',
+        D: '定时器与营业时钟',
+        E: 'onUnmounted 与清理',
+        F: '分工与常见错误'
+    },
+    'p4-1': {
+        A: '组件是什么与为什么',
+        B: '定义组件：template 与 setup',
+        C: '全局注册 app.component',
+        D: '使用组件标签',
+        E: '组件隔离',
+        F: '分工与常见错误',
+        G: '全局注册与局部注册'
+    }
+};
+
+function readStudent() {
+    try {
+        return JSON.parse(localStorage.getItem('wb_student') || 'null');
+    } catch (e) {
+        return null;
+    }
+}
+
+function esc(s) {
+    return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+}
+
+function fmt(s) {
+    let t = esc(s);
+    t = t.replace(/`([^`]+)`/g, '<code>$1</code>');
+    t = t.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    return t.replace(/\n/g, '<br>');
+}
+
+/* 打字机未完成时，避免把半截 ** 显示出来 */
+function fmtPlain(s) {
+    return esc(s).replace(/\n/g, '<br>');
+}
+
+async function postJSON(url, body) {
+    const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body || {})
+    });
+    let data = {};
+    try {
+        data = await res.json();
+    } catch (e) {
+        data = { ok: false, message: '服务返回异常（' + res.status + '）' };
+    }
+    return data;
+}
+
+createApp({
+    setup() {
+        const params = new URLSearchParams(location.search);
+        const sectionId = params.get('section') || 'p3-1';
+
+        /* 三段式模式：默认落在技能点学习 */
+        const mode = ref('learn');
+        const modeTitle = ref('技能点学习');
+        const studyMod = window.StudyModule ? window.StudyModule.create(sectionId) : null;
+
+        function switchMode(m) {
+            if (mode.value === m) return;
+            mode.value = m;
+            modeTitle.value = m === 'learn' ? '技能点学习' : '理论测评';
+            document.title = modeTitle.value + ' · ' + (SECTION_META[sectionId] || SECTION_META['p3-1']).title;
+            if (window.track) window.track.action('assist_mode_' + m, sectionId);
+            if (m === 'learn' && studyMod) studyMod.begin();
+            if (m === 'quiz' && !state.started && state.student) start();
+        }
+
+        const flowEl = ref(null);
+        let msgSeq = 0;
+        let runId = 0;
+
+        const state = reactive({
+            student: readStudent(),
+            sectionId,
+            sectionMeta: SECTION_META[sectionId] || SECTION_META['p3-1'],
+            started: false,
+            finished: false,
+            busy: false,
+            index: 0,
+            total: 10,
+            answeredCount: 0,
+            score: 0,
+            quizId: '',
+            messages: [],
+            questions: [],
+            errorText: '',
+            letters: LETTERS,
+            wrongCount: 0
+        });
+
+        async function loadWrongCount() {
+            if (!state.student) return;
+            try {
+                const res = await fetch('/api/wrong/list?studentId=' + state.student.id);
+                const data = await res.json();
+                if (!data.ok) return;
+                const sec = (data.sections || []).find(function (s) { return s.sectionId === sectionId; });
+                state.wrongCount = sec ? sec.count : 0;
+            } catch (e) {
+                state.wrongCount = 0;
+            }
+        }
+
+        function wait(ms) {
+            return new Promise(function (resolve) {
+                setTimeout(resolve, ms);
+            });
+        }
+
+        function scrollBottom() {
+            nextTick(function () {
+                const el = flowEl.value;
+                if (el) el.scrollTop = el.scrollHeight;
+            });
+        }
+
+        function findMsg(id) {
+            return state.messages.find(function (x) { return x.id === id; });
+        }
+
+        /* 教练侧逐字输出 */
+        function typeText(text) {
+            // 埋点：小V每说一个气泡记 1 次对话（助学页台词均为预设）
+            if (window.track) window.track.dialogue('assist', 'preset', sectionId);
+            const rid = runId;
+            const msg = { id: ++msgSeq, kind: 'text', text: '', typing: true };
+            state.messages.push(msg);
+            scrollBottom();
+            return new Promise(function (resolve) {
+                let shown = 0;
+                const total = text.length;
+                const timer = setInterval(function () {
+                    if (rid !== runId) {
+                        clearInterval(timer);
+                        resolve();
+                        return;
+                    }
+                    const m = findMsg(msg.id);
+                    if (!m) {
+                        clearInterval(timer);
+                        resolve();
+                        return;
+                    }
+                    shown = Math.min(total, shown + 2);
+                    m.text = text.slice(0, shown);
+                    scrollBottom();
+                    if (shown >= total) {
+                        m.text = text;
+                        m.typing = false;
+                        clearInterval(timer);
+                        resolve();
+                    }
+                }, 16);
+            });
+        }
+
+        /* 学生侧气泡：把选择"说出来" */
+        function pushStudent(text) {
+            state.messages.push({ id: ++msgSeq, kind: 'student', text: text });
+            scrollBottom();
+        }
+
+        /* 教练思考中的占位气泡 */
+        function pushTyping(text) {
+            const id = ++msgSeq;
+            state.messages.push({ id: id, kind: 'typing', text: text || '正在处理…' });
+            scrollBottom();
+            return id;
+        }
+
+        function removeMsg(id) {
+            const i = state.messages.findIndex(function (x) { return x.id === id; });
+            if (i >= 0) state.messages.splice(i, 1);
+        }
+
+        function pushQuestion(q, idx) {
+            state.messages.push({
+                id: ++msgSeq,
+                kind: 'question',
+                qid: q.qid,
+                idx: idx,
+                stem: q.stem,
+                options: q.options,
+                topicName: (TOPIC_NAMES[sectionId] || {})[q.topic] || '',
+                chosen: -1,
+                answered: false,
+                correct: false,
+                correctIndex: -1,
+                explain: '',
+                hint: '',
+                inBank: false
+            });
+            scrollBottom();
+            syncQuizContext();
+        }
+
+        /* 把当前题目上下文同步给悬浮球（小V答疑）读取；未作答时不暴露正确答案 */
+        function syncQuizContext() {
+            const cur = state.messages.find(function (x) {
+                return x.kind === 'question' && x.idx === state.index;
+            });
+            const ctx = {
+                hasQuestion: false,
+                idx: state.index,
+                total: state.total,
+                finished: state.finished,
+                sectionId: sectionId,
+                topicName: '',
+                stem: '',
+                options: [],
+                answered: false,
+                correct: false,
+                chosenIndex: -1
+            };
+            if (cur) {
+                ctx.hasQuestion = true;
+                ctx.topicName = cur.topicName || '';
+                ctx.stem = cur.stem || '';
+                ctx.options = cur.options || [];
+                ctx.answered = !!cur.answered;
+                ctx.correct = !!cur.correct;
+                ctx.chosenIndex = cur.chosen;
+                if (cur.answered) {
+                    ctx.correctIndex = cur.correctIndex;
+                    ctx.explain = cur.explain || '';
+                }
+            }
+            window.__quizContext = ctx;
+        }
+
+        async function start() {
+            runId++;
+            const rid = runId;
+            if (window.track) window.track.action('start_quiz', sectionId);
+            state.started = true;
+            state.finished = false;
+            state.busy = true;
+            state.index = 0;
+            state.answeredCount = 0;
+            state.score = 0;
+            state.errorText = '';
+            state.messages = [];
+            state.questions = [];
+            msgSeq = 0;
+            syncQuizContext();
+
+            localStorage.setItem('wb_last_pos', JSON.stringify({ section: sectionId, module: 'assist' }));
+
+            const tipId = pushTyping('正在为你抽题…');
+            const res = await postJSON('/api/quiz/start', {
+                studentId: state.student.id,
+                sectionId: sectionId
+            });
+            removeMsg(tipId);
+            if (rid !== runId) return;
+
+            if (!res.ok) {
+                state.errorText = res.message || '测评启动失败，请稍后重试';
+                state.busy = false;
+                return;
+            }
+
+            state.quizId = res.quizId;
+            state.total = res.total;
+            state.questions = res.questions;
+
+            const profile = res.profile || { best: 0, attemptCount: 0, weak: [] };
+            let welcome = '';
+            if (!profile.attemptCount) {
+                welcome = '同学你好，我是**小V老师**，你的理论教练。这是你第一次做' + state.sectionMeta.title +
+                    '的测评，一共 **' + res.total + ' 题**，每题 10 分。\n点选项我就判对错、讲清为什么；每题答完点「下一题 →」我们再继续。';
+            } else {
+                welcome = '又见面啦，我是**小V老师**。你之前最高拿过 **' + profile.best + ' 分**，一共做过 **' +
+                    profile.attemptCount + ' 次**。这次还是 ' + res.total + ' 题，题目会重新抽一遍。';
+                if (profile.weak && profile.weak.length) {
+                    welcome += '\n上次在「' + profile.weak[0].name + '」这类题上错得比较多，这次我多抽了 1 道，帮你重点练一下。';
+                } else if (profile.best >= 100) {
+                    welcome += '\n上次全对，这次我换个组合再考考你。';
+                }
+            }
+
+            await typeText(welcome);
+            if (rid !== runId) return;
+            pushQuestion(state.questions[0], 0);
+            state.busy = false;
+        }
+
+        function optClass(m, i) {
+            if (!m.answered) return '';
+            if (i === m.correctIndex) return 'right';
+            if (i === m.chosen) return 'wrong';
+            return 'dim';
+        }
+
+        async function answer(m, i) {
+            if (m.answered || state.busy || m.idx !== state.index) return;
+            runId++;
+            const rid = runId;
+            state.busy = true;
+            state.errorText = '';
+
+            pushStudent('我选 ' + LETTERS[i]);
+            const tipId = pushTyping('正在批改…');
+            const t0 = Date.now();
+            const res = await postJSON('/api/quiz/answer', {
+                quizId: state.quizId,
+                qid: m.qid,
+                choice: i
+            });
+            const left = 600 - (Date.now() - t0);
+            if (left > 0) await wait(left);
+            if (rid !== runId) return;
+            removeMsg(tipId);
+
+            if (!res.ok) {
+                state.busy = false;
+                state.errorText = res.message || '提交失败，请重新开始测评';
+                return;
+            }
+
+            m.chosen = i;
+            m.answered = true;
+            m.correct = !!res.correct;
+            m.correctIndex = res.correctIndex;
+            m.explain = res.explain || '';
+            m.hint = res.hint || '';
+            m.inBank = !!res.inBank;
+            if (!m.correct) loadWrongCount();
+            state.answeredCount++;
+            if (m.correct) state.score += 10;
+            scrollBottom();
+            syncQuizContext();
+
+            if (!res.finished) {
+                state.busy = false;
+                scrollBottom();
+                return;
+            }
+
+            const statId = pushTyping('正在统计本次成绩…');
+            await wait(700);
+            if (rid !== runId) return;
+            removeMsg(statId);
+            state.messages.push({ id: ++msgSeq, kind: 'summary', summary: res.summary });
+            state.finished = true;
+            state.busy = false;
+            scrollBottom();
+            syncQuizContext();
+        }
+
+        /* 学生自主把「答对但没把握」的题加入巩固题库 */
+        async function addToBank(m) {
+            if (!state.student || state.busy || m.inBank || !m.answered || !m.correct) return;
+            state.busy = true;
+            const res = await postJSON('/api/wrong/add', {
+                studentId: state.student.id,
+                sectionId: sectionId,
+                qid: m.qid
+            });
+            state.busy = false;
+            if (!res.ok) {
+                state.errorText = res.message || '加入巩固题库失败，请稍后重试';
+                return;
+            }
+            m.inBank = true;
+            loadWrongCount();
+            if (window.track) window.track.action('add_to_bank', sectionId);
+        }
+
+        async function nextQuestion() {
+            if (state.busy) return;
+            runId++;
+            const rid = runId;
+            state.busy = true;
+            const tipId = pushTyping('正在出题…');
+            await wait(650);
+            if (rid !== runId) return;
+            removeMsg(tipId);
+
+            if (state.index + 1 < state.total) {
+                state.index++;
+                pushQuestion(state.questions[state.index], state.index);
+            }
+            state.busy = false;
+            scrollBottom();
+        }
+
+        function restart() {
+            if (!state.student) return;
+            start();
+        }
+
+        function goCourse() { location.href = 'course.html'; }
+        function goTrain() { location.href = 'train.html?section=' + sectionId + '&module=train'; }
+        function goWrong() {
+            location.href = state.wrongCount ? 'wrong.html?section=' + sectionId : 'wrong.html';
+        }
+        function goLogin() { location.href = 'index.html'; }
+
+        if (state.student) {
+            loadWrongCount();
+        }
+        syncQuizContext();
+
+        document.title = '技能点学习 · ' + state.sectionMeta.title;
+
+        /* 进页面直接开演，学生不用为进入正题连点好几次 */
+        nextTick(function () {
+            if (studyMod && mode.value === 'learn') studyMod.begin();
+        });
+
+        return Object.assign(state, {
+            flow: flowEl,
+            mode: mode,
+            modeTitle: modeTitle,
+            switchMode: switchMode,
+            study: studyMod ? studyMod.state : { has: false, menuOpen: false, skills: [], skillIndex: 0, skillName: '', feed: [], htmlLines: [], jsLines: [], busy: false, finished: false, auto: false, stepIdx: 0, stepCount: 0, fileTitle: '', previewHtml: '' },
+            studyChat: studyMod ? studyMod.chatBody : null,
+            studyHtml: studyMod ? studyMod.htmlBody : null,
+            studyCode: studyMod ? studyMod.codeBody : null,
+            studyNext: studyMod ? studyMod.next : function () {},
+            studyPrev: studyMod ? studyMod.prev : function () {},
+            studyJump: studyMod ? studyMod.jump : function () {},
+            studyToggleAuto: studyMod ? studyMod.toggleAuto : function () {},
+            studyReset: studyMod ? studyMod.reset : function () {},
+            studyRun: studyMod ? studyMod.run : function () {},
+            studyToggleMenu: studyMod ? studyMod.toggleMenu : function () {},
+            studySwitchSkill: studyMod ? studyMod.switchSkill : function () {},
+            answer: answer,
+            addToBank: addToBank,
+            nextQuestion: nextQuestion,
+            optClass: optClass,
+            fmt: fmt,
+            fmtPlain: fmtPlain,
+            restart: restart,
+            goCourse: goCourse,
+            goTrain: goTrain,
+            goWrong: goWrong,
+            goLogin: goLogin
+        });
+    }
+}).mount('#app');

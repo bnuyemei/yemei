@@ -1,0 +1,72 @@
+<Slide notes={`五个环节的顺序是按课程配置走的：导学、助学、助训、拓学、思政。这里要说明一个细节，导学结束并不是只能往一个方向走，页面同时给出去助学和去助训两个按钮，测评结束之后也可以回到助训。学习位置会写在浏览器本地，下次进来可以继续从原来的关卡往下做。这个分流设计让理论测评和动手练习可以互相补位，而不是一条走到黑的流水线。`} style={{ width: '1280px', height: '720px', padding: '60px', background: '#FFFFFF', flexDirection: 'column' }}>
+    <Box style={{ position: 'absolute', bottom: 28, left: 60, right: 60, flexDirection: 'row', justifyContent: 'space-between' }}>
+        <Text style={{ fontSize: 14, color: '#666666' }}>4A+思政 · 计算属性任务 · 平台建设汇报</Text>
+        <Text style={{ fontSize: 14, color: '#666666' }}>06</Text>
+    </Box>
+    <Box style={{ height: 62, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#1A3358' }}>一次计算属性学习沿五环节推进，导学后可分流到助学或助训</Text>
+        <Text style={{ fontSize: 15, color: '#234B80', marginTop: 8 }}>03 计算属性案例</Text>
+    </Box>
+    <Box style={{ height: 1, background: '#D3DBE5', marginTop: 16, marginBottom: 22 }} />
+    <Box style={{ height: 478, flexDirection: 'column', gap: 24 }}>
+        <Box style={{ height: 38, justifyContent: 'center' }}>
+            <Text style={{ fontSize: 19, color: '#666666' }}>模块顺序来自课程配置；每个环节有独立页面、独立交互与独立记录方式。</Text>
+        </Box>
+        <Box style={{ height: 170, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <Box style={{ width: 200, height: 170, background: '#1A3358', borderRadius: 10, padding: 16, gap: 10 }}>
+                <Text style={{ fontSize: 17, fontWeight: 'bold', color: '#D3DBE5' }}>01 · AI 导学</Text>
+                <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#FFFFFF' }}>制造问题</Text>
+                <Text style={{ fontSize: 16, color: '#FFFFFF' }}>买苹果案例三处金额</Text>
+                <Text style={{ fontSize: 16, color: '#FFFFFF' }}>改运费后支付校验</Text>
+                <Text style={{ fontSize: 14, color: '#D3DBE5' }}>guide.html</Text>
+            </Box>
+            <Box style={{ width: 16, alignItems: 'center' }}><FAIcon name='arrow-right' style={{ fill: '#82A1C4', width: 20, height: 20 }} /></Box>
+            <Box style={{ width: 200, height: 170, background: '#234B80', borderRadius: 10, padding: 16, gap: 10 }}>
+                <Text style={{ fontSize: 17, fontWeight: 'bold', color: '#D3DBE5' }}>02 · AI 助学</Text>
+                <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#FFFFFF' }}>定位缺口</Text>
+                <Text style={{ fontSize: 16, color: '#FFFFFF' }}>六考点抽 10 题测评</Text>
+                <Text style={{ fontSize: 16, color: '#FFFFFF' }}>错题建议回看关卡</Text>
+                <Text style={{ fontSize: 14, color: '#D3DBE5' }}>quiz.html</Text>
+            </Box>
+            <Box style={{ width: 16, alignItems: 'center' }}><FAIcon name='arrow-right' style={{ fill: '#82A1C4', width: 20, height: 20 }} /></Box>
+            <Box style={{ width: 200, height: 170, background: '#234B80', borderRadius: 10, padding: 16, gap: 10 }}>
+                <Text style={{ fontSize: 17, fontWeight: 'bold', color: '#D3DBE5' }}>03 · AI 助训</Text>
+                <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#FFFFFF' }}>动手过关</Text>
+                <Text style={{ fontSize: 16, color: '#FFFFFF' }}>快递面单六关闯关</Text>
+                <Text style={{ fontSize: 16, color: '#FFFFFF' }}>真实运行与用例评测</Text>
+                <Text style={{ fontSize: 14, color: '#D3DBE5' }}>train.html</Text>
+            </Box>
+            <Box style={{ width: 16, alignItems: 'center' }}><FAIcon name='arrow-right' style={{ fill: '#82A1C4', width: 20, height: 20 }} /></Box>
+            <Box style={{ width: 200, height: 170, background: '#4A73A8', borderRadius: 10, padding: 16, gap: 10 }}>
+                <Text style={{ fontSize: 17, fontWeight: 'bold', color: '#FFFFFF' }}>04 · AI 拓学</Text>
+                <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#FFFFFF' }}>迁移应用</Text>
+                <Text style={{ fontSize: 16, color: '#FFFFFF' }}>两个离线拓展任务</Text>
+                <Text style={{ fontSize: 16, color: '#FFFFFF' }}>下载素材补 TODO</Text>
+                <Text style={{ fontSize: 14, color: '#FFFFFF' }}>extend.html</Text>
+            </Box>
+            <Box style={{ width: 16, alignItems: 'center' }}><FAIcon name='arrow-right' style={{ fill: '#82A1C4', width: 20, height: 20 }} /></Box>
+            <Box style={{ width: 200, height: 170, background: '#1A3358', borderRadius: 10, padding: 16, gap: 10 }}>
+                <Text style={{ fontSize: 17, fontWeight: 'bold', color: '#D3DBE5' }}>05 · 思政课堂</Text>
+                <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#FFFFFF' }}>价值收束</Text>
+                <Text style={{ fontSize: 16, color: '#FFFFFF' }}>个人 / 职业 / 国家</Text>
+                <Text style={{ fontSize: 16, color: '#FFFFFF' }}>三层情境三题判断</Text>
+                <Text style={{ fontSize: 14, color: '#D3DBE5' }}>ethics.html</Text>
+            </Box>
+        </Box>
+        <Box style={{ height: 110, background: '#F4F4F4', borderRadius: 10, padding: 18, flexDirection: 'row', gap: 24, alignItems: 'center' }}>
+            <Box style={{ width: 180, flexDirection: 'column', gap: 6 }}>
+                <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#234B80' }}>环节之间可分流</Text>
+                <Text style={{ fontSize: 15, color: '#666666' }}>不是单向流水线</Text>
+            </Box>
+            <Box style={{ width: 250, height: 66, background: '#FFFFFF', border: '1px solid #82A1C4', borderRadius: 8, justifyContent: 'center', alignItems: 'center' }}><Text style={{ fontSize: 17, color: '#1A3358', fontWeight: 'bold' }}>导学 → 去助学 · 理论测评</Text></Box>
+            <Box style={{ width: 250, height: 66, background: '#FFFFFF', border: '1px solid #82A1C4', borderRadius: 8, justifyContent: 'center', alignItems: 'center' }}><Text style={{ fontSize: 17, color: '#1A3358', fontWeight: 'bold' }}>导学 → 去助训 · 动手闯关</Text></Box>
+            <Box style={{ width: 380, flexDirection: 'column', gap: 6 }}>
+                <Text style={{ fontSize: 16, color: '#26282E' }}>测评结束可返回助训；学习位置写入本地，重进继续。</Text>
+                <Text style={{ fontSize: 15, color: '#666666' }}>导学完成标记只存浏览器，教师端暂不统计。</Text>
+            </Box>
+        </Box>
+        <Box style={{ height: 60, background: '#EAF0F7', borderLeft: '4px solid #234B80', borderRadius: 6, paddingLeft: 20, paddingRight: 20, justifyContent: 'center' }}>
+            <Text style={{ fontSize: 19, color: '#1A3358', fontWeight: 'bold' }}>五环节各司其职：导学造问题、助学找缺口、助训练代码、拓学做迁移、思政定价值。</Text>
+        </Box>
+    </Box>
+</Slide>

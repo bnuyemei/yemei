@@ -1,0 +1,19 @@
+{
+  "name": "waybill-coach",
+  "version": "1.0.0",
+  "private": true,
+  "description": "快递面单 · 计算属性编码闯关助训系统（闯关助手）",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "migrate": "python migrate-sqlite.py",
+    "import-students": "node import-students.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "dotenv": "^16.6.1",
+    "express": "^4.19.2"
+  }
+}

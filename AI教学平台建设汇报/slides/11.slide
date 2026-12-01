@@ -1,0 +1,55 @@
+<Slide notes={`拓学和思政是这条链路的收尾，但两者的定位不同。拓学给两个可以下载到本地改的任务，一个算体积重计费，一个做寄件信息识别，配了参考答案和四步剧本答疑，学生拿到的素材里已经留好TODO；它不提交、不判分、不入库，目的是把方法带走。思政这一块分个人、职业、国家三个层面，每套走真实事件、情境故事、三题判断三步。内容全部预制人工审核，不由模型实时生成，成绩会写进思政记录表。技术选择到这里被落到价值判断上。`} style={{ width: '1280px', height: '720px', padding: '60px', background: '#FFFFFF', flexDirection: 'column' }}>
+    <Box style={{ position: 'absolute', bottom: 28, left: 60, right: 60, flexDirection: 'row', justifyContent: 'space-between' }}>
+        <Text style={{ fontSize: 14, color: '#666666' }}>4A+思政 · 计算属性任务 · 平台建设汇报</Text>
+        <Text style={{ fontSize: 14, color: '#666666' }}>11</Text>
+    </Box>
+    <Box style={{ height: 62, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#1A3358' }}>拓学把方法迁移到离线素材，思政把技术选择落到价值判断</Text>
+        <Text style={{ fontSize: 15, color: '#234B80', marginTop: 8 }}>03 计算属性案例</Text>
+    </Box>
+    <Box style={{ height: 1, background: '#D3DBE5', marginTop: 16, marginBottom: 22 }} />
+    <Box style={{ height: 478, flexDirection: 'column', gap: 20 }}>
+        <Box style={{ height: 390, flexDirection: 'row', gap: 12, alignItems: 'stretch' }}>
+            <Box style={{ width: 558, height: 390, background: '#F4F4F4', borderRadius: 12, padding: 14, gap: 8 }}>
+                <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#234B80' }}>AI 拓学 · 两个可下载改写的任务</Text>
+                <Box style={{ height: 110, background: '#FFFFFF', border: '1px solid #D3DBE5', borderRadius: 8, padding: 12, gap: 5 }}>
+                    <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#26282E' }}>拓学一 · 体积重计费</Text>
+                    <Text style={{ fontSize: 16, color: '#26282E' }}>volumeWeight = 长×宽×高÷6000（保留 1 位）</Text>
+                    <Text style={{ fontSize: 16, color: '#26282E' }}>chargeWeight 与实际重量取大，改 postage 数据源</Text>
+                </Box>
+                <Box style={{ height: 110, background: '#FFFFFF', border: '1px solid #D3DBE5', borderRadius: 8, padding: 12, gap: 5 }}>
+                    <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#26282E' }}>拓学二 · 信息智能识别</Text>
+                    <Text style={{ fontSize: 16, color: '#26282E' }}>senderInfo / receiverInfo 拆成三段</Text>
+                    <Text style={{ fontSize: 16, color: '#26282E' }}>senderTip / receiverTip 拼接提示文本</Text>
+                </Box>
+                <Box style={{ height: 80, background: '#FFFFFF', borderRadius: 8, padding: 12, gap: 5 }}>
+                    <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1A3358' }}>下载素材补 TODO + 参考答案 + 4 步剧本答疑</Text>
+                    <Text style={{ fontSize: 15, color: '#666666' }}>离线运行，不提交、不判分、不入库</Text>
+                </Box>
+            </Box>
+            <Box style={{ width: 40, height: 390, justifyContent: 'center', alignItems: 'center' }}>
+                <FAIcon name='arrow-right' style={{ fill: '#82A1C4', width: 32, height: 32 }} />
+            </Box>
+            <Box style={{ width: 538, height: 390, background: '#EAF0F7', borderRadius: 12, padding: 18, gap: 12 }}>
+                <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#1A3358' }}>思政小课堂 · 三层素材，三步走完</Text>
+                <Box style={{ flexDirection: 'row', gap: 8 }}>
+                    <Box style={{ width: 158, height: 62, background: '#234B80', borderRadius: 8, padding: 10, gap: 4 }}><Text style={{ fontSize: 16, fontWeight: 'bold', color: '#FFFFFF' }}>个人层面</Text><Text style={{ fontSize: 13, color: '#D3DBE5' }}>工程思维 · 复用意识</Text></Box>
+                    <Box style={{ width: 158, height: 62, background: '#4A73A8', borderRadius: 8, padding: 10, gap: 4 }}><Text style={{ fontSize: 16, fontWeight: 'bold', color: '#FFFFFF' }}>职业层面</Text><Text style={{ fontSize: 13, color: '#D3DBE5' }}>辩证思维 · 场景权衡</Text></Box>
+                    <Box style={{ width: 158, height: 62, background: '#1A3358', borderRadius: 8, padding: 10, gap: 4 }}><Text style={{ fontSize: 16, fontWeight: 'bold', color: '#FFFFFF' }}>国家层面</Text><Text style={{ fontSize: 13, color: '#D3DBE5' }}>绿色计算 · 资源节约</Text></Box>
+                </Box>
+                <Box style={{ height: 84, background: '#FFFFFF', borderRadius: 8, padding: 14, gap: 6 }}>
+                    <Text style={{ fontSize: 17, fontWeight: 'bold', color: '#234B80' }}>真实事件 → 情境故事 → 三题判断</Text>
+                    <Text style={{ fontSize: 16, color: '#26282E' }}>每套 3 题，共 9 题；含分数、答对数与教师点评</Text>
+                </Box>
+                <Box style={{ height: 100, background: '#FFFFFF', borderRadius: 8, padding: 14, gap: 6 }}>
+                    <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1A3358' }}>内容全部预制、人工审核，不由模型实时生成</Text>
+                    <Text style={{ fontSize: 15, color: '#26282E' }}>引文：缓存复用、按需计算，与 AI 推理中的算力节约一脉相承</Text>
+                    <Text style={{ fontSize: 15, color: '#666666' }}>成绩写入 ethics_attempts 表</Text>
+                </Box>
+            </Box>
+        </Box>
+        <Box style={{ height: 60, background: '#EAF0F7', borderLeft: '4px solid #234B80', borderRadius: 6, paddingLeft: 20, paddingRight: 20, justifyContent: 'center' }}>
+            <Text style={{ fontSize: 19, color: '#1A3358', fontWeight: 'bold' }}>一个把方法带出课堂，一个把技术选择接回价值：两者都不靠模型临场发挥。</Text>
+        </Box>
+    </Box>
+</Slide>

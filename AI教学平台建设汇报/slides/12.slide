@@ -1,0 +1,63 @@
+<Slide notes={`这套模式贯穿教学全过程，靠的是一个四步循环。备课阶段是配置，六关内容、题库、思政素材和导学剧本都是独立文件；课堂阶段是实施，五个页面依次推进，提示、评测和答疑同步发生；课后阶段是观测，教师看全班进度、逐生代码和错题，也可以导出记录；最后一环是改进，薄弱考点会影响下次抽题，提示级别和用量都有留痕，模型是否开启也能按课堂需要调整。四步走完，下一次备课就不是从零开始。`} style={{ width: '1280px', height: '720px', padding: '60px', background: '#FFFFFF', flexDirection: 'column' }}>
+    <Box style={{ position: 'absolute', bottom: 28, left: 60, right: 60, flexDirection: 'row', justifyContent: 'space-between' }}>
+        <Text style={{ fontSize: 14, color: '#666666' }}>4A+思政 · 计算属性任务 · 平台建设汇报</Text>
+        <Text style={{ fontSize: 14, color: '#666666' }}>12</Text>
+    </Box>
+    <Box style={{ height: 62, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#1A3358' }}>实施路径是配置、实施、观测、改进四步循环</Text>
+        <Text style={{ fontSize: 15, color: '#234B80', marginTop: 8 }}>04 全过程实施路径</Text>
+    </Box>
+    <Box style={{ height: 1, background: '#D3DBE5', marginTop: 16, marginBottom: 22 }} />
+    <Box style={{ height: 478, flexDirection: 'column', gap: 16 }}>
+        <Box style={{ height: 32, justifyContent: 'center' }}>
+            <Text style={{ fontSize: 18, color: '#666666' }}>每一轮课堂产生的数据，回到下一轮备课；循环的主体是内容配置，不是额外的人工统计。</Text>
+        </Box>
+        <Box style={{ height: 250, flexDirection: 'row', gap: 0 }}>
+            <Box style={{ width: 260, height: 250, background: '#1A3358', borderRadius: 10, padding: 18, gap: 12 }}>
+                <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#D3DBE5' }}>STEP 01</Text>
+                <Text style={{ fontSize: 25, fontWeight: 'bold', color: '#FFFFFF' }}>配置</Text>
+                <Text style={{ fontSize: 16, color: '#FFFFFF' }}>六关关卡数据</Text>
+                <Text style={{ fontSize: 16, color: '#FFFFFF' }}>36 题理论题库</Text>
+                <Text style={{ fontSize: 16, color: '#FFFFFF' }}>思政三层 9 题</Text>
+                <Text style={{ fontSize: 16, color: '#FFFFFF' }}>导学六幕与拓学素材</Text>
+            </Box>
+            <Box style={{ width: 40, height: 250, justifyContent: 'center', alignItems: 'center' }}><FAIcon name='arrow-right' style={{ fill: '#82A1C4', width: 26, height: 26 }} /></Box>
+            <Box style={{ width: 260, height: 250, background: '#234B80', borderRadius: 10, padding: 18, gap: 12 }}>
+                <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#D3DBE5' }}>STEP 02</Text>
+                <Text style={{ fontSize: 25, fontWeight: 'bold', color: '#FFFFFF' }}>实施</Text>
+                <Text style={{ fontSize: 16, color: '#FFFFFF' }}>五个页面依次推进</Text>
+                <Text style={{ fontSize: 16, color: '#FFFFFF' }}>三级提示 + 本地评测</Text>
+                <Text style={{ fontSize: 16, color: '#FFFFFF' }}>答疑双通道按需开启</Text>
+                <Text style={{ fontSize: 16, color: '#FFFFFF' }}>学习位置本地续接</Text>
+            </Box>
+            <Box style={{ width: 40, height: 250, justifyContent: 'center', alignItems: 'center' }}><FAIcon name='arrow-right' style={{ fill: '#82A1C4', width: 26, height: 26 }} /></Box>
+            <Box style={{ width: 260, height: 250, background: '#4A73A8', borderRadius: 10, padding: 18, gap: 12 }}>
+                <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#FFFFFF' }}>STEP 03</Text>
+                <Text style={{ fontSize: 25, fontWeight: 'bold', color: '#FFFFFF' }}>观测</Text>
+                <Text style={{ fontSize: 16, color: '#FFFFFF' }}>全班进度表</Text>
+                <Text style={{ fontSize: 16, color: '#FFFFFF' }}>逐生代码与错题明细</Text>
+                <Text style={{ fontSize: 16, color: '#FFFFFF' }}>测评历史与用时</Text>
+                <Text style={{ fontSize: 16, color: '#FFFFFF' }}>CSV 导出留档</Text>
+            </Box>
+            <Box style={{ width: 40, height: 250, justifyContent: 'center', alignItems: 'center' }}><FAIcon name='arrow-right' style={{ fill: '#82A1C4', width: 26, height: 26 }} /></Box>
+            <Box style={{ width: 260, height: 250, background: '#1A3358', borderRadius: 10, padding: 18, gap: 12 }}>
+                <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#D3DBE5' }}>STEP 04</Text>
+                <Text style={{ fontSize: 25, fontWeight: 'bold', color: '#FFFFFF' }}>改进</Text>
+                <Text style={{ fontSize: 16, color: '#FFFFFF' }}>薄弱考点加权抽题</Text>
+                <Text style={{ fontSize: 16, color: '#FFFFFF' }}>提示级别记录留痕</Text>
+                <Text style={{ fontSize: 16, color: '#FFFFFF' }}>模型开关与用量统计</Text>
+                <Text style={{ fontSize: 16, color: '#FFFFFF' }}>形成下一轮配置依据</Text>
+            </Box>
+        </Box>
+        <Box style={{ height: 80, background: '#F4F4F4', borderRadius: 10, padding: 16, flexDirection: 'row', gap: 16, alignItems: 'center' }}>
+            <FAIcon name='arrow-right' style={{ fill: '#234B80', width: 28, height: 28 }} />
+            <Box style={{ gap: 6 }}>
+                <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#234B80' }}>数据回流：改进结果回到配置环节</Text>
+                <Text style={{ fontSize: 16, color: '#666666' }}>薄弱考点来自最近 5 次测评；提示与用量记录已写入数据表，可直接支撑下一轮备课调整。</Text>
+            </Box>
+        </Box>
+        <Box style={{ height: 60, background: '#EAF0F7', borderLeft: '4px solid #234B80', borderRadius: 6, paddingLeft: 20, paddingRight: 20, justifyContent: 'center' }}>
+            <Text style={{ fontSize: 19, color: '#1A3358', fontWeight: 'bold' }}>四步循环把一次性的课堂实践，变成可以按学期迭代的教学资产。</Text>
+        </Box>
+    </Box>
+</Slide>
