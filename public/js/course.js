@@ -30,7 +30,7 @@ const COURSE = [
             },
             {
                 key: 'p4-2', title: '组件切换', biz: '运单详情标签切换', ready: true,
-                modules: { guide: true, assist: true, train: true }
+                modules: { guide: true, assist: true, train: true, extend: true }
             },
             {
                 key: 'p4-3', title: '父组件向子组件传值', biz: '多级菜单数据下发', ready: true,

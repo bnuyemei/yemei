@@ -239,6 +239,57 @@ app.component('parcel-card', ParcelCard);
             </details>
         </article>
 
+        <!-- ============ 拓学 · 快递柜分区监控（组件切换） ============ -->
+        <article class="extend-card" data-section="p4-2">
+            <img class="extend-preview" src="images/extend-p4-2-locker.png" alt="快递柜分区监控效果预览">
+
+            <h3>拓学 · 快递柜分区监控<span class="lv">⭐⭐⭐</span></h3>
+            <p class="scene">
+                驿站智能柜分成 A / B / C 三个区，顶部标签切换，每个区一排格口按钮，点哪个格口就在下方显示「已选中」。
+                页面一打开要停在 B 区；在 A 区选好格口，切到别的区再切回来，选中的格口不能丢。
+                素材里三个区的模板和样式都写好了，切换逻辑和三份状态要你补。
+            </p>
+            <ul class="extend-tasks">
+                <li data-n="①"><code>tabs</code>：三个标签写进数组，key 用 a / b / c，comp 对应 locker-a / locker-b / locker-c</li>
+                <li data-n="②"><code>current</code>：初值写 <code>'b'</code>（默认打开 B 区）；<code>currentComp</code> 用 for 循环按 key 找组件名</li>
+                <li data-n="③"><code>面板</code>：把 <code>&lt;component :is="currentComp"&gt;</code> 用 <code>&lt;keep-alive&gt;</code> 包起来</li>
+                <li data-n="④"><code>三个区的 setup</code>：A / B / C 各造一份 <code>picked</code>、<code>pick</code>、<code>cells</code>，格口编号用各自的区号</li>
+            </ul>
+            <div class="extend-acts">
+                <a class="btn primary" href="materials/extend-p4-2-locker.html" download>下载素材</a>
+            </div>
+            <details class="extend-ans">
+                <summary>查看参考答案</summary>
+<pre>// ① 三个区的标签：key 是切换用的代号，comp 是组件名
+const tabs = [
+    { key: 'a', label: 'A 区', comp: 'locker-a' },
+    { key: 'b', label: 'B 区', comp: 'locker-b' },
+    { key: 'c', label: 'C 区', comp: 'locker-c' }
+];
+
+// ② 默认打开 B 区；currentComp 按 key 找到当前区的组件名
+const current = ref('b');
+const currentComp = computed(function () {
+    for (let i = 0; i < tabs.length; i++) {
+        if (tabs[i].key === current.value) {
+            return tabs[i].comp;
+        }
+    }
+    return 'locker-b';
+});
+
+// ③ 面板：keep-alive 把切走的区整块留在内存里，选中状态才不会丢
+&lt;keep-alive&gt;&lt;component :is="currentComp"&gt;&lt;/component&gt;&lt;/keep-alive&gt;
+
+// ④ 每个区一份自己的状态，B、C 区只需把格子编号换成 B- / C-
+const picked = ref('');
+function pick(no) {
+    picked.value = no;
+}
+return { picked: picked, pick: pick, cells: ['A-01', 'A-02', 'A-03', 'A-04', 'A-05', 'A-06'] };</pre>
+            </details>
+        </article>
+
     </div>
 
     <div class="extend-foot" id="extendFoot">
@@ -341,13 +392,29 @@ app.component('parcel-card', ParcelCard);
                     '③ 注册语句、标签名、template 引用的 id 三者对得上。';
                 var draft41 = document.getElementById('coachDraft');
                 if (draft41) draft41.placeholder = '有疑问随时问，例如：组件怎么注册？';
+            } else if (SECTION_ID === 'p4-2') {
+                pageTitle.textContent = '拓学 · 组件切换 · 课后拓展任务';
+                brandTitle.innerHTML = '组件切换 · 课后拓展任务<small>一个进阶任务，给快递柜做分区切换并记住选中格口</small>';
+                lead.innerHTML =
+                    '本模块是<b>课后拓展</b>，课上只做展示。任务建立在助训的运单详情标签切换上，' +
+                    '素材里样式、三个区的模板都已经写好并可以运行。' +
+                    '你要补的是切换三件套：标签数组、当前组件换算、<code>&lt;keep-alive&gt;</code> 缓存；' +
+                    '再给 A / B / C 三个区各造一份自己的格口状态。切走再切回，选中格口还在，就算通关。';
+                var foot42 = document.getElementById('extendFoot');
+                if (foot42) foot42.innerHTML =
+                    '<b>交作业前自查三件事：</b>' +
+                    '① 一打开就停在 B 区，不是 A 区；' +
+                    '② 三个标签都能切，面板里同一时间只有一块；' +
+                    '③ A 区选中 A-03 → 切到 C 区 → 切回 A 区，仍显示「已选中 A-03」。';
+                var draft42 = document.getElementById('coachDraft');
+                if (draft42) draft42.placeholder = '有疑问随时问，例如：keep-alive 为什么能保住状态？';
             } else {
                 /* p3-1 默认文案 */
                 pageTitle.textContent = '拓学 · 计算属性 · 课后拓展任务';
             }
 
             /* 单个任务的 section：提示语里不要再说"两个任务" */
-            if (SECTION_ID === 'p3-3' || SECTION_ID === 'p4-1') {
+            if (SECTION_ID === 'p3-3' || SECTION_ID === 'p4-1' || SECTION_ID === 'p4-2') {
                 var hintText = document.querySelector('.hint-text');
                 if (hintText) hintText.textContent = '拓学任务不知道从哪下手？点右下角问我，我带你一步一步改。';
             }
@@ -475,6 +542,33 @@ app.component('parcel-card', ParcelCard);
                         }
                     ]
                 }
+            },
+            'p4-2': {
+                1: {
+                    tag: '拓学 · 快递柜分区监控',
+                    steps: [
+                        {
+                            title: '看清目标',
+                            text: '打开素材，标签栏是空的，三个区也都没有格子——因为 setup 还没写。这一题和助训的运单详情是同一个套路：标签栏由数组渲染，面板里放一个跟着变量走的动态组件。区别是这次默认停在 B 区，而且三个区各自要记住选中的格口。',
+                            pit: '先分好工：三件套负责「切换」，三个区各自的 picked 负责「记住」，两件事分开想。'
+                        },
+                        {
+                            title: '配标签和默认区',
+                            text: "TODO ① 把三个标签写进 tabs 数组：key 用 a / b / c，label 是 A 区 / B 区 / C 区，comp 用 locker-a / locker-b / locker-c。TODO ② 写 current，初值给 'b'——默认打开哪个标签，只看初值，不看它在第几个。再写 currentComp，for 循环按 key 找 comp。",
+                            pit: "current 初值写成 'a'，一打开就会停在 A 区；循环里找不到时记得兜底 return 一个组件名。"
+                        },
+                        {
+                            title: '加 keep-alive',
+                            text: 'TODO ③ 在面板里写 `<keep-alive><component :is="currentComp"></component></keep-alive>`。keep-alive 的作用是：切走的区不销毁，整块留在内存里，切回来还是原来那份状态。少了它，切一次就重建，选中的格口全部清空。',
+                            pit: 'keep-alive 里只包一个动态组件；别把三个组件用 v-if 全写进面板，那样面板不互斥。'
+                        },
+                        {
+                            title: '补三个区并自测',
+                            text: "TODO ④ 三个区各写一份 setup，内容一模一样，只换格子编号：`const picked = ref('')`，`pick` 里把 picked 改成格口号，最后 `return { picked: picked, pick: pick, cells: [...] }`。A 区用 A-01~A-06，B 区用 B-01~B-06，C 区用 C-01~C-06。自测：在 A 区点 A-03，切到 C 区再切回 A 区，仍然显示「已选中 A-03」就通关。",
+                            pit: '三个区都写了但只有一个区有格子，就是漏了 return；切回来变「还没选」，说明 keep-alive 那层没包上。'
+                        }
+                    ]
+                }
             }
         };
 
@@ -554,7 +648,8 @@ app.component('parcel-card', ParcelCard);
         function renderTasks() {
             var conf = {
                 'p3-3': { max: 1, names: { 1: '拓学 · 草稿自动保存' } },
-                'p4-1': { max: 1, names: { 1: '拓学 · 驿站包裹寄存架' } }
+                'p4-1': { max: 1, names: { 1: '拓学 · 驿站包裹寄存架' } },
+                'p4-2': { max: 1, names: { 1: '拓学 · 快递柜分区监控' } }
             }[SECTION_ID] || { max: 2, names: { 1: '拓学一 · 体积重', 2: '拓学二 · 智能识别' } };
             var names = conf.names;
             var max = conf.max;
@@ -651,7 +746,7 @@ app.component('parcel-card', ParcelCard);
         function greet() {
             if (state.booted) return;
             state.booted = true;
-            var bizMap = { 'p3-3': '生命周期', 'p4-1': '组件注册' };
+            var bizMap = { 'p3-3': '生命周期', 'p4-1': '组件注册', 'p4-2': '组件切换' };
             var biz = bizMap[SECTION_ID] || '计算属性';
             coachSay('同学你好，我是小V老师。这里是「' + biz + '」的答疑间：点下面的序号听单步讲解，或点「演示 4 步」连播；想问什么直接打字。');
         }
