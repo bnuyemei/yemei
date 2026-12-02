@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title id="pageTitle">拓学任务</title>
 <link rel="stylesheet" href="css/main.css?v=52">
+<style>
+    /* p4-2 拓学：两张效果图并排，卡片加宽，避免页面被拉长 */
+    .extend-grid.single.wide { grid-template-columns: minmax(0, 1040px); }
+    .extend-shots { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; }
+    .extend-shot { margin: 0; display: flex; flex-direction: column; gap: 6px; }
+    @media (max-width: 760px) { .extend-shots { grid-template-columns: 1fr; } }
+</style>
 <script src="js/fab-drag.js?v=1"></script>
 </head>
 <body class="extend-body">
@@ -241,10 +248,16 @@ app.component('parcel-card', ParcelCard);
 
         <!-- ============ 拓学 · 快递柜分区监控（组件切换） ============ -->
         <article class="extend-card" data-section="p4-2">
-            <img class="extend-preview" src="images/extend-p4-2-locker.png" alt="打开默认停在 B 区">
-            <p class="scene">① 打开默认停在 <b>B 区</b>（不是第一个 A 区）。</p>
-            <img class="extend-preview" src="images/extend-p4-2-locker-status.png" alt="A 区选中 A-02，切走再切回仍在">
-            <p class="scene">② A 区选中 A-02 → 切到 C 区 → 切回 A 区，选中状态还在。</p>
+            <div class="extend-shots">
+                <figure class="extend-shot">
+                    <img class="extend-preview" src="images/extend-p4-2-locker.png" alt="打开默认停在 B 区">
+                    <figcaption class="scene">① 打开默认停在 <b>B 区</b>（不是第一个 A 区）。</figcaption>
+                </figure>
+                <figure class="extend-shot">
+                    <img class="extend-preview" src="images/extend-p4-2-locker-status.png" alt="A 区选中 A-02，切走再切回仍在">
+                    <figcaption class="scene">② A 区选中 A-02 → 切到 C 区 → 切回 A 区，选中状态还在。</figcaption>
+                </figure>
+            </div>
 
             <h3>拓学 · 快递柜分区监控<span class="lv">⭐⭐⭐</span></h3>
             <p class="scene">
@@ -408,7 +421,7 @@ return { picked: picked, pick: pick, cells: ['A-01', 'A-02', 'A-03', 'A-04', 'A-
                     '<b>交作业前自查三件事：</b>' +
                     '① 一打开就停在 B 区，不是 A 区；' +
                     '② 三个标签都能切，面板里同一时间只有一块；' +
-                    '③ A 区选中 A-03 → 切到 C 区 → 切回 A 区，仍显示「已选中 A-03」。';
+                    '③ A 区选中 A-02 → 切到 C 区 → 切回 A 区，仍显示「已选中 A-02」。';
                 var draft42 = document.getElementById('coachDraft');
                 if (draft42) draft42.placeholder = '有疑问随时问，例如：keep-alive 为什么能保住状态？';
             } else {
@@ -434,7 +447,10 @@ return { picked: picked, pick: pick, cells: ['A-01', 'A-02', 'A-03', 'A-04', 'A-
             /* 只剩一张卡片时，居中显示，避免挤在左半边 */
             if (visibleCount === 1) {
                 var grid = document.querySelector('.extend-grid');
-                if (grid) grid.classList.add('single');
+                if (grid) {
+                    grid.classList.add('single');
+                    if (SECTION_ID === 'p4-2') grid.classList.add('wide');
+                }
             }
         })();
 
@@ -567,7 +583,7 @@ return { picked: picked, pick: pick, cells: ['A-01', 'A-02', 'A-03', 'A-04', 'A-
                         },
                         {
                             title: '补三个区并自测',
-                            text: "TODO ④ 三个区各写一份 setup，内容一模一样，只换格子编号：`const picked = ref('')`，`pick` 里把 picked 改成格口号，最后 `return { picked: picked, pick: pick, cells: [...] }`。A 区用 A-01~A-06，B 区用 B-01~B-06，C 区用 C-01~C-06。自测：在 A 区点 A-03，切到 C 区再切回 A 区，仍然显示「已选中 A-03」就通关。",
+                            text: "TODO ④ 三个区各写一份 setup，内容一模一样，只换格子编号：`const picked = ref('')`，`pick` 里把 picked 改成格口号，最后 `return { picked: picked, pick: pick, cells: [...] }`。A 区用 A-01~A-06，B 区用 B-01~B-06，C 区用 C-01~C-06。自测：在 A 区点 A-02，切到 C 区再切回 A 区，仍然显示「已选中 A-02」就通关。",
                             pit: '三个区都写了但只有一个区有格子，就是漏了 return；切回来变「还没选」，说明 keep-alive 那层没包上。'
                         }
                     ]
