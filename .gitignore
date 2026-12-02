@@ -14,3 +14,6 @@ _ark_gen_tmp.js
 .workbuddy/
 .slidep/
 
+
+# Word 打开文档时的临时锁文件
+~$*
