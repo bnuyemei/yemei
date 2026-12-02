@@ -722,7 +722,7 @@ const studentLLM = createLimiter(60 * 1000, 15); // 学生端：每学生 15 次
 const teacherLLM = createLimiter(60 * 1000, 40); // 教师端：每 IP 40 次/分钟
 
 const STUDENT_LLM_PATHS = new Set([
-    '/api/chat', '/api/coach/chat', '/api/hint',
+    '/api/chat', '/api/coach/chat', '/api/hint', '/api/train/diagnose',
     '/api/wrong/similar', '/api/ethics/generate',
     '/api/ethics/submit', '/api/learning/report'
 ]);
@@ -1830,6 +1830,99 @@ app.post('/api/chat', ah(async (req, res) => {
         tokens: result.tokens, latency_ms: result.latencyMs, created_at: now()
     });
     res.json({ ok: true, reply: result.reply, source: 'llm' });
+}));
+
+/* ---------- 助训错因诊断：失败后按 1 级梯度只定位、不给答案 ---------- */
+const DIAGNOSE_DAILY_LIMIT = 10;    // 每生每天「帮我定位」上限
+const DIAGNOSE_MODULE_NO = 98;      // 独立配额池，不和聊天/提示抢
+
+app.post('/api/train/diagnose', ah(async (req, res) => {
+    const b = req.body || {};
+    const stu = await mustStudent(b.studentId);
+    if (!stu) return res.status(401).json({ ok: false, message: '学生不存在，请重新登录' });
+
+    const sectionId = String(b.sectionId || 'p3-1');
+    const moduleNo = Number(b.moduleNo);
+    if (!/^[a-z0-9-]{2,20}$/.test(sectionId) || !(moduleNo >= 1 && moduleNo <= sectionModuleCount(sectionId))) {
+        return res.status(400).json({ ok: false, message: '参数不正确' });
+    }
+
+    // 只取失败的检查项，并截断长度，控制 token
+    const failed = (Array.isArray(b.checks) ? b.checks : [])
+        .filter(function (c) { return c && c.ok === false; })
+        .slice(0, 5)
+        .map(function (c) {
+            const name = String(c.name || '').slice(0, 60);
+            const detail = c.detail ? String(c.detail).slice(0, 120) : '';
+            return name + (detail ? '（' + detail + '）' : '');
+        });
+    const failReason = String(b.failReason || '').slice(0, 300);
+    const code = b.code || {};
+    const cut = function (v) { return String(v == null ? '' : v).slice(0, 1200); };
+
+    const ruleReply = function () {
+        if (!failed.length) {
+            return (failReason || '这次还没过。') +
+                '\n先回到题目，把成绩单上标红的检查项逐条对照：这一条要求页面出现什么，你现在的页面是什么。改完再提交。';
+        }
+        return '先别急着大改，按失败项一条条对：\n' +
+            failed.map(function (f, i) { return (i + 1) + '. ' + f; }).join('\n') +
+            '\n回到题目，看看这条要求对应页面上哪个元素、你代码里有没有写出来，改完再提交。';
+    };
+
+    const cfg = await getLLMConfig();
+    if (!cfg.enabled || !cfg.apiKey) {
+        return res.json({ ok: true, source: 'rule', reply: ruleReply() });
+    }
+
+    const used = await db.count('usage_logs', {
+        student_id: 'eq.' + stu.id,
+        module_no: 'eq.' + DIAGNOSE_MODULE_NO,
+        source: 'eq.llm',
+        created_at: 'gte.' + startOfTodayISO()
+    });
+    if (used >= DIAGNOSE_DAILY_LIMIT) {
+        return res.json({
+            ok: true, source: 'rule',
+            reply: '今天的「帮我定位」次数用完啦（每人每天 ' + DIAGNOSE_DAILY_LIMIT + ' 次）。' +
+                '先按成绩单上的红项自己排一遍，明天再来找我。'
+        });
+    }
+
+    const sys = [
+        '你是「小V老师」，耐心、说大白话的 Vue 教练，正在看学生助训闯关没通过的原因。',
+        '任务：' + trainSectionTitle(sectionId) + ' · 第 ' + moduleNo + ' 关。',
+        '学生代码（可能为空）：',
+        '  - 挖空A：' + cut(code.a),
+        '  - 挖空B：' + cut(code.b),
+        '  - 挖空C：' + cut(code.c),
+        '  - 挖空D：' + cut(code.d),
+        '  - 挖空E：' + cut(code.e),
+        '最近一次评测失败项：',
+        failed.length ? failed.map(function (f) { return '  - ' + f; }).join('\n') : '  - ' + (failReason || '未提供'),
+        '纪律：',
+        '1. 只讲三件事：① 卡在哪（直接引用失败项名称）② 为什么会这样（指出学生代码里哪一处导致）③ 下一步先改什么、改完看什么。',
+        '2. 绝对不要输出完整代码，不要给可以直接抄的答案，不要写「把 X 改成 Y」这种最终答案；只描述现象和方向。',
+        '3. 不要编造学生代码里没有的变量名、函数名或检查项；某处是空的就直接说「这一处还是空的」。',
+        '4. 中文回答，180 字以内，分三点用短句，语气鼓励。'
+    ].join('\n');
+
+    const r = await callLLM({
+        messages: [
+            { role: 'system', content: sys },
+            { role: 'user', content: '我这一关没过，帮我看看卡在哪。' }
+        ],
+        temperature: 0.3,
+        maxTokens: 400,
+        timeoutMs: 20000
+    });
+    if (!r) return res.json({ ok: true, source: 'rule', reply: ruleReply() });
+
+    await db.insert('usage_logs', {
+        student_id: stu.id, module_no: DIAGNOSE_MODULE_NO, source: 'llm',
+        tokens: r.tokens, latency_ms: r.latencyMs, created_at: now()
+    });
+    res.json({ ok: true, source: 'llm', reply: r.reply });
 }));
 
 /* ---------- 页面助手自由提问：小V老师能看到学生当前这一页的内容 ---------- */
@@ -4151,10 +4244,85 @@ async function buildLearningMetrics(stu) {
 }
 
 // 过程数据指纹：任何一张表有新增/修改，指纹就会变（generatedAt 每次都变，必须排除）
+// 前缀 lr2：报告结构升级（actions 支持深链对象），旧缓存指纹对不上会自动重算
 function metricsFingerprint(m) {
     const copy = Object.assign({}, m);
     delete copy.generatedAt;
-    return dataFingerprint(JSON.stringify(copy));
+    return 'lr3|' + dataFingerprint(JSON.stringify(copy));
+}
+
+// 行动项归一化：模型给对象就校验 section/module/level；没给或给错就按文字关键词推断
+const ACTION_MODULES = { guide: 1, assist: 1, train: 1, extend: 1, ethics: 1, wrong: 1 };
+const ACTION_SECTION_HINTS = [
+    { key: 'p4-2', words: ['组件切换', '运单详情', '标签切换', 'keep-alive'] },
+    { key: 'p4-1', words: ['组件注册', '运单卡片', '运单卡', '包裹卡'] },
+    { key: 'p3-3', words: ['生命周期', 'onMounted', 'onUpdated', 'onUnmounted', '营业时钟'] },
+    { key: 'p3-2', words: ['侦听器', 'watch', '深度监听', '保价提醒', '超重'] },
+    { key: 'p3-1', words: ['计算属性', 'computed', '面单费用', '运费'] }
+];
+const ACTION_MODULE_HINTS = [
+    { key: 'assist', words: ['助学', '测评', '理论题'] },
+    { key: 'train', words: ['助训', '闯关', '重闯', '第', '关卡'] },
+    { key: 'guide', words: ['导学'] },
+    { key: 'extend', words: ['拓学', '拓展', '课后'] },
+    { key: 'ethics', words: ['思政', '价值'] },
+    { key: 'wrong', words: ['错题', '巩固题库'] }
+];
+function inferActionTarget(text) {
+    const hay = String(text || '');
+    let module = '';
+    for (let j = 0; j < ACTION_MODULE_HINTS.length; j++) {
+        const m = ACTION_MODULE_HINTS[j];
+        if (m.words.some(function (w) { return hay.indexOf(w) !== -1; })) { module = m.key; break; }
+    }
+    // 巩固题库是独立页面，不需要小节
+    if (module === 'wrong') return { module: 'wrong' };
+    let section = '';
+    for (let i = 0; i < ACTION_SECTION_HINTS.length; i++) {
+        const s = ACTION_SECTION_HINTS[i];
+        if (s.words.some(function (w) { return hay.indexOf(w) !== -1; })) { section = s.key; break; }
+    }
+    if (!section || !module) return null;
+    const out = { section: section, module: module };
+    if (module === 'train') {
+        const mm = hay.match(/第\s*(\d+)\s*关/);
+        const lv = mm ? Number(mm[1]) : 0;
+        if (lv >= 1 && lv <= sectionModuleCount(section)) out.level = lv;
+    }
+    return out;
+}
+function normalizeActions(list) {
+    return (Array.isArray(list) ? list : []).slice(0, 5).map(function (a) {
+        let text = '', sec = '', mod = '', lv = 0;
+        if (typeof a === 'string') {
+            text = a.trim();
+        } else if (a && typeof a === 'object') {
+            text = String(a.text || '').trim();
+            sec = String(a.section || '');
+            mod = String(a.module || '');
+            lv = Number(a.level) || 0;
+        }
+        if (!text) return null;
+        const out = { text: text };
+        if (!(TRAIN_SECTION_TITLES[sec] && ACTION_MODULES[mod]) && mod !== 'wrong') {
+            const guess = inferActionTarget(text);
+            if (guess) {
+                sec = guess.section || '';
+                mod = guess.module;
+                if (!lv && guess.level) lv = guess.level;
+            }
+        }
+        if (mod === 'wrong') {
+            out.module = 'wrong';
+            return out;
+        }
+        if (TRAIN_SECTION_TITLES[sec] && ACTION_MODULES[mod]) {
+            out.section = sec;
+            out.module = mod;
+            if (mod === 'train' && lv >= 1 && lv <= sectionModuleCount(sec)) out.level = lv;
+        }
+        return out;
+    }).filter(Boolean);
 }
 
 // 生成 AI 解读（失败返回 null，不影响统计展示）
@@ -4176,17 +4344,22 @@ async function generateLearningAdvice(metrics) {
             错题分布: metrics.wrong.byTopic.map(function (w) { return w.name + '×' + w.count; }) },
         学习习惯: { 近14天活跃天数: metrics.habit.activeDays14, 最近学习: metrics.habit.lastActiveAt ? dayKeyCN(metrics.habit.lastActiveAt) : '暂无',
             各模块访问次数: metrics.habit.pages, 小V对话总数: metrics.habit.coach.total, AI回复次数: metrics.habit.coach.llm,
-            闯关求助提示: metrics.habit.hintCount, 测评平均用时秒: metrics.habit.avgQuizDurationSec }
+            闯关求助提示: metrics.habit.hintCount, 测评平均用时秒: metrics.habit.avgQuizDurationSec },
+        // 行动项要带深链，模型只能从这里列出的 key 里选
+        可用小节: Object.keys(TRAIN_SECTION_TITLES).map(function (id) {
+            return { section: id, 名称: TRAIN_SECTION_TITLES[id], 助训关卡数: sectionModuleCount(id) };
+        })
     };
 
     const sys = '你是高职「Vue前端开发」课程的学习教练小V老师。下面是系统统计好的某位学生学习指标JSON，所有数字都已算好，你只负责解读。' +
         '硬性要求：\n' +
         '1. 只允许引用给定数据里出现的数字和名称，禁止自行推算，禁止编造数据里没有的知识点或数字。\n' +
         '2. 不排名、不与同学或班级对比，禁止出现「低于/高于平均」「落后于别人」等表述。\n' +
-        '3. 语气面向高职学生：鼓励为主、说大白话、具体可执行；每条行动建议以动词开头，写清楚去哪里做什么（例如：去课程地图「助训」重闯「生命周期」第2关）。\n' +
+        '3. 语气面向高职学生：鼓励为主、说大白话、具体可执行；每条行动建议以动词开头，写清楚去哪里做什么。\n' +
         '4. 数据很少或为空时，就引导他开始学习，不要虚构表现。\n' +
-        '5. 只输出一个JSON对象，不要markdown代码块、不要解释文字，格式：\n' +
-        '{"summary":"两三句总体评价","strengths":["优势1","优势2"],"weaknesses":["薄弱点1"],"actions":["行动1","行动2","行动3"],"outlook":"一句鼓励收尾"}\n' +
+        '5. actions 每条必须是对象（不能只写字符串）。text 里要写出小节名称（如 计算属性 / 侦听器 / 生命周期 / 组件注册 / 组件切换）和模块名称（导学 / 助学 / 助训 / 拓学 / 思政 / 错题巩固）；能定位时再补 section（只能从「可用小节」里选 section 的值）、module（guide/assist/train/extend/ethics/wrong）、level（仅 module=train，1~该小节助训关卡数）。不确定就只写 text，不要编 section / module / level。\n' +
+        '6. 只输出一个JSON对象，不要markdown代码块、不要解释文字，格式：\n' +
+        '{"summary":"两三句总体评价","strengths":["优势1","优势2"],"weaknesses":["薄弱点1"],"actions":[{"text":"重闯生命周期第2关，弄清 lastCount 的判断","section":"p3-3","module":"train","level":2}],"outlook":"一句鼓励收尾"}\n' +
         'strengths 2~3条，weaknesses 1~3条（没有薄弱点就写可以更进一步的提升点），actions 3~4条。';
 
     let lastRaw = '';
@@ -4216,13 +4389,16 @@ async function generateLearningAdvice(metrics) {
         if (obj && typeof obj.summary === 'string' && obj.summary &&
             Array.isArray(obj.strengths) && Array.isArray(obj.weaknesses) && Array.isArray(obj.actions) &&
             obj.strengths.length && obj.actions.length) {
-            return {
-                summary: String(obj.summary),
-                strengths: obj.strengths.map(String).slice(0, 4),
-                weaknesses: obj.weaknesses.map(String).slice(0, 4),
-                actions: obj.actions.map(String).slice(0, 5),
-                outlook: typeof obj.outlook === 'string' ? obj.outlook : ''
-            };
+            const actions = normalizeActions(obj.actions);
+            if (actions.length) {
+                return {
+                    summary: String(obj.summary),
+                    strengths: obj.strengths.map(String).slice(0, 4),
+                    weaknesses: obj.weaknesses.map(String).slice(0, 4),
+                    actions: actions,
+                    outlook: typeof obj.outlook === 'string' ? obj.outlook : ''
+                };
+            }
         }
         // 解析失败重试一次
     }

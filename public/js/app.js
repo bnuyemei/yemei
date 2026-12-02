@@ -1025,7 +1025,10 @@
                     passed: result.passed,
                     stars: stars,
                     checks: result.checks || [],
-                    cases: result.cases || []
+                    cases: result.cases || [],
+                    failReason: result.failReason || '',
+                    diagnosed: false,
+                    diagnosing: false
                 });
                 scrollBottom();
 
@@ -1054,6 +1057,39 @@
                     }
                     coachSay((result.failReason || '这次还没过。') + '\n' + extra);
                 }
+            }
+
+            /* ---------- 错因诊断：失败后让小V定位（1 级梯度，只给方向不给答案） ---------- */
+            async function diagnose(m) {
+                if (!m || m.diagnosed || m.diagnosing) return;
+                m.diagnosing = true;
+                let r;
+                try {
+                    r = await postJSON('/api/train/diagnose', {
+                        studentId: student.value.id,
+                        sectionId: SECTION_ID,
+                        moduleNo: currentNo.value,
+                        failReason: m.failReason || lastResultText,
+                        checks: (m.checks || []).concat(m.cases || []),
+                        code: {
+                            a: codeA.value, b: codeB.value, c: codeC.value,
+                            d: codeD.value, e: codeE.value
+                        }
+                    });
+                } catch (e) {
+                    r = { ok: false, message: '网络不太顺，稍后再试' };
+                }
+                m.diagnosing = false;
+                if (!r || !r.ok) {
+                    toast((r && r.message) || '小V暂时没空，先按成绩单自己排一遍');
+                    return;
+                }
+                m.diagnosed = true;
+                if (window.track) window.track.action('train_diagnose', SECTION_ID);
+                const msg = reactive({ role: 'coach', type: 'text', full: String(r.reply || '按失败项一条条对，改完再提交。'), shown: '' });
+                messages.value.push(msg);
+                msg.shown = msg.full;
+                scrollBottom();
             }
 
             function nextLevel() {
@@ -1220,6 +1256,9 @@
                     const lv = pos && pos.section === SECTION_ID ? Number(pos.level) : 0;
                     if (lv && (trainMode.value === 'free' || lv <= progress.value.unlocked)) target = lv;
                 } catch (e) { /* 位置记录损坏时忽略 */ }
+                // 学情报告的行动项深链：?level=N 优先打开指定关卡（未解锁则停在当前可学关卡）
+                const qLevel = Number(new URLSearchParams(location.search).get('level')) || 0;
+                if (qLevel && (trainMode.value === 'free' || qLevel <= progress.value.unlocked)) target = qLevel;
                 coachSay('欢迎回来，' + v.name + '！' +
                     (trainMode.value === 'free'
                         ? '自由通关模式进行中，全部关卡任你挑战。'
@@ -1244,7 +1283,7 @@
                 codeHtml, syncCodeScroll, codeKeydown, codePaste,
                 messages, question, chatBody, thinking, ask,
                 hintOpen, takeHint, hintName,
-                tab, submit, nextLevel, switchTab, taskCardOpen,
+                tab, submit, diagnose, nextLevel, switchTab, taskCardOpen,
                 teacherOpen, teacherPwd, teacherErr, teacherLogin,
                 menuCollapsed, chatCollapsed, chatWidth, toggleMenu,
                 startDrag, resetChatWidth,

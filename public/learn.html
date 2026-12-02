@@ -157,6 +157,9 @@ body.learn-page { background: #F3F8F6; min-height: 100vh; overflow: auto; }
 .ai-block li { font-size: 13px; color: #4A4660; line-height: 1.8; }
 .ai-block p { margin: 0; font-size: 13px; color: #4A4660; line-height: 1.8; }
 .ai-outlook { font-size: 13px; color: #6B5BD2; text-align: center; padding: 8px 0 2px; font-weight: 600; }
+.ai-action-link { color: #4A3E9E; text-decoration: none; border-bottom: 1px dashed #B9AFF0; }
+.ai-action-link:hover { color: #2F2680; border-bottom-style: solid; }
+.ai-action-link .go { font-size: 12px; color: #6B5BD2; white-space: nowrap; }
 .ai-loading { text-align: center; padding: 26px 10px; color: #6B5BD2; font-size: 13.5px; }
 .ai-loading .spin { display: inline-block; width: 16px; height: 16px; border: 2px solid #D8CFF5; border-top-color: #6B5BD2; border-radius: 50%; animation: learnspin 0.9s linear infinite; vertical-align: -3px; margin-right: 8px; }
 @keyframes learnspin { to { transform: rotate(360deg); } }
@@ -646,6 +649,23 @@ function renderAIFallback(msg) {
     if (btn) btn.style.display = '';
 }
 
+/* 行动项深链：section / module 已由服务端校验过，这里只负责拼地址 */
+function moduleHref(section, module, level) {
+    if (!section || !module) return '';
+    if (module === 'train') return '/train.html?section=' + encodeURIComponent(section) + (level ? '&level=' + level : '');
+    if (module === 'assist') return '/quiz.html?section=' + encodeURIComponent(section);
+    if (module === 'extend') return '/extend.html?section=' + encodeURIComponent(section);
+    if (module === 'ethics') return '/ethics.html?section=' + encodeURIComponent(section);
+    if (module === 'wrong') return '/wrong.html';
+    if (module === 'guide') {
+        if (section === 'p3-3') return '/guide-lifecycle.html?section=' + section;
+        if (section === 'p4-1') return '/guide-component.html?section=' + section;
+        if (section === 'p4-2') return '/guide-switch.html?section=' + section;
+        return '/guide.html?section=' + section;
+    }
+    return '';
+}
+
 function renderAI(ai, generatedAt, cached) {
     window.__learnData.ai = ai;
     var sub = document.getElementById('aiSub');
@@ -669,11 +689,26 @@ function renderAI(ai, generatedAt, cached) {
     }
     if (ai.actions && ai.actions.length) {
         html += '<div class="ai-block"><div class="ai-block-title">✅ 下一步行动清单</div><ul>';
-        ai.actions.forEach(function (s) { html += '<li>' + esc(s) + '</li>'; });
+        ai.actions.forEach(function (a) {
+            var text = typeof a === 'string' ? a : String((a && a.text) || '');
+            var href = (a && typeof a === 'object') ? moduleHref(a.section, a.module, a.level) : '';
+            if (href) {
+                html += '<li><a class="ai-action-link" href="' + href + '" data-section="' + esc(a.section) + '">' +
+                    esc(text) + ' <span class="go">去练 ›</span></a></li>';
+            } else {
+                html += '<li>' + esc(text) + '</li>';
+            }
+        });
         html += '</ul></div>';
     }
     if (ai.outlook) html += '<div class="ai-outlook">' + esc(ai.outlook) + '</div>';
     document.getElementById('aiBody').innerHTML = html;
+    // 点击行动项记一次埋点，便于教师端看“报告是否真的促成行动”
+    document.querySelectorAll('.ai-action-link').forEach(function (a) {
+        a.addEventListener('click', function () {
+            if (window.track) window.track.action('report_action', a.getAttribute('data-section') || '');
+        });
+    });
 }
 
 function esc(s) {

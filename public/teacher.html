@@ -1700,7 +1700,11 @@ async function loadTeacherLearn(id, refresh) {
             }
             if ((r.ai.actions || []).length) {
                 h += '<div style="margin-top:6px;"><b>建议动作：</b><ul style="margin:4px 0 0;padding-left:20px;">';
-                r.ai.actions.forEach(function (s) { h += '<li>' + escapeHtml(s) + '</li>'; });
+                r.ai.actions.forEach(function (a) {
+                    // 新报告里 actions 是对象（带深链字段），旧数据可能是纯字符串
+                    var t = (a && typeof a === 'object') ? (a.text || '') : a;
+                    h += '<li>' + escapeHtml(t) + '</li>';
+                });
                 h += '</ul></div>';
             }
             if (r.ai.outlook) h += '<div style="margin-top:6px;color:#6B5BD2;">' + escapeHtml(r.ai.outlook) + '</div>';
