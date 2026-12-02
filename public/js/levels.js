@@ -1865,13 +1865,13 @@ app.mount("#app");
 </html>`,
         goal: '在已有的运单详情页上新增「费用明细」选项卡：写好切换逻辑、把新标签加进 tabs、注册组件，并保证三个标签都能正常切换',
         points: [
-            'TODO_A：写 current（初值 info）、currentComp（按 key 找到组件名），把费用明细 push 进 tabs，最后 return 出去',
+            'TODO_A：写 current（初值 info）、currentComp（按 key 找到组件名），把费用明细加进 tabs（写进数组字面量或 push 都行），最后 return 出去',
             'TODO_B：面板里写 <component :is="currentComp"></component>',
             "TODO_E：注册费用明细组件 app.component('fee-detail', FeeDetail);",
             '三个标签都要能切；同一时间面板里只显示一块内容'
         ],
         hints: {
-            1: "这一关只加一个标签，但要把切换逻辑补全。顺序：① setup 里写 current（初值 info）；② 写 currentComp，用 for 循环在 tabs 里找 key 等于 current 的那一项，返回它的 comp；③ 把「费用明细」加进 tabs：tabs.push({ key: 'fee', label: '费用明细', comp: 'fee-detail' })；④ return { current, tabs, currentComp }；⑤ 面板里写 <component :is=\"currentComp\"></component>；⑥ 注册：app.component('fee-detail', FeeDetail)。",
+            1: "这一关只加一个标签，但要把切换逻辑补全。顺序：① setup 里写 current（初值 info）；② 写 currentComp，用 for 循环在 tabs 里找 key 等于 current 的那一项，返回它的 comp；③ 把「费用明细」加进 tabs：直接写进数组字面量，或者 tabs.push({ key: 'fee', label: '费用明细', comp: 'fee-detail' })；④ return { current, tabs, currentComp }；⑤ 面板里写 <component :is=\"currentComp\"></component>；⑥ 注册：app.component('fee-detail', FeeDetail)。",
             2: "setup 里写：\nconst current = ref('info');\nconst currentComp = computed(function () {\n    for (let i = 0; i < tabs.length; i++) {\n        if (tabs[i].key === current.value) {\n            return tabs[i].comp;\n        }\n    }\n    return 'waybill-info';\n});\ntabs.push({ key: 'fee', label: '费用明细', comp: 'fee-detail' });\nreturn { current, tabs, currentComp };\n\n面板：<component :is=\"currentComp\"></component>\n\n注册：app.component('fee-detail', FeeDetail);",
             3: "完整写法：\n\nsetup 末尾：\nconst current = ref('info');\nconst currentComp = computed(function () {\n    for (let i = 0; i < tabs.length; i++) {\n        if (tabs[i].key === current.value) {\n            return tabs[i].comp;\n        }\n    }\n    return 'waybill-info';\n});\ntabs.push({ key: 'fee', label: '费用明细', comp: 'fee-detail' });\nreturn { current, tabs, currentComp };\n\n面板：\n<component :is=\"currentComp\"></component>\n\n注册：\napp.component('fee-detail', FeeDetail);"
         },
@@ -1880,11 +1880,17 @@ app.mount("#app");
             const tabBtns = doc.querySelectorAll('.tabs button');
             const has = function (cls) { return !!doc.querySelector('.panel .' + cls); };
             const panelCount = function () { return ['info', 'track', 'fee'].filter(has).length; };
+            const btnByText = function (txt) {
+                for (let i = 0; i < tabBtns.length; i++) {
+                    if ((tabBtns[i].textContent || '').indexOf(txt) !== -1) return tabBtns[i];
+                }
+                return null;
+            };
 
             checks.push({
                 name: '标签栏渲染出 3 个按钮',
                 ok: tabBtns.length === 3,
-                detail: tabBtns.length === 3 ? '三个标签都在' : '现在有 ' + tabBtns.length + ' 个按钮：检查 tabs 里有没有 push 费用明细'
+                detail: tabBtns.length === 3 ? '三个标签都在' : '现在有 ' + tabBtns.length + ' 个按钮：检查 tabs 里有没有加费用明细'
             });
             checks.push({
                 name: '初始只显示「基本信息」',
@@ -1892,7 +1898,8 @@ app.mount("#app");
                 detail: has('info') ? '初始面板正确' : '初始没有显示基本信息：检查 current 初值是不是 info，以及面板里有没有写 <component :is>'
             });
 
-            if (tabBtns[2]) tabBtns[2].click();
+            const feeBtn = btnByText('费用明细');
+            if (feeBtn) feeBtn.click();
             await tick();
             checks.push({
                 name: '点「费用明细」能切到费用面板',
@@ -1900,7 +1907,8 @@ app.mount("#app");
                 detail: has('fee') ? '已切到费用明细' : '点了没切过去：检查 currentComp 是否找到 fee-detail，以及 fee-detail 有没有注册'
             });
 
-            if (tabBtns[1]) tabBtns[1].click();
+            const trackBtn = btnByText('物流轨迹');
+            if (trackBtn) trackBtn.click();
             await tick();
             checks.push({
                 name: '点「物流轨迹」能切回轨迹',
@@ -1976,7 +1984,8 @@ const app = createApp({
     setup: function () {
         const tabs = [
             { key: 'info', label: '基本信息', comp: 'waybill-info' },
-            { key: 'track', label: '物流轨迹', comp: 'track-timeline' }
+            { key: 'track', label: '物流轨迹', comp: 'track-timeline' },
+            { key: 'fee', label: '费用明细', comp: 'fee-detail' }
         ];
         const current = ref('info');
         const currentComp = computed(function () {
@@ -1987,8 +1996,7 @@ const app = createApp({
             }
             return 'waybill-info';
         });
-        tabs.push({ key: 'fee', label: '费用明细', comp: 'fee-detail' });
-        // TODO_A 把「电子回单」加进 tabs
+        // TODO_A 把「电子回单」加进 tabs（直接写进数组字面量或 push 都可以）
         // TODO_A_END
         return { current, tabs, currentComp };
     }
@@ -2005,13 +2013,13 @@ app.mount("#app");
 </html>`,
         goal: '再加一个「电子回单」选项卡：只改数组和注册两处，验证「加标签只加一项」',
         points: [
-            "TODO_A：tabs.push({ key: 'receipt', label: '电子回单', comp: 'e-receipt' });",
+            "TODO_A：把「电子回单」加进 tabs（写进数组字面量或 push 都行），key 用 receipt，comp 用 e-receipt",
             "TODO_E：app.component('e-receipt', EReceipt);",
             '四个标签都能切；同一时间只显示一块面板',
             '切换占位那一行不用改'
         ],
         hints: {
-            1: "这一关不写切换逻辑，它已经在骨架里。只做两件事：① 往 tabs 里 push 一项电子回单（key 用 receipt，comp 用 e-receipt）；② 注册 e-receipt。加完刷新预览，标签栏会自动多出一个按钮。",
+            1: "这一关不写切换逻辑，它已经在骨架里。只做两件事：① 把电子回单加进 tabs（key 用 receipt，comp 用 e-receipt；直接写进数组字面量或 push 都可以）；② 注册 e-receipt。加完刷新预览，标签栏会自动多出一个按钮。",
             2: "setup 里写：\ntabs.push({ key: 'receipt', label: '电子回单', comp: 'e-receipt' });\n\n注册：\napp.component('e-receipt', EReceipt);",
             3: "完整写法：\n\ntabs.push({ key: 'receipt', label: '电子回单', comp: 'e-receipt' });\n\napp.component('e-receipt', EReceipt);"
         },
@@ -2020,11 +2028,17 @@ app.mount("#app");
             const tabBtns = doc.querySelectorAll('.tabs button');
             const has = function (cls) { return !!doc.querySelector('.panel .' + cls); };
             const panelCount = function () { return ['info', 'track', 'fee', 'receipt'].filter(has).length; };
+            const btnByText = function (txt) {
+                for (let i = 0; i < tabBtns.length; i++) {
+                    if ((tabBtns[i].textContent || '').indexOf(txt) !== -1) return tabBtns[i];
+                }
+                return null;
+            };
 
             checks.push({
                 name: '标签栏渲染出 4 个按钮',
                 ok: tabBtns.length === 4,
-                detail: tabBtns.length === 4 ? '四个标签都在' : '现在有 ' + tabBtns.length + ' 个按钮：检查 tabs 里有没有 push 电子回单'
+                detail: tabBtns.length === 4 ? '四个标签都在' : '现在有 ' + tabBtns.length + ' 个按钮：检查 tabs 里有没有加电子回单'
             });
             checks.push({
                 name: '初始只显示「基本信息」',
@@ -2032,7 +2046,8 @@ app.mount("#app");
                 detail: has('info') ? '初始面板正确' : '初始没有显示基本信息'
             });
 
-            if (tabBtns[3]) tabBtns[3].click();
+            const receiptBtn = btnByText('电子回单');
+            if (receiptBtn) receiptBtn.click();
             await tick();
             checks.push({
                 name: '点「电子回单」能切到回单面板',
@@ -2040,7 +2055,8 @@ app.mount("#app");
                 detail: has('receipt') ? '已切到电子回单' : '点了没切过去：检查 tabs 里 receipt 的 comp 是不是 e-receipt，以及有没有注册'
             });
 
-            if (tabBtns[2]) tabBtns[2].click();
+            const feeBtn = btnByText('费用明细');
+            if (feeBtn) feeBtn.click();
             await tick();
             checks.push({
                 name: '点「费用明细」能切回去',
@@ -2048,7 +2064,8 @@ app.mount("#app");
                 detail: has('fee') ? '已切到费用明细' : '点了没切过去：检查原有标签是否被破坏'
             });
 
-            if (tabBtns[1]) tabBtns[1].click();
+            const trackBtn = btnByText('物流轨迹');
+            if (trackBtn) trackBtn.click();
             await tick();
             checks.push({
                 name: '原来的「物流轨迹」仍然正常',
@@ -2138,7 +2155,9 @@ const app = createApp({
     setup: function () {
         const tabs = [
             { key: 'info', label: '基本信息', comp: 'waybill-info' },
-            { key: 'track', label: '物流轨迹', comp: 'track-timeline' }
+            { key: 'track', label: '物流轨迹', comp: 'track-timeline' },
+            { key: 'fee', label: '费用明细', comp: 'fee-detail' },
+            { key: 'receipt', label: '电子回单', comp: 'e-receipt' }
         ];
         const current = ref('info');
         const currentComp = computed(function () {
@@ -2149,8 +2168,6 @@ const app = createApp({
             }
             return 'waybill-info';
         });
-        tabs.push({ key: 'fee', label: '费用明细', comp: 'fee-detail' });
-        tabs.push({ key: 'receipt', label: '电子回单', comp: 'e-receipt' });
         return { current, tabs, currentComp };
     }
 });
@@ -2181,6 +2198,12 @@ app.mount("#app");
             const has = function (cls) { return !!doc.querySelector('.panel .' + cls); };
             const panelCount = function () { return ['info', 'track', 'fee', 'receipt'].filter(has).length; };
             const input = doc.querySelector('.panel .remark');
+            const btnByText = function (txt) {
+                for (let i = 0; i < tabBtns.length; i++) {
+                    if ((tabBtns[i].textContent || '').indexOf(txt) !== -1) return tabBtns[i];
+                }
+                return null;
+            };
 
             checks.push({
                 name: '基本信息里有备注输入框',
@@ -2197,9 +2220,11 @@ app.mount("#app");
                 input.value = '测试备注';
                 input.dispatchEvent(new Event('input', { bubbles: true }));
                 await tick();
-                if (tabBtns[2]) tabBtns[2].click();
+                const feeBtn = btnByText('费用明细');
+                if (feeBtn) feeBtn.click();
                 await tick();
-                if (tabBtns[0]) tabBtns[0].click();
+                const infoBtn = btnByText('基本信息');
+                if (infoBtn) infoBtn.click();
                 await tick();
                 const back = doc.querySelector('.panel .remark');
                 checks.push({
