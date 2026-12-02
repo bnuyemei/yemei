@@ -5,6 +5,33 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>助训 · 编码闯关</title>
 <link rel="stylesheet" href="/css/main.css?v=33" />
+<style>
+    /* 成绩单卡：加大内边距，避免文字贴着卡片边缘 */
+    .chat-body .msg > .card { padding: 13px 16px 14px; border-radius: 12px; }
+    .chat-body .msg > .bubble { padding: 11px 14px; line-height: 1.85; }
+    .chat-body .res-list { margin-top: 8px; gap: 7px; }
+
+    /* 错因诊断按钮：只在本页用，独立于抽屉里的 mini-btn */
+    .diag-cta { margin-top: 13px; padding-top: 12px; border-top: 1px dashed #E3EFEB; }
+    .diag-btn {
+        width: 100%; display: flex; align-items: center; justify-content: center; gap: 7px;
+        padding: 10px 16px; border: none; border-radius: 10px; cursor: pointer;
+        font: inherit; font-size: 13px; font-weight: 700; color: #fff;
+        background: linear-gradient(135deg, #55A99B 0%, #3E8F83 100%);
+        box-shadow: 0 4px 12px rgba(62, 143, 131, .22);
+        transition: transform .16s ease, box-shadow .16s ease, background .16s ease;
+    }
+    .diag-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 7px 16px rgba(62, 143, 131, .28); }
+    .diag-btn:active:not(:disabled) { transform: translateY(0); box-shadow: 0 3px 8px rgba(62, 143, 131, .2); }
+    .diag-btn:disabled { cursor: default; background: #E8F2EF; color: #6F938C; box-shadow: none; }
+    .diag-btn .spin {
+        width: 13px; height: 13px; border-radius: 50%;
+        border: 2px solid rgba(255, 255, 255, .45); border-top-color: #fff;
+        animation: diagSpin .7s linear infinite;
+    }
+    @keyframes diagSpin { to { transform: rotate(360deg); } }
+    .diag-note { margin: 7px 0 0; text-align: center; font-size: 11px; color: #93A8A3; letter-spacing: .3px; }
+</style>
 </head>
 <body>
 <div id="app" v-cloak>
@@ -114,12 +141,16 @@
                                     </span>
                                 </div>
                             </div>
-                            <div v-if="!m.passed" style="margin-top:8px">
-                                <button class="mini-btn solid" type="button"
+                            <div v-if="!m.passed" class="diag-cta">
+                                <button class="diag-btn" type="button"
                                         :disabled="m.diagnosing || m.diagnosed"
                                         @click="diagnose(m)">
-                                    {{ m.diagnosed ? '小V 已定位' : (m.diagnosing ? '小V 正在看…' : '让小V帮我定位') }}
+                                    <span v-if="m.diagnosing" class="spin"></span>
+                                    <span v-if="m.diagnosing">小V 正在看你的代码…</span>
+                                    <span v-else-if="m.diagnosed">✓ 小V 已定位，按提示改完再提交</span>
+                                    <span v-else>让小V帮我定位</span>
                                 </button>
+                                <p class="diag-note" v-if="!m.diagnosed">只指出卡在哪、为什么、下一步，不直接给答案</p>
                             </div>
                             <div v-if="m.passed" class="stamp">已签收 · {{ m.stars }} 星</div>
                         </div>
