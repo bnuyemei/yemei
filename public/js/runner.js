@@ -46,9 +46,9 @@ window.Runner = (function () {
         return html;
     }
 
-    /** 页面来源：组件关卡用学生整页代码，其它关卡用带挖空占位的骨架页 */
+    /** 页面来源：学生编辑区里的整页代码优先，没有整页代码才退回带挖空占位的骨架页 */
     function pageSource(level, codeA, codeB, codeC, codeD, codeE, fullCode) {
-        if (level && level.kind === 'component' && fullCode && String(fullCode).indexOf('<html') !== -1) {
+        if (fullCode && String(fullCode).indexOf('<html') !== -1) {
             return Promise.resolve(prepareFull(fullCode));
         }
         return fetchLevel(level.file).then(function (html) {
@@ -77,6 +77,27 @@ window.Runner = (function () {
                             const win = frame.contentWindow;
                             // Vue 必须在 iframe 自己的 window 里执行，否则它会把页面渲染到父文档
                             win.eval(vueSrc);
+                            // 整页代码里没有骨架页那套 window.__test__；
+                            // 挂载前包一层 createApp，把根组件 setup 的返回值自动暴露成 __test__，
+                            // 这样评测仍能改数据看反应，学生也不用在代码里看到测试钩子
+                            if (win.Vue && typeof win.Vue.createApp === 'function') {
+                                const origCreateApp = win.Vue.createApp;
+                                win.Vue.createApp = function (rootComponent) {
+                                    if (rootComponent && typeof rootComponent.setup === 'function') {
+                                        const origSetup = rootComponent.setup;
+                                        rootComponent.setup = function () {
+                                            const ret = origSetup.apply(this, arguments);
+                                            if (ret && typeof ret === 'object') {
+                                                const t = {};
+                                                Object.keys(ret).forEach(function (k) { t[k] = ret[k]; });
+                                                win.__test__ = t;
+                                            }
+                                            return ret;
+                                        };
+                                    }
+                                    return origCreateApp.apply(this, arguments);
+                                };
+                            }
                             const boot = frame.contentDocument.getElementById('boot');
                             if (!boot) throw new Error('页面里没有找到启动脚本');
                             win.eval(boot.textContent);
@@ -356,23 +377,39 @@ window.Runner = (function () {
         const checks = [];
         const cases = [];
 
-        // ① 模板绑定是否填了
-        const bFilled = norm(codeB) !== '';
-        checks.push({
-            name: '模板绑定处已填写',
-            ok: bFilled,
-            detail: bFilled ? '已填写：' + norm(codeB) : '挖空 B 还是空的'
-        });
-
-        if (!bFilled) {
-            return {
-                passed: false, checks, cases,
-                failReason: '模板绑定处（挖空 B）还没填。那里只需要写属性名，比如 ' + level.prop
-            };
+        // ① 结构检查：先核心代码（TODO_A），再模板绑定（TODO_B）
+        // 学生什么都没写时，不能先报「模板绑定没填」——模板要显示的结果还没算出来
+        const edited = !!(fullCode && level.codeTemplate &&
+            String(fullCode).replace(/\s+/g, '') !== String(level.codeTemplate).replace(/\s+/g, ''));
+        if (!edited) {
+            const aFilled = norm(codeA) !== '';
+            const bFilled = norm(codeB) !== '';
+            checks.push({
+                name: aFilled ? 'TODO_A 的核心代码已填写' : 'TODO_A 的核心代码还没写',
+                ok: aFilled,
+                detail: aFilled ? '已填写' : '先写这一关的计算属性 / 侦听器 / 生命周期钩子，模板要显示的结果靠它算出来'
+            });
+            checks.push({
+                name: bFilled ? '模板绑定处已填写' : '模板绑定处还没填（TODO_B）',
+                ok: bFilled,
+                detail: bFilled ? '已填写：' + norm(codeB) : '那里只需要写属性名，比如 ' + level.prop
+            });
+            if (!aFilled) {
+                return {
+                    passed: false, checks, cases,
+                    failReason: '本关共 ' + (bFilled ? 1 : 2) + ' 处要写，第一步是「TODO_A 的核心代码还没写」：先写这一关的核心代码，模板显示什么由它决定'
+                };
+            }
+            if (!bFilled) {
+                return {
+                    passed: false, checks, cases,
+                    failReason: '模板绑定处（TODO_B）还没填，只需要写属性名，比如 ' + level.prop
+                };
+            }
         }
 
-        // ③ 真实挂载
-        const mounted = await mount(level, codeA, codeB);
+        // ② 真实挂载（整页代码优先）
+        const mounted = await mount(level, codeA, codeB, codeC, codeD, codeE, fullCode);
         if (!mounted.ok) {
             checks.push({ name: '代码能正常运行', ok: false, detail: mounted.message });
             return {
