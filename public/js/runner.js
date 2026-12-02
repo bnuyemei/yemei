@@ -184,85 +184,120 @@ window.Runner = (function () {
         const checks = [];
         const cases = [];
 
-        // 有的关卡要求学生在根模板里自己写组件标签
-        if (level.needD) {
-            const tagFilled = norm(codeD) !== '';
-            checks.push({
-                name: '页面里写了组件标签',
-                ok: tagFilled,
-                detail: tagFilled ? '已写：' + norm(codeD) : '根模板里还没写组件标签，组件没摆到页面上'
-            });
-            if (!tagFilled) {
-                return {
-                    passed: false, checks, cases,
-                    failReason: '组件标签还没写：' + (level.tagTip || '在根模板 .cards 里写一行 <waybill-card></waybill-card>')
-                };
-            }
-        }
-
-        // 有的关卡还要求填「模板引用 id」（template: '#xxx'）
-        if (level.needC) {
-            const idFilled = norm(codeC) !== '';
-            checks.push({
-                name: '模板引用 id 已填写',
-                ok: idFilled,
-                detail: idFilled ? '已引用：# ' + norm(codeC) : "组件对象里的 template 还写着 '#TODO_C'，要换成上面 template 标签的 id"
-            });
-            if (!idFilled) {
-                return {
-                    passed: false, checks, cases,
-                    failReason: "组件对象里 template 后面的 id 还没填，去上面 <template id=\"...\"> 抄过来"
-                };
-            }
-        }
-
-        // 有的关卡还要求学生自己写全局注册语句（app.component(...)）
-        if (level.needE) {
-            const regFilled = /\.component\s*\(/.test(codeE || '');
-            checks.push({
-                name: '组件已全局注册',
-                ok: regFilled,
-                detail: regFilled ? '已注册：' + norm(codeE) : 'TODO_E 处还是空的，组件没登记成标签'
-            });
-            if (!regFilled) {
-                return {
-                    passed: false, checks, cases,
-                    failReason: '还没注册：' + (level.regTip || "在 TODO_E 处写 app.component('waybill-card', WaybillCard);")
-                };
-            }
-        }
-
-        // 有的关卡只要求学生写模板里的组件标签（组件对象和注册都已给好）
-        if (level.needB) {
-            const tagsFilled = norm(codeB) !== '';
-            checks.push({
-                name: '页面里写了组件标签',
-                ok: tagsFilled,
-                detail: tagsFilled ? '已写：' + norm(codeB) : '根模板的 .cards 里还是空的，组件没摆到页面上'
-            });
-            if (!tagsFilled) {
-                return {
-                    passed: false, checks, cases,
-                    failReason: '组件标签还没写：在根模板 .cards 里写三行 <waybill-card></waybill-card>'
-                };
-            }
-        }
-
-        // 学生可能不用挖空，直接把整页代码改好（比如把新项写进数组字面量），
-        // 这种写法同样算填了，判分交给后面的真实渲染检查
+        // 学生可能不用挖空，直接把整页代码改好（比如把新项写进数组字面量）
         const edited = !!(fullCode && level.codeTemplate &&
             String(fullCode).replace(/\s+/g, '') !== String(level.codeTemplate).replace(/\s+/g, ''));
-        const filled = norm(codeA) !== '' || norm(codeB) !== '' || edited;
-        checks.push({
-            name: '代码区已填写',
-            ok: filled,
-            detail: filled ? '已填写' : '挖空处还是空的'
-        });
-        if (!filled) {
-            return {
-                passed: false, checks, cases,
-                failReason: '代码区还是空的，先把这一关要写的组件代码补上'
+        const regKey = level.regKey || 'E';
+        const tagKey = level.tagKey || 'D';
+        const blockKey = level.blockKey || 'B';
+
+        // 按「先写什么、再写什么」的依赖顺序检查挖空：
+        // ① 核心状态/切换逻辑 → ② 模板引用 id → ③ 模板内容 → ④ 注册组件 → ⑤ 页面写标签
+        // 不能按 needD→needC→needE→needB 的配置顺序提前返回：学生什么都没写时，
+        // 会先看到「组件已全局注册」，误以为注册是第一步（组件都还没造出来）
+        const codeOf = { A: codeA, B: codeB, C: codeC, D: codeD, E: codeE };
+        // 从代码里的 TODO 注释抠出这一处要做什么，失败提示更具体
+        const todoHint = function (key) {
+            const hm = new RegExp('(?:<!--|//)\\s*TODO_' + key + '\\s*([^\\n]*?)\\s*(?:-->)?\\s*\\n').exec(String(fullCode || ''));
+            if (!hm || !hm[1]) return '';
+            const t = String(hm[1]).replace(/-->$/, '').replace(/[：:]\s*$/, '').trim();
+            return t.length >= 4 ? t.slice(0, 60) : '';
+        };
+        const holeMap = {};
+
+        // 关卡声明的挖空：用本关专属文案
+        if (blockKey !== 'A') {
+            const okA = norm(codeA) !== '';
+            const hintA = todoHint('A');
+            holeMap.A = {
+                ok: okA,
+                skip: !okA && edited,   // 整页代码改在挖空外面时，交给真实渲染判断
+                name: 'TODO_A 的核心代码还没写',
+                done: 'TODO_A 的核心代码已填写',
+                detail: hintA || '先写这一关最前面的状态 / 切换逻辑，后面的模板和注册都要引用它'
             };
+        }
+        if (level.needC) {
+            const okC = norm(codeC) !== '';
+            holeMap.C = {
+                ok: okC,
+                name: '模板引用 id 还没填（TODO_C）',
+                done: '模板引用 id 已填写',
+                detail: okC ? '已引用：# ' + norm(codeC) : "组件对象里的 template 还写着 '#TODO_C'，换成上面 <template> 标签的 id"
+            };
+        }
+        if (level.needB) {
+            const okB = norm(codeB) !== '';
+            holeMap[blockKey] = {
+                ok: okB,
+                name: '页面里的组件内容还没写（TODO_' + blockKey + '）',
+                done: '页面里的组件内容已填写',
+                detail: okB ? '已写：' + norm(codeB) : '按代码注释把这一块补上'
+            };
+        }
+        if (level.needE) {
+            const okE = /\.component\s*\(/.test(codeE || '');
+            holeMap[regKey] = {
+                ok: okE,
+                name: '组件还没注册（TODO_' + regKey + '）',
+                done: '组件已注册',
+                detail: okE ? '已注册：' + norm(codeE) : (level.regTip || '写一行 app.component(...) 把组件登记成标签')
+            };
+        }
+        if (level.needD) {
+            const okD = norm(codeD) !== '';
+            holeMap[tagKey] = {
+                ok: okD,
+                name: '页面里还没写组件标签（TODO_' + tagKey + '）',
+                done: '页面里已写组件标签',
+                detail: okD ? '已写：' + norm(codeD) : (level.tagTip || '在根模板里写一行组件标签')
+            };
+        }
+
+        // 代码里出现、但关卡没单独声明的挖空（如 p4-2 第 1 关的面板 TODO_B）也要算作待写项
+        const present = {};
+        const todoRe = /TODO_([A-Z])(?![A-Z0-9_])/g;
+        let tm;
+        while ((tm = todoRe.exec(String(fullCode || ''))) !== null) present[tm[1]] = 1;
+        const genericHole = function (key) {
+            const ok = norm(codeOf[key]) !== '';
+            const hint = todoHint(key);
+            return {
+                ok: ok,
+                name: 'TODO_' + key + ' 还没写',
+                done: 'TODO_' + key + ' 已填写',
+                detail: ok ? '已填写' : (hint ? '这一处要做的：' + hint : '按代码里 TODO_' + key + ' 的注释把这一处补上')
+            };
+        };
+
+        const holes = [];
+        if (holeMap.A) holes.push(holeMap.A);
+        if (level.needC && holeMap.C) holes.push(holeMap.C);
+        if (level.needB && holeMap[blockKey]) holes.push(holeMap[blockKey]);
+        ['B', 'D', 'C', 'A', 'E'].forEach(function (key) {
+            if (present[key] && !holeMap[key]) holes.push(genericHole(key));
+        });
+        if (level.needE && holeMap[regKey]) holes.push(holeMap[regKey]);
+        if (level.needD && holeMap[tagKey]) holes.push(holeMap[tagKey]);
+
+        const active = holes.filter(function (h) { return !h.skip; });
+        const firstMissing = active.filter(function (h) { return !h.ok; })[0];
+        const anyFilled = active.some(function (h) { return h.ok; });
+
+        // 没用挖空、直接改整页代码的，结构项只作参考，不参与判错：交给真实渲染结果说了算
+        if (!edited) {
+            active.forEach(function (h) {
+                checks.push({ name: h.ok ? h.done : h.name, ok: !!h.ok, detail: h.detail });
+            });
+            // 一处都没写：按顺序列出全部待写项，错误提示只指向第一步
+            if (!anyFilled) {
+                return {
+                    passed: false, checks, cases,
+                    failReason: firstMissing
+                        ? '本关共 ' + active.length + ' 处要写，第一步是「' + firstMissing.name + '」：' + firstMissing.detail
+                        : '代码区还是空的，先把这一关要写的代码补上'
+                };
+            }
         }
 
         const mounted = await mount(level, codeA, codeB, codeC, codeD, codeE, fullCode);
