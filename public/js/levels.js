@@ -1362,11 +1362,872 @@ const P4_1_LEVELS = [
     }
 ];
 
+/* ==================== p3-2：侦听器 ====================
+ * 认知链：能写 watch → 理解触发条件 → 深层侦听 → 首次执行 → 拿到新旧值
+ * watchEffect 与多源侦听留给拓学，助训只守主线五关
+ */
+const P3_2_LEVELS = [
+    {
+        no: 1,
+        title: '重量超限就提醒',
+        prop: 'overTip',
+        file: 'p3-2-1.html',
+        kind: 'watch',
+        codeTemplate:
+`<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <title>模块1：重量超限就提醒</title>
+    <style>
+        body { font-family: "Microsoft YaHei", sans-serif; max-width: 520px; margin: 32px auto; padding: 0 16px; color: #2c3e50; line-height: 1.8; }
+        h1 { font-size: 20px; }
+        .card { border: 1px solid #dfe6ec; border-radius: 10px; padding: 14px 16px; margin: 12px 0; }
+        input { padding: 6px 8px; border: 1px solid #d9e2ec; border-radius: 6px; font: inherit; font-size: 14px; width: 110px; }
+        .result { font-size: 17px; font-weight: bold; color: #e8574f; }
+        .tip { font-size: 13px; color: #8a94a0; }
+    </style>
+</head>
+<body>
+    <h1>📦 模块1：重量超限就提醒</h1>
+
+    <div id="app">
+        <div class="card">
+            重量：<input type="number" v-model.number="weight" min="0" step="0.5" /> kg
+            <p class="tip">普快单件不超过 10kg，超过要提醒客户拆分包裹。</p>
+        </div>
+
+        <!-- ② 面单提示位置：把下面的 TODO_B 改成你的变量名 -->
+        <div class="card">
+            超重提醒：<span class="result" data-check="overTip">{{ TODO_B }}</span>
+        </div>
+
+        <p class="tip">通关要点：watch 的第一个参数写 weight 本身，不是 weight.value；改的是 overTip.value。</p>
+    </div>
+
+    <script src="../vue.global.js"></script>
+    <script>
+        const { createApp, ref, watch } = Vue;
+
+        createApp({
+            setup() {
+                const weight = ref(3);
+                const overTip = ref("");
+
+                // TODO_A 在这里写 watch：重量超过 10kg 就把 overTip 改成"超重，需拆分包裹"，否则清空
+                // TODO_A_END
+
+                return { weight, overTip };
+            }
+        }).mount("#app");
+    </script>
+</body>
+</html>`,
+        goal: '重量超过 10kg 时，面单上出现超重提示；不超过就清空',
+        points: [
+            'watch 的第一个参数写 weight 本身，不是 weight.value',
+            '回调里改 overTip.value，面单上的提示才会跟着变'
+        ],
+        codePre: 'const weight = ref(3);\n' +
+            'const overTip = ref("");\n\n' +
+            '// ① 侦听器写在这里：盯住 weight，超过 10 就改提示',
+        codePost: '\n\nreturn { weight, overTip };',
+        tplPre: '<span class="result" data-check="overTip">{{ ',
+        tplPost: ' }}</span>',
+        hints: {
+            1: '分两步：① 用 watch 盯住 weight；② 在回调里判断新值有没有超过 10，超了就把 overTip.value 写成"超重，需拆分包裹"，没超就写成空字符串。注意 watch 的第一个参数要写 weight 本身。',
+            2: 'watch(______, function (n) {\n    if (______) {\n        overTip.value = "超重，需拆分包裹";\n    } else {\n        overTip.value = "";\n    }\n});\n\n模板里写：overTip',
+            3: 'watch(weight, function (n) {\n    if (n > 10) {\n        overTip.value = "超重，需拆分包裹";\n    } else {\n        overTip.value = "";\n    }\n});\n\n模板里写：overTip'
+        },
+        bAnswer: 'overTip',
+        skipReact: true,
+        react: function (t) { t.weight.value = 12; },
+        cases: [
+            { name: '重量 0', set: function (t) { t.weight.value = 0; }, expect: '' },
+            { name: '重量 8（正常范围内）', set: function (t) { t.weight.value = 8; }, expect: '' },
+            { name: '重量正好 10（还没超）', set: function (t) { t.weight.value = 10; }, expect: '' },
+            { name: '重量 10.5（刚超一点）', set: function (t) { t.weight.value = 10.5; }, expect: '超重，需拆分包裹' },
+            { name: '重量 12', set: function (t) { t.weight.value = 12; }, expect: '超重，需拆分包裹' },
+            { name: '改回 6（提示要清空）', set: function (t) { t.weight.value = 6; }, expect: '' }
+        ]
+    },
+    {
+        no: 2,
+        title: '重量没变就不重复提交',
+        prop: 'submitCount',
+        file: 'p3-2-2.html',
+        kind: 'watch',
+        codeTemplate:
+`<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <title>模块2：重量没变就不重复提交</title>
+    <style>
+        body { font-family: "Microsoft YaHei", sans-serif; max-width: 520px; margin: 32px auto; padding: 0 16px; color: #2c3e50; line-height: 1.8; }
+        h1 { font-size: 20px; }
+        .card { border: 1px solid #dfe6ec; border-radius: 10px; padding: 14px 16px; margin: 12px 0; }
+        input { padding: 6px 8px; border: 1px solid #d9e2ec; border-radius: 6px; font: inherit; font-size: 14px; width: 110px; }
+        .result { font-size: 17px; font-weight: bold; color: #e8574f; }
+        .tip { font-size: 13px; color: #8a94a0; }
+    </style>
+</head>
+<body>
+    <h1>📦 模块2：重量没变就不重复提交</h1>
+
+    <div id="app">
+        <div class="card">
+            重量：<input type="number" v-model.number="weight" min="0" step="0.5" /> kg
+            <p class="tip">重量每调整一次，就要把新重量提交给后台计费系统。</p>
+        </div>
+
+        <!-- ② 提交次数显示位置：把下面的 TODO_B 改成你的变量名 -->
+        <div class="card">
+            已提交次数：<span class="result" data-check="submitCount">{{ TODO_B }}</span>
+        </div>
+
+        <p class="tip">通关要点：Vue 的 watch 自己会跳过"值没变"，你不用写 if 判断。</p>
+    </div>
+
+    <script src="../vue.global.js"></script>
+    <script>
+        const { createApp, ref, watch } = Vue;
+
+        createApp({
+            setup() {
+                const weight = ref(12);
+                const submitCount = ref(0);
+
+                // TODO_A 在这里写 watch：重量真的变了，就把 submitCount 加一
+                // TODO_A_END
+
+                return { weight, submitCount };
+            }
+        }).mount("#app");
+    </script>
+</body>
+</html>`,
+        goal: '重量真的发生变化时提交次数 +1；传同一个值不算变化，不增加',
+        points: [
+            'watch 只在值真的变了才触发，重复赋同一个值不会触发',
+            '所以不需要自己写"值有没有变"的判断'
+        ],
+        codePre: 'const weight = ref(12);\n' +
+            'const submitCount = ref(0);\n\n' +
+            '// ① 侦听器写在这里：值变了就把次数加一',
+        codePost: '\n\nreturn { weight, submitCount };',
+        tplPre: '<span class="result" data-check="submitCount">{{ ',
+        tplPost: ' }}</span>',
+        hints: {
+            1: '这关不用判断重量大小，只要"值变了就记一次"。用 watch 盯 weight，回调里把 submitCount.value 加一。注意：Vue 的 watch 本身就会跳过"同一个值"，你不用自己写 if。',
+            2: 'watch(______, function () {\n    submitCount.______;\n});\n\n模板里写：submitCount',
+            3: 'watch(weight, function () {\n    submitCount.value++;\n});\n\n模板里写：submitCount'
+        },
+        bAnswer: 'submitCount',
+        skipReact: true,
+        checkFirstPaint: { name: '页面打开时还没提交过（初始值不算一次）', expect: '0' },
+        react: function (t) { t.weight.value = 8; },
+        cases: [
+            { name: '改成 8（提交一次）', set: function (t) { t.weight.value = 8; }, expect: '1' },
+            { name: '又填 8（值没变，不重复提交）', set: function (t) { t.weight.value = 8; }, expect: '1' },
+            { name: '改成 15（再提交一次）', set: function (t) { t.weight.value = 15; }, expect: '2' },
+            { name: '又填 15（值没变，还是不提交）', set: function (t) { t.weight.value = 15; }, expect: '2' }
+        ]
+    },
+    {
+        no: 3,
+        title: '表单里改了某一项也要响应',
+        prop: 'completeTip',
+        file: 'p3-2-3.html',
+        kind: 'watch',
+        codeTemplate:
+`<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <title>模块3：表单里改了某一项也要响应</title>
+    <style>
+        body { font-family: "Microsoft YaHei", sans-serif; max-width: 520px; margin: 32px auto; padding: 0 16px; color: #2c3e50; line-height: 1.8; }
+        h1 { font-size: 20px; }
+        .card { border: 1px solid #dfe6ec; border-radius: 10px; padding: 14px 16px; margin: 12px 0; }
+        input { padding: 6px 8px; border: 1px solid #d9e2ec; border-radius: 6px; font: inherit; font-size: 14px; width: 180px; }
+        .result { font-size: 17px; font-weight: bold; color: #2ea86a; }
+        .tip { font-size: 13px; color: #8a94a0; }
+    </style>
+</head>
+<body>
+    <h1>📦 模块3：表单里改了某一项也要响应</h1>
+
+    <div id="app">
+        <div class="card">
+            姓名：<input type="text" v-model="sender.name" placeholder="例如：张三" /><br>
+            电话：<input type="text" v-model="sender.phone" placeholder="例如：13800138000" />
+            <p class="tip">这两项装在一个对象里。改其中一项，整个对象并不会被替换。</p>
+        </div>
+
+        <!-- ② 核对结果显示位置：把下面的 TODO_B 改成你的变量名 -->
+        <div class="card">
+            信息完整性：<span class="result" data-check="completeTip">{{ TODO_B }}</span>
+        </div>
+
+        <p class="tip">通关要点：改对象内部属性不会让 ref 本身变化，默认的 watch 看不到。</p>
+    </div>
+
+    <script src="../vue.global.js"></script>
+    <script>
+        const { createApp, ref, watch } = Vue;
+
+        createApp({
+            setup() {
+                const sender = ref({ name: "", phone: "" });
+                const completeTip = ref("");
+
+                // TODO_A 在这里写 watch：姓名和电话都填了才提示完整
+                // TODO_A_END
+
+                return { sender, completeTip };
+            }
+        }).mount("#app");
+    </script>
+</body>
+</html>`,
+        goal: '姓名和电话都填了才提示完整，改对象里的某一项也要重新判断',
+        points: [
+            '改对象内部属性时，ref 本身没有换，默认的 watch 看不到',
+            '加 { deep: true } 才能侦听到对象内部的变化'
+        ],
+        codePre: 'const sender = ref({ name: "", phone: "" });\n' +
+            'const completeTip = ref("");\n\n' +
+            '// ① 侦听器写在这里：盯住整个 sender 对象，包括里面的属性',
+        codePost: '\n\nreturn { sender, completeTip };',
+        tplPre: '<span class="result" data-check="completeTip">{{ ',
+        tplPost: ' }}</span>',
+        hints: {
+            1: '寄件人是个对象，客户改的是 sender.value.name 这种"对象里面的属性"。默认的 watch 只盯对象本身换没换，看不到内部改动，所以要加一个配置让它往里面看。',
+            2: 'watch(______, function () {\n    if (sender.value.name && sender.value.phone) {\n        completeTip.value = "寄件人信息已完整";\n    } else {\n        completeTip.value = "";\n    }\n}, ______);\n\n模板里写：completeTip',
+            3: 'watch(sender, function () {\n    if (sender.value.name && sender.value.phone) {\n        completeTip.value = "寄件人信息已完整";\n    } else {\n        completeTip.value = "";\n    }\n}, { deep: true });\n\n模板里写：completeTip'
+        },
+        bAnswer: 'completeTip',
+        skipReact: true,
+        react: function (t) { t.sender.value.phone = '13800138000'; },
+        cases: [
+            { name: '只填姓名（还不完整）', set: function (t) { t.sender.value.name = '张三'; }, expect: '' },
+            { name: '再填电话（完整了）', set: function (t) { t.sender.value.phone = '13800138000'; }, expect: '寄件人信息已完整' },
+            { name: '把电话清空（又不完整）', set: function (t) { t.sender.value.phone = ''; }, expect: '' },
+            { name: '整体换成一个完整的对象', set: function (t) { t.sender.value = { name: '李四', phone: '13900139000' }; }, expect: '寄件人信息已完整' }
+        ]
+    },
+    {
+        no: 4,
+        title: '页面一打开就校验一次',
+        prop: 'overTip',
+        file: 'p3-2-4.html',
+        kind: 'watch',
+        codeTemplate:
+`<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <title>模块4：页面一打开就校验一次</title>
+    <style>
+        body { font-family: "Microsoft YaHei", sans-serif; max-width: 520px; margin: 32px auto; padding: 0 16px; color: #2c3e50; line-height: 1.8; }
+        h1 { font-size: 20px; }
+        .card { border: 1px solid #dfe6ec; border-radius: 10px; padding: 14px 16px; margin: 12px 0; }
+        input { padding: 6px 8px; border: 1px solid #d9e2ec; border-radius: 6px; font: inherit; font-size: 14px; width: 110px; }
+        .result { font-size: 17px; font-weight: bold; color: #e8574f; }
+        .tip { font-size: 13px; color: #8a94a0; }
+        .from { font-size: 13px; color: #b08900; background: #fff8e1; border-radius: 6px; padding: 6px 9px; }
+    </style>
+</head>
+<body>
+    <h1>📦 模块4：页面一打开就校验一次</h1>
+
+    <div id="app">
+        <div class="card">
+            重量：<input type="number" v-model.number="weight" min="0" step="0.5" /> kg
+            <p class="from">这一单是从后台带进来的，一打开就是 12kg，客户没动过输入框。</p>
+        </div>
+
+        <!-- ② 面单提示位置：把下面的 TODO_B 改成你的变量名 -->
+        <div class="card">
+            超重提醒：<span class="result" data-check="overTip">{{ TODO_B }}</span>
+        </div>
+
+        <p class="tip">通关要点：watch 默认只在值变化时触发，首屏不会执行；有个配置能让它先跑一次。</p>
+    </div>
+
+    <script src="../vue.global.js"></script>
+    <script>
+        const { createApp, ref, watch } = Vue;
+
+        createApp({
+            setup() {
+                const weight = ref(12);
+                const overTip = ref("");
+
+                // TODO_A 在这里写 watch：页面打开时就要先判断一次，之后重量变了也要判断
+                // TODO_A_END
+
+                return { weight, overTip };
+            }
+        }).mount("#app");
+    </script>
+</body>
+</html>`,
+        goal: '页面带着 12kg 打开时，超重提示在首屏就该出现，不用等客户改动',
+        points: [
+            'watch 默认只在值变化时触发，首屏不会执行',
+            '{ immediate: true } 让它在建立侦听的那一刻先跑一次'
+        ],
+        codePre: 'const weight = ref(12);\n' +
+            'const overTip = ref("");\n\n' +
+            '// ① 侦听器写在这里：打开页面就先判断一次',
+        codePost: '\n\nreturn { weight, overTip };',
+        tplPre: '<span class="result" data-check="overTip">{{ ',
+        tplPost: ' }}</span>',
+        hints: {
+            1: '想一想：页面刚打开，weight 就是 12，从来没"变"过，watch 会触发吗？不会。有个配置可以让它在建立的那一刻先执行一次，把首屏的情况也算进去。',
+            2: 'watch(weight, function (n) {\n    if (n > 10) {\n        overTip.value = "超重，需拆分包裹";\n    } else {\n        overTip.value = "";\n    }\n}, ______);\n\n模板里写：overTip',
+            3: 'watch(weight, function (n) {\n    if (n > 10) {\n        overTip.value = "超重，需拆分包裹";\n    } else {\n        overTip.value = "";\n    }\n}, { immediate: true });\n\n模板里写：overTip'
+        },
+        bAnswer: 'overTip',
+        skipReact: true,
+        checkFirstPaint: { name: '页面一打开就提示超重（客户没改过）', expect: '超重，需拆分包裹' },
+        react: function (t) { t.weight.value = 6; },
+        cases: [
+            { name: '改成 6（不超重了）', set: function (t) { t.weight.value = 6; }, expect: '' },
+            { name: '改成 12（又超重）', set: function (t) { t.weight.value = 12; }, expect: '超重，需拆分包裹' }
+        ]
+    },
+    {
+        no: 5,
+        title: '记下每一次重量调整',
+        prop: 'lastChange',
+        file: 'p3-2-5.html',
+        kind: 'watch',
+        codeTemplate:
+`<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <title>模块5：记下每一次重量调整</title>
+    <style>
+        body { font-family: "Microsoft YaHei", sans-serif; max-width: 520px; margin: 32px auto; padding: 0 16px; color: #2c3e50; line-height: 1.8; }
+        h1 { font-size: 20px; }
+        .card { border: 1px solid #dfe6ec; border-radius: 10px; padding: 14px 16px; margin: 12px 0; }
+        input { padding: 6px 8px; border: 1px solid #d9e2ec; border-radius: 6px; font: inherit; font-size: 14px; width: 110px; }
+        .result { font-size: 17px; font-weight: bold; color: #2f6fbf; }
+        .tip { font-size: 13px; color: #8a94a0; }
+    </style>
+</head>
+<body>
+    <h1>📦 模块5：记下每一次重量调整</h1>
+
+    <div id="app">
+        <div class="card">
+            重量：<input type="number" v-model.number="weight" min="0" step="0.5" /> kg
+            <p class="tip">客户每改一次重量，面单底部留一条调整记录，方便售后核对。</p>
+        </div>
+
+        <!-- ② 记录显示位置：把下面的 TODO_B 改成你的变量名 -->
+        <div class="card">
+            重量变化：<span class="result" data-check="lastChange">{{ TODO_B }}</span>
+        </div>
+
+        <p class="tip">通关要点：回调的两个参数是 (新值, 旧值)；写"改之前 → 改之后"要用"旧值 → 新值"。</p>
+    </div>
+
+    <script src="../vue.global.js"></script>
+    <script>
+        const { createApp, ref, watch } = Vue;
+
+        createApp({
+            setup() {
+                const weight = ref(12);
+                const lastChange = ref("");
+
+                // TODO_A 在这里写 watch：把"改之前的重量 → 改之后的重量"记进 lastChange
+                // TODO_A_END
+
+                return { weight, lastChange };
+            }
+        }).mount("#app");
+    </script>
+</body>
+</html>`,
+        goal: '每改一次重量，面单上记下"改之前 → 改之后"，例如 12kg → 8kg',
+        points: [
+            'watch 回调的两个参数顺序是 (新值, 旧值)，别写反',
+            '写"改之前 → 改之后"，就是把旧值放前面、新值放后面'
+        ],
+        codePre: 'const weight = ref(12);\n' +
+            'const lastChange = ref("");\n\n' +
+            '// ① 侦听器写在这里：拿到新旧值，拼成"旧 → 新"',
+        codePost: '\n\nreturn { weight, lastChange };',
+        tplPre: '<span class="result" data-check="lastChange">{{ ',
+        tplPost: ' }}</span>',
+        hints: {
+            1: 'watch 的回调能拿到两个参数：这次的值和上一次的值。要写"改之前 → 改之后"，就是"上一次 → 这一次"。注意顺序，很多人在这一步写反，结果正好反过来。',
+            2: 'watch(weight, function (______, ______) {\n    lastChange.value = ______ + "kg → " + ______ + "kg";\n});\n\n模板里写：lastChange',
+            3: 'watch(weight, function (n, o) {\n    lastChange.value = o + "kg → " + n + "kg";\n});\n\n模板里写：lastChange'
+        },
+        bAnswer: 'lastChange',
+        skipReact: true,
+        react: function (t) { t.weight.value = 5; },
+        cases: [
+            { name: '12 改成 8', set: function (t) { t.weight.value = 8; }, expect: '12kg → 8kg' },
+            { name: '8 改成 5', set: function (t) { t.weight.value = 5; }, expect: '8kg → 5kg' },
+            { name: '5 改成 15', set: function (t) { t.weight.value = 15; }, expect: '5kg → 15kg' }
+        ]
+    }
+];
+
 /* ==================== 按 section 分组的关卡索引 ==================== */
+/* ==================== p4-2：组件切换（运单详情标签切换） ====================
+ * 学生写：切换变量、组件名换算、往 tabs 加「费用明细」、切换占位、注册新组件。
+ * DOM 约定：.tabs button  .panel .info  .panel .track  .panel .fee
+ */
+const P4_2_LEVELS = [
+    {
+        no: 1,
+        title: '加一个「费用明细」选项卡',
+        kind: 'component',
+        file: 'p4-2-1.html',
+        targetSrc: '/previews/p4-2-module1.html',
+        prop: 'currentComp',
+        holeTip: '切换变量 current、组件名换算 currentComp、把「费用明细」加进 tabs（TODO_A）；切换占位（TODO_B）；注册费用明细组件（TODO_E）',
+        needE: true,
+        regTip: "在 TODO_E 处写 app.component('fee-detail', FeeDetail);",
+        codeTemplate: `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>第 1 关 · 加一个「费用明细」选项卡</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: linear-gradient(135deg,#eef3fb 0%,#f7f9fc 100%); padding: 16px; color: #2c3e50; }
+    .wrap { max-width: 420px; margin: 0 auto; }
+    h1 { font-size: 17px; text-align: center; margin-bottom: 12px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+    .tabs button { flex: 1; padding: 8px 0; border: none; border-radius: 8px; background: #f2f5fa; color: #7c8798; font: inherit; font-size: 13px; cursor: pointer; }
+    .tabs button.on { background: #4f86f7; color: #fff; font-weight: 700; }
+    .panel { background: #fff; border-radius: 12px; box-shadow: 0 8px 24px rgba(64,92,140,.10); padding: 18px 20px; min-height: 160px; }
+    .info p { font-size: 13px; padding: 8px 0; border-bottom: 1px dashed #eef1f6; }
+    .info p:last-child { border-bottom: none; }
+    .track { list-style: none; }
+    .track li { position: relative; padding: 0 0 12px 16px; font-size: 13px; }
+    .track li:last-child { padding-bottom: 0; }
+    .track li::before { content: ""; position: absolute; left: 2px; top: 5px; width: 8px; height: 8px; border-radius: 50%; background: #4f86f7; }
+    .fee p { display: flex; justify-content: space-between; font-size: 13px; padding: 8px 0; border-bottom: 1px dashed #eef1f6; }
+    .fee p:last-child { font-weight: 700; color: #4f86f7; border-bottom: none; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+    <h1>运单详情</h1>
+
+    <div class="tabs">
+        <button v-for="t in tabs" :key="t.key" :class="{ on: current === t.key }" @click="current = t.key">{{ t.label }}</button>
+    </div>
+
+    <div class="panel">
+        <!-- TODO_B 在这里写切换占位：用 <component :is="currentComp"> 把组件放进面板 -->
+        <!-- TODO_B_END -->
+    </div>
+</div>
+
+<script src="../vue.global.js"><\/script>
+<script>
+const { createApp, ref, computed } = Vue;
+
+const WaybillInfo = { template: '<div class="info"><p>寄件人：张伟</p><p>收件人：李娜</p><p>始发：杭州西湖揽收点</p></div>' };
+const TrackTimeline = { template: '<ul class="track"><li>已揽收 12-01 09:20</li><li>运输中 12-01 15:40</li><li>待派送 预计 12-02 18:00</li></ul>' };
+const FeeDetail = { template: '<div class="fee"><p><span>基础运费</span><b>¥12.00</b></p><p><span>保价费</span><b>¥2.00</b></p><p><span>包装费</span><b>¥1.00</b></p><p><span>合计</span><b>¥15.00</b></p></div>' };
+
+const app = createApp({
+    setup: function () {
+        const tabs = [
+            { key: 'info', label: '基本信息', comp: 'waybill-info' },
+            { key: 'track', label: '物流轨迹', comp: 'track-timeline' }
+        ];
+        // TODO_A 在这里补切换逻辑：current、currentComp、把「费用明细」加进 tabs、最后 return
+        // TODO_A_END
+    }
+});
+
+app.component('waybill-info', WaybillInfo);
+app.component('track-timeline', TrackTimeline);
+// TODO_E 在这里注册费用明细组件
+// TODO_E_END
+app.mount("#app");
+<\/script>
+</body>
+</html>`,
+        goal: '在已有的运单详情页上新增「费用明细」选项卡：写好切换逻辑、把新标签加进 tabs、注册组件，并保证三个标签都能正常切换',
+        points: [
+            'TODO_A：写 current（初值 info）、currentComp（按 key 找到组件名），把费用明细 push 进 tabs，最后 return 出去',
+            'TODO_B：面板里写 <component :is="currentComp"></component>',
+            "TODO_E：注册费用明细组件 app.component('fee-detail', FeeDetail);",
+            '三个标签都要能切；同一时间面板里只显示一块内容'
+        ],
+        hints: {
+            1: "这一关只加一个标签，但要把切换逻辑补全。顺序：① setup 里写 current（初值 info）；② 写 currentComp，用 for 循环在 tabs 里找 key 等于 current 的那一项，返回它的 comp；③ 把「费用明细」加进 tabs：tabs.push({ key: 'fee', label: '费用明细', comp: 'fee-detail' })；④ return { current, tabs, currentComp }；⑤ 面板里写 <component :is=\"currentComp\"></component>；⑥ 注册：app.component('fee-detail', FeeDetail)。",
+            2: "setup 里写：\nconst current = ref('info');\nconst currentComp = computed(function () {\n    for (let i = 0; i < tabs.length; i++) {\n        if (tabs[i].key === current.value) {\n            return tabs[i].comp;\n        }\n    }\n    return 'waybill-info';\n});\ntabs.push({ key: 'fee', label: '费用明细', comp: 'fee-detail' });\nreturn { current, tabs, currentComp };\n\n面板：<component :is=\"currentComp\"></component>\n\n注册：app.component('fee-detail', FeeDetail);",
+            3: "完整写法：\n\nsetup 末尾：\nconst current = ref('info');\nconst currentComp = computed(function () {\n    for (let i = 0; i < tabs.length; i++) {\n        if (tabs[i].key === current.value) {\n            return tabs[i].comp;\n        }\n    }\n    return 'waybill-info';\n});\ntabs.push({ key: 'fee', label: '费用明细', comp: 'fee-detail' });\nreturn { current, tabs, currentComp };\n\n面板：\n<component :is=\"currentComp\"></component>\n\n注册：\napp.component('fee-detail', FeeDetail);"
+        },
+        check: async function (win, doc, tick) {
+            const checks = [];
+            const tabBtns = doc.querySelectorAll('.tabs button');
+            const has = function (cls) { return !!doc.querySelector('.panel .' + cls); };
+            const panelCount = function () { return ['info', 'track', 'fee'].filter(has).length; };
+
+            checks.push({
+                name: '标签栏渲染出 3 个按钮',
+                ok: tabBtns.length === 3,
+                detail: tabBtns.length === 3 ? '三个标签都在' : '现在有 ' + tabBtns.length + ' 个按钮：检查 tabs 里有没有 push 费用明细'
+            });
+            checks.push({
+                name: '初始只显示「基本信息」',
+                ok: has('info') && !has('track') && !has('fee'),
+                detail: has('info') ? '初始面板正确' : '初始没有显示基本信息：检查 current 初值是不是 info，以及面板里有没有写 <component :is>'
+            });
+
+            if (tabBtns[2]) tabBtns[2].click();
+            await tick();
+            checks.push({
+                name: '点「费用明细」能切到费用面板',
+                ok: !has('info') && has('fee'),
+                detail: has('fee') ? '已切到费用明细' : '点了没切过去：检查 currentComp 是否找到 fee-detail，以及 fee-detail 有没有注册'
+            });
+
+            if (tabBtns[1]) tabBtns[1].click();
+            await tick();
+            checks.push({
+                name: '点「物流轨迹」能切回轨迹',
+                ok: !has('fee') && has('track'),
+                detail: has('track') ? '已切回物流轨迹' : '点了没切回：检查 current 是否跟着按钮改变'
+            });
+
+            checks.push({
+                name: '同一时间只显示一块面板',
+                ok: panelCount() === 1,
+                detail: panelCount() === 1 ? '面板互斥正常' : '现在同时显示了 ' + panelCount() + ' 块：切换应该用 <component :is>，不要用 v-if 把多块都放进去'
+            });
+
+            return { checks: checks };
+        }
+    },
+    {
+        no: 2,
+        title: '再加一个「电子回单」选项卡',
+        kind: 'component',
+        file: 'p4-2-2.html',
+        targetSrc: '/previews/p4-2-module2.html',
+        prop: 'currentComp',
+        holeTip: '往 tabs 里加「电子回单」（TODO_A）；注册电子回单组件（TODO_E）',
+        needE: true,
+        regTip: "在 TODO_E 处写 app.component('e-receipt', EReceipt);",
+        codeTemplate: `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>第 2 关 · 再加一个「电子回单」选项卡</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: linear-gradient(135deg,#eef3fb 0%,#f7f9fc 100%); padding: 16px; color: #2c3e50; }
+    .wrap { max-width: 420px; margin: 0 auto; }
+    h1 { font-size: 17px; text-align: center; margin-bottom: 12px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+    .tabs button { flex: 1; padding: 8px 0; border: none; border-radius: 8px; background: #f2f5fa; color: #7c8798; font: inherit; font-size: 13px; cursor: pointer; }
+    .tabs button.on { background: #4f86f7; color: #fff; font-weight: 700; }
+    .panel { background: #fff; border-radius: 12px; box-shadow: 0 8px 24px rgba(64,92,140,.10); padding: 18px 20px; min-height: 160px; }
+    .info p { font-size: 13px; padding: 8px 0; border-bottom: 1px dashed #eef1f6; }
+    .info p:last-child { border-bottom: none; }
+    .track { list-style: none; }
+    .track li { position: relative; padding: 0 0 12px 16px; font-size: 13px; }
+    .track li:last-child { padding-bottom: 0; }
+    .track li::before { content: ""; position: absolute; left: 2px; top: 5px; width: 8px; height: 8px; border-radius: 50%; background: #4f86f7; }
+    .fee p { display: flex; justify-content: space-between; font-size: 13px; padding: 8px 0; border-bottom: 1px dashed #eef1f6; }
+    .fee p:last-child { font-weight: 700; color: #4f86f7; border-bottom: none; }
+    .receipt p { font-size: 13px; padding: 8px 0; border-bottom: 1px dashed #eef1f6; }
+    .receipt p:last-child { border-bottom: none; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+    <h1>运单详情</h1>
+    <div class="tabs">
+        <button v-for="t in tabs" :key="t.key" :class="{ on: current === t.key }" @click="current = t.key">{{ t.label }}</button>
+    </div>
+    <div class="panel">
+        <component :is="currentComp"></component>
+    </div>
+</div>
+
+<script type="text/plain" id="boot">
+const { createApp, ref, computed } = Vue;
+
+const WaybillInfo = { template: '<div class="info"><p>寄件人：张伟</p><p>收件人：李娜</p><p>始发：杭州西湖揽收点</p></div>' };
+const TrackTimeline = { template: '<ul class="track"><li>已揽收 12-01 09:20</li><li>运输中 12-01 15:40</li><li>待派送 预计 12-02 18:00</li></ul>' };
+const FeeDetail = { template: '<div class="fee"><p><span>基础运费</span><b>¥12.00</b></p><p><span>保价费</span><b>¥2.00</b></p><p><span>包装费</span><b>¥1.00</b></p><p><span>合计</span><b>¥15.00</b></p></div>' };
+const EReceipt = { template: '<div class="receipt"><p>回单编号：ER20251201088</p><p>签收人：待签收</p></div>' };
+
+const app = createApp({
+    setup: function () {
+        const tabs = [
+            { key: 'info', label: '基本信息', comp: 'waybill-info' },
+            { key: 'track', label: '物流轨迹', comp: 'track-timeline' }
+        ];
+        const current = ref('info');
+        const currentComp = computed(function () {
+            for (let i = 0; i < tabs.length; i++) {
+                if (tabs[i].key === current.value) {
+                    return tabs[i].comp;
+                }
+            }
+            return 'waybill-info';
+        });
+        tabs.push({ key: 'fee', label: '费用明细', comp: 'fee-detail' });
+        // TODO_A 把「电子回单」加进 tabs
+        // TODO_A_END
+        return { current, tabs, currentComp };
+    }
+});
+
+app.component('waybill-info', WaybillInfo);
+app.component('track-timeline', TrackTimeline);
+app.component('fee-detail', FeeDetail);
+// TODO_E 在这里注册电子回单组件
+// TODO_E_END
+app.mount("#app");
+<\/script>
+</body>
+</html>`,
+        goal: '再加一个「电子回单」选项卡：只改数组和注册两处，验证「加标签只加一项」',
+        points: [
+            "TODO_A：tabs.push({ key: 'receipt', label: '电子回单', comp: 'e-receipt' });",
+            "TODO_E：app.component('e-receipt', EReceipt);",
+            '四个标签都能切；同一时间只显示一块面板',
+            '切换占位那一行不用改'
+        ],
+        hints: {
+            1: "这一关不写切换逻辑，它已经在骨架里。只做两件事：① 往 tabs 里 push 一项电子回单（key 用 receipt，comp 用 e-receipt）；② 注册 e-receipt。加完刷新预览，标签栏会自动多出一个按钮。",
+            2: "setup 里写：\ntabs.push({ key: 'receipt', label: '电子回单', comp: 'e-receipt' });\n\n注册：\napp.component('e-receipt', EReceipt);",
+            3: "完整写法：\n\ntabs.push({ key: 'receipt', label: '电子回单', comp: 'e-receipt' });\n\napp.component('e-receipt', EReceipt);"
+        },
+        check: async function (win, doc, tick) {
+            const checks = [];
+            const tabBtns = doc.querySelectorAll('.tabs button');
+            const has = function (cls) { return !!doc.querySelector('.panel .' + cls); };
+            const panelCount = function () { return ['info', 'track', 'fee', 'receipt'].filter(has).length; };
+
+            checks.push({
+                name: '标签栏渲染出 4 个按钮',
+                ok: tabBtns.length === 4,
+                detail: tabBtns.length === 4 ? '四个标签都在' : '现在有 ' + tabBtns.length + ' 个按钮：检查 tabs 里有没有 push 电子回单'
+            });
+            checks.push({
+                name: '初始只显示「基本信息」',
+                ok: has('info') && panelCount() === 1,
+                detail: has('info') ? '初始面板正确' : '初始没有显示基本信息'
+            });
+
+            if (tabBtns[3]) tabBtns[3].click();
+            await tick();
+            checks.push({
+                name: '点「电子回单」能切到回单面板',
+                ok: !has('info') && has('receipt'),
+                detail: has('receipt') ? '已切到电子回单' : '点了没切过去：检查 tabs 里 receipt 的 comp 是不是 e-receipt，以及有没有注册'
+            });
+
+            if (tabBtns[2]) tabBtns[2].click();
+            await tick();
+            checks.push({
+                name: '点「费用明细」能切回去',
+                ok: !has('receipt') && has('fee'),
+                detail: has('fee') ? '已切到费用明细' : '点了没切过去：检查原有标签是否被破坏'
+            });
+
+            if (tabBtns[1]) tabBtns[1].click();
+            await tick();
+            checks.push({
+                name: '原来的「物流轨迹」仍然正常',
+                ok: !has('fee') && has('track'),
+                detail: has('track') ? '原有标签正常' : '原有标签被破坏了：检查有没有改动切换逻辑'
+            });
+
+            checks.push({
+                name: '同一时间只显示一块面板',
+                ok: panelCount() === 1,
+                detail: panelCount() === 1 ? '面板互斥正常' : '同时显示了 ' + panelCount() + ' 块'
+            });
+
+            return { checks: checks };
+        }
+    },
+    {
+        no: 3,
+        title: '切走再切回，备注还在',
+        kind: 'component',
+        file: 'p4-2-3.html',
+        targetSrc: '/previews/p4-2-module3.html',
+        prop: 'remark',
+        holeTip: 'remark 状态（TODO_A）、备注输入框（TODO_B）、keep-alive 包住切换占位（TODO_D）',
+        codeTemplate: `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>第 3 关 · 切走再切回，备注还在</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: linear-gradient(135deg,#eef3fb 0%,#f7f9fc 100%); padding: 16px; color: #2c3e50; }
+    .wrap { max-width: 420px; margin: 0 auto; }
+    h1 { font-size: 17px; text-align: center; margin-bottom: 12px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+    .tabs button { flex: 1; padding: 8px 0; border: none; border-radius: 8px; background: #f2f5fa; color: #7c8798; font: inherit; font-size: 13px; cursor: pointer; }
+    .tabs button.on { background: #4f86f7; color: #fff; font-weight: 700; }
+    .panel { background: #fff; border-radius: 12px; box-shadow: 0 8px 24px rgba(64,92,140,.10); padding: 18px 20px; min-height: 170px; }
+    .info p { font-size: 13px; padding: 8px 0; border-bottom: 1px dashed #eef1f6; }
+    .info p:last-child { border-bottom: none; }
+    .info input { width: 100%; margin-top: 8px; padding: 8px 10px; border: 1px solid #dbe3ef; border-radius: 8px; font: inherit; font-size: 12px; outline: none; box-sizing: border-box; }
+    .track { list-style: none; }
+    .track li { position: relative; padding: 0 0 12px 16px; font-size: 13px; }
+    .track li:last-child { padding-bottom: 0; }
+    .track li::before { content: ""; position: absolute; left: 2px; top: 5px; width: 8px; height: 8px; border-radius: 50%; background: #4f86f7; }
+    .fee p { display: flex; justify-content: space-between; font-size: 13px; padding: 8px 0; border-bottom: 1px dashed #eef1f6; }
+    .fee p:last-child { font-weight: 700; color: #4f86f7; border-bottom: none; }
+    .receipt p { font-size: 13px; padding: 8px 0; border-bottom: 1px dashed #eef1f6; }
+    .receipt p:last-child { border-bottom: none; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+    <h1>运单详情</h1>
+    <div class="tabs">
+        <button v-for="t in tabs" :key="t.key" :class="{ on: current === t.key }" @click="current = t.key">{{ t.label }}</button>
+    </div>
+    <div class="panel">
+        <!-- TODO_D 在这里用 <keep-alive> 包住切换占位 -->
+        <!-- TODO_D_END -->
+    </div>
+</div>
+
+<script type="text/plain" id="boot">
+const { createApp, ref, computed } = Vue;
+
+const WaybillInfo = {
+    template: \`
+        <div class="info">
+            <p>寄件人：张伟</p>
+            <p>收件人：李娜</p>
+            <!-- TODO_B 在这里写备注输入框，class 用 remark -->
+            <!-- TODO_B_END -->
+        </div>
+    \`,
+    setup: function () {
+        // TODO_A 在这里定义 remark，并 return 出去
+        // TODO_A_END
+    }
+};
+
+const TrackTimeline = { template: '<ul class="track"><li>已揽收 12-01 09:20</li><li>运输中 12-01 15:40</li><li>待派送 预计 12-02 18:00</li></ul>' };
+const FeeDetail = { template: '<div class="fee"><p><span>基础运费</span><b>¥12.00</b></p><p><span>保价费</span><b>¥2.00</b></p><p><span>包装费</span><b>¥1.00</b></p><p><span>合计</span><b>¥15.00</b></p></div>' };
+const EReceipt = { template: '<div class="receipt"><p>回单编号：ER20251201088</p><p>签收人：待签收</p></div>' };
+
+const app = createApp({
+    setup: function () {
+        const tabs = [
+            { key: 'info', label: '基本信息', comp: 'waybill-info' },
+            { key: 'track', label: '物流轨迹', comp: 'track-timeline' }
+        ];
+        const current = ref('info');
+        const currentComp = computed(function () {
+            for (let i = 0; i < tabs.length; i++) {
+                if (tabs[i].key === current.value) {
+                    return tabs[i].comp;
+                }
+            }
+            return 'waybill-info';
+        });
+        tabs.push({ key: 'fee', label: '费用明细', comp: 'fee-detail' });
+        tabs.push({ key: 'receipt', label: '电子回单', comp: 'e-receipt' });
+        return { current, tabs, currentComp };
+    }
+});
+
+app.component('waybill-info', WaybillInfo);
+app.component('track-timeline', TrackTimeline);
+app.component('fee-detail', FeeDetail);
+app.component('e-receipt', EReceipt);
+app.mount("#app");
+<\/script>
+</body>
+</html>`,
+        goal: '给「基本信息」加一个备注输入框，再用 keep-alive 包住切换占位：切到别的标签再切回来，备注还在',
+        points: [
+            "TODO_A：在 WaybillInfo 的 setup 里写 const remark = ref(''); return { remark };",
+            'TODO_B：模板末尾写 <input class="remark" v-model="remark" placeholder="添加备注">',
+            'TODO_D：面板里写 <keep-alive><component :is="currentComp"></component></keep-alive>',
+            '输入备注 → 切到费用明细 → 切回基本信息，备注不能丢'
+        ],
+        hints: {
+            1: "这一关三处：①基本信息组件里要有自己的状态 remark，并在 setup 里 return；②模板里加一个输入框，class 必须是 remark，用 v-model 绑定 remark；③面板里把 <component> 用 <keep-alive> 包起来。keep-alive 的作用是切走时缓存组件，不销毁。",
+            2: "setup：\nconst remark = ref('');\nreturn { remark };\n\n模板：\n<input class=\"remark\" v-model=\"remark\" placeholder=\"添加备注\">\n\n面板：\n<keep-alive><component :is=\"currentComp\"></component></keep-alive>",
+            3: "完整写法：\n\nsetup：\nconst remark = ref('');\nreturn { remark };\n\n模板末尾：\n<input class=\"remark\" v-model=\"remark\" placeholder=\"添加备注\">\n\n面板：\n<keep-alive><component :is=\"currentComp\"></component></keep-alive>"
+        },
+        check: async function (win, doc, tick) {
+            const checks = [];
+            const tabBtns = doc.querySelectorAll('.tabs button');
+            const has = function (cls) { return !!doc.querySelector('.panel .' + cls); };
+            const panelCount = function () { return ['info', 'track', 'fee', 'receipt'].filter(has).length; };
+            const input = doc.querySelector('.panel .remark');
+
+            checks.push({
+                name: '基本信息里有备注输入框',
+                ok: !!input,
+                detail: input ? '找到 .remark 输入框' : '没找到 .remark：检查 TODO_B 的 input 有没有写 class="remark"'
+            });
+            checks.push({
+                name: '四个标签都还在',
+                ok: tabBtns.length === 4,
+                detail: tabBtns.length === 4 ? '标签完整' : '标签数量变少了，检查有没有改动 tabs'
+            });
+
+            if (input) {
+                input.value = '测试备注';
+                input.dispatchEvent(new Event('input', { bubbles: true }));
+                await tick();
+                if (tabBtns[2]) tabBtns[2].click();
+                await tick();
+                if (tabBtns[0]) tabBtns[0].click();
+                await tick();
+                const back = doc.querySelector('.panel .remark');
+                checks.push({
+                    name: '切走再切回，备注还在',
+                    ok: !!back && back.value === '测试备注',
+                    detail: back && back.value === '测试备注'
+                        ? '备注被保留：keep-alive 生效'
+                        : '备注丢了：面板里是不是没有用 <keep-alive> 包住 <component>'
+                });
+            }
+
+            checks.push({
+                name: '同一时间只显示一块面板',
+                ok: panelCount() === 1,
+                detail: panelCount() === 1 ? '面板互斥正常' : '同时显示了 ' + panelCount() + ' 块'
+            });
+
+            return { checks: checks };
+        }
+    }
+];
+
 window.LEVELS_BY_SECTION = {
     'p3-1': P3_1_LEVELS,
+    'p3-2': P3_2_LEVELS,
     'p3-3': P3_3_LEVELS,
-    'p4-1': P4_1_LEVELS
+    'p4-1': P4_1_LEVELS,
+    'p4-2': P4_2_LEVELS
 };
 
 /* 向后兼容：默认指向 p3-1 */
@@ -1382,6 +2243,13 @@ window.LEVEL_TALK = {
         '第 5 关：勾了哪些增值服务，就把它们的价格加在一起。',
         '最后一关：把运费和服务费加起来得到总费用。这一关要用到前面两个计算属性。'
     ],
+    'p3-2': [
+        '第 1 关：客户改重量，面单上要跟着出现超重提醒。用 watch 盯住 weight，回调里改 overTip。这里有个最常见的坑：第一个参数写 weight，不是 weight.value——写了 .value 就悄悄失效，页面一动不动。',
+        '第 2 关：重量每改一次就要提交一次，但重复填同一个值不该重复提交。Vue 的 watch 自己就会跳过同一个值，所以这关不用写判断，别画蛇添足。',
+        '第 3 关：寄件人是一个对象，客户改的是对象里面的属性。默认的 watch 只盯对象本身换没换，看不到里面动了，得加 { deep: true } 才看得进去。',
+        '第 4 关：这一单是从后台带进来的，一打开就是 12kg，客户没动过输入框。可 watch 默认只在"变了"的时候才触发，首屏根本不会跑。加 { immediate: true } 让它建立的那一刻先执行一次。',
+        '最后一关：要记下"改之前 → 改之后"。回调的两个参数是新值和旧值，顺序是 (n, o)，写反了记录就变成倒着的——这是这一节最高频的 bug。'
+    ],
     'p3-3': [
         '第 1 关：onMounted 是"页面渲染完成后自动执行"的钩子。你要在里面把"上次寄件人"的信息重新带出来，让用户不用每次重填。',
         '第 2 关：数据一变，页面重新渲染完成，onUpdated 就会触发一次。这关用计数器记录"件数改动了几次"，顺便看清一个坑：计数器自己也是响应式数据，直接在里面 ++ 会无限触发，得先判断件数有没有变。',
@@ -1391,5 +2259,10 @@ window.LEVEL_TALK = {
         '第 1 关：先把「一张运单卡」写成一个组件对象——setup 造一份「待揽收」的状态，template 指向写好的模板，再把它注册成 waybill-card 标签，页面上写一次标签就能看到这张卡。',
         '第 2 关：注册上一关已经练过了，这一关只做一件事——组件登记了一次，标签写几个就复用它几次，三张卡各管各的状态。',
         '第 3 关：这是难点。先把列表组件注册成 waybill-list 标签，让它出现在页面上；再让它把运单卡只登记给自己——列表里两张卡正常，根组件里那一行同样的标签没登记，就显示不出来。谁登记，谁才能用。'
+    ],
+    'p4-2': [
+        '第 1 关：运单详情页已经有两个标签了。这一关要加第三个「费用明细」，同时把切换逻辑补全：一个变量记住当前选谁，一个占位标签按变量放组件。',
+        '第 2 关：这一关不写切换逻辑，只做两件事——往 tabs 里加「电子回单」、注册对应组件。做完你会发现，加一个标签真的只加一项。',
+        '第 3 关：给基本信息加一个备注框，再用 keep-alive 包住切换占位。切到别的标签再切回来，备注要还在——这就是缓存组件状态。'
     ]
 };

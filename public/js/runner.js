@@ -32,9 +32,33 @@ window.Runner = (function () {
             .split('__BLANK_E__').join(codeE || '');
     }
 
-    function mount(level, codeA, codeB, codeC, codeD, codeE) {
-        return Promise.all([fetchLevel(level.file), getVueSource()]).then(function (arr) {
-            const full = assemble(arr[0], codeA, codeB, codeC, codeD, codeE);
+    /**
+     * 组件关卡直接拿学生写的整页代码来跑。
+     * 学生可以用 push、也可以直接把新项写进数组字面量，甚至重写整段 setup，
+     * 只要页面真实渲染结果符合要求就算过，不强制某种写法。
+     */
+    function prepareFull(full) {
+        let html = String(full || '');
+        // 外链 vue.global.js 在 srcdoc 里加载不到，去掉，由父页面注入
+        html = html.replace(/<script\b[^>]*\bsrc\s*=\s*["'][^"']*vue\.global\.js[^"']*["'][^>]*>\s*<\/script>/gi, '');
+        // 页面里的启动脚本改成纯文本块，避免浏览器解析页面时抢先执行（此时 Vue 还没注入）
+        html = html.replace(/<script(?![^>]*\bsrc\s*=)(?![^>]*\btype\s*=)[^>]*>/gi, '<script type="text/plain" id="boot">');
+        return html;
+    }
+
+    /** 页面来源：组件关卡用学生整页代码，其它关卡用带挖空占位的骨架页 */
+    function pageSource(level, codeA, codeB, codeC, codeD, codeE, fullCode) {
+        if (level && level.kind === 'component' && fullCode && String(fullCode).indexOf('<html') !== -1) {
+            return Promise.resolve(prepareFull(fullCode));
+        }
+        return fetchLevel(level.file).then(function (html) {
+            return assemble(html, codeA, codeB, codeC, codeD, codeE);
+        });
+    }
+
+    function mount(level, codeA, codeB, codeC, codeD, codeE, fullCode) {
+        return Promise.all([pageSource(level, codeA, codeB, codeC, codeD, codeE, fullCode), getVueSource()]).then(function (arr) {
+            const full = arr[0];
             const vueSrc = arr[1];
             return new Promise(function (resolve) {
                 let settled = false;
@@ -147,8 +171,8 @@ window.Runner = (function () {
         return { ok: true, why: '' };
     }
 
-    function renderInto(level, codeA, codeB, codeC, codeD, codeE) {
-        return mount(level, codeA, codeB, codeC, codeD, codeE);
+    function renderInto(level, codeA, codeB, codeC, codeD, codeE, fullCode) {
+        return mount(level, codeA, codeB, codeC, codeD, codeE, fullCode);
     }
 
     /**
@@ -156,7 +180,7 @@ window.Runner = (function () {
      * 没有「模板绑定」这一处空，判对错完全靠真实挂载后读 DOM + 点按钮看变化。
      * 每关在 levels.js 里提供 check(win, doc, tick)，返回 { checks, cases }。
      */
-    async function evaluateComponent(level, codeA, codeB, codeC, codeD, codeE) {
+    async function evaluateComponent(level, codeA, codeB, codeC, codeD, codeE, fullCode) {
         const checks = [];
         const cases = [];
 
@@ -224,7 +248,11 @@ window.Runner = (function () {
             }
         }
 
-        const filled = norm(codeA) !== '' || norm(codeB) !== '';
+        // 学生可能不用挖空，直接把整页代码改好（比如把新项写进数组字面量），
+        // 这种写法同样算填了，判分交给后面的真实渲染检查
+        const edited = !!(fullCode && level.codeTemplate &&
+            String(fullCode).replace(/\s+/g, '') !== String(level.codeTemplate).replace(/\s+/g, ''));
+        const filled = norm(codeA) !== '' || norm(codeB) !== '' || edited;
         checks.push({
             name: '代码区已填写',
             ok: filled,
@@ -237,7 +265,7 @@ window.Runner = (function () {
             };
         }
 
-        const mounted = await mount(level, codeA, codeB, codeC, codeD, codeE);
+        const mounted = await mount(level, codeA, codeB, codeC, codeD, codeE, fullCode);
         if (!mounted.ok) {
             checks.push({ name: '代码能正常运行', ok: false, detail: mounted.message });
             return {
@@ -284,10 +312,10 @@ window.Runner = (function () {
      * 评测一关
      * 返回 { passed, checks, cases, failReason, stars }
      */
-    async function evaluate(level, codeA, codeB, codeC, codeD, codeE) {
+    async function evaluate(level, codeA, codeB, codeC, codeD, codeE, fullCode) {
         // 组件关卡走单独的判定：没有模板绑定空，靠真实渲染结果判断
         if (level.kind === 'component') {
-            return evaluateComponent(level, codeA, codeB, codeC, codeD, codeE);
+            return evaluateComponent(level, codeA, codeB, codeC, codeD, codeE, fullCode);
         }
 
         const checks = [];
@@ -331,7 +359,8 @@ window.Runner = (function () {
         checks.push({ name: '代码能正常运行', ok: true, detail: '页面已成功挂载' });
 
         const isLifecycleLevel = !!(level.checkMounted || level.checkUpdated || level.checkUnmounted);
-        const propWord = isLifecycleLevel ? '变量' : '计算属性';
+        const isWatchLevel = level.kind === 'watch';
+        const propWord = (isLifecycleLevel || isWatchLevel) ? '变量' : '计算属性';
 
         if (t.missing) {
             checks.push({
@@ -354,27 +383,36 @@ window.Runner = (function () {
             return new Promise(function (r) { setTimeout(r, 30); });
         };
 
-        // ④ 反应性：改动依赖后结果必须跟着变
-        // 生命周期关卡（onMounted/onUpdated）也用同一套判定——react 触发后 DOM 必须变
-        let reactive = false;
-        try {
-            level.cases[0].set(t);
-            await tick();
-            const before = read();
-            level.react(t);
-            // 关卡声明了 waitAfterReact 就等够时间（时钟关卡要等 1.5s 让 tick 跳）
-            const waitMs = level.waitAfterReact || 30;
-            await new Promise(function (r) { setTimeout(r, waitMs); });
-            const after = read();
-            reactive = before !== after;
-        } catch (e) {
-            reactive = false;
+        // ④ 首屏检查：必须在改动任何数据之前读一次（immediate 这类效果只能在这里验证）
+        let firstPaintVal = null;
+        if (level.checkFirstPaint) {
+            firstPaintVal = read();
         }
-        checks.push({
-            name: '数据变了，结果会跟着变',
-            ok: reactive,
-            detail: reactive ? '改动依赖后页面同步更新' : '改动数据后结果没变，检查一下钩子有没有写对'
-        });
+
+        // ⑤ 反应性：改动依赖后结果必须跟着变
+        // 生命周期关卡（onMounted/onUpdated）也用同一套判定——react 触发后 DOM 必须变
+        // 侦听器关卡跳过：它的每条用例本身就在"改数据看结果"，额外反查会污染初始状态
+        let reactive = !!level.skipReact;
+        if (!level.skipReact) {
+            try {
+                level.cases[0].set(t);
+                await tick();
+                const before = read();
+                level.react(t);
+                // 关卡声明了 waitAfterReact 就等够时间（时钟关卡要等 1.5s 让 tick 跳）
+                const waitMs = level.waitAfterReact || 30;
+                await new Promise(function (r) { setTimeout(r, waitMs); });
+                const after = read();
+                reactive = before !== after;
+            } catch (e) {
+                reactive = false;
+            }
+            checks.push({
+                name: '数据变了，结果会跟着变',
+                ok: reactive,
+                detail: reactive ? '改动依赖后页面同步更新' : '改动数据后结果没变，检查一下钩子有没有写对'
+            });
+        }
 
         // 写法检查只作参考：行为验证通过时，等价的其它写法不算错
         // 生命周期关卡（checkMounted/checkUpdated/checkUnmounted）的钩子名检查
@@ -399,6 +437,16 @@ window.Runner = (function () {
                 detail: hasNeeded
                     ? '已使用 ' + needHook
                     : (reactive ? '没匹配到钩子名，但行为正确' : '挖空 A 里没有出现对应钩子')
+            });
+        } else if (isWatchLevel) {
+            // 侦听器关卡：检查挖空 A 里是否出现了 watch(
+            const hasWatchCall = /watch\s*[<(]/.test(codeA || '') || /watchEffect\s*[<(]/.test(codeA || '');
+            checks.push({
+                name: '用 watch 创建侦听器',
+                ok: hasWatchCall,
+                detail: hasWatchCall
+                    ? '已使用 watch('
+                    : (reactive ? '没匹配到 watch(，但行为正确' : '挖空 A 里没有出现 watch(')
             });
         } else {
             // 原有计算属性关卡
@@ -428,6 +476,22 @@ window.Runner = (function () {
         // ⑤ 逐条跑用例
         let allOk = true;
         let firstFail = '';
+
+        // 首屏结论并入用例列表：读数发生在所有 set 之前，immediate 漏写在这里会立刻暴露
+        if (level.checkFirstPaint) {
+            const fp = level.checkFirstPaint;
+            const hitFp = caseMatches(fp, firstPaintVal || '');
+            cases.unshift({
+                name: fp.name,
+                ok: hitFp.ok,
+                actual: firstPaintVal || '',
+                expect: fp.expect
+            });
+            if (!hitFp.ok) {
+                allOk = false;
+                firstFail = '「' + fp.name + '」：你显示「' + (firstPaintVal || '（空）') + '」，期望「' + fp.expect + '」';
+            }
+        }
         for (let i = 0; i < level.cases.length; i++) {
             const c = level.cases[i];
             let actual = '';
@@ -461,9 +525,13 @@ window.Runner = (function () {
         let failReason = '';
         if (!passed) {
             if (!reactive) {
-                failReason = isLifecycleLevel
-                    ? '改动数据后结果没变，说明钩子没把数据写到页面上，检查 onMounted / onUpdated 里有没有给模板用的变量赋值'
-                    : '改动数据后结果没变，这说明它不是计算属性（普通变量不会跟着数据变化）';
+                if (isLifecycleLevel) {
+                    failReason = '改动数据后结果没变，说明钩子没把数据写到页面上，检查 onMounted / onUpdated 里有没有给模板用的变量赋值';
+                } else if (isWatchLevel) {
+                    failReason = '改动数据后结果没变，说明侦听器没生效。检查 watch 的第一个参数写的是不是 ref 本身（写成 weight.value 就再也盯不上了）';
+                } else {
+                    failReason = '改动数据后结果没变，这说明它不是计算属性（普通变量不会跟着数据变化）';
+                }
             } else {
                 failReason = firstFail;
             }

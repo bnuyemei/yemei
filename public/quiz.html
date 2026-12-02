@@ -6,7 +6,7 @@
 <title>助学</title>
 <link rel="stylesheet" href="css/main.css?v=43">
 <style>
-    /* ===== 助学两段式：技能点学习 / 理论测评 ===== */
+    /* ===== 助学两段式：技能学习 / 理论测评 ===== */
     .assist-tabs { display: flex; gap: 4px; width: fit-content; max-width: calc(100% - 24px); margin: 16px auto 0; padding: 5px; background: rgba(255,255,255,.78); border: 1px solid #DCEBE6; border-radius: 14px; box-shadow: 0 6px 18px rgba(63,120,110,.08); backdrop-filter: blur(6px); }
     .assist-tab { display: flex; align-items: center; gap: 7px; border: none; background: transparent; color: #5C6B68; padding: 8px 18px; border-radius: 10px; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: background .18s, color .18s, box-shadow .18s; }
     .assist-tab .tab-no { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: #E8F2EE; color: #7E9791; font: 700 11px/1 Consolas, monospace; transition: background .18s, color .18s; }
@@ -18,7 +18,7 @@
         .assist-tab { flex: 1; justify-content: center; gap: 5px; padding: 8px 6px; font-size: 12.5px; }
     }
 
-    /* --- 技能点学习：可展开的技能点清单 --- */
+    /* --- 技能学习：可展开的技能点清单 --- */
     .learn-wrap { display: flex; flex-direction: column; gap: 12px; max-width: 1080px; margin: 0 auto; width: 100%; }
     .skill-picker { background: #fff; border-radius: 14px; box-shadow: 0 8px 24px rgba(63,120,110,.08); overflow: hidden; }
     .skill-toggle { display: flex; align-items: center; gap: 10px; width: 100%; padding: 11px 16px; border: none; background: transparent; font: inherit; text-align: left; cursor: pointer; transition: background .18s; }
@@ -42,7 +42,7 @@
     .si-desc { font-size: 12px; color: #93A8A3; }
     .si-tag { flex: 0 0 auto; font-size: 11.5px; color: #3E8F83; background: #E4F4EF; border-radius: 999px; padding: 2px 9px; }
 
-    /* --- 技能点学习：左讲解右代码 --- */
+    /* --- 技能学习：左讲解右代码 --- */
     .study-wrap { display: grid; grid-template-columns: 360px 1fr; gap: 14px; max-width: 1080px; margin: 0 auto; width: 100%; align-items: start; }
     .study-chat { display: flex; flex-direction: column; background: #fff; border-radius: 14px; box-shadow: 0 8px 24px rgba(63,120,110,.08); overflow: hidden; height: calc(100vh - 262px); min-height: 410px; }
     .study-chat .chat-body { padding: 12px; }
@@ -142,7 +142,7 @@
     </header>
 
     <nav class="assist-tabs">
-        <button class="assist-tab" :class="{ on: mode === 'learn' }" @click="switchMode('learn')"><span class="tab-no">1</span>技能点学习</button>
+        <button class="assist-tab" :class="{ on: mode === 'learn' }" @click="switchMode('learn')"><span class="tab-no">1</span>技能学习</button>
         <button class="assist-tab" :class="{ on: mode === 'quiz' }" @click="switchMode('quiz')"><span class="tab-no">2</span>理论测评</button>
     </nav>
 
@@ -153,7 +153,7 @@
             <button class="go" @click="goLogin">去登录</button>
         </div>
 
-        <!-- ① 技能点学习：小V逐行写代码 -->
+        <!-- ① 技能学习：小V逐行写代码 -->
         <div v-else-if="mode === 'learn'" class="learn-wrap">
             <div class="skill-picker" v-if="study.has">
                 <button class="skill-toggle" @click="studyToggleMenu">
@@ -402,14 +402,14 @@
 <div class="coach-hint" id="quizCoachHint">
     <button class="hint-close" id="quizHintClose" type="button" aria-label="关闭">✕</button>
     <div class="hint-title">我是 AI 助手小V老师</div>
-    <div class="hint-text">做题卡住了？点右下角问我，我只讲思路不直接给答案。</div>
+    <div class="hint-text">技能点没看懂？点右下角问我，小V结合当前技能点讲。</div>
 </div>
 
 <button class="coach-fab" id="quizCoachFab" type="button" title="和 AI 助手聊聊">
     <img class="fab-avatar" src="images/coach-bot.png" alt="AI 助手小V老师">
     <span class="fab-text">
         <span class="fab-t1">AI 助手 · 小V老师</span>
-        <span class="fab-t2">点我问测评问题</span>
+        <span class="fab-t2">点我问技能点</span>
     </span>
 </button>
 
@@ -418,24 +418,24 @@
         <div class="coach-face"><img src="images/coach-bot.png" alt="小V老师"></div>
         <div class="who">
             <div class="name">小V老师 · AI 助手</div>
-            <div class="status"><span class="dot"></span>在线 · 测评答疑</div>
+            <div class="status"><span class="dot"></span>在线 · 技能讲解</div>
         </div>
         <button class="drawer-close" id="quizCoachClose" type="button">✕</button>
     </div>
     <div class="drawer-quick" id="quizQuickChips"></div>
     <div class="drawer-body" id="quizCoachBody"></div>
     <div class="drawer-input">
-        <input id="quizCoachDraft" placeholder="这道题不会？直接问，例如：computed 为什么会缓存？" maxlength="200">
+        <input id="quizCoachDraft" placeholder="技能点没看懂？直接问，例如：这个组件为什么要注册？" maxlength="200">
         <button class="send-btn" id="quizCoachSend" type="button">发送</button>
     </div>
 </div>
 
 <script src="vue.global.js"></script>
 <script src="js/track.js?v=2"></script>
-<script src="js/study-data.js?v=8"></script>
-<script src="js/study-player.js?v=10"></script>
-<script src="js/quiz.js?v=17"></script>
+<script src="js/study-data.js?v=20"></script>
+<script src="js/study-player.js?v=13"></script>
+<script src="js/quiz.js?v=20"></script>
 <script src="js/fab-drag.js?v=1"></script>
-<script src="js/quiz-coach.js?v=2"></script>
+<script src="js/quiz-coach.js?v=4"></script>
 </body>
 </html>

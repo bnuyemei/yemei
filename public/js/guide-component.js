@@ -375,7 +375,7 @@ createApp({
             state.completed = true;
             state.replaying = false;
             localStorage.setItem(guideDoneKey(state.sectionId), 'done');
-            coachSay('导学完成！组件是什么、有什么好处，你现在已经清楚了。至于怎么写、怎么注册、怎么用标签，属于语法和用法——去「助学 · 技能点学习」，小V会一行一行写给你看。', { fast: true });
+            coachSay('导学完成！组件是什么、有什么好处，你现在已经清楚了。至于怎么写、怎么注册、怎么用标签，属于语法和用法——去「助学 · 技能学习」，小V会一行一行写给你看。', { fast: true });
         }
 
         /* ---------- 学生自由提问 ---------- */

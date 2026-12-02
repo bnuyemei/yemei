@@ -354,3 +354,418 @@ window.STUDY_SECTIONS['p4-1'] = {
         ]
     }
 };
+
+/* ---------- p4-2 组件切换 ---------- */
+function p42DemoStyle() {
+    return [
+        '*{margin:0;padding:0;box-sizing:border-box}',
+        'body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:linear-gradient(135deg,#eef3fb 0%,#f7f9fc 100%);display:flex;justify-content:center;padding:24px 12px;color:#2c3e50}',
+        '#app{width:100%;max-width:360px}',
+        'h1{font-size:19px;text-align:center;margin-bottom:12px}',
+        '.tabs{display:flex;gap:8px;margin-bottom:12px}',
+        '.tabs button{flex:1;padding:8px 0;border:none;border-radius:8px;background:#f2f5fa;color:#7c8798;font:inherit;font-size:13px;cursor:pointer;transition:.2s}',
+        '.tabs button.on{background:#4f86f7;color:#fff;font-weight:700}',
+        '.panel{background:#fff;border-radius:12px;box-shadow:0 6px 20px rgba(64,92,140,.08);padding:18px 20px;min-height:160px}',
+        '.info p{font-size:13px;padding:8px 0;border-bottom:1px dashed #eef1f6}',
+        '.info p:last-child{border-bottom:none}',
+        '.info input{width:100%;margin-top:8px;padding:8px 10px;border:1px solid #dbe3ef;border-radius:8px;font:inherit;font-size:12px;outline:none;box-sizing:border-box}',
+        '.track{list-style:none}',
+        '.track li{position:relative;padding:0 0 12px 16px;font-size:13px}',
+        '.track li:last-child{padding-bottom:0}',
+        '.track li:before{content:"";position:absolute;left:2px;top:5px;width:8px;height:8px;border-radius:50%;background:#4f86f7}'
+    ].join('\n');
+}
+
+function buildP42Demo() {
+    return [
+        '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">',
+        '<title>运单详情</title>',
+        '<style>' + p42DemoStyle() + '</style></head><body>',
+        '<div id="app">',
+        '  <h1>运单详情</h1>',
+        '  <div class="tabs">',
+        '    <button :class="{ on: current === \'info\' }" @click="current = \'info\'">基本信息</button>',
+        '    <button :class="{ on: current === \'track\' }" @click="current = \'track\'">物流轨迹</button>',
+        '  </div>',
+        '  <div class="panel">',
+        '    <component :is="currentComp"></component>',
+        '  </div>',
+        '</div>',
+        '<script src="vue.global.js"><\/script>',
+        '<script>',
+        'const { createApp, ref, computed } = Vue;',
+        "const WaybillInfo = { template: '<div class=\"info\"><p>寄件人：张伟</p><p>收件人：李娜</p><p>始发：杭州西湖揽收点</p></div>' };",
+        "const TrackTimeline = { template: '<ul class=\"track\"><li>已揽收 12-01 09:20</li><li>运输中 12-01 15:40</li><li>待派送 预计 12-02 18:00</li></ul>' };",
+        'const app = createApp({',
+        '  setup: function () {',
+        "    const current = ref('info');",
+        '    const currentComp = computed(function () {',
+        "      return current.value === 'info' ? 'waybill-info' : 'track-timeline';",
+        '    });',
+        '    return { current, currentComp };',
+        '  }',
+        '});',
+        "app.component('waybill-info', WaybillInfo);",
+        "app.component('track-timeline', TrackTimeline);",
+        'app.mount("#app");',
+        '<\/script>',
+        '</body></html>'
+    ].join('\n');
+}
+
+/* 第二个技能点用：标签来自数组，由 v-for 生成 */
+function buildP42Demo2() {
+    return [
+        '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">',
+        '<title>运单详情</title>',
+        '<style>' + p42DemoStyle() + '</style></head><body>',
+        '<div id="app">',
+        '  <h1>运单详情</h1>',
+        '  <div class="tabs">',
+        '    <button v-for="t in tabs" :key="t.key" :class="{ on: current === t.key }" @click="current = t.key">{{ t.label }}</button>',
+        '  </div>',
+        '  <div class="panel">',
+        '    <component :is="currentComp"></component>',
+        '  </div>',
+        '</div>',
+        '<script src="vue.global.js"><\/script>',
+        '<script>',
+        'const { createApp, ref, computed } = Vue;',
+        "const WaybillInfo = { template: '<div class=\"info\"><p>寄件人：张伟</p><p>收件人：李娜</p><p>始发：杭州西湖揽收点</p></div>' };",
+        "const TrackTimeline = { template: '<ul class=\"track\"><li>已揽收 12-01 09:20</li><li>运输中 12-01 15:40</li><li>待派送 预计 12-02 18:00</li></ul>' };",
+        'const app = createApp({',
+        '  setup: function () {',
+        "    const current = ref('info');",
+        '    const tabs = [',
+        "      { key: 'info', label: '基本信息', comp: 'waybill-info' },",
+        "      { key: 'track', label: '物流轨迹', comp: 'track-timeline' }",
+        '    ];',
+        '    const currentComp = computed(function () {',
+        '      for (let i = 0; i < tabs.length; i++) {',
+        '        if (tabs[i].key === current.value) {',
+        '          return tabs[i].comp;',
+        '        }',
+        '      }',
+        "      return 'waybill-info';",
+        '    });',
+        '    return { current, tabs, currentComp };',
+        '  }',
+        '});',
+        "app.component('waybill-info', WaybillInfo);",
+        "app.component('track-timeline', TrackTimeline);",
+        'app.mount("#app");',
+        '<\/script>',
+        '</body></html>'
+    ].join('\n');
+}
+
+/* 第三个技能点用：按 stepIdx 决定是否启用 keep-alive */
+function buildP42Demo3(stepIdx) {
+    const cache = stepIdx >= 1;
+    const compLine = cache
+        ? '    <keep-alive><component :is="currentComp"></component></keep-alive>'
+        : '    <component :is="currentComp"></component>';
+
+    return [
+        '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">',
+        '<title>运单详情</title>',
+        '<style>' + p42DemoStyle() + '</style></head><body>',
+        '<div id="app">',
+        '  <h1>运单详情</h1>',
+        '  <div class="tabs">',
+        '    <button v-for="t in tabs" :key="t.key" :class="{ on: current === t.key }" @click="current = t.key">{{ t.label }}</button>',
+        '  </div>',
+        '  <div class="panel">',
+        compLine,
+        '  </div>',
+        '</div>',
+        '<script src="vue.global.js"><\/script>',
+        '<script>',
+        'const { createApp, ref, computed } = Vue;',
+        'const WaybillInfo = {',
+        "  template: '<div class=\"info\"><p>寄件人：张伟</p><p>收件人：李娜</p><input v-model=\"remark\" placeholder=\"添加备注\"></div>',",
+        '  setup: function () {',
+        "    const remark = ref('');",
+        '    return { remark };',
+        '  }',
+        '};',
+        "const TrackTimeline = { template: '<ul class=\"track\"><li>已揽收 12-01 09:20</li><li>运输中 12-01 15:40</li><li>待派送 预计 12-02 18:00</li></ul>' };",
+        'const app = createApp({',
+        '  setup: function () {',
+        "    const current = ref('info');",
+        '    const tabs = [',
+        "      { key: 'info', label: '基本信息', comp: 'waybill-info' },",
+        "      { key: 'track', label: '物流轨迹', comp: 'track-timeline' }",
+        '    ];',
+        '    const currentComp = computed(function () {',
+        '      for (let i = 0; i < tabs.length; i++) {',
+        '        if (tabs[i].key === current.value) {',
+        '          return tabs[i].comp;',
+        '        }',
+        '      }',
+        "      return 'waybill-info';",
+        '    });',
+        '    return { current, tabs, currentComp };',
+        '  }',
+        '});',
+        "app.component('waybill-info', WaybillInfo);",
+        "app.component('track-timeline', TrackTimeline);",
+        'app.mount("#app");',
+        '<\/script>',
+        '</body></html>'
+    ].join('\n');
+}
+
+window.STUDY_SECTIONS['p4-2'] = {
+    skills: [
+        {
+            id: 'dynamic-component',
+            name: '组件切换',
+            desc: '按钮写死 → 记住当前是谁 → 固定位置轮流显示',
+            level: '重点'
+        },
+        {
+            id: 'tab-data',
+            name: '标签数据化',
+            desc: '标签写成数组，加一个标签只加一项',
+            level: '进阶',
+            script: {
+                fileTitle: 'index.html',
+                welcome: '上一节你已经把切换做出来了：两个按钮写死，一个 current 决定放谁。可标签一多，按钮还得一个个手写。这一节把标签变成数组，加标签只加一项。',
+                skeleton: {
+                    htmlTop: ['<div id="app">', '  <h1>运单详情</h1>', '  <div class="tabs">'],
+                    htmlBottom: '  </div>',
+                    jsTop: [
+                        '<script src="vue.global.js"></script>',
+                        '<script>',
+                        'const { createApp, ref, computed } = Vue;',
+                        '// 两个组件沿用上一节，不再重写',
+                        "const WaybillInfo = { template: '<div class=\"info\">寄件人 / 收件人 / 网点</div>' };",
+                        "const TrackTimeline = { template: '<ul class=\"track\">已揽收 → 运输中 → 待派送</ul>' };",
+                        'const app = createApp({',
+                        '  setup: function () {',
+                        "    const current = ref('info');"
+                    ],
+                    jsBottom: '</script>'
+                },
+                buildDemo: function () { return buildP42Demo2(); },
+                steps: [
+                    /* ---------- 第1步 · 标签做成数组 ---------- */
+                    {
+                        title: '把标签做成数组',
+                        intro: '先看一眼上一节的标签：两个手写的按钮。现在把这两行背后的信息抽成数组，后面就能自动生成。',
+                        lines: [
+                            { region: 'tags', code: '    <button :class="{ on: current === \'info\' }" @click="current = \'info\'">基本信息</button>', tag: 'btns', dim: true },
+                            { region: 'tags', code: '    <button :class="{ on: current === \'track\' }" @click="current = \'track\'">物流轨迹</button>', tag: 'btns', dim: true },
+                            { region: 'tpl', code: '  <div class="panel">', dim: true },
+                            { region: 'tpl', code: '    <component :is="currentComp"></component>', dim: true },
+                            { region: 'tpl', code: '  </div>', dim: true },
+                            { region: 'tpl', code: '</div>', dim: true },
+                            { region: 'js', code: '    const tabs = [', say: '把每个标签的信息收进一个数组：叫什么、按钮上显示什么、对应哪个组件。' },
+                            { region: 'js', code: "      { key: 'info', label: '基本信息', comp: 'waybill-info' },", say: '第一项：key 用来判断选中，label 是按钮文字，comp 是组件名。' },
+                            { region: 'js', code: "      { key: 'track', label: '物流轨迹', comp: 'track-timeline' }", say: '第二项同理。以后加标签，就是往这里再加一项。' },
+                            { region: 'js', code: '    ];', say: '' }
+                        ],
+                        recap: ['tabs 是普通数组，不用 ref', '每项三个字段：key / label / comp', '标签从此有了数据来源'],
+                        outro: '数组有了，可上面的按钮还是手写的，和 tabs 没有关系。下一步把这两个按钮交给数组生成。'
+                    },
+                    /* ---------- 第2步 · 按钮改 v-for ---------- */
+                    {
+                        title: '按钮交给数组生成',
+                        intro: '把上面两个手写按钮换成一行 v-for，由 tabs 逐个生成。',
+                        lines: [
+                            { replace: 'btns', region: 'tags', code: '    <button v-for="t in tabs" :key="t.key" :class="{ on: current === t.key }" @click="current = t.key">{{ t.label }}</button>', ann: 'v-for 遍历 tabs，一项生成一个按钮；加一项就多一个标签', say: '一行 v-for 顶替了刚才两行：tabs 里有几项就生成几个按钮，点哪个就把 current 改成哪一项的 key。' }
+                        ],
+                        recap: ['v-for="t in tabs" 按数组生成按钮', ':key 用不会重复的 key', '下面的 component :is 一行没动'],
+                        outro: '按钮现在是数组生成的了。但还有一个地方认死了 info——currentComp 里还在用两选一。下一步把它也改成查数组。'
+                    },
+                    /* ---------- 第3步 · currentComp 查数组 ---------- */
+                    {
+                        title: 'currentComp 改成查数组',
+                        intro: 'currentComp 现在是「info 就放基本信息，否则放物流轨迹」。改成在数组里按 key 找，找到谁就返回谁的组件名。',
+                        lines: [
+                            { region: 'js', code: '    const currentComp = computed(function () {', say: '上一节是两选一的三元表达式，标签一多就跟不上了。现在改成用循环在数组里找。' },
+                            { region: 'js', code: '      for (let i = 0; i < tabs.length; i++) {', say: '从第一项开始，逐个看 tabs 里的标签。' },
+                            { region: 'js', code: '        if (tabs[i].key === current.value) {', say: '如果这一项的 key 和 current 一样，就是它了。' },
+                            { region: 'js', code: '          return tabs[i].comp;', ann: '找到当前项，返回它的组件名', say: '直接返回这一项的组件名，循环就此结束。' },
+                            { region: 'js', code: '        }', say: '' },
+                            { region: 'js', code: '      }', say: '' },
+                            { region: 'js', code: "      return 'waybill-info';", say: '万一没找到，兜底放基本信息。' },
+                            { region: 'js', code: '    });', say: '' },
+                            { region: 'js', code: '    return { current, tabs, currentComp };', say: 'tabs 也要 return，模板里的 v-for 才拿得到。' },
+                            { region: 'js', code: '  }', say: '' },
+                            { region: 'js', code: '});', say: '' },
+                            { region: 'js', code: "app.component('waybill-info', WaybillInfo);", say: '把两个组件注册成标签。' },
+                            { region: 'js', code: "app.component('track-timeline', TrackTimeline);", say: '' },
+                            { region: 'js', code: 'app.mount("#app");', say: '最后挂载。' }
+                        ],
+                        recap: ['用 for 循环逐个比对 key', '找到就返回对应的组件名', '<component :is> 始终没动', '加标签 = 往 tabs 加一项'],
+                        outro: 'currentComp 里不再写死任何组件名，全靠 tabs 里的数据。跑一下预览：两个标签都能切。现在要加「费用明细」，写一个组件、往 tabs 加一项、注册一下，模板和 currentComp 都不用改。'
+                    }
+                ],
+                outro: '两个技能点走完：先让切换跑起来，再让标签可扩展。前者只关心一个变量，后者只加一个数组——两件事分开学，一次只想一件。'
+            }
+        },
+        {
+            id: 'keep-alive',
+            name: '状态缓存',
+            desc: '先加备注看它丢，再加 keep-alive 留住',
+            level: '难点',
+            script: {
+                fileTitle: 'index.html',
+                welcome: '这一节只做两件事：先给组件加一个备注输入框，运行后你会发现切走再回来备注没了；再加一层 keep-alive，备注就留住了。其他代码都沿用上一节，不再重写。',
+                /* 第 1 步走完就解锁运行：先体验状态丢失 */
+                runAfterStep: 0,
+                skeleton: {
+                    htmlTop: [
+                        '<div id="app">',
+                        '  <h1>运单详情</h1>',
+                        '  <div class="tabs">',
+                        '    <button v-for="t in tabs" :key="t.key" :class="{ on: current === t.key }" @click="current = t.key">{{ t.label }}</button>',
+                        '  </div>',
+                        '  <div class="panel">',
+                        { id: 'switch-line', code: '    <component :is="currentComp"></component>' },
+                        '  </div>',
+                        '</div>'
+                    ],
+                    htmlBottom: '',
+                    jsTop: [
+                        '<script src="vue.global.js"></script>',
+                        '<script>',
+                        'const { createApp, ref, computed } = Vue;',
+                        '',
+                        'const WaybillInfo = {',
+                        { id: 'wi-tpl', code: "  template: '<div class=\"info\"><p>寄件人：张伟</p><p>收件人：李娜</p></div>'," },
+                        '  setup: function () {',
+                        { id: 'wi-state', code: '    // 备注状态写在这里' },
+                        { id: 'wi-return', code: '    // 把状态 return 出去' },
+                        '  }',
+                        '};',
+                        '',
+                        "const TrackTimeline = { template: '<ul class=\"track\"><li>已揽收 12-01 09:20</li><li>运输中 12-01 15:40</li><li>待派送 预计 12-02 18:00</li></ul>' };",
+                        '',
+                        'const app = createApp({',
+                        '  setup: function () {',
+                        "    const current = ref('info');",
+                        '    const tabs = [',
+                        "      { key: 'info', label: '基本信息', comp: 'waybill-info' },",
+                        "      { key: 'track', label: '物流轨迹', comp: 'track-timeline' }",
+                        '    ];',
+                        '    const currentComp = computed(function () {',
+                        '      for (let i = 0; i < tabs.length; i++) {',
+                        '        if (tabs[i].key === current.value) {',
+                        '          return tabs[i].comp;',
+                        '        }',
+                        '      }',
+                        "      return 'waybill-info';",
+                        '    });',
+                        '    return { current, tabs, currentComp };',
+                        '  }',
+                        '});',
+                        '',
+                        "app.component('waybill-info', WaybillInfo);",
+                        "app.component('track-timeline', TrackTimeline);",
+                        'app.mount("#app");'
+                    ],
+                    jsBottom: '</script>'
+                },
+                buildDemo: function (stepIdx) { return buildP42Demo3(stepIdx); },
+                steps: [
+                    /* ---------- 第1步 · 给组件加备注 ---------- */
+                    {
+                        title: '给组件加备注',
+                        intro: '只补三行：模板里的输入框、setup 里的 remark、把它 return 出去。其他代码都是上一节留下的。',
+                        lines: [
+                            { revise: 'wi-tpl', code: "  template: '<div class=\"info\"><p>寄件人：张伟</p><p>收件人：李娜</p><input v-model=\"remark\" placeholder=\"添加备注\"></div>',", ann: '备注输入框，用 v-model 绑定 remark', say: '在模板里补一个输入框，把它绑到 remark。' },
+                            { revise: 'wi-state', code: "    const remark = ref('');", ann: '组件自己的状态', say: '在 setup 里定义 remark，存用户输入的备注。' },
+                            { revise: 'wi-return', code: '    return { remark };', ann: 'return 出去，模板才能用', say: '把它 return 出去，模板里的 v-model 才取得到。' }
+                        ],
+                        recap: ['备注是组件内部状态', '输入后 remark 会变', '切走时组件会被销毁'],
+                        outro: '现在点「运行看看」：输入备注，切到物流轨迹，再切回来——备注没了。下一步加 keep-alive。'
+                    },
+                    /* ---------- 第2步 · 加 keep-alive ---------- */
+                    {
+                        title: '加 keep-alive 缓存',
+                        intro: '只改一行：把 <component> 用 <keep-alive> 包起来。',
+                        lines: [
+                            { revise: 'switch-line', code: '    <keep-alive><component :is="currentComp"></component></keep-alive>', ann: 'keep-alive 缓存切走的组件，状态不丢', say: '加上这一层，再跑一次：切走再切回，备注还在。' }
+                        ],
+                        recap: ['keep-alive 包住切换占位', '切走的组件不销毁', '切回来还是原来的状态'],
+                        outro: '再跑一次：输入备注，切走再切回，备注还在。标签页、步骤页这种「切走还要回来」的场景，都适合 keep-alive。'
+                    }
+                ],
+                outro: '这一节只改了两处：组件里加备注、占位外套 keep-alive。组件会销毁，keep-alive 把它留住；不需要缓存的页面别乱包。'
+            }
+        }
+    ],
+    script: {
+        fileTitle: 'index.html',
+        welcome: '导学里你用 v-if / v-else 做出了两个标签的切换。这一节把「更省事的那种写法」敲一遍：页面结构只留一个位置，由数据决定放哪个组件。跟着节奏，看一句点一次「下一步」。',
+        skeleton: {
+            htmlTop: [
+                '<div id="app">',
+                '  <h1>运单详情</h1>',
+                '  <div class="tabs">',
+                '    <button :class="{ on: current === \'info\' }" @click="current = \'info\'">基本信息</button>',
+                '    <button :class="{ on: current === \'track\' }" @click="current = \'track\'">物流轨迹</button>',
+                '  </div>',
+                '  <div class="panel">'
+            ],
+            htmlBottom: '  </div>\n</div>',
+            jsTop: ['<script src="vue.global.js"></script>', '<script>', 'const { createApp, ref, computed } = Vue;'],
+            jsBottom: '</script>'
+        },
+        buildDemo: function () {
+            return buildP42Demo();
+        },
+        steps: [
+            /* ---------- 第1步 · 定义两个内容组件 ---------- */
+            {
+                title: '定义两个内容组件',
+                intro: '先把「基本信息」和「物流轨迹」各做成一个组件——这一步用的还是上一节的定义方式，没有新东西。',
+                lines: [
+                    { region: 'js', code: 'const WaybillInfo = {', say: '第一个组件：WaybillInfo，负责显示寄件人、收件人、始发网点这些字段。' },
+                    { region: 'js', code: `  template: '<div class="info"><p>寄件人：张伟</p><p>收件人：李娜</p><p>始发：杭州西湖揽收点</p></div>'`, cls: 'i1', say: '模板就是一段 HTML，结构照抄导学里那一屏。这里为了短，三个字段写在一行里。' },
+                    { region: 'js', code: '};', say: '' },
+                    { region: 'js', code: 'const TrackTimeline = {', say: '第二个组件：TrackTimeline，负责显示物流轨迹。' },
+                    { region: 'js', code: `  template: '<ul class="track"><li>已揽收 12-01 09:20</li><li>运输中 12-01 15:40</li><li>待派送 预计 12-02 18:00</li></ul>'`, cls: 'i1', say: '轨迹用一个列表，三条记录。内容形态和基本信息完全不同，这正是「整块换掉」的前提。' },
+                    { region: 'js', code: '};', say: '' }
+                ],
+                recap: ['每个标签的内容都做成一个独立组件', '组件里只放自己的结构，互不掺和', '定义方式和上一节完全一样'],
+                outro: '两个组件备好了。但它们还只是「模具」——下一步创建根组件，把切换变量放进 setup。'
+            },
+            /* ---------- 第2步 · 定义根组件，准备切换变量 ---------- */
+            {
+                title: '定义根组件，准备切换变量',
+                intro: '两个按钮已经在骨架里写死。现在创建根组件，把响应式数据写在 setup 里面。',
+                lines: [
+                    { region: 'js', code: 'const app = createApp({', say: '第一步的两个组件已经备好。现在创建根组件——它是整个页面的入口。' },
+                    { region: 'js', code: '  setup: function () {', cls: 'i1', say: '响应式数据和计算属性都写在 setup 里面，这是组合式 API 的固定位置。' },
+                    { region: 'js', code: "    const current = ref('info');", cls: 'i2', say: 'current 记住现在选的是谁，初值 info。按钮点一下就改它。' }
+                ],
+                recap: ['根组件用 createApp 创建', '响应式数据写在 setup 里', 'current 记住当前选的是谁'],
+                outro: 'current 已经放进了 setup。下一步把计算属性补上，把 setup 收尾，再注册组件、挂载。'
+            },
+            /* ---------- 第3步 · 计算属性、注册、挂载 ---------- */
+            {
+                title: '计算属性、注册、挂载',
+                intro: '在 setup 里补上 currentComp，把它和 current 一起 return；然后注册两个组件、挂载应用。',
+                lines: [
+                    { region: 'tags', lang: 'html', code: '    <component :is="currentComp"></component>', ann: '组件切换标签：component 是占位，:is 决定这个位置放哪个组件', say: '这就是那个「固定位置」：component 本身不是某个具体组件，它是一个占位标签。:is 的值是谁，这个位置就渲染谁。以后加标签，这一行完全不用改。' },
+                    { region: 'js', code: '    const currentComp = computed(function () {', cls: 'i2', say: 'currentComp 负责把「当前选中的是谁」翻译成「组件名」。' },
+                    { region: 'js', code: "      return current.value === 'info' ? 'waybill-info' : 'track-timeline';", cls: 'i3', say: "current 是 info 就放基本信息组件，否则放物流轨迹组件。只有这一个变量在决定。" },
+                    { region: 'js', code: '    });', cls: 'i2', say: '' },
+                    { region: 'js', code: '    return { current, currentComp };', cls: 'i2', say: '模板里用到的两个名字都要 return 出去。' },
+                    { region: 'js', code: '  }', cls: 'i1', say: '' },
+                    { region: 'js', code: '});', say: '' },
+                    { region: 'js', code: "app.component('waybill-info', WaybillInfo);", cls: 'i1', say: '把第一个组件注册成 waybill-info 标签。' },
+                    { region: 'js', code: "app.component('track-timeline', TrackTimeline);", cls: 'i1', say: '第二个注册成 track-timeline。注册名要和 currentComp 里返回的名字对上。' },
+                    { region: 'js', code: 'app.mount("#app");', cls: 'i1', say: '挂载。顺序还是老规矩：先注册，再挂载。' }
+                ],
+                recap: ['响应式数据和计算属性都在 setup 里', 'return 之后模板才能用', '先注册组件，再挂载'],
+                outro: '跑一下预览：点上面的标签，current 一变，下面同一块位置就换成对应组件。整个切换只靠一个变量，模板里的占位始终没动。'
+            }
+        ],
+        outro: '这一节就到这：两个内容组件、一个切换变量、一个固定占位。真要继续加「费用明细」，写一个 FeeDetail 组件、加一个按钮、在 currentComp 里多一个分支，模板那行 <component> 不用动。'
+    }
+};

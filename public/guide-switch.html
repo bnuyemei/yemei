@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>导学 · 组件切换 · 运单详情案例</title>
+<link rel="stylesheet" href="css/main.css?v=46">
+<script src="vue.global.js"></script>
+<style>
+    /* 参考前面任务：代码卡不被压缩；代码完整展开，不在小框里滚动；运行按钮吸底 */
+    .work-panel > .code-card { flex-shrink: 0; }
+    .work-panel .code-lines { max-height: none; }
+    .work-panel .hole-block { min-height: 0; padding: 4px 8px; white-space: pre-wrap; }
+    .work-panel .preview { height: 250px; }
+    .work-panel .work-foot {
+        position: sticky; bottom: 0; z-index: 2;
+        background: #fff; padding: 8px 0 0;
+    }
+</style>
+</head>
+<body class="guide-body">
+
+<div id="app" class="guide-shell" v-cloak>
+    <header class="topbar">
+        <div class="brand">
+            <span class="mark">导学</span>
+            <div class="title">
+                组件切换 · 运单详情案例
+                <small>先亲手做一次切换，再认识组件切换</small>
+            </div>
+        </div>
+        <div class="right">
+            <a class="link-btn" href="/course.html">课程地图</a>
+            <a class="link-btn" href="/teacher.html">教师入口</a>
+            <span class="who" v-if="student">{{ student.name }}<small>{{ student.stuNo }}</small></span>
+        </div>
+    </header>
+
+    <div class="guide-main">
+        <!-- 左：对话 -->
+        <section class="panel chat guide-chat">
+            <div class="chat-head">
+                <div class="coach-avatar"><img src="images/coach-bot.png" alt="小V老师"></div>
+                <div class="who">
+                    <div class="name">小V老师</div>
+                    <div class="status"><span class="dot"></span>在线 · 入门教练</div>
+                </div>
+                <span class="step-badge">第 {{ step }} / 4 幕</span>
+            </div>
+
+            <div class="chat-body" ref="chatBody">
+                <div v-for="m in messages" :key="m.id" class="msg" :class="{ mine: m.role === 'student' }">
+                    <div v-if="m.role !== 'student'" class="coach-avatar small"><img src="images/coach-bot.png" alt=""></div>
+
+                    <div v-if="m.kind === 'text'" class="bubble">
+                        <div v-if="m.html" class="msg-text" v-html="m.html"></div>
+                        <div v-else class="msg-text typing-text">{{ m.shown }}</div>
+                    </div>
+
+                    <div v-else-if="m.kind === 'image'" class="bubble img-card">
+                        <img class="case-img" :src="m.src" alt="案例效果图">
+                        <div v-if="m.caption" class="img-caption" v-html="m.caption"></div>
+                    </div>
+
+                    <div v-else-if="m.kind === 'ask'" class="bubble ask-card">
+                        <div class="ask-q">{{ m.q }}</div>
+                        <div class="ask-options">
+                            <button v-for="(op, i) in m.options" :key="i"
+                                class="ask-opt"
+                                :class="{ picked: m.picked === i, dim: m.answered && m.picked !== i }"
+                                :disabled="m.answered" @click="pick(m, i)">{{ op }}</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-input">
+                <input v-model="draft" :disabled="!student || sending"
+                    placeholder="有疑问随时问，例如：组件切换是什么？"
+                    @keyup.enter="ask">
+                <button class="send-btn" :disabled="!student || sending || !draft.trim()" @click="ask">发送</button>
+            </div>
+        </section>
+
+        <!-- 右：动手区（代码卡 + 预览） -->
+        <section class="panel work-panel">
+            <div class="work-head">
+                <span class="work-title">动手区</span>
+                <span class="work-tip">{{ workTip }}</span>
+            </div>
+
+            <div class="code-card" v-if="showCodeCard">
+                <div class="code-bar">
+                    <span class="code-name">index.html · 运单详情</span>
+                    <span class="code-hint">第一块已给出，四个空照抄补齐</span>
+                </div>
+                <div class="code-lines">
+                    <div class="cl" v-pre>&lt;div id="app"&gt;</div>
+                    <div class="cl i1" v-pre>&lt;h1&gt;运单详情&lt;/h1&gt;</div>
+                    <div class="cl i1" v-pre>&lt;p class="sub"&gt;同一块位置，点标签就能换内容&lt;/p&gt;</div>
+                    <div class="cl">&nbsp;</div>
+                    <div class="cl i1" v-pre>&lt;div class="tabs"&gt;</div>
+                    <div class="cl i2" v-pre>&lt;button :class="{ active: tab === 'info' }" @click="switchTab('info')"&gt;基本信息&lt;/button&gt;</div>
+                    <div class="cl i2 cmt">第二个标签：照抄上一行，info 换成 track，文字换成「物流轨迹」</div>
+                    <div class="cl i2"><textarea class="hole hole-block" rows="2" v-model="painHoles[0]" :disabled="!canFill" placeholder='&lt;button :class="{ active: tab === &#39;track&#39; }" @click="switchTab(&#39;track&#39;)"&gt;物流轨迹&lt;/button&gt;'></textarea></div>
+                    <div class="cl i1" v-pre>&lt;/div&gt;</div>
+                    <div class="cl">&nbsp;</div>
+                    <div class="cl i1" v-pre>&lt;div class="panel"&gt;</div>
+                    <div class="cl i2" v-pre>&lt;waybill-info v-if="tab === 'info'"&gt;&lt;/waybill-info&gt;</div>
+                    <div class="cl i2 cmt">第二块面板：另一个组件，条件写「不是 info」</div>
+                    <div class="cl i2"><textarea class="hole hole-block" rows="1" v-model="painHoles[1]" :disabled="!canFill" placeholder="&lt;track-timeline v-else&gt;&lt;/track-timeline&gt;"></textarea></div>
+                    <div class="cl i1" v-pre>&lt;/div&gt;</div>
+                    <div class="cl" v-pre>&lt;/div&gt;</div>
+                    <div class="cl">&nbsp;</div>
+                    <div class="cl" v-pre>&lt;script src="vue.global.js"&gt;&lt;/script&gt;</div>
+                    <div class="cl" v-pre>&lt;script&gt;</div>
+                    <div class="cl i1" v-pre>// waybill-info、track-timeline 两个组件已注册好</div>
+                    <div class="cl" v-pre>createApp({</div>
+                    <div class="cl i1" v-pre>setup() {</div>
+                    <div class="cl i2 cmt">记录当前选中哪个标签</div>
+                    <div class="cl i2"><textarea class="hole hole-block" rows="1" v-model="painHoles[2]" :disabled="!canFill" placeholder="const tab = ref('info');"></textarea></div>
+                    <div class="cl i2 cmt">点标签时把 tab 改成对应值</div>
+                    <div class="cl i2"><textarea class="hole hole-block" rows="1" v-model="painHoles[3]" :disabled="!canFill" placeholder="function switchTab(t) { tab.value = t; }"></textarea></div>
+                    <div class="cl i2" v-pre>return { tab, switchTab };</div>
+                    <div class="cl i1" v-pre>}</div>
+                    <div class="cl" v-pre>}).mount("#app");</div>
+                    <div class="cl" v-pre>&lt;/script&gt;</div>
+                </div>
+            </div>
+
+            <div class="preview-head">
+                <span class="work-title">案例预览</span>
+                <span class="work-tip">点「运行预览」后在这里看效果</span>
+            </div>
+
+            <div class="preview-wrap">
+                <iframe class="preview" :srcdoc="previewHtml" sandbox="allow-scripts"></iframe>
+                <div v-if="!previewHtml" class="preview-empty">还没有运行过，先填完四个空再点「运行预览」</div>
+            </div>
+
+            <div class="work-foot" v-if="phase === 'pain'">
+                <button class="btn-primary" :disabled="!canWrite || running" @click="run">
+                    {{ running ? '运行中…' : '运行预览' }}
+                </button>
+                <button class="btn-ghost" :disabled="!canFill" @click="resetHoles">清空重填</button>
+            </div>
+        </section>
+    </div>
+
+    <div class="guide-foot" v-if="completed && !replaying">
+        <span class="done-tag">导学已完成</span>
+        <button class="btn-primary" @click="goCourse">返回课程地图</button>
+    </div>
+
+    <div v-if="!student" class="gate-mask">
+        <div class="login-card">
+            <h1>还没有登录</h1>
+            <p class="desc">请先在入口页输入姓名和学号，再进入导学</p>
+            <button class="go" @click="goLogin">去登录</button>
+        </div>
+    </div>
+</div>
+
+<script src="js/track.js?v=2"></script>
+<script src="js/guide-switch.js?v=7"></script>
+<script>
+window.PAGE_COACH = {
+    key: 'guide-p4-2',
+    freeChat: true,
+    trackScene: 'guide',
+    placeholder: '问这一页怎么学，按回车发送',
+    footNote: '自由提问 · 每天 40 次 · 小V能看到你进行到哪一步',
+    getContext: function () {
+        try { return window.__guideCoachContext ? window.__guideCoachContext() : null; } catch (e) { return null; }
+    },
+    hintTitle: '小V老师提示',
+    hint: '这一页用你已经会的知识把「点标签换内容」做出来：同一个位置，内容整块换掉。至于更省事的切换写法，这一页不写，留到后面的技能学习。',
+    fabSub: '点我问导学怎么用',
+    greeting: '我是小V老师。这一页我们做一个运单详情页：上方标签一点，下面同一块位置就换内容。右边代码只给第一块，剩下的照着补，填完运行看效果。下面是常见问题；步骤上的疑问也可以用页面下方的对话框问我。',
+    chips: [
+        { q: '导学、助学、助训是什么关系？', a: '导学先看懂（这一页）：亲手填几个空，把切换效果做出来；「助学」里的小V会一行一行写代码给你看；「助训」闯关才需要你自己从头写。' },
+        { q: '组件切换是什么意思？', a: '同一块位置，按当前的选择显示不同的组件：选基本信息就放基本信息，选物流轨迹就放物流轨迹。位置不动，内容整块换。' },
+        { q: '为什么用 v-if / v-else 也能切换？', a: '先用你已经会的条件渲染把两块内容轮流显示出来，效果和切换一样。但标签一多，条件也要跟着变多，所以后面还要学更省事的写法。' },
+        { q: '右边点运行没反应怎么办？', a: '先把四个空都填完，再点「运行预览」。要是报错了，把错误提示看一遍，多半是 tab 或 switchTab 没补全，或者引号、括号被截断了。' }
+    ]
+};
+</script>
+<script src="js/fab-drag.js?v=1"></script>
+<script src="js/page-coach.js?v=3"></script>
+</body>
+</html>

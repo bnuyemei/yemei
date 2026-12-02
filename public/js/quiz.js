@@ -1,4 +1,4 @@
-/* 助学页：① 技能点学习（小V逐行写代码剧本） ② 理论测评 */
+/* 助学页：① 技能学习（小V逐行写代码剧本） ② 理论测评 */
 const { createApp, reactive, ref, nextTick } = window.Vue;
 
 const LETTERS = ['A', 'B', 'C', 'D'];
@@ -24,6 +24,11 @@ const SECTION_META = {
         title: '组件注册',
         crumb: '项目4 组件（运单卡片组件封装） › 任务1 组件注册（运单卡片定义与注册） › 助学',
         tagline: '组件定义 · 全局注册 · 组件隔离专项'
+    },
+    'p4-2': {
+        title: '组件切换',
+        crumb: '项目4 组件（运单卡片组件封装） › 任务2 组件切换（运单详情标签切换） › 助学',
+        tagline: '动态组件 · component :is · 固定位置切换专项'
     }
 };
 
@@ -60,6 +65,14 @@ const TOPIC_NAMES = {
         E: '组件隔离',
         F: '分工与常见错误',
         G: '全局注册与局部注册'
+    },
+    'p4-2': {
+        A: '组件切换是什么与为什么',
+        B: '标签数据与当前状态',
+        C: 'component 占位与 :is',
+        D: '常见错误与扩展',
+        E: 'keep-alive 与状态缓存',
+        F: '标签数据化与 v-for'
     }
 };
 
@@ -110,16 +123,19 @@ createApp({
         const params = new URLSearchParams(location.search);
         const sectionId = params.get('section') || 'p3-1';
 
-        /* 三段式模式：默认落在技能点学习 */
+        /* 两段式模式：默认落在技能学习 */
         const mode = ref('learn');
-        const modeTitle = ref('技能点学习');
+        const modeTitle = ref('技能学习');
+        window.__assistMode = 'learn';
         const studyMod = window.StudyModule ? window.StudyModule.create(sectionId) : null;
 
         function switchMode(m) {
             if (mode.value === m) return;
             mode.value = m;
-            modeTitle.value = m === 'learn' ? '技能点学习' : '理论测评';
+            modeTitle.value = m === 'learn' ? '技能学习' : '理论测评';
             document.title = modeTitle.value + ' · ' + (SECTION_META[sectionId] || SECTION_META['p3-1']).title;
+            window.__assistMode = m;
+            window.dispatchEvent(new CustomEvent('assist:mode', { detail: { mode: m } }));
             if (window.track) window.track.action('assist_mode_' + m, sectionId);
             if (m === 'learn' && studyMod) studyMod.begin();
             if (m === 'quiz' && !state.started && state.student) start();
@@ -462,7 +478,7 @@ createApp({
         }
         syncQuizContext();
 
-        document.title = '技能点学习 · ' + state.sectionMeta.title;
+        document.title = '技能学习 · ' + state.sectionMeta.title;
 
         /* 进页面直接开演，学生不用为进入正题连点好几次 */
         nextTick(function () {

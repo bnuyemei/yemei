@@ -31,6 +31,16 @@
             component: true,
             forceChallenge: true,
             forceChallengeNote: '必须使用闯关模式：代码有严格的前后逻辑，得按顺序一关一关来。'
+        },
+        'p4-2': {
+            name: '组件切换',
+            biz: '运单详情标签切换',
+            propLabel: '本关要写的代码',
+            propTip: '（切换变量 / 组件名换算 / 切换占位）',
+            todoLabel: '切换代码',
+            component: true,
+            forceChallenge: true,
+            forceChallengeNote: '必须使用闯关模式：先让标签切起来，再谈扩展。'
         }
     };
     const SECTION_UI_CUR = SECTION_UI[SECTION_ID] || SECTION_UI['p3-1'];
@@ -946,7 +956,7 @@
 
             async function renderPreview() {
                 if (!previewFrame.value) return;
-                const r = await Runner.renderInto(level.value, codeA.value, codeB.value, codeC.value, codeD.value, codeE.value);
+                const r = await Runner.renderInto(level.value, codeA.value, codeB.value, codeC.value, codeD.value, codeE.value, fullCode.value);
                 if (!r.ok) toast('代码暂时跑不起来：' + r.message);
             }
 
@@ -980,7 +990,7 @@
                 const lv = level.value;
                 let result;
                 try {
-                    result = await Runner.evaluate(lv, codeA.value, codeB.value, codeC.value, codeD.value, codeE.value);
+                    result = await Runner.evaluate(lv, codeA.value, codeB.value, codeC.value, codeD.value, codeE.value, fullCode.value);
                 } catch (e) {
                     result = { passed: false, checks: [], cases: [], failReason: '评测出错：' + e.message };
                 }

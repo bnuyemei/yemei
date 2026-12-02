@@ -6,6 +6,7 @@
     } catch (e) { }
 
     var SECTION_ID = new URLSearchParams(location.search).get('section') || 'p3-1';
+    var MODE = window.__assistMode || 'learn';
 
     var QUICK_QUESTIONS = {
         'p3-1': [
@@ -25,10 +26,23 @@
             'onUpdated 为什么会循环？',
             'onUnmounted 为什么清定时器？',
             '三个钩子执行顺序？'
+        ],
+        'p4-1': [
+            '组件对象里 template 和 setup 各写什么？',
+            'app.component 的两个参数是什么？',
+            '组件标签为什么能直接写？',
+            '全局注册和局部注册怎么选？'
         ]
     };
 
-    var state = { sending: false, booted: false };
+    var LEARN_PLACEHOLDER = {
+        'p3-1': 'computed 没看懂？直接问，例如：为什么要 return？',
+        'p3-2': 'watch 没看懂？直接问，例如：immediate 是干嘛的？',
+        'p3-3': '生命周期没看懂？直接问，例如：onMounted 什么时候执行？',
+        'p4-1': '组件注册没看懂？直接问，例如：app.component 怎么用？'
+    };
+
+    var state = { sending: false, booted: false, greetMode: '' };
     var chain = Promise.resolve();
 
     var drawer = document.getElementById('quizCoachDrawer');
@@ -121,10 +135,40 @@
     }
 
     function greet() {
-        if (state.booted) return;
+        if (state.greetMode === MODE) return;
         state.booted = true;
-        coachSay('同学你好，我是小V老师～ 做题时随时点我提问：我会结合你当前这道题讲思路、帮你分析错在哪，但不会直接把答案报给你。点下面的常见问题可以快速问，也可以自己打字。', false);
+        state.greetMode = MODE;
+        var text = MODE === 'learn'
+            ? '同学你好，我是小V老师～ 技能点看到哪一步卡住了，点我提问。我会结合当前技能点解释，也可以点下面的常见问题快速问。'
+            : '同学你好，我是小V老师～ 做题时随时点我提问：我会结合你当前这道题讲思路、帮你分析错在哪，但不会直接把答案报给你。点下面的常见问题可以快速问，也可以自己打字。';
+        coachSay(text, false);
     }
+
+    /* 悬浮球的文案跟着「技能学习 / 理论测评」切换，避免在技能学习页说做题 */
+    function applyMode() {
+        var isLearn = MODE === 'learn';
+        var hintText = hint.querySelector('.hint-text');
+        if (hintText) {
+            hintText.textContent = isLearn
+                ? '技能点没看懂？点右下角问我，小V结合当前技能点讲。'
+                : '做题卡住了？点右下角问我，我只讲思路不直接给答案。';
+        }
+        var t2 = fab.querySelector('.fab-t2');
+        if (t2) t2.textContent = isLearn ? '点我问技能点' : '点我问测评问题';
+        var status = drawer.querySelector('.drawer-head .status');
+        if (status) status.innerHTML = '<span class="dot"></span>' + (isLearn ? '在线 · 技能讲解' : '在线 · 测评答疑');
+        if (draftInput) {
+            draftInput.placeholder = isLearn
+                ? (LEARN_PLACEHOLDER[SECTION_ID] || '技能点没看懂？直接问，例如：这一步为什么要这样写？')
+                : '这道题不会？直接问，例如：我该从哪一步开始想？';
+        }
+    }
+
+    window.addEventListener('assist:mode', function (e) {
+        MODE = (e.detail && e.detail.mode) === 'quiz' ? 'quiz' : 'learn';
+        applyMode();
+        renderQuick();
+    });
 
     function setOpen(v) {
         drawer.classList.toggle('open', v);
@@ -187,6 +231,7 @@
     sendBtn.onclick = function () { send(); };
     draftInput.addEventListener('keyup', function (e) { if (e.key === 'Enter') send(); });
 
+    applyMode();
     renderQuick();
     setTimeout(function () { hint.classList.add('show'); }, 1500);
 })();

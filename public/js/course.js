@@ -13,7 +13,7 @@ const COURSE = [
             },
             {
                 key: 'p3-2', title: '侦听器', biz: '超重与保价实时提醒', ready: true,
-                modules: { assist: true }
+                modules: { assist: true, train: true }
             },
             {
                 key: 'p3-3', title: '生命周期函数', biz: '寄件页初始化与营业时钟', ready: true,
@@ -29,8 +29,8 @@ const COURSE = [
                 modules: { guide: true, assist: true, train: true, extend: true }
             },
             {
-                key: 'p4-2', title: '组件切换', biz: '图书分类视图切换', ready: true,
-                modules: {}
+                key: 'p4-2', title: '组件切换', biz: '运单详情标签切换', ready: true,
+                modules: { guide: true, assist: true, train: true }
             },
             {
                 key: 'p4-3', title: '父组件向子组件传值', biz: '多级菜单数据下发', ready: true,
@@ -65,8 +65,10 @@ const MODULES = [
 /* 各小节的闯关关卡数：和后端 SECTION_MODULE_COUNTS 保持一致，没有记录时也能显示正确的总关数 */
 const SECTION_LEVEL_TOTALS = {
     'p3-1': 6,
+    'p3-2': 5,
     'p3-3': 3,
-    'p4-1': 3
+    'p4-1': 3,
+    'p4-2': 3
 };
 
 let student = null;
@@ -89,6 +91,7 @@ function moduleUrl(taskKey, moduleKey) {
     if (moduleKey === 'guide') {
         if (taskKey === 'p3-3') return 'guide-lifecycle.html?section=' + taskKey;
         if (taskKey === 'p4-1') return 'guide-component.html?section=' + taskKey;
+        if (taskKey === 'p4-2') return 'guide-switch.html?section=' + taskKey;
         return 'guide.html?section=' + taskKey;
     }
     if (moduleKey === 'train') return 'train.html?section=' + taskKey + '&module=train';

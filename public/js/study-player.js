@@ -317,10 +317,17 @@
             return 0;
         }
 
-        function staticEntry(code, lang) {
+        const staticEdits = {};
+        let staticIds = {};
+        function staticEntry(item, lang) {
+            const raw = (typeof item === 'string') ? item : String(item && item.code != null ? item.code : '');
+            const id = (typeof item === 'string') ? '' : (item && item.id ? item.id : '');
+            const edited = !!(id && staticEdits[id] != null);
+            const code = edited ? staticEdits[id] : raw;
+            if (id) staticIds[id] = true;
             return reactive({
-                lid: '', order: 0, no: 0, html: hlCode(code, lang),
-                cls: '', dim: true, cur: false, edited: false, editing: false, item: null
+                lid: id, order: 0, no: 0, html: hlCode(code, lang),
+                cls: '', dim: !edited, cur: false, edited: edited, editing: false, item: null
             });
         }
         function lineEntry(item) {
@@ -339,6 +346,7 @@
         }
 
         function rebuild() {
+            staticIds = {};
             const cur = curStepFromFeed();
             study.stepIdx = cur;
 
@@ -386,16 +394,17 @@
 
             study.htmlLines = htmlArr;
             study.jsLines = jsArr;
-            /* 第三步（使用组件）整步走完（lines + recap + outro 全部揭示）才解锁运行预览；
-               回退/重置走 rebuild 会自动重新收敛，不会出现「退回去还留着预览」 */
-            const step3 = skill && skill.script.steps[2];
-            const step3Total = step3 ? step3.lines.filter(function (l) { return !l.revise && !l.replace; }).length : 0;
-            const step3LinesDone = items.filter(function (it) { return it.step === 2; }).length >= step3Total;
-            const step3RecapDone = !step3 || !step3.recap || !step3.recap.length
-                || study.feed.some(function (it) { return it.kind === 'recap' && it.step === 2; });
-            const step3OutroDone = !step3 || !step3.outro
-                || study.feed.some(function (it) { return it.kind === 'outro' && it.step === 2; });
-            study.runUnlocked = step3Total > 0 && step3LinesDone && step3RecapDone && step3OutroDone;
+            /* 运行预览默认在第三步（使用组件）走完后解锁；技能点可用 runAfterStep 指定提前解锁。
+               解锁条件 = 该步 lines + recap + outro 全部揭示。 */
+            const runStep = (skill && skill.script.runAfterStep != null) ? skill.script.runAfterStep : 2;
+            const runSt = skill && skill.script.steps[runStep];
+            const runTotal = runSt ? runSt.lines.filter(function (l) { return !l.revise && !l.replace; }).length : 0;
+            const runLinesDone = items.filter(function (it) { return it.step === runStep; }).length >= runTotal;
+            const runRecapDone = !runSt || !runSt.recap || !runSt.recap.length
+                || study.feed.some(function (it) { return it.kind === 'recap' && it.step === runStep; });
+            const runOutroDone = !runSt || !runSt.outro
+                || study.feed.some(function (it) { return it.kind === 'outro' && it.step === runStep; });
+            study.runUnlocked = !!runSt && runLinesDone && runRecapDone && runOutroDone;
             if (!study.runUnlocked) study.previewHtml = '';
             /* 最近一次写入（行或替换）落在哪块面板，就滚哪块 */
             let tail = null;
@@ -524,6 +533,21 @@
                 study.busy = true;
                 study.feed.push({ kind: 'say', step: item.step, say: item.say, _say: '', _id: item._id });
                 const sayItem = study.feed[study.feed.length - 1];
+                /* 骨架里带 id 的既有行：直接改静态行，不涉及逐字回填 */
+                if (!target && staticIds[item.lid]) {
+                    staticEdits[item.lid] = item.code;
+                    study.activeLid = item.lid;
+                    rebuild();
+                    scrollCode('js');
+                    scrollToLid(item.lid);
+                    if (item.ann) {
+                        study.ann.show = true; study.ann.lid = item.lid;
+                        study.ann.text = item.ann; study.ann.region = 'js';
+                        renderAnno();
+                    }
+                    typeSay(sayItem).then(function () { study.busy = false; afterReveal(); });
+                    return;
+                }
                 if (!target) { study.busy = false; afterReveal(); return; }
                 study.activeLid = target.lid;
                 const e = entries[target.lid];
@@ -695,6 +719,7 @@
             stopAuto();
             Object.keys(entries).forEach(function (k) { delete entries[k]; });
             for (const k in revealedReplace) delete revealedReplace[k];
+            for (const k in staticEdits) delete staticEdits[k];
             clearAnno();
             skill = skillList[idx];
             sk = skill.script.skeleton || { htmlTop: [], htmlBottom: '', jsTop: [], jsBottom: '' };
