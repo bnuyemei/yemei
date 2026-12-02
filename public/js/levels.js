@@ -1972,7 +1972,8 @@ app.mount("#app");
     </div>
 </div>
 
-<script type="text/plain" id="boot">
+<script src="../vue.global.js"><\/script>
+<script>
 const { createApp, ref, computed } = Vue;
 
 const WaybillInfo = { template: '<div class="info"><p>寄件人：张伟</p><p>收件人：李娜</p><p>始发：杭州西湖揽收点</p></div>' };
@@ -2129,7 +2130,8 @@ app.mount("#app");
     </div>
 </div>
 
-<script type="text/plain" id="boot">
+<script src="../vue.global.js"><\/script>
+<script>
 const { createApp, ref, computed } = Vue;
 
 const WaybillInfo = {
