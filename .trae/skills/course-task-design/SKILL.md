@@ -1,6 +1,6 @@
 ---
 name: course-task-design
-description: 以「组件注册 p4-1」为样板的整套任务设计与平台开发范式：五环递进（导学/技能学习/理论测评/助训/拓学+思政）、AI 答案梯度、贯穿契约、交付清单、开工顺序、判分原语与反模式。Use when designing or reviewing a full course task (not just one page), adding a new sectionId, building 助学/助训/拓学 content, or judging whether a task is complete.
+description: 以「组件注册 p4-1」为样板的整套任务设计与平台开发范式：五环递进（导学/技能学习/理论测评/助训/拓学+思政）、AI 答案梯度、贯穿契约、交付清单、开工顺序、判分原语（助训整页直跑）与反模式。Use when designing or reviewing a full course task (not just one page), adding a new sectionId, building 助学/助训/拓学 content, or judging whether a task is complete.
 ---
 
 # 任务级教学范式（course-task-design）
@@ -15,7 +15,7 @@ description: 以「组件注册 p4-1」为样板的整套任务设计与平台�
 | 导学 | 先体验，再命名 | 只描述现象，不给新写法 | 探针读预览 DOM | `guide-<scene>.html/.js` |
 | 技能学习 | 看 AI 写，跟节奏 | 全给，逐行讲为什么 | 不判分，只演示 | `js/study-data.js` |
 | 理论测评 | 检验概念 | 只讲思路，不给答案 | 题库 + 考点诊断 | `quiz-bank.js`、`js/quiz.js` |
-| 助训 | 自己写 | 只给方向（holeTip） | 真实挂载 + 读 DOM + 交互 | `js/levels.js`、`levels/*.html` |
+| 助训 | 自己写 | 只给方向（holeTip） | 直接运行整页代码 + 读 DOM + 交互 | `js/levels.js`（整页 `codeTemplate`） |
 | 拓学 / 思政 | 迁移到新场景 / 价值判断 | 引导，不代写 | 提交对照 / 分层讨论 | `extend.html`、`ethics.html` |
 
 缺任一环，任务就是半成品。半成品不得在课程地图上伪装成已完成。
@@ -50,7 +50,7 @@ description: 以「组件注册 p4-1」为样板的整套任务设计与平台�
 | 2 | 导学页 | `guide-<scene>.html/.js` | 四幕、留 3~5 空、探针分支反馈、动手区全程保留 |
 | 3 | 技能学习剧本 | `study-data.js` → `STUDY_SECTIONS['<key>']` | 有 `skills[]`、`steps[]`、`buildDemo()` |
 | 4 | 测评题库 | `quiz-bank.js` + `TOPIC_NAMES` + `SECTION_META` | 每个考点至少 2 题，诊断可回看 |
-| 5 | 助训关卡 | `levels.js` + `levels/<key>-*.html` + `previews/` | 每关有 TODO 锚点、holeTip、判定 |
+| 5 | 助训关卡 | `levels.js`（整页 `codeTemplate`）+ `previews/` | 每关整页可运行、有 `holeTip` 与 DOM 判定，不依赖骨架页挖空 |
 | 6 | 拓学案例 | `extend.html` + `materials/` | 一个可迁移新场景 + 可下载素材 |
 | 7 | 入口与总数 | `course.js` modules、`SECTION_LEVEL_TOTALS`、`SECTION_MODULE_COUNTS` | 开关与内容一致 |
 | 8 | 悬浮球预设 | `PAGE_COACH.chips` 或 `QUICK_QUESTIONS[<key>]` | 问题必须属于当前小节 |
@@ -58,7 +58,7 @@ description: 以「组件注册 p4-1」为样板的整套任务设计与平台�
 ## 五、开工顺序（反过来做必返工）
 
 1. 定 `sectionId` 与实战场景（业务化命名，如「运单卡片定义与注册」）。
-2. **先写助训的 TODO 锚点与判定**——逼自己确定「学生最终要写出什么」。
+2. **先写助训的整页模板与判定**——整页代码必须能直接跑，逼自己确定「学生最终要写出什么、页面长什么样」。
 3. 再写导学的痛点幕——痛点必须来自第 2 步那个真实难点。
 4. 再写技能学习剧本——把第 2 步的答案拆成一步一步的演示。
 5. 最后补测评题库与拓学案例。
@@ -66,16 +66,20 @@ description: 以「组件注册 p4-1」为样板的整套任务设计与平台�
 
 核心原则：**先定判分，再写教学**。判分定义了学习目标，教学才有靶子。
 
-## 六、判分原语：锚点 + 真实执行 + DOM 断言
+## 六、判分原语：整页直跑 + DOM 断言（硬性规则）
 
-不要比对源码文本（空格、引号一变就误判）。统一三步：
+**所有助训关卡一律直接运行学生编辑区里的整页代码，禁止再用「骨架页 + 挖空拼装」的方式拼学生代码。**
 
-1. 代码模板里留 `TODO_X` / `TODO_X_END` 锚点，学生只填空。
-2. 把学生代码真实挂载到隐藏 iframe。
-3. 按约定 class 读 DOM、触发交互，断言状态变化。
+- 每关的 `codeTemplate` 必须是完整可运行页面（HTML 结构 + CSS + 模板 + script 全都有），学生看到的就是最终运行的东西。
+- `runner.js` 的 `pageSource()` 负责整页直跑：去掉外链 `vue.global.js`、把页内启动 `<script>` 转成 `type="text/plain" id="boot"`，再由父页面注入 Vue 并 `eval` 启动脚本，最后挂载到隐藏 iframe。
+- `TODO_X` / `TODO_X_END` 只是给学生看的阅读锚点和 `holeTip` 的定位坐标，**不参与运行拼装**。学生可以在锚点之外任意改写（`tabs.push(...)`、直接把新项写进数组字面量、重写整段 `setup`），只要真实渲染结果对就算通过。
+- 判分只看「真实挂载 + 读 DOM + 触发交互」，不比对源码文本（空格、引号、写法风格一变就误判）。
+- 需要读/改运行中数据的关卡（如计算属性、侦听器、生命周期），把测试钩子（如 `window.__test__`）直接写进整页 `codeTemplate` 里，或通过真实点击/输入驱动，不要依赖另一份骨架页偷偷注入。
+- `levels/*.html` 骨架页不再作为助训的运行入口；新建关卡不要再复制这套挖空文件。
 
-约定 class 必须在骨架里给好、在台词里说清（如 `.waybill-card`、`.status`、`.sign-btn`）。
-判分结果要能落到具体 check 项，失败时给出「锚点位置 + 该写什么」，而不是笼统的「答错了」。
+判分结果要能落到具体 check 项，失败时给出「哪里不对 + 该写成什么」，而不是笼统的「答错了」。
+
+> 迁移说明：`p4-1`、`p4-2` 已按整页直跑实现；`p3-1`、`p3-2`、`p3-3` 仍是旧的骨架页 + `__BLANK_*__` 拼装路径，后续改造这些小节时按本节一并迁移，不要继续沿用旧写法。
 
 ## 七、反模式（本项目真实踩过）
 
@@ -85,6 +89,8 @@ description: 以「组件注册 p4-1」为样板的整套任务设计与平台�
 4. **悬浮球预设与页面无关**——p4-1 曾显示 computed 的问题。
 5. **痛点靠老师口述**——痛点必须是学生亲手做出来的（抄两遍、写 4 个空之后）。
 6. **判分比对字符串**——学生多一个空格就被判错。
+7. **用骨架页挖空拼装来跑学生代码**——学生改了挖空区之外的地方不生效，`tabs.push` 能过、写进数组字面量却过不了。p4-2 第 1 关真实踩过，务必整页直跑。
+8. **为了判分强制某种写法**——判分只认运行结果；学生用 `push`、数组字面量还是重写 `setup`，渲染对了就该过。
 
 ## 八、工具
 
