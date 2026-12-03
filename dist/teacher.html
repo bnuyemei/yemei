@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>小V智学 · 教师工作台</title>
 <style>
-    body { overflow: auto; }
+    /* 整页滚动：构建后 main.css 注入顺序在本样式之后，需提高选择器优先级覆盖其 body{overflow:hidden} */
+    html body { height: auto; min-height: 100vh; overflow-y: auto; overflow-x: hidden; }
     .page { max-width: 1180px; margin: 0 auto; padding: 18px 18px 40px; }
     .head {
         background: #fff; border-radius: 12px; padding: 14px 18px; margin-bottom: 14px;
