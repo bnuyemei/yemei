@@ -5,6 +5,7 @@
 require('dotenv').config();
 
 const path = require('path');
+const fs = require('fs');
 const express = require('express');
 const db = require('./db');
 const ETHICS_PRESET = require('./ethics-preset');
@@ -751,16 +752,21 @@ app.use('/api', (req, res, next) => {
     }
     next();
 });
-app.use(express.static(path.join(__dirname, 'public'), {
+// 构建产物优先：dist 存在就服务 dist，没有（本地未构建）就回退到 public 源码目录
+const DIST_DIR = path.join(__dirname, 'dist');
+const PUBLIC_DIR = path.join(__dirname, 'public');
+const STATIC_DIR = fs.existsSync(path.join(DIST_DIR, 'index.html')) ? DIST_DIR : PUBLIC_DIR;
+
+app.use(express.static(STATIC_DIR, {
     setHeaders: (res, filePath) => {
         if (filePath.endsWith('.html')) res.setHeader('Cache-Control', 'no-store');
     }
 }));
 
-app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
+app.get('/', (req, res) => res.sendFile(path.join(STATIC_DIR, 'index.html')));
 app.get('/teacher', (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
-    res.sendFile(path.join(__dirname, 'public', 'teacher.html'));
+    res.sendFile(path.join(STATIC_DIR, 'teacher.html'));
 });
 
 /* ---------- 学生登录 ---------- */

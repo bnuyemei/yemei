@@ -94,6 +94,8 @@ description: 以「组件注册 p4-1」为样板的整套任务设计与平台�
 
 ## 八、工具
 
+- 前端构建：`npm run build`（Vite 多页 MPA）。源码在 `public/`（页面 + css + js），图片/素材/骨架页/`vue.global.js` 在 `static/` 原样拷贝，产物 `dist/` 入库；`server.js` 优先服务 `dist/`，没有产物时回退 `public/`。改完页面必须重新构建再提交。
+- 开发预览：`npm run dev`（Vite dev server，`/api` 代理到 3000）。
 - 脚手架上：`node scripts/new-task.js --key=p4-3 --from=p4-2 --scene=menu-props --title=父组件向子组件传值`
   克隆参考任务的导学页与脚本，替换 sectionId / 场景名，并打印「还需人工补」清单。
 - 完整性检查：`node scripts/check-tasks.js`

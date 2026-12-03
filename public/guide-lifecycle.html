@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>导学 · 生命周期函数 · 搜索框光标就位</title>
-<link rel="stylesheet" href="css/main.css?v=29">
-<script src="vue.global.js"></script>
+<link rel="stylesheet" href="css/main.css">
+<script src="/vue.global.js"></script>
 <style>
     /* 本页专属样式，限定作用范围，不影响其他页面 */
     /* 代码框架要完整可见：防止 code-card 被 flex 压缩到 0，代码区给充裕高度 + 内部滚动 */
@@ -127,7 +127,7 @@
                     <div class="cl">&lt;head&gt;</div>
                     <div class="cl i1">&lt;meta charset="UTF-8"&gt;</div>
                     <div class="cl i1">&lt;title&gt;搜索&lt;/title&gt;</div>
-                    <div class="cl i1">&lt;script src="vue.global.js"&gt;&lt;/script&gt;</div>
+                    <div class="cl i1">&lt;script src="/vue.global.js"&gt;&lt;/script&gt;</div>
                     <div class="cl">&lt;/head&gt;</div>
                     <div class="cl">&lt;body&gt;</div>
                     <div class="cl i1">&lt;div id="app"&gt;</div>
@@ -209,9 +209,9 @@
     </div>
 </div>
 
-<script src="js/track.js?v=2"></script>
-<script src="js/guide-lifecycle.js?v=17"></script>
-<script>
+<script type="module" src="js/track.js"></script>
+<script type="module" src="js/guide-lifecycle.js"></script>
+<script type="module">
 /* 小V悬浮球：页面级导引 + 自由提问 */
 window.PAGE_COACH = {
     key: 'guide-p3-3',
@@ -235,7 +235,7 @@ window.PAGE_COACH = {
     ]
 };
 </script>
-<script src="js/fab-drag.js?v=1"></script>
-<script src="js/page-coach.js?v=3"></script>
+<script type="module" src="js/fab-drag.js"></script>
+<script type="module" src="js/page-coach.js"></script>
 </body>
 </html>

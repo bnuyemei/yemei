@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title id="pageTitle">拓学任务</title>
+<style>
+    /* p4-2 拓学：两张效果图并排，卡片加宽，避免页面被拉长 */
+    .extend-grid.single.wide { grid-template-columns: minmax(0, 1040px); }
+    .extend-shots { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; }
+    .extend-shot { margin: 0; display: flex; flex-direction: column; gap: 6px; }
+    @media (max-width: 760px) { .extend-shots { grid-template-columns: 1fr; } }
+</style>
+  <script type="module" crossorigin src="/assets/extend-BlIbfSCU.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/main-DAqb1ZfD.js">
+  <link rel="modulepreload" crossorigin href="/assets/fab-drag-DYyxxy4e.js">
+  <link rel="modulepreload" crossorigin href="/assets/track-BvMyekKT.js">
+  <link rel="stylesheet" crossorigin href="/assets/main-CC0ujKRa.css">
+</head>
+<body class="extend-body">
+
+<div class="extend-shell">
+    <header class="topbar">
+        <div class="brand">
+            <span class="mark">拓学</span>
+            <div class="title" id="brandTitle">
+                计算属性 · 课后拓展任务
+                <small id="brandSub">两个升级任务，直接在快递面单上改</small>
+            </div>
+        </div>
+        <div class="right">
+            <a class="link-btn" href="javascript:void(0)" id="coachEntry">和教练聊聊</a>
+            <a class="link-btn" href="/course.html">课程地图</a>
+            <a class="link-btn" href="/train.html">助训闯关</a>
+            <span class="who" id="who"></span>
+        </div>
+    </header>
+
+    <div class="extend-lead" id="extendLead">
+        本模块是<b>课后拓展</b>，课上只做展示。两个任务都建立在助训的快递面单上，
+        素材里页面、表单、面单、费用明细全部已经写好并可以运行，你只需要把标着 <b>TODO</b> 的计算属性补完。
+        共同点：<b>计算属性引用计算属性</b>——后一个只负责拿前一个的结果，不许把公式再写一遍。
+    </div>
+
+    <div class="extend-grid">
+
+        <!-- ============ 拓学一：体积重计费 ============ -->
+        <article class="extend-card" data-section="p3-1">
+            <img class="extend-preview" src="images/extend-volume.png" alt="体积重计费效果预览">
+
+            <h3>拓学一 · 体积重计费<span class="lv">⭐⭐</span></h3>
+            <p class="scene">
+                面单表单新增「包裹尺寸」。快递公司的规则是：体积大但很轻的箱子，
+                按体积折算出来的重量（体积重）来收费；体积重和实际重量比，哪个大按哪个算。
+                面单右侧已经加好「体积重」「计费重量」两行，就差你把两个计算属性补上。
+            </p>
+            <ul class="extend-tasks">
+                <li data-n="①"><code>volumeWeight</code>：长 × 宽 × 高 ÷ 6000，保留 1 位小数；尺寸没填全就返回 0</li>
+                <li data-n="②"><code>chargeWeight</code>：实际重量和体积重里较大的那个</li>
+                <li data-n="③"><code>postage</code>：这行现在还在读实际重量，找到它、把数据源换成计费重量</li>
+            </ul>
+            <div class="extend-acts">
+                <a class="btn primary" href="materials/extend-1-volume.html" download>下载素材</a>
+            </div>
+            <details class="extend-ans">
+                <summary>查看参考答案</summary>
+<pre>// ① 体积重：尺寸没填全就返回 0，不影响原来的计费
+const volumeWeight = computed(function () {
+    const l = Number(length.value);
+    const w = Number(width.value);
+    const h = Number(height.value);
+    if (l &lt;= 0 || w &lt;= 0 || h &lt;= 0) {
+        return 0;
+    }
+    return Math.round(l * w * h / 6000 * 10) / 10;
+});
+
+// ② 计费重量 = 实际重量和体积重里较大的那个
+const chargeWeight = computed(function () {
+    const w = Number(weight.value);
+    if (volumeWeight.value &gt; w) {
+        return volumeWeight.value;
+    }
+    if (w &gt; 0) {
+        return w;
+    }
+    return 0;
+});
+
+// ③ 运费里的那一行，改完是这样
+const w = chargeWeight.value;</pre>
+            </details>
+        </article>
+
+        <!-- ============ 拓学二：信息智能识别 ============ -->
+        <article class="extend-card" data-section="p3-1">
+            <img class="extend-preview" src="images/extend-recognize.png" alt="信息智能识别效果预览">
+
+            <h3>拓学二 · 信息智能识别<span class="lv">⭐⭐⭐</span></h3>
+            <p class="scene">
+                快递员不想一条条手打，直接把客户发来的
+                「姓名，电话，地址」整段粘进去，表单自动填好。
+                规则很简单：三段用逗号分隔、顺序固定、不做格式校验，填完自己核对一下。
+                识别结果是计算属性，文本一变就重算，下面的侦听器会自动把它写回表单。
+            </p>
+            <ul class="extend-tasks">
+                <li data-n="①"><code>senderInfo</code>：把 senderText 按逗号拆成 name / phone / address 三段</li>
+                <li data-n="②"><code>receiverInfo</code>：规则同上，数据源换成 receiverText</li>
+                <li data-n="③"><code>senderTip</code>：拼出「已识别：姓名 … / 电话 … / 地址 …」，只能引用 senderInfo</li>
+                <li data-n="④"><code>receiverTip</code>：同上，只能引用 receiverInfo</li>
+            </ul>
+            <div class="extend-acts">
+                <a class="btn primary" href="materials/extend-2-recognize.html" download>下载素材</a>
+            </div>
+            <details class="extend-ans">
+                <summary>查看参考答案</summary>
+<pre>// ① 寄件识别：统一逗号 → 拆三段 → 每段 trim
+const senderInfo = computed(function () {
+    const parts = senderText.value.replace(/,/g, "，").split("，");
+    return {
+        name: parts[0] ? parts[0].trim() : "",
+        phone: parts[1] ? parts[1].trim() : "",
+        address: parts[2] ? parts[2].trim() : ""
+    };
+});
+
+// ② 收件识别：只把数据源换成 receiverText
+const receiverInfo = computed(function () {
+    const parts = receiverText.value.replace(/,/g, "，").split("，");
+    return {
+        name: parts[0] ? parts[0].trim() : "",
+        phone: parts[1] ? parts[1].trim() : "",
+        address: parts[2] ? parts[2].trim() : ""
+    };
+});
+
+// ③ 寄件提示：引用 senderInfo，不重复拆字符串
+const senderTip = computed(function () {
+    const info = senderInfo.value;
+    if (info.name === "" &amp;&amp; info.phone === "" &amp;&amp; info.address === "") {
+        return "";
+    }
+    return "已识别：姓名 " + info.name + " / 电话 " + info.phone + " / 地址 " + info.address;
+});
+
+// ④ 收件提示：同上，引用 receiverInfo</pre>
+            </details>
+        </article>
+
+        <!-- ============ 拓学 · 草稿自动保存（生命周期） ============ -->
+        <article class="extend-card" data-section="p3-3">
+            <img class="extend-preview" src="images/extend-p3-3-draft.png" alt="寄件草稿自动保存效果预览">
+
+            <h3>拓学 · 寄件草稿自动保存<span class="lv">⭐⭐</span></h3>
+            <p class="scene">
+                填了一半快递单突然关掉页面？下次打开又得重填——用生命周期的
+                <code>onMounted</code> + <code>onUpdated</code> 组合拳：
+                页面打开时从 localStorage 读回草稿，表单一有变化就自动写回去。
+                改完刷新页面，内容自动恢复就算通关。
+            </p>
+            <ul class="extend-tasks">
+                <li data-n="①"><code>onMounted</code>：从 localStorage 读取 draftName / draftPhone / draftAddress，填进 sender 对象（没草稿时 getItem 返回 null，要先判断再填）</li>
+                <li data-n="②"><code>onUpdated</code>：把 sender.name / phone / address 用 setItem 写回 localStorage（注意：onUpdated 在 mount 时也会触发一次，用它就够了）</li>
+                <li data-n="③">刷新页面（F5）验证草稿自动恢复；点「清空草稿」再刷，确认表单变空 + 刷新后不再恢复</li>
+            </ul>
+            <div class="extend-acts">
+                <a class="btn primary" href="materials/extend-p3-3-draft.html" download>下载素材</a>
+            </div>
+            <details class="extend-ans">
+                <summary>查看参考答案</summary>
+<pre>// ① onMounted：页面打开时，恢复上次草稿
+onMounted(function () {
+    const n = localStorage.getItem("draftName");
+    const p = localStorage.getItem("draftPhone");
+    const a = localStorage.getItem("draftAddress");
+    if (n) sender.value.name = n;
+    if (p) sender.value.phone = p;
+    if (a) sender.value.address = a;
+});
+
+// ② onUpdated：内容变了，自动保存草稿
+onUpdated(function () {
+    localStorage.setItem("draftName", sender.value.name);
+    localStorage.setItem("draftPhone", sender.value.phone);
+    localStorage.setItem("draftAddress", sender.value.address);
+});
+
+// 清空草稿（素材里已写好，不用改）
+function clearDraft() {
+    localStorage.removeItem("draftName");
+    localStorage.removeItem("draftPhone");
+    localStorage.removeItem("draftAddress");
+    sender.value.name = "";
+    sender.value.phone = "";
+    sender.value.address = "";
+}</pre>
+            </details>
+        </article>
+
+        <!-- ============ 拓学 · 驿站包裹寄存架（组件注册） ============ -->
+        <article class="extend-card" data-section="p4-1">
+            <img class="extend-preview" src="images/extend-p4-1-parcel.png?v=3" alt="驿站包裹寄存架效果预览">
+
+            <h3>拓学 · 驿站包裹寄存架<span class="lv">⭐⭐</span></h3>
+            <p class="scene">
+                驿站把包裹放在货架上，顾客凭短信来取件。货架上每张包裹卡长得一模一样，
+                点哪张卡、哪张卡才变成「已取」。
+                素材里样式和页面骨架都写好了，就差你从零造一个「包裹卡」组件：写模板、写组件对象、注册，再在货架上复用三次。
+            </p>
+            <ul class="extend-tasks">
+                <li data-n="①"><code>模板</code>：在 <code>&lt;template id="parcel-card-tpl"&gt;</code> 里写卡片结构，状态用 <code>{{ status }}</code> 显示，按钮用 <code>v-if</code> 控制</li>
+                <li data-n="②"><code>组件对象</code>：<code>template: '#parcel-card-tpl'</code>，setup 里造 <code>status</code>（初始「待取」）和 <code>take</code> 函数，最后 return 出去</li>
+                <li data-n="③"><code>注册</code>：<code>app.component('parcel-card', ParcelCard)</code>，标签名用小写连字符</li>
+                <li data-n="④"><code>复用</code>：在货架上写三行 <code>&lt;parcel-card&gt;&lt;/parcel-card&gt;</code>，点第 1 张只有第 1 张变「已取」</li>
+            </ul>
+            <div class="extend-acts">
+                <a class="btn primary" href="materials/extend-p4-1-parcel.html" download>下载素材</a>
+            </div>
+            <details class="extend-ans">
+                <summary>查看参考答案</summary>
+<pre>// ① 模板：写在 &lt;template id="parcel-card-tpl"&gt; 里
+&lt;div class="parcel-card"&gt;
+    &lt;div class="p-icon"&gt;📦&lt;/div&gt;
+    &lt;div class="p-title"&gt;您的包裹&lt;/div&gt;
+    &lt;div class="p-status" :class="{ done: status === '已取' }"&gt;{{ status }}&lt;/div&gt;
+    &lt;button v-if="status === '待取'" class="take-btn" @click="take"&gt;签收取件&lt;/button&gt;
+    &lt;span v-else class="taken-tip"&gt;已取件，欢迎再来&lt;/span&gt;
+&lt;/div&gt;
+
+// ② 组件对象：模板外置 + setup 造自己的状态
+const ParcelCard = {
+    template: '#parcel-card-tpl',
+    setup: function () {
+        const status = ref('待取');
+        function take() {
+            status.value = '已取';
+        }
+        return { status: status, take: take };
+    }
+};
+
+// ③ 注册：全局登记成 parcel-card 标签
+app.component('parcel-card', ParcelCard);
+
+// ④ 复用：页面里写三次，每张卡各管各的状态
+&lt;parcel-card&gt;&lt;/parcel-card&gt;
+&lt;parcel-card&gt;&lt;/parcel-card&gt;
+&lt;parcel-card&gt;&lt;/parcel-card&gt;</pre>
+            </details>
+        </article>
+
+        <!-- ============ 拓学 · 快递柜分区监控（组件切换） ============ -->
+        <article class="extend-card" data-section="p4-2">
+            <div class="extend-shots">
+                <figure class="extend-shot">
+                    <img class="extend-preview" src="images/extend-p4-2-locker.png" alt="打开默认停在 B 区">
+                    <figcaption class="scene">① 打开默认停在 <b>B 区</b>（不是第一个 A 区）。</figcaption>
+                </figure>
+                <figure class="extend-shot">
+                    <img class="extend-preview" src="images/extend-p4-2-locker-status.png" alt="A 区选中 A-02，切走再切回仍在">
+                    <figcaption class="scene">② A 区选中 A-02 → 切到 C 区 → 切回 A 区，选中状态还在。</figcaption>
+                </figure>
+            </div>
+
+            <h3>拓学 · 快递柜分区监控<span class="lv">⭐⭐⭐</span></h3>
+            <p class="scene">
+                驿站智能柜分成 A / B / C 三个区，顶部标签切换，每个区一排格口按钮，点哪个格口就在下方显示「已选中」。
+                页面一打开要停在 B 区；在 A 区选好格口，切到别的区再切回来，选中的格口不能丢。
+                素材里三个区的模板和样式都写好了，切换逻辑和三份状态要你补。
+            </p>
+            <ul class="extend-tasks">
+                <li data-n="①"><code>tabs</code>：三个标签写进数组，key 用 a / b / c，comp 对应 locker-a / locker-b / locker-c</li>
+                <li data-n="②"><code>current</code>：初值写 <code>'b'</code>（默认打开 B 区）；<code>currentComp</code> 用 for 循环按 key 找组件名</li>
+                <li data-n="③"><code>面板</code>：把 <code>&lt;component :is="currentComp"&gt;</code> 用 <code>&lt;keep-alive&gt;</code> 包起来</li>
+                <li data-n="④"><code>三个区的 setup</code>：A / B / C 各造一份 <code>picked</code>、<code>pick</code>、<code>cells</code>，格口编号用各自的区号</li>
+            </ul>
+            <div class="extend-acts">
+                <a class="btn primary" href="materials/extend-p4-2-locker.html" download>下载素材</a>
+            </div>
+            <details class="extend-ans">
+                <summary>查看参考答案</summary>
+<pre>// ① 三个区的标签：key 是切换用的代号，comp 是组件名
+const tabs = [
+    { key: 'a', label: 'A 区', comp: 'locker-a' },
+    { key: 'b', label: 'B 区', comp: 'locker-b' },
+    { key: 'c', label: 'C 区', comp: 'locker-c' }
+];
+
+// ② 默认打开 B 区；currentComp 按 key 找到当前区的组件名
+const current = ref('b');
+const currentComp = computed(function () {
+    for (let i = 0; i &lt; tabs.length; i++) {
+        if (tabs[i].key === current.value) {
+            return tabs[i].comp;
+        }
+    }
+    return 'locker-b';
+});
+
+// ③ 面板：keep-alive 把切走的区整块留在内存里，选中状态才不会丢
+&lt;keep-alive&gt;&lt;component :is="currentComp"&gt;&lt;/component&gt;&lt;/keep-alive&gt;
+
+// ④ 每个区一份自己的状态，B、C 区只需把格子编号换成 B- / C-
+const picked = ref('');
+function pick(no) {
+    picked.value = no;
+}
+return { picked: picked, pick: pick, cells: ['A-01', 'A-02', 'A-03', 'A-04', 'A-05', 'A-06'] };</pre>
+            </details>
+        </article>
+
+    </div>
+
+    <div class="extend-foot" id="extendFoot">
+        <b>交作业前自查三件事：</b>
+        ① 页面能跑起来，面单上的数字不再全是 0；
+        ② 后写的计算属性里没有把前一个的公式再抄一遍；
+        ③ 模板里只写属性名，没写成 <code>{{ 属性名() }}</code>。
+    </div>
+</div>
+
+<div class="coach-hint" id="coachHint">
+    <button class="hint-close" id="hintClose" type="button" aria-label="关闭">✕</button>
+    <div class="hint-title">我是 AI 助手小V老师</div>
+    <div class="hint-text">拓学这两个任务不知道从哪下手？点右下角问我，我带你一步一步改。</div>
+</div>
+
+<button class="coach-fab" id="coachFab" type="button" title="和 AI 助手聊聊">
+    <img class="fab-avatar" src="images/coach-bot.png" alt="AI 助手小V老师">
+    <span class="fab-text">
+        <span class="fab-t1">AI 助手 · 小V老师</span>
+        <span class="fab-t2">点我聊拓学任务</span>
+    </span>
+</button>
+
+<div class="coach-drawer" id="coachDrawer">
+    <div class="drawer-head">
+        <div class="coach-face"><img src="images/coach-bot.png" alt="小V老师"></div>
+        <div class="who">
+            <div class="name">小V老师 · AI 助手</div>
+            <div class="status"><span class="dot"></span>在线 · 拓学教练</div>
+        </div>
+        <span class="step-badge" id="coachBadge">步骤 1 / 4</span>
+        <button class="drawer-close" id="coachClose" type="button">✕</button>
+    </div>
+    <div class="drawer-tasks" id="taskChips"></div>
+    <div class="drawer-body" id="coachBody"></div>
+    <div class="drawer-steps">
+        <div class="step-chips" id="stepChips"></div>
+        <div class="step-acts">
+            <button class="mini-btn" id="demoBtn" type="button">▶ 演示 4 步</button>
+            <button class="mini-btn solid" id="nextStepBtn" type="button">下一步</button>
+        </div>
+    </div>
+    <div class="drawer-input">
+        <input id="coachDraft" placeholder="有疑问随时问，例如：体积重怎么算？" maxlength="200">
+        <button class="send-btn" id="coachSend" type="button">发送</button>
+    </div>
+</div>
+
+</body>
+</html>

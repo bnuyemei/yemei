@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>第 5 关 · 累加增值服务费</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+        font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+        background: #F7FCFA; color: #3F4A4A; padding: 14px;
+    }
+    .wrap { max-width: 480px; margin: 0 auto; }
+    .panel { background: #fff; border: 1px solid #DFEDE8; border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; }
+    .panel h3 { font-size: 12.5px; color: #3E8F83; letter-spacing: 1px; margin-bottom: 10px; font-weight: 700; }
+    label { display: flex; align-items: center; gap: 7px; font-size: 13px; margin: 7px 0; cursor: pointer; }
+    .row { display: flex; padding: 5px 0; font-size: 13px; }
+    .row .k { width: 88px; color: #93A8A3; flex: 0 0 auto; }
+    .result { color: #E8574F; font-weight: 700; }
+    .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 6px; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+    <div class="panel">
+        <h3>选择增值服务</h3>
+        <label v-for="s in serviceOptions" :key="s.name">
+            <input type="checkbox" :value="s.name" v-model="extraServices" />
+            {{ s.name }}（¥{{ s.price }}）
+        </label>
+    </div>
+
+    <div class="panel">
+        <h3>费用面板</h3>
+        <div class="row"><span class="k">增值服务费</span><span class="result" data-check="serviceFee">¥{{ __BLANK_B__ }}</span></div>
+        <p class="tip">选中的服务挨个去价格表里查价、累加。</p>
+    </div>
+</div>
+
+<script type="text/plain" id="boot">
+window.onerror = function (msg) {
+    parent.postMessage({ type: "waybill-error", message: String(msg) }, "*");
+};
+const { createApp, ref, computed } = Vue;
+
+createApp({
+    setup() {
+        const extraServices = ref([]);
+        const serviceOptions = ref([
+            { name: "签收回执", price: 3 },
+            { name: "包装服务", price: 5 },
+            { name: "代收货款", price: 8 },
+            { name: "定时配送", price: 4 }
+        ]);
+
+        /*__BLANK_A__*/
+
+        if (typeof serviceFee === "undefined") {
+            window.__test__ = { extraServices, serviceOptions, serviceFee: { value: "" }, missing: true };
+            return { extraServices, serviceOptions, serviceFee: "" };
+        }
+        window.__test__ = { extraServices, serviceOptions, serviceFee };
+        return { extraServices, serviceOptions, serviceFee };
+    }
+}).mount("#app");
+</script>
+</body>
+</html>

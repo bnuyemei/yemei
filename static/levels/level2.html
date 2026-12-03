@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>第 2 关 · 拼接目的地地址</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+        font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+        background: #F7FCFA; color: #3F4A4A; padding: 14px;
+    }
+    .wrap { max-width: 480px; margin: 0 auto; }
+    .panel { background: #fff; border: 1px solid #DFEDE8; border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; }
+    .panel h3 { font-size: 12.5px; color: #3E8F83; letter-spacing: 1px; margin-bottom: 10px; font-weight: 700; }
+    label { display: block; font-size: 13px; margin: 8px 0; }
+    select, input { font: inherit; font-size: 13px; padding: 4px 7px; border: 1px solid #C9DED8; border-radius: 6px; outline: none; }
+    select:focus, input:focus { border-color: #4FA99B; }
+    .row { display: flex; padding: 5px 0; font-size: 13px; }
+    .row .k { width: 78px; color: #93A8A3; flex: 0 0 auto; }
+    .result { color: #E8574F; font-weight: 700; }
+    .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 6px; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+    <div class="panel">
+        <h3>填写目的地</h3>
+        <label>
+            目的地省份：
+            <select v-model="province">
+                <option value="">请选择省份</option>
+                <option v-for="p in provinces" :key="p" :value="p">{{ p }}</option>
+            </select>
+        </label>
+        <label>
+            详细地址：<input type="text" v-model.trim="address" placeholder="市 / 区 / 街道 / 门牌号" style="width: 240px" />
+        </label>
+    </div>
+
+    <div class="panel">
+        <h3>面单信息</h3>
+        <div class="row"><span class="k">目的地</span><span class="result" data-check="destAddress">{{ __BLANK_B__ }}</span></div>
+        <p class="tip">省份没选、只填了地址时，也要正常显示地址。</p>
+    </div>
+</div>
+
+<script type="text/plain" id="boot">
+window.onerror = function (msg) {
+    parent.postMessage({ type: "waybill-error", message: String(msg) }, "*");
+};
+const { createApp, ref, computed } = Vue;
+
+createApp({
+    setup() {
+        const province = ref("");
+        const address = ref("");
+        const provinces = ref(["广东省", "浙江省", "江苏省", "四川省", "北京市", "上海市"]);
+
+        /*__BLANK_A__*/
+
+        if (typeof destAddress === "undefined") {
+            window.__test__ = { province, address, provinces, destAddress: { value: "" }, missing: true };
+            return { province, address, provinces, destAddress: "" };
+        }
+        window.__test__ = { province, address, provinces, destAddress };
+        return { province, address, provinces, destAddress };
+    }
+}).mount("#app");
+</script>
+</body>
+</html>

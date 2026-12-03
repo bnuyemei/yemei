@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>导学 · 计算属性 · 买苹果案例</title>
+<script src="/vue.global.js"></script>
+  <script type="module" crossorigin src="/assets/guide-BDeDzKfZ.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/main-DAqb1ZfD.js">
+  <link rel="modulepreload" crossorigin href="/assets/track-BvMyekKT.js">
+  <link rel="modulepreload" crossorigin href="/assets/fab-drag-DYyxxy4e.js">
+  <link rel="modulepreload" crossorigin href="/assets/page-coach-CsLJoN1P.js">
+  <link rel="stylesheet" crossorigin href="/assets/main-CC0ujKRa.css">
+</head>
+<body class="guide-body">
+
+<div id="app" class="guide-shell" v-cloak>
+    <header class="topbar">
+        <div class="brand">
+            <span class="mark">导学</span>
+            <div class="title">
+                计算属性 · 买苹果案例
+                <small>先体会麻烦，再认识计算属性</small>
+            </div>
+        </div>
+        <div class="right">
+            <a class="link-btn" href="/course.html">课程地图</a>
+            <a class="link-btn" href="/teacher.html">教师入口</a>
+            <span class="who" v-if="student">{{ student.name }}<small>{{ student.stuNo }}</small></span>
+        </div>
+    </header>
+
+    <div class="guide-main">
+        <!-- 左：对话 -->
+        <section class="panel chat guide-chat">
+            <div class="chat-head">
+                <div class="coach-avatar"><img src="images/coach-bot.png" alt="小V老师"></div>
+                <div class="who">
+                    <div class="name">小V老师</div>
+                    <div class="status"><span class="dot"></span>在线 · 入门教练</div>
+                </div>
+                <span class="step-badge">第 {{ step }} / 6 幕</span>
+            </div>
+
+            <div class="chat-body" ref="chatBody">
+                <div v-for="m in messages" :key="m.id" class="msg" :class="{ mine: m.role === 'student' }">
+                    <div v-if="m.role !== 'student'" class="coach-avatar small"><img src="images/coach-bot.png" alt=""></div>
+
+                    <div v-if="m.kind === 'text'" class="bubble">
+                        <div v-if="m.html" class="msg-text" v-html="m.html"></div>
+                        <div v-else class="msg-text typing-text">{{ m.shown }}</div>
+                    </div>
+
+                    <div v-else-if="m.kind === 'image'" class="bubble img-card">
+                        <img class="case-img" src="images/guide-apple-case.png" alt="买苹果案例效果图">
+                        <div class="img-caption">这就是我们要做的案例：买苹果，页面上有三个位置都要显示「应付金额」。</div>
+                    </div>
+
+                    <div v-else-if="m.kind === 'ask'" class="bubble ask-card">
+                        <div class="ask-q">{{ m.q }}</div>
+                        <div class="ask-options">
+                            <button v-for="(op, i) in m.options" :key="i"
+                                class="ask-opt"
+                                :class="{ picked: m.picked === i, dim: m.answered && m.picked !== i }"
+                                :disabled="m.answered" @click="pick(m, i)">{{ op }}</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-input">
+                <input v-model="draft" :disabled="!student || sending"
+                    placeholder="有疑问随时问，例如：插值表达式是什么？"
+                    @keyup.enter="ask">
+                <button class="send-btn" :disabled="!student || sending || !draft.trim()" @click="ask">发送</button>
+            </div>
+        </section>
+
+        <!-- 右：动手区 -->
+        <section class="panel work-panel">
+            <div class="work-head">
+                <span class="work-title">动手区</span>
+                <span class="work-tip">三个空都要写同一个算式</span>
+            </div>
+
+            <div class="code-card">
+                <div class="code-bar">
+                    <span class="code-name">index.html</span>
+                    <span class="code-hint">完整可运行代码 · 只需填三个插值表达式</span>
+                </div>
+                <div class="code-lines">
+                    <div class="cl">&lt;div id="app"&gt;</div>
+                    <div class="cl i1">&lt;h1&gt;买苹果&lt;/h1&gt;</div>
+                    <div class="cl i1">&lt;p class="sub"&gt;只用响应式数据 + 插值表达式&lt;/p&gt;</div>
+                    <div class="cl">&nbsp;</div>
+                    <div class="cl i1">&lt;div class="field"&gt;</div>
+                    <div class="cl i2">&lt;label&gt;单价（元 / 斤）&lt;/label&gt;</div>
+                    <div class="cl i2">&lt;input type="number" v-model.number="price" min="0" step="0.5"&gt;</div>
+                    <div class="cl i1">&lt;/div&gt;</div>
+                    <div class="cl i1">&lt;div class="field"&gt;</div>
+                    <div class="cl i2">&lt;label&gt;数量（斤）&lt;/label&gt;</div>
+                    <div class="cl i2">&lt;input type="number" v-model.number="count" min="0" step="0.5"&gt;</div>
+                    <div class="cl i1">&lt;/div&gt;</div>
+                    <div class="cl">&nbsp;</div>
+                    <div class="cl i1">&lt;p class="subtotal"&gt;小计：¥<span class="brace">{{ '{' }}{{ '{' }}</span><input class="hole" v-model="holes[0]" :disabled="!canWrite" placeholder="(price * count + freight).toFixed(2)"><span class="brace">{{ '}' }}{{ '}' }}</span>&lt;/p&gt;</div>
+                    <div class="cl i1">&lt;p class="result"&gt;应付金额：&lt;span class="money"&gt;¥<span class="brace">{{ '{' }}{{ '{' }}</span><input class="hole" v-model="holes[1]" :disabled="!canWrite" placeholder="(price * count + freight).toFixed(2)"><span class="brace">{{ '}' }}{{ '}' }}</span>&lt;/span&gt;&lt;/p&gt;</div>
+                    <div class="cl i1">&lt;p class="freight"&gt;已含运费 ¥<span class="brace">{{ '{' }}{{ '{' }}</span>freight.toFixed(2)<span class="brace">{{ '}' }}{{ '}' }}</span>&lt;/p&gt;</div>
+                    <div class="cl i1">&lt;button class="pay-btn" type="button"&gt;去支付 ¥<span class="brace">{{ '{' }}{{ '{' }}</span><input class="hole" v-model="holes[2]" :disabled="!canWrite" placeholder="(price * count + freight).toFixed(2)"><span class="brace">{{ '}' }}{{ '}' }}</span>&lt;/button&gt;</div>
+                    <div class="cl">&lt;/div&gt;</div>
+                    <div class="cl">&nbsp;</div>
+                    <div class="cl">&lt;script src="js/vue3.4.js"&gt;&lt;/script&gt;</div>
+                    <div class="cl cmt">&lt;!-- 数据来源：根组件 setup() 里定义 --&gt;</div>
+                    <div class="cl">&lt;script&gt;</div>
+                    <div class="cl i1">const { createApp, ref } = Vue;</div>
+                    <div class="cl">&nbsp;</div>
+                    <div class="cl i1">createApp({</div>
+                    <div class="cl i2">setup() {</div>
+                    <div class="cl i3">const price = ref(3.5);</div>
+                    <div class="cl i3">const count = ref(2);</div>
+                    <div class="cl i3">const freight = 6;</div>
+                    <div class="cl">&nbsp;</div>
+                    <div class="cl i3">return {</div>
+                    <div class="cl i4">price,</div>
+                    <div class="cl i4">count,</div>
+                    <div class="cl i4">freight</div>
+                    <div class="cl i3">};</div>
+                    <div class="cl i2">}</div>
+                    <div class="cl i1">}).mount("#app");</div>
+                    <div class="cl">&lt;/script&gt;</div>
+                </div>
+            </div>
+
+            <div class="preview-head">
+                <span class="work-title">案例预览</span>
+                <span class="work-tip">点「运行预览」后在这里看效果</span>
+            </div>
+
+            <div class="preview-wrap">
+                <iframe class="preview" :srcdoc="previewHtml" sandbox="allow-scripts"></iframe>
+                <div v-if="!previewHtml" class="preview-empty">还没有运行过，先填三个空，再点下面的按钮</div>
+            </div>
+
+            <div class="work-foot">
+                <button class="btn-primary" :disabled="!canWrite || running" @click="run">
+                    {{ running ? '运行中…' : '运行预览' }}
+                </button>
+                <button class="btn-ghost" :disabled="!canWrite" @click="resetHoles">清空重填</button>
+            </div>
+        </section>
+    </div>
+
+    <div class="guide-foot" v-if="completed && !replaying">
+        <span class="done-tag">导学已完成</span>
+        <button class="btn-primary" @click="goQuiz">去助学 · 理论测评</button>
+        <button class="btn-ghost" @click="goTrain">去助训 · 动手闯关</button>
+        <button class="btn-ghost" @click="goCourse">返回课程地图</button>
+    </div>
+
+    <div v-if="!student" class="gate-mask">
+        <div class="login-card">
+            <h1>还没有登录</h1>
+            <p class="desc">请先在入口页输入姓名和学号，再进入导学</p>
+            <button class="go" @click="goLogin">去登录</button>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

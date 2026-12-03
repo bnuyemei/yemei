@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title id="pageTitle">拓学任务</title>
-<link rel="stylesheet" href="css/main.css?v=52">
+<link rel="stylesheet" href="css/main.css">
 <style>
     /* p4-2 拓学：两张效果图并排，卡片加宽，避免页面被拉长 */
     .extend-grid.single.wide { grid-template-columns: minmax(0, 1040px); }
@@ -12,7 +12,7 @@
     .extend-shot { margin: 0; display: flex; flex-direction: column; gap: 6px; }
     @media (max-width: 760px) { .extend-shots { grid-template-columns: 1fr; } }
 </style>
-<script src="js/fab-drag.js?v=1"></script>
+<script type="module" src="js/fab-drag.js"></script>
 </head>
 <body class="extend-body">
 
@@ -286,7 +286,7 @@ const tabs = [
 // ② 默认打开 B 区；currentComp 按 key 找到当前区的组件名
 const current = ref('b');
 const currentComp = computed(function () {
-    for (let i = 0; i < tabs.length; i++) {
+    for (let i = 0; i &lt; tabs.length; i++) {
         if (tabs[i].key === current.value) {
             return tabs[i].comp;
         }
@@ -355,8 +355,8 @@ return { picked: picked, pick: pick, cells: ['A-01', 'A-02', 'A-03', 'A-04', 'A-
     </div>
 </div>
 
-<script src="js/track.js?v=2"></script>
-<script>
+<script type="module" src="js/track.js"></script>
+<script type="module">
     (function () {
         var student = null;
         try {

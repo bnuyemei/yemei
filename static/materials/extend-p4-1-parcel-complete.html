@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>拓学素材（完成版）· 驿站包裹寄存架</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            background: linear-gradient(135deg, #EAF7F2 0%, #F7FCFA 100%);
+            padding: 24px 16px;
+            color: #3F4A4A;
+        }
+        .wrap { max-width: 480px; margin: 0 auto; }
+        .page-title { text-align: center; margin-bottom: 18px; }
+        .page-title h1 { font-size: 22px; font-weight: 600; letter-spacing: 1px; }
+        .page-title p { margin-top: 8px; font-size: 13px; color: #93A8A3; line-height: 1.8; }
+
+        .shelf {
+            background: #fff;
+            border: 1px solid #DFEDE8;
+            border-radius: 12px;
+            padding: 14px;
+            box-shadow: 0 6px 20px rgba(63, 120, 110, .08);
+        }
+        .shelf h3 { font-size: 13px; color: #3E8F83; letter-spacing: 1px; margin-bottom: 12px; }
+
+        .parcel-card {
+            display: flex; align-items: center; gap: 10px;
+            border: 1px solid #DFEDE8; border-radius: 10px;
+            padding: 12px 14px; margin-bottom: 10px; background: #FBFEFD;
+        }
+        .parcel-card:last-child { margin-bottom: 0; }
+        .parcel-card .p-icon { font-size: 22px; }
+        .parcel-card .p-title { flex: 1; font-size: 14px; font-weight: 700; }
+        .parcel-card .p-status {
+            display: inline-block; font-size: 12px; color: #E8574F;
+            background: #FDEDEB; border-radius: 4px; padding: 1px 8px;
+        }
+        .parcel-card .p-status.done { color: #2E7D46; background: #E9F7EF; }
+        .parcel-card .take-btn {
+            padding: 6px 13px; border: none; border-radius: 6px;
+            background: #3E8F83; color: #fff; font: inherit; font-size: 12.5px;
+            font-weight: 700; cursor: pointer;
+        }
+        .parcel-card .taken-tip { font-size: 12px; color: #93A8A3; }
+    </style>
+</head>
+<body>
+    <div class="wrap" id="app">
+        <div class="page-title">
+            <h1>📦 驿站包裹寄存架（完成版）</h1>
+            <p>三张包裹卡各管各的状态：点哪张卡，哪张卡才变成「已取」，另外两张不受影响。</p>
+        </div>
+
+        <div class="shelf">
+            <h3>今日寄存</h3>
+            <parcel-card></parcel-card>
+            <parcel-card></parcel-card>
+            <parcel-card></parcel-card>
+        </div>
+    </div>
+
+    <template id="parcel-card-tpl">
+        <div class="parcel-card">
+            <div class="p-icon">📦</div>
+            <div class="p-title">您的包裹</div>
+            <div class="p-status" :class="{ done: status === '已取' }">{{ status }}</div>
+            <button v-if="status === '待取'" class="take-btn" @click="take">签收取件</button>
+            <span v-else class="taken-tip">已取件，欢迎再来</span>
+        </div>
+    </template>
+
+    <script src="./vue.global.js"></script>
+    <script>
+        if (!window.Vue) { document.write('<script src="../vue.global.js"><\/script>'); }
+    </script>
+    <script>
+        const { createApp, ref } = Vue;
+
+        const ParcelCard = {
+            template: '#parcel-card-tpl',
+            setup: function () {
+                const status = ref('待取');
+                function take() {
+                    status.value = '已取';
+                }
+                return { status: status, take: take };
+            }
+        };
+
+        const app = createApp({});
+        app.component('parcel-card', ParcelCard);
+        app.mount("#app");
+    </script>
+</body>
+</html>

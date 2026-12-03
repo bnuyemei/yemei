@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>模块1：计算属性——从列表里查出选中的文字</title>
+    <style>
+        body { font-family: "Microsoft YaHei", sans-serif; max-width: 520px; margin: 32px auto; padding: 0 16px; color: #2c3e50; line-height: 1.8; }
+        h1 { font-size: 20px; }
+        .card { border: 1px solid #dfe6ec; border-radius: 10px; padding: 14px 16px; margin: 12px 0; }
+        label { display: block; margin: 6px 0; cursor: pointer; }
+        .result { font-size: 17px; font-weight: bold; color: #2ea86a; }
+        .tip { font-size: 13px; color: #8a94a0; }
+    </style>
+</head>
+<body>
+    <h1>📦 模块1：从列表里查出选中的文字</h1>
+
+    <div id="app">
+        <div class="card">
+            <label v-for="t in expressTypes" :key="t.value">
+                <input type="radio" :value="t.value" v-model="expressType" />
+                {{ t.label }}（{{ t.tip }}）
+            </label>
+        </div>
+
+        <!-- 使用的计算属性：typeLabel -->
+        <div class="card">
+            当前快递类型：<span class="result">{{ typeLabel }}</span>
+        </div>
+
+        <p class="tip">通关要点：单选绑定的是 value（代号），计算属性负责把代号翻译成显示文字；模板里直接写名字，不用加括号。</p>
+    </div>
+
+    <script src="../vue.global.js"></script>
+    <script>
+        const { createApp, ref, computed } = Vue;
+
+        createApp({
+            setup() {
+                const expressType = ref("standard");
+                const expressTypes = ref([
+                    { value: "standard", label: "标准快递", tip: "3-4 天" },
+                    { value: "urgent", label: "加急快递", tip: "1-2 天" },
+                    { value: "nextday", label: "次日达", tip: "次日送达" }
+                ]);
+
+                // 计算属性 typeLabel：根据选中的 value，从列表里查出对应的 label
+                const typeLabel = computed(function () {
+                    for (let i in expressTypes.value) {
+                        if (expressTypes.value[i].value === expressType.value) {
+                            return expressTypes.value[i].label;
+                        }
+                    }
+                    return "";
+                });
+
+                return { expressType, expressTypes, typeLabel };
+            }
+        }).mount("#app");
+    </script>
+</body>
+</html>

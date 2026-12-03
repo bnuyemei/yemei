@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>巩固题库 · 精准巩固</title>
-<link rel="stylesheet" href="/css/main.css?v=43">
+<link rel="stylesheet" href="/css/main.css">
 </head>
 <body class="wrong-body">
 <div id="app" class="wrong-shell" v-cloak>
@@ -166,7 +166,7 @@
 
             <div class="wp-foot" v-if="answered">
                 <button class="btn-primary" :disabled="busy" @click="next">
-                    {{ index + 1 < total ? '下一题 →' : '完成练习' }}
+                    {{ index + 1 &lt; total ? '下一题 →' : '完成练习' }}
                 </button>
             </div>
         </div>
@@ -201,9 +201,9 @@
 </div>
 
 <script src="/vue.global.js"></script>
-<script src="/js/track.js?v=3"></script>
-<script src="/js/wrong.js?v=5"></script>
-<script>
+<script type="module" src="/js/track.js"></script>
+<script type="module" src="/js/wrong.js"></script>
+<script type="module">
 /* 小V悬浮球：感知练习状态，支持自由提问 */
 window.PAGE_COACH = {
     key: 'wrong',
@@ -227,7 +227,7 @@ window.PAGE_COACH = {
     ]
 };
 </script>
-<script src="js/fab-drag.js?v=1"></script>
-<script src="js/page-coach.js?v=3"></script>
+<script type="module" src="js/fab-drag.js"></script>
+<script type="module" src="js/page-coach.js"></script>
 </body>
 </html>

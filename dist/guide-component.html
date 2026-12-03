@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>导学 · 组件注册 · 打卡器案例</title>
+<script src="/vue.global.js"></script>
+<style>
+    /* 防止右侧空间不足时代码卡被 flex 压缩，裁掉最下方的代码 */
+    .work-panel > .code-card { flex-shrink: 0; }
+</style>
+  <script type="module" crossorigin src="/assets/guide-component-DuANL7oR.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/main-DAqb1ZfD.js">
+  <link rel="modulepreload" crossorigin href="/assets/track-BvMyekKT.js">
+  <link rel="modulepreload" crossorigin href="/assets/fab-drag-DYyxxy4e.js">
+  <link rel="modulepreload" crossorigin href="/assets/page-coach-CsLJoN1P.js">
+  <link rel="stylesheet" crossorigin href="/assets/main-CC0ujKRa.css">
+</head>
+<body class="guide-body">
+
+<div id="app" class="guide-shell" v-cloak>
+    <header class="topbar">
+        <div class="brand">
+            <span class="mark">导学</span>
+            <div class="title">
+                组件注册 · 打卡器案例
+                <small>先体会重复的麻烦，再认识组件</small>
+            </div>
+        </div>
+        <div class="right">
+            <a class="link-btn" href="/course.html">课程地图</a>
+            <a class="link-btn" href="/teacher.html">教师入口</a>
+            <span class="who" v-if="student">{{ student.name }}<small>{{ student.stuNo }}</small></span>
+        </div>
+    </header>
+
+    <div class="guide-main">
+        <!-- 左：对话 -->
+        <section class="panel chat guide-chat">
+            <div class="chat-head">
+                <div class="coach-avatar"><img src="images/coach-bot.png" alt="小V老师"></div>
+                <div class="who">
+                    <div class="name">小V老师</div>
+                    <div class="status"><span class="dot"></span>在线 · 入门教练</div>
+                </div>
+                <span class="step-badge">第 {{ step }} / 4 幕</span>
+            </div>
+
+            <div class="chat-body" ref="chatBody">
+                <div v-for="m in messages" :key="m.id" class="msg" :class="{ mine: m.role === 'student' }">
+                    <div v-if="m.role !== 'student'" class="coach-avatar small"><img src="images/coach-bot.png" alt=""></div>
+
+                    <div v-if="m.kind === 'text'" class="bubble">
+                        <div v-if="m.html" class="msg-text" v-html="m.html"></div>
+                        <div v-else class="msg-text typing-text">{{ m.shown }}</div>
+                    </div>
+
+                    <div v-else-if="m.kind === 'image'" class="bubble img-card">
+                        <img class="case-img" :src="m.src" alt="任务效果图">
+                        <div v-if="m.caption" class="img-caption" v-html="m.caption"></div>
+                    </div>
+
+                    <div v-else-if="m.kind === 'ask'" class="bubble ask-card">
+                        <div class="ask-q">{{ m.q }}</div>
+                        <div class="ask-options">
+                            <button v-for="(op, i) in m.options" :key="i"
+                                class="ask-opt"
+                                :class="{ picked: m.picked === i, dim: m.answered && m.picked !== i }"
+                                :disabled="m.answered" @click="pick(m, i)">{{ op }}</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-input">
+                <input v-model="draft" :disabled="!student || sending"
+                    placeholder="有疑问随时问，例如：组件是什么？"
+                    @keyup.enter="ask">
+                <button class="send-btn" :disabled="!student || sending || !draft.trim()" @click="ask">发送</button>
+            </div>
+        </section>
+
+        <!-- 右：动手区 -->
+        <section class="panel work-panel">
+            <div class="work-head">
+                <span class="work-title">动手区</span>
+                <span class="work-tip">{{ workTip }}</span>
+            </div>
+
+            <!-- 代码卡：不用组件的写法（第一块给好，后两块让学生照抄，体会重复） -->
+            <div class="code-card" v-if="showPainCard">
+                <div class="code-bar">
+                    <span class="code-name">index.html · 打卡墙</span>
+                </div>
+                <div class="code-lines">
+                    <div class="cl" v-pre>&lt;div id="app"&gt;</div>
+                    <div class="cl i1" v-pre>&lt;h1&gt;学习打卡墙&lt;/h1&gt;</div>
+                    <div class="cl i1" v-pre>&lt;p class="sub"&gt;三块一模一样的卡片，代码写了三遍&lt;/p&gt;</div>
+                    <div class="cl">&nbsp;</div>
+                    <div class="cl i1 cmt">第一块（已写好）：</div>
+                    <div class="cl i1" v-pre>&lt;div class="checkin"&gt;</div>
+                    <div class="cl i2" v-pre>&lt;h3&gt;每日打卡&lt;/h3&gt;</div>
+                    <div class="cl i2" v-pre>&lt;p class="num"&gt;今日 &lt;span&gt;{{ count1 }}&lt;/span&gt; 次&lt;/p&gt;</div>
+                    <div class="cl i2" v-pre>&lt;button @click="add1"&gt;打 卡&lt;/button&gt;</div>
+                    <div class="cl i1" v-pre>&lt;/div&gt;</div>
+                    <div class="cl">&nbsp;</div>
+                    <div class="cl i1 cmt">第二块：照抄，count1 / add1 换成 count2 / add2</div>
+                    <div class="cl"><textarea class="hole hole-block" rows="6" v-model="painHoles[0]" :disabled="!canFill" placeholder='&lt;div class="checkin"&gt;……&lt;/div&gt;'></textarea></div>
+                    <div class="cl">&nbsp;</div>
+                    <div class="cl i1 cmt">第三块：再抄一遍，换成 count3 / add3</div>
+                    <div class="cl"><textarea class="hole hole-block" rows="6" v-model="painHoles[1]" :disabled="!canFill" placeholder='&lt;div class="checkin"&gt;……&lt;/div&gt;'></textarea></div>
+                    <div class="cl" v-pre>&lt;/div&gt;</div>
+                    <div class="cl">&nbsp;</div>
+                    <div class="cl" v-pre>&lt;script src="/vue.global.js"&gt;&lt;/script&gt;</div>
+                    <div class="cl" v-pre>&lt;script&gt;</div>
+                    <div class="cl" v-pre>const { createApp, ref } = Vue;</div>
+                    <div class="cl" v-pre>createApp({</div>
+                    <div class="cl i1" v-pre>setup() {</div>
+                    <div class="cl i2" v-pre>const count1 = ref(0);</div>
+                    <div class="cl i2 cmt">再补两个数据：count2、count3</div>
+                    <div class="cl i2"><textarea class="hole hole-block" v-model="painHoles[2]" :disabled="!canFill" placeholder="const count2 = ref(0);&#10;const count3 = ref(0);"></textarea></div>
+                    <div class="cl i2" v-pre>function add1() { count1.value++; }</div>
+                    <div class="cl i2 cmt">再补两个函数：add2、add3</div>
+                    <div class="cl i2"><textarea class="hole hole-block" v-model="painHoles[3]" :disabled="!canFill" placeholder="function add2() { count2.value++; }&#10;function add3() { count3.value++; }"></textarea></div>
+                    <div class="cl i2" v-pre>return { count1, count2, count3, add1, add2, add3 };</div>
+                    <div class="cl i1" v-pre>}</div>
+                    <div class="cl" v-pre>}).mount("#app");</div>
+                    <div class="cl" v-pre>&lt;/script&gt;</div>
+                </div>
+            </div>
+
+            <div class="preview-head">
+                <span class="work-title">案例预览</span>
+                <span class="work-tip">点「运行预览」后在这里看效果</span>
+            </div>
+
+            <div class="preview-wrap">
+                <iframe class="preview" :srcdoc="previewHtml" sandbox="allow-scripts"></iframe>
+                <div v-if="!previewHtml" class="preview-empty">还没有运行过，先点下面的按钮</div>
+            </div>
+
+            <div class="work-foot">
+                <button class="btn-primary" v-if="phase === 'pain'" :disabled="!canWrite || running" @click="run">
+                    {{ running ? '运行中…' : '运行预览' }}
+                </button>
+                <button class="btn-ghost" v-if="phase === 'pain'" :disabled="!canFill" @click="resetHoles">清空重填</button>
+            </div>
+        </section>
+    </div>
+
+    <div class="guide-foot" v-if="completed && !replaying">
+        <span class="done-tag">导学已完成</span>
+        <button class="btn-primary" @click="goQuiz">去助学 · 技能学习</button>
+        <button class="btn-ghost" @click="goTrain">去助训 · 动手闯关</button>
+        <button class="btn-ghost" @click="goCourse">返回课程地图</button>
+    </div>
+
+    <div v-if="!student" class="gate-mask">
+        <div class="login-card">
+            <h1>还没有登录</h1>
+            <p class="desc">请先在入口页输入姓名和学号，再进入导学</p>
+            <button class="go" @click="goLogin">去登录</button>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>导学 · 生命周期函数 · 搜索框光标就位</title>
+<script src="/vue.global.js"></script>
+<style>
+    /* 本页专属样式，限定作用范围，不影响其他页面 */
+    /* 代码框架要完整可见：防止 code-card 被 flex 压缩到 0，代码区给充裕高度 + 内部滚动 */
+    .work-panel { overflow-y: auto; }
+    .code-card { flex-shrink: 0; }
+    .code-lines { max-height: 540px; overflow-y: auto; line-height: 1.7; }
+    .code-edit {
+        display: block; width: 100%; min-height: 300px; resize: vertical;
+        padding: 12px 14px; border: none; outline: none; background: #fff;
+        font-family: Consolas, Monaco, monospace; font-size: 12.5px; line-height: 1.9;
+        color: #26364D; white-space: pre; tab-size: 2;
+    }
+
+    .exec-card { margin-top: 12px; border: 1px solid #E4E9F0; border-radius: 10px; background: #FBFCFE; overflow: hidden; }
+    .exec-head { padding: 9px 14px; background: #F3F6FA; font-size: 13px; font-weight: 700; color: #3B4A63; border-bottom: 1px solid #E4E9F0; }
+    .exec-head .exec-sub { font-weight: 400; color: #8A97A8; font-size: 11.5px; margin-left: 8px; }
+    .exec-body { padding: 10px 14px; max-height: 168px; overflow-y: auto; font-family: Consolas, Monaco, monospace; font-size: 12px; line-height: 1.9; }
+    .exec-empty { color: #A9B3C0; font-size: 12px; }
+    .exec-item { margin-bottom: 8px; }
+    .exec-time { color: #A9B3C0; font-size: 11px; }
+    .exec-lines { padding-left: 10px; border-left: 2px solid #E4E9F0; margin-top: 2px; }
+    .exec-line { color: #4A5A6E; white-space: pre-wrap; }
+    .exec-line.ok { color: #1F9D62; }
+    .exec-line.err { color: #D64545; }
+    .exec-line.warn { color: #E8914A; }
+
+    /* 对话里的执行记录卡：让探针输出直接出现在小V身边，不用去右边找 */
+    .bubble.exec-bubble { padding: 0; overflow: hidden; min-width: 320px; }
+    .bubble.exec-bubble .exec-head { padding: 8px 12px; background: #F3F6FA; font-size: 12.5px; font-weight: 700; color: #3B4A63; border-bottom: 1px solid #E4E9F0; }
+    .bubble.exec-bubble .exec-body { padding: 9px 12px; max-height: none; overflow: visible; font-family: Consolas, Monaco, monospace; font-size: 12px; line-height: 1.9; }
+</style>
+  <script type="module" crossorigin src="/assets/guide-lifecycle-ByBqcaHd.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/main-DAqb1ZfD.js">
+  <link rel="modulepreload" crossorigin href="/assets/track-BvMyekKT.js">
+  <link rel="modulepreload" crossorigin href="/assets/fab-drag-DYyxxy4e.js">
+  <link rel="modulepreload" crossorigin href="/assets/page-coach-CsLJoN1P.js">
+  <link rel="stylesheet" crossorigin href="/assets/main-CC0ujKRa.css">
+</head>
+<body class="guide-body">
+
+<div id="app" class="guide-shell" v-cloak>
+    <header class="topbar">
+        <div class="brand">
+            <span class="mark">导学</span>
+            <div class="title">
+                生命周期函数 · 搜索框光标就位
+                <small>先体会「时机不对」，再认识 onMounted</small>
+            </div>
+        </div>
+        <div class="right">
+            <a class="link-btn" href="/course.html">课程地图</a>
+            <a class="link-btn" href="/teacher.html">教师入口</a>
+            <span class="who" v-if="student">{{ student.name }}<small>{{ student.stuNo }}</small></span>
+        </div>
+    </header>
+
+    <div class="guide-main">
+        <!-- 左：小V老师对话 -->
+        <section class="panel chat guide-chat">
+            <div class="chat-head">
+                <div class="coach-avatar"><img src="images/coach-bot.png" alt="小V老师"></div>
+                <div class="who">
+                    <div class="name">小V老师</div>
+                    <div class="status"><span class="dot"></span>在线 · 入门教练</div>
+                </div>
+                <span class="step-badge">第 {{ step }} / 4 幕</span>
+            </div>
+
+            <div class="chat-body" ref="chatBody">
+                <div v-for="m in messages" :key="m.id" class="msg" :class="{ mine: m.role === 'student' }">
+                    <div v-if="m.role !== 'student'" class="coach-avatar small"><img src="images/coach-bot.png" alt=""></div>
+
+                    <div v-if="m.kind === 'text'" class="bubble">
+                        <div v-if="m.html" class="msg-text" v-html="m.html"></div>
+                        <div v-else class="msg-text typing-text">{{ m.shown }}</div>
+                    </div>
+
+                    <div v-else-if="m.kind === 'ask'" class="bubble ask-card">
+                        <div class="ask-q">{{ m.q }}</div>
+                        <div class="ask-options">
+                            <button v-for="(op, i) in m.options" :key="i"
+                                class="ask-opt"
+                                :class="{ picked: m.picked === i, dim: m.answered && m.picked !== i }"
+                                :disabled="m.answered" @click="pick(m, i)">{{ op }}</button>
+                        </div>
+                    </div>
+
+                    <div v-else-if="m.kind === 'image'" class="bubble img-card">
+                        <img class="case-img" :src="m.src" alt="运行效果">
+                        <div v-if="m.caption" class="img-caption" v-html="m.caption"></div>
+                    </div>
+
+                    <div v-else-if="m.kind === 'exec'" class="bubble exec-bubble">
+                        <div class="exec-head">执行记录 <span class="exec-sub">小V 帮你加的打印语句刚打的</span></div>
+                        <div class="exec-body">
+                            <div v-for="(t, j) in m.lines" :key="j" class="exec-line" :class="t.kind">{{ t.text }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-input">
+                <input v-model="draft" :disabled="!student || sending"
+                    placeholder="有疑问随时问，例如：为什么 setup 里元素还没渲染？"
+                    @keyup.enter="ask">
+                <button class="send-btn" :disabled="!student || sending || !draft.trim()" @click="ask">发送</button>
+            </div>
+        </section>
+
+        <!-- 右：动手区 -->
+        <section class="panel work-panel">
+            <div class="work-head">
+                <span class="work-title">动手区</span>
+                <span class="work-tip">把 focus 填进空框 · 写在哪就是今天唯一的变量</span>
+            </div>
+
+            <div class="code-card">
+                <div class="code-bar">
+                    <span class="code-name">index.html</span>
+                    <span class="code-hint">带边框的空框是留给你写的 · 其余代码已帮你写好</span>
+                </div>
+                <div class="code-lines">
+                    <div class="cl">&lt;!DOCTYPE html&gt;</div>
+                    <div class="cl">&lt;html lang="zh-CN"&gt;</div>
+                    <div class="cl">&lt;head&gt;</div>
+                    <div class="cl i1">&lt;meta charset="UTF-8"&gt;</div>
+                    <div class="cl i1">&lt;title&gt;搜索&lt;/title&gt;</div>
+                    <div class="cl i1">&lt;script src="/vue.global.js"&gt;&lt;/script&gt;</div>
+                    <div class="cl">&lt;/head&gt;</div>
+                    <div class="cl">&lt;body&gt;</div>
+                    <div class="cl i1">&lt;div id="app"&gt;</div>
+                    <div class="cl i2">&lt;input ref="searchRef" placeholder="搜索 Vue 教程..."&gt;</div>
+                    <div class="cl i1">&lt;/div&gt;</div>
+                    <div class="cl"></div>
+                    <div class="cl i1">&lt;script&gt;</div>
+                    <div class="cl i2">{{ showMounted ? 'const { createApp, ref, onMounted } = Vue;' : 'const { createApp, ref } = Vue;' }}</div>
+                    <div class="cl i2"></div>
+                    <div class="cl i2">createApp({</div>
+                    <div class="cl i3">setup() {</div>
+                    <div class="cl i4">const searchRef = ref(null);</div>
+                    <div class="cl i4"></div>
+                    <div class="cl i4"><span class="cmt-inline">// 小V加的打印语句（console.log）：setup 这一刻，ref 拿到了什么？（别删）</span></div>
+                    <div class="cl i4">console.log("setup 时 searchRef.value =", searchRef.value);</div>
+                    <div class="cl i4"></div>
+                    <div class="cl i4" v-if="holes[0] || !showMounted"><input class="hole" v-model="holes[0]" :disabled="!canWrite" placeholder="先在这里写：searchRef.value.focus()"></div>
+                    <div class="cl i4" v-else><span class="cmt-inline">// 已清空 ✓ —— setup 里不放 focus，它搬到下面 onMounted 了</span></div>
+                    <div class="cl i4"></div>
+                    <div v-if="showMounted">
+                        <div class="cl i4">onMounted(function () {</div>
+                        <div class="cl i5"><input class="hole" v-model="holes[1]" :disabled="!canWrite" placeholder="再把 focus 搬到这里"></div>
+                        <div class="cl i4">});</div>
+                        <div class="cl i4"></div>
+                    </div>
+                    <div class="cl i4">return { searchRef };</div>
+                    <div class="cl i3">}</div>
+                    <div class="cl i2">}).mount("#app");</div>
+                    <div class="cl i1">&lt;/script&gt;</div>
+                    <div class="cl">&lt;/body&gt;</div>
+                    <div class="cl">&lt;/html&gt;</div>
+                </div>
+            </div>
+
+            <div class="preview-head">
+                <span class="work-title">案例预览</span>
+                <span class="work-tip">光标在不在框里，一眼就知道</span>
+            </div>
+
+            <div class="preview-wrap">
+                <iframe class="preview" ref="previewFrame" tabindex="0" :srcdoc="previewHtml"></iframe>
+                <div v-if="!previewHtml" class="preview-empty">先在空框里写好代码，再点「运行预览」</div>
+            </div>
+
+            <div class="exec-card">
+                <div class="exec-head">执行记录 <span class="exec-sub">小V 帮你加的打印语句，查案就看它</span></div>
+                <div class="exec-body">
+                    <div v-if="!execLog.length" class="exec-empty">运行后这里会打印 setup / onMounted 各拿到了什么</div>
+                    <div v-for="(e, i) in execLog" :key="i" class="exec-item">
+                        <div class="exec-time">{{ e.time }}</div>
+                        <div class="exec-lines">
+                            <div v-for="(t, j) in e.lines" :key="j" class="exec-line" :class="t.kind">{{ t.text }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="work-foot">
+                <button class="btn-primary" :disabled="running" @click="run">
+                    {{ running ? '运行中…' : '运行预览' }}
+                </button>
+                <button class="btn-ghost" @click="resetCode">重置代码</button>
+            </div>
+        </section>
+    </div>
+
+    <div class="guide-foot" v-if="completed">
+        <span class="done-tag">导学已完成</span>
+        <button class="btn-primary" @click="goQuiz">去助学 · 理论测评</button>
+        <button class="btn-ghost" @click="goCourse">返回课程地图</button>
+    </div>
+
+    <div v-if="!student" class="gate-mask">
+        <div class="login-card">
+            <h1>还没有登录</h1>
+            <p class="desc">请先在入口页输入姓名和学号，再进入导学</p>
+            <button class="go" @click="goLogin">去登录</button>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

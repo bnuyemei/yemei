@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>思政小课堂 · 计算属性</title>
-<link rel="stylesheet" href="css/main.css?v=53">
+<link rel="stylesheet" href="css/main.css">
 </head>
 <body class="course-page ethics-page">
 <div id="app" class="ethics-shell" v-cloak>
@@ -224,10 +224,10 @@
     </main>
 </div>
 
-<script src="vue.global.js"></script>
-<script src="js/track.js?v=2"></script>
-<script src="js/ethics.js?v=16"></script>
-<script>
+<script src="/vue.global.js"></script>
+<script type="module" src="js/track.js"></script>
+<script type="module" src="js/ethics.js"></script>
+<script type="module">
 /* 思政页 AI 助手悬浮球：支持自由提问，助手能感知当前页面内容
    （只解释本页已有素材与用法，不生成新故事、新题目） */
 window.PAGE_COACH = {
@@ -253,7 +253,7 @@ window.PAGE_COACH = {
     ]
 };
 </script>
-<script src="js/fab-drag.js?v=1"></script>
-<script src="js/page-coach.js?v=3"></script>
+<script type="module" src="js/fab-drag.js"></script>
+<script type="module" src="js/page-coach.js"></script>
 </body>
 </html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>第 1 关 · 查出选中的快递类型</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+        font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+        background: #F7FCFA; color: #3F4A4A; padding: 14px;
+    }
+    .wrap { max-width: 480px; margin: 0 auto; }
+    .panel { background: #fff; border: 1px solid #DFEDE8; border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; }
+    .panel h3 { font-size: 12.5px; color: #3E8F83; letter-spacing: 1px; margin-bottom: 10px; font-weight: 700; }
+    label { display: flex; align-items: center; gap: 7px; font-size: 13px; margin: 7px 0; cursor: pointer; }
+    .row { display: flex; padding: 5px 0; font-size: 13px; }
+    .row .k { width: 78px; color: #93A8A3; flex: 0 0 auto; }
+    .result { color: #E8574F; font-weight: 700; }
+    .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 6px; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+    <div class="panel">
+        <h3>选择快递类型</h3>
+        <label v-for="t in expressTypes" :key="t.value">
+            <input type="radio" :value="t.value" v-model="expressType" />
+            {{ t.label }}（{{ t.tip }}）
+        </label>
+    </div>
+
+    <div class="panel">
+        <h3>面单信息</h3>
+        <div class="row"><span class="k">快递类型</span><span class="result" data-check="typeLabel">{{ __BLANK_B__ }}</span></div>
+        <p class="tip">单选题拿到的是代号（value），面单上要显示中文名称。</p>
+    </div>
+</div>
+
+<script type="text/plain" id="boot">
+window.onerror = function (msg) {
+    parent.postMessage({ type: "waybill-error", message: String(msg) }, "*");
+};
+const { createApp, ref, computed } = Vue;
+
+createApp({
+    setup() {
+        const expressType = ref("standard");
+        const expressTypes = ref([
+            { value: "standard", label: "标准快递", tip: "3-4 天" },
+            { value: "urgent", label: "加急快递", tip: "1-2 天" },
+            { value: "nextday", label: "次日达", tip: "次日送达" }
+        ]);
+
+        /*__BLANK_A__*/
+
+        if (typeof typeLabel === "undefined") {
+            window.__test__ = { expressType, expressTypes, typeLabel: { value: "" }, missing: true };
+            return { expressType, expressTypes, typeLabel: "" };
+        }
+        window.__test__ = { expressType, expressTypes, typeLabel };
+        return { expressType, expressTypes, typeLabel };
+    }
+}).mount("#app");
+</script>
+</body>
+</html>

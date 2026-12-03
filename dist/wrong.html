@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>巩固题库 · 精准巩固</title>
+  <script type="module" crossorigin src="/assets/wrong-CeacdV31.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/main-DAqb1ZfD.js">
+  <link rel="modulepreload" crossorigin href="/assets/track-BvMyekKT.js">
+  <link rel="modulepreload" crossorigin href="/assets/fab-drag-DYyxxy4e.js">
+  <link rel="modulepreload" crossorigin href="/assets/page-coach-CsLJoN1P.js">
+  <link rel="stylesheet" crossorigin href="/assets/main-CC0ujKRa.css">
+</head>
+<body class="wrong-body">
+<div id="app" class="wrong-shell" v-cloak>
+    <div class="wrong-head">
+        <div>
+            <h2>我的巩固题库</h2>
+            <p>测评答错的题会自动收进来；答对但没把握的题，也可以在测评中自己加进来。连续答对 {{ target }} 次即可申请移出；移出后再做错，它会自动回来。</p>
+        </div>
+        <div class="wrong-head-actions">
+            <a class="link-btn" v-if="fromSection" :href="'quiz.html?section=' + fromSection" style="background:#EEF3F8;color:#4A7DBF;">← 返回测评</a>
+            <a class="link-btn" href="/grade.html" style="background:#E7F4F1;color:#3E8F83;">📊 我的成绩</a>
+            <a class="link-btn" href="/course.html">课程地图</a>
+            <span class="who" v-if="student">{{ student.name }}<small>{{ student.stuNo }}</small></span>
+        </div>
+    </div>
+
+    <div v-if="!student" class="course-gate login-card">
+        <h1>还没有登录</h1>
+        <p class="desc">请先在入口页输入姓名和学号，再查看巩固题库</p>
+        <button class="go" @click="goLogin">去登录</button>
+    </div>
+
+    <template v-else>
+        <!-- ========== 巩固题目列表 ========== -->
+        <div v-if="view === 'list'">
+            <div class="wrong-stats">
+                <div class="wrong-stat">
+                    <div class="n warn">{{ counts.active }}</div>
+                    <div class="lbl">待巩固题目</div>
+                </div>
+                <div class="wrong-stat">
+                    <div class="n">{{ counts.manual }}</div>
+                    <div class="lbl">其中自主加入</div>
+                </div>
+                <div class="wrong-stat">
+                    <div class="n">{{ counts.removed }}</div>
+                    <div class="lbl">已移出题目</div>
+                </div>
+                <div class="wrong-stat">
+                    <div class="n">{{ counts.sections }}</div>
+                    <div class="lbl">涉及任务小节</div>
+                </div>
+            </div>
+
+            <div class="wrong-toolbar">
+                <button class="wrong-chip" :class="{ on: tab === 'active' }" @click="switchTab('active')">
+                    待巩固 {{ counts.active }}
+                </button>
+                <button class="wrong-chip" :class="{ on: tab === 'removed' }" @click="switchTab('removed')">
+                    已移出 {{ counts.removed }}
+                </button>
+                <select class="wrong-sec-select" v-model="sectionFilter" title="选择要巩固的任务小节">
+                    <option value="all">全部小节（{{ counts.active }} 题）</option>
+                    <option v-for="s in sections" :key="s.sectionId" :value="s.sectionId">
+                        {{ s.title }}（{{ s.count }} 题）
+                    </option>
+                </select>
+                <button v-if="tab === 'active' && practiceCount" class="btn-primary wrong-go"
+                        :disabled="busy" @click="startPractice">
+                    开始练习（{{ practiceCount }} 题）
+                </button>
+            </div>
+
+            <div v-if="errorText" class="wrong-empty" style="color:#C0504A;border-color:#F3C7C3;background:#FDEEEC;margin-bottom:14px;">
+                {{ errorText }}
+            </div>
+
+            <div v-if="loading" class="wrong-empty">正在加载巩固题库…</div>
+            <div v-else-if="!visibleItems.length" class="wrong-empty">
+                {{ tab === 'active' ? '当前筛选下没有待巩固的题目，继续加油！' : '还没有移出过题目。' }}
+            </div>
+            <div v-else class="wrong-list">
+                <div v-for="it in visibleItems" :key="it.id" class="wrong-card">
+                    <div class="wq-top">
+                        <span class="wq-sec">{{ it.sectionTitle }}</span>
+                        <span class="wq-topic" v-if="it.topicName">{{ it.topicName }}</span>
+                        <span class="wq-flag" v-if="it.source === 'manual'">自主加入</span>
+                        <span class="wq-wrong" v-if="tab === 'active' && it.wrongCount">{{ it.source === 'manual' ? '又答错 ' + it.wrongCount + ' 次' : '错 ' + it.wrongCount + ' 次' }}</span>
+                        <span class="wq-wrong" v-else-if="tab === 'removed'" style="color:#3E8F83;background:#E7F4F1;">已移出</span>
+                    </div>
+                    <div class="wq-stem">{{ it.stem }}</div>
+                    <div class="wq-foot" v-if="tab === 'active'">
+                        <div class="wq-dots">
+                            <span v-for="n in target" :key="n" class="wq-dot" :class="{ on: n <= it.streak }"></span>
+                        </div>
+                        <span class="wq-note">连续答对 {{ Math.min(it.streak, target) }} / {{ target }}</span>
+                        <span class="wq-note" v-if="it.lastWrongAt">· 最近答错 {{ it.lastWrongAt }}</span>
+                    </div>
+                    <div class="wq-foot" v-else>
+                        <span class="wq-note">移出时间 {{ it.removedAt || '—' }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== 练习视图 ========== -->
+        <div v-else-if="view === 'practice' && current" class="wrong-practice">
+            <div class="wp-bar">
+                <span class="wp-no">第 {{ index + 1 }} / {{ total }} 题</span>
+                <span class="wq-sec">{{ current.sectionTitle }}</span>
+                <span class="wq-topic" v-if="current.topicName">{{ current.topicName }}</span>
+                <button class="btn-ghost wp-exit" @click="exitPractice">退出练习</button>
+            </div>
+
+            <div class="q-stem">{{ current.stem }}</div>
+            <div class="q-options">
+                <button v-for="(opt, i) in current.options" :key="i"
+                        class="opt-btn" :class="optClass(i)"
+                        :disabled="answered || busy" @click="answer(i)">
+                    <span class="opt-letter">{{ letters[i] }}</span>
+                    <span class="opt-text">{{ opt }}</span>
+                    <span class="opt-mark" v-if="answered && i === correctIndex">✓</span>
+                    <span class="opt-mark wrong" v-else-if="answered && i === chosen">✗</span>
+                </button>
+            </div>
+
+            <div v-if="answered" class="q-feedback" :class="correct ? 'ok' : 'bad'">
+                <div class="fb-title">{{ correct ? '答对了！' : '这题又答错了，正确答案是 ' + letters[correctIndex] }}</div>
+                <div class="fb-explain">{{ explain }}</div>
+                <div class="wp-streak">
+                    {{ correct ? '本题连续答对 ' + streak + ' / ' + target + ' 次' : '连续答对已清零，再答对 ' + target + ' 次才能申请移出' }}
+                </div>
+            </div>
+
+            <!-- AI 同类题：以当前错题为模板生成变式题，仅练习不计分 -->
+            <div class="wp-similar" v-if="answered">
+                <div class="wps-head">
+                    <span class="wps-badge">AI 同类题</span>
+                    <span class="wps-note">按这道错题的考点出一道新题，仅练习、不计入成绩</span>
+                    <button class="wps-regen" :disabled="sim.loading || sim.busy" @click="genSimilar">
+                        <img class="wps-btn-face" src="images/coach-bot.png" alt="">{{ sim.id ? '换一道' : '来一道同类题' }}
+                    </button>
+                </div>
+                <div v-if="sim.loading" class="wps-tip">小V老师正在出题，请稍等…</div>
+                <div v-else-if="sim.error" class="wps-tip bad">{{ sim.error }}</div>
+                <template v-else-if="sim.id">
+                    <div class="wps-stem">{{ sim.stem }}</div>
+                    <div class="q-options">
+                        <button v-for="(opt, i) in sim.options" :key="i"
+                                class="opt-btn" :class="simOptClass(i)"
+                                :disabled="sim.answered || sim.busy" @click="answerSimilar(i)">
+                            <span class="opt-letter">{{ letters[i] }}</span>
+                            <span class="opt-text">{{ opt }}</span>
+                            <span class="opt-mark" v-if="sim.answered && i === sim.correctIndex">✓</span>
+                            <span class="opt-mark wrong" v-else-if="sim.answered && i === sim.chosen">✗</span>
+                        </button>
+                    </div>
+                    <div v-if="sim.answered" class="q-feedback" :class="sim.correct ? 'ok' : 'bad'">
+                        <div class="fb-title">{{ sim.correct ? '答对了！这个考点看来已经稳了。' : '又错了，正确答案是 ' + letters[sim.correctIndex] }}</div>
+                        <div class="fb-explain">{{ sim.explain }}</div>
+                    </div>
+                    <div class="wps-again" v-if="sim.answered">
+                        <button class="wps-regen" :disabled="sim.loading || sim.busy" @click="genSimilar">
+                            <img class="wps-btn-face" src="images/coach-bot.png" alt="">再换一道同类题
+                        </button>
+                    </div>
+                </template>
+            </div>
+
+            <div class="wp-foot" v-if="answered">
+                <button class="btn-primary" :disabled="busy" @click="next">
+                    {{ index + 1 &lt; total ? '下一题 →' : '完成练习' }}
+                </button>
+            </div>
+        </div>
+
+        <!-- ========== 练习结果 ========== -->
+        <div v-else-if="view === 'done'" class="wrong-practice wrong-done">
+            <h3>本轮巩固练习完成</h3>
+            <div class="wp-done-nums">
+                <div><b>{{ rightCount }}</b>答对题数</div>
+                <div><b>{{ total }}</b>本轮题数</div>
+                <div><b class="warn">{{ removedCount }}</b>移出题目</div>
+            </div>
+            <div class="wp-done-acts">
+                <button class="btn-primary" :disabled="busy" @click="startPractice">再练一轮</button>
+                <button class="btn-ghost" @click="backToList">返回巩固题库</button>
+            </div>
+        </div>
+
+        <!-- ========== 是否移出弹窗（站内自定义，不用原生 confirm） ========== -->
+        <div class="mask" v-if="modal.show">
+            <div class="dialog">
+                <h3>这道题你已经连续答对 {{ target }} 次</h3>
+                <p class="wq-dialog-stem">{{ modal.stem }}</p>
+                <p class="wq-dialog-note">是否移出巩固题库？移出后如果以后测评再答错，它会自动回到这里。</p>
+                <div class="acts">
+                    <button class="btn-ghost" :disabled="busy" @click="keepInBank">继续留着</button>
+                    <button class="btn-primary" :disabled="busy" @click="removeFromBank">移出巩固题库</button>
+                </div>
+            </div>
+        </div>
+    </template>
+</div>
+
+<script src="/vue.global.js"></script>
+</body>
+</html>

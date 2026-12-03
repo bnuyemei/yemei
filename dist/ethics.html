@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>思政小课堂 · 计算属性</title>
+  <script type="module" crossorigin src="/assets/ethics-7Ff9Cz36.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/main-DAqb1ZfD.js">
+  <link rel="modulepreload" crossorigin href="/assets/track-BvMyekKT.js">
+  <link rel="modulepreload" crossorigin href="/assets/fab-drag-DYyxxy4e.js">
+  <link rel="modulepreload" crossorigin href="/assets/page-coach-CsLJoN1P.js">
+  <link rel="stylesheet" crossorigin href="/assets/main-CC0ujKRa.css">
+</head>
+<body class="course-page ethics-page">
+<div id="app" class="ethics-shell" v-cloak>
+    <header class="topbar">
+        <div class="brand course-brand">
+            <div class="course-head-text">
+                <h1 class="course-name">🚩 思政小课堂 · 计算属性</h1>
+                <p class="course-intro">项目3 计算属性、侦听器、生命周期（快递驿站寄件业务办理） › 任务1 计算属性（面单费用自动核算） › 思政</p>
+            </div>
+        </div>
+        <div class="right">
+            <button class="link-btn" @click="goCourse">课程地图</button>
+            <span class="who" v-if="student">{{ student.name }}<small>{{ student.stuNo }}</small></span>
+        </div>
+    </header>
+
+    <main class="ethics-main">
+        <div v-if="!student" class="course-gate login-card">
+            <h1>还没有登录</h1>
+            <p class="desc">请先在入口页输入姓名和学号，再进入思政小课堂</p>
+            <button class="go" @click="goLogin">去登录</button>
+        </div>
+
+        <div v-else-if="errorText" class="course-gate login-card">
+            <h1>页面加载失败</h1>
+            <p class="desc">{{ errorText }}</p>
+            <button class="go" @click="load">重新加载</button>
+        </div>
+
+        <template v-else>
+            <section class="eth-banner">
+                <div class="eth-banner-title">能复用 · 懂权衡 · 会节约</div>
+                <p class="eth-banner-sub">从一行计算属性出发，看见个人成长、职业判断与国家责任。</p>
+            </section>
+
+            <section class="eth-tabs">
+                <button v-for="l in layers" :key="l.key"
+                        class="eth-tab" :class="{ on: layer === l.key }"
+                        @click="selectLayer(l.key)">
+                    <span class="eth-tab-no">{{ l.no }}</span>
+                    <span class="eth-tab-body">
+                        <span class="eth-tab-layer">{{ l.name }}</span>
+                        <span class="eth-tab-point">{{ l.point }}</span>
+                    </span>
+                    <span class="eth-tab-score" v-if="l.count">最佳 {{ l.best }} 分</span>
+                    <span class="eth-tab-score off" v-else>未测试</span>
+                </button>
+            </section>
+
+            <section v-if="current" class="eth-layer">
+                <div class="eth-point-card">
+                    <div class="eth-point-head">
+                        <span class="eth-point-no">{{ current.no }}</span>
+                        <span class="eth-point-title">{{ current.point }}</span>
+                    </div>
+                    <p class="eth-point-anchor">{{ current.anchor }}</p>
+                    <p class="eth-point-value">{{ current.value }}</p>
+                </div>
+
+                <!-- 该思政元素还没有已上架素材：不阻塞，给一句说明 -->
+                <div v-if="!current.units.length" class="eth-empty-card">
+                    <div class="eth-empty-title">这一思政元素的素材还在筹备中</div>
+                    <p class="eth-empty-desc">老师正在按“真实故事 → 情境故事 → 闯关作答”的结构整理素材，审核上架后就能在这里看到。你可以先去看看其他思政元素。</p>
+                </div>
+
+                <div v-else class="eth-layer">
+                <div class="eth-unit-bar">
+                    <div class="eth-unit-now">
+                        <span class="eth-unit-title" v-if="currentUnit">{{ currentUnit.title }}</span>
+                        <span class="eth-gen-note">AI 从教师审核素材库生成</span>
+                    </div>
+                    <button class="eth-unit-btn eth-gen-btn" :disabled="generating" @click="generateStory">
+                        <span class="eth-gen-spin" v-if="generating"></span>
+                        {{ generating ? '生成中…' : '生成新故事' }}
+                    </button>
+                </div>
+                <div class="eth-gen-status" :class="{ animated: generating }" v-if="genHint || genNote">{{ genHint || genNote }}</div>
+
+                <div class="eth-steps">
+                    <button class="eth-step" :class="{ on: step === 0 }" v-if="hasReal" @click="goStep(0)">① 真实故事 · 榜样力量</button>
+                    <button class="eth-step" :class="{ on: step === 1 }" @click="goStep(1)">② 情境故事 · 学生视角</button>
+                    <button class="eth-step" :class="{ on: step === 2 }" @click="goStep(2)">③ 价值选择 · 闯关作答</button>
+                </div>
+
+                <!-- ① 真实事件 -->
+                <div v-if="currentUnit && step === 0 && hasReal" class="eth-story-card">
+                    <div class="eth-card-head">
+                        <div class="eth-coach">
+                            <img src="images/coach-bot.png" alt="小V老师">
+                            <div>
+                                <div class="eth-coach-name">小V老师<span class="coach-tag real">真实故事</span></div>
+                                <div class="eth-coach-status">这是真实发生过的事，不是编出来的故事</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="eth-real-title">{{ currentUnit.real.title }}</div>
+                    <div class="eth-real-media" v-if="currentUnit.media && currentUnit.media.url">
+                        <video v-if="currentUnit.media.type === 'video'" :src="currentUnit.media.url" controls playsinline preload="metadata"></video>
+                        <img v-else :src="currentUnit.media.url" alt="真实故事配图" />
+                    </div>
+                    <div class="eth-story-text">
+                        <p v-for="(p, pi) in paragraphsOf(currentUnit.real.body)" :key="'r' + pi" v-html="richHtml(p)"></p>
+                    </div>
+                    <div class="eth-real-source" v-if="currentUnit.real.source">
+                        <span>来源：{{ currentUnit.real.source.org }}<template v-if="currentUnit.real.source.title"> · {{ currentUnit.real.source.title }}</template><template v-if="currentUnit.real.source.date">（{{ currentUnit.real.source.date }}）</template></span>
+                        <span>
+                            <a v-if="currentUnit.real.source.url" :href="currentUnit.real.source.url" target="_blank" rel="noopener" class="eth-source-link">查看原文</a>
+                            <span class="eth-real-verify" v-if="currentUnit.real.source.verifiedAt">核查：{{ currentUnit.real.source.verifiedAt }}</span>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- ② 情境故事 -->
+                <div v-else-if="currentUnit && step === 1" class="eth-story-card">
+                    <div class="eth-card-head">
+                        <div class="eth-coach">
+                            <img src="images/coach-bot.png" alt="小V老师">
+                            <div>
+                                <div class="eth-coach-name">小V老师<span class="coach-tag">情境故事</span></div>
+                                <div class="eth-coach-status">同一个选择，换到一个你能代入的人身上</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="eth-real-title">{{ currentUnit.story.title }}</div>
+                    <div class="eth-story-text">
+                        <p v-for="(p, pi) in paragraphsOf(currentUnit.story.body)" :key="'s' + pi" v-html="richHtml(p)"></p>
+                    </div>
+                    <div class="eth-question">
+                        <div class="eth-question-label">小V老师的追问</div>
+                        <div class="eth-question-text">{{ currentUnit.question }}</div>
+                    </div>
+                    <div class="eth-story-foot">
+                        <button class="btn-ghost" v-if="hasReal" @click="prevStep">回到真实事件</button>
+                        <button class="btn-primary" @click="nextStep">带着这个问题去做题</button>
+                    </div>
+                </div>
+
+                <!-- ③ 思政小测 -->
+                <div v-else-if="currentUnit" class="eth-quiz-card">
+                    <div class="eth-card-head">
+                        <div class="eth-quiz-title">思政小测 · {{ current.name }}</div>
+                        <span class="eth-quiz-score" v-if="resultOf()">本次 {{ resultOf().score }} 分</span>
+                    </div>
+
+                    <div v-for="q in quizAll()" :key="q.id">
+                        <div v-if="q.type === 'intro'" class="eth-subj-intro">
+                            <div class="eth-subj-title">{{ q.title || '课后主观题' }}</div>
+                            <p v-for="(p, pi) in paragraphsOf(q.stem)" :key="'i' + pi" v-html="richHtml(p)"></p>
+                        </div>
+                        <div v-else class="eth-q">
+                        <div class="eth-q-stem" :class="{ 'eth-q-stem-text': q.type === 'text' }"><b class="eth-q-no">{{ qNumber(q) }}.</b> <span v-if="q.type === 'text'" v-html="textStemHtml(q.stem)"></span><span v-else>{{ q.stem }}</span><span v-if="q.points" class="eth-q-tag">{{ q.type === 'text' ? '主观题' : '客观题' }} · {{ q.points }} 分</span></div>
+                        <div v-if="q.type === 'text'" class="eth-q-sub">
+                            <textarea class="eth-q-input"
+                                      :value="textOf(q)"
+                                      :disabled="!!resultOf()"
+                                      maxlength="500"
+                                      :placeholder="q.placeholder || '写下你的想法…'"
+                                      @input="setTextAnswer(q, $event.target.value)"></textarea>
+                            <div class="eth-q-count">{{ textOf(q).length }} / 500</div>
+                            <div v-if="resultOf()" class="eth-q-subdone">
+                                <span v-if="subResult(q)">本题 {{ subResult(q).score }} / {{ subResult(q).maxPoints }} 分</span>
+                                <span v-else>已记录你的回答</span>
+                                <template v-if="subResult(q) && subResult(q).comment"> · {{ subResult(q).comment }}</template>
+                            </div>
+                        </div>
+                        <div v-else class="eth-q-options">
+                            <button v-for="(opt, oi) in q.options" :key="oi"
+                                    class="opt-btn"
+                                    :class="optClass(q, oi)"
+                                    :disabled="!!resultOf()"
+                                    @click="choose(q, oi)">
+                                <span class="opt-letter">{{ letters[oi] }}</span>
+                                <span class="opt-text">{{ opt }}</span>
+                                <span class="opt-mark" v-if="resultOf() && oi === answerIndexOf(q)">✓</span>
+                                <span class="opt-mark wrong" v-else-if="resultOf() && oi === chosenOf(q) && !isCorrect(q)">✗</span>
+                            </button>
+                        </div>
+                        <div v-if="resultOf() && q.type !== 'text'" class="eth-q-expl">
+                            <span :class="isCorrect(q) ? 'ok' : 'bad'">{{ isCorrect(q) ? '答对了' : '答错了' }}</span>
+                            {{ resultExplain(q) }}
+                        </div>
+                        </div>
+                    </div>
+
+                    <div class="eth-quiz-foot">
+                        <button class="btn-ghost" v-if="step > 0" @click="prevStep">回到故事</button>
+                        <button v-if="!resultOf()" class="btn-primary"
+                                :disabled="submitting || !allAnswered()"
+                                @click="submit()">
+                            {{ allAnswered() ? '交卷 · 看看我的判断' : '先答完 ' + questionsOf().length + ' 题' }}
+                        </button>
+                        <button v-else class="btn-ghost" @click="retry()">再测一次</button>
+                    </div>
+                    <div v-if="submitMessage" class="eth-story-msg">{{ submitMessage }}</div>
+
+                    <div v-if="resultOf()" class="eth-result">
+                        <div class="eth-result-score">{{ resultOf().score }}<small>分</small></div>
+                        <div class="eth-result-meta">
+                            客观题 {{ resultOf().correctCount }} / {{ resultOf().total }} 题 · {{ resultOf().objectiveScore }} 分
+                            <template v-if="resultOf().subjectiveTotal">｜主观题 {{ resultOf().subjectiveScore }} / {{ resultOf().subjectiveTotal }} 分</template>
+                        </div>
+                        <div class="eth-result-meta" v-if="resultOf().gradeSource === 'completion'">主观题按完成度计分（AI 评阅未启用）</div>
+                        <div class="eth-result-comment">
+                            <div class="eth-comment-label">小V老师点评</div>
+                            <p>{{ resultOf().comment }}</p>
+                        </div>
+                    </div>
+                </div>
+                </div>
+            </section>
+
+            <section class="eth-quote-card">
+                <div class="eth-quote-label">联系 AI 浪潮</div>
+                <p class="eth-quote-text">{{ quote }}</p>
+            </section>
+        </template>
+    </main>
+</div>
+
+<script src="/vue.global.js"></script>
+</body>
+</html>

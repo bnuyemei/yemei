@@ -4,13 +4,13 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>AI协同前端框架开发实战 · 学习系统</title>
-<script>
+<script type="module">
 /* 已登录用户直接进课程地图，避免登录页先渲染再跳转的闪现 */
 try {
     if (JSON.parse(localStorage.getItem('wb_student') || 'null')) location.replace('/course.html');
 } catch (e) {}
 </script>
-<link rel="stylesheet" href="/css/main.css?v=29" />
+<link rel="stylesheet" href="/css/main.css" />
 </head>
 <body>
 <div id="app" v-cloak>
@@ -56,9 +56,9 @@ try {
 </div>
 
 <script src="/vue.global.js"></script>
-<script src="/js/levels.js?v=12"></script>
-<script src="/js/runner.js?v=12"></script>
-<script src="/js/track.js?v=2"></script>
-<script src="/js/app.js?v=17"></script>
+<script type="module" src="/js/levels.js"></script>
+<script type="module" src="/js/runner.js"></script>
+<script type="module" src="/js/track.js"></script>
+<script type="module" src="/js/app.js"></script>
 </body>
 </html>

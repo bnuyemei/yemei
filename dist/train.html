@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>助训 · 编码闯关</title>
+<style>
+    /* 成绩单卡：加大内边距，避免文字贴着卡片边缘 */
+    .chat-body .msg > .card { padding: 13px 16px 14px; border-radius: 12px; }
+    .chat-body .msg > .bubble { padding: 11px 14px; line-height: 1.85; }
+    .chat-body .res-list { margin-top: 8px; gap: 7px; }
+
+    /* 错因诊断按钮：只在本页用，独立于抽屉里的 mini-btn */
+    .diag-cta { margin-top: 13px; padding-top: 12px; border-top: 1px dashed #E3EFEB; }
+    .diag-btn {
+        width: 100%; display: flex; align-items: center; justify-content: center; gap: 7px;
+        padding: 10px 16px; border: none; border-radius: 10px; cursor: pointer;
+        font: inherit; font-size: 13px; font-weight: 700; color: #fff;
+        background: linear-gradient(135deg, #55A99B 0%, #3E8F83 100%);
+        box-shadow: 0 4px 12px rgba(62, 143, 131, .22);
+        transition: transform .16s ease, box-shadow .16s ease, background .16s ease;
+    }
+    .diag-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 7px 16px rgba(62, 143, 131, .28); }
+    .diag-btn:active:not(:disabled) { transform: translateY(0); box-shadow: 0 3px 8px rgba(62, 143, 131, .2); }
+    .diag-btn:disabled { cursor: default; background: #E8F2EF; color: #6F938C; box-shadow: none; }
+    .diag-btn .spin {
+        width: 13px; height: 13px; border-radius: 50%;
+        border: 2px solid rgba(255, 255, 255, .45); border-top-color: #fff;
+        animation: diagSpin .7s linear infinite;
+    }
+    @keyframes diagSpin { to { transform: rotate(360deg); } }
+    .diag-note { margin: 7px 0 0; text-align: center; font-size: 11px; color: #93A8A3; letter-spacing: .3px; }
+</style>
+  <script type="module" crossorigin src="/assets/main-DAqb1ZfD.js"></script>
+  <script type="module" crossorigin src="/assets/app-BHgmjNdT.js"></script>
+  <script type="module" crossorigin src="/assets/track-BvMyekKT.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/main-CC0ujKRa.css">
+</head>
+<body>
+<div id="app" v-cloak>
+
+    <!-- ============ 主界面 ============ -->
+    <div class="shell">
+        <header class="topbar">
+            <div class="brand">
+                <span class="mark">助训</span>
+                <span class="title">{{ sectionUi.name }}编码闯关<small>{{ sectionUi.biz }}</small></span>
+            </div>
+            <div class="right">
+                <span>已通关 <b>{{ progress.passedCount }}/{{ allLevels.length }}</b> · 累计 <b>{{ progress.totalStars }}</b> ⭐</span>
+                <div class="bar"><i :style="{ width: (progress.passedCount / allLevels.length * 100) + '%' }"></i></div>
+                <a class="link-btn" href="course.html">课程地图</a>
+                <button class="link-btn" @click="switchAccount">切换账号</button>
+                <button class="link-btn" @click="teacherOpen = true">教师入口</button>
+                <span class="who">{{ student.name }}<small>{{ student.stuNo }}</small></span>
+            </div>
+        </header>
+
+        <div class="app">
+            <!-- 左栏 -->
+            <aside class="panel menu" :class="{ collapsed: menuCollapsed }">
+                <div class="menu-head">
+                    <span class="menu-title">任务清单</span>
+                    <button class="icon-btn" :title="menuCollapsed ? '展开任务清单' : '收起任务清单'" @click="toggleMenu">
+                        {{ menuCollapsed ? '»' : '«' }}
+                    </button>
+                </div>
+                <!-- 助训模式切换：闯关按顺序解锁，自由通关任选关卡，成绩两边通用；强制闯关的任务只保留闯关模式并给出说明 -->
+                <div class="mode-seg" :class="{ single: sectionUi.forceChallenge }" v-if="!menuCollapsed">
+                    <button :class="{ on: trainMode === 'challenge' }" :disabled="!!sectionUi.forceChallenge"
+                            :title="sectionUi.forceChallenge ? '本任务关卡有先后顺序，只能按顺序闯关' : '按顺序解锁，通过上一关才能挑战下一关'"
+                            @click="setMode('challenge')">🔒 闯关模式</button>
+                    <button v-if="!sectionUi.forceChallenge" :class="{ on: trainMode === 'free' }" title="不锁关，所有关卡任你挑战，成绩照常记录" @click="setMode('free')">🧭 自由通关</button>
+                </div>
+                <div class="mode-note" v-if="!menuCollapsed && sectionUi.forceChallenge">
+                    {{ sectionUi.forceChallengeNote }}
+                </div>
+                <div class="menu-list">
+                    <div v-for="lv in allLevels" :key="lv.no"
+                         class="item"
+                         :class="{ active: lv.no === currentNo, locked: !isUnlocked(lv.no) }"
+                         :title="'第' + lv.no + '关 ' + lv.title"
+                         @click="openLevel(lv.no)">
+                        <span>{{ levelIcon(lv.no) }}</span>
+                        <span class="txt">模块{{ lv.no }} {{ lv.title }}</span>
+                        <span class="stars">{{ starText(lv.no) }}</span>
+                    </div>
+                </div>
+                <div class="menu-foot">已通关 {{ progress.passedCount }} / {{ allLevels.length }} · 累计 {{ progress.totalStars }} ⭐</div>
+            </aside>
+
+            <div class="gap"></div>
+
+            <!-- 中栏 -->
+            <section class="panel chat" :class="{ collapsed: chatCollapsed }"
+                     :style="{ flex: chatCollapsed ? '0 0 44px' : '0 0 ' + chatWidth + 'px' }">
+                <div class="chat-head">
+                    <img class="avatar" src="images/coach-bot.png" alt="小V老师">
+                    <div class="who">
+                        <div class="name">小V老师<span class="coach-tag">闯关教练</span></div>
+                        <div class="status"><span class="dot"></span>在线 · 随时可以问我</div>
+                    </div>
+                    <button class="icon-btn" title="收起对话" @click="chatCollapsed = true">«</button>
+                </div>
+
+                <div class="chat-body" ref="chatBody">
+                    <div v-for="(m, i) in messages" :key="i" class="msg" :class="{ mine: m.role === 'me' }">
+                        <img v-if="m.role !== 'me'" class="avatar" src="images/coach-bot.png" alt="小V老师">
+
+                        <div v-if="m.type === 'text'" class="bubble" v-text="m.shown"></div>
+
+                        <div v-else-if="m.type === 'card'" class="card">
+                            <div class="card-title">{{ m.title }}</div>
+                            <ul>
+                                <li v-for="(p, j) in m.items" :key="j">{{ p }}</li>
+                            </ul>
+                        </div>
+
+                        <div v-else-if="m.type === 'hint'" class="card">
+                            <div class="card-title">{{ m.title }}</div>
+                            <pre class="code" style="white-space:pre-wrap; font-family:Consolas,Monaco,monospace;">{{ m.text }}</pre>
+                        </div>
+
+                        <div v-else-if="m.type === 'tip'" class="tip-card">
+                            <div class="tip-title">{{ m.title }}</div>
+                            <div class="tip-body">{{ m.text }}</div>
+                        </div>
+
+                        <div v-else-if="m.type === 'result'" class="card">
+                            <div class="card-title">{{ m.title }}</div>
+                            <div class="res-list">
+                                <div v-for="(c, j) in m.checks" :key="'c' + j" class="res-item" :class="c.ok ? 'ok' : 'no'">
+                                    <span class="mk">{{ c.ok ? '✓' : '×' }}</span>
+                                    <span>
+                                        {{ c.name }}
+                                        <span v-if="!c.ok" class="detail">（{{ c.detail }}）</span>
+                                    </span>
+                                </div>
+                                <div v-for="(c, j) in m.cases" :key="'k' + j" class="res-item" :class="c.ok ? 'ok' : 'no'">
+                                    <span class="mk">{{ c.ok ? '✓' : '×' }}</span>
+                                    <span>
+                                        {{ c.name }}
+                                        <span v-if="!c.ok" class="detail">（你：{{ c.actual || '空' }} / 应为：{{ c.expect }}）</span>
+                                    </span>
+                                </div>
+                            </div>
+                            <div v-if="!m.passed" class="diag-cta">
+                                <button class="diag-btn" type="button"
+                                        :disabled="m.diagnosing || m.diagnosed"
+                                        @click="diagnose(m)">
+                                    <span v-if="m.diagnosing" class="spin"></span>
+                                    <span v-if="m.diagnosing">小V 正在看你的代码…</span>
+                                    <span v-else-if="m.diagnosed">✓ 小V 已定位，按提示改完再提交</span>
+                                    <span v-else>让小V帮我定位</span>
+                                </button>
+                                <p class="diag-note" v-if="!m.diagnosed">只指出卡在哪、为什么、下一步，不直接给答案</p>
+                            </div>
+                            <div v-if="m.passed" class="stamp">已签收 · {{ m.stars }} 星</div>
+                        </div>
+                    </div>
+
+                    <div v-if="thinking" class="msg">
+                        <img class="avatar" src="images/coach-bot.png" alt="小V老师">
+                        <div class="thinking"><i></i><i></i><i></i> 正在批改你的代码</div>
+                    </div>
+                </div>
+
+                <div class="chat-foot">
+                    <input v-model="question" placeholder="有疑问可以问我…" @keyup.enter="ask" />
+                    <button class="send-btn" title="发送" @click="ask">➤</button>
+                </div>
+
+                <div class="chat-rail">
+                    <span class="unread"></span>
+                    <img class="avatar" src="images/coach-bot.png" alt="小V老师">
+                    <button class="icon-btn" title="展开对话" @click="chatCollapsed = false">»</button>
+                </div>
+            </section>
+
+            <div class="divider" title="拖动调节对话宽度，双击恢复默认"
+                 @mousedown="startDrag" @dblclick="resetChatWidth"></div>
+
+            <!-- 右栏 -->
+            <section class="panel work">
+                <div class="work-head">
+                    <div class="tab" :class="{ active: tab === 'code' }" @click="switchTab('code')">代码编辑</div>
+                    <div class="tab" :class="{ active: tab === 'preview' }" @click="switchTab('preview')">
+                        我的预览<span v-if="previewDot" class="badge"></span>
+                    </div>
+                    <div class="tab" v-if="targetSrc" :class="{ active: tab === 'target' }" @click="switchTab('target')">目标效果</div>
+                    <div class="work-tools">
+                        <button class="btn ghost" @click="hintOpen = true">提示</button>
+                        <button class="btn ghost" @click="resetCode">重新来过</button>
+                        <button class="btn primary" :disabled="thinking" @click="submit">提交评价</button>
+                        <button v-if="canNext" class="btn primary" @click="nextLevel">下一关</button>
+                    </div>
+                </div>
+
+                <div class="work-body code-body" v-show="tab === 'code'">
+                    <!-- 关卡任务描述卡 -->
+                    <div class="task-card" :class="{ folded: !taskCardOpen }">
+                        <div class="task-title task-title-bar" @click="taskCardOpen = !taskCardOpen">
+                            <span class="task-no">第 {{ level.no }} 关</span>
+                            <span class="task-name">{{ level.title }}</span>
+                            <span class="task-fold">{{ taskCardOpen ? '收起' : '展开' }}</span>
+                        </div>
+                        <div class="task-rows" v-show="taskCardOpen">
+                            <div class="task-row"><b>🎯 目标：</b>{{ level.goal }}</div>
+                            <div class="task-row">
+                                <b>💡 通关要点：</b>
+                                <ul class="task-points">
+                                    <li v-for="(p, pi) in level.points" :key="pi">{{ p }}</li>
+                                </ul>
+                            </div>
+                            <div class="task-row" v-if="!sectionUi.component"><b>📝 {{ sectionUi.propLabel }}：</b><code>{{ level.bAnswer || level.prop }}</code>{{ sectionUi.propTip }}</div>
+                            <div class="task-row" v-if="!sectionUi.component"><b>📍 模板绑定：</b>在下面代码的 <code>TODO_B</code> 位置，把 TODO_B 改成 <code>{{ level.bAnswer || level.prop }}</code></div>
+                            <div class="task-row" v-if="sectionUi.component"><b>🛠 本关挖空：</b>{{ level.holeTip }}</div>
+                        </div>
+                    </div>
+
+                    <div class="hint-line" v-if="sectionUi.component">下面是本关完整可运行的 Vue 页面（HTML 结构 + CSS 样式 + 模板 + script 全都有），可整块复制到 IDE 开发后整块粘回。按代码里的 TODO 注释填写挖空处，其它部分原样保留。</div>
+                    <div class="hint-line" v-else>下面是本关完整可运行的 Vue 页面（HTML 结构 + CSS 样式 + 模板 + script 全都有），可整块复制到 IDE 开发后整块粘回。只有两处挖空：TODO_A（{{ sectionUi.todoLabel }}）、TODO_B（模板绑定），其它部分原样保留。</div>
+
+                    <!-- 完整可运行的 Vue 页面代码，带语法高亮，可整块复制/粘贴 -->
+                    <div class="code-box">
+                        <pre class="code-hl" aria-hidden="true"><code v-html="codeHtml"></code></pre>
+                        <textarea class="code-frame" ref="codeFrame" v-model="fullCode" spellcheck="false" wrap="off"
+                                  autocomplete="off" autocorrect="off" autocapitalize="off"
+                                  @scroll="syncCodeScroll" @input="syncCodeScroll" @paste="codePaste" @keydown="codeKeydown"
+                                  placeholder="这里会显示本关完整可运行的 Vue 页面代码（含 HTML、CSS、模板和 script），你可以整块复制到 IDE 里开发后整块粘回来。"></textarea>
+                    </div>
+                </div>
+
+                <div class="work-body" v-show="tab === 'preview'" style="padding:8px;">
+                    <iframe ref="previewFrame" class="pane-frame" title="我的预览"></iframe>
+                </div>
+
+                <div class="work-body" v-if="targetSrc" v-show="tab === 'target'" style="padding:8px;">
+                    <iframe :src="targetSrc" class="pane-frame" title="目标效果"></iframe>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- 提示弹框 -->
+    <div v-if="hintOpen" class="mask" @click.self="hintOpen = false">
+        <div class="dialog">
+            <h3>需要哪一级提示？</h3>
+            <p>1 级只讲思路，用多少次都不降星；2 级给关键代码，最高 2 星；3 级直接看答案，最高 1 星。</p>
+            <button class="hint-option" @click="takeHint(1)">
+                <b>1 级 · 思路提示</b>告诉你从哪里下手，不给代码
+            </button>
+            <button class="hint-option" @click="takeHint(2)">
+                <b>2 级 · 关键代码</b>给骨架，判断条件留给你填（降为 2 星）
+            </button>
+            <button class="hint-option" @click="takeHint(3)">
+                <b>3 级 · 参考答案</b>完整代码直接看（降为 1 星）
+            </button>
+        </div>
+    </div>
+
+    <!-- 切回闯关模式确认：有跳关通过的关卡时才会弹出 -->
+    <div v-if="modeConfirmOpen" class="mask" @click.self="modeConfirmOpen = false">
+        <div class="dialog">
+            <h3>切回闯关模式？</h3>
+            <p>你有跳关通过的关卡。切回闯关模式后，这些关卡会暂时上锁，要按顺序通过前面的关才能再次挑战；已拿到的星级和成绩都会保留，不会丢失。</p>
+            <div class="acts">
+                <button class="btn line" @click="modeConfirmOpen = false">取消</button>
+                <button class="btn primary" @click="applyMode('challenge')">确认切换</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 教师口令弹框 -->
+    <div v-if="teacherOpen" class="mask" @click.self="teacherOpen = false">
+        <div class="dialog">
+            <h3>教师入口</h3>
+            <p>请输入教师口令</p>
+            <input v-model="teacherPwd" type="password" placeholder="请输入口令" @keyup.enter="teacherLogin" />
+            <div class="msg-err">{{ teacherErr }}</div>
+            <div class="acts">
+                <button class="btn line" @click="teacherOpen = false">取消</button>
+                <button class="btn primary" @click="teacherLogin">进入</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" :class="{ show: toastShow }">{{ toastText }}</div>
+</div>
+
+<script src="/vue.global.js"></script>
+</body>
+</html>

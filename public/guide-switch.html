@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>导学 · 组件切换 · 运单详情案例</title>
-<link rel="stylesheet" href="css/main.css?v=46">
-<script src="vue.global.js"></script>
+<link rel="stylesheet" href="css/main.css">
+<script src="/vue.global.js"></script>
 <style>
     /* 参考前面任务：代码卡不被压缩；代码完整展开，不在小框里滚动；运行按钮吸底 */
     .work-panel > .code-card { flex-shrink: 0; }
@@ -112,7 +112,7 @@
                     <div class="cl i1" v-pre>&lt;/div&gt;</div>
                     <div class="cl" v-pre>&lt;/div&gt;</div>
                     <div class="cl">&nbsp;</div>
-                    <div class="cl" v-pre>&lt;script src="vue.global.js"&gt;&lt;/script&gt;</div>
+                    <div class="cl" v-pre>&lt;script src="/vue.global.js"&gt;&lt;/script&gt;</div>
                     <div class="cl" v-pre>&lt;script&gt;</div>
                     <div class="cl i1" v-pre>// waybill-info、track-timeline 两个组件已注册好</div>
                     <div class="cl" v-pre>createApp({</div>
@@ -161,9 +161,9 @@
     </div>
 </div>
 
-<script src="js/track.js?v=2"></script>
-<script src="js/guide-switch.js?v=7"></script>
-<script>
+<script type="module" src="js/track.js"></script>
+<script type="module" src="js/guide-switch.js"></script>
+<script type="module">
 window.PAGE_COACH = {
     key: 'guide-p4-2',
     freeChat: true,
@@ -185,7 +185,7 @@ window.PAGE_COACH = {
     ]
 };
 </script>
-<script src="js/fab-drag.js?v=1"></script>
-<script src="js/page-coach.js?v=3"></script>
+<script type="module" src="js/fab-drag.js"></script>
+<script type="module" src="js/page-coach.js"></script>
 </body>
 </html>

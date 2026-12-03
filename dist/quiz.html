@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>助学</title>
+<style>
+    /* ===== 助学两段式：技能学习 / 理论测评 ===== */
+    .assist-tabs { display: flex; gap: 4px; width: fit-content; max-width: calc(100% - 24px); margin: 16px auto 0; padding: 5px; background: rgba(255,255,255,.78); border: 1px solid #DCEBE6; border-radius: 14px; box-shadow: 0 6px 18px rgba(63,120,110,.08); backdrop-filter: blur(6px); }
+    .assist-tab { display: flex; align-items: center; gap: 7px; border: none; background: transparent; color: #5C6B68; padding: 8px 18px; border-radius: 10px; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: background .18s, color .18s, box-shadow .18s; }
+    .assist-tab .tab-no { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: #E8F2EE; color: #7E9791; font: 700 11px/1 Consolas, monospace; transition: background .18s, color .18s; }
+    .assist-tab:hover { background: rgba(62,143,131,.10); color: #2F7A6F; }
+    .assist-tab.on { background: #3E8F83; color: #fff; box-shadow: 0 4px 12px rgba(62,143,131,.32); }
+    .assist-tab.on .tab-no { background: rgba(255,255,255,.25); color: #fff; }
+    @media (max-width: 560px) {
+        .assist-tabs { width: auto; margin: 12px 12px 0; gap: 2px; }
+        .assist-tab { flex: 1; justify-content: center; gap: 5px; padding: 8px 6px; font-size: 12.5px; }
+    }
+
+    /* --- 技能学习：可展开的技能点清单 --- */
+    .learn-wrap { display: flex; flex-direction: column; gap: 12px; max-width: 1080px; margin: 0 auto; width: 100%; }
+    .skill-picker { background: #fff; border-radius: 14px; box-shadow: 0 8px 24px rgba(63,120,110,.08); overflow: hidden; }
+    .skill-toggle { display: flex; align-items: center; gap: 10px; width: 100%; padding: 11px 16px; border: none; background: transparent; font: inherit; text-align: left; cursor: pointer; transition: background .18s; }
+    .skill-toggle:hover { background: #F7FCFA; }
+    .sp-badge { flex: 0 0 auto; width: 24px; height: 24px; border-radius: 8px; background: #E4F4EF; color: #3E8F83; font: 700 13px/24px Consolas, monospace; text-align: center; }
+    .sp-now { flex: 1; display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+    .sp-label { font-size: 12px; color: #93A8A3; }
+    .sp-name { font-size: 14.5px; font-weight: 700; color: #3F4A4A; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sp-count { flex: 0 0 auto; font-size: 12px; color: #93A8A3; background: #F1F6F4; border-radius: 999px; padding: 2px 9px; }
+    .sp-caret { flex: 0 0 auto; color: #93A8A3; font-size: 11px; transition: transform .2s; }
+    .sp-caret.open { transform: rotate(180deg); }
+    .skill-list { border-top: 1px solid #EDF4F1; padding: 6px; display: flex; flex-direction: column; gap: 4px; }
+    .skill-item { display: flex; align-items: center; gap: 10px; border: 1px solid transparent; background: transparent; border-radius: 10px; padding: 9px 12px; font: inherit; text-align: left; cursor: pointer; transition: background .16s, border-color .16s; }
+    .skill-item:hover { background: #F5FBF8; }
+    .skill-item.on { background: #F0F9F5; border-color: #CDE6DF; }
+    .si-no { flex: 0 0 auto; width: 20px; height: 20px; border-radius: 50%; background: #E8F2EE; color: #7E9791; font: 700 11px/20px Consolas, monospace; text-align: center; }
+    .skill-item.on .si-no { background: #3E8F83; color: #fff; }
+    .si-main { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .si-head { display: flex; align-items: center; gap: 6px; }
+    .si-name { font-size: 13.5px; font-weight: 700; color: #3F4A4A; }
+    .si-desc { font-size: 12px; color: #93A8A3; }
+    .si-tag { flex: 0 0 auto; font-size: 11.5px; color: #3E8F83; background: #E4F4EF; border-radius: 999px; padding: 2px 9px; }
+
+    /* --- 技能学习：左讲解右代码 --- */
+    .study-wrap { display: grid; grid-template-columns: 360px 1fr; gap: 14px; max-width: 1080px; margin: 0 auto; width: 100%; align-items: start; }
+    .study-chat { display: flex; flex-direction: column; background: #fff; border-radius: 14px; box-shadow: 0 8px 24px rgba(63,120,110,.08); overflow: hidden; height: calc(100vh - 262px); min-height: 410px; }
+    .study-chat .chat-body { padding: 12px; }
+    .study-v { flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%; background: #3E8F83; color: #fff; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+    .study-say .bubble, .study-chat .bubble { max-width: 100%; }
+    .study-chat .msg .bubble { padding: 8px 12px; }
+    .study-chat .msg .msg-text { font-size: 13px; line-height: 1.75; }
+    .study-chat .bubble.outro { background: #F0F9F5; border: 1px solid #DFEDE8; }
+    .study-step-head { background: #3E8F83; color: #fff; border-radius: 10px; padding: 9px 13px; font-size: 14px; font-weight: 700; animation: msgIn .22s ease both; }
+    .study-step-head .sh-no { display: inline-block; background: rgba(255,255,255,.22); border-radius: 6px; padding: 1px 8px; margin-right: 8px; font-size: 12px; }
+    .study-step-head .sh-intro { margin-top: 5px; font-size: 12.5px; font-weight: 400; opacity: .94; line-height: 1.6; }
+    .study-done { background: #F0FFF4; border: 1px solid #B7E1C4; border-radius: 12px; padding: 12px 14px; animation: msgIn .22s ease both; }
+    .study-done .sd-tag { font-weight: 700; color: #2E7D46; margin-bottom: 9px; }
+    .study-done .sd-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+    .study-ctrl { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--line, #E6EFEB); background: #F8FBFA; flex: 0 0 auto; }
+    .ctrl-btn { flex: 1; padding: 9px 6px; border: 1px solid #DFEDE8; background: #fff; color: #3E8F83; border-radius: 9px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .ctrl-btn:disabled { opacity: .45; cursor: not-allowed; }
+    .ctrl-btn.main { background: #3E8F83; border-color: #3E8F83; color: #fff; }
+    .study-code-panel { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+    .study-code-card { flex-shrink: 0; }
+    .study-code-card .code-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .study-pills { display: flex; gap: 6px; }
+    .study-pills .pill { border: 1px solid #DFEDE8; background: #fff; color: #5C6B68; border-radius: 999px; padding: 3px 10px; font: inherit; font-size: 12px; cursor: pointer; }
+    .study-pills .pill.on { background: #3E8F83; border-color: #3E8F83; color: #fff; font-weight: 700; }
+    .study-lines { font-size: 12.5px; }
+    /* IDE 风格代码区 */
+    .code-lines.ide { background: #FBFDFC; font-family: Consolas, "Courier New", Monaco, monospace; line-height: 1.9; padding: 6px 0; }
+    .code-lines.ide .cl-no { flex: 0 0 34px; color: #C0D1CC; }
+    .code-lines.ide .cl.cur { background: #E4F4EF; }
+    .study-code-card .code-lines.ide { max-height: 220px; overflow-y: auto; position: relative; }
+    .study-code-card .code-lines.ide.js { max-height: 330px; }
+    /* 右侧醒目提示气泡：带左箭头指向当前讲解行，跟着行走 */
+    .code-anno { position: absolute; right: 8px; top: 0; display: none; max-width: 235px; background: #FFF7E6; border: 1px solid #F5C16A; border-radius: 10px; padding: 8px 11px 8px 13px; font-size: 12.5px; line-height: 1.7; color: #8A5A00; box-shadow: 0 5px 16px rgba(240,169,59,.28); z-index: 6; pointer-events: none; transform: translateY(-50%); }
+    .code-anno.on { display: block; animation: annoPop .25s ease both; }
+    .code-anno::before { content: ''; position: absolute; left: -7px; top: 50%; transform: translateY(-50%); border: 7px solid transparent; border-right-color: #F5C16A; }
+    .code-anno::after { content: ''; position: absolute; left: -5px; top: 50%; transform: translateY(-50%); border: 6px solid transparent; border-right-color: #FFF7E6; }
+    @keyframes annoPop { from { opacity: 0; transform: translate(8px, -50%); } to { opacity: 1; transform: translate(0, -50%); } }
+    .hl-kw { color: #AF00DB; }
+    .hl-str { color: #A31515; }
+    .hl-cmt { color: #008000; font-style: italic; }
+    .hl-num { color: #098658; }
+    .hl-tag { color: #800000; }
+    .hl-attr { color: #CC0000; }
+    .hl-interp { color: #2F7A6F; background: #E4F4EF; border-radius: 3px; }
+    .hl-bi { color: #267F99; }
+    .hl-fn { color: #795E26; }
+    .hl-punc { color: #4B5563; }
+    .cl { display: flex; }
+    .cl .cl-no { flex: 0 0 30px; text-align: right; padding-right: 10px; color: #BFCFCA; user-select: none; }
+    .cl .cl-code { white-space: pre-wrap; word-break: break-all; flex: 1; }
+    .cl.i1 .cl-code { padding-left: 0; }
+    .cl.dim { opacity: .4; }
+    .cl.cur { background: #E4F4EF; border-radius: 4px; }
+    .cl.cur .cl-no { color: #3E8F83; font-weight: 700; }
+    /* 写入顺序编号：标的是「第几个动作写出来的」 */
+    .cl .cl-ord { flex: 0 0 16px; text-align: center; color: #C5D5D0; font-size: 10px; font-family: Consolas, monospace; user-select: none; }
+    /* 回填：正在改的这一行闪一下，改过的留一道绿边 */
+    .cl.editing { background: #FFF6E5; box-shadow: inset 3px 0 0 #F0A93B; border-radius: 4px; }
+    .cl.edited { box-shadow: inset 3px 0 0 #7BC39A; border-radius: 4px; }
+    /* 每步小结卡 */
+    .study-recap { background: #F5FBF7; border: 1px solid #CBE7D5; border-radius: 12px; padding: 11px 14px; animation: msgIn .22s ease both; }
+    .study-recap .sr-tag { font-size: 12.5px; font-weight: 700; color: #2E7D46; margin-bottom: 7px; }
+    .study-recap ul { margin: 0; padding-left: 18px; }
+    .study-recap li { font-size: 12.5px; line-height: 1.85; color: #42514D; }
+    .cl.bad { background: #FDECEC; border-radius: 4px; }
+    .study-run-row { display: flex; align-items: center; gap: 10px; }
+    .study-run-tip { font-size: 12.5px; color: #93A8A3; }
+
+    /* --- 技能点重点 / 难点标记 --- */
+    .lv-tag { flex: 0 0 auto; font-size: 11px; font-weight: 700; border-radius: 5px; padding: 1px 6px; }
+    .lv-key { color: #D9534F; background: #FDEDEB; }
+    .lv-hard { color: #7C5CE0; background: #F1EDFE; }
+    .study-empty { max-width: 860px; margin: 40px auto; text-align: center; color: #93A8A3; font-size: 14px; background: #fff; border-radius: 14px; padding: 36px 20px; box-shadow: 0 8px 24px rgba(63,120,110,.08); }
+    @media (max-width: 900px) {
+        .study-wrap { grid-template-columns: 1fr; }
+        .study-chat { height: 420px; }
+    }
+</style>
+  <script type="module" crossorigin src="/assets/quiz-BnipqC7Q.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/main-DAqb1ZfD.js">
+  <link rel="modulepreload" crossorigin href="/assets/track-BvMyekKT.js">
+  <link rel="modulepreload" crossorigin href="/assets/fab-drag-DYyxxy4e.js">
+  <link rel="stylesheet" crossorigin href="/assets/main-CC0ujKRa.css">
+</head>
+<body class="quiz-body">
+<div id="app" class="quiz-shell" v-cloak>
+    <header class="topbar">
+        <div class="brand course-brand">
+            <div class="course-head-text">
+                <h1 class="course-name">{{ modeTitle }} · {{ sectionMeta.title }}</h1>
+                <p class="course-intro">{{ sectionMeta.crumb }}</p>
+            </div>
+        </div>
+        <div class="right">
+            <div class="quiz-prog" v-if="mode === 'quiz' && started && !finished">
+                <div class="quiz-prog-bar"><i :style="{ width: (answeredCount / total * 100) + '%' }"></i></div>
+                <span class="quiz-prog-txt">{{ answeredCount }} / {{ total }}</span>
+            </div>
+            <button class="link-btn" @click="goCourse">课程地图</button>
+            <span class="who" v-if="student">{{ student.name }}<small>{{ student.stuNo }}</small></span>
+        </div>
+    </header>
+
+    <nav class="assist-tabs">
+        <button class="assist-tab" :class="{ on: mode === 'learn' }" @click="switchMode('learn')"><span class="tab-no">1</span>技能学习</button>
+        <button class="assist-tab" :class="{ on: mode === 'quiz' }" @click="switchMode('quiz')"><span class="tab-no">2</span>理论测评</button>
+    </nav>
+
+    <main class="quiz-main">
+        <div v-if="!student" class="course-gate login-card">
+            <h1>还没有登录</h1>
+            <p class="desc">请先在入口页输入姓名和学号，再开始助学</p>
+            <button class="go" @click="goLogin">去登录</button>
+        </div>
+
+        <!-- ① 技能学习：小V逐行写代码 -->
+        <div v-else-if="mode === 'learn'" class="learn-wrap">
+            <div class="skill-picker" v-if="study.has">
+                <button class="skill-toggle" @click="studyToggleMenu">
+                    <span class="sp-badge">{{ study.skillIndex + 1 }}</span>
+                    <span class="sp-now">
+                        <span class="sp-label">当前技能点</span>
+                        <span class="sp-name">{{ study.skillName }}</span>
+                        <span class="lv-tag" :class="study.skillLevel === '难点' ? 'lv-hard' : 'lv-key'" v-if="study.skillLevel">{{ study.skillLevel }}</span>
+                    </span>
+                    <span class="sp-count">共 {{ study.skills.length }} 个</span>
+                    <span class="sp-caret" :class="{ open: study.menuOpen }">▾</span>
+                </button>
+                <div class="skill-list" v-show="study.menuOpen">
+                    <button v-for="(s, i) in study.skills" :key="s.id" class="skill-item"
+                        :class="{ on: i === study.skillIndex }" @click="studySwitchSkill(i)">
+                        <span class="si-no">{{ i + 1 }}</span>
+                        <span class="si-main">
+                            <span class="si-head">
+                                <span class="si-name">{{ s.name }}</span>
+                                <span class="lv-tag" :class="s.level === '难点' ? 'lv-hard' : 'lv-key'" v-if="s.level">{{ s.level }}</span>
+                            </span>
+                            <span class="si-desc" v-if="s.desc">{{ s.desc }}</span>
+                        </span>
+                        <span class="si-tag" v-if="i === study.skillIndex">学习中</span>
+                    </button>
+                </div>
+            </div>
+            <div class="study-wrap" v-if="study.has">
+                <section class="study-chat">
+                    <div class="chat-head">
+                        <div class="coach-avatar"><img src="images/coach-bot.png" alt="小V老师"></div>
+                        <div class="who">
+                            <div class="name">小V老师</div>
+                            <div class="status"><span class="dot"></span>在线 · 组件教练</div>
+                        </div>
+                        <span class="step-badge">第 {{ study.stepIdx + 1 }} / {{ study.stepCount }} 步</span>
+                    </div>
+
+                    <div class="chat-body" ref="studyChat">
+                        <template v-for="(it, i) in study.feed" :key="i">
+                            <div v-if="it.kind === 'welcome'" class="msg coach-msg">
+                                <div class="study-v">V</div>
+                                <div class="bubble"><div class="msg-text">{{ it._say }}</div></div>
+                            </div>
+                            <div v-else-if="it.kind === 'head'" class="study-step-head">
+                                <span class="sh-no">第 {{ it.step + 1 }} 步</span>{{ it.title }}
+                                <p class="sh-intro" v-if="it.intro">{{ it.intro }}</p>
+                            </div>
+                            <div v-else-if="(it.kind === 'line' || it.kind === 'say') && it.say" class="msg coach-msg study-say">
+                                <div class="study-v">V</div>
+                                <div class="bubble"><div class="msg-text">{{ it._say }}</div></div>
+                            </div>
+                            <div v-else-if="it.kind === 'recap'" class="study-recap">
+                                <div class="sr-tag">这一步记住这几条</div>
+                                <ul><li v-for="(r, ri) in it.items" :key="ri">{{ r }}</li></ul>
+                            </div>
+                            <div v-else-if="it.kind === 'outro'" class="msg coach-msg">
+                                <div class="study-v">V</div>
+                                <div class="bubble outro"><div class="msg-text">{{ it._say }}</div></div>
+                            </div>
+                        </template>
+
+                        <div v-if="study.finished" class="study-done">
+                            <div class="sd-tag">✓ 这个技能点走完了</div>
+                            <div class="sd-btns">
+                                <button class="btn-primary" @click="switchMode('quiz')">去理论测评 →</button>
+                                <button class="btn-ghost" @click="studyReset">从头再看</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="study-ctrl">
+                        <button class="ctrl-btn" :disabled="study.busy || !study.feed.length" @click="studyPrev">← 上一步</button>
+                        <button class="ctrl-btn main" :disabled="study.busy || study.finished" @click="studyToggleAuto">{{ study.auto ? '⏸ 暂停连播' : '▶ 自动连播' }}</button>
+                        <button class="ctrl-btn" :disabled="study.busy || study.finished" @click="studyNext">{{ study.auto ? '连播中…' : '下一步 →' }}</button>
+                        <button class="ctrl-btn" :disabled="study.busy" @click="studyReset">↺</button>
+                    </div>
+                </section>
+
+                <section class="study-code-panel">
+                    <div class="code-card study-code-card">
+                        <div class="code-bar">
+                            <span class="code-name">{{ study.fileTitle }} · HTML 结构</span>
+                            <span class="study-pills">
+                                <button v-for="n in study.stepCount" :key="n" class="pill"
+                                    :class="{ on: study.stepIdx === n - 1 }"
+                                    @click="studyJump(n - 1)">第{{ n }}步</button>
+                            </span>
+                        </div>
+                        <div class="code-lines study-lines ide" ref="studyHtml">
+                            <div v-for="(ln, i) in study.htmlLines" :key="'h' + i" class="cl"
+                                :class="[ln.cls, { dim: ln.dim, cur: ln.cur, edited: ln.edited, editing: ln.editing }]"
+                                :data-lid="ln.lid">
+                                <span class="cl-no">{{ ln.no }}</span>
+                                <span class="cl-ord" v-if="ln.order">{{ ln.order }}</span>
+                                <span class="cl-code" v-html="ln.html"></span>
+                            </div>
+                            <div class="code-anno"></div>
+                        </div>
+                    </div>
+
+                    <div class="code-card study-code-card">
+                        <div class="code-bar">
+                            <span class="code-name">script · 组件代码</span>
+                        </div>
+                        <div class="code-lines study-lines ide js" ref="studyCode">
+                            <div v-for="(ln, i) in study.jsLines" :key="'j' + i" class="cl"
+                                :class="[ln.cls, { dim: ln.dim, cur: ln.cur, edited: ln.edited, editing: ln.editing }]"
+                                :data-lid="ln.lid">
+                                <span class="cl-no">{{ ln.no }}</span>
+                                <span class="cl-ord" v-if="ln.order">{{ ln.order }}</span>
+                                <span class="cl-code" v-html="ln.html"></span>
+                            </div>
+                            <div class="code-anno"></div>
+                        </div>
+                    </div>
+
+                    <div class="study-run-row" v-if="study.runUnlocked && !study.busy">
+                        <button class="btn-primary" @click="studyRun">运行看看</button>
+                        <span class="study-run-tip">下面就是真实运行结果，自己点点打卡按钮试试</span>
+                    </div>
+                    <div class="preview-wrap" v-if="study.previewHtml">
+                        <iframe class="preview" :srcdoc="study.previewHtml" sandbox="allow-scripts"></iframe>
+                    </div>
+                </section>
+            </div>
+            <div v-else class="study-empty">这一小节的技能点剧本还在准备中，先去「理论测评」测一测吧。</div>
+        </div>
+
+        <!-- ② 理论测评（原有聊天式测评） -->
+        <div v-else class="chat-flow" ref="flow">
+            <div class="coach-bar">
+                <div class="coach-avatar"><img src="images/coach-bot.png" alt="小V老师"></div>
+                <div class="coach-meta">
+                    <div class="coach-name">小V老师<span class="coach-tag">理论教练</span></div>
+                    <div class="coach-status"><span class="dot"></span>在线 · {{ sectionMeta.tagline }}</div>
+                </div>
+                <button class="wrong-pill" :class="{ dim: !wrongCount }" @click="goWrong">
+                    {{ wrongCount ? '去巩固题库 · ' + wrongCount + ' 题待巩固' : '去巩固题库 · 0 题待巩固' }}
+                </button>
+            </div>
+
+            <div v-for="m in messages" :key="m.id"
+                 :class="m.kind === 'student' ? 'msg mine' : 'msg coach-msg'">
+                <div v-if="m.kind !== 'student'" class="coach-avatar">V</div>
+
+                <div class="bubble" v-if="m.kind === 'student'">{{ m.text }}</div>
+
+                <div class="bubble" v-else-if="m.kind === 'typing'">
+                    <div class="typing"><span></span><span></span><span></span><em>{{ m.text }}</em></div>
+                </div>
+
+                <div class="bubble" v-else>
+                    <div v-if="m.kind === 'text'" class="msg-text" v-html="m.typing ? fmtPlain(m.text) : fmt(m.text)"></div>
+
+                    <div v-else-if="m.kind === 'question'" class="q-card">
+                        <div class="q-head">
+                            <span class="q-no">第 {{ m.idx + 1 }} 题</span>
+                            <span class="q-topic">{{ m.topicName }}</span>
+                        </div>
+                        <div class="q-stem">{{ m.stem }}</div>
+                        <div class="q-options">
+                            <button v-for="(opt, i) in m.options" :key="i"
+                                    class="opt-btn"
+                                    :class="optClass(m, i)"
+                                    :disabled="m.answered || busy"
+                                    @click="answer(m, i)">
+                                <span class="opt-letter">{{ letters[i] }}</span>
+                                <span class="opt-text">{{ opt }}</span>
+                                <span class="opt-mark" v-if="m.answered && i === m.correctIndex">✓</span>
+                                <span class="opt-mark wrong" v-else-if="m.answered && i === m.chosen">✗</span>
+                            </button>
+                        </div>
+
+                        <div v-if="m.answered" class="q-feedback" :class="m.correct ? 'ok' : 'bad'">
+                            <div class="fb-title">{{ m.correct ? '答对了！' : '这题答错了，正确答案是 ' + letters[m.correctIndex] }}</div>
+                            <div class="fb-explain">{{ m.explain }}</div>
+                            <div v-if="m.hint" class="fb-hint">{{ m.hint }}</div>
+                            <div v-if="!m.correct" class="fb-bank-note">本题已自动收入巩固题库，可稍后去逐题巩固</div>
+                        </div>
+
+                        <div v-if="m.answered && m.correct" class="q-bank-row">
+                            <button v-if="!m.inBank" class="btn-bank" :disabled="busy" @click="addToBank(m)">
+                                这题没底，加入巩固
+                            </button>
+                            <span v-else class="q-bank-done">✓ 已在巩固题库</span>
+                        </div>
+
+                        <div v-if="m.answered && !finished && m.idx === index" class="q-next-row">
+                            <button class="btn-next" :disabled="busy" @click="nextQuestion">下一题 →</button>
+                        </div>
+                    </div>
+
+                    <div v-else-if="m.kind === 'summary'" class="score-card">
+                        <div class="score-top">
+                            <div class="score-num">{{ m.summary.score }}<small>分</small></div>
+                            <div class="score-meta">
+                                <div>答对 {{ m.summary.correctCount }} / {{ m.summary.total }} 题</div>
+                                <div>用时 {{ m.summary.durationSec }} 秒</div>
+                                <div>历史最高 {{ m.summary.best }} 分 · 第 {{ m.summary.attemptCount }} 次测评</div>
+                            </div>
+                        </div>
+
+                        <div v-if="m.summary.diagnosis && m.summary.diagnosis.length" class="diag-box">
+                            <div class="diag-title">薄弱考点</div>
+                            <div v-for="d in m.summary.diagnosis" :key="d.topic" class="diag-item">
+                                <span class="diag-name">{{ d.name }}</span>
+                                <span class="diag-count">错 {{ d.wrongCount }} 题</span>
+                                <span class="diag-review">建议回看：{{ d.review }}</span>
+                            </div>
+                        </div>
+
+                        <div v-if="m.summary.mistakes.length" class="mistake-box">
+                            <div class="mistake-title mk-row">
+                                <span>错题回顾（{{ m.summary.mistakes.length }} 题）</span>
+                                <button class="mk-go" @click="goWrong">去逐题巩固 →</button>
+                            </div>
+                            <div v-for="(mk, i) in m.summary.mistakes" :key="mk.qid" class="mistake-item">
+                                <div class="mk-stem">{{ i + 1 }}. {{ mk.stem }}</div>
+                                <div class="mk-line">你的答案：<span class="bad">{{ mk.yourAnswer }}</span></div>
+                                <div class="mk-line">正确答案：<span class="ok">{{ mk.correctAnswer }}</span></div>
+                                <div class="mk-explain">{{ mk.explain }}</div>
+                            </div>
+                        </div>
+                        <div v-else class="mistake-box perfect">全部答对，没有错题。</div>
+                    </div>
+                </div>
+            </div>
+
+            <div v-if="errorText" class="msg coach-msg">
+                <div class="coach-avatar"><img src="images/coach-bot.png" alt="小V老师"></div>
+                <div class="bubble"><div class="msg-text bad">{{ errorText }}</div></div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="quiz-foot" v-if="mode === 'quiz' && finished">
+        <button class="btn-primary" @click="restart">再测一次</button>
+        <button class="btn-primary" style="background:#C0504A;" @click="goWrong">去巩固题库 →</button>
+        <button class="btn-ghost" v-if="sectionId === 'p3-1'" @click="goTrain">返回助训</button>
+        <button class="btn-ghost" @click="goCourse">返回课程地图</button>
+    </footer>
+</div>
+
+<!-- 小V悬浮答疑球：放在 #app 外，不被 Vue 接管，样式复用 main.css 的教练抽屉 -->
+<div class="coach-hint" id="quizCoachHint">
+    <button class="hint-close" id="quizHintClose" type="button" aria-label="关闭">✕</button>
+    <div class="hint-title">我是 AI 助手小V老师</div>
+    <div class="hint-text">技能点没看懂？点右下角问我，小V结合当前技能点讲。</div>
+</div>
+
+<button class="coach-fab" id="quizCoachFab" type="button" title="和 AI 助手聊聊">
+    <img class="fab-avatar" src="images/coach-bot.png" alt="AI 助手小V老师">
+    <span class="fab-text">
+        <span class="fab-t1">AI 助手 · 小V老师</span>
+        <span class="fab-t2">点我问技能点</span>
+    </span>
+</button>
+
+<div class="coach-drawer" id="quizCoachDrawer">
+    <div class="drawer-head">
+        <div class="coach-face"><img src="images/coach-bot.png" alt="小V老师"></div>
+        <div class="who">
+            <div class="name">小V老师 · AI 助手</div>
+            <div class="status"><span class="dot"></span>在线 · 技能讲解</div>
+        </div>
+        <button class="drawer-close" id="quizCoachClose" type="button">✕</button>
+    </div>
+    <div class="drawer-quick" id="quizQuickChips"></div>
+    <div class="drawer-body" id="quizCoachBody"></div>
+    <div class="drawer-input">
+        <input id="quizCoachDraft" placeholder="技能点没看懂？直接问，例如：这个组件为什么要注册？" maxlength="200">
+        <button class="send-btn" id="quizCoachSend" type="button">发送</button>
+    </div>
+</div>
+
+<script src="/vue.global.js"></script>
+</body>
+</html>

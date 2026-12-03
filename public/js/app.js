@@ -956,7 +956,7 @@
 
             async function renderPreview() {
                 if (!previewFrame.value) return;
-                const r = await Runner.renderInto(level.value, codeA.value, codeB.value, codeC.value, codeD.value, codeE.value, fullCode.value);
+                const r = await window.Runner.renderInto(level.value, codeA.value, codeB.value, codeC.value, codeD.value, codeE.value, fullCode.value);
                 if (!r.ok) toast('代码暂时跑不起来：' + r.message);
             }
 
@@ -990,7 +990,7 @@
                 const lv = level.value;
                 let result;
                 try {
-                    result = await Runner.evaluate(lv, codeA.value, codeB.value, codeC.value, codeD.value, codeE.value, fullCode.value);
+                    result = await window.Runner.evaluate(lv, codeA.value, codeB.value, codeC.value, codeD.value, codeE.value, fullCode.value);
                 } catch (e) {
                     result = { passed: false, checks: [], cases: [], failReason: '评测出错：' + e.message };
                 }
@@ -1243,7 +1243,7 @@
                     return;
                 }
                 await nextTick();
-                if (previewFrame.value) Runner.bind(previewFrame.value);
+                if (previewFrame.value) window.Runner.bind(previewFrame.value);
                 loadCodes();
                 const ok = await refreshProgress();
                 if (!ok) return;

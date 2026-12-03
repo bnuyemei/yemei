@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>第 3 关 · 计算运费</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+        font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+        background: #F7FCFA; color: #3F4A4A; padding: 14px;
+    }
+    .wrap { max-width: 480px; margin: 0 auto; }
+    .panel { background: #fff; border: 1px solid #DFEDE8; border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; }
+    .panel h3 { font-size: 12.5px; color: #3E8F83; letter-spacing: 1px; margin-bottom: 10px; font-weight: 700; }
+    label { display: flex; align-items: center; gap: 7px; font-size: 13px; margin: 7px 0; cursor: pointer; }
+    input[type="number"] { font: inherit; font-size: 13px; padding: 4px 7px; border: 1px solid #C9DED8; border-radius: 6px; outline: none; width: 110px; }
+    input[type="number"]:focus { border-color: #4FA99B; }
+    .row { display: flex; padding: 5px 0; font-size: 13px; }
+    .row .k { width: 78px; color: #93A8A3; flex: 0 0 auto; }
+    .result { color: #E8574F; font-weight: 700; }
+    .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 6px; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+    <div class="panel">
+        <h3>填写寄件信息</h3>
+        <label v-for="t in expressTypes" :key="t.value">
+            <input type="radio" :value="t.value" v-model="expressType" />
+            {{ t.label }}（首重 ¥{{ t.first }} / 续重 ¥{{ t.next }}/kg）
+        </label>
+        <label>
+            预计重量：<input type="number" v-model.number="weight" min="0" step="0.5" placeholder="单位：kg" /> kg
+        </label>
+    </div>
+
+    <div class="panel">
+        <h3>费用面板</h3>
+        <div class="row"><span class="k">运费</span><span class="result" data-check="postage">¥{{ __BLANK_B__ }}</span></div>
+        <p class="tip">不超过 1kg 只收首重；超出部分不足 1kg 也按 1kg 算。</p>
+    </div>
+</div>
+
+<script type="text/plain" id="boot">
+window.onerror = function (msg) {
+    parent.postMessage({ type: "waybill-error", message: String(msg) }, "*");
+};
+const { createApp, ref, computed } = Vue;
+
+createApp({
+    setup() {
+        const expressType = ref("standard");
+        const expressTypes = ref([
+            { value: "standard", label: "标准快递", first: 8, next: 2 },
+            { value: "urgent", label: "加急快递", first: 12, next: 4 },
+            { value: "nextday", label: "次日达", first: 15, next: 5 }
+        ]);
+        const weight = ref(1);
+
+        /*__BLANK_A__*/
+
+        if (typeof postage === "undefined") {
+            window.__test__ = { expressType, expressTypes, weight, postage: { value: "" }, missing: true };
+            return { expressType, expressTypes, weight, postage: "" };
+        }
+        window.__test__ = { expressType, expressTypes, weight, postage };
+        return { expressType, expressTypes, weight, postage };
+    }
+}).mount("#app");
+</script>
+</body>
+</html>

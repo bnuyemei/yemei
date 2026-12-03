@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>小V智学 · 教师工作台</title>
-<link rel="stylesheet" href="/css/main.css?v=52" />
+<link rel="stylesheet" href="/css/main.css" />
 <style>
     body { overflow: auto; }
     .page { max-width: 1180px; margin: 0 auto; padding: 18px 18px 40px; }
@@ -709,9 +709,9 @@
 
 <div id="drawerRoot"></div>
 
-<script src="js/fab-drag.js?v=1"></script>
-<script src="js/page-coach.js?v=3"></script>
-<script>
+<script type="module" src="js/fab-drag.js"></script>
+<script type="module" src="js/page-coach.js"></script>
+<script type="module">
 var pwd = sessionStorage.getItem('teacherPwd') || '';
 var token = sessionStorage.getItem('teacherToken') || '';
 var teacherName = sessionStorage.getItem('teacherName') || '';
@@ -1716,13 +1716,6 @@ async function loadTeacherLearn(id, refresh) {
         body.innerHTML = '<div class="fail">网络异常，请稍后重试</div>';
     }
     if (btn) btn.disabled = false;
-}
-
-function fmtShortTime(v) {
-    if (!v) return '';
-    var d = new Date(v);
-    if (isNaN(d.getTime())) return String(v);
-    return d.toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
 }
 
 function escapeHtml(s) {

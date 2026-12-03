@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>我的成绩 · AI协同前端框架开发实战</title>
-<link rel="stylesheet" href="/css/main.css?v=37" />
+<link rel="stylesheet" href="/css/main.css" />
 <style>
 /* ========== 学生成绩总览 · 独立页面样式 ========== */
 body.grade-page { background: #F3F8F6; min-height: 100vh; overflow: auto; }
@@ -86,7 +86,7 @@ body.grade-page { background: #F3F8F6; min-height: 100vh; overflow: auto; }
     </div>
 </div>
 
-<script>
+<script type="module">
 /* ==================== 常量与工具函数 ==================== */
 var STAR = '<svg viewBox="0 0 24 24" width="14" height="14" focusable="false" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.6l1.2-6.5L2.5 9.5l6.6-.9z" fill="#EFB53C" stroke="#D99F1E" stroke-width="1.2" stroke-linejoin="round"/></svg>';
 var STAR_EMPTY = '<svg viewBox="0 0 24 24" width="14" height="14" focusable="false" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.6l1.2-6.5L2.5 9.5l6.6-.9z" fill="none" stroke="#C6D6D2" stroke-width="1.2" stroke-linejoin="round"/></svg>';
@@ -309,7 +309,7 @@ async function boot() {
 
 boot();
 </script>
-<script>
+<script type="module">
 /* 小V悬浮球：感知当前 Tab 与成绩数据，支持自由提问 */
 window.PAGE_COACH = {
     key: 'grade',
@@ -342,7 +342,7 @@ window.PAGE_COACH = {
     ]
 };
 </script>
-<script src="js/fab-drag.js?v=1"></script>
-<script src="js/page-coach.js?v=3"></script>
+<script type="module" src="js/fab-drag.js"></script>
+<script type="module" src="js/page-coach.js"></script>
 </body>
 </html>

@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>学情分析 · AI协同前端框架开发实战</title>
+<style>
+/* ========== 学情分析 · 独立页面样式（与成绩总览同一色系） ========== */
+body.learn-page { background: #F3F8F6; min-height: 100vh; overflow: auto; }
+.learn-shell { max-width: 880px; margin: 0 auto; padding: 24px 20px 60px; }
+
+/* 登录门禁 */
+.learn-gate { text-align: center; padding: 80px 20px; }
+.learn-gate h1 { font-size: 22px; color: #2F4F49; margin: 0 0 12px; }
+.learn-gate .desc { color: #6C847D; margin-bottom: 24px; }
+
+/* 顶部标题栏 */
+.learn-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; flex-wrap: wrap; gap: 8px; }
+.learn-top h2 { margin: 0; font-size: 20px; color: #2F4F49; font-weight: 700; }
+.learn-top .who { font-size: 13px; color: #6C847D; }
+
+/* 汇总条 */
+.learn-summary { background: linear-gradient(135deg, #3E8F83, #4DB8A7); color: #fff; border-radius: 14px; padding: 18px 22px; margin-bottom: 20px; box-shadow: 0 4px 16px rgba(62,143,131,.22); }
+.learn-summary .ls-label { font-size: 12.5px; opacity: .9; letter-spacing: .5px; }
+.learn-summary .ls-nums { font-size: 20px; font-weight: 700; margin-top: 6px; line-height: 1.5; }
+
+/* 区块 */
+.learn-section { background: #fff; border-radius: 14px; padding: 20px 22px; box-shadow: 0 2px 10px rgba(16,34,31,.04); border: 1px solid #E8EFEC; margin-bottom: 18px; }
+.learn-section-title { font-size: 15px; font-weight: 700; color: #2F4F49; padding-bottom: 10px; margin-bottom: 14px; border-bottom: 2px solid #3E8F83; display: flex; align-items: center; gap: 8px; }
+.learn-section-title .badge { margin-left: auto; font-size: 12px; font-weight: 500; color: #3E8F83; background: #E7F4F1; padding: 2px 10px; border-radius: 10px; }
+.learn-tip { font-size: 12px; color: #93A8A3; margin-top: 10px; line-height: 1.6; }
+
+/* 雷达 + 图例 */
+.radar-wrap { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+.radar-legend { flex: 1; min-width: 240px; }
+.radar-legend-item { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px dashed #E3EEE9; }
+.radar-legend-item:last-child { border-bottom: none; }
+.radar-legend-item .dot { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+.radar-legend-item .nm { font-size: 13.5px; color: #2F4F49; font-weight: 600; width: 62px; flex: none; }
+.radar-legend-item .bar { flex: 1; height: 8px; background: #EEF4F2; border-radius: 4px; overflow: hidden; }
+.radar-legend-item .bar i { display: block; height: 100%; border-radius: 4px; }
+.radar-legend-item .val { font-size: 14px; font-weight: 700; color: #3E8F83; width: 40px; text-align: right; flex: none; }
+.radar-legend-item .desc { font-size: 11.5px; color: #93A8A3; }
+
+/* 走势图 */
+.trend-svg { width: 100%; height: auto; display: block; }
+
+/* 知识点掌握 */
+.quiz-sec { margin-bottom: 16px; }
+.quiz-sec:last-child { margin-bottom: 0; }
+.quiz-sec-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; }
+.quiz-sec-head .nm { font-size: 14px; font-weight: 700; color: #2F4F49; }
+.quiz-sec-head .meta { font-size: 12px; color: #93A8A3; }
+.topic-row { display: flex; align-items: center; gap: 10px; padding: 5px 0; }
+.topic-row .nm { font-size: 12.5px; color: #5A6E69; width: 150px; flex: none; text-align: right; }
+.topic-row .bar { flex: 1; height: 10px; background: #EEF4F2; border-radius: 5px; overflow: hidden; }
+.topic-row .bar i { display: block; height: 100%; border-radius: 5px; transition: width .4s; }
+.topic-row .txt { font-size: 11.5px; color: #93A8A3; width: 110px; flex: none; }
+
+/* 错题分布 */
+.wrong-bar-row { display: flex; align-items: center; gap: 10px; padding: 4px 0; }
+.wrong-bar-row .nm { font-size: 12.5px; color: #5A6E69; width: 150px; flex: none; text-align: right; }
+.wrong-bar-row .bar { flex: 1; height: 10px; background: #EEF4F2; border-radius: 5px; overflow: hidden; }
+.wrong-bar-row .bar i { display: block; height: 100%; background: #D9776C; border-radius: 5px; }
+.wrong-bar-row .txt { font-size: 11.5px; color: #93A8A3; width: 110px; flex: none; }
+
+/* 闯关表现 */
+.train-card { background: #F6FAF8; border-radius: 10px; padding: 14px 16px; margin-bottom: 10px; border: 1px solid #E3EEE9; }
+.train-card-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.train-card-head .nm { font-size: 14px; font-weight: 700; color: #2F4F49; }
+.train-card-head .meta { font-size: 12px; color: #93A8A3; }
+.train-star-bar { margin-top: 10px; height: 10px; background: #EEF4F2; border-radius: 5px; overflow: hidden; }
+.train-star-bar i { display: block; height: 100%; background: linear-gradient(90deg, #EFB53C, #F5C96B); border-radius: 5px; }
+.fail-chips { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; }
+.fail-chip { font-size: 11.5px; color: #C0504A; background: #FDEEEC; border-radius: 8px; padding: 3px 10px; }
+
+/* ===== 折叠/展开通用 ===== */
+.fold-row { display: flex; align-items: center; gap: 10px; padding: 9px 4px; cursor: pointer; border-radius: 8px; transition: background .15s; }
+.fold-row:hover { background: #F1F7F4; }
+.chev-svg { width: 14px; height: 14px; flex: none; color: #93A8A3; transition: transform .2s; }
+.fold-row.open .chev-svg { transform: rotate(90deg); }
+.fold-body { display: none; padding: 6px 0 4px 14px; }
+.fold-body.open { display: block; }
+
+/* 薄弱知识点 Top5 */
+.weak-head { font-size: 13px; font-weight: 700; color: #C0504A; margin: 4px 0 8px; }
+.weak-list { margin-bottom: 4px; }
+.weak-item { display: flex; align-items: center; gap: 10px; padding: 6px 0; }
+.weak-item .rank { width: 20px; font-size: 12px; font-weight: 700; color: #D9776C; flex: none; text-align: center; }
+.weak-item .nm { font-size: 12.5px; color: #2F4F49; width: 150px; flex: none; }
+.weak-item .bar { flex: 1; height: 10px; background: #EEF4F2; border-radius: 5px; overflow: hidden; }
+.weak-item .bar i { display: block; height: 100%; border-radius: 5px; }
+.weak-item .txt { font-size: 11.5px; color: #93A8A3; width: 116px; flex: none; }
+.weak-item .sec-tag { font-size: 11px; color: #6C847D; background: #EEF4F2; border-radius: 6px; padding: 2px 8px; flex: none; white-space: nowrap; }
+.weak-more { text-align: right; padding: 2px 0 0; }
+.weak-more a { font-size: 12px; color: #3E8F83; text-decoration: none; }
+.weak-more a:hover { text-decoration: underline; }
+
+/* 小节筛选下拉（与巩固题库一致） */
+.sec-filter-bar { display: flex; align-items: center; gap: 8px; margin: 12px 0 8px; flex-wrap: wrap; }
+.sec-filter-bar .lbl { font-size: 12.5px; color: #6C847D; }
+.sec-select { font-size: 12.5px; color: #2F4F49; border: 1px solid #CFE0DA; background: #fff; border-radius: 8px; padding: 5px 10px; cursor: pointer; outline: none; max-width: 280px; }
+.sec-select:focus { border-color: #3E8F83; }
+
+/* 知识点小节折叠行 */
+.quiz-fold .nm { font-size: 13.5px; font-weight: 700; color: #2F4F49; flex: none; min-width: 110px; }
+.quiz-fold .meta { font-size: 12px; color: #93A8A3; flex: none; }
+.quiz-fold .bar { flex: 1; height: 8px; background: #EEF4F2; border-radius: 4px; overflow: hidden; max-width: 180px; }
+.quiz-fold .bar i { display: block; height: 100%; border-radius: 4px; }
+.quiz-fold .val { font-size: 12.5px; font-weight: 700; color: #3E8F83; width: 40px; text-align: right; flex: none; }
+.quiz-fold .tag-empty { font-size: 11.5px; color: #B7C5C1; }
+
+/* 闯关总进度 + 分组 */
+.train-total { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.train-total .txt { font-size: 13px; color: #2F4F49; font-weight: 600; white-space: nowrap; }
+.train-total .bar { flex: 1; height: 12px; background: #EEF4F2; border-radius: 6px; overflow: hidden; }
+.train-total .bar i { display: block; height: 100%; background: linear-gradient(90deg, #EFB53C, #F5C96B); border-radius: 6px; }
+.train-total .num { font-size: 13px; color: #3E8F83; font-weight: 700; white-space: nowrap; }
+.train-group-title { font-size: 13px; font-weight: 700; color: #2F4F49; margin: 14px 0 8px; display: flex; align-items: center; gap: 8px; }
+.train-group-title .cnt { font-size: 11.5px; font-weight: 500; color: #93A8A3; background: #F1F7F4; padding: 1px 8px; border-radius: 10px; }
+.train-summary-row { display: flex; align-items: center; gap: 10px; padding: 9px 12px; background: #F6FAF8; border: 1px solid #E3EEE9; border-radius: 10px; margin-bottom: 6px; cursor: pointer; }
+.train-summary-row:hover { background: #EFF6F2; }
+.train-summary-row .nm { font-size: 13px; font-weight: 600; color: #2F4F49; flex: 1; }
+.train-summary-row .meta { font-size: 12px; color: #93A8A3; white-space: nowrap; }
+.train-summary-row.open .chev-svg { transform: rotate(90deg); }
+.train-detail-wrap { display: none; }
+.train-detail-wrap.open { display: block; }
+.train-detail-wrap .train-card { margin-top: 2px; }
+
+/* 学习习惯 */
+.habit-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.habit-cell { background: #F6FAF8; border: 1px solid #E3EEE9; border-radius: 10px; padding: 12px 14px; }
+.habit-cell .k { font-size: 12px; color: #93A8A3; }
+.habit-cell .v { font-size: 18px; font-weight: 700; color: #2F4F49; margin-top: 4px; }
+.habit-cell .v small { font-size: 12px; font-weight: 500; color: #93A8A3; }
+
+/* 活跃日历 */
+.activity-strip { display: flex; gap: 5px; margin-top: 14px; flex-wrap: wrap; }
+.activity-cell { width: 30px; text-align: center; }
+.activity-cell i { display: block; height: 26px; border-radius: 7px; background: #EEF4F2; }
+.activity-cell i.on { background: #3E8F83; }
+.activity-cell span { font-size: 9.5px; color: #93A8A3; display: block; margin-top: 3px; }
+
+/* AI 学习建议卡 */
+.ai-card { border: 1.5px solid #D8CFF5; background: linear-gradient(160deg, #FBFAFF, #F5F3FD); border-radius: 14px; padding: 20px 22px; box-shadow: 0 2px 10px rgba(107,91,210,.08); }
+.ai-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.ai-avatar { width: 34px; height: 34px; border-radius: 50%; background: #6B5BD2; color: #fff; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex: none; }
+.ai-head .t { font-size: 15px; font-weight: 700; color: #4A3E9E; }
+.ai-head .sub { font-size: 11.5px; color: #9A93C4; margin-top: 2px; }
+.ai-refresh { margin-left: auto; border: 1px solid #6B5BD2; background: #fff; color: #6B5BD2; font-size: 12.5px; border-radius: 20px; padding: 6px 14px; cursor: pointer; transition: all .15s; }
+.ai-refresh:hover { background: #6B5BD2; color: #fff; }
+.ai-refresh:disabled { opacity: .5; cursor: wait; }
+.ai-block { background: rgba(255,255,255,.75); border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; border: 1px solid #E6E2F7; }
+.ai-block-title { font-size: 13px; font-weight: 700; color: #4A3E9E; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+.ai-block ul { margin: 0; padding-left: 20px; }
+.ai-block li { font-size: 13px; color: #4A4660; line-height: 1.8; }
+.ai-block p { margin: 0; font-size: 13px; color: #4A4660; line-height: 1.8; }
+.ai-outlook { font-size: 13px; color: #6B5BD2; text-align: center; padding: 8px 0 2px; font-weight: 600; }
+.ai-action-link { color: #4A3E9E; text-decoration: none; border-bottom: 1px dashed #B9AFF0; }
+.ai-action-link:hover { color: #2F2680; border-bottom-style: solid; }
+.ai-action-link .go {
+    display: inline-block; margin-left: 6px; padding: 1px 9px;
+    border-radius: 999px; background: #6B5BD2; color: #fff;
+    font-size: 11.5px; font-weight: 700; white-space: nowrap;
+    border: 1px solid #5B4BC4;
+}
+.ai-action-link:hover .go { background: #5745C9; border-color: #4C3BB8; }
+.ai-loading { text-align: center; padding: 26px 10px; color: #6B5BD2; font-size: 13.5px; }
+.ai-loading .spin { display: inline-block; width: 16px; height: 16px; border: 2px solid #D8CFF5; border-top-color: #6B5BD2; border-radius: 50%; animation: learnspin 0.9s linear infinite; vertical-align: -3px; margin-right: 8px; }
+@keyframes learnspin { to { transform: rotate(360deg); } }
+.ai-empty { text-align: center; padding: 22px 10px; color: #93A8A3; font-size: 13px; line-height: 1.7; }
+
+/* 空态 / 加载 */
+.learn-empty { text-align: center; padding: 32px 0; color: #93A8A3; font-size: 13px; }
+.learn-loading { text-align: center; padding: 48px 0; color: #3E8F83; font-size: 14px; }
+
+/* 响应式 */
+@media (max-width: 600px) {
+    .learn-shell { padding: 16px 14px 40px; }
+    .learn-summary { padding: 16px; }
+    .learn-summary .ls-nums { font-size: 16px; }
+    .learn-section { padding: 16px 14px; }
+    .topic-row .nm, .wrong-bar-row .nm { width: 108px; font-size: 11.5px; }
+    .topic-row .txt, .wrong-bar-row .txt { width: 86px; }
+    .weak-item .nm { width: 108px; font-size: 11.5px; }
+    .weak-item .sec-tag { display: none; }
+    .quiz-fold .bar { max-width: 110px; }
+    .activity-cell { width: 22px; }
+    .activity-cell i { height: 20px; }
+}
+</style>
+  <script type="module" crossorigin src="/assets/learn-yh8-qRKp.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/main-DAqb1ZfD.js">
+  <link rel="modulepreload" crossorigin href="/assets/fab-drag-DYyxxy4e.js">
+  <link rel="modulepreload" crossorigin href="/assets/page-coach-CsLJoN1P.js">
+  <link rel="modulepreload" crossorigin href="/assets/track-BvMyekKT.js">
+  <link rel="stylesheet" crossorigin href="/assets/main-CC0ujKRa.css">
+</head>
+<body class="learn-page">
+
+<div class="learn-shell">
+    <div class="learn-top">
+        <h2>🧭 我的学情分析</h2>
+        <div style="display:flex;gap:8px;">
+            <a class="link-btn" href="/grade.html">📊 我的成绩</a>
+            <a class="link-btn" href="/course.html">← 返回课程地图</a>
+        </div>
+    </div>
+
+    <div id="learnMain">
+        <div class="learn-loading">加载中…</div>
+    </div>
+</div>
+
+</body>
+</html>

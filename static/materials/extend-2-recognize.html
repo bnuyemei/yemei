@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="utf-8" />
+    <title>拓学素材② 快递寄件单 · 信息智能识别</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            background: linear-gradient(135deg, #eef3fb 0%, #f7f9fc 100%);
+            padding: 24px 16px;
+            color: #2c3e50;
+        }
+
+        #app {
+            max-width: 1080px;
+            margin: 0 auto;
+        }
+
+        .page-title {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .page-title h1 {
+            font-size: 24px;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        .page-title p {
+            margin-top: 6px;
+            font-size: 13px;
+            color: #8a95a5;
+        }
+
+        .layout {
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 6px 20px rgba(64, 92, 140, .08);
+            padding: 22px 24px;
+        }
+
+        .form-card {
+            flex: 1 1 auto;
+            min-width: 0;
+        }
+
+        .preview-card {
+            flex: 0 0 340px;
+        }
+
+        .card h2 {
+            font-size: 16px;
+            margin-bottom: 4px;
+        }
+
+        .card .sub {
+            font-size: 12px;
+            color: #9aa4b2;
+            margin-bottom: 18px;
+        }
+
+        .group {
+            padding: 14px 0;
+            border-top: 1px dashed #e6ebf2;
+        }
+
+        .group:first-of-type {
+            border-top: none;
+            padding-top: 0;
+        }
+
+        .group-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #4a5a70;
+            margin-bottom: 10px;
+        }
+
+        .row {
+            display: flex;
+            gap: 12px;
+        }
+
+        .field {
+            flex: 1;
+            margin-bottom: 12px;
+        }
+
+        .field:last-child {
+            margin-bottom: 0;
+        }
+
+        .field label {
+            display: block;
+            font-size: 12px;
+            color: #7c8798;
+            margin-bottom: 6px;
+        }
+
+        input[type="text"],
+        input[type="tel"],
+        input[type="number"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 9px 11px;
+            font-size: 13px;
+            font-family: inherit;
+            color: #2c3e50;
+            background: #f8fafc;
+            border: 1px solid #dfe6ef;
+            border-radius: 7px;
+            outline: none;
+            transition: all .2s;
+        }
+
+        input[type="text"]:focus,
+        input[type="tel"]:focus,
+        input[type="number"]:focus,
+        select:focus,
+        textarea:focus {
+            background: #fff;
+            border-color: #6d9ef7;
+            box-shadow: 0 0 0 3px rgba(109, 158, 247, .15);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 66px;
+        }
+
+        select[multiple] {
+            height: 92px;
+            padding: 6px;
+        }
+
+        select[multiple] option {
+            padding: 4px 6px;
+            border-radius: 4px;
+        }
+
+        .choice-line {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+            align-items: center;
+        }
+
+        .choice {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            cursor: pointer;
+            color: #3d4b5f;
+        }
+
+        .choice input {
+            accent-color: #4f86f7;
+            cursor: pointer;
+        }
+
+        .opt-hint {
+            display: inline-block;
+            margin-left: 6px;
+            font-size: 11px;
+            color: #b0b9c6;
+        }
+
+        /* 智能识别模块 */
+        .smart-card {
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #f6faff 0%, #fdfdff 100%);
+            border: 1px solid #dbe8ff;
+        }
+
+        .smart-card h2 {
+            color: #3f6fdd;
+        }
+
+        .smart-card textarea {
+            min-height: 84px;
+        }
+
+        /* 示例文字调浅，避免被误认为已经填好的内容 */
+        .smart-card textarea::placeholder {
+            color: #c3ccd8;
+        }
+
+        .parse-tip {
+            margin-top: 6px;
+            min-height: 16px;
+            font-size: 11px;
+            line-height: 1.5;
+            color: #b0b9c6;
+            word-break: break-all;
+        }
+
+        .parse-tip.ok {
+            color: #2ea86a;
+        }
+
+        /* 面单预览 */
+        .waybill {
+            position: relative;
+            border: 2px dashed #cdd9ea;
+            border-radius: 10px;
+            padding: 16px;
+            background: repeating-linear-gradient(45deg, #fbfdff, #fbfdff 8px, #f6f9ff 8px, #f6f9ff 16px);
+        }
+
+        .waybill-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #dfe8f5;
+            margin-bottom: 12px;
+        }
+
+        .waybill-head .brand {
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: #4f86f7;
+        }
+
+        .waybill-head .tag {
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 10px;
+            background: #e8f0fe;
+            color: #4f86f7;
+        }
+
+        .wb-row {
+            display: flex;
+            font-size: 12px;
+            line-height: 1.9;
+        }
+
+        .wb-row .k {
+            flex: 0 0 74px;
+            color: #93a0b2;
+        }
+
+        .wb-row .v {
+            flex: 1;
+            color: #2c3e50;
+            word-break: break-all;
+        }
+
+        .wb-row .v.empty {
+            color: #c3ccd8;
+        }
+
+        .wb-block {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed #dfe8f5;
+        }
+
+        .chip {
+            display: inline-block;
+            font-size: 11px;
+            padding: 2px 8px;
+            margin: 2px 4px 2px 0;
+            border-radius: 10px;
+            background: #eef3fe;
+            color: #4f86f7;
+        }
+
+        .bar-code {
+            margin-top: 14px;
+            height: 34px;
+            background: repeating-linear-gradient(90deg, #2c3e50 0 2px, transparent 2px 4px, #2c3e50 4px 5px, transparent 5px 9px, #2c3e50 9px 12px, transparent 12px 15px);
+            border-radius: 3px;
+            opacity: .75;
+        }
+
+        .bar-code-tip {
+            text-align: center;
+            font-size: 10px;
+            letter-spacing: 3px;
+            color: #9aa4b2;
+            margin-top: 4px;
+        }
+
+        .empty-tip {
+            font-size: 12px;
+            color: #b6bfcc;
+            padding: 8px 0;
+        }
+
+        /* 费用明细面板 */
+        .fee-panel {
+            margin-top: 14px;
+            padding: 12px 14px;
+            background: #fff;
+            border: 1px solid #e3ebf5;
+            border-radius: 10px;
+        }
+
+        .fee-panel h3 {
+            font-size: 13px;
+            color: #4a5a70;
+            margin-bottom: 8px;
+        }
+
+        .fee-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            line-height: 2;
+        }
+
+        .fee-row .k {
+            color: #93a0b2;
+        }
+
+        .fee-row .v {
+            color: #2c3e50;
+            font-weight: 600;
+        }
+
+        .fee-row.total {
+            border-top: 1px dashed #dfe8f5;
+            margin-top: 6px;
+            padding-top: 6px;
+            font-size: 14px;
+        }
+
+        .fee-row.total .v {
+            color: #d9694f;
+            font-size: 18px;
+        }
+
+        .fee-note {
+            font-size: 11px;
+            color: #b0b9c6;
+            margin-bottom: 4px;
+        }
+
+        .fee-status {
+            margin-top: 8px;
+            font-size: 12px;
+            padding: 6px 10px;
+            border-radius: 7px;
+            line-height: 1.6;
+        }
+
+        .fee-status.ok {
+            background: #e9f7ef;
+            color: #2ea86a;
+        }
+
+        .fee-status.warn {
+            background: #fdf3f0;
+            color: #d9694f;
+        }
+
+        @media (max-width: 860px) {
+            .layout {
+                flex-direction: column;
+            }
+
+            .preview-card {
+                flex: 1 1 auto;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="app">
+        <div class="page-title">
+            <h1>📦 快递寄件单（信息智能识别 · 拓学二）</h1>
+            <p>整段快递信息粘贴进来就自动拆分填表，右边的面单和费用仍由计算属性实时算出来</p>
+            <p style="margin-top:8px; font-size:12px; color:#d9694f;">本文件共四处 TODO（寄件识别、收件识别、两条识别提示），写完保存刷新即可看到效果。如果页面空白，说明同目录缺 vue.global.js。</p>
+        </div>
+
+        <!-- ============ 智能识别：粘贴文本自动拆分 ============ -->
+        <div class="card smart-card">
+            <h2>🪄 智能识别（粘贴「姓名，电话，地址」自动拆分填表）</h2>
+            <p class="sub">用逗号分隔，顺序固定：姓名，电话，地址；填完自己核对一下</p>
+
+            <div class="row">
+                <div class="field">
+                    <label>寄件信息</label>
+                    <textarea v-model="senderText" placeholder="张伟，13800138000，广东省深圳市南山区科技园"></textarea>
+                    <p class="parse-tip" :class="{ ok: senderTip }">{{ senderTip || '等待粘贴寄件信息…' }}</p>
+                </div>
+                <div class="field">
+                    <label>收件信息</label>
+                    <textarea v-model="receiverText" placeholder="李娜，13900139000，浙江省杭州市西湖区文一路"></textarea>
+                    <p class="parse-tip" :class="{ ok: receiverTip }">{{ receiverTip || '等待粘贴收件信息…' }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="layout">
+            <!-- ============ 左：填写表单 ============ -->
+            <div class="card form-card">
+                <h2>✍️ 填写寄件信息</h2>
+                <p class="sub">表单里改什么，右边面单和费用就变什么</p>
+
+                <!-- 文本框 -->
+                <div class="group">
+                    <div class="group-title">1. 寄件信息（文本框）</div>
+                    <div class="row">
+                        <div class="field">
+                            <label>寄件人姓名</label>
+                            <input type="text" v-model.trim="sender.name" placeholder="请输入姓名" />
+                        </div>
+                        <div class="field">
+                            <label>寄件人电话</label>
+                            <input type="tel" v-model.trim="sender.phone" placeholder="请输入手机号" />
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label>寄件地址</label>
+                        <input type="text" v-model.trim="sender.address" placeholder="省 / 市 / 区 / 详细地址" />
+                    </div>
+                </div>
+
+                <!-- 文本框 + 单选按钮 + 下拉列表 -->
+                <div class="group">
+                    <div class="group-title">2. 收件信息（文本框 / 单选按钮 / 下拉列表）</div>
+                    <div class="row">
+                        <div class="field">
+                            <label>收件人姓名</label>
+                            <input type="text" v-model.trim="receiver.name" placeholder="请输入姓名" />
+                        </div>
+                        <div class="field">
+                            <label>收件人电话</label>
+                            <input type="tel" v-model.trim="receiver.phone" placeholder="请输入手机号" />
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="field">
+                            <label>目的地省份</label>
+                            <!-- 单选下拉列表：v-model 绑定一个字符串 -->
+                            <select v-model="receiver.province">
+                                <option value="">请选择省份</option>
+                                <option v-for="p in provinces" :key="p" :value="p">{{ p }}</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label>收件地址</label>
+                            <input type="text" v-model.trim="receiver.address" placeholder="市 / 区 / 街道 / 门牌号" />
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label>快递类型（单选按钮，只能选一个，选不同类型运费不同）</label>
+                        <div class="choice-line">
+                            <label class="choice" v-for="t in expressTypes" :key="t.value">
+                                <input type="radio" name="expressType" :value="t.value" v-model="expressType" />
+                                {{ t.label }}<span class="opt-hint">{{ t.tip }} · 首重 ¥{{ t.first }} / 续重 ¥{{ t.next }}/kg</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 复选框 -->
+                <div class="group">
+                    <div class="group-title">3. 物品（复选框 / 多选下拉 / number 修饰符 / 布尔值）</div>
+                    <div class="field">
+                        <label>物品类型（复选框，可多选，v-model 绑定数组）</label>
+                        <div class="choice-line">
+                            <label class="choice" v-for="item in itemOptions" :key="item">
+                                <input type="checkbox" :value="item" v-model="items" />
+                                {{ item }}
+                            </label>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label>预计重量（number 修饰符，自动转成数字，影响运费）</label>
+                        <input type="number" v-model.number="weight" min="0" step="0.5" placeholder="单位：kg" />
+                    </div>
+                    <div class="field">
+                        <label>增值服务（下拉列表多选，按住 Ctrl 可多选，每项服务单独计费；送货上门属基本服务，不另收费）</label>
+                        <!-- 多选下拉列表：v-model 绑定数组 -->
+                        <select multiple v-model="extraServices">
+                            <option v-for="s in serviceOptions" :key="s.name" :value="s.name">{{ s.name }}（¥{{ s.price }}）</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label class="choice">
+                            <!-- 单个复选框：v-model 绑定布尔值 -->
+                            <input type="checkbox" v-model="agree" />
+                            我已阅读并同意《保价服务条款》（单个复选框，绑定 true / false）
+                        </label>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ============ 右：面单预览 ============ -->
+            <div class="card preview-card">
+                <h2>🧾 面单预览</h2>
+                <p class="sub">面单字段来自 v-model 绑定值，费用由计算属性实时算出</p>
+
+                <div class="waybill">
+                    <div class="waybill-head">
+                        <span class="brand">📮 飞速快递</span>
+                        <!-- 计算属性：模板里直接写名字，不用加括号 -->
+                        <span class="tag">{{ typeLabel }}</span>
+                    </div>
+
+                    <div class="wb-row">
+                        <span class="k">寄件人</span>
+                        <span class="v" :class="{ empty: !sender.name }">{{ sender.name || '未填写' }}</span>
+                    </div>
+                    <div class="wb-row">
+                        <span class="k">寄件电话</span>
+                        <span class="v" :class="{ empty: !sender.phone }">{{ sender.phone || '未填写' }}</span>
+                    </div>
+                    <div class="wb-row">
+                        <span class="k">寄件地址</span>
+                        <span class="v" :class="{ empty: !sender.address }">{{ sender.address || '未填写' }}</span>
+                    </div>
+
+                    <div class="wb-block">
+                        <div class="wb-row">
+                            <span class="k">收件人</span>
+                            <span class="v" :class="{ empty: !receiver.name }">{{ receiver.name || '未填写' }}</span>
+                        </div>
+                        <div class="wb-row">
+                            <span class="k">收件电话</span>
+                            <span class="v" :class="{ empty: !receiver.phone }">{{ receiver.phone || '未填写' }}</span>
+                        </div>
+                        <div class="wb-row">
+                            <span class="k">目的地</span>
+                            <!-- 计算属性：省份 + 地址的拼接逻辑抽到了 script 里 -->
+                            <span class="v" :class="{ empty: !receiver.province }">{{ destAddress }}</span>
+                        </div>
+                    </div>
+
+                    <div class="wb-block">
+                        <div class="wb-row">
+                            <span class="k">物品类型</span>
+                            <span class="v">
+                                <span v-if="items.length === 0" style="color:#c3ccd8">未选择</span>
+                                <span class="chip" v-for="item in items" :key="item">{{ item }}</span>
+                            </span>
+                        </div>
+                        <div class="wb-row">
+                            <span class="k">重量</span>
+                            <span class="v">{{ weight > 0 ? weight + ' kg' : '未填写' }}</span>
+                        </div>
+                        <div class="wb-row">
+                            <span class="k">增值服务</span>
+                            <span class="v">
+                                <span v-if="extraServices.length === 0" style="color:#c3ccd8">未选择</span>
+                                <span class="chip" v-for="s in extraServices" :key="s">{{ s }}</span>
+                            </span>
+                        </div>
+                        <div class="wb-row">
+                            <span class="k">条款</span>
+                            <span class="v">
+                                <span v-if="agree" style="color:#2ea86a">✅ 已同意保价条款</span>
+                                <span v-else style="color:#d9694f">⚠️ 未同意保价条款</span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="bar-code"></div>
+                    <div class="bar-code-tip">SF 1234 5678 9012</div>
+                </div>
+
+                <!-- 费用明细：下面所有数据都是计算属性现算出来的 -->
+                <div class="fee-panel">
+                    <h3>💰 费用明细</h3>
+                    <div class="fee-row">
+                        <span class="k">运费</span>
+                        <span class="v">¥{{ postage.toFixed(2) }}</span>
+                    </div>
+                    <div class="fee-note">{{ postageDetail }}</div>
+                    <div class="fee-row" v-if="serviceFee > 0">
+                        <span class="k">增值服务</span>
+                        <span class="v">¥{{ serviceFee.toFixed(2) }}</span>
+                    </div>
+                    <div class="fee-row total">
+                        <span class="k">预计总费用</span>
+                        <span class="v">¥{{ totalFee.toFixed(2) }}</span>
+                    </div>
+                    <!-- <div class="fee-status ok" v-if="formValid">✅ 信息填写完整，可以下单</div>
+                    <div class="fee-status warn" v-else>还差 {{ missingFields.length }} 项：{{ missingFields.join('、') }}</div> -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="./vue.global.js"></script>
+    <script>
+        if (!window.Vue) { document.write('<script src="../vue.global.js"><\/script>'); }
+    </script>
+    <script>
+        const { createApp, ref, computed, watch } = Vue;
+
+        createApp({
+            setup() {
+                // 文本框：寄件人信息
+                const sender = ref({
+                    name: "",
+                    phone: "",
+                    address: ""
+                });
+
+                // 文本框 + 下拉列表：收件人信息
+                const receiver = ref({
+                    name: "",
+                    phone: "",
+                    province: "",
+                    address: ""
+                });
+
+                // 下拉列表的数据源
+                const provinces = ref(["广东省", "浙江省", "江苏省", "四川省", "北京市", "上海市"]);
+
+                // 单选按钮：快递类型（绑定字符串），每种类型带首重 / 续重价格
+                const expressType = ref("standard");
+                const expressTypes = ref([
+                    { value: "standard", label: "标准快递", tip: "3-4 天", first: 8, next: 2 },
+                    { value: "urgent", label: "加急快递", tip: "1-2 天", first: 12, next: 4 },
+                    { value: "nextday", label: "次日达", tip: "次日送达", first: 15, next: 5 }
+                ]);
+
+                // 复选框：物品类型（绑定数组）
+                const items = ref(["文件"]);
+                const itemOptions = ref(["文件", "数码产品", "易碎品", "生鲜", "衣物", "日用品"]);
+
+                // 多选下拉列表：增值服务（名称和价格放在同一个对象里）
+                const extraServices = ref([]);
+                const serviceOptions = ref([
+                    { name: "签收回执", price: 3 },
+                    { name: "包装服务", price: 5 },
+                    { name: "代收货款", price: 8 },
+                    { name: "定时配送", price: 4 }
+                ]);
+
+                // number 修饰符：自动把输入转成数字
+                const weight = ref(1);
+
+                // 单个复选框：绑定布尔值
+                const agree = ref(false);
+
+                // ========== 智能识别区（本次拓学新增）==========
+                // 两个文本域里用户粘贴的原始文本
+                const senderText = ref("");
+                const receiverText = ref("");
+
+                // TODO ① 寄件识别：把 senderText 按逗号拆成 姓名 / 电话 / 地址
+                // 步骤提示：
+                //   1. 先统一逗号：senderText.value.replace(/,/g, "，")
+                //   2. 再用 split("，") 拆成数组 parts
+                //   3. 依次取 parts[0]、parts[1]、parts[2]，每段都 trim() 去掉首尾空格
+                //   4. 没取到的段落要给空字符串 ""，否则模板里会显示 undefined
+                const senderInfo = computed(function() {
+                    return { name: "", phone: "", address: "" };
+                });
+
+                // TODO ② 收件识别：规则和寄件完全一样，数据源换成 receiverText
+                const receiverInfo = computed(function() {
+                    return { name: "", phone: "", address: "" };
+                });
+
+                // TODO ③ 寄件提示：三段都为空就返回 ""，否则拼成
+                // 「已识别：姓名 xxx / 电话 xxx / 地址 xxx」
+                // 要求：只能引用 senderInfo.value，不许再拆一遍字符串
+                const senderTip = computed(function() {
+                    return "";
+                });
+
+                // TODO ④ 收件提示：同上，只能引用 receiverInfo.value
+                const receiverTip = computed(function() {
+                    return "";
+                });
+
+                // 下面两个侦听器是下一节《侦听器》的内容，这里不需要你写，
+                // 只要你的识别结果是计算属性，它就会自动把数据回填到表单里
+                // 文本清空时不去清表单，避免误删用户已经填好的内容
+                watch(senderInfo, function(info) {
+                    if (info.name !== "") {
+                        sender.value.name = info.name;
+                    }
+                    if (info.phone !== "") {
+                        sender.value.phone = info.phone;
+                    }
+                    if (info.address !== "") {
+                        sender.value.address = info.address;
+                    }
+                });
+
+                watch(receiverInfo, function(info) {
+                    if (info.name !== "") {
+                        receiver.value.name = info.name;
+                    }
+                    if (info.phone !== "") {
+                        receiver.value.phone = info.phone;
+                    }
+                    if (info.address !== "") {
+                        receiver.value.address = info.address;
+                    }
+                });
+
+                // ========== 计算属性区 ==========
+
+                // 计算属性1：当前选中的快递类型
+                //升级点：原案例里这里是普通方法 typeLabel()，模板要写 {{ typeLabel() }}，每次渲染都重新执行一遍循环
+                const typeLabel = computed(function() {
+                  
+                     for(let i in expressTypes.value){
+                        if (expressTypes.value[i].value === expressType.value) {
+                            return expressTypes.value[i].label;
+                        }
+                    }
+                     return expressTypes.value[0].label; //兜底，实际不执行
+                });
+
+                
+                // 计算属性2：目的地显示文字（省份 + 详细地址）
+                // 升级点：替代原来模板里的嵌套三元表达式，模板只留一个 {{ destAddress }}
+                // 逻辑和升级前保持一致：有地址就先显示地址，省份为空时也能显示
+                const destAddress = computed(function() {
+                    const province = receiver.value.province;
+                    const address = receiver.value.address;
+                    if (address) {
+                        return province ? province + " " + address : address;
+                    }
+                    return province || "未填写";
+                });
+
+                // 计算属性3：运费
+                // 运费 = 首重 + 续重（同时依赖快递类型和重量两个原始数据）
+                // 不满 1 kg 按首重算，超出部分每 kg（不足 1 kg 按 1 kg 算）收续重费
+                const postage = computed(function() {
+                    let type=expressTypes.value[0]  //当前选中的快递类型对象，默认为第1个
+                    for (let i in expressTypes.value) {
+                        if (expressTypes.value[i].value === expressType.value) {
+                           type=expressTypes.value[i];
+                        }    
+                    }
+                    const w = Number(weight.value);
+                    if (!(w > 0)) {
+                        return 0;
+                    }
+                    if (w <= 1) {  //重量不超过 1 kg，按首重算
+                        return type.first;
+                    }
+                    return type.first + Math.ceil(w - 1) * type.next;
+                });
+
+                // 计算属性4：运费计费说明（计算属性也可以返回一段文字）
+                const postageDetail = computed(function() {
+                    let type=expressTypes.value[0]  //当前选中的快递类型对象，默认第1个
+                    for (let i in expressTypes.value) {
+                        if (expressTypes.value[i].value === expressType.value) {
+                           type=expressTypes.value[i];
+                        }
+                    }
+                    const w = Number(weight.value);
+                    if (w<=0) {
+                        return "重量未填写，运费暂按 0 元估算";
+                    }
+                    if (w <= 1) {
+                        return type.label + "：首重 " + type.first + " 元（" + w + " kg 未超 1 kg）";
+                    }
+                    return type.label + "：首重 " + type.first + " 元 + 续重 " + type.next + " 元/kg × " + Math.ceil(w - 1) + " kg";
+                });
+
+                // 计算属性5：增值服务费（依赖数组，逐项查价格表后累加）
+                const serviceFee = computed(function() {
+                    let sum = 0;  //服务费合计
+                    for (let i = 0; i < extraServices.value.length; i++) {
+                        const name = extraServices.value[i];  //第 i 个选中的服务名
+                        for (let j = 0; j < serviceOptions.value.length; j++) {
+                            if (serviceOptions.value[j].name === name) {
+                                sum = sum + serviceOptions.value[j].price;  //找到就累加价格
+                            }
+                        }
+                    }
+                    return sum;
+                });
+
+                // 计算属性：预计总费用 = 运费 + 服务费（计算属性依赖计算属性，链式派生）
+                const totalFee = computed(function(){ 
+                    return postage.value + serviceFee.value}
+                );
+
+               
+
+                return {
+                    sender,
+                    receiver,
+                    provinces,
+                    expressType,
+                    expressTypes,
+                    items,
+                    itemOptions,
+                    extraServices,
+                    serviceOptions,
+                    weight,
+                    agree,
+                    senderText,
+                    receiverText,
+                    senderTip,
+                    receiverTip,
+                    typeLabel,
+                    destAddress,
+                    postage,
+                    postageDetail,
+                    serviceFee,
+                    totalFee,
+                   
+                };
+            }
+        }).mount("#app");
+    </script>
+</body>
+
+</html>

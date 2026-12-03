@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>学情分析 · AI协同前端框架开发实战</title>
-<link rel="stylesheet" href="/css/main.css?v=37" />
+<link rel="stylesheet" href="/css/main.css" />
 <style>
 /* ========== 学情分析 · 独立页面样式（与成绩总览同一色系） ========== */
 body.learn-page { background: #F3F8F6; min-height: 100vh; overflow: auto; }
@@ -207,7 +207,7 @@ body.learn-page { background: #F3F8F6; min-height: 100vh; overflow: auto; }
     </div>
 </div>
 
-<script>
+<script type="module">
 /* ==================== 工具函数 ==================== */
 function fmtDateTime(v) {
     if (!v) return '';
@@ -750,7 +750,7 @@ async function boot() {
 }
 boot();
 </script>
-<script>
+<script type="module">
 /* 小V悬浮球：感知学情数据，支持自由提问 */
 window.PAGE_COACH = {
     key: 'learn',
@@ -783,8 +783,8 @@ window.PAGE_COACH = {
     ]
 };
 </script>
-<script src="js/fab-drag.js?v=1"></script>
-<script src="js/page-coach.js?v=3"></script>
-<script src="js/track.js?v=4"></script>
+<script type="module" src="js/fab-drag.js"></script>
+<script type="module" src="js/page-coach.js"></script>
+<script type="module" src="js/track.js"></script>
 </body>
 </html>
