@@ -349,7 +349,7 @@ function renderLearnPage(m) {
 
     // ===== 成绩趋势 =====
     html += '<div class="learn-section">';
-    html += '<div class="learn-section-title">📈 理论测评成绩走势<span class="badge">最近 ' + m.quiz.recent.length + ' 次</span></div>';
+    html += '<div class="learn-section-title">📈 知识测评成绩走势<span class="badge">最近 ' + m.quiz.recent.length + ' 次</span></div>';
     if (m.quiz.recent.length < 2) {
         html += '<div class="learn-empty">再完成 ' + (2 - m.quiz.recent.length) + ' 次助学测评，这里就会出现你的成绩走势图</div>';
     } else {

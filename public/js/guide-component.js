@@ -170,15 +170,12 @@ createApp({
         const canFill = computed(function () {
             return !!state.student && state.phase === 'pain';
         });
-        const showPainCard = computed(function () {
-            return state.phase === 'intro' || state.phase === 'pain' || state.phase === 'reflect';
-        });
         const workTip = computed(function () {
             switch (state.phase) {
                 case 'intro': return '先看右边要做出来的样子';
                 case 'pain': return '照着第一块补齐后两块，再点「运行预览」';
                 case 'reflect': return '数一数右边代码里 count 重复了几套';
-                case 'concept': return '导学马上结束';
+                case 'concept': return '你写的代码留在右边，对照着听';
                 default: return '导学已完成';
             }
         });
@@ -447,7 +444,6 @@ createApp({
             chatBody: chatBody,
             canWrite: canWrite,
             canFill: canFill,
-            showPainCard: showPainCard,
             workTip: workTip,
             run: run,
             pick: pick,

@@ -2,56 +2,86 @@
 
 /* 课程结构配置：以后新增项目/任务，只需往这里加数据 */
 const COURSE = [
-    { key: 'p1', no: '项目1', title: '初识 Vue', biz: '快递驿站首页搭建', tag: 'AI技能：AI编程工具选型', ready: false },
-    { key: 'p2', no: '项目2', title: 'Vue.js 指令', biz: '运单列表渲染', tag: 'AI技能：如何写好提示词', ready: false },
     {
-        key: 'p3', no: '项目3', title: '计算属性、侦听器、生命周期', biz: '快递驿站寄件业务办理', tag: 'AI技能：审查与优化', ready: true,
+        key: 'p1', no: '项目1', noCn: '项目一', biz: 'Vue 初体验 · 「淘学集市」首页', tag: 'AI技能：AI编程工具选型', ready: false,
+        tasks: [
+            { key: 'p1-1', title: '用插值表达式渲染首页分类与在售数量', ready: false, modules: {} },
+            { key: 'p1-2', title: '用 v-bind 绑定首页轮播与商品图', ready: false, modules: {} },
+            { key: 'p1-3', title: '用事件绑定实现首页分类跳转', ready: false, modules: {} }
+        ]
+    },
+    {
+        key: 'p2', no: '项目2', noCn: '项目二', biz: 'Vue 核心指令实战 · 「淘学集市」商品列表页', tag: 'AI技能：如何写好提示词', ready: false,
+        tasks: [
+            { key: 'p2-1', title: '用 v-for 渲染商品列表', ready: false, modules: {} },
+            { key: 'p2-2', title: '用 v-if / v-else 呈现商品在售状态', ready: false, modules: {} },
+            { key: 'p2-3', title: '用 v-model 实现搜索与分类筛选', ready: false, modules: {} },
+            { key: 'p2-4', title: '用 v-on 与动态样式实现价格排序', ready: false, modules: {} }
+        ]
+    },
+    {
+        key: 'p3', no: '项目3', noCn: '项目三', biz: '快递驿站寄件业务办理', tag: 'AI技能：审查与优化', ready: true,
         tasks: [
             {
-                key: 'p3-1', title: '计算属性', biz: '面单费用自动核算', ready: true,
+                key: 'p3-1', title: '用计算属性实现面单费用自动核算', ready: true,
                 modules: { guide: true, assist: true, train: true, extend: true, ethics: true }
             },
             {
-                key: 'p3-2', title: '侦听器', biz: '超重与保价实时提醒', ready: true,
+                key: 'p3-2', title: '用侦听器实现超重与保价实时提醒', ready: true,
                 modules: { assist: true, train: true }
             },
             {
-                key: 'p3-3', title: '生命周期函数', biz: '寄件页初始化与营业时钟', ready: true,
+                key: 'p3-3', title: '用生命周期实现寄件页初始化与营业时钟', ready: true,
                 modules: { guide: true, assist: true, train: true, extend: true }
             }
         ]
     },
     {
-        key: 'p4', no: '项目4', title: '组件', biz: '运单卡片组件封装', tag: 'AI技能：组件设计与接口契约', ready: true,
+        key: 'p4', no: '项目4', noCn: '项目四', biz: '运单卡片组件封装', tag: 'AI技能：组件设计与接口契约', ready: true,
         tasks: [
             {
-                key: 'p4-1', title: '组件注册', biz: '运单卡片定义与注册', ready: true,
+                key: 'p4-1', title: '用组件注册封装运单卡片', ready: true,
                 modules: { guide: true, assist: true, train: true, extend: true }
             },
             {
-                key: 'p4-2', title: '组件切换', biz: '运单详情标签切换', ready: true,
+                key: 'p4-2', title: '用组件切换实现运单详情标签切换', ready: true,
                 modules: { guide: true, assist: true, train: true, extend: true }
             },
             {
-                key: 'p4-3', title: '父组件向子组件传值', biz: '多级菜单数据下发', ready: true,
+                key: 'p4-3', title: '用父向子传值渲染运单列表', ready: true,
+                modules: { guide: true }
+            },
+            {
+                key: 'p4-4', title: '用子向父通信实现搜索关键词回传', ready: true,
                 modules: {}
             },
             {
-                key: 'p4-4', title: '子组件向父组件通信', biz: '搜索框关键词回传', ready: true,
+                key: 'p4-5', title: '用双向通信控制弹窗显隐', ready: true,
                 modules: {}
             },
             {
-                key: 'p4-5', title: '父子双向通信', biz: '弹窗显隐双向控制', ready: true,
-                modules: {}
-            },
-            {
-                key: 'p4-6', title: '组件插槽', biz: '购物车商品卡定制', ready: true,
+                key: 'p4-6', title: '用插槽定制购物车商品卡', ready: true,
                 modules: {}
             }
         ]
     },
-    { key: 'p5', no: '项目5', title: '路由 Vue Router', biz: '寄件派件页面导航', tag: 'AI技能：配置生成与最佳实践', ready: false },
-    { key: 'p6', no: '项目6', title: 'axios 网络请求', biz: '运单数据接口对接', tag: 'AI技能：请求封装与最佳实践', ready: false }
+    {
+        key: 'p5', no: '项目5', noCn: '项目五', biz: '智慧食堂扫码点餐导航', tag: 'AI技能：配置生成与最佳实践', ready: false,
+        tasks: [
+            { key: 'p5-1', title: '用路由跳转实现首页到菜单', ready: false, modules: {} },
+            { key: 'p5-2', title: '用动态路由按桌号进入菜单', ready: false, modules: {} },
+            { key: 'p5-3', title: '用 query 参数切换菜品分类', ready: false, modules: {} },
+            { key: 'p5-4', title: '用路由守卫拦截未扫码访问', ready: false, modules: {} }
+        ]
+    },
+    {
+        key: 'p6', no: '项目6', noCn: '项目六', biz: '点餐菜单与订单接口对接', tag: 'AI技能：请求封装与最佳实践', ready: false,
+        tasks: [
+            { key: 'p6-1', title: '用 axios 拉取菜单并渲染', ready: false, modules: {} },
+            { key: 'p6-2', title: '用 axios 拦截器统一请求与错误提示', ready: false, modules: {} },
+            { key: 'p6-3', title: '用 axios 提交订单并轮询状态', ready: false, modules: {} }
+        ]
+    }
 ];
 
 const MODULES = [
@@ -92,6 +122,7 @@ function moduleUrl(taskKey, moduleKey) {
         if (taskKey === 'p3-3') return 'guide-lifecycle.html?section=' + taskKey;
         if (taskKey === 'p4-1') return 'guide-component.html?section=' + taskKey;
         if (taskKey === 'p4-2') return 'guide-switch.html?section=' + taskKey;
+        if (taskKey === 'p4-3') return 'guide-props.html?section=' + taskKey;
         return 'guide.html?section=' + taskKey;
     }
     if (moduleKey === 'train') return 'train.html?section=' + taskKey + '&module=train';
@@ -101,70 +132,85 @@ function moduleUrl(taskKey, moduleKey) {
     return '';
 }
 
-function starsText(n) {
-    if (!n) return '';
-    return '★'.repeat(n);
+function moduleChips(t) {
+    let html = '';
+    MODULES.forEach(function (m) {
+        const on = t.ready && t.modules && t.modules[m.key];
+        let extra = '';
+        if (m.key === 'guide' && on) {
+            extra = localStorage.getItem(guideDoneKey(t.key)) === 'done' ? ' · 已完成' : '';
+        }
+        if (m.key === 'train' && on && progress) {
+            const at = (progress.attemptsBySection || {})[t.key];
+            const totalLv = (at && at.totalLevels) || SECTION_LEVEL_TOTALS[t.key] || 6;
+            extra = ' · ' + (at ? at.passedCount : 0) + '/' + totalLv + ' 关';
+        }
+        if (m.key === 'assist' && on && progress) {
+            const qs = (progress.quizBySection || {})[t.key];
+            extra = (qs && qs.count) ? ' · ' + qs.best + ' 分' : ' · 未测评';
+        }
+        if (m.key === 'ethics' && on && progress && progress.ethics) {
+            extra = progress.ethics.count
+                ? ' · ' + progress.ethics.best + ' 分'
+                : ' · 未测试';
+        }
+        html += '<span class="mod-chip' + (on ? ' on' : '') + (m.key === 'ethics' ? ' ethics' : '') + '"' +
+            (on ? ' data-task="' + t.key + '" data-module="' + m.key + '"' : '') +
+            ' title="' + (on ? m.name : '待开放') + '">' +
+            m.name + extra + '</span>';
+    });
+    return html;
 }
 
-function projCard(p) {
-    const locked = p.ready ? '' : ' locked';
-    let html = '<div class="proj-card' + locked + '">' +
-        '<div class="proj-head">' +
-        '<span class="proj-no">' + p.no + '</span>' +
-        '<span class="proj-title">' + p.title + '</span>' +
-        (p.ready ? '' : '<span class="badge-wait">待开放</span>') +
-        '</div>' +
-        '<div class="proj-sub">' +
-        '<span class="proj-biz"><i>实战</i>' + p.biz + '</span>' +
-        '<span class="proj-tag">' + p.tag + '</span>' +
+function taskRow(t, i) {
+    return '<div class="course-task-row' + (t.ready ? '' : ' off') + '">' +
+        '<span class="course-task-no">任务' + (i + 1) + '</span>' +
+        '<div class="course-task-name">' + t.title + '</div>' +
+        '<div class="course-task-mods">' + moduleChips(t) + '</div>' +
         '</div>';
+}
 
-    if (p.ready && p.tasks) {
-        html += '<div class="task-list">';
-        p.tasks.forEach(function (t) {
-            html += '<div class="task-card' + (t.ready ? '' : ' off') + '">' +
-                '<div class="task-head">' +
-                '<span class="task-name">' + t.title + '</span>' +
-                '<span class="task-biz">· ' + t.biz + '</span>' +
-                '</div>' +
-                '<div class="task-mods">';
-            MODULES.forEach(function (m) {
-                const on = t.ready && t.modules && t.modules[m.key];
-                let extra = '';
-                if (m.key === 'guide' && on) {
-                    extra = localStorage.getItem(guideDoneKey(t.key)) === 'done' ? ' · 已完成' : '';
-                }
-                if (m.key === 'train' && on && progress) {
-                    const at = (progress.attemptsBySection || {})[t.key];
-                    const totalLv = (at && at.totalLevels) || SECTION_LEVEL_TOTALS[t.key] || 6;
-                    extra = ' · ' + (at ? at.passedCount : 0) + '/' + totalLv + ' 关';
-                }
-                if (m.key === 'assist' && on && progress) {
-                    const qs = (progress.quizBySection || {})[t.key];
-                    extra = (qs && qs.count) ? ' · ' + qs.best + ' 分' : ' · 未测评';
-                }
-                if (m.key === 'ethics' && on && progress && progress.ethics) {
-                    extra = progress.ethics.count
-                        ? ' · ' + progress.ethics.best + ' 分'
-                        : ' · 未测试';
-                }
-                html += '<span class="mod-chip' + (on ? ' on' : '') + (m.key === 'ethics' ? ' ethics' : '') + '"' +
-                    (on ? ' data-task="' + t.key + '" data-module="' + m.key + '"' : '') +
-                    ' title="' + (on ? m.name : '待开放') + '">' +
-                    m.name + extra + '</span>';
-            });
-            html += '</div></div>';
-        });
-        html += '</div>';
+/* 待开放的项目默认收起，点「展开任务」后记住状态 */
+const collapsedProjects = {};
+
+function projBlock(p) {
+    const tasks = p.tasks || [];
+    const collapsed = !p.ready && collapsedProjects[p.key] !== false;
+    const locked = (p.ready ? '' : ' locked') + (collapsed ? ' collapsed' : '');
+    let html = '<section class="proj-block' + locked + '">' +
+        '<header class="proj-block-head">' +
+        '<span class="proj-badge">' + (p.noCn || p.no) + '</span>' +
+        '<div class="proj-heading">' +
+        '<div class="proj-title-line">' +
+        '<h3>' + p.biz + '</h3>' +
+        '<span class="proj-state ' + (p.ready ? 'open' : 'wait') + '">' +
+        (p.ready ? '已开放' : '待开放') + '</span>' +
+        '</div>' +
+        '<div class="proj-meta">' +
+        (p.tag ? '<span>' + p.tag + '</span>' : '') +
+        '</div>' +
+        '</div>' +
+        '<div class="proj-head-side">' +
+        '<span class="proj-task-count">共 ' + tasks.length + ' 个任务</span>' +
+        (p.ready ? '' :
+            '<button class="proj-toggle" type="button" data-proj="' + p.key + '" aria-expanded="' + (collapsed ? 'false' : 'true') + '">' +
+            (collapsed ? '展开任务' : '收起任务') + '<span class="chev">▾</span></button>') +
+        '</div>' +
+        '</header>';
+
+    if (tasks.length) {
+        html += '<div class="course-task-table">' + tasks.map(taskRow).join('') + '</div>';
+    } else {
+        html += '<div class="course-task-empty">任务规划中，敬请期待</div>';
     }
-    return html + '</div>';
+    return html + '</section>';
 }
 
 function render() {
-    const grid = document.getElementById('projGrid');
+    const list = document.getElementById('projList');
     if (!student) {
-        grid.className = '';
-        grid.innerHTML = '<div class="course-gate login-card">' +
+        list.className = '';
+        list.innerHTML = '<div class="course-gate login-card">' +
             '<h1>还没有登录</h1>' +
             '<p class="desc">请先在入口页输入姓名和学号，再进入课程地图</p>' +
             '<button class="go" onclick="location.href=\'index.html\'">去登录</button>' +
@@ -172,12 +218,28 @@ function render() {
         return;
     }
 
-    grid.className = 'proj-grid';
-    grid.innerHTML = COURSE.map(projCard).join('');
+    const totalTasks = COURSE.reduce(function (n, p) { return n + ((p.tasks && p.tasks.length) || 0); }, 0);
+    const openProjects = COURSE.filter(function (p) { return p.ready; }).map(function (p) { return p.noCn; });
+    document.getElementById('courseMeta').textContent =
+        '共 ' + COURSE.length + ' 个项目 · ' + totalTasks + ' 个任务 · 当前开放：' + openProjects.join('、');
 
-    grid.querySelectorAll('.mod-chip.on').forEach(function (el) {
+    list.className = 'course-projects';
+    list.innerHTML = COURSE.map(projBlock).join('');
+
+    list.querySelectorAll('.mod-chip.on').forEach(function (el) {
         el.addEventListener('click', function () {
             go(el.getAttribute('data-task'), el.getAttribute('data-module'));
+        });
+    });
+
+    list.querySelectorAll('.proj-toggle').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            const key = btn.getAttribute('data-proj');
+            const block = btn.closest('.proj-block');
+            const nowCollapsed = block.classList.toggle('collapsed');
+            collapsedProjects[key] = nowCollapsed;
+            btn.innerHTML = (nowCollapsed ? '展开任务' : '收起任务') + '<span class="chev">▾</span>';
+            btn.setAttribute('aria-expanded', String(!nowCollapsed));
         });
     });
 }
@@ -225,7 +287,7 @@ function switchAccount() {
 window.__courseCoachContext = function () {
     if (!student) return { page: 'course', loggedIn: false };
     const ready = COURSE.filter(function (p) { return p.ready; })
-        .map(function (p) { return p.no + ' ' + p.title + '（' + p.biz + '）'; });
+        .map(function (p) { return p.no + ' ' + p.biz; });
     const tasks = [];
     COURSE.forEach(function (p) {
         if (!p.ready || !p.tasks) return;
@@ -234,7 +296,7 @@ window.__courseCoachContext = function () {
             MODULES.forEach(function (m) {
                 if (t.ready && t.modules && t.modules[m.key]) mods.push(m.name);
             });
-            tasks.push(p.no + ' · ' + t.title + '（' + t.biz + '）开放模块：' + (mods.length ? mods.join('、') : '待开放'));
+            tasks.push(p.no + ' · ' + t.title + '开放模块：' + (mods.length ? mods.join('、') : '待开放'));
         });
     });
     return {

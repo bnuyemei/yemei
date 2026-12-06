@@ -1,4 +1,4 @@
-/* 助学页：① 技能学习（小V逐行写代码剧本） ② 理论测评 */
+/* 助学页：① 技能学习（小V逐行写代码剧本） ② 知识测评 */
 const { createApp, reactive, ref, nextTick } = window.Vue;
 
 const LETTERS = ['A', 'B', 'C', 'D'];
@@ -132,7 +132,7 @@ createApp({
         function switchMode(m) {
             if (mode.value === m) return;
             mode.value = m;
-            modeTitle.value = m === 'learn' ? '技能学习' : '理论测评';
+            modeTitle.value = m === 'learn' ? '技能学习' : '知识测评';
             document.title = modeTitle.value + ' · ' + (SECTION_META[sectionId] || SECTION_META['p3-1']).title;
             window.__assistMode = m;
             window.dispatchEvent(new CustomEvent('assist:mode', { detail: { mode: m } }));

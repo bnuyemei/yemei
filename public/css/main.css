@@ -445,99 +445,179 @@ body.course-page { overflow: auto; }
 .course-shell {
     min-height: 100vh; padding: 12px; display: flex; flex-direction: column; gap: 10px;
 }
-.course-brand { align-items: flex-start !important; }
-.course-head-text { display: flex; flex-direction: column; gap: 4px; }
+.course-brand { align-items: center !important; gap: 12px !important; }
+.course-head-text { display: flex; flex-direction: column; gap: 2px; }
+/* 平台名：课程地图左上角的主标识 */
+.course-logo {
+    width: 46px; height: 46px; border-radius: 12px; object-fit: cover;
+    background: #fff; border: 1px solid #CDE6DF; padding: 2px;
+    box-shadow: 0 4px 14px rgba(63,120,110,.18); flex: 0 0 auto;
+}
+.plat-name {
+    font-size: 27px; font-weight: 800; letter-spacing: 2.5px; line-height: 1.15;
+    color: var(--brand-deep); display: inline-block; padding: 0 2px;
+    background: linear-gradient(transparent 68%, #CDEEE4 68%);
+}
 .course-name {
     font-size: 21px; font-weight: 800; letter-spacing: 1.5px; color: var(--brand-deep);
     display: inline-block; padding: 0 2px;
     background: linear-gradient(transparent 62%, #CDEEE4 62%);
 }
-.course-intro { font-size: 12px; color: var(--ink3); letter-spacing: .3px; }
+.course-intro { font-size: 12.5px; color: var(--ink3); letter-spacing: .3px; }
+.course-intro b { color: var(--ink2); font-weight: 700; }
 .course-main {
     background: #fff; border-radius: 12px; padding: 22px 26px 30px;
     box-shadow: 0 6px 20px rgba(63,120,110,.10); flex: 1 1 auto;
 }
 .course-head {
-    display: flex; align-items: flex-end; justify-content: space-between; gap: 12px;
+    display: flex; align-items: flex-end; justify-content: space-between;
+    gap: 12px 20px; flex-wrap: wrap;
     padding-bottom: 14px; border-bottom: 1px solid var(--line);
 }
-.course-head h2 { font-size: 18px; letter-spacing: 1px; }
+.course-head h2 { font-size: 19px; letter-spacing: 1px; }
 .course-head p { font-size: 12.5px; color: var(--ink3); margin-top: 6px; }
-.proj-grid {
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
-    gap: 14px; margin-top: 18px;
-}
-.proj-card {
-    border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px 18px;
-    background: #FBFEFD;
-}
-.proj-card.locked { opacity: .62; background: #fff; }
-.proj-head { display: flex; align-items: center; gap: 8px; }
-.proj-no {
-    background: var(--brand-soft); color: var(--brand-deep);
-    font-size: 11.5px; font-weight: 700; padding: 3px 7px; border-radius: 5px; white-space: nowrap;
-}
-.proj-title { font-size: 14px; font-weight: 700; }
-.proj-card.locked .proj-title { font-weight: 600; color: var(--ink2); }
-.badge-wait {
-    margin-left: auto; font-size: 11px; color: #A9BBB6;
-    border: 1px solid var(--line); padding: 2px 8px; border-radius: 999px; white-space: nowrap;
-}
-/* 项目头第二行：实战项目名
-   纯文字排版：靠字号/字重/深浅突出项目名，不用底色、边框、圆角，避免被误认为可点击按钮 */
-.proj-biz {
-    display: inline-flex; align-items: baseline; gap: 7px;
-    font-size: 13.5px; font-weight: 700; color: var(--ink); letter-spacing: .2px;
-}
-.proj-biz i {
-    font-style: normal; font-size: 10.5px; font-weight: 700;
-    color: var(--ink3); letter-spacing: 1.5px;
-}
-.proj-card.locked .proj-biz,
-.proj-card.locked .proj-biz i { color: #B8C7C3; }
-/* 项目头第二行容器：实战项目名 + AI 技能说明 */
-.proj-sub { display: flex; align-items: center; gap: 12px; margin-top: 10px; flex-wrap: wrap; }
-.proj-sub .proj-tag { margin-top: 0; font-size: 11px; color: var(--ink3); }
 
-.task-list {
-    margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--line);
-    display: flex; flex-direction: column; gap: 10px;
+/* 环节图例：说明任务行右侧五个按钮分别是什么 */
+.course-legend { display: flex; align-items: center; gap: 6px 10px; flex-wrap: wrap; }
+.lg-label { font-size: 11.5px; color: var(--ink3); margin-right: 2px; }
+.lg-chip {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 11px; color: var(--brand-deep); padding: 0;
 }
-/* 每个任务一个小卡片，嵌套层次清晰 */
-.task-card {
-    background: #fff; border: 1px solid #EDF2F0; border-radius: 10px;
-    padding: 12px 14px 14px;
+.lg-chip::before {
+    content: ''; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--brand); opacity: .7;
 }
-.task-card.off { background: #FAFBFA; opacity: .68; }
-.task-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0; margin-bottom: 10px; }
-.task-name { font-size: 14.5px; font-weight: 700; color: var(--ink); letter-spacing: .3px; }
-.task-biz { font-size: 13px; font-weight: 700; color: var(--ink); margin-left: 2px; }
-.task-card.off .task-name { font-weight: 600; color: #B8C7C3; }
-.task-card.off .task-biz { color: #C3D1CD; font-weight: 600; }
-.task-mods { display: flex; flex-wrap: wrap; gap: 7px; }
+.lg-note { font-size: 11px; color: var(--ink3); margin-left: 4px; }
+
+/* 项目纵向排列：一个项目一块，项目内再分行列任务 */
+.course-projects { display: flex; flex-direction: column; gap: 16px; margin-top: 18px; }
+.proj-block {
+    border: 1px solid var(--line); border-radius: 14px;
+    background: #FBFEFD; overflow: hidden;
+}
+.proj-block.locked { background: #fff; }
+.proj-block-head {
+    display: flex; align-items: flex-start; gap: 14px; flex-wrap: wrap;
+    padding: 15px 18px; border-bottom: 1px solid var(--line);
+    background: linear-gradient(90deg, #F1FAF7, #FBFEFD);
+}
+.proj-block.locked .proj-block-head { background: #FAFBFA; }
+.proj-badge {
+    flex: 0 0 auto; min-width: 62px; height: 36px; padding: 0 10px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--brand); color: #fff;
+    font-size: 12.5px; font-weight: 800; letter-spacing: 1px; border-radius: 9px;
+}
+.proj-block.locked .proj-badge { background: #E2E9E7; color: #93A7A1; }
+.proj-heading { flex: 1 1 auto; min-width: 0; }
+.proj-title-line { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.proj-title-line h3 { font-size: 16px; font-weight: 700; color: var(--ink); letter-spacing: .3px; }
+.proj-block.locked .proj-title-line h3 { color: var(--ink2); }
+.proj-state {
+    font-size: 11px; font-weight: 600; padding: 2px 9px;
+    border-radius: 999px; white-space: nowrap;
+}
+.proj-state.open { color: #2F7D6E; background: #E4F4EF; }
+.proj-state.wait { color: #98A8A3; background: #F2F5F4; }
+.proj-meta {
+    display: flex; align-items: center; gap: 6px 16px; flex-wrap: wrap;
+    margin-top: 7px; font-size: 12px; color: var(--ink3);
+}
+.proj-meta b {
+    font-weight: 700; font-size: 10.5px; letter-spacing: 1.5px;
+    color: var(--ink3); margin-right: 6px;
+}
+.proj-block.locked .proj-meta b { color: #B8C7C3; }
+
+/* 项目头右侧：任务数 + 待开放项目的展开/收起 */
+.proj-head-side {
+    display: flex; align-items: center; gap: 10px;
+    margin-left: auto; flex: 0 0 auto;
+}
+.proj-task-count { font-size: 11.5px; color: var(--ink3); white-space: nowrap; }
+.proj-toggle {
+    display: inline-flex; align-items: center; gap: 4px;
+    font: inherit; font-size: 11.5px; font-weight: 600; color: var(--brand-deep);
+    background: #fff; border: 1px solid #B9DED5; border-radius: 999px;
+    padding: 4px 10px; cursor: pointer; white-space: nowrap;
+    transition: background .15s, border-color .15s;
+}
+.proj-toggle:hover { background: var(--brand-soft); border-color: #9FD3C6; }
+.proj-toggle .chev { line-height: 1; transition: transform .2s; }
+.proj-block.collapsed .proj-toggle .chev { transform: rotate(-90deg); }
+.proj-block.collapsed .course-task-table,
+.proj-block.collapsed .course-task-empty { display: none; }
+
+/* 任务行：序号 | 任务名 | 五个环节（按钮列起点固定，所有行最左侧按钮对齐） */
+.course-task-table { display: flex; flex-direction: column; }
+.course-task-row {
+    display: grid;
+    grid-template-columns: 64px minmax(240px, 380px) minmax(0, 1fr);
+    align-items: center; column-gap: 16px;
+    padding: 11px 18px; border-bottom: 1px dashed #E7EFEC;
+}
+.course-task-row:last-child { border-bottom: none; }
+.course-task-row.off { background: #FCFDFC; }
+.course-task-no {
+    font-size: 11.5px; font-weight: 700; color: var(--brand-deep);
+    background: var(--brand-soft); border-radius: 6px;
+    padding: 3px 8px; text-align: center; white-space: nowrap;
+}
+.course-task-row.off .course-task-no { color: #A8B8B3; background: #F1F4F3; }
+.course-task-name { min-width: 0; font-size: 14px; font-weight: 700; color: var(--ink); }
+.course-task-row.off .course-task-name { color: #B8C7C3; font-weight: 600; }
+.course-task-mods { display: flex; flex-wrap: wrap; gap: 7px; justify-content: flex-start; min-width: 0; }
+.course-task-empty { padding: 16px 18px; font-size: 12.5px; color: var(--ink3); }
+
+/* 任务行右侧五个环节：开放的做成明确的按钮，未开放的只保留灰色状态文字，避免误以为可点 */
 .mod-chip {
-    font-size: 11.5px; padding: 4px 10px; border-radius: 999px;
-    border: 1px solid var(--line); background: #fff; color: #B8C7C3;
-    cursor: not-allowed; user-select: none; line-height: 1.6;
+    font-size: 11.5px; padding: 4px 8px; border-radius: 6px; line-height: 1.6;
+    border: 1px solid transparent; background: transparent; color: #B3C0BC;
+    cursor: default; user-select: none;
+    transition: background .15s, color .15s, border-color .15s, transform .1s;
+}
+.mod-chip:not(.on)::before {
+    content: '·'; margin-right: 5px; color: #CBD7D3;
 }
 .mod-chip.on {
-    color: var(--brand-deep); border-color: #B9DED5; background: var(--brand-soft);
+    color: var(--brand-deep); background: #fff; border-color: #9FD3C6;
     font-weight: 600; cursor: pointer;
+    box-shadow: 0 1px 2px rgba(63,120,110,.10);
 }
-.mod-chip.on:hover { background: #D6EFE7; }
+.mod-chip.on::after {
+    content: '›'; margin-left: 4px; font-weight: 700; opacity: .65;
+}
+.mod-chip.on:hover {
+    background: var(--brand); border-color: var(--brand); color: #fff;
+}
+.mod-chip.on:hover::after { opacity: 1; }
+.mod-chip.on:active { transform: translateY(1px); }
 .mod-chip.ethics.on {
-    color: #C0392B; border-color: #F3C7C3; background: #FDEAE8;
+    color: #C0392B; border-color: #EEB8B2; background: #fff;
 }
-.mod-chip.ethics.on:hover { background: #FBDEDB; }
+.mod-chip.ethics.on:hover {
+    background: #C0392B; border-color: #C0392B; color: #fff;
+}
 
 .course-gate { margin: 40px auto 0; box-shadow: 0 12px 36px rgba(63,120,110,.14); }
 
-@media (max-width: 720px) {
-    .course-head { flex-direction: column; align-items: flex-start; }
-    .proj-grid { grid-template-columns: 1fr; }
+@media (max-width: 960px) {
+    /* 窄屏：任务名与按钮改为两行，按钮仍从任务名左侧对齐 */
+    .course-task-row { grid-template-columns: 64px minmax(0, 1fr); row-gap: 6px; }
+    .course-task-name, .course-task-mods { grid-column: 2; }
 }
 
-/* ==================== 助学 · 理论测评 ==================== */
+@media (max-width: 720px) {
+    .course-head { flex-direction: column; align-items: flex-start; }
+    .plat-name { font-size: 22px; letter-spacing: 1.5px; }
+    .course-logo { width: 38px; height: 38px; }
+    .proj-block-head { gap: 10px; padding: 13px 14px; }
+    .proj-badge { min-width: 54px; height: 32px; font-size: 12px; }
+    .course-task-row { padding: 11px 14px; gap: 7px 12px; }
+}
+
+/* ==================== 助学 · 知识测评 ==================== */
 .quiz-body { overflow: auto; }
 .quiz-shell { min-height: 100vh; display: flex; flex-direction: column; }
 .quiz-main { flex: 1; padding: 18px 12px 96px; }

@@ -6,7 +6,7 @@
 <title>助学</title>
 <link rel="stylesheet" href="css/main.css">
 <style>
-    /* ===== 助学两段式：技能学习 / 理论测评 ===== */
+    /* ===== 助学两段式：技能学习 / 知识测评 ===== */
     .assist-tabs { display: flex; gap: 4px; width: fit-content; max-width: calc(100% - 24px); margin: 16px auto 0; padding: 5px; background: rgba(255,255,255,.78); border: 1px solid #DCEBE6; border-radius: 14px; box-shadow: 0 6px 18px rgba(63,120,110,.08); backdrop-filter: blur(6px); }
     .assist-tab { display: flex; align-items: center; gap: 7px; border: none; background: transparent; color: #5C6B68; padding: 8px 18px; border-radius: 10px; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: background .18s, color .18s, box-shadow .18s; }
     .assist-tab .tab-no { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: #E8F2EE; color: #7E9791; font: 700 11px/1 Consolas, monospace; transition: background .18s, color .18s; }
@@ -143,7 +143,7 @@
 
     <nav class="assist-tabs">
         <button class="assist-tab" :class="{ on: mode === 'learn' }" @click="switchMode('learn')"><span class="tab-no">1</span>技能学习</button>
-        <button class="assist-tab" :class="{ on: mode === 'quiz' }" @click="switchMode('quiz')"><span class="tab-no">2</span>理论测评</button>
+        <button class="assist-tab" :class="{ on: mode === 'quiz' }" @click="switchMode('quiz')"><span class="tab-no">2</span>知识测评</button>
     </nav>
 
     <main class="quiz-main">
@@ -219,7 +219,7 @@
                         <div v-if="study.finished" class="study-done">
                             <div class="sd-tag">✓ 这个技能点走完了</div>
                             <div class="sd-btns">
-                                <button class="btn-primary" @click="switchMode('quiz')">去理论测评 →</button>
+                                <button class="btn-primary" @click="switchMode('quiz')">去知识测评 →</button>
                                 <button class="btn-ghost" @click="studyReset">从头再看</button>
                             </div>
                         </div>
@@ -280,10 +280,10 @@
                     </div>
                 </section>
             </div>
-            <div v-else class="study-empty">这一小节的技能点剧本还在准备中，先去「理论测评」测一测吧。</div>
+            <div v-else class="study-empty">这一小节的技能点剧本还在准备中，先去「知识测评」测一测吧。</div>
         </div>
 
-        <!-- ② 理论测评（原有聊天式测评） -->
+        <!-- ② 知识测评（原有聊天式测评） -->
         <div v-else class="chat-flow" ref="flow">
             <div class="coach-bar">
                 <div class="coach-avatar"><img src="images/coach-bot.png" alt="小V老师"></div>

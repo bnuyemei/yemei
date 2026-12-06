@@ -1,5 +1,5 @@
 /**
- * 助学 · 理论测评题库
+ * 助学 · 知识测评题库
  * p3-1 只覆盖「只读计算属性」：ref + computed + 模板绑定，不含 setter/getter、组件、工程化内容。
  * p3-2 只覆盖「侦听器基础」：watch + immediate/deep + watchEffect，不含组件、工程化内容。
  * p3-3 只覆盖「生命周期函数」：onMounted/onUpdated/onUnmounted + 定时器营业时钟，不含组件、路由、工程化内容。

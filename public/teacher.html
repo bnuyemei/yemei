@@ -741,7 +741,7 @@ var TEACHER_COACH = {
         greeting: '这一页管学生名单。班级、删除、筛选这些操作，先看我下面的说明再动手。',
         chips: [
             { q: '班级怎么补录？', a: '在班级列点一下直接改，改完保存即写入。登录页现在暂时不收集班级，所以新老学生都可以在这一列补齐，方便后续按班级筛选统计。' },
-            { q: '删除学生会删掉什么？', a: '会级联删除他的闯关记录、理论测评成绩和思政记录，删除前有二次确认。需要留档的话，先点右上角「导出 CSV」再删。' },
+            { q: '删除学生会删掉什么？', a: '会级联删除他的闯关记录、知识测评成绩和思政记录，删除前有二次确认。需要留档的话，先点右上角「导出 CSV」再删。' },
             { q: '怎么按班级筛选？', a: '左上角下拉选班级后点「查询」；要恢复到全部学生，把下拉选回「全部班级」再查询。搜索框支持姓名或学号。' },
             { q: '能批量操作吗？', a: '勾表头的复选框可以选中本页全部学生，再点「删除选中」。跨页的不会一起选中，逐页处理更稳妥。' }
         ]
@@ -1628,11 +1628,11 @@ async function openStudent(id) {
     }
     if ((r.quizAttempts || []).length) {
         var bestScore = Math.max.apply(null, r.quizAttempts.map(function (q) { return q.score; }));
-        html += '<div class="qh"><div class="qh-title">助学 · 理论测评 <span>共 ' + r.quizAttempts.length + ' 次，最高 ' + bestScore + ' 分</span></div>';
+        html += '<div class="qh"><div class="qh-title">助学 · 知识测评 <span>共 ' + r.quizAttempts.length + ' 次，最高 ' + bestScore + ' 分</span></div>';
         r.quizAttempts.forEach(function (q, i) {
             html += '<div class="attempt">' +
                 '<div class="a-head">' +
-                '<span>' + escapeHtml(q.sectionTitle || '理论测评') + ' · 第 ' + (r.quizAttempts.length - i) + ' 次</span>' +
+                '<span>' + escapeHtml(q.sectionTitle || '知识测评') + ' · 第 ' + (r.quizAttempts.length - i) + ' 次</span>' +
                 '<span class="tag ' + (q.score >= 60 ? 'ok' : 'no') + '">' + q.score + ' 分</span>' +
                 '<span>答对 ' + q.correctCount + ' / ' + q.totalCount + '</span>' +
                 '<span>用时 ' + q.durationSec + ' 秒</span>' +

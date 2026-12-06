@@ -144,7 +144,7 @@
         coachSay(text, false);
     }
 
-    /* 悬浮球的文案跟着「技能学习 / 理论测评」切换，避免在技能学习页说做题 */
+    /* 悬浮球的文案跟着「技能学习 / 知识测评」切换，避免在技能学习页说做题 */
     function applyMode() {
         var isLearn = MODE === 'learn';
         var hintText = hint.querySelector('.hint-text');
