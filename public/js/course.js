@@ -23,7 +23,7 @@ const COURSE = [
         ]
     },
     {
-        key: 'p3', no: '项目3', noCn: '项目三', biz: 'Vue 计算属性、侦听器与生命周期 · 快递驿站寄件业务办理', tag: 'AI技能：审查与优化', ready: true,
+        key: 'p3', no: '项目3', noCn: '项目三', biz: 'Vue 数据联动实战 · 快递驿站寄件业务办理', tag: 'AI技能：审查与优化', ready: true,
         tasks: [
             {
                 key: 'p3-1', title: '用计算属性实现面单费用自动核算', ready: true,
