@@ -11,12 +11,15 @@ const COURSE = [
         ]
     },
     {
-        key: 'p2', no: '项目2', noCn: '项目二', biz: 'Vue 核心指令实战 · 「淘学集市」商品列表页', tag: 'AI技能：如何写好提示词', ready: false,
+        key: 'p2', no: '项目2', noCn: '项目二', biz: 'Vue 核心指令实战 · 「淘学集市」商品列表、购物车与订单', tag: 'AI技能：如何写好提示词', ready: false,
         tasks: [
             { key: 'p2-1', title: '用 v-for 渲染商品列表', ready: false, modules: {} },
             { key: 'p2-2', title: '用 v-if / v-else 呈现商品在售状态', ready: false, modules: {} },
             { key: 'p2-3', title: '用 v-model 实现搜索与分类筛选', ready: false, modules: {} },
-            { key: 'p2-4', title: '用 v-on 与动态样式实现价格排序', ready: false, modules: {} }
+            { key: 'p2-4', title: '用 v-on 与动态样式实现价格排序', ready: false, modules: {} },
+            { key: 'p2-5', title: '用 v-for 与 v-model 实现购物车加购与数量增减', ready: false, modules: {} },
+            { key: 'p2-6', title: '用 v-if / v-show 控制购物车空状态与结算栏显隐', ready: false, modules: {} },
+            { key: 'p2-7', title: '用动态样式与 v-if 标记订单状态', ready: false, modules: {} }
         ]
     },
     {
