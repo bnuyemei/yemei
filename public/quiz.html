@@ -187,7 +187,7 @@
                         <div class="coach-avatar"><img src="images/coach-bot.png" alt="小V老师"></div>
                         <div class="who">
                             <div class="name">小V老师</div>
-                            <div class="status"><span class="dot"></span>在线 · 组件教练</div>
+                            <div class="status"><span class="dot"></span>在线 · {{ sectionMeta.title }}教练</div>
                         </div>
                         <span class="step-badge">第 {{ study.stepIdx + 1 }} / {{ study.stepCount }} 步</span>
                     </div>
@@ -257,7 +257,7 @@
 
                     <div class="code-card study-code-card">
                         <div class="code-bar">
-                            <span class="code-name">script · 组件代码</span>
+                            <span class="code-name">script · 页面代码</span>
                         </div>
                         <div class="code-lines study-lines ide js" ref="studyCode">
                             <div v-for="(ln, i) in study.jsLines" :key="'j' + i" class="cl"

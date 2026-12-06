@@ -769,3 +769,593 @@ window.STUDY_SECTIONS['p4-2'] = {
         outro: '这一节就到这：两个内容组件、一个切换变量、一个固定占位。真要继续加「费用明细」，写一个 FeeDetail 组件、加一个按钮、在 currentComp 里多一个分支，模板那行 <component> 不用动。'
     }
 };
+
+/* ==================== p3-1 计算属性 · 技能学习 ====================
+ * 案例：奶茶店点单算价（主动避开助训已经用过的快递寄件单，换一个业务再认一遍）
+ * 四个技能点按「会写 → 会算 → 会串 → 想明白」分层：
+ *   1 会写：computed 的创建与使用（重点）
+ *   2 会算：在 computed 里读 ref、遍历数组（重点）
+ *   3 会串：链式派生，先踩坑再修正（难点）
+ *   4 辨析：computed 与 methods 的缓存差异（难点）
+ * 代码风格：常规 function + 普通 for 循环，不用箭头函数、不用 reduce。
+ */
+
+/* 奶茶店演示页公共样式（与系统整体绿色系一致） */
+function studyP31Style() {
+    return [
+        '*{margin:0;padding:0;box-sizing:border-box}',
+        'body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:linear-gradient(135deg,#eaf7f2 0%,#f7fcfa 100%);display:flex;justify-content:center;padding:24px 12px;color:#3f4a4a}',
+        '.shop{width:100%;max-width:380px;background:#fff;border-radius:14px;box-shadow:0 8px 24px rgba(63,120,110,.12);padding:20px 22px}',
+        '.shop h1{font-size:18px;margin-bottom:4px}',
+        '.shop .sub{font-size:12px;color:#93a8a3;margin-bottom:12px;line-height:1.6}',
+        '.row{display:flex;align-items:center;gap:8px;font-size:14px;padding:7px 0;border-bottom:1px dashed #E6EFEC}',
+        '.row .k{color:#5c6b68}',
+        '.row .v{margin-left:auto;font-weight:700;color:#3e8f83}',
+        '.row.total .v{font-size:18px}',
+        '.money{color:#e8574f;font-weight:700}',
+        '.topping{display:flex;align-items:center;gap:8px;font-size:13.5px;padding:6px 0}',
+        '.topping .money{margin-left:auto}',
+        '.bill{margin-top:12px;background:#F7FCFA;border:1px solid #E4F4EF;border-radius:10px;padding:10px 14px}',
+        '.bill .row:last-child{border-bottom:none}',
+        '.hint{margin-top:10px;font-size:12px;line-height:1.7;color:#C0504A;background:#FDEEEC;border-radius:8px;padding:8px 10px}',
+        '.hint.good{color:#3E8F83;background:#E4F4EF}',
+        '.btn{margin-top:10px;margin-right:8px;padding:8px 12px;border:none;border-radius:8px;background:#3e8f83;color:#fff;font:inherit;font-size:13px;cursor:pointer}',
+        '.btn.ghost{background:#E4F4EF;color:#3e8f83}'
+    ].join('\n');
+}
+
+/* 把演示片段拼成完整可运行页面 */
+function p31Page(title, body, script) {
+    return [
+        '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">',
+        '<title>' + title + '</title>',
+        '<style>' + studyP31Style() + '</style></head><body>',
+        '<div class="shop">',
+        '<div id="app">',
+        body,
+        '</div>',
+        '</div>',
+        '<script src="vue.global.js"><\/script>',
+        '<script>',
+        script,
+        '<\/script>',
+        '</body></html>'
+    ].join('\n');
+}
+
+/* 技能点一：一杯的小计 */
+function buildP31Demo1() {
+    const body = [
+        '    <h1>🧋 奶茶点单</h1>',
+        '    <p class="sub">一杯的价钱，交给计算属性</p>',
+        '    <p class="row"><span class="k">单价</span><span class="v">￥{{ price }}</span></p>',
+        '    <p class="row"><span class="k">杯数</span><span class="v">{{ count }} 杯</span></p>',
+        '    <p class="row total"><span class="k">小计</span><span class="v money">￥{{ subtotal }}</span></p>'
+    ].join('\n');
+    const script = [
+        'const { createApp, ref, computed } = Vue;',
+        'createApp({',
+        '  setup: function () {',
+        '    const price = ref(12);',
+        '    const count = ref(2);',
+        '    const subtotal = computed(function () {',
+        '      return price.value * count.value;',
+        '    });',
+        '    return { price, count, subtotal };',
+        '  }',
+        '}).mount("#app");'
+    ].join('\n');
+    return p31Page('奶茶点单 · 小计', body, script);
+}
+
+/* 技能点二：加料费与合计 */
+function buildP31Demo2() {
+    const body = [
+        '    <h1>🧋 奶茶点单</h1>',
+        '    <p class="sub">勾选加料，看合计自动变</p>',
+        '    <p class="row"><span class="k">单价</span><span class="v">￥{{ price }} × {{ count }} 杯</span></p>',
+        '    <div class="topping" v-for="t in toppings" :key="t.name">',
+        '      <input type="checkbox" v-model="t.checked" /><span>{{ t.name }}</span><span class="money">+￥{{ t.price }}</span>',
+        '    </div>',
+        '    <div class="bill">',
+        '      <p class="row"><span class="k">小计</span><span class="v">￥{{ subtotal }}</span></p>',
+        '      <p class="row"><span class="k">加料费</span><span class="v money">￥{{ toppingFee }}</span></p>',
+        '      <p class="row total"><span class="k">合计</span><span class="v money">￥{{ total }}</span></p>',
+        '    </div>'
+    ].join('\n');
+    const script = [
+        'const { createApp, ref, computed } = Vue;',
+        'createApp({',
+        '  setup: function () {',
+        '    const price = ref(12);',
+        '    const count = ref(2);',
+        '    const subtotal = computed(function () {',
+        '      return price.value * count.value;',
+        '    });',
+        '    const toppings = ref([',
+        "      { name: '珍珠', price: 3, checked: true },",
+        "      { name: '奶盖', price: 5, checked: true },",
+        "      { name: '椰果', price: 2, checked: false }",
+        '    ]);',
+        '    const toppingFee = computed(function () {',
+        '      let sum = 0;',
+        '      for (let i = 0; i < toppings.value.length; i++) {',
+        '        if (toppings.value[i].checked) {',
+        '          sum = sum + toppings.value[i].price;',
+        '        }',
+        '      }',
+        '      return sum;',
+        '    });',
+        '    const total = computed(function () {',
+        '      return subtotal.value + toppingFee.value;',
+        '    });',
+        '    return { price, count, toppings, subtotal, toppingFee, total };',
+        '  }',
+        '}).mount("#app");'
+    ].join('\n');
+    return p31Page('奶茶点单 · 加料与合计', body, script);
+}
+
+/* 技能点三：满减与实付，stepIdx 决定演到哪一步（踩坑 / 修正） */
+function buildP31Demo3(stepIdx) {
+    const withPacking = stepIdx >= 3;
+    const fixed = stepIdx >= 4;
+    const body = [
+        '    <h1>🧋 奶茶点单 · 满减</h1>',
+        '    <p class="sub">满 30 减 5：合计和实付要对得上</p>',
+        '    <div class="bill">',
+        '      <p class="row"><span class="k">商品小计</span><span class="v">￥{{ subtotal }}</span></p>',
+        '      <p class="row"><span class="k">加料费</span><span class="v">￥{{ toppingFee }}</span></p>',
+        '      <p class="row"><span class="k">合计</span><span class="v">￥{{ total }}</span></p>',
+        '      <p class="row"><span class="k">满 30 减</span><span class="v">￥{{ discount }}</span></p>',
+        '      <p class="row total"><span class="k">实付</span><span class="v money">￥{{ payable }}</span></p>',
+        '    </div>'
+    ];
+    if (withPacking && !fixed) {
+        body.push('    <p class="hint">老板加了 2 元打包费，只加进「合计」：合计已经是 34，实付还停在 27——同一件事被算了两遍。</p>');
+    } else if (fixed) {
+        body.push('    <p class="hint good">实付直接读合计：合计一变，实付自动跟着变，两个数字对上了。</p>');
+    }
+    const script = [
+        'const { createApp, ref, computed } = Vue;',
+        'createApp({',
+        '  setup: function () {',
+        '    const price = ref(12);',
+        '    const count = ref(2);',
+        '    const subtotal = computed(function () {',
+        '      return price.value * count.value;',
+        '    });',
+        '    const toppings = ref([',
+        "      { name: '珍珠', price: 3, checked: true },",
+        "      { name: '奶盖', price: 5, checked: true },",
+        "      { name: '椰果', price: 2, checked: false }",
+        '    ]);',
+        '    const toppingFee = computed(function () {',
+        '      let sum = 0;',
+        '      for (let i = 0; i < toppings.value.length; i++) {',
+        '        if (toppings.value[i].checked) {',
+        '          sum = sum + toppings.value[i].price;',
+        '        }',
+        '      }',
+        '      return sum;',
+        '    });'
+    ];
+    if (withPacking) script.push('    const packingFee = ref(2);');
+    script.push('    const total = computed(function () {');
+    script.push(withPacking ? '      return subtotal.value + toppingFee.value + packingFee.value;' : '      return subtotal.value + toppingFee.value;');
+    script.push('    });');
+    script.push('    const discount = computed(function () {');
+    script.push('      return total.value >= 30 ? 5 : 0;');
+    script.push('    });');
+    script.push('    const payable = computed(function () {');
+    script.push(fixed ? '      return total.value - discount.value;' : '      return price.value * count.value + toppingFee.value - discount.value;');
+    script.push('    });');
+    script.push('    return { price, count, toppings, subtotal, toppingFee, total, discount, payable };');
+    script.push('  }');
+    script.push('}).mount("#app");');
+    return p31Page('奶茶点单 · 满减', body.join('\n'), script.join('\n'));
+}
+
+/* 技能点四：computed 与 method 的次数对照 */
+function buildP31Demo4(withComputed) {
+    const body = [
+        '    <h1>🧋 奶茶点单 · 算一次还是算很多次</h1>',
+        '    <p class="sub">换一句欢迎语（金额不变），看看谁在重复算</p>',
+        '    <p class="row"><span class="k">欢迎语</span><span class="v">{{ note }}</span></p>'
+    ];
+    if (withComputed) {
+        body.push('    <p class="row"><span class="k">computed 实付</span><span class="v money">￥{{ payable }}</span></p>');
+    }
+    body.push('    <p class="row"><span class="k">method 实付</span><span class="v money">￥{{ getPayable() }}</span></p>');
+    body.push('    <p class="row"><span class="k">统计</span><span class="v">' + (withComputed ? 'computed {{ stats.computedRuns }} 次 · ' : '') + 'method {{ stats.methodRuns }} 次</span></p>');
+    body.push('    <button class="btn" @click="changeNote">换句欢迎语（金额不变）</button>');
+    body.push('    <button class="btn ghost" @click="count++">再加一杯（金额变了）</button>');
+    const script = [
+        'const { createApp, ref, computed } = Vue;',
+        'createApp({',
+        '  setup: function () {',
+        '    const price = ref(12);',
+        '    const count = ref(2);',
+        '    const note = ref("欢迎光临");',
+        '    const stats = { computedRuns: 0, methodRuns: 0 };'
+    ];
+    if (withComputed) {
+        script.push('    const payable = computed(function () {');
+        script.push('      stats.computedRuns++;');
+        script.push('      return price.value * count.value;');
+        script.push('    });');
+    }
+    script.push('    function getPayable() {');
+    script.push('      stats.methodRuns++;');
+    script.push('      return price.value * count.value;');
+    script.push('    }');
+    script.push('    function changeNote() {');
+    script.push('      note.value = note.value === "欢迎光临" ? "第二杯半价哦" : "欢迎光临";');
+    script.push('    }');
+    script.push('    return { price, count, note, stats' + (withComputed ? ', payable' : '') + ', getPayable, changeNote };');
+    script.push('  }');
+    script.push('}).mount("#app");');
+    return p31Page('奶茶点单 · 算一次还是算很多次', body.join('\n'), script.join('\n'));
+}
+
+window.STUDY_SECTIONS['p3-1'] = {
+    skills: [
+        {
+            id: 'p31-write',
+            name: '算一杯的钱',
+            desc: 'computed 的创建与使用：模板只写名字',
+            level: '重点',
+            script: {
+                fileTitle: 'index.html',
+                welcome: '导学里你已经体会到：同一段算价写三遍，改规则要改三处。这一节把「只维护一处」的写法真正敲出来——计算属性。先只看一杯奶茶：单价 12 元、2 杯，小计交给 computed 算。跟着我的节奏，看一句点一次「下一步」。',
+                skeleton: {
+                    htmlTop: ['<div id="app">', '  <h1>🧋 奶茶点单</h1>', '  <p class="sub">一杯的价钱，交给计算属性</p>'],
+                    htmlBottom: '</div>',
+                    jsTop: ['<script src="vue.global.js"></script>', '<script>', 'const { createApp, ref, computed } = Vue;'],
+                    jsBottom: '</script>'
+                },
+                buildDemo: function () { return buildP31Demo1(); },
+                steps: [
+                    /* ---------- 第1步 · 先摆结构 ---------- */
+                    {
+                        title: '先把页面结构摆出来',
+                        intro: '小计还没算，先把要显示的三行摆好；名字先写着，数据稍后造。',
+                        lines: [
+                            { region: 'tags', lang: 'html', code: '  <p class="row"><span class="k">单价</span><span class="v">￥{{ price }}</span></p>', say: '第一行：单价。{{ price }} 先占个名字，等会儿在 setup 里造出 price。' },
+                            { region: 'tags', lang: 'html', code: '  <p class="row"><span class="k">杯数</span><span class="v">{{ count }} 杯</span></p>', say: '第二行：杯数，同样先写名字 count。模板里先用，数据后面造，这个顺序是允许的。' },
+                            { id: 'p31-w-tpl', region: 'tags', lang: 'html', code: '  <p class="row total"><span class="k">小计</span><span class="v money"><!-- 待算 --></span></p>', say: '第三行是小计。它不能写死数字，得算出来——所以先留个空，等计算属性写好再回来填。' }
+                        ],
+                        recap: ['先摆结构，再填数据', '还没造出来的数据，模板里先写名字占位', '要算出来的值，先留空'],
+                        outro: '结构摆好了。接下来进 setup：造单价、杯数，再让 computed 把算式收成一个名字。'
+                    },
+                    /* ---------- 第2步 · 数据 + computed ---------- */
+                    {
+                        title: '造数据，写出计算属性',
+                        intro: '进 setup 造两个数据，然后把「单价 × 杯数」收进计算属性 subtotal。',
+                        lines: [
+                            { region: 'js', code: 'createApp({', say: '创建应用。' },
+                            { region: 'js', code: '  setup: function () {', cls: 'i1', say: '数据和计算属性都写在 setup 里面。' },
+                            { region: 'js', code: '    const price = ref(12);', cls: 'i2', say: '单价：一杯 12 元。用 ref 存，它变了页面会跟着更新。' },
+                            { region: 'js', code: '    const count = ref(2);', cls: 'i2', say: '杯数：先点 2 杯。' },
+                            { region: 'js', code: '    const subtotal = computed(function () {', cls: 'i2', ann: '新面孔：const 名字 = computed(function () { return 算出来的值; })', say: '新面孔来了：把函数交给 computed 包一层，函数返回什么，这个计算属性就是什么。注意——subtotal 不是函数，你不需要在模板里加括号调用它。' },
+                            { region: 'js', code: '      return price.value * count.value;', cls: 'i3', say: '里面就是普通算式：单价乘杯数。ref 在 JS 里取值得加 .value，这个前面已经用过。' },
+                            { region: 'js', code: '    });', cls: 'i2', say: '' },
+                            { region: 'js', code: '    return { price, count, subtotal };', cls: 'i2', say: '三个名字都要交出去，模板才认得到。' },
+                            { region: 'js', code: '  }', cls: 'i1', say: '' },
+                            { region: 'js', code: '}).mount("#app");', say: '挂到 #app 上。顺序还是老规矩：先写数据，再交出去，最后挂载。' }
+                        ],
+                        recap: ['computed 写法：const 名字 = computed(function () { return 值; })', 'JS 里读 ref 要 .value', 'computed 是值，不是函数，不要调用它'],
+                        outro: '数据和算式都有了。最后回到模板，把留空的小计接上——看看模板里到底怎么写这个名字。'
+                    },
+                    /* ---------- 第3步 · 回模板只写名字 ---------- */
+                    {
+                        title: '回模板：只写名字',
+                        intro: '只需要改一行：把占位换成插值。重点看「两个不要」。',
+                        lines: [
+                            { revise: 'p31-w-tpl', code: '  <p class="row total"><span class="k">小计</span><span class="v money">￥{{ subtotal }}</span></p>', ann: '模板里写 {{ subtotal }}：不加括号、不加 .value', say: '写 {{ subtotal }} 就完了。两个不要记牢：一不要加括号（它不是函数），二不要加 .value（模板会自动帮你拆开）。这和刚才 setup 里的写法刚好相反——因为你现在站在模板里，不是 JS 里。' }
+                        ],
+                        recap: ['模板里：写名字，不加括号、不加 .value', 'JS 里：读 ref 要 .value', '同一份数据，两个环境两种写法'],
+                        outro: '点「运行看看」：单价 12、两杯，小计 24。这一层你已经会写了——下一层把加料钱也算进去，看看 computed 里怎么读数组。'
+                    }
+                ]
+            }
+        },
+        {
+            id: 'p31-read',
+            name: '把加料钱也算进去',
+            desc: '在 computed 里读 ref、遍历数组',
+            level: '重点',
+            script: {
+                fileTitle: 'index.html',
+                welcome: '一杯的小计已经会写了。这一节加三样加料：珍珠 3 元、奶盖 5 元、椰果 2 元。勾选哪几样，加料费就累加哪几样。重点看两件事：computed 里怎么读数组、computed 之间怎么互相用。',
+                skeleton: {
+                    htmlTop: ['<div id="app">', '  <h1>🧋 奶茶点单</h1>', '  <p class="sub">加料也要算钱：在计算属性里遍历加料列表</p>'],
+                    htmlBottom: '</div>',
+                    jsTop: [
+                        '<script src="vue.global.js"></script>',
+                        '<script>',
+                        'const { createApp, ref, computed } = Vue;',
+                        'createApp({',
+                        '  setup: function () {',
+                        '    // 上一节的小计，直接沿用',
+                        '    const price = ref(12);',
+                        '    const count = ref(2);',
+                        '    const subtotal = computed(function () {',
+                        '      return price.value * count.value;',
+                        '    });'
+                    ],
+                    jsBottom: '</script>'
+                },
+                buildDemo: function () { return buildP31Demo2(); },
+                runAfterStep: 4,
+                steps: [
+                    /* ---------- 第1步 · 加料区与账单 ---------- */
+                    {
+                        title: '把加料区和账单摆出来',
+                        intro: '加料用复选框列出来；账单里先摆小计，加料费和合计先留空。',
+                        lines: [
+                            { region: 'tags', lang: 'html', code: '  <div class="topping" v-for="t in toppings" :key="t.name">', say: '加料列表用 v-for 渲染，每一项是一个加料对象。v-for 项目二已经用过，这里直接拿来用。' },
+                            { region: 'tags', lang: 'html', code: '    <input type="checkbox" v-model="t.checked" /><span>{{ t.name }}</span><span class="money">+￥{{ t.price }}</span>', cls: 'i1', say: '复选框绑 t.checked：勾上就是 true。右边顺势显示这项加料的价格。' },
+                            { region: 'tags', lang: 'html', code: '  </div>', say: '' },
+                            { region: 'tags', lang: 'html', code: '  <div class="bill">', say: '下面是账单。' },
+                            { region: 'tags', lang: 'html', code: '    <p class="row"><span class="k">小计</span><span class="v">￥{{ subtotal }}</span></p>', cls: 'i1', say: '小计沿用上一节的计算属性。' },
+                            { id: 'p31-s-tpl-fee', region: 'tags', lang: 'html', code: '    <p class="row"><span class="k">加料费</span><span class="v money"><!-- 待算 --></span></p>', cls: 'i1', say: '加料费先留空：要从勾选的加料里累加出来。' },
+                            { id: 'p31-s-tpl-total', region: 'tags', lang: 'html', code: '    <p class="row total"><span class="k">合计</span><span class="v money"><!-- 待算 --></span></p>', cls: 'i1', say: '合计也留空：小计加加料费，等会儿用计算属性串起来。' },
+                            { region: 'tags', lang: 'html', code: '  </div>', say: '' }
+                        ],
+                        recap: ['加料用 v-for 列出来', '勾选状态用 v-model 绑到每一项的 checked', '要算的两处先留空'],
+                        outro: '结构有了。下一步造加料数据，让「勾没勾」真的有东西可绑。'
+                    },
+                    /* ---------- 第2步 · 加料数据 ---------- */
+                    {
+                        title: '造加料数据',
+                        intro: '加料是一个数组，每一项存名字、价格和有没有勾选。',
+                        lines: [
+                            { region: 'js', code: '    const toppings = ref([', cls: 'i2', say: 'toppings 是一个 ref 数组，每一项有名字、价格、有没有勾选。' },
+                            { region: 'js', code: "      { name: '珍珠', price: 3, checked: true },", cls: 'i3', say: '珍珠 3 元，默认勾上。' },
+                            { region: 'js', code: "      { name: '奶盖', price: 5, checked: true },", cls: 'i3', say: '奶盖 5 元，也勾上。' },
+                            { region: 'js', code: "      { name: '椰果', price: 2, checked: false }", cls: 'i3', say: '椰果 2 元，默认没勾。' },
+                            { region: 'js', code: '    ]);', cls: 'i2', say: '三项加料，当前勾选的是珍珠和奶盖，加起来 8 元——记住这个数，等会儿对答案。' }
+                        ],
+                        recap: ['加料是一个 ref 数组', 'checked 决定勾没勾', '默认勾选：珍珠 + 奶盖 = 8 元'],
+                        outro: '数据有了。下一步在 computed 里遍历数组，把勾选的加料价格累加。'
+                    },
+                    /* ---------- 第3步 · 加料费 ---------- */
+                    {
+                        title: '加料费：在 computed 里遍历',
+                        intro: 'computed 里不神秘，就是普通 JS：遍历、判断、累加。',
+                        lines: [
+                            { region: 'js', code: '    const toppingFee = computed(function () {', cls: 'i2', ann: 'computed 里可以遍历数组、做判断、累加', say: '再加一个计算属性 toppingFee，专门算加料费。' },
+                            { region: 'js', code: '      let sum = 0;', cls: 'i3', say: '先准备一个累加器 sum，从 0 开始。' },
+                            { region: 'js', code: '      for (let i = 0; i < toppings.value.length; i++) {', cls: 'i3', say: '普通 for 循环遍历数组——toppings 是 ref，数组本体要用 .value 取。' },
+                            { region: 'js', code: '        if (toppings.value[i].checked) {', cls: 'i3', say: '只把勾选的加料算进去。' },
+                            { region: 'js', code: '          sum = sum + toppings.value[i].price;', cls: 'i3', say: '勾了就累加它的价格。' },
+                            { region: 'js', code: '        }', cls: 'i3', say: '' },
+                            { region: 'js', code: '      }', cls: 'i3', say: '' },
+                            { region: 'js', code: '      return sum;', cls: 'i3', say: '循环结束，把总和返回出去——这就是加料费。' },
+                            { region: 'js', code: '    });', cls: 'i2', say: '' }
+                        ],
+                        recap: ['computed 内部就是普通 JS', '数组在 ref 里，要用 .value 取', '勾选判断 + 累加，最后 return'],
+                        outro: '加料费算出来了：3 + 5 = 8。下一步把合计算出来——它会依赖前面两个计算属性。'
+                    },
+                    /* ---------- 第4步 · 合计 + 收口 ---------- */
+                    {
+                        title: '合计：依赖另一个计算属性',
+                        intro: '合计 = 小计 + 加料费。注意这两样都是计算属性。',
+                        lines: [
+                            { region: 'js', code: '    const total = computed(function () {', cls: 'i2', ann: 'computed 里可以读另一个 computed：同样要 .value', say: '合计也用计算属性。computed 之间可以互相依赖，这正是它比函数省心的地方。' },
+                            { region: 'js', code: '      return subtotal.value + toppingFee.value;', cls: 'i3', say: '关键点：computed 也是 ref，在 JS 里读它照样要 .value。很多人在这里漏掉 .value，结果拼成了两段文字。' },
+                            { region: 'js', code: '    });', cls: 'i2', say: '' },
+                            { region: 'js', code: '    return { price, count, toppings, subtotal, toppingFee, total };', cls: 'i2', say: '把所有要在模板里用的名字交出去。' },
+                            { region: 'js', code: '  }', cls: 'i1', say: '' },
+                            { region: 'js', code: '}).mount("#app");', say: '挂载。' }
+                        ],
+                        recap: ['合计依赖小计和加料费', 'computed 在 JS 里也是 ref，读它要 .value', 'return 之后模板才能用'],
+                        outro: '三个值都会算了。最后回模板，把两处留空填上。'
+                    },
+                    /* ---------- 第5步 · 回填模板 ---------- */
+                    {
+                        title: '回模板：填上加料费与合计',
+                        intro: '两处留空，各换成一个名字。',
+                        lines: [
+                            { revise: 'p31-s-tpl-fee', code: '    <p class="row"><span class="k">加料费</span><span class="v money">￥{{ toppingFee }}</span></p>', ann: '模板里写名字 toppingFee，不加括号、不加 .value', say: '模板里写 {{ toppingFee }}——再次提醒：模板不加括号、不加 .value。' },
+                            { revise: 'p31-s-tpl-total', code: '    <p class="row total"><span class="k">合计</span><span class="v money">￥{{ total }}</span></p>', ann: '合计同理：只写名字', say: '合计同理，写 {{ total }}。' }
+                        ],
+                        recap: ['模板只写名字', '勾选加料时，加料费和合计自动更新', '小计 + 加料费 = 合计'],
+                        outro: '点「运行看看」：勾掉奶盖，加料费从 8 变 3，合计跟着变。这就是「一处算、多处用」的联动。'
+                    }
+                ]
+            }
+        },
+        {
+            id: 'p31-chain',
+            name: '满减之后实付多少',
+            desc: '链式派生：先踩坑再修正',
+            level: '难点',
+            script: {
+                fileTitle: 'index.html',
+                welcome: '前两层你已经会算小计、加料费和合计了。这一层加一条业务规则：满 30 减 5。难点不在算式，而在「同一个值到底写几遍」。我先按最直觉的方式写一版，再带你踩一个坑，最后修正。',
+                skeleton: {
+                    htmlTop: ['<div id="app">', '  <h1>🧋 奶茶点单 · 满减</h1>', '  <p class="sub">满 30 减 5：合计和实付要对得上</p>'],
+                    htmlBottom: '</div>',
+                    jsTop: [
+                        '<script src="vue.global.js"></script>',
+                        '<script>',
+                        'const { createApp, ref, computed } = Vue;',
+                        'createApp({',
+                        '  setup: function () {',
+                        '    // 前两节的结果，直接摆在这',
+                        '    const price = ref(12);',
+                        '    const count = ref(2);',
+                        '    const subtotal = computed(function () {',
+                        '      return price.value * count.value;',
+                        '    });',
+                        '    const toppings = ref([',
+                        "      { name: '珍珠', price: 3, checked: true },",
+                        "      { name: '奶盖', price: 5, checked: true },",
+                        "      { name: '椰果', price: 2, checked: false }",
+                        '    ]);',
+                        '    const toppingFee = computed(function () {',
+                        '      let sum = 0;',
+                        '      for (let i = 0; i < toppings.value.length; i++) {',
+                        '        if (toppings.value[i].checked) {',
+                        '          sum = sum + toppings.value[i].price;',
+                        '        }',
+                        '      }',
+                        '      return sum;',
+                        '    });'
+                    ],
+                    jsBottom: '</script>'
+                },
+                buildDemo: function (stepIdx) { return buildP31Demo3(stepIdx); },
+                runAfterStep: 2,
+                steps: [
+                    /* ---------- 第1步 · 账单 ---------- */
+                    {
+                        title: '把账单摆出来',
+                        intro: '账单要看三个数：合计、满减、实付。先把名字写上，金额交给计算属性。',
+                        lines: [
+                            { region: 'tags', lang: 'html', code: '  <div class="bill">', say: '账单区。' },
+                            { region: 'tags', lang: 'html', code: '    <p class="row"><span class="k">合计</span><span class="v">￥{{ total }}</span></p>', cls: 'i1', say: '合计：前面算过，小计 + 加料费。' },
+                            { region: 'tags', lang: 'html', code: '    <p class="row"><span class="k">满 30 减</span><span class="v">￥{{ discount }}</span></p>', cls: 'i1', say: '满减：满 30 减 5，也是一个算出来的值。' },
+                            { region: 'tags', lang: 'html', code: '    <p class="row total"><span class="k">实付</span><span class="v money">￥{{ payable }}</span></p>', cls: 'i1', say: '实付：真正要付的钱。' },
+                            { region: 'tags', lang: 'html', code: '  </div>', say: '' }
+                        ],
+                        recap: ['账单看三个数：合计、满减、实付', '三个都用计算属性算', '模板只写名字'],
+                        outro: '名字先写上。下一步在 setup 里把合计和满减算出来。'
+                    },
+                    /* ---------- 第2步 · 合计与满减 ---------- */
+                    {
+                        title: '合计与满减',
+                        intro: '合计沿用上一节的写法；满减只看合计满不满 30。',
+                        lines: [
+                            { region: 'js', code: '    const total = computed(function () {', cls: 'i2', say: '合计还是老写法。' },
+                            { id: 'p31-c-total-return', region: 'js', code: '      return subtotal.value + toppingFee.value;', cls: 'i3', ann: '合计 = 小计 + 加料费', say: '小计 + 加料费，两样都是计算属性，都要 .value。' },
+                            { region: 'js', code: '    });', cls: 'i2', say: '' },
+                            { region: 'js', code: '    const discount = computed(function () {', cls: 'i2', ann: '满减依赖合计：这就是链式派生的起点', say: '满减也用计算属性。注意它读的是 total——computed 依赖 computed。' },
+                            { region: 'js', code: '      return total.value >= 30 ? 5 : 0;', cls: 'i3', say: '合计满 30 就减 5，不满不减。写法和普通三元表达式一样。' },
+                            { region: 'js', code: '    });', cls: 'i2', say: '' }
+                        ],
+                        recap: ['合计 = 小计 + 加料费', '满减依赖合计', 'computed 里读 computed 要 .value'],
+                        outro: '两个数有了。接下来写实付——先按最直觉的方式写，下一步我们看它埋的坑。'
+                    },
+                    /* ---------- 第3步 · 实付（重复写法） ---------- */
+                    {
+                        title: '实付：最直觉的写法',
+                        intro: '实付 = 合计 - 满减。但先别急着依赖合计，我按直觉把算式再抄一遍。',
+                        lines: [
+                            { region: 'js', code: '    const payable = computed(function () {', cls: 'i2', say: '实付也写成计算属性。' },
+                            { id: 'p31-c-pay-return', region: 'js', code: '      return price.value * count.value + toppingFee.value - discount.value;', cls: 'i3', ann: '这里把「单价 × 杯数」又算了一遍：和 total 是两套算法', say: '看到了吗？我把「单价 × 杯数」又写了一遍，再加加料费、减满减。现在它能跑对，因为两套算法的结果暂时一样。先记住这一行，别改。' },
+                            { region: 'js', code: '    });', cls: 'i2', say: '' },
+                            { region: 'js', code: '    return { price, count, toppings, subtotal, toppingFee, total, discount, payable };', cls: 'i2', say: '把要在模板里用的名字交出去。' },
+                            { region: 'js', code: '  }', cls: 'i1', say: '' },
+                            { region: 'js', code: '}).mount("#app");', say: '挂载。' }
+                        ],
+                        recap: ['实付也能用重复的算式算出来', '现在合计和实付是两套算法', '能跑对，不等于改得动'],
+                        outro: '先点「运行看看」：合计 32、实付 27，对得上。记住这个正常状态——下一步老板要加规则。'
+                    },
+                    /* ---------- 第4步 · 踩坑 ---------- */
+                    {
+                        title: '老板加规则：打包费',
+                        intro: '老板说每单加 2 元打包费。我顺手把它加进合计。',
+                        lines: [
+                            { region: 'js', code: '    const packingFee = ref(2);', cls: 'i2', ann: '打包费也是数据，用 ref 存', say: '新增一个打包费数据，2 元。' },
+                            { revise: 'p31-c-total-return', code: '      return subtotal.value + toppingFee.value + packingFee.value;', ann: '只改了合计——实付那边还是旧公式', say: '注意：我只改了合计这一处。实付那一行完全没动。' }
+                        ],
+                        recap: ['新规则只加进了合计', '实付还在用重复的旧算式', '两套算法开始不一致'],
+                        outro: '点「运行看看」：合计变成 34，实付还是 27。同一张单，两个金额对不上——这就是重复计算的代价。下一步修正它。'
+                    },
+                    /* ---------- 第5步 · 修正 ---------- */
+                    {
+                        title: '修正：实付只依赖合计',
+                        intro: '把实付里重复的算式删掉，直接读合计。',
+                        lines: [
+                            { revise: 'p31-c-pay-return', code: '      return total.value - discount.value;', ann: '实付 = 合计 - 满减：只保留一处口径', say: '改成读 total：实付 = 合计 - 满减。以后合计怎么变，实付都会自动跟上。' }
+                        ],
+                        recap: ['同一个值只在一处算', '实付依赖合计，形成链式派生', '改规则只改源头，下游自动更新'],
+                        outro: '再点一次「运行看看」：合计 34、实付 29，对上了。记住这个套路——先想清楚「谁依赖谁」，再决定在哪写算式。'
+                    }
+                ]
+            }
+        },
+        {
+            id: 'p31-methods',
+            name: '用函数也能算，为什么用 computed',
+            desc: '缓存、只读与使用场景',
+            level: '难点',
+            script: {
+                fileTitle: 'index.html',
+                welcome: '到这一层，写法你都会了。但学生常问一句：我用普通函数也能算，为什么非要用 computed？这一节把两种写法放同一页，用「计算次数」直接看出区别。',
+                skeleton: {
+                    htmlTop: ['<div id="app">', '  <h1>🧋 奶茶点单 · 算一次还是算很多次</h1>', '  <p class="sub">换一句欢迎语（金额不变），看看谁在重复算</p>'],
+                    htmlBottom: '</div>',
+                    jsTop: [
+                        '<script src="vue.global.js"></script>',
+                        '<script>',
+                        'const { createApp, ref, computed } = Vue;',
+                        'createApp({',
+                        '  setup: function () {',
+                        '    const price = ref(12);',
+                        '    const count = ref(2);',
+                        '    const note = ref("欢迎光临");'
+                    ],
+                    jsBottom: '</script>'
+                },
+                buildDemo: function (stepIdx) { return buildP31Demo4(stepIdx >= 1); },
+                runAfterStep: 1,
+                steps: [
+                    /* ---------- 第1步 · 先用函数算 ---------- */
+                    {
+                        title: '先用普通函数算',
+                        intro: '先按最直觉的方式：写一个普通函数 getPayable，模板里调用它。computed 那一行先留空。',
+                        lines: [
+                            { region: 'tags', lang: 'html', code: '  <p class="row"><span class="k">欢迎语</span><span class="v">{{ note }}</span></p>', say: '页面上先放一句欢迎语。它和金额无关，后面用来触发页面重新渲染。' },
+                            { id: 'p31-d-tpl-computed', region: 'tags', lang: 'html', code: '  <p class="row"><span class="k">computed 实付</span><span class="v money"><!-- 待补 --></span></p>', say: '这一行留给 computed 版本，先空着，等会儿对照。' },
+                            { region: 'tags', lang: 'html', code: '  <p class="row"><span class="k">method 实付</span><span class="v money">￥{{ getPayable() }}</span></p>', say: '这一行调用普通函数。模板里调用函数要带括号，和 computed 刚好相反。' },
+                            { id: 'p31-d-tpl-stat', region: 'tags', lang: 'html', code: '  <p class="row"><span class="k">统计</span><span class="v"><!-- 待补 --></span></p>', say: '再放一行统计，等会儿把两个的「算了多少次」摆出来。' },
+                            { region: 'tags', lang: 'html', code: '  <button class="btn" @click="changeNote">换句欢迎语（金额不变）</button>', say: '按钮一：只改欢迎语，金额一个都不动。' },
+                            { region: 'tags', lang: 'html', code: '  <button class="btn ghost" @click="count++">再加一杯（金额变了）</button>', say: '按钮二：真的加一杯，金额会变。' },
+                            { region: 'js', code: '    const stats = { computedRuns: 0, methodRuns: 0 };', cls: 'i2', ann: '普通对象，只记次数，不参与页面更新', say: '准备一个普通对象记次数。注意它不是 ref——这里只是计数，不需要响应式。' },
+                            { region: 'js', code: '    function getPayable() {', cls: 'i2', say: '普通函数：每次被调用，都把次数加一。' },
+                            { region: 'js', code: '      stats.methodRuns++;', cls: 'i3', say: '' },
+                            { region: 'js', code: '      return price.value * count.value;', cls: 'i3', say: '算的东西和小计一样：单价乘杯数。' },
+                            { region: 'js', code: '    }', cls: 'i2', say: '' },
+                            { region: 'js', code: '    function changeNote() {', cls: 'i2', say: '换欢迎语的函数。' },
+                            { region: 'js', code: '      note.value = note.value === "欢迎光临" ? "第二杯半价哦" : "欢迎光临";', cls: 'i3', say: '两句来回切。这一改，页面就会重新渲染，但金额没有变。' },
+                            { region: 'js', code: '    }', cls: 'i2', say: '' },
+                            { id: 'p31-d-return', region: 'js', code: '    return { price, count, note, stats, getPayable, changeNote };', cls: 'i2', say: '交出去。' },
+                            { region: 'js', code: '  }', cls: 'i1', say: '' },
+                            { region: 'js', code: '}).mount("#app");', say: '挂载。' }
+                        ],
+                        recap: ['普通函数也能算出实付', '模板里调用函数要带括号：{{ getPayable() }}', '先记住这个能跑的版本'],
+                        outro: '现在它能算。下一步引入 computed，把两个结果放在同一页对照。'
+                    },
+                    /* ---------- 第2步 · 换成 computed 对照 ---------- */
+                    {
+                        title: '换成 computed 对照',
+                        intro: '补一个 computed 版本，把两次「算了多少次」都显示出来。',
+                        lines: [
+                            { region: 'js', code: '    const payable = computed(function () {', cls: 'i2', ann: 'computed 版本：同样算一次，但会把结果存住', say: '加一个 computed 版本。写法你已经很熟了。' },
+                            { region: 'js', code: '      stats.computedRuns++;', cls: 'i3', say: '这里也记一次数，方便对比。真实业务里不需要这行，只是给你看缓存。' },
+                            { region: 'js', code: '      return price.value * count.value;', cls: 'i3', say: '' },
+                            { region: 'js', code: '    });', cls: 'i2', say: '' },
+                            { revise: 'p31-d-return', code: '    return { price, count, note, stats, payable, getPayable, changeNote };', ann: '把 payable 也交出去', say: '把 payable 加进 return。' },
+                            { revise: 'p31-d-tpl-computed', code: '  <p class="row"><span class="k">computed 实付</span><span class="v money">￥{{ payable }}</span></p>', ann: 'computed 在模板里只写名字，不加括号', say: 'computed 在模板里只写名字 {{ payable }}，不加括号——和下面那一行的函数调用形成对照。' },
+                            { revise: 'p31-d-tpl-stat', code: '  <p class="row"><span class="k">统计</span><span class="v">computed {{ stats.computedRuns }} 次 · method {{ stats.methodRuns }} 次</span></p>', ann: '两个计数并列，一眼看出谁在重复算', say: '把两个计数摆在一起：上面是 computed 算了几次，下面是 method 调了几次。' }
+                        ],
+                        recap: ['两个版本放在同一页', 'computed 模板不加括号，函数要加括号', '看统计里的次数变化'],
+                        outro: '点「运行看看」，然后点「换句欢迎语（金额不变）」。盯住统计：method 的次数一直涨，computed 的次数不动。'
+                    },
+                    /* ---------- 第3步 · 讲清缓存与只读 ---------- */
+                    {
+                        title: '为什么：缓存与只读',
+                        intro: '不写新代码，把刚才看到的现象说清楚。',
+                        lines: [],
+                        recap: ['computed 会缓存：依赖不变就不重算', 'method 每次渲染都被调用一次', 'computed 是只读的派生值，不能赋值', '需要传参、需要执行动作时，用 method'],
+                        outro: '一句话选型：能用「数据算出来的值」就用 computed；需要点击执行、需要传参、需要改状态，就用 method。再点一次「再加一杯」试试：金额真的变了，computed 才会重算一次。'
+                    }
+                ]
+            }
+        }
+    ]
+};
