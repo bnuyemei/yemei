@@ -25,7 +25,7 @@ const P3_1_LEVELS = [
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8" />
-    <title>模块1：从列表里查出选中的文字</title>
+    <title>第1关：从列表里查出选中的文字</title>
     <style>
         body { font-family: "Microsoft YaHei", sans-serif; max-width: 520px; margin: 32px auto; padding: 0 16px; color: #2c3e50; line-height: 1.8; }
         h1 { font-size: 20px; }
@@ -36,7 +36,7 @@ const P3_1_LEVELS = [
     </style>
 </head>
 <body>
-    <h1>📦 模块1：从列表里查出选中的文字</h1>
+    <h1>📦 第1关：从列表里查出选中的文字</h1>
 
     <div id="app">
         <!-- ① 选择快递类型 -->
@@ -118,7 +118,7 @@ const P3_1_LEVELS = [
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8" />
-    <title>模块2：拼接目的地地址</title>
+    <title>第2关：拼接目的地地址</title>
     <style>
         body { font-family: "Microsoft YaHei", sans-serif; max-width: 520px; margin: 32px auto; padding: 0 16px; color: #2c3e50; line-height: 1.8; }
         h1 { font-size: 20px; }
@@ -129,7 +129,7 @@ const P3_1_LEVELS = [
     </style>
 </head>
 <body>
-    <h1>📦 模块2：拼接目的地地址</h1>
+    <h1>📦 第2关：拼接目的地地址</h1>
 
     <div id="app">
         <div class="card">
@@ -226,7 +226,7 @@ const P3_1_LEVELS = [
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8" />
-    <title>模块3：计算运费</title>
+    <title>第3关：计算运费</title>
     <style>
         body { font-family: "Microsoft YaHei", sans-serif; max-width: 520px; margin: 32px auto; padding: 0 16px; color: #2c3e50; line-height: 1.8; }
         h1 { font-size: 20px; }
@@ -237,7 +237,7 @@ const P3_1_LEVELS = [
     </style>
 </head>
 <body>
-    <h1>📦 模块3：计算运费</h1>
+    <h1>📦 第3关：计算运费</h1>
 
     <div id="app">
         <div class="card">
@@ -324,7 +324,7 @@ const P3_1_LEVELS = [
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8" />
-    <title>模块4：生成计费说明</title>
+    <title>第4关：生成计费说明</title>
     <style>
         body { font-family: "Microsoft YaHei", sans-serif; max-width: 520px; margin: 32px auto; padding: 0 16px; color: #2c3e50; line-height: 1.8; }
         h1 { font-size: 20px; }
@@ -335,7 +335,7 @@ const P3_1_LEVELS = [
     </style>
 </head>
 <body>
-    <h1>📦 模块4：生成计费说明</h1>
+    <h1>📦 第4关：生成计费说明</h1>
 
     <div id="app">
         <div class="card">
@@ -445,7 +445,7 @@ const P3_1_LEVELS = [
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8" />
-    <title>模块5：累加增值服务费</title>
+    <title>第5关：累加增值服务费</title>
     <style>
         body { font-family: "Microsoft YaHei", sans-serif; max-width: 520px; margin: 32px auto; padding: 0 16px; color: #2c3e50; line-height: 1.8; }
         h1 { font-size: 20px; }
@@ -456,7 +456,7 @@ const P3_1_LEVELS = [
     </style>
 </head>
 <body>
-    <h1>📦 模块5：累加增值服务费</h1>
+    <h1>📦 第5关：累加增值服务费</h1>
 
     <div id="app">
         <div class="card">
@@ -547,7 +547,7 @@ const P3_1_LEVELS = [
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8" />
-    <title>模块6：总费用（计算属性依赖计算属性）</title>
+    <title>第6关：总费用（计算属性依赖计算属性）</title>
     <style>
         body { font-family: "Microsoft YaHei", sans-serif; max-width: 520px; margin: 32px auto; padding: 0 16px; color: #2c3e50; line-height: 1.8; }
         h1 { font-size: 20px; }
@@ -558,7 +558,7 @@ const P3_1_LEVELS = [
     </style>
 </head>
 <body>
-    <h1>📦 模块6：总费用 = 运费 + 服务费</h1>
+    <h1>📦 第6关：总费用 = 运费 + 服务费</h1>
 
     <div id="app">
         <div class="card">
@@ -1378,7 +1378,7 @@ const P3_2_LEVELS = [
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8" />
-    <title>模块1：重量超限就提醒</title>
+    <title>第1关：重量超限就提醒</title>
     <style>
         body { font-family: "Microsoft YaHei", sans-serif; max-width: 520px; margin: 32px auto; padding: 0 16px; color: #2c3e50; line-height: 1.8; }
         h1 { font-size: 20px; }
@@ -1389,7 +1389,7 @@ const P3_2_LEVELS = [
     </style>
 </head>
 <body>
-    <h1>📦 模块1：重量超限就提醒</h1>
+    <h1>📦 第1关：重量超限就提醒</h1>
 
     <div id="app">
         <div class="card">
@@ -1462,7 +1462,7 @@ const P3_2_LEVELS = [
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8" />
-    <title>模块2：重量没变就不重复提交</title>
+    <title>第2关：重量没变就不重复提交</title>
     <style>
         body { font-family: "Microsoft YaHei", sans-serif; max-width: 520px; margin: 32px auto; padding: 0 16px; color: #2c3e50; line-height: 1.8; }
         h1 { font-size: 20px; }
@@ -1473,7 +1473,7 @@ const P3_2_LEVELS = [
     </style>
 </head>
 <body>
-    <h1>📦 模块2：重量没变就不重复提交</h1>
+    <h1>📦 第2关：重量没变就不重复提交</h1>
 
     <div id="app">
         <div class="card">
@@ -1545,7 +1545,7 @@ const P3_2_LEVELS = [
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8" />
-    <title>模块3：表单里改了某一项也要响应</title>
+    <title>第3关：表单里改了某一项也要响应</title>
     <style>
         body { font-family: "Microsoft YaHei", sans-serif; max-width: 520px; margin: 32px auto; padding: 0 16px; color: #2c3e50; line-height: 1.8; }
         h1 { font-size: 20px; }
@@ -1556,7 +1556,7 @@ const P3_2_LEVELS = [
     </style>
 </head>
 <body>
-    <h1>📦 模块3：表单里改了某一项也要响应</h1>
+    <h1>📦 第3关：表单里改了某一项也要响应</h1>
 
     <div id="app">
         <div class="card">
@@ -1628,7 +1628,7 @@ const P3_2_LEVELS = [
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8" />
-    <title>模块4：页面一打开就校验一次</title>
+    <title>第4关：页面一打开就校验一次</title>
     <style>
         body { font-family: "Microsoft YaHei", sans-serif; max-width: 520px; margin: 32px auto; padding: 0 16px; color: #2c3e50; line-height: 1.8; }
         h1 { font-size: 20px; }
@@ -1640,7 +1640,7 @@ const P3_2_LEVELS = [
     </style>
 </head>
 <body>
-    <h1>📦 模块4：页面一打开就校验一次</h1>
+    <h1>📦 第4关：页面一打开就校验一次</h1>
 
     <div id="app">
         <div class="card">
@@ -1710,7 +1710,7 @@ const P3_2_LEVELS = [
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8" />
-    <title>模块5：记下每一次重量调整</title>
+    <title>第5关：记下每一次重量调整</title>
     <style>
         body { font-family: "Microsoft YaHei", sans-serif; max-width: 520px; margin: 32px auto; padding: 0 16px; color: #2c3e50; line-height: 1.8; }
         h1 { font-size: 20px; }
@@ -1721,7 +1721,7 @@ const P3_2_LEVELS = [
     </style>
 </head>
 <body>
-    <h1>📦 模块5：记下每一次重量调整</h1>
+    <h1>📦 第5关：记下每一次重量调整</h1>
 
     <div id="app">
         <div class="card">

@@ -2,7 +2,7 @@ const Nt=[{no:1,title:"查出选中的快递类型",prop:"typeLabel",file:"level
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8" />
-    <title>模块1：从列表里查出选中的文字</title>
+    <title>第1关：从列表里查出选中的文字</title>
     <style>
         body { font-family: "Microsoft YaHei", sans-serif; max-width: 520px; margin: 32px auto; padding: 0 16px; color: #2c3e50; line-height: 1.8; }
         h1 { font-size: 20px; }
@@ -13,7 +13,7 @@ const Nt=[{no:1,title:"查出选中的快递类型",prop:"typeLabel",file:"level
     </style>
 </head>
 <body>
-    <h1>📦 模块1：从列表里查出选中的文字</h1>
+    <h1>📦 第1关：从列表里查出选中的文字</h1>
 
     <div id="app">
         <!-- ① 选择快递类型 -->
@@ -85,7 +85,7 @@ return { expressType, expressTypes, typeLabel };`,tplPre:'<span class="result" d
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8" />
-    <title>模块2：拼接目的地地址</title>
+    <title>第2关：拼接目的地地址</title>
     <style>
         body { font-family: "Microsoft YaHei", sans-serif; max-width: 520px; margin: 32px auto; padding: 0 16px; color: #2c3e50; line-height: 1.8; }
         h1 { font-size: 20px; }
@@ -96,7 +96,7 @@ return { expressType, expressTypes, typeLabel };`,tplPre:'<span class="result" d
     </style>
 </head>
 <body>
-    <h1>📦 模块2：拼接目的地地址</h1>
+    <h1>📦 第2关：拼接目的地地址</h1>
 
     <div id="app">
         <div class="card">
@@ -163,7 +163,7 @@ return { province, address, provinces, destAddress };`,tplPre:'<span class="resu
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8" />
-    <title>模块3：计算运费</title>
+    <title>第3关：计算运费</title>
     <style>
         body { font-family: "Microsoft YaHei", sans-serif; max-width: 520px; margin: 32px auto; padding: 0 16px; color: #2c3e50; line-height: 1.8; }
         h1 { font-size: 20px; }
@@ -174,7 +174,7 @@ return { province, address, provinces, destAddress };`,tplPre:'<span class="resu
     </style>
 </head>
 <body>
-    <h1>📦 模块3：计算运费</h1>
+    <h1>📦 第3关：计算运费</h1>
 
     <div id="app">
         <div class="card">
@@ -260,7 +260,7 @@ return { expressType, expressTypes, weight, postage };`,tplPre:"¥{{ ",tplPost:"
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8" />
-    <title>模块4：生成计费说明</title>
+    <title>第4关：生成计费说明</title>
     <style>
         body { font-family: "Microsoft YaHei", sans-serif; max-width: 520px; margin: 32px auto; padding: 0 16px; color: #2c3e50; line-height: 1.8; }
         h1 { font-size: 20px; }
@@ -271,7 +271,7 @@ return { expressType, expressTypes, weight, postage };`,tplPre:"¥{{ ",tplPost:"
     </style>
 </head>
 <body>
-    <h1>📦 模块4：生成计费说明</h1>
+    <h1>📦 第4关：生成计费说明</h1>
 
     <div id="app">
         <div class="card">
@@ -361,7 +361,7 @@ return { expressType, expressTypes, weight, postageDetail };`,tplPre:"{{ ",tplPo
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8" />
-    <title>模块5：累加增值服务费</title>
+    <title>第5关：累加增值服务费</title>
     <style>
         body { font-family: "Microsoft YaHei", sans-serif; max-width: 520px; margin: 32px auto; padding: 0 16px; color: #2c3e50; line-height: 1.8; }
         h1 { font-size: 20px; }
@@ -372,7 +372,7 @@ return { expressType, expressTypes, weight, postageDetail };`,tplPre:"{{ ",tplPo
     </style>
 </head>
 <body>
-    <h1>📦 模块5：累加增值服务费</h1>
+    <h1>📦 第5关：累加增值服务费</h1>
 
     <div id="app">
         <div class="card">
@@ -453,7 +453,7 @@ return { extraServices, serviceOptions, serviceFee };`,tplPre:"¥{{ ",tplPost:" 
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8" />
-    <title>模块6：总费用（计算属性依赖计算属性）</title>
+    <title>第6关：总费用（计算属性依赖计算属性）</title>
     <style>
         body { font-family: "Microsoft YaHei", sans-serif; max-width: 520px; margin: 32px auto; padding: 0 16px; color: #2c3e50; line-height: 1.8; }
         h1 { font-size: 20px; }
@@ -464,7 +464,7 @@ return { extraServices, serviceOptions, serviceFee };`,tplPre:"¥{{ ",tplPost:" 
     </style>
 </head>
 <body>
-    <h1>📦 模块6：总费用 = 运费 + 服务费</h1>
+    <h1>📦 第6关：总费用 = 运费 + 服务费</h1>
 
     <div id="app">
         <div class="card">
@@ -1077,7 +1077,7 @@ app.mount("#app");
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8" />
-    <title>模块1：重量超限就提醒</title>
+    <title>第1关：重量超限就提醒</title>
     <style>
         body { font-family: "Microsoft YaHei", sans-serif; max-width: 520px; margin: 32px auto; padding: 0 16px; color: #2c3e50; line-height: 1.8; }
         h1 { font-size: 20px; }
@@ -1088,7 +1088,7 @@ app.mount("#app");
     </style>
 </head>
 <body>
-    <h1>📦 模块1：重量超限就提醒</h1>
+    <h1>📦 第1关：重量超限就提醒</h1>
 
     <div id="app">
         <div class="card">
@@ -1146,7 +1146,7 @@ return { weight, overTip };`,tplPre:'<span class="result" data-check="overTip">{
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8" />
-    <title>模块2：重量没变就不重复提交</title>
+    <title>第2关：重量没变就不重复提交</title>
     <style>
         body { font-family: "Microsoft YaHei", sans-serif; max-width: 520px; margin: 32px auto; padding: 0 16px; color: #2c3e50; line-height: 1.8; }
         h1 { font-size: 20px; }
@@ -1157,7 +1157,7 @@ return { weight, overTip };`,tplPre:'<span class="result" data-check="overTip">{
     </style>
 </head>
 <body>
-    <h1>📦 模块2：重量没变就不重复提交</h1>
+    <h1>📦 第2关：重量没变就不重复提交</h1>
 
     <div id="app">
         <div class="card">
@@ -1207,7 +1207,7 @@ return { weight, submitCount };`,tplPre:'<span class="result" data-check="submit
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8" />
-    <title>模块3：表单里改了某一项也要响应</title>
+    <title>第3关：表单里改了某一项也要响应</title>
     <style>
         body { font-family: "Microsoft YaHei", sans-serif; max-width: 520px; margin: 32px auto; padding: 0 16px; color: #2c3e50; line-height: 1.8; }
         h1 { font-size: 20px; }
@@ -1218,7 +1218,7 @@ return { weight, submitCount };`,tplPre:'<span class="result" data-check="submit
     </style>
 </head>
 <body>
-    <h1>📦 模块3：表单里改了某一项也要响应</h1>
+    <h1>📦 第3关：表单里改了某一项也要响应</h1>
 
     <div id="app">
         <div class="card">
@@ -1277,7 +1277,7 @@ return { sender, completeTip };`,tplPre:'<span class="result" data-check="comple
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8" />
-    <title>模块4：页面一打开就校验一次</title>
+    <title>第4关：页面一打开就校验一次</title>
     <style>
         body { font-family: "Microsoft YaHei", sans-serif; max-width: 520px; margin: 32px auto; padding: 0 16px; color: #2c3e50; line-height: 1.8; }
         h1 { font-size: 20px; }
@@ -1289,7 +1289,7 @@ return { sender, completeTip };`,tplPre:'<span class="result" data-check="comple
     </style>
 </head>
 <body>
-    <h1>📦 模块4：页面一打开就校验一次</h1>
+    <h1>📦 第4关：页面一打开就校验一次</h1>
 
     <div id="app">
         <div class="card">
@@ -1347,7 +1347,7 @@ return { weight, overTip };`,tplPre:'<span class="result" data-check="overTip">{
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8" />
-    <title>模块5：记下每一次重量调整</title>
+    <title>第5关：记下每一次重量调整</title>
     <style>
         body { font-family: "Microsoft YaHei", sans-serif; max-width: 520px; margin: 32px auto; padding: 0 16px; color: #2c3e50; line-height: 1.8; }
         h1 { font-size: 20px; }
@@ -1358,7 +1358,7 @@ return { weight, overTip };`,tplPre:'<span class="result" data-check="overTip">{
     </style>
 </head>
 <body>
-    <h1>📦 模块5：记下每一次重量调整</h1>
+    <h1>📦 第5关：记下每一次重量调整</h1>
 
     <div id="app">
         <div class="card">
