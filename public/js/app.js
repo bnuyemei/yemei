@@ -893,7 +893,7 @@
             const hintMax = ref(0);
 
             function hintName(lv) {
-                return lv === 1 ? '思路提示' : (lv === 2 ? '关键代码' : '参考答案');
+                return lv === 1 ? '思路提示' : (lv === 2 ? '代码框架' : '完整参考');
             }
 
             async function takeHint(lv) {

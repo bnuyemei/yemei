@@ -243,15 +243,15 @@
     <div v-if="hintOpen" class="mask" @click.self="hintOpen = false">
         <div class="dialog">
             <h3>需要哪一级提示？</h3>
-            <p>1 级只讲思路，用多少次都不降星；2 级给关键代码，最高 2 星；3 级直接看答案，最高 1 星。</p>
+            <p>1 级只讲思路，用多少次都不降星；2 级给代码框架，最高 2 星；3 级直接看完整参考，最高 1 星。</p>
             <button class="hint-option" @click="takeHint(1)">
                 <b>1 级 · 思路提示</b>告诉你从哪里下手，不给代码
             </button>
             <button class="hint-option" @click="takeHint(2)">
-                <b>2 级 · 关键代码</b>给骨架，判断条件留给你填（降为 2 星）
+                <b>2 级 · 代码框架</b>给代码骨架，关键判断留给你填（降为 2 星）
             </button>
             <button class="hint-option" @click="takeHint(3)">
-                <b>3 级 · 参考答案</b>完整代码直接看（降为 1 星）
+                <b>3 级 · 完整参考</b>完整代码直接看（降为 1 星）
             </button>
         </div>
     </div>
