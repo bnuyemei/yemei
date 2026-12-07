@@ -1002,8 +1002,8 @@ window.STUDY_SECTIONS['p3-1'] = {
     skills: [
         {
             id: 'p31-write',
-            name: '算一杯的钱',
-            desc: 'computed 的创建与使用：模板只写名字',
+            name: 'computed 的创建与使用 · 算一杯的钱',
+            desc: '单价 × 杯数：演示写法、JS 里 .value、模板只写名字',
             level: '重点',
             script: {
                 fileTitle: 'index.html',
@@ -1062,8 +1062,8 @@ window.STUDY_SECTIONS['p3-1'] = {
         },
         {
             id: 'p31-read',
-            name: '把加料钱也算进去',
-            desc: '在 computed 里读 ref、遍历数组',
+            name: '在 computed 里读数据 · 把加料钱也算进去',
+            desc: '遍历加料数组、判断勾选，再让合计依赖两个 computed',
             level: '重点',
             script: {
                 fileTitle: 'index.html',
@@ -1169,8 +1169,8 @@ window.STUDY_SECTIONS['p3-1'] = {
         },
         {
             id: 'p31-chain',
-            name: '满减之后实付多少',
-            desc: '链式派生：先踩坑再修正',
+            name: '链式派生 · 满减之后实付多少',
+            desc: '满 30 减 5：先踩重复计算的坑，再改成依赖 computed',
             level: '难点',
             script: {
                 fileTitle: 'index.html',
@@ -1280,8 +1280,8 @@ window.STUDY_SECTIONS['p3-1'] = {
         },
         {
             id: 'p31-methods',
-            name: '用函数也能算，为什么用 computed',
-            desc: '缓存、只读与使用场景',
+            name: 'computed 与 methods · 用函数也能算，为什么还要 computed',
+            desc: '用计算次数对照看见缓存，讲清只读与使用场景',
             level: '难点',
             script: {
                 fileTitle: 'index.html',
