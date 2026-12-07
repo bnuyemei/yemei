@@ -218,8 +218,8 @@
                         </div>
                     </div>
 
-                    <div class="hint-line" v-if="sectionUi.component">下面是本关完整可运行的 Vue 页面（HTML 结构 + CSS 样式 + 模板 + script 全都有），可整块复制到 IDE 开发后整块粘回。按代码里的 TODO 注释填写挖空处，其它部分原样保留。</div>
-                    <div class="hint-line" v-else>下面是本关完整可运行的 Vue 页面（HTML 结构 + CSS 样式 + 模板 + script 全都有），可整块复制到 IDE 开发后整块粘回。只有两处挖空：TODO_A（{{ sectionUi.todoLabel }}）、TODO_B（模板绑定），其它部分原样保留。</div>
+                    <div class="hint-line" v-if="sectionUi.component">下面是本关完整可运行的 Vue 页面（HTML 结构 + CSS 样式 + 模板 + script 全都有）。可以整块复制到 IDE 里对照开发，但不要整块粘回来——请按代码里的 TODO 注释手动逐处填空，其它部分保持原样。</div>
+                    <div class="hint-line" v-else>下面是本关完整可运行的 Vue 页面（HTML 结构 + CSS 样式 + 模板 + script 全都有）。可以整块复制到 IDE 里对照开发，但不要整块粘回来——本关只有两处挖空：TODO_A（{{ sectionUi.todoLabel }}）、TODO_B（模板绑定），请手动逐处填空，其它代码保持原样。</div>
 
                     <!-- 完整可运行的 Vue 页面代码，带语法高亮，可整块复制/粘贴 -->
                     <div class="code-box">
@@ -227,7 +227,7 @@
                         <textarea class="code-frame" ref="codeFrame" v-model="fullCode" spellcheck="false" wrap="off"
                                   autocomplete="off" autocorrect="off" autocapitalize="off"
                                   @scroll="syncCodeScroll" @input="syncCodeScroll" @paste="codePaste" @keydown="codeKeydown"
-                                  placeholder="这里会显示本关完整可运行的 Vue 页面代码（含 HTML、CSS、模板和 script），你可以整块复制到 IDE 里开发后整块粘回来。"></textarea>
+                                  placeholder="这里显示本关完整可运行的 Vue 页面代码。可以复制去 IDE 对照，但提交前请手动把答案填进 TODO 挖空处，不要整块粘贴回来。"></textarea>
                     </div>
                 </div>
 
