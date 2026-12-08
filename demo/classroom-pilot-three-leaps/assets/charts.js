@@ -59,7 +59,7 @@
             yAxis: {
                 type: 'category',
                 inverse: true,
-                data: ['试点班', '对照班'],
+                data: ['W1', 'W2', 'W3', 'W4', 'W5', 'W6', 'W7', 'W8'],
                 axisLabel: Object.assign({}, axisLabel, { color: ink, fontSize: 13, fontWeight: 600 }),
                 axisLine: { lineStyle: { color: rule } },
                 axisTick: { show: false }
@@ -69,8 +69,8 @@
                     name: '1 级 · 思路提示',
                     type: 'bar',
                     stack: 'total',
-                    barWidth: 26,
-                    data: [79, 46],
+                    barWidth: 18,
+                    data: [42, 48, 56, 63, 68, 73, 76, 79],
                     itemStyle: { color: accent },
                     label: {
                         show: true,
@@ -78,15 +78,15 @@
                         fontSize: 11.5,
                         fontWeight: 700,
                         fontFamily: FONT,
-                        formatter: function (p) { return p.value >= 8 ? p.value + '%' : ''; }
+                        formatter: function (p) { return p.value >= 6 ? p.value + '%' : ''; }
                     }
                 },
                 {
                     name: '2 级 · 代码框架',
                     type: 'bar',
                     stack: 'total',
-                    barWidth: 26,
-                    data: [15, 27],
+                    barWidth: 18,
+                    data: [24, 25, 24, 23, 21, 19, 17, 15],
                     itemStyle: { color: accent2 },
                     label: {
                         show: true,
@@ -94,15 +94,15 @@
                         fontSize: 11.5,
                         fontWeight: 700,
                         fontFamily: FONT,
-                        formatter: function (p) { return p.value >= 8 ? p.value + '%' : ''; }
+                        formatter: function (p) { return p.value >= 6 ? p.value + '%' : ''; }
                     }
                 },
                 {
                     name: '3 级 · 完整参考',
                     type: 'bar',
                     stack: 'total',
-                    barWidth: 26,
-                    data: [6, 27],
+                    barWidth: 18,
+                    data: [34, 27, 20, 14, 11, 8, 7, 6],
                     itemStyle: { color: '#C9D6D2', borderRadius: [0, 8, 8, 0] },
                     label: {
                         show: true,
@@ -110,7 +110,7 @@
                         fontSize: 11.5,
                         fontWeight: 700,
                         fontFamily: FONT,
-                        formatter: function (p) { return p.value >= 8 ? p.value + '%' : ''; }
+                        formatter: function (p) { return p.value >= 6 ? p.value + '%' : ''; }
                     }
                 }
             ]
@@ -251,16 +251,18 @@
         window.addEventListener('resize', function () { funnel.resize(); });
     }
 
-    /* ---------- 04 试点班 vs 对照班 ---------- */
-    var compareEl = document.getElementById('chart-compare');
-    if (compareEl) {
-        var compare = echarts.init(compareEl, null, { renderer: 'svg' });
-        var metrics = ['任务完成率', '满星任务占比', '首次运行通过率', '错题二次移出率', '复习包完成率'];
-        var pilot = [96, 64, 78, 87, 91];
-        var control = [82, 21, 49, 41, 52];
-        compare.setOption({
+    /* ---------- 04 八周学习行为成长 ---------- */
+    var growthEl = document.getElementById('chart-growth');
+    if (growthEl) {
+        var growth = echarts.init(growthEl, null, { renderer: 'svg' });
+        var gWeeks = ['W1', 'W2', 'W3', 'W4', 'W5', 'W6', 'W7', 'W8'];
+        var gTask = [18, 34, 48, 61, 72, 81, 89, 96];
+        var gStar = [18, 24, 33, 41, 49, 55, 60, 64];
+        var gPass = [47, 52, 57, 62, 67, 71, 75, 78];
+        var gWrong = [null, 28, 37, 62, 71, 78, 83, 87];
+        growth.setOption({
             animation: false,
-            grid: { left: 46, right: 20, top: 44, bottom: 34 },
+            grid: { left: 46, right: 22, top: 52, bottom: 32 },
             legend: {
                 top: 0,
                 right: 0,
@@ -270,24 +272,25 @@
             },
             tooltip: Object.assign({}, tooltip, {
                 trigger: 'axis',
-                axisPointer: { type: 'shadow' },
                 formatter: function (ps) {
                     var s = ps[0].name + '<br>';
                     ps.forEach(function (p) {
-                        s += p.marker + p.seriesName + '：<b>' + p.value + '%</b><br>';
+                        s += p.marker + p.seriesName + '：<b>' + (p.value == null ? '—' : p.value + '%') + '</b><br>';
                     });
                     return s;
                 }
             }),
             xAxis: {
                 type: 'category',
-                data: metrics,
-                axisLabel: Object.assign({}, axisLabel, { interval: 0, fontSize: 11.5 }),
+                boundaryGap: false,
+                data: gWeeks,
+                axisLabel: axisLabel,
                 axisLine: { lineStyle: { color: rule } },
                 axisTick: { show: false }
             },
             yAxis: {
                 type: 'value',
+                min: 0,
                 max: 100,
                 axisLabel: Object.assign({}, axisLabel, { formatter: '{value}%' }),
                 axisLine: { show: false },
@@ -296,30 +299,48 @@
             },
             series: [
                 {
-                    name: '试点班',
-                    type: 'bar',
-                    barWidth: 16,
-                    data: pilot,
-                    itemStyle: { color: accent, borderRadius: [5, 5, 0, 0] },
-                    label: {
-                        show: true,
-                        position: 'top',
-                        color: accent,
-                        fontSize: 11,
-                        fontWeight: 700,
-                        fontFamily: FONT,
-                        formatter: '{c}%'
-                    }
+                    name: '任务完成率',
+                    type: 'line',
+                    smooth: true,
+                    data: gTask,
+                    symbol: 'circle',
+                    symbolSize: 5,
+                    lineStyle: { color: accent, width: 2.5 },
+                    itemStyle: { color: accent, borderColor: bg2, borderWidth: 1.5 }
                 },
                 {
-                    name: '对照班',
-                    type: 'bar',
-                    barWidth: 16,
-                    data: control,
-                    itemStyle: { color: accent + '40', borderRadius: [5, 5, 0, 0] }
+                    name: '满星任务占比',
+                    type: 'line',
+                    smooth: true,
+                    data: gStar,
+                    symbol: 'circle',
+                    symbolSize: 5,
+                    lineStyle: { color: accent2, width: 2.5 },
+                    itemStyle: { color: accent2, borderColor: bg2, borderWidth: 1.5 }
+                },
+                {
+                    name: '首次运行通过率',
+                    type: 'line',
+                    smooth: true,
+                    data: gPass,
+                    symbol: 'circle',
+                    symbolSize: 4,
+                    lineStyle: { color: accent + '99', width: 2, type: 'dashed' },
+                    itemStyle: { color: accent + '99', borderColor: bg2, borderWidth: 1.5 }
+                },
+                {
+                    name: '错题二次移出率',
+                    type: 'line',
+                    smooth: true,
+                    connectNulls: false,
+                    data: gWrong,
+                    symbol: 'circle',
+                    symbolSize: 4,
+                    lineStyle: { color: ink + '80', width: 2 },
+                    itemStyle: { color: ink + '80', borderColor: bg2, borderWidth: 1.5 }
                 }
             ]
         });
-        window.addEventListener('resize', function () { compare.resize(); });
+        window.addEventListener('resize', function () { growth.resize(); });
     }
 })();
