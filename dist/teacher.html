@@ -440,7 +440,7 @@
 @keyframes askFade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes askIn { from { opacity: 0; transform: translateY(8px) scale(.97); } to { opacity: 1; transform: none; } }
 </style>
-  <script type="module" crossorigin src="/assets/teacher-LUPHChcv.js"></script>
+  <script type="module" crossorigin src="/assets/teacher-CYoBQN21.js"></script>
   <link rel="modulepreload" crossorigin href="/assets/main-Dk7rAzJr.js">
   <link rel="modulepreload" crossorigin href="/assets/fab-drag-DYyxxy4e.js">
   <link rel="modulepreload" crossorigin href="/assets/page-coach-CsLJoN1P.js">
@@ -477,6 +477,7 @@
         <a href="#/students" data-view="students">👥 学生名单</a>
         <a href="#/scores" data-view="scores">📝 测评成绩</a>
         <a href="#/usage" data-view="usage">📈 使用数据</a>
+        <a href="#/pilot" data-view="pilot">🏁 试点效果</a>
         <a href="#/survey" data-view="survey">📝 问卷反馈</a>
         <a href="#/ethics" data-view="ethics">🚩 思政素材库</a>
     </nav>
@@ -634,6 +635,45 @@
         <div class="empty" id="usageClsEmpty" style="display:none">还没有班级数据</div>
     </div>
 
+    <div class="block" data-view="pilot" style="display:none;">
+        <h2>试点效果 · 真实数据 <span class="sub">按周聚合：提示层级、提交结果、错题闭环、成长曲线；数据来自助训提交与巩固题库，不再使用示例数字</span></h2>
+        <div class="tools">
+            <select id="pilotClass"></select>
+            <select id="pilotWeeks">
+                <option value="4">近 4 周</option>
+                <option value="8" selected>近 8 周</option>
+                <option value="12">近 12 周</option>
+                <option value="16">近 16 周</option>
+            </select>
+            <button class="btn ghost" id="pilotQuery">查询</button>
+            <span class="msg-line" id="pilotMsg" style="margin:0;"></span>
+        </div>
+        <div id="pilotMeta" style="font-size:12px;color:#93A8A3;margin:2px 2px 12px;"></div>
+        <div class="chart-row">
+            <div class="chart-card" style="flex:1 1 480px;">
+                <h4>提示层级结构 <span class="sub">学生主动选择的支架占比（%）；系统自动推送不计入</span></h4>
+                <div id="pilotHints" style="height:300px;"></div>
+            </div>
+            <div class="chart-card" style="flex:1 1 480px;">
+                <h4>提交结果构成 <span class="sub">按每次提交归类（%）；空白部分为未通过等其它情况</span></h4>
+                <div id="pilotSubmit" style="height:300px;"></div>
+            </div>
+        </div>
+        <div class="chart-row" style="margin-top:14px;">
+            <div class="chart-card" style="flex:1 1 480px;">
+                <h4>错题闭环 <span class="sub">统计范围内：入库 → 移出（题次）</span></h4>
+                <div id="pilotFunnel" style="height:300px;"></div>
+            </div>
+            <div class="chart-card" style="flex:1 1 480px;">
+                <h4>按周成长曲线 <span class="sub">任务完成率 / 满星任务占比 / 首次运行通过率 / 错题二次移出率（%）</span></h4>
+                <div id="pilotGrowth" style="height:300px;"></div>
+            </div>
+        </div>
+        <div style="font-size:11.5px;color:#9BAAA6;line-height:1.8;margin-top:10px;">
+            口径：任务完成率与满星占比为「截至该周末」的累计值（试点任务 6 个 × 班级人数）；首次运行通过率为当周首次提交的通过比例；错题二次移出率为累计已移出 ÷ 曾入库。提示层级只统计学生主动选择，系统自动推送的 1 级提示不计入。
+        </div>
+    </div>
+
     <div class="block" data-view="survey" style="display:none;">
         <h2>学生反馈问卷 <span class="sub">匿名收集，只按班级汇总；可筛选班级查看各题分布、NPS 与主观建议</span></h2>
         <div class="tools">
@@ -714,5 +754,6 @@
 
 <div id="drawerRoot"></div>
 
+<script src="/js/echarts.min.js"></script>
 </body>
 </html>

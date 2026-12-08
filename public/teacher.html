@@ -473,6 +473,7 @@
         <a href="#/students" data-view="students">👥 学生名单</a>
         <a href="#/scores" data-view="scores">📝 测评成绩</a>
         <a href="#/usage" data-view="usage">📈 使用数据</a>
+        <a href="#/pilot" data-view="pilot">🏁 试点效果</a>
         <a href="#/survey" data-view="survey">📝 问卷反馈</a>
         <a href="#/ethics" data-view="ethics">🚩 思政素材库</a>
     </nav>
@@ -630,6 +631,45 @@
         <div class="empty" id="usageClsEmpty" style="display:none">还没有班级数据</div>
     </div>
 
+    <div class="block" data-view="pilot" style="display:none;">
+        <h2>试点效果 · 真实数据 <span class="sub">按周聚合：提示层级、提交结果、错题闭环、成长曲线；数据来自助训提交与巩固题库，不再使用示例数字</span></h2>
+        <div class="tools">
+            <select id="pilotClass"></select>
+            <select id="pilotWeeks">
+                <option value="4">近 4 周</option>
+                <option value="8" selected>近 8 周</option>
+                <option value="12">近 12 周</option>
+                <option value="16">近 16 周</option>
+            </select>
+            <button class="btn ghost" id="pilotQuery">查询</button>
+            <span class="msg-line" id="pilotMsg" style="margin:0;"></span>
+        </div>
+        <div id="pilotMeta" style="font-size:12px;color:#93A8A3;margin:2px 2px 12px;"></div>
+        <div class="chart-row">
+            <div class="chart-card" style="flex:1 1 480px;">
+                <h4>提示层级结构 <span class="sub">学生主动选择的支架占比（%）；系统自动推送不计入</span></h4>
+                <div id="pilotHints" style="height:300px;"></div>
+            </div>
+            <div class="chart-card" style="flex:1 1 480px;">
+                <h4>提交结果构成 <span class="sub">按每次提交归类（%）；空白部分为未通过等其它情况</span></h4>
+                <div id="pilotSubmit" style="height:300px;"></div>
+            </div>
+        </div>
+        <div class="chart-row" style="margin-top:14px;">
+            <div class="chart-card" style="flex:1 1 480px;">
+                <h4>错题闭环 <span class="sub">统计范围内：入库 → 移出（题次）</span></h4>
+                <div id="pilotFunnel" style="height:300px;"></div>
+            </div>
+            <div class="chart-card" style="flex:1 1 480px;">
+                <h4>按周成长曲线 <span class="sub">任务完成率 / 满星任务占比 / 首次运行通过率 / 错题二次移出率（%）</span></h4>
+                <div id="pilotGrowth" style="height:300px;"></div>
+            </div>
+        </div>
+        <div style="font-size:11.5px;color:#9BAAA6;line-height:1.8;margin-top:10px;">
+            口径：任务完成率与满星占比为「截至该周末」的累计值（试点任务 6 个 × 班级人数）；首次运行通过率为当周首次提交的通过比例；错题二次移出率为累计已移出 ÷ 曾入库。提示层级只统计学生主动选择，系统自动推送的 1 级提示不计入。
+        </div>
+    </div>
+
     <div class="block" data-view="survey" style="display:none;">
         <h2>学生反馈问卷 <span class="sub">匿名收集，只按班级汇总；可筛选班级查看各题分布、NPS 与主观建议</span></h2>
         <div class="tools">
@@ -710,6 +750,7 @@
 
 <div id="drawerRoot"></div>
 
+<script src="/js/echarts.min.js"></script>
 <script type="module" src="js/fab-drag.js"></script>
 <script type="module" src="js/page-coach.js"></script>
 <script type="module">
@@ -770,6 +811,19 @@ var TEACHER_COACH = {
             { q: '对话次数怎么算？', a: '小V 每说出一句消息气泡就记 1 次对话，思政里一次 AI 生成也记 1 次。所以这个数字天然比较大，适合看趋势和班级对比，不适合当绝对值考核。' },
             { q: '活跃学生怎么算？', a: '筛选时间范围内上过平台的不同学生数，同一天登录多次只算 1 人。所以活跃学生不会超过学生总数。' },
             { q: '日活曲线很平怎么办？', a: '课后集中提交会让曲线出现尖峰。如果一直很平，说明学生只在课堂用；这时看「功能使用热度」判断他们实际在用哪几块，再针对性引导。' }
+        ]
+    },
+    pilot: {
+        key: 'teacher-pilot',
+        hintTitle: '小V老师提示',
+        hint: '四张图全部来自真实埋点，按周聚合；空白周说明那一周没有对应数据，不是统计出错。',
+        fabSub: '点我问口径',
+        greeting: '这一页是试点效果的真实数据看板。图上的每个数字都能对应到库里的提交、提示、粘贴和错题记录。',
+        chips: [
+            { q: '这些数字是示例数据吗？', a: '不是。每个点都由助训提交、提示日志、粘贴日志和巩固题库的 created_at 按周聚合得到，页面上方的统计范围就是实际取数区间。' },
+            { q: '为什么有的周是空的？', a: '那一周没有对应行为。比如某一周没人点提示，「提示层级」就没有柱子；前几周还没开始试点，成长曲线也会从 0 起步。' },
+            { q: '提示层级为什么只算学生主动点的？', a: '连续失败 3 次后系统会自动推一条 1 级提示，这不算学生主动选择，所以统计时剔除了 origin=auto 的记录，避免把自动推送算成学生的支架偏好。' },
+            { q: '错题漏斗为什么只有两段？', a: '入库和移出都有真实记录；「加抽」目前没有留痕，所以没有画，避免用推算值冒充实测。' }
         ]
     },
     survey: {
@@ -919,7 +973,7 @@ $('logoutBtn').onclick = function () {
 var students = [];
 
 /* ---------- 视图切换（hash 路由） ---------- */
-var VIEWS = ['overview', 'students', 'scores', 'usage', 'survey', 'ethics'];
+var VIEWS = ['overview', 'students', 'scores', 'usage', 'pilot', 'survey', 'ethics'];
 var loadedView = {};
 var currentView = '';
 
@@ -951,6 +1005,7 @@ function loadView(name, force) {
     else if (name === 'students') loadStudents(1);
     else if (name === 'scores') loadScores(1);
     else if (name === 'usage') loadUsage();
+    else if (name === 'pilot') loadPilot();
     else if (name === 'survey') loadSurvey();
     else if (name === 'ethics') loadEthicsSections().then(loadEthicsMaterials);
 }
@@ -1002,6 +1057,108 @@ async function loadUsage() {
     var sec = (r.bySection || []).map(function (s) { return s.section + '：' + s.count + ' 次'; }).join('　·　');
     $('usageSectionAgg').textContent = sec ? '按任务细分 — ' + sec : '';
 }
+
+/* ---------- 试点效果页：按周聚合的真实数据 ---------- */
+var pilotCharts = {};
+var PILOT_COLORS = ['#2F7D6E', '#4F86F7', '#E8A33D', '#C9D6D2'];
+
+function pilotChart(id) {
+    if (!window.echarts) return null;
+    if (!pilotCharts[id]) {
+        var el = $(id);
+        if (!el) return null;
+        pilotCharts[id] = echarts.init(el);
+    }
+    return pilotCharts[id];
+}
+
+async function loadPilot() {
+    var cls = $('pilotClass').value;
+    var weeks = $('pilotWeeks').value;
+    $('pilotMsg').textContent = '';
+    var r;
+    try {
+        r = await api('/api/teacher/pilot-trend?class=' + encodeURIComponent(cls) + '&weeks=' + encodeURIComponent(weeks));
+    } catch (e) {
+        $('pilotMsg').textContent = '加载失败，请稍后重试';
+        return;
+    }
+    if (!r.ok) { $('pilotMsg').textContent = r.message || '加载失败'; return; }
+    if (!window.echarts) { $('pilotMsg').textContent = '图表库没加载成功，请刷新重试'; return; }
+
+    var labels = (r.buckets || []).map(function (b) { return b.key; });
+    $('pilotMeta').textContent = '统计范围：' + r.range.start + ' ~ ' + r.range.end +
+        '　·　班级人数 ' + r.students + ' 人　·　试点任务 ' + (r.sections || []).length + ' 个' +
+        '（' + (r.sections || []).join('、') + '）';
+
+    var hints = pilotChart('pilotHints');
+    if (hints) {
+        hints.setOption({
+            tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+            legend: { top: 0, right: 0, textStyle: { fontSize: 11 } },
+            grid: { left: 36, right: 18, top: 36, bottom: 26 },
+            xAxis: { type: 'category', data: labels, axisLabel: { fontSize: 11 } },
+            yAxis: { type: 'value', max: 100, axisLabel: { formatter: '{value}%', fontSize: 11 }, splitLine: { lineStyle: { type: 'dashed', color: '#EDF4F1' } } },
+            series: [
+                { name: '1 级 · 思路', type: 'bar', stack: 'h', barWidth: 18, data: r.hints.map(function (x) { return x.l1; }), itemStyle: { color: PILOT_COLORS[0] } },
+                { name: '2 级 · 框架', type: 'bar', stack: 'h', barWidth: 18, data: r.hints.map(function (x) { return x.l2; }), itemStyle: { color: PILOT_COLORS[1] } },
+                { name: '3 级 · 完整参考', type: 'bar', stack: 'h', barWidth: 18, data: r.hints.map(function (x) { return x.l3; }), itemStyle: { color: PILOT_COLORS[2] } }
+            ]
+        }, true);
+    }
+
+    var submit = pilotChart('pilotSubmit');
+    if (submit) {
+        submit.setOption({
+            tooltip: { trigger: 'axis' },
+            legend: { top: 0, right: 0, textStyle: { fontSize: 11 } },
+            grid: { left: 36, right: 18, top: 36, bottom: 26 },
+            xAxis: { type: 'category', boundaryGap: false, data: labels, axisLabel: { fontSize: 11 } },
+            yAxis: { type: 'value', max: 100, axisLabel: { formatter: '{value}%', fontSize: 11 }, splitLine: { lineStyle: { type: 'dashed', color: '#EDF4F1' } } },
+            series: [
+                { name: '运行跑通', type: 'line', stack: 's', smooth: true, symbol: 'none', data: r.submit.map(function (x) { return x.passed; }), areaStyle: { opacity: 0.85 }, itemStyle: { color: PILOT_COLORS[0] }, lineStyle: { width: 0 } },
+                { name: '报错后自行修复', type: 'line', stack: 's', smooth: true, symbol: 'none', data: r.submit.map(function (x) { return x.fixed; }), areaStyle: { opacity: 0.8 }, itemStyle: { color: PILOT_COLORS[1] }, lineStyle: { width: 0 } },
+                { name: '疑似整块粘贴', type: 'line', stack: 's', smooth: true, symbol: 'circle', symbolSize: 4, data: r.submit.map(function (x) { return x.pasted; }), areaStyle: { opacity: 0.8 }, itemStyle: { color: PILOT_COLORS[2] } }
+            ]
+        }, true);
+    }
+
+    var funnel = pilotChart('pilotFunnel');
+    if (funnel) {
+        funnel.setOption({
+            tooltip: { trigger: 'item', formatter: '{b}：{c} 题次' },
+            series: [{
+                type: 'funnel', left: '12%', right: '12%', top: 16, bottom: 16, minSize: '32%',
+                label: { fontSize: 12, formatter: '{b}：{c}' },
+                data: [
+                    { value: r.funnel.inBank, name: '入库', itemStyle: { color: PILOT_COLORS[0] } },
+                    { value: r.funnel.removed, name: '移出', itemStyle: { color: '#2F7D6E99' } }
+                ]
+            }]
+        }, true);
+    }
+
+    var growth = pilotChart('pilotGrowth');
+    if (growth) {
+        growth.setOption({
+            tooltip: { trigger: 'axis' },
+            legend: { top: 0, right: 0, textStyle: { fontSize: 11 } },
+            grid: { left: 36, right: 18, top: 44, bottom: 26 },
+            xAxis: { type: 'category', boundaryGap: false, data: labels, axisLabel: { fontSize: 11 } },
+            yAxis: { type: 'value', max: 100, axisLabel: { formatter: '{value}%', fontSize: 11 }, splitLine: { lineStyle: { type: 'dashed', color: '#EDF4F1' } } },
+            series: [
+                { name: '任务完成率', type: 'line', smooth: true, symbolSize: 4, data: r.growth.map(function (x) { return x.taskRate; }), lineStyle: { width: 2.5 }, itemStyle: { color: PILOT_COLORS[0] } },
+                { name: '满星任务占比', type: 'line', smooth: true, symbolSize: 4, data: r.growth.map(function (x) { return x.starRate; }), lineStyle: { width: 2.5 }, itemStyle: { color: PILOT_COLORS[1] } },
+                { name: '首次运行通过率', type: 'line', smooth: true, symbolSize: 3, data: r.growth.map(function (x) { return x.firstPass; }), lineStyle: { width: 2, type: 'dashed' }, itemStyle: { color: '#2F7D6E99' } },
+                { name: '错题二次移出率', type: 'line', smooth: false, connectNulls: false, symbolSize: 3, data: r.growth.map(function (x) { return x.wrongRemoved; }), lineStyle: { width: 2 }, itemStyle: { color: '#2C3E5099' } }
+            ]
+        }, true);
+    }
+}
+
+window.addEventListener('resize', function () {
+    Object.keys(pilotCharts).forEach(function (k) { pilotCharts[k].resize(); });
+});
 
 /* 日活曲线：手绘 SVG 折线，无外部依赖 */
 function renderDailyChart(daily) {
@@ -1093,6 +1250,8 @@ function renderUsageClasses(classes) {
 }
 
 $('usageQuery').onclick = function () { loadUsage(); };
+$('pilotQuery').onclick = function () { loadPilot(); };
+$('pilotWeeks').onchange = function () { loadPilot(); };
 $('usageReset').onclick = function () {
     $('usageClass').value = '';
     $('usageRange').value = '30';
@@ -1109,7 +1268,7 @@ async function loadClasses() {
     list.forEach(function (c) {
         opts += '<option value="' + escapeHtml(c.name) + '">' + escapeHtml(c.name) + '（' + c.count + '）</option>';
     });
-    ['stuClass', 'scoreClass', 'usageClass', 'surveyClass'].forEach(function (id) {
+    ['stuClass', 'scoreClass', 'usageClass', 'pilotClass', 'surveyClass'].forEach(function (id) {
         var sel = $(id);
         if (!sel) return;
         var keep = sel.value;

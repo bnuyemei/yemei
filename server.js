@@ -3929,6 +3929,198 @@ app.get('/api/teacher/usage', checkTeacher, ah(async (req, res) => {
     });
 }));
 
+/* ---------- 教师：试点效果周聚合（案例看板真实数据） ----------
+ * 口径：
+ *  - 提示层级：只统计学生主动选择的提示（origin=self），按周算 1/2/3 级占比
+ *  - 提交结果：按每次提交归类，粘贴（提交前有被拦截记录）> 首次通过 > 失败后修复 > 其它
+ *  - 成长曲线：任务完成/满星为「截至该周末」的累计值，首次通过为当周值，错题移出为累计值
+ *  - 错题闭环：统计范围内入库与移出的题次，不做无法留痕的「加抽」段
+ */
+const PILOT_SECTIONS = Object.keys(TRAIN_SECTION_TITLES);
+function weekMonday(d) {
+    const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    const day = x.getDay();
+    x.setDate(x.getDate() - (day === 0 ? 6 : day - 1));
+    return x;
+}
+function pctOf(n, d) {
+    return d ? Math.round(n / d * 1000) / 10 : null;
+}
+app.get('/api/teacher/pilot-trend', checkTeacher, ah(async (req, res) => {
+    const cls = String(req.query.class || '').trim();
+    const weeks = Math.min(16, Math.max(2, parseInt(req.query.weeks, 10) || 8));
+
+    const students = await db.selectAll('students', { select: 'id,class_name', order: 'id.asc' });
+    const inIds = {};
+    students.forEach(function (s) { if (!cls || classHit(s.class_name, cls)) inIds[s.id] = true; });
+    const stuCount = Object.keys(inIds).length;
+
+    const thisMonday = weekMonday(new Date());
+    const start = new Date(thisMonday.getTime() - (weeks - 1) * 7 * 86400000);
+    start.setHours(0, 0, 0, 0);
+    const end = new Date(start.getTime() + weeks * 7 * 86400000);
+    const fromIso = start.toISOString();
+
+    const [attemptRows, hintRows, pasteRows, wrongRows] = await Promise.all([
+        // 任务完成/满星是累计口径，必须带上历史提交，不能只取统计区间
+        db.selectAll('attempts', {
+            select: 'id,student_id,section_id,module_no,passed,stars,attempt_no,hints_level,created_at',
+            order: 'created_at.asc'
+        }),
+        db.selectAll('hint_logs', {
+            select: 'student_id,section_id,module_no,level,origin,created_at',
+            created_at: 'gte.' + fromIso, order: 'created_at.asc'
+        }).catch(function () { return []; }),
+        db.selectAll('paste_logs', {
+            select: 'student_id,section_id,module_no,allowed,created_at',
+            created_at: 'gte.' + fromIso, order: 'created_at.asc'
+        }).catch(function () { return []; }),
+        db.selectAll('wrong_questions', {
+            select: 'student_id,created_at,removed_at,status', order: 'id.asc'
+        }).catch(function () { return []; })
+    ]);
+
+    const buckets = [];
+    for (let i = 0; i < weeks; i++) {
+        const s = new Date(start.getTime() + i * 7 * 86400000);
+        const e = new Date(s.getTime() + 6 * 86400000);
+        buckets.push({ key: 'W' + (i + 1), label: '第' + (i + 1) + '周', start: dayKey(s), end: dayKey(e) });
+    }
+    function weekOf(ts) {
+        const t = Date.parse(ts);
+        if (!(t >= start.getTime() && t < end.getTime())) return -1;
+        return Math.floor((t - start.getTime()) / (7 * 86400000));
+    }
+
+    /* ① 提示层级结构 */
+    const hintAgg = buckets.map(function () { return { l1: 0, l2: 0, l3: 0 }; });
+    hintRows.forEach(function (h) {
+        if (!inIds[h.student_id]) return;
+        if (h.origin && h.origin !== 'self') return;   // 系统自动推送不计入学生选择
+        const i = weekOf(h.created_at);
+        if (i < 0) return;
+        const lv = Number(h.level) || 0;
+        if (lv >= 1 && lv <= 3) hintAgg[i]['l' + lv] += 1;
+    });
+    const hints = buckets.map(function (b, i) {
+        const x = hintAgg[i];
+        const total = x.l1 + x.l2 + x.l3;
+        return { week: b.key, l1: pctOf(x.l1, total), l2: pctOf(x.l2, total), l3: pctOf(x.l3, total), total: total };
+    });
+
+    /* ② 提交结果构成 */
+    const groups = {};
+    attemptRows.forEach(function (a) {
+        if (!inIds[a.student_id]) return;
+        const k = a.student_id + '|' + (a.section_id || '') + '|' + a.module_no;
+        (groups[k] = groups[k] || []).push(a);
+    });
+    Object.keys(groups).forEach(function (k) {
+        groups[k].sort(function (x, y) { return String(x.created_at).localeCompare(String(y.created_at)); });
+    });
+    const pasteByKey = {};
+    pasteRows.forEach(function (p) {
+        if (!inIds[p.student_id] || Number(p.allowed)) return;
+        const k = p.student_id + '|' + (p.section_id || '') + '|' + p.module_no;
+        (pasteByKey[k] = pasteByKey[k] || []).push(Date.parse(p.created_at));
+    });
+    const submitAgg = buckets.map(function () { return { passed: 0, fixed: 0, pasted: 0, other: 0 }; });
+    Object.keys(groups).forEach(function (k) {
+        const arr = groups[k];
+        const pastes = (pasteByKey[k] || []).sort(function (a, b) { return a - b; });
+        arr.forEach(function (a, idx) {
+            const i = weekOf(a.created_at);
+            if (i < 0) return;
+            const t = Date.parse(a.created_at);
+            const prevT = idx > 0 ? Date.parse(arr[idx - 1].created_at) : t - 30 * 60 * 1000;
+            const pasted = pastes.some(function (pt) { return pt <= t && pt > prevT; });
+            const passed = !!Number(a.passed);
+            const prevPassed = idx > 0 ? !!Number(arr[idx - 1].passed) : false;
+            const b = submitAgg[i];
+            if (pasted) b.pasted++;
+            else if (passed && Number(a.attempt_no) === 1) b.passed++;
+            else if (passed && idx > 0 && !prevPassed) b.fixed++;
+            else b.other++;
+        });
+    });
+    const submit = buckets.map(function (b, i) {
+        const x = submitAgg[i];
+        const total = x.passed + x.fixed + x.pasted + x.other;
+        return {
+            week: b.key,
+            passed: pctOf(x.passed, total), fixed: pctOf(x.fixed, total),
+            pasted: pctOf(x.pasted, total), other: pctOf(x.other, total), total: total
+        };
+    });
+
+    /* ③ 按周成长曲线 */
+    const growth = buckets.map(function (b, i) {
+        const endT = start.getTime() + (i + 1) * 7 * 86400000;
+        const doneSet = {}, starSet = {};
+        attemptRows.forEach(function (a) {
+            if (!inIds[a.student_id]) return;
+            if (PILOT_SECTIONS.indexOf(a.section_id) < 0) return;
+            if (Date.parse(a.created_at) >= endT) return;
+            if (!Number(a.passed)) return;
+            const k = a.student_id + '|' + a.section_id;
+            doneSet[k] = 1;
+            if (Number(a.stars) === 3) starSet[k] = 1;
+        });
+        const denom = stuCount * PILOT_SECTIONS.length;
+
+        let firstTotal = 0, firstPassed = 0;
+        attemptRows.forEach(function (a) {
+            if (!inIds[a.student_id]) return;
+            if (weekOf(a.created_at) !== i) return;
+            if (Number(a.attempt_no) !== 1) return;
+            firstTotal++;
+            if (Number(a.passed)) firstPassed++;
+        });
+
+        let wIn = 0, wOut = 0;
+        wrongRows.forEach(function (w) {
+            if (!inIds[w.student_id]) return;
+            if (Date.parse(w.created_at) >= endT) return;
+            wIn++;
+            if (w.status === 'removed' && w.removed_at && Date.parse(w.removed_at) < endT) wOut++;
+        });
+
+        return {
+            week: b.key,
+            taskRate: denom ? Math.round(Object.keys(doneSet).length / denom * 1000) / 10 : null,
+            starRate: denom ? Math.round(Object.keys(starSet).length / denom * 1000) / 10 : null,
+            firstPass: pctOf(firstPassed, firstTotal),
+            wrongRemoved: pctOf(wOut, wIn)
+        };
+    });
+
+    /* ④ 错题闭环（入库 → 移出） */
+    let inBank = 0, removed = 0, activeNow = 0;
+    wrongRows.forEach(function (w) {
+        if (!inIds[w.student_id]) return;
+        const t = Date.parse(w.created_at);
+        if (t >= start.getTime() && t < end.getTime()) inBank++;
+        if (w.removed_at) {
+            const rt = Date.parse(w.removed_at);
+            if (rt >= start.getTime() && rt < end.getTime()) removed++;
+        }
+        if (w.status === 'active') activeNow++;
+    });
+
+    res.json({
+        ok: true,
+        cls: cls, weeks: weeks,
+        students: stuCount,
+        sections: PILOT_SECTIONS,
+        range: { start: dayKey(start), end: dayKey(new Date(end.getTime() - 86400000)) },
+        buckets: buckets,
+        hints: hints,
+        submit: submit,
+        growth: growth,
+        funnel: { inBank: inBank, removed: removed, activeNow: activeNow }
+    });
+}));
+
 /* ---------- 教师：学生名单（班级 + 分页） ---------- */
 function pageParams(q) {
     const page = Math.max(1, parseInt(q.page, 10) || 1);
