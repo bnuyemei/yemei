@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>第 2 关 · 用 v-for 渲染运单列表</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 14px; }
+    .wrap { max-width: 480px; margin: 0 auto; }
+    .panel { background: #fff; border: 1px solid #DFEDE8; border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; }
+    .panel h3 { font-size: 12.5px; color: #3E8F83; letter-spacing: 1px; margin-bottom: 10px; font-weight: 700; }
+    .cards { display: flex; flex-direction: column; gap: 10px; }
+    .waybill-card { border: 1px solid #DFEDE8; border-radius: 9px; padding: 12px 14px; background: #FBFEFD; }
+    .waybill-card .no { font-size: 12px; color: #93A8A3; margin-bottom: 6px; }
+    .waybill-card .name { font-size: 14px; font-weight: 700; color: #3F4A4A; }
+    .waybill-card .status { display: inline-block; font-size: 12px; color: #E8574F; background: #FDEDEB; border-radius: 4px; padding: 1px 8px; margin-top: 8px; }
+    .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+    <div class="panel">
+        <h3>今日运单</h3>
+        <div class="cards">
+/*__BLANK_A__*/
+        </div>
+        <p class="tip">数据是一条一条的，列表就把每一条分别交给同一个卡片组件。</p>
+    </div>
+</div>
+
+<template id="waybill-card-tpl">
+    <div class="waybill-card">
+        <div class="no">运单号 {{ waybill.no }}</div>
+        <div class="name">收件人 {{ waybill.receiver }}</div>
+        <div class="status">{{ waybill.status }}</div>
+    </div>
+</template>
+
+<script type="text/plain" id="boot">
+window.onerror = function (msg) {
+    parent.postMessage({ type: "waybill-error", message: String(msg) }, "*");
+};
+const { createApp, ref } = Vue;
+
+const WaybillCard = {
+    template: '#waybill-card-tpl',
+    props: { waybill: Object },
+    setup: function () {
+        return {};
+    }
+};
+
+const app = createApp({
+    setup: function () {
+        const waybills = ref([
+            { no: 'WX20261201001', receiver: '张明', status: '待揽收' },
+            { no: 'WX20261201002', receiver: '李娜', status: '运输中' },
+            { no: 'WX20261201003', receiver: '王芳', status: '已签收' }
+        ]);
+        return { waybills: waybills };
+    }
+});
+app.component('waybill-card', WaybillCard);
+app.mount("#app");
+</script>
+</body>
+</html>

@@ -41,6 +41,16 @@
             component: true,
             forceChallenge: true,
             forceChallengeNote: '必须使用闯关模式：先让标签切起来，再谈扩展。'
+        },
+        'p4-3': {
+            name: '父向子传值',
+            biz: '运单列表渲染',
+            propLabel: '本关要写的代码',
+            propTip: '（props 声明 / v-bind 传值 / 列表渲染）',
+            todoLabel: '传值代码',
+            component: true,
+            forceChallenge: true,
+            forceChallengeNote: '必须使用闯关模式：先把数据传进去，再渲染列表，最后看单向数据流。'
         }
     };
     const SECTION_UI_CUR = SECTION_UI[SECTION_ID] || SECTION_UI['p3-1'];

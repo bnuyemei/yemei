@@ -78,6 +78,14 @@ const TOPIC_NAMES = {
         D: '常见错误与扩展',
         E: 'keep-alive 与状态缓存',
         F: '标签数据化与 v-for'
+    },
+    'p4-3': {
+        A: '父向子传值是什么与为什么',
+        B: 'props 的声明与类型',
+        C: '父组件用 v-bind 传值',
+        D: '子组件模板里取 props',
+        E: 'v-for 渲染运单列表与 :key',
+        F: 'props 只读与单向数据流'
     }
 };
 

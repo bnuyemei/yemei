@@ -90,7 +90,8 @@ const TRAIN_SECTION_TITLES = {
     'p3-2': '侦听器 · 超重与保价实时提醒',
     'p3-3': '生命周期 · 寄件页初始化与营业时钟',
     'p4-1': '组件注册 · 运单卡片组件封装',
-    'p4-2': '组件切换 · 运单详情标签切换'
+    'p4-2': '组件切换 · 运单详情标签切换',
+    'p4-3': '父向子传值 · 运单列表渲染'
 };
 
 /* 每个 section 的关卡总数：用于解锁逻辑、进度统计、接口校验上限 */
@@ -99,10 +100,11 @@ const SECTION_MODULE_COUNTS = {
     'p3-2': 5,
     'p3-3': 3,
     'p4-1': 3,
-    'p4-2': 3
+    'p4-2': 3,
+    'p4-3': 3
 };
 /* 强制闯关的任务：关卡有严格前后时序，不开放自由通关，后端也按顺序校验防绕过 */
-const FORCE_CHALLENGE_SECTIONS = { 'p4-1': 1, 'p4-2': 1 };
+const FORCE_CHALLENGE_SECTIONS = { 'p4-1': 1, 'p4-2': 1, 'p4-3': 1 };
 function sectionModuleCount(sectionId) {
     return SECTION_MODULE_COUNTS[sectionId] || 6;
 }
@@ -4287,6 +4289,7 @@ function metricsFingerprint(m) {
 // 行动项归一化：模型给对象就校验 section/module/level；没给或给错就按文字关键词推断
 const ACTION_MODULES = { guide: 1, assist: 1, train: 1, extend: 1, ethics: 1, wrong: 1 };
 const ACTION_SECTION_HINTS = [
+    { key: 'p4-3', words: ['父向子', 'props', '运单列表', '父传子'] },
     { key: 'p4-2', words: ['组件切换', '运单详情', '标签切换', 'keep-alive'] },
     { key: 'p4-1', words: ['组件注册', '运单卡片', '运单卡', '包裹卡'] },
     { key: 'p3-3', words: ['生命周期', 'onMounted', 'onUpdated', 'onUnmounted', '营业时钟'] },

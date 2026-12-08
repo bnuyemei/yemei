@@ -52,7 +52,7 @@ const COURSE = [
             },
             {
                 key: 'p4-3', title: '用父向子传值渲染运单列表', ready: true,
-                modules: { guide: true, assist: true }
+                modules: { guide: true, assist: true, train: true }
             },
             {
                 key: 'p4-4', title: '用子向父通信实现搜索关键词回传', ready: true,
@@ -101,7 +101,8 @@ const SECTION_LEVEL_TOTALS = {
     'p3-2': 5,
     'p3-3': 3,
     'p4-1': 3,
-    'p4-2': 3
+    'p4-2': 3,
+    'p4-3': 3
 };
 
 let student = null;

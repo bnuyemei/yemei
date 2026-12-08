@@ -106,7 +106,7 @@ function trainInfo(key) {
         while ((fm = fileRe.exec(block))) files.push(fm[1]);
     }
     const missing = files.filter(function (f) {
-        return !fs.existsSync(path.join(PUBLIC, 'levels', f));
+        return !fs.existsSync(path.join(ROOT, 'static', 'levels', f));
     });
     return { registered: registered, count: files.length, missing: missing };
 }

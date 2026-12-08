@@ -2104,5 +2104,245 @@ module.exports = {
                 explain: 'keep-alive 适合「切走还要回来」且需要保留状态的场景；每次都要重新初始化的页面不适合缓存。'
             }
         ]
+    },
+    'p4-3': {
+        title: '父向子传值',
+        topics: {
+            A: '父向子传值是什么与为什么',
+            B: 'props 的声明与类型',
+            C: '父组件用 v-bind 传值',
+            D: '子组件模板里取 props',
+            E: 'v-for 渲染运单列表与 :key',
+            F: 'props 只读与单向数据流'
+        },
+        questions: [
+            /* ---------- A 父向子传值是什么与为什么 ---------- */
+            {
+                id: 'A1', topic: 'A',
+                stem: '运单列表页里，父组件有 3 条运单数据，卡片组件负责显示一张卡。要让三张卡显示不同内容，正确做法是？',
+                options: [
+                    '让卡片组件自己去后台请求三次数据',
+                    '父组件把每条运单数据分别传给卡片组件',
+                    '把组件代码复制三份，分别改里面的文字',
+                    '把运单数据写成卡片组件里的全局变量'
+                ],
+                answer: 1,
+                explain: '数据放在父组件，父组件把每条运单传下去，同一个卡片组件就能显示不同内容；复制三份代码又回到了组件要解决的重复问题。'
+            },
+            {
+                id: 'A2', topic: 'A',
+                stem: '父向子传值解决的核心问题是？',
+                options: [
+                    '让子组件自己管理全部数据',
+                    '让子组件可以随便修改父组件的数据',
+                    '把父组件的数据递进子组件，让同一个组件显示不同内容',
+                    '让组件之间互相注册'
+                ],
+                answer: 2,
+                explain: '父向子传值就是「父给数据、子负责显示」；子组件不能随便改父的数据，注册也不是传值要解决的问题。'
+            },
+            {
+                id: 'A3', topic: 'A',
+                stem: '父组件和子组件在传值里的分工，下面哪种说法对？',
+                options: [
+                    '父组件负责显示，子组件负责存数据',
+                    '父组件是数据来源，子组件接收数据并渲染',
+                    '两边各存一份，互不相干',
+                    '谁先加载谁存数据'
+                ],
+                answer: 1,
+                explain: '数据从父组件流向子组件：父组件准备数据，子组件通过 props 接收后渲染。'
+            },
+
+            /* ---------- B props 的声明与类型 ---------- */
+            {
+                id: 'B1', topic: 'B',
+                stem: '子组件要接收一份 waybill 对象，下面哪种声明是正确的？',
+                options: [
+                    'props: { waybill: Object }',
+                    'data: { waybill: Object }',
+                    'methods: { waybill: Object }',
+                    'template: { waybill: Object }'
+                ],
+                answer: 0,
+                explain: '接收父组件传下来的值要写在 props 里；data 是组件自己的状态，methods 放函数，template 是模板。'
+            },
+            {
+                id: 'B2', topic: 'B',
+                stem: 'props: [\'waybill\'] 和 props: { waybill: Object } 的区别是？',
+                options: [
+                    '前者只能接收数字',
+                    '前者只声明名字，后者还顺便说明了它是对象类型',
+                    '后者不能接收对象',
+                    '两者完全一样，后者会报错'
+                ],
+                answer: 1,
+                explain: '数组写法只声明接收哪些名字；对象写法可以补充类型（如 Object），读代码和排错时更清楚。'
+            },
+            {
+                id: 'B3', topic: 'B',
+                stem: '子组件没有声明 props，父组件却写了 :waybill="waybill"，页面会怎样？',
+                options: [
+                    'Vue 会自动把数据补进子组件',
+                    '子组件把 waybill 当成普通属性挂在根元素上，模板里拿不到这份数据',
+                    '父组件会报错，页面打不开',
+                    '子组件自动生成一个同名 data'
+                ],
+                answer: 1,
+                explain: '父组件传下来的值，子组件必须用 props 声明接收；没声明就不会成为组件可用的数据，模板里写 waybill.no 也不会显示。'
+            },
+
+            /* ---------- C 父组件用 v-bind 传值 ---------- */
+            {
+                id: 'C1', topic: 'C',
+                stem: '父组件要把自己的 waybill 数据传给子组件，模板里应该怎么写？',
+                options: [
+                    '<waybill-card waybill="waybill"></waybill-card>',
+                    '<waybill-card :waybill="waybill"></waybill-card>',
+                    '<waybill-card props="waybill"></waybill-card>',
+                    '<waybill-card v-waybill="waybill"></waybill-card>'
+                ],
+                answer: 1,
+                explain: '冒号是 v-bind 的简写，会把引号里的内容当表达式（变量）传下去；不加冒号传的只是字符串。'
+            },
+            {
+                id: 'C2', topic: 'C',
+                stem: '下面哪种写法会把字符串 "waybill" 原样传下去，而不是把数据传下去？',
+                options: [
+                    ':waybill="waybill"',
+                    'v-bind:waybill="waybill"',
+                    'waybill="waybill"',
+                    ':waybill="waybills[0]"'
+                ],
+                answer: 2,
+                explain: '不加冒号时，属性值就是一段普通字符串；加了 : 或 v-bind: 才会把引号里的变量取出来传下去。'
+            },
+            {
+                id: 'C3', topic: 'C',
+                stem: '父组件要把列表里的当前项传给卡片，写法是 <waybill-card :waybill="item">，这里的 item 来自？',
+                options: [
+                    '卡片组件自己的 setup',
+                    '父组件 v-for 当前循环到的这一项',
+                    'Vue 内置的固定变量',
+                    '子组件 props 的默认值'
+                ],
+                answer: 1,
+                explain: 'v-for 每一轮会把当前项交给循环变量 item，父组件再把这个 item 通过 :waybill 传给子组件。'
+            },
+
+            /* ---------- D 子组件模板里取 props ---------- */
+            {
+                id: 'D1', topic: 'D',
+                stem: '子组件声明了 props 里的 waybill，模板里要显示运单号，正确写法是？',
+                options: [
+                    '{{ no }}',
+                    '{{ waybill.no }}',
+                    '{{ props.waybill.no }}',
+                    '{{ this.waybill.no }}'
+                ],
+                answer: 1,
+                explain: 'props 里的名字在模板里可以直接用；waybill 是对象，再取它的 no。模板里不用写 props. 或 this.。'
+            },
+            {
+                id: 'D2', topic: 'D',
+                stem: '子组件模板里能直接用 {{ waybill.receiver }}，说明？',
+                options: [
+                    'waybill 是子组件 data 里自己造的',
+                    'waybill 是通过 props 从父组件接收的',
+                    'waybill 是浏览器的全局变量',
+                    'Vue 自动从后台取了数据'
+                ],
+                answer: 1,
+                explain: '子组件自己没有造这份数据，模板里能用，是因为父组件通过 props 把它传了下来。'
+            },
+            {
+                id: 'D3', topic: 'D',
+                stem: '子组件模板里写 {{ waybill.receiver }}，但页面上什么都不显示，最可能的原因是？',
+                options: [
+                    '插值表达式不能取对象属性',
+                    '父组件没传 waybill，或子组件没在 props 里声明 waybill',
+                    '模板里必须用 v-text',
+                    'receiver 这个词不能用'
+                ],
+                answer: 1,
+                explain: '模板取值本身没问题；真正要查的是数据有没有传进来、props 有没有声明接收。'
+            },
+
+            /* ---------- E v-for 渲染运单列表与 :key ---------- */
+            {
+                id: 'E1', topic: 'E',
+                stem: '父组件用 v-for 渲染运单列表，下面哪种写法能让每张卡拿到自己的运单？',
+                options: [
+                    '<waybill-card v-for="item in waybills" :waybill="item"></waybill-card>',
+                    '<waybill-card v-for="item in waybills" waybill="item"></waybill-card>',
+                    '<waybill-card v-for="waybills" :waybill="waybills"></waybill-card>',
+                    '<waybill-card :waybill="waybills"></waybill-card>'
+                ],
+                answer: 0,
+                explain: '先用 v-for 拿到循环项 item，再用 :waybill="item" 交给子组件；不加冒号就传成了字符串 "item"。'
+            },
+            {
+                id: 'E2', topic: 'E',
+                stem: 'v-for 列表里 :key 的作用是？',
+                options: [
+                    '给每张卡设置宽度',
+                    '帮 Vue 认出每一项是谁，列表增删时准确更新对应的节点',
+                    '决定列表的排序',
+                    '把数据传给子组件'
+                ],
+                answer: 1,
+                explain: 'key 是每一项的身份标识，列表增删时 Vue 靠它复用和更新正确的节点；传值靠 :waybill，排序看数组顺序。'
+            },
+            {
+                id: 'E3', topic: 'E',
+                stem: '列表渲染出来三张卡，但三张卡显示的内容完全一样，最可能的原因是？',
+                options: [
+                    '忘记写 :key',
+                    '传给子组件的不是循环项 item，而是整个数组或同一个固定值',
+                    '子组件没有写 template',
+                    'v-for 不能用于组件标签'
+                ],
+                answer: 1,
+                explain: '每张卡都要拿到属于自己的那一条数据；如果 :waybill 传的是同一个值，三张卡自然长得一样。'
+            },
+
+            /* ---------- F props 只读与单向数据流 ---------- */
+            {
+                id: 'F1', topic: 'F',
+                stem: '子组件里直接写 props.waybill.status = \'已签收\'，会发生什么？',
+                options: [
+                    '状态立刻更新，父组件也跟着变',
+                    'props 是只读的，这样改会被警告，也不应该这样做',
+                    'Vue 会自动把它变成子组件的 data',
+                    '页面会刷新'
+                ],
+                answer: 1,
+                explain: 'props 只读：子组件只负责使用父给的数据，不能直接改；数据变化应该回到父组件那里改。'
+            },
+            {
+                id: 'F2', topic: 'F',
+                stem: '父组件里的 waybills 数组新增一条，子组件列表会怎样？',
+                options: [
+                    '子组件不管这事，页面不会变',
+                    '子组件要把数组复制一份才会更新',
+                    '父组件数据一变，传下去的值跟着变，列表自动多一张',
+                    '必须刷新浏览器才看得到'
+                ],
+                answer: 2,
+                explain: '数据流是单向的：父组件是数据源头，父数据变了，传下去的值跟着变，子组件自动重新渲染。'
+            },
+            {
+                id: 'F3', topic: 'F',
+                stem: '子组件想改一条运单的状态，正确的思路是？',
+                options: [
+                    '直接在子组件里改 props.waybill.status',
+                    '把 props 重新赋值成一份新对象',
+                    '把「改状态」的动作放回父组件，父组件改完再传下来',
+                    '在子组件里再用 ref 包一份 props 就能改'
+                ],
+                answer: 2,
+                explain: '单向数据流要求数据在源头（父组件）修改；子组件只负责显示，改完的数据再从父组件传下来。'
+            }
+        ]
     }
 };
