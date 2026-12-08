@@ -171,7 +171,8 @@
                     smooth: true,
                     symbol: 'none',
                     data: passed,
-                    lineStyle: { width: 0 },
+                    lineStyle: { color: accent, width: 0 },
+                    itemStyle: { color: accent },
                     areaStyle: { color: accent, opacity: 0.86 }
                 },
                 {
@@ -181,7 +182,8 @@
                     smooth: true,
                     symbol: 'none',
                     data: fixed,
-                    lineStyle: { width: 0 },
+                    lineStyle: { color: accent + 'B3', width: 0 },
+                    itemStyle: { color: accent + 'B3' },
                     areaStyle: { color: accent + 'B3', opacity: 0.9 }
                 },
                 {
