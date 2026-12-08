@@ -51,10 +51,24 @@ CREATE TABLE IF NOT EXISTS hint_logs (
   section_id varchar(20) NOT NULL DEFAULT 'p3-1',
   module_no  int NOT NULL,
   level      int NOT NULL,
+  origin     varchar(10) NOT NULL DEFAULT 'self',
   created_at timestamptz NOT NULL DEFAULT now()
 );
 -- 已有表补列（可重复执行）：提示日志归属的任务小节
 ALTER TABLE hint_logs ADD COLUMN IF NOT EXISTS section_id varchar(20) NOT NULL DEFAULT 'p3-1';
+-- 已有表补列（可重复执行）：提示来源 self=学生主动选择 / auto=连续失败后系统自动推送
+ALTER TABLE hint_logs ADD COLUMN IF NOT EXISTS origin varchar(10) NOT NULL DEFAULT 'self';
+
+-- 助训重刷轮次：学生点「重新来过」开始新一轮，星级封顶只看本轮用过的提示
+CREATE TABLE IF NOT EXISTS train_rounds (
+  id         bigserial PRIMARY KEY,
+  student_id bigint NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+  section_id varchar(20) NOT NULL,
+  module_no  int NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_train_round ON train_rounds(student_id, section_id, module_no, created_at DESC);
+ALTER TABLE train_rounds DISABLE ROW LEVEL SECURITY;
 
 -- 助训模式（challenge 闯关连续解锁 / free 自由通关不锁关），按学生×任务小节独立记忆
 CREATE TABLE IF NOT EXISTS train_modes (

@@ -862,7 +862,15 @@
                 codeE.value = holes.codeE;
                 codeStore[currentNo.value] = { tv: tplStamp(level.value.codeTemplate), full: fullCode.value, a: codeA.value, b: codeB.value, c: codeC.value, d: codeD.value, e: codeE.value };
                 localStorage.setItem(storeKey(), JSON.stringify(codeStore));
-                toast('已恢复到关卡原始代码模板');
+                // 重新来过 = 新一轮：告诉后端本轮从零开始，星级封顶只看这一轮用过的提示
+                hintMaxByLevel[currentNo.value] = 0;
+                hintMax.value = 0;
+                postJSON('/api/train/round', {
+                    studentId: student.value ? student.value.id : 0,
+                    sectionId: SECTION_ID,
+                    moduleNo: currentNo.value
+                });
+                toast('已恢复到关卡原始代码模板，这一轮重新计算星级');
                 schedulePreview();
             }
 
@@ -938,6 +946,8 @@
                 currentNo.value = no;
                 // 记录学习位置，供课程地图的「继续学习」使用
                 localStorage.setItem('wb_last_pos', JSON.stringify({ section: SECTION_ID, module: 'train', level: no }));
+                // 提示级别按关卡各自记忆，避免上一关的提示把这一关的星级也压下去
+                hintMax.value = hintMaxByLevel[no] || 0;
                 // 优先用学生上次保存的完整代码；没有就用关卡原始模板
                 const saved = codeStore[no];
                 const tpl = (allLevels[no - 1].codeTemplate || '').trim();
@@ -970,21 +980,28 @@
 
             /* ---------- 提示 ---------- */
             const hintOpen = ref(false);
+            // 每关本会话内用过的最高提示级别：只用于界面提示"本关最高几星"，
+            // 真正的星级封顶由后端按本轮 hint_logs 计算
             const hintMax = ref(0);
+            const hintMaxByLevel = {};
 
             function hintName(lv) {
                 return lv === 1 ? '思路提示' : (lv === 2 ? '代码框架' : '完整参考');
             }
 
-            async function takeHint(lv) {
+            async function takeHint(lv, origin) {
                 hintOpen.value = false;
                 const r = await postJSON('/api/hint', {
                     studentId: student.value.id,
                     sectionId: SECTION_ID,
                     moduleNo: currentNo.value,
-                    level: lv
+                    level: lv,
+                    origin: origin || 'self'
                 });
-                if (r.ok) hintMax.value = Math.max(hintMax.value, lv);
+                if (r.ok) {
+                    hintMaxByLevel[currentNo.value] = Math.max(hintMaxByLevel[currentNo.value] || 0, lv);
+                    hintMax.value = hintMaxByLevel[currentNo.value];
+                }
                 messages.value.push({
                     role: 'coach',
                     type: 'hint',
@@ -1133,7 +1150,7 @@
                         extra = '你的框架部分都没问题，重点看你自己填的这两处，是不是漏了某种情况。';
                     } else {
                         extra = '要不点一下"提示"，我给你个思路，1 级提示不降星。';
-                        if (n === 3) takeHint(1);
+                        if (n === 3) takeHint(1, 'auto');
                     }
                     coachSay((result.failReason || '这次还没过。') + '\n' + extra);
                 }

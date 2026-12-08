@@ -852,31 +852,82 @@ app.post('/api/train/mode', ah(async (req, res) => {
     res.json({ ok: true, mode: b.mode });
 }));
 
-/* ---------- 记录提示使用（2/3 级提示会影响星级） ---------- */
+/* ---------- 记录提示使用（2/3 级提示会影响星级） ----------
+   origin 区分来源：self = 学生主动点提示，auto = 连续失败后系统自动推送，便于统计"学生真实选择的支架" */
 app.post('/api/hint', ah(async (req, res) => {
     const stu = await mustStudent(req.body.studentId);
     const moduleNo = Number(req.body.moduleNo);
     const level = Number(req.body.level);
     const sectionHint = String((req.body || {}).sectionId || 'p3-1');
+    const origin = String((req.body || {}).origin || 'self') === 'auto' ? 'auto' : 'self';
     const maxNo = sectionModuleCount(sectionHint);
     if (!stu) return res.status(401).json({ ok: false, message: '学生不存在' });
     if (!(moduleNo >= 1 && moduleNo <= maxNo) || !(level >= 1 && level <= 3)) {
         return res.status(400).json({ ok: false, message: '参数不正确' });
     }
-    await db.insert('hint_logs', { student_id: stu.id, section_id: sectionHint, module_no: moduleNo, level: level, created_at: now() });
+    try {
+        await db.insert('hint_logs', {
+            student_id: stu.id, section_id: sectionHint, module_no: moduleNo,
+            level: level, origin: origin, created_at: now()
+        });
+    } catch (e) {
+        // 旧库还没执行 origin 列迁移时退化写入，保证提示与星级不受影响
+        await db.insert('hint_logs', {
+            student_id: stu.id, section_id: sectionHint, module_no: moduleNo,
+            level: level, created_at: now()
+        });
+    }
     res.json({ ok: true });
 }));
 
-async function maxHintLevel(studentId, sectionId, moduleNo) {
-    const rows = await db.select('hint_logs', {
+/* ---------- 重刷轮次：点「重新来过」时记一条，本轮星级封顶只看这之后的提示 ---------- */
+app.post('/api/train/round', ah(async (req, res) => {
+    const b = req.body || {};
+    const stu = await mustStudent(b.studentId);
+    if (!stu) return res.status(401).json({ ok: false, message: '学生不存在' });
+    const sectionId = String(b.sectionId || 'p3-1');
+    const moduleNo = Number(b.moduleNo);
+    if (!/^[a-z0-9-]{2,20}$/.test(sectionId) ||
+        !(moduleNo >= 1 && moduleNo <= sectionModuleCount(sectionId))) {
+        return res.status(400).json({ ok: false, message: '参数不正确' });
+    }
+    try {
+        await db.insert('train_rounds', {
+            student_id: stu.id, section_id: sectionId, module_no: moduleNo, created_at: now()
+        });
+    } catch (e) {
+        // 表还没建时不影响学生重做，仅记日志
+        console.warn('[train/round] 写入失败：', e.message);
+    }
+    res.json({ ok: true });
+}));
+
+/** 本轮提示的最高级别：只统计最近一次「重新来过」之后的提示；没有轮次记录时统计全部历史 */
+async function maxHintLevel(studentId, sectionId, moduleNo, since) {
+    const query = {
         student_id: 'eq.' + Number(studentId),
         section_id: 'eq.' + sectionId,
         module_no: 'eq.' + Number(moduleNo),
         select: 'level',
         order: 'level.desc',
         limit: 1
-    });
+    };
+    if (since) query.created_at = 'gt.' + since;
+    const rows = await db.select('hint_logs', query);
     return (rows[0] && rows[0].level) || 0;
+}
+
+/** 最近一次重刷轮次的开始时间；没有记录（或表未建）时返回空串 */
+async function lastRoundStart(studentId, sectionId, moduleNo) {
+    const rows = await db.select('train_rounds', {
+        student_id: 'eq.' + Number(studentId),
+        section_id: 'eq.' + sectionId,
+        module_no: 'eq.' + Number(moduleNo),
+        select: 'created_at',
+        order: 'created_at.desc',
+        limit: 1
+    }).catch(function () { return []; });
+    return (rows[0] && rows[0].created_at) || '';
 }
 
 /* ---------- 提交评测结果 ---------- */
@@ -916,7 +967,10 @@ app.post('/api/submit', ah(async (req, res) => {
     }
 
     const passed = b.passed ? 1 : 0;
-    const hintsLevel = await maxHintLevel(stu.id, sectionId, moduleNo);
+    // 星级封顶只看本轮（最近一次「重新来过」之后）用过的最高提示：
+    // 重刷一次就重新计算，学生不靠提示独立写出来，照样能拿满星
+    const roundStart = await lastRoundStart(stu.id, sectionId, moduleNo);
+    const hintsLevel = await maxHintLevel(stu.id, sectionId, moduleNo, roundStart);
     let stars = 0;
     if (passed) {
         stars = hintsLevel >= 3 ? 1 : (hintsLevel === 2 ? 2 : 3);
