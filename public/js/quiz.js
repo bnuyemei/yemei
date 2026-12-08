@@ -29,6 +29,11 @@ const SECTION_META = {
         title: '组件切换',
         crumb: '项目4 组件（运单卡片组件封装） › 任务2 组件切换（运单详情标签切换） › 助学',
         tagline: '动态组件 · component :is · 固定位置切换专项'
+    },
+    'p4-3': {
+        title: '父向子传值',
+        crumb: '项目4 组件（运单卡片组件封装） › 任务3 父向子传值（运单列表渲染） › 助学',
+        tagline: 'props 声明 · v-bind 传值 · 单向数据流专项'
     }
 };
 
