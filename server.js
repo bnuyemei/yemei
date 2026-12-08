@@ -3948,7 +3948,7 @@ function pctOf(n, d) {
 }
 app.get('/api/teacher/pilot-trend', checkTeacher, ah(async (req, res) => {
     const cls = String(req.query.class || '').trim();
-    const weeks = Math.min(16, Math.max(2, parseInt(req.query.weeks, 10) || 6));
+    const weeks = Math.min(16, Math.max(2, parseInt(req.query.weeks, 10) || 4));
 
     const students = await db.selectAll('students', { select: 'id,class_name', order: 'id.asc' });
     const inIds = {};
