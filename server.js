@@ -2096,6 +2096,32 @@ app.post('/api/track', ah(async (req, res) => {
     res.json({ ok: true });
 }));
 
+/* ---------- 粘贴行为日志（只允许粘到 TODO 挖空区，整块粘贴被拦截） ---------- */
+app.post('/api/paste/log', ah(async (req, res) => {
+    const b = req.body || {};
+    const stu = await mustStudent(b.studentId);
+    if (!stu) return res.status(401).json({ ok: false, message: '学生不存在' });
+    const text = String(b.text || '');
+    const sectionId = String(b.sectionId || 'p3-1').slice(0, 20);
+    const moduleNo = Math.max(1, Number(b.moduleNo) || 1);
+    try {
+        await db.insert('paste_logs', {
+            student_id: stu.id,
+            section_id: sectionId,
+            module_no: moduleNo,
+            allowed: b.allowed ? 1 : 0,
+            reason: String(b.reason || '').slice(0, 20),
+            line_count: text ? text.split('\n').length : 0,
+            char_count: text.length,
+            created_at: now()
+        });
+    } catch (e) {
+        // 表还没建时不影响学生答题，仅记日志
+        console.warn('[paste/log] 写入失败：', e.message);
+    }
+    res.json({ ok: true });
+}));
+
 /* ==================== 思政小课堂 ==================== */
 /* 素材全部预制、人工审核：真实事件 → 情境故事 → 每套 3 题；不由模型实时生成 */
 

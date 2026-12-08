@@ -176,6 +176,22 @@ CREATE TABLE IF NOT EXISTS event_logs (
 CREATE INDEX IF NOT EXISTS idx_event_kind ON event_logs(kind, name, created_at);
 CREATE INDEX IF NOT EXISTS idx_event_student ON event_logs(student_id, created_at);
 
+-- 粘贴行为日志：助训代码区只允许在 TODO 挖空区粘贴，
+-- 整块粘贴（带页面骨架/挖空结束标记）或粘到挖空区外都会被拦截并记录。
+CREATE TABLE IF NOT EXISTS paste_logs (
+  id          bigserial PRIMARY KEY,
+  student_id  bigint NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+  section_id  varchar(20) NOT NULL DEFAULT 'p3-1',
+  module_no   int NOT NULL DEFAULT 1,
+  allowed     int NOT NULL DEFAULT 1,
+  reason      varchar(20) NOT NULL DEFAULT '',
+  line_count  int NOT NULL DEFAULT 0,
+  char_count  int NOT NULL DEFAULT 0,
+  created_at  timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_paste_student ON paste_logs(student_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_paste_section ON paste_logs(section_id, module_no, allowed);
+
 -- ==================== 助学 · 个人错题库（精准补救闭环） ====================
 -- 测评答错的题按学生 + 小节沉淀；错题练习连续答对 target 次后由学生确认移出；
 -- 移出后若后续测评再次答错，自动重新入库（回流）。
@@ -242,3 +258,4 @@ ALTER TABLE ethics_stories DISABLE ROW LEVEL SECURITY;
 ALTER TABLE ethics_attempts DISABLE ROW LEVEL SECURITY;
 ALTER TABLE ethics_materials DISABLE ROW LEVEL SECURITY;
 ALTER TABLE survey_responses DISABLE ROW LEVEL SECURITY;
+ALTER TABLE paste_logs DISABLE ROW LEVEL SECURITY;

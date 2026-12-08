@@ -427,8 +427,51 @@
             /* ---------- 编辑区自动缩进（模仿 IDE） ---------- */
             const INDENT_UNIT = '    ';   // 4 个空格，与代码模板的缩进一致
 
-            /** 粘贴：统一换行 + 按当前行缩进对齐整块代码。
-                默认粘贴只会给第一行带上光标前的空格，后面几行会回到列首，看起来就"错位"了 */
+            /* ---------- 粘贴管控：只允许粘贴到 TODO 挖空区 ---------- */
+            /* 找出代码里所有允许填写的挖空区间 [起, 止)：
+               // TODO_X ... // TODO_X_END  /  <!-- TODO_X --> ... <!-- TODO_X_END -->  /  {{ TODO_X }} */
+            function holeRanges(code) {
+                const ranges = [];
+                const res = [
+                    /\/\/\s*TODO_[A-Z][^\n]*\n[\s\S]*?\/\/\s*TODO_[A-Z]_END/g,
+                    /<!--\s*TODO_[A-Z][^\n]*-->[\s\S]*?<!--\s*TODO_[A-Z]_END\s*-->/g,
+                    /\{\{\s*TODO_[A-Z]\s*\}\}/g
+                ];
+                res.forEach(function (re) {
+                    let m;
+                    while ((m = re.exec(code)) !== null) {
+                        ranges.push([m.index, m.index + m[0].length]);
+                    }
+                });
+                return ranges;
+            }
+
+            /* 整块粘贴的特征：带页面骨架、样式或挖空结束标记 */
+            function looksWholePage(text) {
+                return /<!DOCTYPE|<html|<head|<style|TODO_[A-Z]_END/i.test(text);
+            }
+
+            /* 上报一次粘贴尝试（允许 / 拦截都记），失败静默不影响答题 */
+            function logPaste(allowed, text, reason) {
+                if (!student.value || !student.value.id) return;
+                try {
+                    fetch('/api/paste/log', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            studentId: student.value.id,
+                            sectionId: SECTION_ID,
+                            moduleNo: currentNo.value,
+                            allowed: allowed,
+                            reason: reason || '',
+                            text: String(text || '').slice(0, 2000)
+                        })
+                    }).catch(function () {});
+                } catch (e) { /* 埋点失败静默 */ }
+            }
+
+            /** 粘贴：只允许落在 TODO 挖空区；单行 ≤30 字符的小粘贴豁免。
+                统一换行 + 按当前行缩进对齐整块代码 */
             function codePaste(e) {
                 const clip = e.clipboardData || window.clipboardData;
                 if (!clip) return;
@@ -438,6 +481,33 @@
                 const el = e.target;
                 const start = el.selectionStart;
                 const end = el.selectionEnd;
+
+                /* 小粘贴豁免：单行、去空白后不超过 30 字符（粘贴变量名、属性名等） */
+                const singleLine = raw.indexOf('\n') === -1 && raw.indexOf('\r') === -1;
+                const smallPaste = singleLine && raw.trim().length <= 30;
+
+                /* 整块页面代码直接拦（小粘贴也不放行页面骨架片段） */
+                if (looksWholePage(raw)) {
+                    e.preventDefault();
+                    logPaste(false, raw, 'whole');
+                    toast('不能整块粘贴。只能把答案填进 TODO 挖空处');
+                    return;
+                }
+                /* 非小粘贴时，粘贴点必须落在某个挖空区间内 */
+                if (!smallPaste) {
+                    const ranges = holeRanges(el.value);
+                    const inHole = ranges.some(function (r) {
+                        return start >= r[0] && start <= r[1] && end <= r[1];
+                    });
+                    if (!inHole) {
+                        e.preventDefault();
+                        logPaste(false, raw, 'outside');
+                        toast('只能在 TODO 挖空处粘贴，其它代码请保持原样');
+                        return;
+                    }
+                }
+                logPaste(true, raw, smallPaste ? 'small' : '');
+
                 let text = raw.replace(/\r\n?/g, '\n');
 
                 if (text.indexOf('\n') !== -1) {
