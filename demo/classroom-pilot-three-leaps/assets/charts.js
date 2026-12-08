@@ -5,6 +5,7 @@
     var style = getComputedStyle(document.documentElement);
     var accent = style.getPropertyValue('--accent').trim();
     var accent2 = style.getPropertyValue('--accent2').trim();
+    var chartBlue = style.getPropertyValue('--chart-blue').trim();
     var ink = style.getPropertyValue('--ink').trim();
     var muted = style.getPropertyValue('--muted').trim();
     var rule = style.getPropertyValue('--rule').trim();
@@ -182,9 +183,9 @@
                     smooth: true,
                     symbol: 'none',
                     data: fixed,
-                    lineStyle: { color: accent + 'B3', width: 0 },
-                    itemStyle: { color: accent + 'B3' },
-                    areaStyle: { color: accent + 'B3', opacity: 0.9 }
+                    lineStyle: { color: chartBlue, width: 0 },
+                    itemStyle: { color: chartBlue },
+                    areaStyle: { color: chartBlue, opacity: 0.82 }
                 },
                 {
                     name: '疑似整块粘贴',
