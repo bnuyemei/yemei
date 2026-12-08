@@ -580,7 +580,7 @@
     </div>
 
     <div class="block" data-view="usage" style="display:none;">
-        <h2>平台使用数据 <span class="sub">功能级埋点：页面访问、关键动作与小V助教对话次数；数据长期留存，可按班级与时间范围筛选</span></h2>
+        <h2>平台使用数据 <span class="sub">功能级埋点：页面访问、关键动作、小V助教对话次数与报错后调试时长；数据长期留存，可按班级与时间范围筛选</span></h2>
         <div class="tools">
             <select id="usageClass"></select>
             <select id="usageRange">
@@ -982,7 +982,11 @@ async function loadUsage() {
         { v: r.activeStudents, t: '活跃学生（' + r.days + ' 天内上过平台）' },
         { v: r.totalDialogues, t: 'AI助教互动次数' },
         { v: r.avgDialogues, t: '活跃学生人均互动' },
-        { v: r.totalVisits, t: '页面访问总量' }
+        { v: r.totalVisits, t: '页面访问总量' },
+        {
+            v: r.debugSamples ? r.avgDebugMin + ' 分钟' : '—',
+            t: r.debugSamples ? '平均报错后调试时长（' + r.debugSamples + ' 次）' : '平均报错后调试时长（暂无样本）'
+        }
     ];
     var statHtml = '';
     cards.forEach(function (c) {

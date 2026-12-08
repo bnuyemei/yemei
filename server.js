@@ -105,6 +105,8 @@ const SECTION_MODULE_COUNTS = {
 };
 /* 强制闯关的任务：关卡有严格前后时序，不开放自由通关，后端也按顺序校验防绕过 */
 const FORCE_CHALLENGE_SECTIONS = { 'p4-1': 1, 'p4-2': 1, 'p4-3': 1 };
+/* 报错后调试时长：只统计「上次失败提交 → 本次提交」间隔在 60 分钟内的，避免隔夜挂机污染均值 */
+const DEBUG_MS_MAX = 60 * 60 * 1000;
 function sectionModuleCount(sectionId) {
     return SECTION_MODULE_COUNTS[sectionId] || 6;
 }
@@ -980,7 +982,28 @@ app.post('/api/submit', ah(async (req, res) => {
         student_id: 'eq.' + stu.id, section_id: 'eq.' + sectionId, module_no: 'eq.' + moduleNo
     });
 
-    await db.insert('attempts', {
+    // 报错后自主调试时长：上一次提交没通过时，从那一刻到这次提交的间隔。
+    // 超过 60 分钟视为离开页面，不计入样本（记 0），避免隔夜数据把平均值拉爆。
+    let debugMs = 0;
+    try {
+        const lastRows = await db.select('attempts', {
+            student_id: 'eq.' + stu.id,
+            section_id: 'eq.' + sectionId,
+            module_no: 'eq.' + moduleNo,
+            select: 'passed,created_at',
+            order: 'created_at.desc',
+            limit: 1
+        });
+        const last = lastRows[0];
+        if (last && !Number(last.passed)) {
+            const gap = Date.now() - Date.parse(last.created_at);
+            if (gap > 0 && gap <= DEBUG_MS_MAX) debugMs = Math.round(gap);
+        }
+    } catch (e) {
+        debugMs = 0;
+    }
+
+    const attemptRow = {
         student_id: stu.id,
         section_id: sectionId,
         module_no: moduleNo,
@@ -993,7 +1016,13 @@ app.post('/api/submit', ah(async (req, res) => {
         result_detail: JSON.stringify(b.resultDetail || []),
         fail_reason: String(b.failReason || ''),
         created_at: now()
-    });
+    };
+    try {
+        await db.insert('attempts', Object.assign({}, attemptRow, { debug_ms: debugMs }));
+    } catch (e) {
+        // 旧库还没执行 debug_ms 列迁移时退化写入，保证成绩照常记录
+        await db.insert('attempts', attemptRow);
+    }
 
     // 同一关保留历史最高星级：返回给前端刷新用
     const progress = await buildProgress(stu.id);
@@ -3717,9 +3746,12 @@ app.get('/api/teacher/usage', checkTeacher, ah(async (req, res) => {
     const inIds = {};
     inClass.forEach((s) => { inIds[s.id] = true; });
 
-    const [dialogues, events] = await Promise.all([
+    const [dialogues, events, attemptRows] = await Promise.all([
         db.selectAll('coach_dialogues', { select: 'student_id,scene,section_id,created_at', created_at: 'gte.' + from.toISOString() }),
-        db.selectAll('event_logs', { select: 'student_id,kind,name,created_at', created_at: 'gte.' + from.toISOString() })
+        db.selectAll('event_logs', { select: 'student_id,kind,name,created_at', created_at: 'gte.' + from.toISOString() }),
+        // debug_ms 列还没迁移时降级为空，不影响这一页其它数据
+        db.selectAll('attempts', { select: 'student_id,debug_ms,created_at', created_at: 'gte.' + from.toISOString() })
+            .catch(function () { return []; })
     ]);
 
     // 日活：按本地日期统计当天有任意行为的不同学生数
@@ -3832,6 +3864,15 @@ app.get('/api/teacher/usage', checkTeacher, ah(async (req, res) => {
         return a.name.localeCompare(b.name, 'zh');
     });
 
+    // 报错后自主调试时长：只统计「上次失败 → 本次提交」在 60 分钟内的样本
+    let debugSum = 0, debugSamples = 0;
+    attemptRows.forEach(function (a) {
+        if (cls && !inIds[a.student_id]) return;
+        const ms = Number(a.debug_ms) || 0;
+        if (ms > 0) { debugSum += ms; debugSamples++; }
+    });
+    const avgDebugMin = debugSamples ? Math.round(debugSum / debugSamples / 6000) / 10 : 0;
+
     const activeCount = Object.keys(activeAll).length;
     res.json({
         ok: true, days: days, cls: cls,
@@ -3840,6 +3881,8 @@ app.get('/api/teacher/usage', checkTeacher, ah(async (req, res) => {
         totalDialogues: dialogueCount,
         totalVisits: visitCount,
         avgDialogues: activeCount ? Math.round(dialogueCount / activeCount * 10) / 10 : 0,
+        avgDebugMin: avgDebugMin,
+        debugSamples: debugSamples,
         daily: Object.keys(dailyMap).map((k) => dailyMap[k]),
         scenes: scenes,
         bySection: bySection,
