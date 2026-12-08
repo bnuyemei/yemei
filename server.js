@@ -3948,17 +3948,18 @@ function pctOf(n, d) {
 }
 app.get('/api/teacher/pilot-trend', checkTeacher, ah(async (req, res) => {
     const cls = String(req.query.class || '').trim();
-    const weeks = Math.min(16, Math.max(2, parseInt(req.query.weeks, 10) || 8));
+    const weeks = Math.min(16, Math.max(2, parseInt(req.query.weeks, 10) || 6));
 
     const students = await db.selectAll('students', { select: 'id,class_name', order: 'id.asc' });
     const inIds = {};
     students.forEach(function (s) { if (!cls || classHit(s.class_name, cls)) inIds[s.id] = true; });
     const stuCount = Object.keys(inIds).length;
 
+    // 只统计完整周：截止到本周一 00:00（即上周日结束），本周不完整的数据不纳入看板
     const thisMonday = weekMonday(new Date());
-    const start = new Date(thisMonday.getTime() - (weeks - 1) * 7 * 86400000);
-    start.setHours(0, 0, 0, 0);
-    const end = new Date(start.getTime() + weeks * 7 * 86400000);
+    const end = new Date(thisMonday.getTime());
+    end.setHours(0, 0, 0, 0);
+    const start = new Date(end.getTime() - weeks * 7 * 86400000);
     const fromIso = start.toISOString();
 
     const [attemptRows, hintRows, pasteRows, wrongRows] = await Promise.all([
@@ -4027,21 +4028,21 @@ app.get('/api/teacher/pilot-trend', checkTeacher, ah(async (req, res) => {
     const submitAgg = buckets.map(function () { return { passed: 0, fixed: 0, pasted: 0, other: 0 }; });
     Object.keys(groups).forEach(function (k) {
         const arr = groups[k];
-        const pastes = (pasteByKey[k] || []).sort(function (a, b) { return a - b; });
-        arr.forEach(function (a, idx) {
-            const i = weekOf(a.created_at);
-            if (i < 0) return;
-            const t = Date.parse(a.created_at);
-            const prevT = idx > 0 ? Date.parse(arr[idx - 1].created_at) : t - 30 * 60 * 1000;
-            const pasted = pastes.some(function (pt) { return pt <= t && pt > prevT; });
-            const passed = !!Number(a.passed);
-            const prevPassed = idx > 0 ? !!Number(arr[idx - 1].passed) : false;
-            const b = submitAgg[i];
-            if (pasted) b.pasted++;
-            else if (passed && Number(a.attempt_no) === 1) b.passed++;
-            else if (passed && idx > 0 && !prevPassed) b.fixed++;
-            else b.other++;
-        });
+        if (!arr.length) return;
+        // 以「每个任务关卡的首次提交」为单位归类，四类互斥、加起来 100%
+        const first = arr[0];
+        const i = weekOf(first.created_at);
+        if (i < 0) return;
+        const t = Date.parse(first.created_at);
+        const pastes = (pasteByKey[k] || []);
+        const pasted = pastes.some(function (pt) { return pt <= t && pt > t - 30 * 60 * 1000; });
+        const passedFirst = !!Number(first.passed);
+        const everPassed = arr.some(function (a) { return !!Number(a.passed); });
+        const b = submitAgg[i];
+        if (pasted) b.pasted++;
+        else if (passedFirst) b.passed++;
+        else if (everPassed) b.fixed++;
+        else b.other++;
     });
     const submit = buckets.map(function (b, i) {
         const x = submitAgg[i];

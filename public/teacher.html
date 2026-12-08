@@ -632,12 +632,12 @@
     </div>
 
     <div class="block" data-view="pilot" style="display:none;">
-        <h2>试点效果 · 真实数据 <span class="sub">按周聚合：提示层级、提交结果、错题闭环、成长曲线；数据来自助训提交与巩固题库，不再使用示例数字</span></h2>
+        <h2>试点效果 · 真实数据 <span class="sub">按 6 个完整周聚合（截至上周日）：提示层级、提交结果、错题闭环、成长曲线；数据来自助训提交与巩固题库</span></h2>
         <div class="tools">
             <select id="pilotClass"></select>
             <select id="pilotWeeks">
                 <option value="4">近 4 周</option>
-                <option value="8" selected>近 8 周</option>
+                <option value="6" selected>近 6 周</option>
                 <option value="12">近 12 周</option>
                 <option value="16">近 16 周</option>
             </select>
@@ -933,9 +933,11 @@ function showGate() {
 function showMain() {
     $('gate').style.display = 'none';
     $('main').style.display = 'block';
-    loadClasses();
-    setView(currentHash(), true);
-    if (window.PageCoach) PageCoach.show(true);
+    // 等班级下拉就绪再切视图，试点效果页才能默认选中试点班
+    loadClasses().then(function () {
+        setView(currentHash(), true);
+        if (window.PageCoach) PageCoach.show(true);
+    });
 }
 
 $('gateBtn').onclick = async function () {
@@ -1012,8 +1014,8 @@ function loadView(name, force) {
 
 window.addEventListener('hashchange', function () { setView(currentHash(), false); });
 
-function loadAll() {
-    loadClasses();
+async function loadAll() {
+    await loadClasses();
     loadedView = {};
     setView(currentView || currentHash(), true);
 }
@@ -1060,6 +1062,7 @@ async function loadUsage() {
 
 /* ---------- 试点效果页：按周聚合的真实数据 ---------- */
 var pilotCharts = {};
+var pilotUserPicked = false;
 var PILOT_COLORS = ['#2F7D6E', '#4F86F7', '#E8A33D', '#C9D6D2'];
 
 function pilotChart(id) {
@@ -1252,6 +1255,7 @@ function renderUsageClasses(classes) {
 $('usageQuery').onclick = function () { loadUsage(); };
 $('pilotQuery').onclick = function () { loadPilot(); };
 $('pilotWeeks').onchange = function () { loadPilot(); };
+$('pilotClass').onchange = function () { pilotUserPicked = true; loadPilot(); };
 $('usageReset').onclick = function () {
     $('usageClass').value = '';
     $('usageRange').value = '30';
@@ -1274,6 +1278,12 @@ async function loadClasses() {
         var keep = sel.value;
         sel.innerHTML = opts;
         if (keep && sel.querySelector('option[value="' + keep.replace(/"/g, '\\"') + '"]')) sel.value = keep;
+        // 试点效果页默认选中试点班，避免混入其它班级的日常使用数据
+        if (id === 'pilotClass' && !pilotUserPicked && !sel.value) {
+            for (var oi = 0; oi < sel.options.length; oi++) {
+                if (sel.options[oi].text.indexOf('试点') >= 0) { sel.value = sel.options[oi].value; break; }
+            }
+        }
     });
 }
 
