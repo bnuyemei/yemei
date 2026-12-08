@@ -22,6 +22,7 @@ CREATE TABLE IF NOT EXISTS attempts (
   attempt_no    int NOT NULL DEFAULT 1,
   hints_level   int NOT NULL DEFAULT 0,
   debug_ms      int NOT NULL DEFAULT 0,
+  dwell_ms      int NOT NULL DEFAULT 0,
   code_a        text,
   code_b        text,
   result_detail text,
@@ -32,6 +33,8 @@ CREATE TABLE IF NOT EXISTS attempts (
 ALTER TABLE attempts ADD COLUMN IF NOT EXISTS section_id varchar(20) NOT NULL DEFAULT 'p3-1';
 -- 已有表补列（可重复执行）：上次失败提交到本次提交的间隔（毫秒），用于统计报错后自主调试时长
 ALTER TABLE attempts ADD COLUMN IF NOT EXISTS debug_ms int NOT NULL DEFAULT 0;
+-- 已有表补列（可重复执行）：本次提交前在该关实际停留的时长（毫秒）
+ALTER TABLE attempts ADD COLUMN IF NOT EXISTS dwell_ms int NOT NULL DEFAULT 0;
 CREATE INDEX IF NOT EXISTS idx_attempts_student ON attempts(student_id, module_no);
 
 CREATE TABLE IF NOT EXISTS usage_logs (

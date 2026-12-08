@@ -304,6 +304,23 @@
             /* ---------- 进度与关卡 ---------- */
             const progress = ref({ passedCount: 0, totalStars: 0, unlocked: 1, stars: {}, attempts: {} });
             const currentNo = ref(1);
+
+            /* ---------- 单关停留时长 ----------
+               累计每个关卡真正停留的时间：切走时结算，切回继续累加；提交时上报并开始下一轮计时 */
+            const dwellAcc = {};
+            const dwellEnter = {};
+            function flushDwell(no) {
+                if (!no || !dwellEnter[no]) return;
+                dwellAcc[no] = (dwellAcc[no] || 0) + Math.max(0, Date.now() - dwellEnter[no]);
+                dwellEnter[no] = 0;
+            }
+            function currentDwell(no) {
+                return (dwellAcc[no] || 0) + (dwellEnter[no] ? Math.max(0, Date.now() - dwellEnter[no]) : 0);
+            }
+            function resetDwell(no) {
+                dwellAcc[no] = 0;
+                dwellEnter[no] = Date.now();
+            }
             const level = computed(() => allLevels[currentNo.value - 1]);
             const targetSrc = computed(() => {
                 const lv = allLevels[currentNo.value - 1];
@@ -943,7 +960,10 @@
                     toast('先通过第 ' + (no - 1) + ' 关，这一关才会解锁');
                     return;
                 }
+                // 切关前先结算上一关的停留时间，再开始本关计时
+                flushDwell(currentNo.value);
                 currentNo.value = no;
+                if (!dwellEnter[no]) dwellEnter[no] = Date.now();
                 // 记录学习位置，供课程地图的「继续学习」使用
                 localStorage.setItem('wb_last_pos', JSON.stringify({ section: SECTION_ID, module: 'train', level: no }));
                 // 提示级别按关卡各自记忆，避免上一关的提示把这一关的星级也压下去
@@ -1095,6 +1115,8 @@
                 if (wait > 0) await sleep(wait);
                 thinking.value = false;
 
+                // 本次提交前在该关的累计停留时长；提交后重新起算下一轮
+                const dwellMs = Math.round(currentDwell(lv.no));
                 const resp = await postJSON('/api/submit', {
                     studentId: student.value.id,
                     sectionId: SECTION_ID,
@@ -1103,8 +1125,10 @@
                     codeA: codeA.value,
                     codeB: codeB.value,
                     resultDetail: { checks: result.checks, cases: result.cases },
-                    failReason: result.failReason || ''
+                    failReason: result.failReason || '',
+                    dwellMs: dwellMs
                 });
+                resetDwell(lv.no);
 
                 let stars = 0;
                 if (resp.ok) {

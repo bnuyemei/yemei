@@ -107,6 +107,8 @@ const SECTION_MODULE_COUNTS = {
 const FORCE_CHALLENGE_SECTIONS = { 'p4-1': 1, 'p4-2': 1, 'p4-3': 1 };
 /* 报错后调试时长：只统计「上次失败提交 → 本次提交」间隔在 60 分钟内的，避免隔夜挂机污染均值 */
 const DEBUG_MS_MAX = 60 * 60 * 1000;
+/* 单关停留时长上限 4 小时：只防异常脏值，不做业务截断 */
+const DWELL_MS_MAX = 4 * 60 * 60 * 1000;
 function sectionModuleCount(sectionId) {
     return SECTION_MODULE_COUNTS[sectionId] || 6;
 }
@@ -1003,6 +1005,9 @@ app.post('/api/submit', ah(async (req, res) => {
         debugMs = 0;
     }
 
+    // 单关停留时长：前端累计的「进入关卡 → 本次提交」真实停留时间（跨切关累加）
+    const dwellMs = Math.max(0, Math.min(DWELL_MS_MAX, Math.round(Number(b.dwellMs) || 0)));
+
     const attemptRow = {
         student_id: stu.id,
         section_id: sectionId,
@@ -1018,10 +1023,15 @@ app.post('/api/submit', ah(async (req, res) => {
         created_at: now()
     };
     try {
-        await db.insert('attempts', Object.assign({}, attemptRow, { debug_ms: debugMs }));
+        await db.insert('attempts', Object.assign({}, attemptRow, { debug_ms: debugMs, dwell_ms: dwellMs }));
     } catch (e) {
-        // 旧库还没执行 debug_ms 列迁移时退化写入，保证成绩照常记录
-        await db.insert('attempts', attemptRow);
+        try {
+            // 只差 dwell_ms 列时，至少保住报错时长
+            await db.insert('attempts', Object.assign({}, attemptRow, { debug_ms: debugMs }));
+        } catch (e2) {
+            // 旧库两列都没迁移：退化写入，保证成绩照常记录
+            await db.insert('attempts', attemptRow);
+        }
     }
 
     // 同一关保留历史最高星级：返回给前端刷新用
@@ -2145,7 +2155,22 @@ app.post('/api/coach/chat', ah(async (req, res) => {
 // 5 个功能维度：导学 / 助学 / 助训 / 拓学 / 思政；具体任务归属由 section_id 区分
 const TRACK_SCENES = ['guide', 'assist', 'train', 'extend', 'ethics'];
 const TRACK_ORIGINS = ['preset', 'llm', 'rule'];
-const TRACK_EVENT_NAMES = ['login', 'course', 'guide', 'assist', 'train', 'extend', 'ethics', 'grade', 'learn', 'run_preview', 'submit_attempt', 'start_quiz'];
+const TRACK_EVENT_NAMES = [
+    // 页面访问
+    'login', 'course', 'guide', 'assist', 'train', 'extend', 'ethics', 'grade', 'learn', 'survey',
+    // 关键动作
+    'run_preview', 'submit_attempt', 'start_quiz', 'train_diagnose',
+    'assist_mode_learn', 'assist_mode_quiz', 'add_to_bank',
+    'study_done', 'study_run'
+];
+// 技能点演示是动态动作：study_skill_<技能点 id>，按前缀放行并原样入库
+const TRACK_EVENT_PREFIX = /^study_skill_[A-Za-z0-9_-]{1,40}$/;
+function trackEventName(raw) {
+    const name = String(raw || '').slice(0, 40);
+    if (TRACK_EVENT_NAMES.indexOf(name) >= 0) return name;
+    if (TRACK_EVENT_PREFIX.test(name)) return name;
+    return '';
+}
 
 app.post('/api/track', ah(async (req, res) => {
     const b = req.body || {};
@@ -2169,7 +2194,7 @@ app.post('/api/track', ah(async (req, res) => {
 
     // 页面访问 / 关键动作
     const kind = b.kind === 'action' ? 'action' : 'page';
-    const name = TRACK_EVENT_NAMES.indexOf(b.name) >= 0 ? b.name : '';
+    const name = trackEventName(b.name);
     if (!name) return res.status(400).json({ ok: false, message: 'name 不合法' });
     await db.insert('event_logs', {
         student_id: stu.id,
@@ -3695,6 +3720,8 @@ app.get('/api/teacher/student/:id', checkTeacher, ah(async (req, res) => {
             stars: a.stars,
             attemptNo: a.attempt_no,
             hintsLevel: a.hints_level,
+            debugMs: a.debug_ms || 0,
+            dwellMs: a.dwell_ms || 0,
             codeA: a.code_a,
             codeB: a.code_b,
             failReason: a.fail_reason,
@@ -3722,7 +3749,18 @@ const EVENT_TITLES = {
     extend: '拓学',
     ethics: '思政',
     grade: '成绩总览',
-    learn: '学情分析'
+    learn: '学情分析',
+    survey: '问卷页',
+    run_preview: '导学运行预览',
+    submit_attempt: '助训提交闯关',
+    start_quiz: '开始知识测评',
+    train_diagnose: '小V错因诊断',
+    assist_mode_learn: '切到技能学习',
+    assist_mode_quiz: '切到知识测评',
+    add_to_bank: '自主加入巩固题库',
+    study_done: '技能演示看完',
+    study_run: '演示代码运行',
+    study_skill: '逐个技能点演示'
 };
 
 // 本地时区的 YYYY-MM-DD（学生在中国，日切按东八区）

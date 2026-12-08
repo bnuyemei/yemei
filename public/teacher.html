@@ -1660,6 +1660,7 @@ async function openStudent(id) {
             '<span>第 ' + a.moduleNo + ' 关 · 第 ' + a.attemptNo + ' 次提交</span>' +
             '<span class="tag ' + (a.passed ? 'ok' : 'no') + '">' + (a.passed ? '通过 ' + (a.stars || 0) + ' 星' : '未通过') + '</span>' +
             '<span>提示级别：' + a.hintsLevel + '</span>' +
+            '<span>本次用时：' + fmtDuration(a.dwellMs) + '</span>' +
             '<span style="margin-left:auto">' + a.createdAt + '</span>' +
             '</div>' +
             '<pre>' + escapeHtml(a.codeA || '（空）') + '</pre>' +
@@ -1725,6 +1726,17 @@ async function loadTeacherLearn(id, refresh) {
 
 function escapeHtml(s) {
     return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+/* 毫秒转“X 分 Y 秒”，用于展示单关停留时长 */
+function fmtDuration(ms) {
+    var n = Number(ms) || 0;
+    if (n <= 0) return '—';
+    var s = Math.round(n / 1000);
+    if (s < 60) return s + ' 秒';
+    var m = Math.floor(s / 60);
+    var rest = s % 60;
+    return m + ' 分' + (rest ? ' ' + rest + ' 秒' : '');
 }
 
 /* ---------- 大模型 ---------- */
