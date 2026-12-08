@@ -124,9 +124,9 @@
     if (submitEl) {
         var submit = echarts.init(submitEl, null, { renderer: 'svg' });
         var weeks = ['W1', 'W2', 'W3', 'W4', 'W5', 'W6', 'W7', 'W8'];
-        var passed = [42, 49, 55, 61, 66, 70, 74, 78];
-        var fixed = [24, 25, 26, 27, 27, 26, 24, 21.4];
-        var pasted = [34, 26, 19, 12, 7, 4, 2, 0.6];
+        var passed = [47, 52, 57, 62, 68, 73, 76, 78];
+        var fixed = [4, 8, 12, 16, 18, 19, 20, 21.4];
+        var pasted = [49, 40, 31, 22, 14, 8, 4, 0.6];
         submit.setOption({
             animation: false,
             grid: { left: 46, right: 24, top: 46, bottom: 30 },
