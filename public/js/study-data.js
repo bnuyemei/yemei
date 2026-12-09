@@ -1473,56 +1473,69 @@ function buildP43Demo2() {
     return p43Page('今日运单 · 列表', body, script);
 }
 
-/* 技能点三：单向数据流（fixed=false 直接改 props；true 改成 emit） */
-function buildP43Demo3(fixed) {
-    const childButton = fixed
-        ? '      <button class="btn" @click="$emit(\'sign\', waybill.no)">标记已签收</button>'
-        : '      <button class="btn" @click="waybill.status = \'已签收\'">标记已签收</button>';
-    const hint = fixed
-        ? '  <p class="hint good">子组件只报告「要签收」，真正改数据的是父组件——这就是单向数据流。</p>'
-        : '  <p class="hint bad">点按钮能改，但这是子组件偷偷改了父组件的数据，数据流向反了。</p>';
-    const body = [
+/* 技能点三：单向数据流（只讲 props 只读 + 父改子跟；「子组件怎么通知父组件」属于下一任务，这里不碰 emit） */
+function buildP43Demo3(childTry, parentChange) {
+    const bodyLines = [
         '  <h1>今日运单</h1>',
-        '  <p class="sub">点卡片里的按钮，看状态怎么变</p>',
-        '  <waybill-card v-for="item in waybills" :key="item.no" :waybill="item" @sign="markSigned"></waybill-card>',
-        hint
-    ].join('\n');
-    const script = [
-        'const { createApp, ref } = Vue;',
+        '  <p class="sub">子组件只负责显示，数据由父组件管</p>',
+        '  <waybill-card v-for="item in waybills" :key="item.no" :waybill="item"></waybill-card>'
+    ];
+    if (parentChange) {
+        bodyLines.push('  <button class="btn" @click="changeFirst">父组件改第一条收件人</button>');
+    }
+
+    const compLines = [
         'const WaybillCard = {',
         "  props: ['waybill'],",
-        "  emits: ['sign'],",
         '  template: `',
         '    <div class="wb">',
-        '      <div class="wb-top">',
-        '        <div class="wb-no">{{ waybill.no }}</div>',
-        '        <span class="wb-status">{{ waybill.status }}</span>',
-        '      </div>',
-        '      <div class="wb-route">{{ waybill.route }}</div>',
-        childButton,
-        '    </div>',
-        '  `',
-        '};',
+        '      <div class="wb-no">运单号 {{ waybill.no }}</div>',
+        '      <div class="wb-name">收件人 {{ waybill.name }}</div>'
+    ];
+    if (childTry) {
+        compLines.push('      <button class="btn" @click="tryChange">试试改收件人</button>');
+        compLines.push('      <p class="hint bad" v-if="tried">props 是只读的，子组件改不动</p>');
+    }
+    compLines.push('    </div>');
+    compLines.push(childTry ? '  `,' : '  `');
+
+    const childSetup = childTry ? [
+        '  setup: function (props) {',
+        '    const tried = ref(false);',
+        '    function tryChange() {',
+        "      props.waybill = { no: 'WX00000000', name: '改不动' };",
+        '      tried.value = true;',
+        '    }',
+        '    return { tried, tryChange };',
+        '  }'
+    ] : [];
+
+    const appLines = [
         'const app = createApp({',
         '  setup: function () {',
         '    const waybills = ref([',
-        "      { no: 'YT20251201001', status: '运输中', route: '杭州西湖 → 北京朝阳' },",
-        "      { no: 'YT20251201002', status: '待取件', route: '杭州滨江 → 上海浦东' }",
-        '    ]);',
-        '    function markSigned(no) {',
-        '      for (let i = 0; i < waybills.value.length; i++) {',
-        '        if (waybills.value[i].no === no) {',
-        "          waybills.value[i].status = '已签收';",
-        '        }',
-        '      }',
-        '    }',
-        '    return { waybills, markSigned };',
-        '  }',
-        '});',
-        "app.component('waybill-card', WaybillCard);",
-        'app.mount("#app");'
-    ].join('\n');
-    return p43Page('今日运单 · 单向数据流', body, script);
+        "      { no: 'WX20261201001', name: '张明' },",
+        "      { no: 'WX20261201002', name: '李娜' },",
+        "      { no: 'WX20261201003', name: '王强' }",
+        '    ]);'
+    ];
+    if (parentChange) {
+        appLines.push('    function changeFirst() {');
+        appLines.push("      waybills.value[0].name = '李四';");
+        appLines.push('    }');
+        appLines.push('    return { waybills, changeFirst };');
+    } else {
+        appLines.push('    return { waybills };');
+    }
+    appLines.push('  }');
+    appLines.push('});');
+    appLines.push("app.component('waybill-card', WaybillCard);");
+    appLines.push('app.mount("#app");');
+
+    const script = ['const { createApp, ref } = Vue;']
+        .concat(compLines, childSetup, ['};'], appLines)
+        .join('\n');
+    return p43Page('今日运单 · 单向数据流', bodyLines.join('\n'), script);
 }
 
 window.STUDY_SECTIONS['p4-3'] = {
@@ -1665,14 +1678,14 @@ window.STUDY_SECTIONS['p4-3'] = {
         },
         {
             id: 'p43-flow',
-            name: '单向数据流 · 子组件不直接改 props',
-            desc: '先看直接改的后果，再改成 emit 通知父组件',
+            name: '单向数据流 · props 只读，改数据回到父组件',
+            desc: '先看子组件改 props 的后果，再把「改」放回父组件',
             level: '难点',
             script: {
                 fileTitle: 'index.html',
-                welcome: '列表已经能渲染了。这一层看一个容易踩的坑：卡片里有个「标记已签收」按钮，状态该由谁来改？先按最直觉的写法试一次，再看正确做法。',
+                welcome: '列表能渲染了，但有个问题必须先说清楚：卡片里的运单是父组件递进来的，子组件能不能自己改？先按最直觉的写法试一次。',
                 skeleton: {
-                    htmlTop: ['<div id="app">', '  <h1>今日运单</h1>', '  <p class="sub">点卡片里的按钮，看状态怎么变</p>'],
+                    htmlTop: ['<div id="app">', '  <h1>今日运单</h1>', '  <p class="sub">子组件只负责显示，数据由父组件管</p>', '  <waybill-card v-for="item in waybills" :key="item.no" :waybill="item"></waybill-card>'],
                     htmlBottom: '</div>',
                     jsTop: [
                         '<script src="vue.global.js"></script>',
@@ -1682,51 +1695,66 @@ window.STUDY_SECTIONS['p4-3'] = {
                         "  props: ['waybill'],",
                         '  template: `',
                         '    <div class="wb">',
-                        '      <div class="wb-top">',
-                        '        <div class="wb-no">{{ waybill.no }}</div>',
-                        '        <span class="wb-status">{{ waybill.status }}</span>',
-                        '      </div>',
-                        '      <div class="wb-route">{{ waybill.route }}</div>'
+                        '      <div class="wb-no">运单号 {{ waybill.no }}</div>',
+                        '      <div class="wb-name">收件人 {{ waybill.name }}</div>'
                     ],
                     jsBottom: '</script>'
                 },
-                buildDemo: function (stepIdx) { return buildP43Demo3(stepIdx >= 2); },
+                buildDemo: function (stepIdx) { return buildP43Demo3(stepIdx <= 1, stepIdx >= 2); },
                 runAfterStep: 0,
                 steps: [
                     {
                         title: '子组件直接改 props',
-                        intro: '卡片里加一个按钮，点击就把 waybill.status 改成「已签收」。',
+                        intro: '卡片里加一个按钮，点击直接给 props 换个新对象。',
                         lines: [
-                            { region: 'js', lang: 'html', code: '      <button class="btn" @click="waybill.status = \'已签收\'">标记已签收</button>', cls: 'i3', ann: '子组件直接改 props 里的数据：能改，但方向反了', say: '我在卡片里加了按钮，点击直接把 waybill.status 改成「已签收」。先别判断对错，下一步运行看看会发生什么。' },
-                            { region: 'js', lang: 'html', code: '    </div>', cls: 'i2', say: '模板收口。' }
+                            { region: 'js', lang: 'html', code: '      <button class="btn" @click="tryChange">试试改收件人</button>', cls: 'i3', tag: 'try', say: '卡片里加一个按钮，试着改收件人。' },
+                            { region: 'js', lang: 'html', code: '      <p class="hint bad" v-if="tried">props 是只读的，子组件改不动</p>', cls: 'i3', tag: 'try', say: '再放一行提示，点完能看到结果。' },
+                            { region: 'js', lang: 'html', code: '    </div>', cls: 'i2', tag: 'try', say: '模板收口。' },
+                            { region: 'js', code: '  `,', cls: 'i1', tag: 'try', say: '' },
+                            { region: 'js', code: '  setup: function (props) {', cls: 'i1', tag: 'try', ann: 'setup 接收 props，才有东西可改', say: 'setup 里把 props 接进来，这样才有东西可改。' },
+                            { region: 'js', code: '    const tried = ref(false);', cls: 'i2', tag: 'try', say: '' },
+                            { region: 'js', code: '    function tryChange() {', cls: 'i2', tag: 'try', say: '' },
+                            { region: 'js', code: "      props.waybill = { no: 'WX00000000', name: '改不动' };", cls: 'i3', tag: 'try', ann: '直接给 props 换新对象：最典型的越界写法', say: '按钮一点，就直接把 props.waybill 换成另一个对象。先别判断对错，下一步运行看看。' },
+                            { region: 'js', code: '      tried.value = true;', cls: 'i3', tag: 'try', say: '' },
+                            { region: 'js', code: '    }', cls: 'i2', tag: 'try', say: '' },
+                            { region: 'js', code: '    return { tried, tryChange };', cls: 'i2', tag: 'try', say: '' },
+                            { region: 'js', code: '  }', cls: 'i1', tag: 'try', say: '' },
+                            { region: 'js', code: '};', tag: 'try', say: '组件写完了。' }
                         ],
-                        recap: ['子组件拿到了 props 里的对象', '点击按钮直接改了它的字段', '页面确实会变'],
-                        outro: '点「运行看看」，然后点任意一张卡片里的「标记已签收」，看状态是不是变了。'
+                        recap: ['按钮在子组件里，改的是 props', '直接给 props 换了新对象', '这是最直觉、但方向错误的写法'],
+                        outro: '点「运行看看」，再点卡片里的「试试改收件人」，看收件人有没有变成“改不动”。'
                     },
                     {
-                        title: '运行看看：能改，但方向反了',
-                        intro: '按钮有效，但这正是问题所在。',
+                        title: '运行看看：改不动',
+                        intro: '按钮点了，收件人没变，卡片底部冒出红字。',
                         lines: [],
-                        recap: ['子组件直接改 props，数据来源就乱了', '父组件不知道数据被别人改了', '页面一变多，谁改的、什么时候改的都说不清'],
-                        outro: '正确做法：子组件只「报告发生了什么」，真正改数据的是父组件。下一步把方向扳回来。'
+                        recap: ['props 是只读的：子组件不能给 props 换值', '这样写会被 Vue 警告，也不该这么做', '父组件是数据源头，子组件只负责显示'],
+                        outro: '子组件改不动，那这条运单要改，谁来改？下一步把「改」放回父组件。'
                     },
                     {
-                        title: '改成 emit：让父组件改',
-                        intro: '子组件把运单号发出去，父组件收到后自己改数据。',
+                        title: '改回到父组件：父改，子跟着变',
+                        intro: '数据在父组件里，改也由父组件改；子组件只负责接收，会自动跟着变。',
+                        retire: 'try',
                         lines: [
-                            { region: 'js', code: "  emits: ['sign'],", cls: 'i1', ann: 'emits 声明子组件会向外发什么事件', say: '组件对象里先声明 emits：我要向外发一个 sign 事件。' },
-                            { region: 'js', lang: 'html', code: '      <button class="btn" @click="$emit(\'sign\', waybill.no)">标记已签收</button>', cls: 'i3', ann: '$emit 只报告「哪张运单要签收」，不直接改数据', say: '按钮改成 $emit：把运单号发出去，至于怎么改，交给父组件决定。' },
-                            { region: 'js', code: '    function markSigned(no) {', cls: 'i2', ann: '父组件收到事件，自己改自己的数据', say: '父组件这边加一个处理函数 markSigned，收到运单号后遍历数组改状态。' },
-                            { region: 'js', code: '      for (let i = 0; i < waybills.value.length; i++) {', cls: 'i3', say: '普通 for 循环找对应运单。' },
-                            { region: 'js', code: '        if (waybills.value[i].no === no) {', cls: 'i3', say: '对上了就改。' },
-                            { region: 'js', code: "          waybills.value[i].status = '已签收';", cls: 'i3', say: '数据由父组件改，来源清楚。' },
-                            { region: 'js', code: '        }', cls: 'i3', say: '' },
-                            { region: 'js', code: '      }', cls: 'i3', say: '' },
+                            { region: 'tags', lang: 'html', code: '  <button class="btn" @click="changeFirst">父组件改第一条收件人</button>', ann: '按钮写在父组件模板里，改的是父组件自己的数据', say: '按钮放到父组件这一层，它改的不是 props，而是父组件自己手里的 waybills。' },
+                            { region: 'js', code: 'const app = createApp({', say: '父组件这边把数据准备好。' },
+                            { region: 'js', code: '  setup: function () {', cls: 'i1', say: '' },
+                            { region: 'js', code: '    const waybills = ref([', cls: 'i2', ann: '数据的源头：三条运单', say: '三条运单放在父组件里，它就是数据的源头。' },
+                            { region: 'js', code: "      { no: 'WX20261201001', name: '张明' },", cls: 'i3', say: '' },
+                            { region: 'js', code: "      { no: 'WX20261201002', name: '李娜' },", cls: 'i3', say: '' },
+                            { region: 'js', code: "      { no: 'WX20261201003', name: '王强' }", cls: 'i3', say: '' },
+                            { region: 'js', code: '    ]);', cls: 'i2', say: '' },
+                            { region: 'js', code: '    function changeFirst() {', cls: 'i2', ann: '改数据的方法写在父组件里', say: '真正改数据的函数也写在父组件里。' },
+                            { region: 'js', code: "      waybills.value[0].name = '李四';", cls: 'i3', say: '改的是父组件自己的数组。' },
                             { region: 'js', code: '    }', cls: 'i2', say: '' },
-                            { region: 'js', code: '    return { waybills, markSigned };', cls: 'i2', say: '交出去。' }
+                            { region: 'js', code: '    return { waybills, changeFirst };', cls: 'i2', say: '数据和方法都交出去，模板和标签才拿得到。' },
+                            { region: 'js', code: '  }', cls: 'i1', say: '' },
+                            { region: 'js', code: '});', say: '' },
+                            { region: 'js', code: "app.component('waybill-card', WaybillCard);", say: '注册。' },
+                            { region: 'js', code: 'app.mount("#app");', say: '挂载。' }
                         ],
-                        recap: ['子组件只发事件：$emit', '父组件监听事件并改数据：@sign', '数据从父到子单向流动'],
-                        outro: '点「运行看看」，再点「标记已签收」：状态变了，而且这次是父组件改的。记住这条线——子组件只报告，父组件做决定。'
+                        recap: ['数据放在父组件里', '改数据的方法也写在父组件里', '父数据一变，子组件收到的值跟着变——这就是单向数据流'],
+                        outro: '点「运行看看」，再点「父组件改第一条收件人」：第一张卡变成李四，子组件一行都没改。子组件自己想让父组件改怎么办？那是下一节的事。'
                     }
                 ]
             }
