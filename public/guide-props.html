@@ -138,13 +138,18 @@
                     <div class="cl" v-pre>&lt;script&gt;</div>
                     <div class="cl" v-pre>const { createApp } = Vue;</div>
                     <div class="cl" v-pre>const WaybillCardOne = {</div>
-                    <div class="cl i1" v-pre>template: `&lt;div class="wb"&gt;...运单号 001 · 收件人 张明...&lt;/div&gt;`</div>
+                    <div class="cl i1" v-pre>template: `</div>
+                    <div class="cl i2" v-pre>&lt;div class="wb"&gt;</div>
+                    <div class="cl i3" v-pre>&lt;div class="wb-no"&gt;运单号 WX20261201001&lt;/div&gt;</div>
+                    <div class="cl i3" v-pre>&lt;div class="wb-name"&gt;收件人 张明&lt;/div&gt;</div>
+                    <div class="cl i2" v-pre>&lt;/div&gt;</div>
+                    <div class="cl i1" v-pre>`,</div>
                     <div class="cl" v-pre>};</div>
                     <div class="cl">&nbsp;</div>
                     <div class="cl cmt">空③：照抄上面一整份，改名 WaybillCardTwo，编号 002、收件人 李娜</div>
-                    <div class="cl"><textarea class="hole hole-block" rows="6" v-model="holes[2]" :disabled="!canFill" placeholder="const WaybillCardTwo = {&#10;  template: `...`,&#10;};"></textarea></div>
+                    <div class="cl"><textarea class="hole hole-block" rows="7" v-model="holes[2]" :disabled="!canFill" placeholder="const WaybillCardTwo = {&#10;  template: `&#10;    <div class='wb'>&#10;      <div class='wb-no'>运单号 WX20261201002</div>&#10;      <div class='wb-name'>收件人 李娜</div>&#10;    </div>&#10;  `&#10;};"></textarea></div>
                     <div class="cl cmt">空④：再照抄一份，改名 WaybillCardThree，编号 003、收件人 王强</div>
-                    <div class="cl"><textarea class="hole hole-block" rows="6" v-model="holes[3]" :disabled="!canFill" placeholder="const WaybillCardThree = {&#10;  template: `...`,&#10;};"></textarea></div>
+                    <div class="cl"><textarea class="hole hole-block" rows="7" v-model="holes[3]" :disabled="!canFill" placeholder="const WaybillCardThree = {&#10;  template: `&#10;    <div class='wb'>&#10;      <div class='wb-no'>运单号 WX20261201003</div>&#10;      <div class='wb-name'>收件人 王强</div>&#10;    </div>&#10;  `&#10;};"></textarea></div>
                     <div class="cl">&nbsp;</div>
                     <div class="cl" v-pre>const app = createApp({});</div>
                     <div class="cl" v-pre>app.component('waybill-card-one', WaybillCardOne);</div>
