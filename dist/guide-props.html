@@ -8,8 +8,9 @@
 <style>
     /* 防止右侧空间不足时代码卡被 flex 压缩，裁掉最下方的代码 */
     .work-panel > .code-card { flex-shrink: 0; }
+    .preview { height: 300px; }
 </style>
-  <script type="module" crossorigin src="/assets/guide-props-BN8frg8b.js"></script>
+  <script type="module" crossorigin src="/assets/guide-props-DHEIVyn0.js"></script>
   <link rel="modulepreload" crossorigin href="/assets/main-Dk7rAzJr.js">
   <link rel="modulepreload" crossorigin href="/assets/track-QNYwSziz.js">
   <link rel="modulepreload" crossorigin href="/assets/fab-drag-DYyxxy4e.js">
@@ -24,7 +25,7 @@
             <span class="mark">导学</span>
             <div class="title">
                 父向子传值 · 运单列表
-                <small>先体会组件只认自己写死的数据</small>
+                <small>先体会：数据写死，三张卡就分不出彼此</small>
             </div>
         </div>
         <div class="right">
@@ -43,7 +44,7 @@
                     <div class="name">小智老师</div>
                     <div class="status"><span class="dot"></span>在线 · 入门教练</div>
                 </div>
-                <span class="step-badge">第 {{ step }} / 4 幕</span>
+                <span class="step-badge">第 {{ step }} / 5 幕</span>
             </div>
 
             <div class="chat-body" ref="chatBody">
@@ -56,7 +57,7 @@
                     </div>
 
                     <div v-else-if="m.kind === 'image'" class="bubble img-card">
-                        <img class="case-img" :src="m.src" alt="任务效果图" @error="imgFallback">
+                        <img class="case-img" :src="m.src" alt="任务效果图">
                         <div v-if="m.caption" class="img-caption" v-html="m.caption"></div>
                     </div>
 
@@ -74,7 +75,7 @@
 
             <div class="chat-input">
                 <input v-model="draft" :disabled="!student || sending"
-                    placeholder="有疑问随时问，例如：为什么两张卡一样？"
+                    placeholder="有疑问随时问，例如：为什么三张卡一模一样？"
                     @keyup.enter="ask">
                 <button class="send-btn" :disabled="!student || sending || !draft.trim()" @click="ask">发送</button>
             </div>
@@ -87,46 +88,75 @@
                 <span class="work-tip">{{ workTip }}</span>
             </div>
 
-            <!-- 代码卡：一个组件 + 两个标签；第二份组件 / 注册 / 标签留给学生 -->
-            <div class="code-card">
+            <!-- 第一阶段：一份组件 + 三个标签，模板里的运单号 / 收件人留给学生改 -->
+            <div class="code-card" v-if="phase === 'intro' || phase === 'edit'">
                 <div class="code-bar">
                     <span class="code-name">index.html · 今日运单</span>
                 </div>
                 <div class="code-lines">
                     <div class="cl" v-pre>&lt;div id="app"&gt;</div>
                     <div class="cl i1" v-pre>&lt;h1&gt;今日运单&lt;/h1&gt;</div>
-                    <div class="cl i1 cmt">第一张：用组件标签，已写好</div>
+                    <div class="cl i1 cmt">三个标签，共用下面同一份组件</div>
                     <div class="cl i1" v-pre>&lt;waybill-card&gt;&lt;/waybill-card&gt;</div>
-                    <div class="cl i1 cmt">第二张：换成 waybill-card-2（空③）</div>
-                    <div class="cl i1"><textarea class="hole hole-block" rows="2" v-model="holes[2]" :disabled="!canFill" placeholder='<waybill-card></waybill-card>'></textarea></div>
+                    <div class="cl i1" v-pre>&lt;waybill-card&gt;&lt;/waybill-card&gt;</div>
+                    <div class="cl i1" v-pre>&lt;waybill-card&gt;&lt;/waybill-card&gt;</div>
                     <div class="cl" v-pre>&lt;/div&gt;</div>
                     <div class="cl">&nbsp;</div>
                     <div class="cl" v-pre>&lt;script src="/vue.global.js"&gt;&lt;/script&gt;</div>
                     <div class="cl" v-pre>&lt;script&gt;</div>
-                    <div class="cl" v-pre>const { createApp, ref } = Vue;</div>
+                    <div class="cl" v-pre>const { createApp } = Vue;</div>
                     <div class="cl" v-pre>const WaybillCard = {</div>
                     <div class="cl i1" v-pre>template: `</div>
                     <div class="cl i2" v-pre>&lt;div class="wb"&gt;</div>
-                    <div class="cl i3" v-pre>&lt;div class="wb-top"&gt;</div>
-                    <div class="cl i4" v-pre>&lt;div class="wb-no"&gt;YT20251201001&lt;/div&gt;</div>
-                    <div class="cl i4" v-pre>&lt;span class="wb-status"&gt;{{ status }}&lt;/span&gt;</div>
-                    <div class="cl i3" v-pre>&lt;/div&gt;</div>
-                    <div class="cl i3" v-pre>&lt;div class="wb-route"&gt;杭州西湖 → 北京朝阳&lt;/div&gt;</div>
+                    <div class="cl i3">
+                        <span v-pre>&lt;div class="wb-no"&gt;运单号 </span><input class="hole" v-model="holes[0]" :disabled="!canFill" placeholder="WX20261201001"><span v-pre>&lt;/div&gt;</span>
+                    </div>
+                    <div class="cl i3">
+                        <span v-pre>&lt;div class="wb-name"&gt;收件人 </span><input class="hole" v-model="holes[1]" :disabled="!canFill" placeholder="张明"><span v-pre>&lt;/div&gt;</span>
+                    </div>
                     <div class="cl i2" v-pre>&lt;/div&gt;</div>
                     <div class="cl i1" v-pre>`,</div>
-                    <div class="cl i1" v-pre>setup() {</div>
-                    <div class="cl i2" v-pre>const status = ref('运输中');</div>
-                    <div class="cl i2" v-pre>return { status };</div>
-                    <div class="cl i1" v-pre>}</div>
                     <div class="cl" v-pre>};</div>
                     <div class="cl">&nbsp;</div>
-                    <div class="cl cmt">空①：照抄上面一整份，改名 WaybillCard2、运单号 001→002、状态→待取件</div>
-                    <div class="cl"><textarea class="hole hole-block" rows="10" v-model="holes[0]" :disabled="!canFill" placeholder="const WaybillCard2 = {&#10;  template: `...`,&#10;  setup() {&#10;    const status = ref('待取件');&#10;    return { status };&#10;  }&#10;};"></textarea></div>
-                    <div class="cl">&nbsp;</div>
+                    <div class="cl cmt">空①空②：先改成 002 / 李娜，看看三张卡会怎样</div>
                     <div class="cl" v-pre>const app = createApp({});</div>
                     <div class="cl" v-pre>app.component('waybill-card', WaybillCard);</div>
-                    <div class="cl cmt">空②：把第二份也注册，标签名 waybill-card-2</div>
-                    <div class="cl"><textarea class="hole hole-block" rows="2" v-model="holes[1]" :disabled="!canFill" placeholder="app.component('waybill-card-2', WaybillCard2);"></textarea></div>
+                    <div class="cl" v-pre>app.mount("#app");</div>
+                    <div class="cl" v-pre>&lt;/script&gt;</div>
+                </div>
+            </div>
+
+            <!-- 第二阶段：三份组件分别写死数据，第二、三份和注册留给学生 -->
+            <div class="code-card" v-else>
+                <div class="code-bar">
+                    <span class="code-name">index.html · 今日运单</span>
+                </div>
+                <div class="code-lines">
+                    <div class="cl" v-pre>&lt;div id="app"&gt;</div>
+                    <div class="cl i1" v-pre>&lt;h1&gt;今日运单&lt;/h1&gt;</div>
+                    <div class="cl i1" v-pre>&lt;waybill-card-one&gt;&lt;/waybill-card-one&gt;</div>
+                    <div class="cl i1" v-pre>&lt;waybill-card-two&gt;&lt;/waybill-card-two&gt;</div>
+                    <div class="cl i1" v-pre>&lt;waybill-card-three&gt;&lt;/waybill-card-three&gt;</div>
+                    <div class="cl" v-pre>&lt;/div&gt;</div>
+                    <div class="cl">&nbsp;</div>
+                    <div class="cl" v-pre>&lt;script src="/vue.global.js"&gt;&lt;/script&gt;</div>
+                    <div class="cl" v-pre>&lt;script&gt;</div>
+                    <div class="cl" v-pre>const { createApp } = Vue;</div>
+                    <div class="cl" v-pre>const WaybillCardOne = {</div>
+                    <div class="cl i1" v-pre>template: `&lt;div class="wb"&gt;...运单号 001 · 收件人 张明...&lt;/div&gt;`</div>
+                    <div class="cl" v-pre>};</div>
+                    <div class="cl">&nbsp;</div>
+                    <div class="cl cmt">空③：照抄上面一整份，改名 WaybillCardTwo，编号 002、收件人 李娜</div>
+                    <div class="cl"><textarea class="hole hole-block" rows="6" v-model="holes[2]" :disabled="!canFill" placeholder="const WaybillCardTwo = {&#10;  template: `...`,&#10;};"></textarea></div>
+                    <div class="cl cmt">空④：再照抄一份，改名 WaybillCardThree，编号 003、收件人 王强</div>
+                    <div class="cl"><textarea class="hole hole-block" rows="6" v-model="holes[3]" :disabled="!canFill" placeholder="const WaybillCardThree = {&#10;  template: `...`,&#10;};"></textarea></div>
+                    <div class="cl">&nbsp;</div>
+                    <div class="cl" v-pre>const app = createApp({});</div>
+                    <div class="cl" v-pre>app.component('waybill-card-one', WaybillCardOne);</div>
+                    <div class="cl cmt">空⑤：把第二份注册成 waybill-card-two</div>
+                    <div class="cl"><textarea class="hole hole-block" rows="2" v-model="holes[4]" :disabled="!canFill" placeholder="app.component('waybill-card-two', WaybillCardTwo);"></textarea></div>
+                    <div class="cl cmt">空⑥：把第三份注册成 waybill-card-three</div>
+                    <div class="cl"><textarea class="hole hole-block" rows="2" v-model="holes[5]" :disabled="!canFill" placeholder="app.component('waybill-card-three', WaybillCardThree);"></textarea></div>
                     <div class="cl" v-pre>app.mount("#app");</div>
                     <div class="cl" v-pre>&lt;/script&gt;</div>
                 </div>
@@ -143,10 +173,10 @@
             </div>
 
             <div class="work-foot">
-                <button class="btn-primary" v-if="phase === 'pain'" :disabled="!canWrite || running" @click="run">
+                <button class="btn-primary" v-if="phase === 'edit' || phase === 'copy'" :disabled="!canWrite || running" @click="run">
                     {{ running ? '运行中…' : '运行预览' }}
                 </button>
-                <button class="btn-ghost" v-if="phase === 'pain'" :disabled="!canFill" @click="resetHoles">清空重填</button>
+                <button class="btn-ghost" v-if="phase === 'edit' || phase === 'copy'" :disabled="!canFill" @click="resetHoles">清空重填</button>
             </div>
         </section>
     </div>
