@@ -1027,19 +1027,6 @@
             /* 小智答案是否允许复制：默认关闭，由教师端开关控制 */
             const answerCopyAllowed = ref(false);
 
-            async function copyHint(m) {
-                if (!answerCopyAllowed.value) {
-                    toast('小智的答案默认不可复制');
-                    return;
-                }
-                try {
-                    await navigator.clipboard.writeText(String(m.text || ''));
-                    toast('已复制答案');
-                } catch (e) {
-                    toast('复制失败，请手动选择文字');
-                }
-            }
-
             function hintCopyGuard(e) {
                 if (!answerCopyAllowed.value) {
                     e.preventDefault();
@@ -1460,7 +1447,7 @@
                 codeA, codeB, codeC, codeD, codeE, fullCode, previewFrame, codeFrame, previewDot, resetCode,
                 codeHtml, syncCodeScroll, codeKeydown, codePaste,
                 messages, question, chatBody, thinking, ask,
-                hintOpen, takeHint, hintName, answerCopyAllowed, copyHint, hintCopyGuard, hintContext,
+                hintOpen, takeHint, hintName, answerCopyAllowed, hintCopyGuard, hintContext,
                 tab, submit, diagnose, nextLevel, switchTab, taskCardOpen,
                 teacherOpen, teacherPwd, teacherErr, teacherLogin,
                 menuCollapsed, chatCollapsed, chatWidth, toggleMenu,
