@@ -1533,64 +1533,72 @@ window.STUDY_SECTIONS['p4-3'] = {
         {
             id: 'p43-props',
             name: 'props 声明与取值 · 给卡片开一个数据入口',
-            desc: '先声明 props，再把三条运单分别递给同一个组件',
+            desc: '先备数据，再开 props 入口，最后把三条运单递给同一个组件',
             level: '重点',
             script: {
                 fileTitle: 'index.html',
-                welcome: '导学里为了让三张卡显示不同运单，你复制了三份组件，比不用组件还麻烦。这一节把「复制三份」换成「开一个入口」：组件只写一份，三条数据从父组件分别递进去。先声明 props，再准备三条数据，最后把数据递给三个标签。',
+                welcome: '导学里为了让三张卡显示不同运单，你复制了三份组件，比不用组件还麻烦。这一节按真实写代码的顺序来：先在父组件里准备三条运单数据，再写子组件的 props 入口，然后注册组件，最后用三个标签把数据分别递进去。',
                 skeleton: {
-                    htmlTop: ['<div id="app">', '  <h1>今日运单</h1>', '  <p class="sub">父组件把一张运单递给卡片</p>'],
+                    htmlTop: ['<div id="app">', '  <h1>今日运单</h1>', '  <p class="sub">一个卡片组件，三条运单各自递进来</p>'],
                     htmlBottom: '</div>',
                     jsTop: ['<script src="vue.global.js"></script>', '<script>', 'const { createApp, ref } = Vue;'],
                     jsBottom: '</script>'
                 },
                 buildDemo: function () { return buildP43Demo1(); },
-                runAfterStep: 2,
+                runAfterStep: 3,
                 steps: [
                     {
-                        title: '声明入口：props',
-                        intro: '组件对象里加一个新成员 props，写明「我需要一条运单」。',
-                        lines: [
-                            { region: 'js', code: 'const WaybillCard = {', say: '还是上一节的卡片组件。' },
-                            { region: 'js', code: "  props: ['waybill'],", cls: 'i1', ann: 'props 写成一个数组：里面是组件要接收的数据名', say: '新成员 props：数组里写 waybill，意思是「谁用我，谁就得递一条运单进来」。它不再自己去造数据。' },
-                            { region: 'js', code: '  template: `', cls: 'i1', say: '模板开始。' },
-                            { region: 'js', lang: 'html', code: '    <div class="wb">', cls: 'i2', say: '卡片外壳。' },
-                            { region: 'js', lang: 'html', code: '      <div class="wb-no">运单号 {{ waybill.no }}</div>', cls: 'i3', ann: '原来写死的运单号，改成 props 里的值', say: '关键改动：运单号不再是写死的文字，而是 {{ waybill.no }}——从入口里取。' },
-                            { region: 'js', lang: 'html', code: '      <div class="wb-name">收件人 {{ waybill.name }}</div>', cls: 'i3', ann: '收件人也从 props 取', say: '收件人同理，从 waybill.name 取。导学里这两处只能各抄一遍，现在一份模板就够。' },
-                            { region: 'js', lang: 'html', code: '    </div>', cls: 'i2', say: '' },
-                            { region: 'js', code: '  `', cls: 'i1', say: '' },
-                            { region: 'js', code: '};', say: '组件声明完了：它只负责「显示递进来的运单」，不再自己写死。' }
-                        ],
-                        recap: ['props 写在组件对象里', '数组里是接收的数据名', '模板里用 props 名字取值'],
-                        outro: '入口开好了。但还没有人往里递数据——下一步去父组件准备三条运单。'
-                    },
-                    {
-                        title: '父组件准备三条运单',
-                        intro: '在根组件里准备三条运单数据，每条只有运单号和收件人。',
+                        title: '先看数据：父组件里有什么',
+                        intro: '子组件要接的运单，先从父组件里准备出来。先看清楚数据长什么样。',
                         lines: [
                             { region: 'js', code: 'const app = createApp({', say: '根组件，也就是父组件。' },
                             { region: 'js', code: '  setup: function () {', cls: 'i1', say: '' },
-                            { region: 'js', code: "    const waybill1 = ref({ no: 'WX20261201001', name: '张明' });", cls: 'i2', ann: '三条数据都放在父组件里，子组件只负责显示', say: '第一条：运单号 001，收件人张明。数据放在父组件里，子组件不自己造。' },
+                            { region: 'js', code: "    const waybill1 = ref({ no: 'WX20261201001', name: '张明' });", cls: 'i2', ann: '手里先有三条运单数据', say: '第一条：运单号 001，收件人张明。三条运单都放在父组件里。' },
                             { region: 'js', code: "    const waybill2 = ref({ no: 'WX20261201002', name: '李娜' });", cls: 'i2', say: '第二条：换运单号、换收件人。' },
                             { region: 'js', code: "    const waybill3 = ref({ no: 'WX20261201003', name: '王强' });", cls: 'i2', say: '第三条。' },
                             { region: 'js', code: '    return { waybill1, waybill2, waybill3 };', cls: 'i2', say: '三条都交出去，模板才拿得到。' },
                             { region: 'js', code: '  }', cls: 'i1', say: '' },
-                            { region: 'js', code: '});', say: '' },
-                            { region: 'js', code: "app.component('waybill-card', WaybillCard);", cls: 'i1', say: '注册还是老样子。' },
-                            { region: 'js', code: 'app.mount("#app");', cls: 'i1', say: '挂载。' }
+                            { region: 'js', code: '});', say: '' }
                         ],
-                        recap: ['三条数据都放在父组件里', '子组件仍然只负责显示', '父组件有什么数据，子组件才显示什么'],
-                        outro: '三条数据备好了。最后一步：把三条运单分别递给三个标签。'
+                        recap: ['三条运单数据都在父组件里', '每条数据有运单号和收件人', '此刻子组件还不存在'],
+                        outro: '数据有了。接下来写卡片组件：它怎么把父组件里的三条运单接过去？'
                     },
                     {
-                        title: '三个标签分别传值：v-bind',
-                        intro: '三个标签各写一次，把三条运单分别绑到 waybill 上。',
+                        title: '再写子组件：开一个 props 入口',
+                        intro: '卡片组件不自己造数据，只声明一个入口 props，等父组件把运单递进来。',
                         lines: [
-                            { region: 'tags', lang: 'html', code: '  <waybill-card :waybill="waybill1"></waybill-card>', ann: ':waybill="waybill1"：把第一条运单递给卡片', say: '第一个标签：:waybill="waybill1"，把第一条运单递给卡片。冒号不能少：没有冒号，传进去的是字符串。' },
-                            { region: 'tags', lang: 'html', code: '  <waybill-card :waybill="waybill2"></waybill-card>', say: '第二个标签：换成 waybill2。' },
-                            { region: 'tags', lang: 'html', code: '  <waybill-card :waybill="waybill3"></waybill-card>', ann: '同一个组件，三条数据，三张不同卡片', say: '第三个标签：换成 waybill3。同一个组件用了三次，每次递进去的数据不同，卡片就各不相同。' }
+                            { region: 'js', code: 'const WaybillCard = {', say: '现在写卡片组件，注意：它手里没有任何运单数据。' },
+                            { region: 'js', code: "  props: ['waybill'],", cls: 'i1', ann: 'props 的名字，要跟父组件准备递进来的数据对上', say: '声明入口 props：数组里写 waybill，意思是「父组件要递给我一条运单」。这个名字不是乱起的，后面标签上绑的就是它。' },
+                            { region: 'js', code: '  template: `', cls: 'i1', say: '模板开始。' },
+                            { region: 'js', lang: 'html', code: '    <div class="wb">', cls: 'i2', say: '卡片外壳。' },
+                            { region: 'js', lang: 'html', code: '      <div class="wb-no">运单号 {{ waybill.no }}</div>', cls: 'i3', ann: '从 props 里取运单号', say: '运单号不再是写死的文字，而是从入口里取：{{ waybill.no }}。' },
+                            { region: 'js', lang: 'html', code: '      <div class="wb-name">收件人 {{ waybill.name }}</div>', cls: 'i3', ann: '从 props 里取收件人', say: '收件人同理：{{ waybill.name }}。模板里用的 waybill，就是刚才 props 里声明的那个名字。' },
+                            { region: 'js', lang: 'html', code: '    </div>', cls: 'i2', say: '' },
+                            { region: 'js', code: '  `', cls: 'i1', say: '' },
+                            { region: 'js', code: '};', say: '组件写完了：它只负责显示递进来的运单。可页面还认不出这个组件。' }
                         ],
-                        recap: ['父传子用 v-bind：属性前加冒号', '左边是子组件 props 的名字', '右边是父组件里的数据'],
+                        recap: ['props 里的名字 = 父组件要递的数据名', '模板里用 {{ waybill.xx }} 取值', '组件自己不造数据'],
+                        outro: '入口和显示都写好了，但还没注册——页面还不认识 <waybill-card> 这个标签。'
+                    },
+                    {
+                        title: '注册组件：让标签认得它',
+                        intro: '把 WaybillCard 注册成 waybill-card，页面里才能用这个标签。',
+                        lines: [
+                            { region: 'js', code: "app.component('waybill-card', WaybillCard);", cls: 'i1', ann: '注册名 waybill-card，就是模板里要用的标签名', say: '注册：把组件对象登记成 waybill-card。前面定义的 WaybillCard 终于能当标签用了。' },
+                            { region: 'js', code: 'app.mount("#app");', cls: 'i1', say: '挂载到页面上。' }
+                        ],
+                        recap: ['注册名就是标签名', '注册要写在 mount 之前', '此时还没有标签，页面上还看不到卡片'],
+                        outro: '组件能用了。最后一步：写三个标签，把父组件里的三条运单分别递给它。'
+                    },
+                    {
+                        title: '最后一步：三个标签分别传值',
+                        intro: '三个标签各写一次，把父组件里准备好的三条运单分别绑到 waybill 上。',
+                        lines: [
+                            { region: 'tags', lang: 'html', code: '  <waybill-card :waybill="waybill1"></waybill-card>', ann: '左边 waybill 是子组件 props 名，右边 waybill1 是父组件数据', say: '左边 waybill 是子组件 props 里的名字，右边 waybill1 是父组件里第一条运单。两边对上了，数据就递进去了。' },
+                            { region: 'tags', lang: 'html', code: '  <waybill-card :waybill="waybill2"></waybill-card>', say: '第二个标签换成 waybill2。' },
+                            { region: 'tags', lang: 'html', code: '  <waybill-card :waybill="waybill3"></waybill-card>', say: '第三个标签换成 waybill3。同一个组件用三次，每次递进去的数据不同。' }
+                        ],
+                        recap: [':waybill 左边是子组件 props 名', '右边是父组件里已有的数据', '同一个组件 + 三份数据 = 三张不同卡片'],
                         outro: '点「运行看看」：导学里抄三份组件的活，现在一份组件加三行传值就解决了。下一层把三行标签合成一行，用 v-for 渲染列表。'
                     }
                 ]
