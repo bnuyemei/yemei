@@ -172,7 +172,7 @@ ALTER TABLE ethics_attempts ADD COLUMN IF NOT EXISTS unit_id varchar(20);
 -- ==================== 平台使用数据采集（智慧课程改革数据看板） ====================
 -- 只记次数与归属，不存任何对话原文，长期留存
 
--- 小V助教对话流水：一个消息气泡 / 思政一次AI生成 = 1 行
+-- 小智助教对话流水：一个消息气泡 / 思政一次AI生成 = 1 行
 CREATE TABLE IF NOT EXISTS coach_dialogues (
   id         bigserial PRIMARY KEY,
   student_id bigint NOT NULL REFERENCES students(id) ON DELETE CASCADE,

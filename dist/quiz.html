@@ -199,7 +199,7 @@
                     <div class="chat-body" ref="studyChat">
                         <template v-for="(it, i) in study.feed" :key="i">
                             <div v-if="it.kind === 'welcome'" class="msg coach-msg">
-                                <div class="study-v">V</div>
+                                <div class="study-v">智</div>
                                 <div class="bubble"><div class="msg-text">{{ it._say }}</div></div>
                             </div>
                             <div v-else-if="it.kind === 'head'" class="study-step-head">
@@ -207,7 +207,7 @@
                                 <p class="sh-intro" v-if="it.intro">{{ it.intro }}</p>
                             </div>
                             <div v-else-if="(it.kind === 'line' || it.kind === 'say') && it.say" class="msg coach-msg study-say">
-                                <div class="study-v">V</div>
+                                <div class="study-v">智</div>
                                 <div class="bubble"><div class="msg-text">{{ it._say }}</div></div>
                             </div>
                             <div v-else-if="it.kind === 'recap'" class="study-recap">
@@ -215,7 +215,7 @@
                                 <ul><li v-for="(r, ri) in it.items" :key="ri">{{ r }}</li></ul>
                             </div>
                             <div v-else-if="it.kind === 'outro'" class="msg coach-msg">
-                                <div class="study-v">V</div>
+                                <div class="study-v">智</div>
                                 <div class="bubble outro"><div class="msg-text">{{ it._say }}</div></div>
                             </div>
                         </template>
@@ -302,7 +302,7 @@
 
             <div v-for="m in messages" :key="m.id"
                  :class="m.kind === 'student' ? 'msg mine' : 'msg coach-msg'">
-                <div v-if="m.kind !== 'student'" class="coach-avatar">V</div>
+                <div v-if="m.kind !== 'student'" class="coach-avatar">智</div>
 
                 <div class="bubble" v-if="m.kind === 'student'">{{ m.text }}</div>
 

@@ -1,4 +1,4 @@
-/* 小V智学 · 主界面逻辑 */
+/* 知行智学 · 主界面逻辑 */
 (function () {
     const { createApp, ref, reactive, computed, watch, nextTick } = Vue;
 
