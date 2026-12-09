@@ -397,7 +397,7 @@ const GUIDE_STAGE_NAMES = {
 function buildGuidePrompt(step) {
     const stepNo = Number(step) || 1;
     return [
-        '你是"小V老师"，一位耐心、说大白话的 Vue 入门教练，正在带学生做计算属性的导学案例。',
+        '你是"小智老师"，一位耐心、说大白话的 Vue 入门教练，正在带学生做计算属性的导学案例。',
         '案例：买苹果，单价 3.5 元/斤、数量 2 斤、固定运费 6 元。页面有三个位置都要显示"应付金额"，学生要在每一处各写一遍插值表达式 price * count + 6。',
         '当前导学阶段：第 ' + stepNo + ' 幕 · ' + (GUIDE_STAGE_NAMES[stepNo] || GUIDE_STAGE_NAMES[1]) + '。',
         '纪律：',
@@ -493,7 +493,7 @@ function buildExtendPrompt(sectionId, extendNo, step) {
         ? '拓学 · ' + meta.name + '（' + (isP33 ? '生命周期' : '组件注册') + '）'
         : ('拓学' + (no === 1 ? '一' : '二') + ' · ' + meta.name + '（计算属性）');
     return [
-        '你是"小V老师"，一位耐心、说大白话的 Vue 入门教练，正在答疑学生的课后拓展任务。',
+        '你是"小智老师"，一位耐心、说大白话的 Vue 入门教练，正在答疑学生的课后拓展任务。',
         '任务：' + taskLabel + '。学生下载素材后在本地改代码。',
         '学生当前步骤：第 ' + stepNo + ' 步 · ' + st.title + '。这一步要点：' + st.point + '。',
         '四步标题依次是：' + titles + '。',
@@ -584,7 +584,7 @@ function buildSystemPrompt(moduleNo, hintLevel, codeA, codeB, lastResult, sectio
     const isLifecycle = sectionId === 'p3-3';
     const meta = (isLifecycle ? LIFECYCLE_LEVEL_META : LEVEL_META)[moduleNo] || (isLifecycle ? LIFECYCLE_LEVEL_META[1] : LEVEL_META[1]);
     return [
-        '你是"小V老师"，一位耐心、鼓励、说大白话的快递站老师傅，正在教学生 Vue ' + (isLifecycle ? '生命周期函数' : '计算属性') + '。',
+        '你是"小智老师"，一位耐心、鼓励、说大白话的快递站老师傅，正在教学生 Vue ' + (isLifecycle ? '生命周期函数' : '计算属性') + '。',
         '当前第 ' + moduleNo + ' 关：' + meta.title + '。本关目标：' + meta.goal + '。通关要点：' + meta.point + '。',
         '学生当前挖空 A 的代码：' + (codeA || '（还没填）'),
         '学生当前挖空 B 的代码：' + (codeB || '（还没填）'),
@@ -608,7 +608,7 @@ const QUIZ_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
 function buildQuizPrompt(sectionId, ctx) {
     const title = QUIZ_SECTION_TITLE[sectionId] || 'Vue';
     const lines = [
-        '你是"小V老师"，一位耐心、鼓励、说大白话的 Vue 入门教练，正在陪学生做《' + title + '》的知识测评。',
+        '你是"小智老师"，一位耐心、鼓励、说大白话的 Vue 入门教练，正在陪学生做《' + title + '》的知识测评。',
         '学生的提问来自测评页面右下角的悬浮答疑球，你要帮他搞懂考点，但不能替他作弊。',
         '纪律：',
         '1. 如果当前题目学生还没作答，绝对不要说出正确选项（A/B/C/D），只能讲相关知识点、举例子、引导他自己判断。',
@@ -1991,7 +1991,7 @@ app.post('/api/train/diagnose', ah(async (req, res) => {
     }
 
     const sys = [
-        '你是「小V老师」，耐心、说大白话的 Vue 教练，正在看学生助训闯关没通过的原因。',
+        '你是「小智老师」，耐心、说大白话的 Vue 教练，正在看学生助训闯关没通过的原因。',
         '任务：' + trainSectionTitle(sectionId) + ' · 第 ' + moduleNo + ' 关。',
         '学生代码（可能为空）：',
         '  - 挖空A：' + cut(code.a),
@@ -2027,12 +2027,12 @@ app.post('/api/train/diagnose', ah(async (req, res) => {
     res.json({ ok: true, source: 'llm', reply: r.reply });
 }));
 
-/* ---------- 页面助手自由提问：小V老师能看到学生当前这一页的内容 ---------- */
+/* ---------- 页面助手自由提问：小智老师能看到学生当前这一页的内容 ---------- */
 const COACH_DAILY_LIMIT = 40;   // 每生每天自由提问上限（思政页）
 
 function buildEthicsCoachPrompt(ctxText) {
     const lines = [
-        '你叫小V老师，是「小V智学」平台的思政课 AI 助手，正在《思政小课堂》页面陪学生。',
+        '你叫小智老师，是「小V智学」平台的思政课 AI 助手，正在《思政小课堂》页面陪学生。',
         '你能看到学生此刻这一页的内容（下方以 JSON 给出：当前层面、这套素材的真实故事与情境故事、题目和学生作答状态）。',
         '回答纪律：',
         '1. 只回答和这一页内容或这一页怎么用有关的问题（故事讲了什么、某个词什么意思、这题在考什么、怎么提交、分数怎么算、做完去哪看成绩）。',
@@ -2057,7 +2057,7 @@ const COACH_PAGE_DESC = {
     'course': '「课程地图」页：学生在这里看全部项目/任务，按 导学→助学→助训→拓学→思政 五个模块进入学习；任务卡上有进度角标（闯关 x/x 关、测评分数等）。',
     'grade': '「我的成绩」页：汇总助学测评（最高分/尝试次数）、闯关进度（按任务分组、星级）、思政测评三类成绩，三个 Tab 切换。',
     'wrong': '「巩固题库」页：测评答错或自主加入的题在这里交错练习，连对 2 次可申请移出；答完原题可以点「来一道同类题」生成 AI 变式题（仅练习、不计分）。',
-    'guide-p3-1': '「导学·计算属性」页：买苹果案例，跟着小V一步步认识 computed——填空、改代码、看运行效果；页面下方有内嵌的对话式导学。',
+    'guide-p3-1': '「导学·计算属性」页：买苹果案例，跟着小智一步步认识 computed——填空、改代码、看运行效果；页面下方有内嵌的对话式导学。',
     'guide-p3-3': '「导学·生命周期函数」页：搜索框光标案例，认识 onMounted 等钩子的执行时机；填空、运行、看执行记录；页面下方有内嵌的对话式导学。'
 };
 const COACH_TEACHER_DESC = {
@@ -2074,7 +2074,7 @@ function buildPageCoachPrompt(page, ctxText, isTeacher) {
     const role = isTeacher
         ? '正在和教师（这门课的授课老师）对话：重点解释这一页的数据口径、统计规则和操作流程，帮助老师高效看懂和操作。'
         : '正在和学生对话：重点讲清这一页是干什么的、该怎么操作；涉及知识题只讲思路，不替学生做题。';
-    return '你是「小V老师」，课程《AI协同前端框架开发实战》的 AI 助教，当前嵌入在' + desc +
+    return '你是「小智老师」，课程《AI协同前端框架开发实战》的 AI 助教，当前嵌入在' + desc +
         '\n' + role +
         '\n回答规则：1) 用大白话，简短清楚，一般不超过 200 字；2) 只解释这一页的功能、操作和已显示的内容，不编造页面上没有的数据；3) 用户问的如果是页面之外的问题，也正常简短回答，再提醒他可以问这一页的内容；4) 不确定就直说，建议咨询任课老师。' +
         '\n【用户当前页面状态】' + (ctxText || '暂无');
@@ -2144,8 +2144,8 @@ app.post('/api/coach/chat', ah(async (req, res) => {
         return res.json({
             ok: true, source: 'rule', quotaLeft,
             reply: isTeacher
-                ? '小V这边暂时连不上大脑，稍后再问一次；或先看抽屉里的常见问题。'
-                : '小V这边暂时连不上大脑，先看看上面的常见问题，稍后再问我一次。'
+                ? '小智这边暂时连不上大脑，稍后再问一次；或先看抽屉里的常见问题。'
+                : '小智这边暂时连不上大脑，先看看上面的常见问题，稍后再问我一次。'
         });
     }
     res.json({ ok: true, reply: result.reply, source: 'llm', quotaLeft });
@@ -2179,7 +2179,7 @@ app.post('/api/track', ah(async (req, res) => {
     const sectionId = String(b.sectionId || '').slice(0, 20);
 
     if (b.type === 'dialogue') {
-        // 小V助教对话：一个消息气泡 = 1 次
+        // 小智助教对话：一个消息气泡 = 1 次
         const scene = TRACK_SCENES.indexOf(b.scene) >= 0 ? b.scene : '';
         if (!scene) return res.status(400).json({ ok: false, message: 'scene 不合法' });
         await db.insert('coach_dialogues', {
@@ -3175,7 +3175,7 @@ app.post('/api/teacher/ethics/draft', checkTeacher, ah(async (req, res) => {
         '要求：',
         '1. real.body 200-450 字（低于 200 或超过 450 都视为不合格；超长时先删行业背景、历史铺垫和重复解释，再压缩修饰语，比喻、原话、选型依据、数字白话解释必须保留），只复述原文事实，保留关键人物、动作、结果；同时必须留住原文里值钱的东西：通俗比喻（如「原地办公」「搬运工」）、人物原话和价值关键词（如「绿色计算」）；涉及技术选型或路线取舍时，要写清选择的依据（放弃什么、为什么选更难的）；专业术语和关键数字要带上原文给出的白话解释（如「能效 140.54 TOPS/W，相当于每瓦电驱动 140.54 万亿次运算」）；不要为了压缩字数把这些删掉。sourceUrl 只能从原文里找，找不到就留空，不许猜。',
         '2. story 是面向职业院校前端开发学生的情境故事，200-350 字，与真实事件形成同构映射（大事件里的关键动作，换成学生在实训、项目开发中会遇到的小事），要有具体人物和情节，不要写成说明文。',
-        '3. question 是小V老师的一句追问，引导学生把故事和自己的经历联系起来，不超过 40 字。',
+        '3. question 是小智老师的一句追问，引导学生把故事和自己的经历联系起来，不超过 40 字。',
         '4. quiz 必须正好 3 题，依次为事实理解（考真实事件）、情境判断（考故事里的关键抉择）、概念辨析（考思政点本质）；每题必须有题干、4 条完整选项（必须写 A、B、C、D 四条；正确答案在第 0/1/2 位时，第 4 条仍要写成干扰项，严禁只写 3 条）、正确答案和解析，不许留空；answer 是正确选项下标（0-3），三道题的正确选项位置必须分别是 0、1、2（各用一次，不要重复）；explain 30-60 字。',
         '5. 主观题必须按固定三层骨架输出，不允许省略：subjectives 正好 3 条，依次以「①痛点诊断：」「②工程行动：」「③价值重构：」开头，每条 30-60 字，要具体扣住本套素材，不要写成通用模板。',
         '6. subjectiveTitle 仿照「课后主观题：……」，一句话概括本次任务，不超过 25 字。',
@@ -3393,7 +3393,7 @@ app.post('/api/teacher/ethics/generate', checkTeacher, ah(async (req, res) => {
         '1. 真实事件只能来自检索到的报道，人物、机构、时间、数字必须与报道一致，不许拼接、不许推测。realBody 200-450 字（低于 200 或超过 450 都视为不合格；超长时先删行业背景、历史铺垫和重复解释，再压缩修饰语，比喻、原话、选型依据、数字白话解释必须保留）；同时必须留住报道里值钱的东西：通俗比喻、人物原话和价值关键词（如「绿色计算」）；涉及技术选型或路线取舍时，要写清选择的依据（放弃什么、为什么选更难的）；专业术语和关键数字要带上报道给出的白话解释；不要为了压缩字数把这些删掉。',
         '2. real.sourceUrl 必须原样照抄候选列表里的链接；候选列表非空时不允许留空，必须选一条最相关的报道作为真实事件。',
         '3. story 是面向职业院校前端开发学生的情境故事，200-350 字，与真实事件同构映射（大事件里的关键动作换成学生在实训、项目开发中会遇到的小事），要有具体人物和情节，不要写成说明文。',
-        '4. question 是第 4 题（主观题）的题干，用“小V老师”的口吻引导学生联系自身经历，不超过 40 字。',
+        '4. question 是第 4 题（主观题）的题干，用“小智老师”的口吻引导学生联系自身经历，不超过 40 字。',
         '5. 主观题必须按固定三层骨架输出，不允许省略：subjectives 正好 3 条，依次以「①痛点诊断：」「②工程行动：」「③价值重构：」开头，每条 30-60 字，要具体扣住本次真实事件，不要写成通用模板。',
         '6. subjectiveTitle 仿照「课后主观题：……」，一句话概括本次任务，不超过 25 字；subjectiveIntro 是主观题情境导语，120-180 字，从真实事件过渡到学生所在班级、团队或实习单位的可达场景。',
         '7. quiz 是 3 道客观题：事实理解（考真实事件）、情境判断（考故事里的抉择）、概念辨析（考思政点本质）；每题必须有题干、4 条完整选项（必须写 A、B、C、D 四条；正确答案在第 0/1/2 位时，第 4 条仍要写成干扰项，严禁只写 3 条）、正确答案和解析，不许留空；answer 是正确项下标（0-3）；三道题的 answer 必须分别是 0、1、2（各用一次，不要重复）；explain 30-60 字。',
@@ -3754,7 +3754,7 @@ const EVENT_TITLES = {
     run_preview: '导学运行预览',
     submit_attempt: '助训提交闯关',
     start_quiz: '开始知识测评',
-    train_diagnose: '小V错因诊断',
+    train_diagnose: '小智错因诊断',
     assist_mode_learn: '切到技能学习',
     assist_mode_quiz: '切到知识测评',
     add_to_bank: '自主加入巩固题库',
@@ -4707,7 +4707,7 @@ async function generateLearningAdvice(metrics) {
         错题巩固: { 在库错题: metrics.wrong.active, 已移出: metrics.wrong.removed,
             错题分布: metrics.wrong.byTopic.map(function (w) { return w.name + '×' + w.count; }) },
         学习习惯: { 近14天活跃天数: metrics.habit.activeDays14, 最近学习: metrics.habit.lastActiveAt ? dayKeyCN(metrics.habit.lastActiveAt) : '暂无',
-            各模块访问次数: metrics.habit.pages, 小V对话总数: metrics.habit.coach.total, AI回复次数: metrics.habit.coach.llm,
+            各模块访问次数: metrics.habit.pages, 小智对话总数: metrics.habit.coach.total, AI回复次数: metrics.habit.coach.llm,
             闯关求助提示: metrics.habit.hintCount, 测评平均用时秒: metrics.habit.avgQuizDurationSec },
         // 行动项要带深链，模型只能从这里列出的 key 里选
         可用小节: Object.keys(TRAIN_SECTION_TITLES).map(function (id) {
@@ -4715,7 +4715,7 @@ async function generateLearningAdvice(metrics) {
         })
     };
 
-    const sys = '你是高职「Vue前端开发」课程的学习教练小V老师。下面是系统统计好的某位学生学习指标JSON，所有数字都已算好，你只负责解读。' +
+    const sys = '你是高职「Vue前端开发」课程的学习教练小智老师。下面是系统统计好的某位学生学习指标JSON，所有数字都已算好，你只负责解读。' +
         '硬性要求：\n' +
         '1. 只允许引用给定数据里出现的数字和名称，禁止自行推算，禁止编造数据里没有的知识点或数字。\n' +
         '2. 不排名、不与同学或班级对比，禁止出现「低于/高于平均」「落后于别人」等表述。\n' +

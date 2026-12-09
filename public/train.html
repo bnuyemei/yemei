@@ -92,9 +92,9 @@
             <section class="panel chat" :class="{ collapsed: chatCollapsed }"
                      :style="{ flex: chatCollapsed ? '0 0 44px' : '0 0 ' + chatWidth + 'px' }">
                 <div class="chat-head">
-                    <img class="avatar" src="images/coach-bot.png" alt="小V老师">
+                    <img class="avatar" src="images/coach-bot.png" alt="小智老师">
                     <div class="who">
-                        <div class="name">小V老师<span class="coach-tag">闯关教练</span></div>
+                        <div class="name">小智老师<span class="coach-tag">闯关教练</span></div>
                         <div class="status"><span class="dot"></span>在线 · 随时可以问我</div>
                     </div>
                     <button class="icon-btn" title="收起对话" @click="chatCollapsed = true">«</button>
@@ -102,7 +102,7 @@
 
                 <div class="chat-body" ref="chatBody">
                     <div v-for="(m, i) in messages" :key="i" class="msg" :class="{ mine: m.role === 'me' }">
-                        <img v-if="m.role !== 'me'" class="avatar" src="images/coach-bot.png" alt="小V老师">
+                        <img v-if="m.role !== 'me'" class="avatar" src="images/coach-bot.png" alt="小智老师">
 
                         <div v-if="m.type === 'text'" class="bubble" v-text="m.shown"></div>
 
@@ -146,9 +146,9 @@
                                         :disabled="m.diagnosing || m.diagnosed"
                                         @click="diagnose(m)">
                                     <span v-if="m.diagnosing" class="spin"></span>
-                                    <span v-if="m.diagnosing">小V 正在看你的代码…</span>
-                                    <span v-else-if="m.diagnosed">✓ 小V 已定位，按提示改完再提交</span>
-                                    <span v-else>让小V帮我定位</span>
+                                    <span v-if="m.diagnosing">小智 正在看你的代码…</span>
+                                    <span v-else-if="m.diagnosed">✓ 小智 已定位，按提示改完再提交</span>
+                                    <span v-else>让小智帮我定位</span>
                                 </button>
                                 <p class="diag-note" v-if="!m.diagnosed">只指出卡在哪、为什么、下一步，不直接给答案</p>
                             </div>
@@ -157,7 +157,7 @@
                     </div>
 
                     <div v-if="thinking" class="msg">
-                        <img class="avatar" src="images/coach-bot.png" alt="小V老师">
+                        <img class="avatar" src="images/coach-bot.png" alt="小智老师">
                         <div class="thinking"><i></i><i></i><i></i> 正在批改你的代码</div>
                     </div>
                 </div>
@@ -169,7 +169,7 @@
 
                 <div class="chat-rail">
                     <span class="unread"></span>
-                    <img class="avatar" src="images/coach-bot.png" alt="小V老师">
+                    <img class="avatar" src="images/coach-bot.png" alt="小智老师">
                     <button class="icon-btn" title="展开对话" @click="chatCollapsed = false">»</button>
                 </div>
             </section>

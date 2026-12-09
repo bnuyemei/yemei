@@ -310,13 +310,13 @@ async function boot() {
 boot();
 </script>
 <script type="module">
-/* 小V悬浮球：感知当前 Tab 与成绩数据，支持自由提问 */
+/* 小智悬浮球：感知当前 Tab 与成绩数据，支持自由提问 */
 window.PAGE_COACH = {
     key: 'grade',
     freeChat: true,
     trackScene: 'assist',
     placeholder: '问这一页的成绩怎么看，按回车发送',
-    footNote: '自由提问 · 每天 40 次 · 小V能看到你正在看的成绩',
+    footNote: '自由提问 · 每天 40 次 · 小智能看到你正在看的成绩',
     getContext: function () {
         var d = window.__gradeData || {};
         var passCnt = 0, totalLv = 0;
@@ -329,10 +329,10 @@ window.PAGE_COACH = {
             ethicsCount: (d.ethics || []).length
         };
     },
-    hintTitle: '小V老师提示',
+    hintTitle: '小智老师提示',
     hint: '三个 Tab 分别是助学测评、闯关进度、思政测评；看不懂某个数字的含义，直接打字问我。',
     fabSub: '点我问成绩怎么读',
-    greeting: '我是小V老师。这一页汇总你的三类成绩：📝 助学测评看每节理论最高分，🎮 闯关进度看每关星级，💡 思政测评看元素得分。下面是常见问题，也可以直接打字问我。',
+    greeting: '我是小智老师。这一页汇总你的三类成绩：📝 助学测评看每节理论最高分，🎮 闯关进度看每关星级，💡 思政测评看元素得分。下面是常见问题，也可以直接打字问我。',
     chips: [
         { q: '这一页都有什么成绩？', a: '三类：助学测评（每小节理论题的最高分和尝试次数）、闯关进度（按任务分组看每关的星级）、思政测评（每个思政元素的得分）。顶部汇总条是整体学习进度。' },
         { q: '闯关的星星怎么算？', a: '每一关按表现给 1~3 颗星，通过的关卡会亮起来。想刷星级就回课程地图进「助训」重闯，成绩取你历史最好的那一次。' },

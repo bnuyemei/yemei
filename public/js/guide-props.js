@@ -237,7 +237,7 @@ createApp({
         function startIntro() {
             state.phase = 'intro';
             state.step = 1;
-            coachSay('同学你好，我是小V老师。上一节我们已经把一张运单做成了一个组件，页面上标签写几遍，就出几张卡片。')
+            coachSay('同学你好，我是小智老师。上一节我们已经把一张运单做成了一个组件，页面上标签写几遍，就出几张卡片。')
                 .then(function () {
                     return showImage('images/guide-waybill-list.png?v=1', '这是今天导学要做的页面：今日运单。两条运单，运单号和状态都不一样。');
                 })
@@ -346,7 +346,7 @@ createApp({
                     return coachSay('一个组件要能被反复用在不同的运单上，得在它门口留一个**接收数据的位置**——使用它的人，把运单从这里递进去。谁用它、递给它什么，它就显示什么。');
                 })
                 .then(function () {
-                    return coachSay('这个「数据入口」具体怎么写，下一节小V会一行一行写给你看。');
+                    return coachSay('这个「数据入口」具体怎么写，下一节小智会一行一行写给你看。');
                 })
                 .then(finish);
         }

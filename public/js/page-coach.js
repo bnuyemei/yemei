@@ -41,17 +41,17 @@
         root.innerHTML = [
             '<div class="coach-hint" id="pcHint">',
             '  <button class="hint-close" type="button" id="pcHintClose">✕</button>',
-            '  <div class="hint-title" id="pcHintTitle">小V老师提示</div>',
+            '  <div class="hint-title" id="pcHintTitle">小智老师提示</div>',
             '  <div class="hint-text" id="pcHintText"></div>',
             '</div>',
             '<button class="coach-fab" type="button" id="pcFab" title="和 AI 助手聊聊">',
-            '  <img class="fab-avatar" src="images/coach-bot.png" alt="AI 助手小V老师">',
-            '  <span class="fab-text"><span class="fab-t1">AI 助手 · 小V老师</span><span class="fab-t2" id="pcFabSub">点我问本页问题</span></span>',
+            '  <img class="fab-avatar" src="images/coach-bot.png" alt="AI 助手小智老师">',
+            '  <span class="fab-text"><span class="fab-t1">AI 助手 · 小智老师</span><span class="fab-t2" id="pcFabSub">点我问本页问题</span></span>',
             '</button>',
             '<div class="coach-drawer" id="pcDrawer">',
             '  <div class="drawer-head">',
-            '    <div class="coach-face"><img src="images/coach-bot.png" alt="小V老师"></div>',
-            '    <div class="who"><div class="name" id="pcName">小V老师 · AI 助手</div>',
+            '    <div class="coach-face"><img src="images/coach-bot.png" alt="小智老师"></div>',
+            '    <div class="who"><div class="name" id="pcName">小智老师 · AI 助手</div>',
             '      <div class="status"><span class="dot"></span><span id="pcStatus">在线 · 本页导引</span></div></div>',
             '    <button class="drawer-close" type="button" id="pcClose">✕</button>',
             '  </div>',
@@ -122,7 +122,7 @@
         var d = document.createElement('div');
         d.className = 'msg';
         d.innerHTML = '<div class="coach-face small"><img src="images/coach-bot.png" alt=""></div>' +
-            '<div class="bubble"><div class="msg-text pc-typing">小V正在想…</div></div>';
+            '<div class="bubble"><div class="msg-text pc-typing">小智正在想…</div></div>';
         els.body.appendChild(d);
         els.body.scrollTop = els.body.scrollHeight;
         return d;
@@ -181,7 +181,7 @@
             return res.json();
         }).then(function (r) {
             if (r && r.ok && r.reply) finish(r.reply, r.source, r.quotaLeft);
-            else finish((r && r.message) || '小V这边暂时连不上，先点上面的预设问题看看。', 'rule');
+            else finish((r && r.message) || '小智这边暂时连不上，先点上面的预设问题看看。', 'rule');
         }).catch(function () {
             finish('网络有点不稳定，等一下再问我一次吧。', 'rule');
         });
@@ -194,7 +194,7 @@
         if (left <= 0) {
             els.foot.textContent = '今日额度已用完（每人每天 40 次，所有页面共用），明天再来问我';
         } else {
-            els.foot.textContent = '自由提问 · 小V能看到当前页面 · 今日还可提问 ' + left + ' 次';
+            els.foot.textContent = '自由提问 · 小智能看到当前页面 · 今日还可提问 ' + left + ' 次';
         }
     }
 
@@ -244,10 +244,10 @@
         if (!mounted) return;
         curCfg = cfg;
         root.className = rootClass();
-        if (els.name) els.name.textContent = cfg.name || '小V老师 · AI 助手';
+        if (els.name) els.name.textContent = cfg.name || '小智老师 · AI 助手';
         els.status.textContent = cfg.status || '在线 · 本页导引';
         els.fabSub.textContent = cfg.fabSub || '点我问本页问题';
-        els.hintTitle.textContent = cfg.hintTitle || '小V老师提示';
+        els.hintTitle.textContent = cfg.hintTitle || '小智老师提示';
         els.hintText.textContent = cfg.hint || '';
         if (els.askBar) els.askBar.style.display = cfg.freeChat ? 'flex' : 'none';
         if (cfg.freeChat && els.askInput) {
@@ -255,7 +255,7 @@
         }
         if (els.foot) {
             els.foot.textContent = cfg.footNote ||
-                (cfg.freeChat ? '自由提问 · 小V能看到当前页面内容' : '预设导引 · 随页面内容变化');
+                (cfg.freeChat ? '自由提问 · 小智能看到当前页面内容' : '预设导引 · 随页面内容变化');
         }
         if (curKey === cfg.key) return;
         curKey = cfg.key;

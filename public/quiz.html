@@ -153,7 +153,7 @@
             <button class="go" @click="goLogin">去登录</button>
         </div>
 
-        <!-- ① 技能学习：小V逐行写代码 -->
+        <!-- ① 技能学习：小智逐行写代码 -->
         <div v-else-if="mode === 'learn'" class="learn-wrap">
             <div class="skill-picker" v-if="study.has">
                 <button class="skill-toggle" @click="studyToggleMenu">
@@ -184,9 +184,9 @@
             <div class="study-wrap" v-if="study.has">
                 <section class="study-chat">
                     <div class="chat-head">
-                        <div class="coach-avatar"><img src="images/coach-bot.png" alt="小V老师"></div>
+                        <div class="coach-avatar"><img src="images/coach-bot.png" alt="小智老师"></div>
                         <div class="who">
-                            <div class="name">小V老师</div>
+                            <div class="name">小智老师</div>
                             <div class="status"><span class="dot"></span>在线 · {{ sectionMeta.title }}教练</div>
                         </div>
                         <span class="step-badge">第 {{ study.stepIdx + 1 }} / {{ study.stepCount }} 步</span>
@@ -286,9 +286,9 @@
         <!-- ② 知识测评（原有聊天式测评） -->
         <div v-else class="chat-flow" ref="flow">
             <div class="coach-bar">
-                <div class="coach-avatar"><img src="images/coach-bot.png" alt="小V老师"></div>
+                <div class="coach-avatar"><img src="images/coach-bot.png" alt="小智老师"></div>
                 <div class="coach-meta">
-                    <div class="coach-name">小V老师<span class="coach-tag">理论教练</span></div>
+                    <div class="coach-name">小智老师<span class="coach-tag">理论教练</span></div>
                     <div class="coach-status"><span class="dot"></span>在线 · {{ sectionMeta.tagline }}</div>
                 </div>
                 <button class="wrong-pill" :class="{ dim: !wrongCount }" @click="goWrong">
@@ -384,7 +384,7 @@
             </div>
 
             <div v-if="errorText" class="msg coach-msg">
-                <div class="coach-avatar"><img src="images/coach-bot.png" alt="小V老师"></div>
+                <div class="coach-avatar"><img src="images/coach-bot.png" alt="小智老师"></div>
                 <div class="bubble"><div class="msg-text bad">{{ errorText }}</div></div>
             </div>
         </div>
@@ -398,26 +398,26 @@
     </footer>
 </div>
 
-<!-- 小V悬浮答疑球：放在 #app 外，不被 Vue 接管，样式复用 main.css 的教练抽屉 -->
+<!-- 小智悬浮答疑球：放在 #app 外，不被 Vue 接管，样式复用 main.css 的教练抽屉 -->
 <div class="coach-hint" id="quizCoachHint">
     <button class="hint-close" id="quizHintClose" type="button" aria-label="关闭">✕</button>
-    <div class="hint-title">我是 AI 助手小V老师</div>
-    <div class="hint-text">技能点没看懂？点右下角问我，小V结合当前技能点讲。</div>
+    <div class="hint-title">我是 AI 助手小智老师</div>
+    <div class="hint-text">技能点没看懂？点右下角问我，小智结合当前技能点讲。</div>
 </div>
 
 <button class="coach-fab" id="quizCoachFab" type="button" title="和 AI 助手聊聊">
-    <img class="fab-avatar" src="images/coach-bot.png" alt="AI 助手小V老师">
+    <img class="fab-avatar" src="images/coach-bot.png" alt="AI 助手小智老师">
     <span class="fab-text">
-        <span class="fab-t1">AI 助手 · 小V老师</span>
+        <span class="fab-t1">AI 助手 · 小智老师</span>
         <span class="fab-t2">点我问技能点</span>
     </span>
 </button>
 
 <div class="coach-drawer" id="quizCoachDrawer">
     <div class="drawer-head">
-        <div class="coach-face"><img src="images/coach-bot.png" alt="小V老师"></div>
+        <div class="coach-face"><img src="images/coach-bot.png" alt="小智老师"></div>
         <div class="who">
-            <div class="name">小V老师 · AI 助手</div>
+            <div class="name">小智老师 · AI 助手</div>
             <div class="status"><span class="dot"></span>在线 · 技能讲解</div>
         </div>
         <button class="drawer-close" id="quizCoachClose" type="button">✕</button>

@@ -287,7 +287,7 @@ function switchAccount() {
     location.href = 'index.html';
 }
 
-/* 悬浮球上下文：告诉小V学生当前在课程地图看到什么 */
+/* 悬浮球上下文：告诉小智学生当前在课程地图看到什么 */
 window.__courseCoachContext = function () {
     if (!student) return { page: 'course', loggedIn: false };
     const ready = COURSE.filter(function (p) { return p.ready; })

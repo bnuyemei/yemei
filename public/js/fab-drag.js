@@ -1,4 +1,4 @@
-/* 小V悬浮球通用拖拽：左右吸附 + 位置记忆 + 拖动后不误触点击
+/* 小智悬浮球通用拖拽：左右吸附 + 位置记忆 + 拖动后不误触点击
  * 用法：FabDrag.attach(fabEl, { onSide: function (side) { ... } })
  * side 取值 'left' / 'right'，onSide 在初始化和每次拖拽结束时都会回调一次
  */

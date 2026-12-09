@@ -168,7 +168,7 @@ createApp({
 
         const canWrite = computed(function () { return !!state.student; });
 
-        /* 悬浮球上下文：告诉小V学生导学进行到哪一步 */
+        /* 悬浮球上下文：告诉小智学生导学进行到哪一步 */
         window.__guideCoachContext = function () {
             return {
                 page: 'guide-p3-3',
@@ -186,7 +186,7 @@ createApp({
             });
         }
 
-        /* 把右侧「执行记录」滚到屏幕中央——代码区较高时它常被挤在视口外，小V查案前先让它露出来 */
+        /* 把右侧「执行记录」滚到屏幕中央——代码区较高时它常被挤在视口外，小智查案前先让它露出来 */
         function scrollToExecLog() {
             nextTick(function () {
                 const el = document.querySelector('.exec-card');
@@ -202,7 +202,7 @@ createApp({
             scrollBottom();
         }
 
-        /* 小V逐字打字，所有台词串行输出，避免抢话 */
+        /* 小智逐字打字，所有台词串行输出，避免抢话 */
         function typeText(text, opts) {
             return new Promise(function (resolve) {
                 state.messages.push({ id: ++state.seq, role: 'coach', kind: 'text', shown: '', html: '' });
@@ -227,13 +227,13 @@ createApp({
         }
 
         function coachSay(text, opts) {
-            // 埋点：小V每说一个气泡记 1 次对话；提问回复由 ask 传入真实 origin
+            // 埋点：小智每说一个气泡记 1 次对话；提问回复由 ask 传入真实 origin
             if (window.track) window.track.dialogue('guide', (opts && opts.origin) || 'preset', state.sectionId);
             chain = chain.then(function () { return typeText(text, opts); });
             return chain;
         }
 
-        /* 小V发一张运行效果图，跟打字台词串行，不抢话 */
+        /* 小智发一张运行效果图，跟打字台词串行，不抢话 */
         function showImage(src, caption) {
             chain = chain.then(function () {
                 state.messages.push({
@@ -272,7 +272,7 @@ createApp({
         function startIntro() {
             state.phase = 'intro';
             state.step = 1;
-            coachSay('同学你好，我是小V老师。今天这一节不学新语法——先做一件你天天都在做的事。')
+            coachSay('同学你好，我是小智老师。今天这一节不学新语法——先做一件你天天都在做的事。')
                 .then(function () {
                     return coachSay('打开百度、淘宝，页面一出来，光标是不是已经在搜索框里闪了？你直接打字就能搜，根本不用先拿鼠标点一下。');
                 })
@@ -305,7 +305,7 @@ createApp({
             state.previewHtml = buildPreview(state.holes[0], state.holes[1], state.showMounted);
             setTimeout(function () { state.running = false; }, 260);
             focusPreview();
-            /* 不在这里下结论，等 iframe 把执行结果 postMessage 回来，小V 再根据真实结果介入 */
+            /* 不在这里下结论，等 iframe 把执行结果 postMessage 回来，小智 再根据真实结果介入 */
         }
 
         /* 让预览 iframe 真正拿到焦点：否则里面的 focus() 只是「逻辑上」生效，光标不会真的出现 */
@@ -339,7 +339,7 @@ createApp({
             return false;
         }
 
-        /* ---------- 从执行记录里找探针打出的 ref 值（给小V判断用） ---------- */
+        /* ---------- 从执行记录里找探针打出的 ref 值（给小智判断用） ---------- */
         function findRefValue(logs) {
             for (let i = 0; i < logs.length; i++) {
                 const line = String(logs[i] || '');
@@ -352,7 +352,7 @@ createApp({
             return '';
         }
 
-        /* ---------- 收到 iframe 的执行结果：小V 据此介入 ---------- */
+        /* ---------- 收到 iframe 的执行结果：小智 据此介入 ---------- */
         function onResult(data) {
             const now = new Date();
             const time = pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds());

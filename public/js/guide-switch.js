@@ -250,7 +250,7 @@ createApp({
             return chain;
         }
 
-        /* 小V发一张效果图，跟打字台词串行，不抢话 */
+        /* 小智发一张效果图，跟打字台词串行，不抢话 */
         function showImage(src, caption) {
             chain = chain.then(function () {
                 state.messages.push({
@@ -283,7 +283,7 @@ createApp({
         function startIntro() {
             state.phase = 'intro';
             state.step = 1;
-            coachSay('同学你好，我是小V老师。今天不急着记新语法，先看一个页面，再用你已经会的东西把它做出来。')
+            coachSay('同学你好，我是小智老师。今天不急着记新语法，先看一个页面，再用你已经会的东西把它做出来。')
                 .then(function () {
                     return showImage('images/guide-waybill-info.png?v=1', '这是我们今天导学要做的案例：一个运单详情页。上面是运单号和状态，下面两个标签——基本信息、物流轨迹。');
                 })

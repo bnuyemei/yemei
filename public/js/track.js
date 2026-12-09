@@ -40,7 +40,7 @@
     }
 
     window.track = {
-        /* 小V说的一句话（一个气泡）= 1次对话；scene: guide_lifecycle/guide/train/quiz/extend/ethics
+        /* 小智说的一句话（一个气泡）= 1次对话；scene: guide_lifecycle/guide/train/quiz/extend/ethics
            origin: preset 预设台词 / llm 大模型回复 / rule 规则库回复 */
         dialogue: function (scene, origin, sectionId) {
             send({ type: 'dialogue', scene: scene, origin: origin || 'preset', sectionId: sectionId || '' });

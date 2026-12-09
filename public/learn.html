@@ -318,7 +318,7 @@ function renderLearnPage(m) {
     // ===== 汇总条 =====
     html += '<div class="learn-summary">';
     html += '<div class="ls-label">👤 ' + (stu.name || '—') + ' · ' + (stu.stuNo || '—') + (stu.className ? ' · ' + stu.className : '') + '</div>';
-    html += '<div class="ls-nums">近 14 天学习 ' + m.habit.activeDays14 + ' 天 · 小V对话 ' + m.habit.coach.total + ' 次 · 在库待巩固错题 ' + m.wrong.active + ' 道</div>';
+    html += '<div class="ls-nums">近 14 天学习 ' + m.habit.activeDays14 + ' 天 · 小智对话 ' + m.habit.coach.total + ' 次 · 在库待巩固错题 ' + m.wrong.active + ' 道</div>';
     html += '</div>';
 
     // ===== 五维雷达 =====
@@ -342,7 +342,7 @@ function renderLearnPage(m) {
 
     // ===== AI 学习建议（先占位，报告接口回来后填充） =====
     html += '<div class="ai-card" id="aiCard">';
-    html += '<div class="ai-head"><div class="ai-avatar">V</div><div><div class="t">AI 学习建议</div><div class="sub" id="aiSub">小V老师基于上面的数据，为你定制</div></div>' +
+    html += '<div class="ai-head"><div class="ai-avatar">V</div><div><div class="t">AI 学习建议</div><div class="sub" id="aiSub">小智老师基于上面的数据，为你定制</div></div>' +
         '<button class="ai-refresh" id="aiRefreshBtn" style="display:none">↻ 重新分析</button></div>';
     html += '<div id="aiBody"><div class="ai-loading"><span class="spin"></span>正在准备…</div></div>';
     html += '</div>';
@@ -499,7 +499,7 @@ function renderLearnPage(m) {
     html += '<div class="habit-grid">';
     html += '<div class="habit-cell"><div class="k">学习天数</div><div class="v">' + m.habit.activeDays14 + ' <small>/ 14 天</small></div></div>';
     html += '<div class="habit-cell"><div class="k">最近学习</div><div class="v" style="font-size:15px">' + (m.habit.lastActiveAt ? fmtDateTime(m.habit.lastActiveAt) : '还没开始') + '</div></div>';
-    html += '<div class="habit-cell"><div class="k">小V对话</div><div class="v">' + m.habit.coach.total + ' <small>次（AI 回复 ' + m.habit.coach.llm + '）</small></div></div>';
+    html += '<div class="habit-cell"><div class="k">小智对话</div><div class="v">' + m.habit.coach.total + ' <small>次（AI 回复 ' + m.habit.coach.llm + '）</small></div></div>';
     html += '<div class="habit-cell"><div class="k">闯关求助提示</div><div class="v">' + m.habit.hintCount + ' <small>次</small></div></div>';
     html += '<div class="habit-cell"><div class="k">测评平均用时</div><div class="v">' + (m.habit.avgQuizDurationSec ? m.habit.avgQuizDurationSec + ' <small>秒</small>' : '—') + '</div></div>';
     var pageNames = { guide: '导学', assist: '助学', train: '助训', extend: '拓学', ethics: '思政' };
@@ -627,7 +627,7 @@ async function loadAIReport(forceRefresh) {
     var btn = document.getElementById('aiRefreshBtn');
     aiLoading = true;
     if (btn) { btn.disabled = true; }
-    body.innerHTML = '<div class="ai-loading"><span class="spin"></span>小V老师正在分析你的数据…（' +
+    body.innerHTML = '<div class="ai-loading"><span class="spin"></span>小智老师正在分析你的数据…（' +
         (forceRefresh ? '重新分析约需十几秒' : '首次生成约需十几秒，之后会秒开') + '）</div>';
     try {
         var res = await fetch('/api/learning/report?studentId=' + stu.id + (forceRefresh ? '&refresh=1' : ''));
@@ -637,7 +637,7 @@ async function loadAIReport(forceRefresh) {
         } else if (r.ok && r.stale && r.ai === null) {
             renderAIFallback('AI 解读暂时不可用（服务波动），下面和上面的统计数据都不受影响，稍后再点「重新分析」试试。');
         } else if (r.ok) {
-            renderAIFallback('小V老师暂时没连上大模型（可能教师端还没开启 AI），统计数据不受影响。可以稍后再点「重新分析」。');
+            renderAIFallback('小智老师暂时没连上大模型（可能教师端还没开启 AI），统计数据不受影响。可以稍后再点「重新分析」。');
         } else {
             renderAIFallback(r.message || '加载失败，请稍后重试');
         }
@@ -751,13 +751,13 @@ async function boot() {
 boot();
 </script>
 <script type="module">
-/* 小V悬浮球：感知学情数据，支持自由提问 */
+/* 小智悬浮球：感知学情数据，支持自由提问 */
 window.PAGE_COACH = {
     key: 'learn',
     freeChat: true,
     trackScene: 'assist',
     placeholder: '问学情报告怎么看，按回车发送',
-    footNote: '自由提问 · 每天 40 次 · 小V能看到你正在看的学情数据',
+    footNote: '自由提问 · 每天 40 次 · 小智能看到你正在看的学情数据',
     getContext: function () {
         var d = window.__learnData || {};
         var m = d.metrics || {};
@@ -770,10 +770,10 @@ window.PAGE_COACH = {
             aiSummary: (d.ai && d.ai.summary) || ''
         };
     },
-    hintTitle: '小V老师提示',
+    hintTitle: '小智老师提示',
     hint: '这一页是系统统计的学习数据加 AI 建议；看不懂哪个图或数字，直接打字问我。',
     fabSub: '点我问学情怎么读',
-    greeting: '我是小V老师。这一页把你的学习过程数据画成了图：五维图看整体完成度，走势图看测评进步，知识点条看哪里薄弱，AI 学习建议卡是我的定制建议。下面是常见问题，也可以直接打字问我。',
+    greeting: '我是小智老师。这一页把你的学习过程数据画成了图：五维图看整体完成度，走势图看测评进步，知识点条看哪里薄弱，AI 学习建议卡是我的定制建议。下面是常见问题，也可以直接打字问我。',
     chips: [
         { q: '五维图的分数是什么意思？', a: '都是「自己和自己比」的完成度，不是名次：助学测评看各小节最高分的平均，助训看闯关星级的占比，思政看元素得分的平均，巩固看错题清掉的比例，活跃看最近 14 天有几天学了。' },
         { q: 'AI 建议里的话可信吗？', a: 'AI 只负责解读系统统计好的数字，里面提到的每个分数和知识点都来自你真实的学习记录；行动建议告诉你去哪里做什么，照着做就行。' },

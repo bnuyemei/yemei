@@ -1,4 +1,4 @@
-/* 助学测评页 · 小V悬浮答疑球：和拓学一致的悬浮球 + 右侧抽屉，带题目上下文提问 */
+/* 助学测评页 · 小智悬浮答疑球：和拓学一致的悬浮球 + 右侧抽屉，带题目上下文提问 */
 (function () {
     var student = null;
     try {
@@ -91,7 +91,7 @@
         });
     }
 
-    /* 埋点：小V每说一个气泡记 1 次对话，scene 固定 assist（助学） */
+    /* 埋点：小智每说一个气泡记 1 次对话，scene 固定 assist（助学） */
     function coachSay(text, fast, origin) {
         if (window.track) window.track.dialogue('assist', origin || 'preset', SECTION_ID);
         chain = chain.then(function () { return typeText(text, fast); });
@@ -139,8 +139,8 @@
         state.booted = true;
         state.greetMode = MODE;
         var text = MODE === 'learn'
-            ? '同学你好，我是小V老师～ 技能点看到哪一步卡住了，点我提问。我会结合当前技能点解释，也可以点下面的常见问题快速问。'
-            : '同学你好，我是小V老师～ 做题时随时点我提问：我会结合你当前这道题讲思路、帮你分析错在哪，但不会直接把答案报给你。点下面的常见问题可以快速问，也可以自己打字。';
+            ? '同学你好，我是小智老师～ 技能点看到哪一步卡住了，点我提问。我会结合当前技能点解释，也可以点下面的常见问题快速问。'
+            : '同学你好，我是小智老师～ 做题时随时点我提问：我会结合你当前这道题讲思路、帮你分析错在哪，但不会直接把答案报给你。点下面的常见问题可以快速问，也可以自己打字。';
         coachSay(text, false);
     }
 
@@ -150,7 +150,7 @@
         var hintText = hint.querySelector('.hint-text');
         if (hintText) {
             hintText.textContent = isLearn
-                ? '技能点没看懂？点右下角问我，小V结合当前技能点讲。'
+                ? '技能点没看懂？点右下角问我，小智结合当前技能点讲。'
                 : '做题卡住了？点右下角问我，我只讲思路不直接给答案。';
         }
         var t2 = fab.querySelector('.fab-t2');

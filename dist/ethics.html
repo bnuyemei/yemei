@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>思政小课堂 · 计算属性</title>
-  <script type="module" crossorigin src="/assets/ethics-BYD269zX.js"></script>
+  <script type="module" crossorigin src="/assets/ethics-BtTHWyV3.js"></script>
   <link rel="modulepreload" crossorigin href="/assets/main-Dk7rAzJr.js">
   <link rel="modulepreload" crossorigin href="/assets/track-QNYwSziz.js">
   <link rel="modulepreload" crossorigin href="/assets/fab-drag-DYyxxy4e.js">
-  <link rel="modulepreload" crossorigin href="/assets/page-coach-CsLJoN1P.js">
+  <link rel="modulepreload" crossorigin href="/assets/page-coach-CShUkGao.js">
   <link rel="stylesheet" crossorigin href="/assets/main-CLDFmDJ3.css">
 </head>
 <body class="course-page ethics-page">
@@ -98,9 +98,9 @@
                 <div v-if="currentUnit && step === 0 && hasReal" class="eth-story-card">
                     <div class="eth-card-head">
                         <div class="eth-coach">
-                            <img src="images/coach-bot.png" alt="小V老师">
+                            <img src="images/coach-bot.png" alt="小智老师">
                             <div>
-                                <div class="eth-coach-name">小V老师<span class="coach-tag real">真实故事</span></div>
+                                <div class="eth-coach-name">小智老师<span class="coach-tag real">真实故事</span></div>
                                 <div class="eth-coach-status">这是真实发生过的事，不是编出来的故事</div>
                             </div>
                         </div>
@@ -126,9 +126,9 @@
                 <div v-else-if="currentUnit && step === 1" class="eth-story-card">
                     <div class="eth-card-head">
                         <div class="eth-coach">
-                            <img src="images/coach-bot.png" alt="小V老师">
+                            <img src="images/coach-bot.png" alt="小智老师">
                             <div>
-                                <div class="eth-coach-name">小V老师<span class="coach-tag">情境故事</span></div>
+                                <div class="eth-coach-name">小智老师<span class="coach-tag">情境故事</span></div>
                                 <div class="eth-coach-status">同一个选择，换到一个你能代入的人身上</div>
                             </div>
                         </div>
@@ -138,7 +138,7 @@
                         <p v-for="(p, pi) in paragraphsOf(currentUnit.story.body)" :key="'s' + pi" v-html="richHtml(p)"></p>
                     </div>
                     <div class="eth-question">
-                        <div class="eth-question-label">小V老师的追问</div>
+                        <div class="eth-question-label">小智老师的追问</div>
                         <div class="eth-question-text">{{ currentUnit.question }}</div>
                     </div>
                     <div class="eth-story-foot">
@@ -213,7 +213,7 @@
                         </div>
                         <div class="eth-result-meta" v-if="resultOf().gradeSource === 'completion'">主观题按完成度计分（AI 评阅未启用）</div>
                         <div class="eth-result-comment">
-                            <div class="eth-comment-label">小V老师点评</div>
+                            <div class="eth-comment-label">小智老师点评</div>
                             <p>{{ resultOf().comment }}</p>
                         </div>
                     </div>

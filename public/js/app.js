@@ -905,7 +905,7 @@
             }
 
             function coachSay(text, instant) {
-                // 埋点：小V每说一个气泡记 1 次对话（预设台词统一 origin=preset）
+                // 埋点：小智每说一个气泡记 1 次对话（预设台词统一 origin=preset）
                 if (window.track) window.track.dialogue('train', 'preset', SECTION_ID);
                 // 必须是响应式对象，否则打字机改 shown 不会触发重新渲染，最后一条会一直空白
                 const m = reactive({ role: 'coach', type: 'text', full: String(text), shown: instant ? String(text) : '' });
@@ -939,12 +939,12 @@
                 coachSay(talks[no - 1] || ('第 ' + no + ' 关：' + lv.goal + '。'));
                 const comp = !!SECTION_UI_CUR.component;
                 const items = ['🎯 目标：' + lv.goal];
-                // 通关要点已显示在代码编辑区上方的任务卡里，小V不再重复
+                // 通关要点已显示在代码编辑区上方的任务卡里，小智不再重复
                 items.push(comp
                     ? '🛠 本关要写：' + (lv.holeTip || '按代码里的 TODO 注释填写')
                     : SECTION_UI_CUR.propLabel + '：' + (lv.bAnswer || lv.prop) + SECTION_UI_CUR.propTip);
                 items.push(comp
-                    ? '写完后点「提交评价」，小V会真实运行你的代码来批改'
+                    ? '写完后点「提交评价」，小智会真实运行你的代码来批改'
                     : (SECTION_ID === 'p3-3'
                         ? '模板绑定处写要显示的数据，比如 sender.name，不用写双大括号'
                         : '模板绑定处只写名字，不用写双大括号'));
@@ -1180,7 +1180,7 @@
                 }
             }
 
-            /* ---------- 错因诊断：失败后让小V定位（1 级梯度，只给方向不给答案） ---------- */
+            /* ---------- 错因诊断：失败后让小智定位（1 级梯度，只给方向不给答案） ---------- */
             async function diagnose(m) {
                 if (!m || m.diagnosed || m.diagnosing) return;
                 m.diagnosing = true;
@@ -1202,7 +1202,7 @@
                 }
                 m.diagnosing = false;
                 if (!r || !r.ok) {
-                    toast((r && r.message) || '小V暂时没空，先按成绩单自己排一遍');
+                    toast((r && r.message) || '小智暂时没空，先按成绩单自己排一遍');
                     return;
                 }
                 m.diagnosed = true;

@@ -1,6 +1,6 @@
 ---
 name: guide-design
-description: 设计或修改本项目导学页（guide*.html + guide*.js）时必须遵守的规范：小V先发效果图、话术不提前泄露未学术语、动手区留空让学生亲手做、探针按真实结果动态反馈。Use when creating, editing, or reviewing a 导学 page, its 小V dialogue script, or its work panel interactions.
+description: 设计或修改本项目导学页（guide*.html + guide*.js）时必须遵守的规范：小智先发效果图、话术不提前泄露未学术语、动手区留空让学生亲手做、探针按真实结果动态反馈。Use when creating, editing, or reviewing a 导学 page, its 小智 dialogue script, or its work panel interactions.
 ---
 
 # 导学页设计规范
@@ -8,7 +8,7 @@ description: 设计或修改本项目导学页（guide*.html + guide*.js）时�
 > 任务级（五环、答案梯度、交付清单、开工顺序）见同目录上级的 `course-task-design`。
 > 本文件只负责导学这一页，不重复任务级规范。
 
-导学页 = 左侧小V对话（按幕推进）+ 右侧动手区（代码卡 + 预览 + 运行）。现有实现：
+导学页 = 左侧小智对话（按幕推进）+ 右侧动手区（代码卡 + 预览 + 运行）。现有实现：
 
 | 章节 | 页面 | 脚本 |
 | --- | --- | --- |
@@ -20,7 +20,7 @@ description: 设计或修改本项目导学页（guide*.html + guide*.js）时�
 
 ## 一、每一幕都必须先发效果图（硬性）
 
-小V不能只用文字描述「我们要做什么」，**每一个导学环节（每一幕 / 每个新案例）都要先给学生看一张效果图**，再讲怎么实现。顺序固定：
+小智不能只用文字描述「我们要做什么」，**每一个导学环节（每一幕 / 每个新案例）都要先给学生看一张效果图**，再讲怎么实现。顺序固定：
 
 1. 发效果图（`showImage`）
 2. 一句话点出这张图里的难点
@@ -53,14 +53,14 @@ function showImage(src, caption) {
 }
 ```
 
-## 二、小V话术红线
+## 二、小智话术红线
 
 1. **不提任务编号**：不出现「任务1」「当前任务」「任务目标」，改说「我们今天导学要做的案例」「这一页要做的事」。
 2. **不提前说未讲授的术语**：导学是「先体验、后命名」。
    - 组件导学的开场和痛点幕里，禁止出现「组件」二字，用「三块一模一样的东西」「同样的东西写三遍」这类现象描述；到讲解幕才正式说出「组件」。
    - 同理，props、生命周期、keep-alive 等概念都在对应讲解幕才出现。
 3. **痛点用学生自己的体验说**：反馈要引用他刚才真做的动作（「你刚才照抄了两遍」），不要泛泛而谈。
-4. 已完成页面的标题/topbar 可以写章节主题，但小V台词不得提前泄露。
+4. 已完成页面的标题/topbar 可以写章节主题，但小智台词不得提前泄露。
 
 ## 三、动手区：先给样板，再留空让学生亲手做
 
@@ -93,7 +93,7 @@ function showImage(src, caption) {
 - 完成时写 `localStorage['wb_guide_{studentId}_{sectionId}'] = 'done'`（key 按学生隔离）。
 - `sectionId` 从 `?section=` 读取，兜底值与课程地图的 taskKey 一致（组件章为 `p4-1` ~ `p4-6`）。
 - 底部按钮：去助学 / 去助训 / 返回课程地图；尚未建设模块的环节只留「返回课程地图」。
-- 悬浮球：`PAGE_COACH.key` 用 `guide-<sectionId>`，`getContext` 输出当前 `step / phase / 填空状态`，方便小V回答步骤问题。
+- 悬浮球：`PAGE_COACH.key` 用 `guide-<sectionId>`，`getContext` 输出当前 `step / phase / 填空状态`，方便小智回答步骤问题。
 
 ## 六、改完必做
 

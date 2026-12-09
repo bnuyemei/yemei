@@ -228,7 +228,7 @@ createApp({
             return chain;
         }
 
-        /* 小V发一张任务效果图，跟打字台词串行，不抢话 */
+        /* 小智发一张任务效果图，跟打字台词串行，不抢话 */
         function showImage(src, caption) {
             chain = chain.then(function () {
                 state.messages.push({
@@ -261,7 +261,7 @@ createApp({
         function startIntro() {
             state.phase = 'intro';
             state.step = 1;
-            coachSay('同学你好，我是小V老师。先不急着记语法，我们从一个小案例入手，边做边体会。')
+            coachSay('同学你好，我是小智老师。先不急着记语法，我们从一个小案例入手，边做边体会。')
                 .then(function () {
                     return showImage('images/guide-checkin-comp.png?v=1', '这是我们今天导学要做的案例：一个「学习打卡墙」，三块打卡卡片，每块一个按钮 + 今日已打卡几次。');
                 })
@@ -372,7 +372,7 @@ createApp({
             state.completed = true;
             state.replaying = false;
             localStorage.setItem(guideDoneKey(state.sectionId), 'done');
-            coachSay('导学完成！组件是什么、有什么好处，你现在已经清楚了。至于怎么写、怎么注册、怎么用标签，属于语法和用法——去「助学 · 技能学习」，小V会一行一行写给你看。', { fast: true });
+            coachSay('导学完成！组件是什么、有什么好处，你现在已经清楚了。至于怎么写、怎么注册、怎么用标签，属于语法和用法——去「助学 · 技能学习」，小智会一行一行写给你看。', { fast: true });
         }
 
         /* ---------- 学生自由提问 ---------- */

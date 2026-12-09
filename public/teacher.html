@@ -581,7 +581,7 @@
     </div>
 
     <div class="block" data-view="usage" style="display:none;">
-        <h2>平台使用数据 <span class="sub">功能级埋点：页面访问、关键动作、小V助教对话次数与报错后调试时长；数据长期留存，可按班级与时间范围筛选</span></h2>
+        <h2>平台使用数据 <span class="sub">功能级埋点：页面访问、关键动作、小智助教对话次数与报错后调试时长；数据长期留存，可按班级与时间范围筛选</span></h2>
         <div class="tools">
             <select id="usageClass"></select>
             <select id="usageRange">
@@ -609,7 +609,7 @@
     </div>
 
     <div class="block" data-view="usage" style="display:none;">
-        <h2>小V助教对话统计 <span class="sub">小V说出的每一个消息气泡、思政一次AI生成，都算 1 次对话</span></h2>
+        <h2>小智助教对话统计 <span class="sub">小智说出的每一个消息气泡、思政一次AI生成，都算 1 次对话</span></h2>
         <table>
             <thead>
                 <tr><th>环节</th><th>对话次数</th><th>参与人数</th><th>人均次数</th></tr>
@@ -764,10 +764,10 @@ var $ = function (id) { return document.getElementById(id); };
 var TEACHER_COACH = {
     overview: {
         key: 'teacher-overview',
-        hintTitle: '小V老师提示',
+        hintTitle: '小智老师提示',
         hint: '先看活跃和平均分，再往下看趋势；单个学生明细去「学生名单」和「测评成绩」。',
         fabSub: '点我问本页数据怎么读',
-        greeting: '我是小V老师，负责讲这一页的数据怎么看。下面几个问题是老师们最常问的，点一下就能看答案。',
+        greeting: '我是小智老师，负责讲这一页的数据怎么看。下面几个问题是老师们最常问的，点一下就能看答案。',
         chips: [
             { q: '这一页能看什么？', a: '这一页是班级整体学习情况：学生规模、活跃情况、各环节参与度和测评平均分。单个学生的明细不在这里，要看具体人就去「学生名单」和「测评成绩」。' },
             { q: '大模型配置在哪？', a: '在这一页最底部「大模型配置」。填好接口地址、模型名和 API Key 后点保存，再点「测试连通」确认；留空则沿用环境变量里的配置。' },
@@ -777,7 +777,7 @@ var TEACHER_COACH = {
     },
     students: {
         key: 'teacher-students',
-        hintTitle: '小V老师提示',
+        hintTitle: '小智老师提示',
         hint: '班级列可以直接点开修改，改完记得保存；删除学生会连带删除他的成绩记录。',
         fabSub: '点我问名单怎么管',
         greeting: '这一页管学生名单。班级、删除、筛选这些操作，先看我下面的说明再动手。',
@@ -790,7 +790,7 @@ var TEACHER_COACH = {
     },
     scores: {
         key: 'teacher-scores',
-        hintTitle: '小V老师提示',
+        hintTitle: '小智老师提示',
         hint: '三个 Tab 分别是助学理论题、助训闯关、思政测评，统计口径不一样，看表头先确认在哪个 Tab。',
         fabSub: '点我问成绩怎么看',
         greeting: '这一页是三类测评的成绩。聚合口径、星级含义和导出方式，都在下面的问题里。',
@@ -803,20 +803,20 @@ var TEACHER_COACH = {
     },
     usage: {
         key: 'teacher-usage',
-        hintTitle: '小V老师提示',
+        hintTitle: '小智老师提示',
         hint: '这一页看的是使用行为，不是学习成绩；对话次数按消息气泡计数，看趋势比看绝对值更有意义。',
         fabSub: '点我问指标怎么算',
         greeting: '这一页统计学生怎么用平台。每个指标的口径我都写清楚了，写教改材料可以直接引用。',
         chips: [
             { q: '五类数据怎么分？', a: '按导学、助学、助训、拓学、思政五个维度统计，不额外增加维度。页面访问和关键动作都归到对应的维度里，所以五个维度加起来就是全平台行为。' },
-            { q: '对话次数怎么算？', a: '小V 每说出一句消息气泡就记 1 次对话，思政里一次 AI 生成也记 1 次。所以这个数字天然比较大，适合看趋势和班级对比，不适合当绝对值考核。' },
+            { q: '对话次数怎么算？', a: '小智 每说出一句消息气泡就记 1 次对话，思政里一次 AI 生成也记 1 次。所以这个数字天然比较大，适合看趋势和班级对比，不适合当绝对值考核。' },
             { q: '活跃学生怎么算？', a: '筛选时间范围内上过平台的不同学生数，同一天登录多次只算 1 人。所以活跃学生不会超过学生总数。' },
             { q: '日活曲线很平怎么办？', a: '课后集中提交会让曲线出现尖峰。如果一直很平，说明学生只在课堂用；这时看「功能使用热度」判断他们实际在用哪几块，再针对性引导。' }
         ]
     },
     pilot: {
         key: 'teacher-pilot',
-        hintTitle: '小V老师提示',
+        hintTitle: '小智老师提示',
         hint: '四张图全部来自真实埋点，按周聚合；空白周说明那一周没有对应数据，不是统计出错。',
         fabSub: '点我问口径',
         greeting: '这一页是试点效果的真实数据看板。图上的每个数字都能对应到库里的提交、提示、粘贴和错题记录。',
@@ -829,7 +829,7 @@ var TEACHER_COACH = {
     },
     survey: {
         key: 'teacher-survey',
-        hintTitle: '小V老师提示',
+        hintTitle: '小智老师提示',
         hint: 'NPS 反映学生愿不愿意推荐这门课，不是考试分数；主观建议是学生原话，可直接摘用。',
         fabSub: '点我问问卷怎么读',
         greeting: '这一页是问卷结果。NPS 的算法和建议怎么写进材料，看下面几个问题。',
@@ -843,7 +843,7 @@ var TEACHER_COACH = {
     ethics: {
         key: 'teacher-ethics',
         theme: 'red',
-        hintTitle: '小V老师提示',
+        hintTitle: '小智老师提示',
         hint: 'AI 生成的素材不会直接给学生：先核来源，再上架；改过的已上架素材会自动变回草稿。',
         fabSub: '点我问素材怎么上架',
         greeting: '这一页是思政素材库。上架流程、排序规则和分值结构，看下面的问题。',
@@ -862,7 +862,7 @@ Object.keys(TEACHER_COACH).forEach(function (k) {
     TEACHER_COACH[k].freeChat = true;
     TEACHER_COACH[k].teacherMode = true;
     TEACHER_COACH[k].placeholder = '问这一页的数据口径或操作，按回车发送';
-    TEACHER_COACH[k].footNote = '自由提问 · 教师不限次 · 小V能看到你正在看的页面';
+    TEACHER_COACH[k].footNote = '自由提问 · 教师不限次 · 小智能看到你正在看的页面';
     TEACHER_COACH[k].getContext = function () {
         return { page: k, teacher: true };
     };
@@ -2797,8 +2797,8 @@ $('exportBtn').onclick = async function () {
 var SURVEY_AGREE = ['非常不同意', '不太同意', '一般', '比较同意', '非常同意'];
 var SURVEY_DEF = {
     q2: { title: '平台对学习 Vue 的帮助', options: ['几乎没有帮助', '帮助较小', '一般', '帮助较大', '帮助很大'] },
-    q3: { title: '小V 讲解通俗易懂', options: SURVEY_AGREE },
-    q4: { title: '小V 能定位问题、给思路', options: SURVEY_AGREE },
+    q3: { title: '小智 讲解通俗易懂', options: SURVEY_AGREE },
+    q4: { title: '小智 能定位问题、给思路', options: SURVEY_AGREE },
     q5: { title: '助学测评能发现薄弱点', options: SURVEY_AGREE },
     q6: { title: '闯关模式更有动力', options: SURVEY_AGREE },
     q7: { title: '三级提示设计合理', options: ['很合理', '比较合理', '一般', '不太合理', '很不合理'] },

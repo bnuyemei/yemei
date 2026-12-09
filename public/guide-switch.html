@@ -40,9 +40,9 @@
         <!-- 左：对话 -->
         <section class="panel chat guide-chat">
             <div class="chat-head">
-                <div class="coach-avatar"><img src="images/coach-bot.png" alt="小V老师"></div>
+                <div class="coach-avatar"><img src="images/coach-bot.png" alt="小智老师"></div>
                 <div class="who">
-                    <div class="name">小V老师</div>
+                    <div class="name">小智老师</div>
                     <div class="status"><span class="dot"></span>在线 · 入门教练</div>
                 </div>
                 <span class="step-badge">第 {{ step }} / 4 幕</span>
@@ -169,16 +169,16 @@ window.PAGE_COACH = {
     freeChat: true,
     trackScene: 'guide',
     placeholder: '问这一页怎么学，按回车发送',
-    footNote: '自由提问 · 每天 40 次 · 小V能看到你进行到哪一步',
+    footNote: '自由提问 · 每天 40 次 · 小智能看到你进行到哪一步',
     getContext: function () {
         try { return window.__guideCoachContext ? window.__guideCoachContext() : null; } catch (e) { return null; }
     },
-    hintTitle: '小V老师提示',
+    hintTitle: '小智老师提示',
     hint: '这一页用你已经会的知识把「点标签换内容」做出来：同一个位置，内容整块换掉。至于更省事的切换写法，这一页不写，留到后面的技能学习。',
     fabSub: '点我问导学怎么用',
-    greeting: '我是小V老师。这一页我们做一个运单详情页：上方标签一点，下面同一块位置就换内容。右边代码只给第一块，剩下的照着补，填完运行看效果。下面是常见问题；步骤上的疑问也可以用页面下方的对话框问我。',
+    greeting: '我是小智老师。这一页我们做一个运单详情页：上方标签一点，下面同一块位置就换内容。右边代码只给第一块，剩下的照着补，填完运行看效果。下面是常见问题；步骤上的疑问也可以用页面下方的对话框问我。',
     chips: [
-        { q: '导学、助学、助训是什么关系？', a: '导学先看懂（这一页）：亲手填几个空，把切换效果做出来；「助学」里的小V会一行一行写代码给你看；「助训」闯关才需要你自己从头写。' },
+        { q: '导学、助学、助训是什么关系？', a: '导学先看懂（这一页）：亲手填几个空，把切换效果做出来；「助学」里的小智会一行一行写代码给你看；「助训」闯关才需要你自己从头写。' },
         { q: '组件切换是什么意思？', a: '同一块位置，按当前的选择显示不同的组件：选基本信息就放基本信息，选物流轨迹就放物流轨迹。位置不动，内容整块换。' },
         { q: '为什么用 v-if / v-else 也能切换？', a: '先用你已经会的条件渲染把两块内容轮流显示出来，效果和切换一样。但标签一多，条件也要跟着变多，所以后面还要学更省事的写法。' },
         { q: '右边点运行没反应怎么办？', a: '先把四个空都填完，再点「运行预览」。要是报错了，把错误提示看一遍，多半是 tab 或 switchTab 没补全，或者引号、括号被截断了。' }

@@ -32,7 +32,7 @@
     .exec-line.err { color: #D64545; }
     .exec-line.warn { color: #E8914A; }
 
-    /* 对话里的执行记录卡：让探针输出直接出现在小V身边，不用去右边找 */
+    /* 对话里的执行记录卡：让探针输出直接出现在小智身边，不用去右边找 */
     .bubble.exec-bubble { padding: 0; overflow: hidden; min-width: 320px; }
     .bubble.exec-bubble .exec-head { padding: 8px 12px; background: #F3F6FA; font-size: 12.5px; font-weight: 700; color: #3B4A63; border-bottom: 1px solid #E4E9F0; }
     .bubble.exec-bubble .exec-body { padding: 9px 12px; max-height: none; overflow: visible; font-family: Consolas, Monaco, monospace; font-size: 12px; line-height: 1.9; }
@@ -57,12 +57,12 @@
     </header>
 
     <div class="guide-main">
-        <!-- 左：小V老师对话 -->
+        <!-- 左：小智老师对话 -->
         <section class="panel chat guide-chat">
             <div class="chat-head">
-                <div class="coach-avatar"><img src="images/coach-bot.png" alt="小V老师"></div>
+                <div class="coach-avatar"><img src="images/coach-bot.png" alt="小智老师"></div>
                 <div class="who">
-                    <div class="name">小V老师</div>
+                    <div class="name">小智老师</div>
                     <div class="status"><span class="dot"></span>在线 · 入门教练</div>
                 </div>
                 <span class="step-badge">第 {{ step }} / 4 幕</span>
@@ -93,7 +93,7 @@
                     </div>
 
                     <div v-else-if="m.kind === 'exec'" class="bubble exec-bubble">
-                        <div class="exec-head">执行记录 <span class="exec-sub">小V 帮你加的打印语句刚打的</span></div>
+                        <div class="exec-head">执行记录 <span class="exec-sub">小智 帮你加的打印语句刚打的</span></div>
                         <div class="exec-body">
                             <div v-for="(t, j) in m.lines" :key="j" class="exec-line" :class="t.kind">{{ t.text }}</div>
                         </div>
@@ -141,7 +141,7 @@
                     <div class="cl i3">setup() {</div>
                     <div class="cl i4">const searchRef = ref(null);</div>
                     <div class="cl i4"></div>
-                    <div class="cl i4"><span class="cmt-inline">// 小V加的打印语句（console.log）：setup 这一刻，ref 拿到了什么？（别删）</span></div>
+                    <div class="cl i4"><span class="cmt-inline">// 小智加的打印语句（console.log）：setup 这一刻，ref 拿到了什么？（别删）</span></div>
                     <div class="cl i4">console.log("setup 时 searchRef.value =", searchRef.value);</div>
                     <div class="cl i4"></div>
                     <div class="cl i4" v-if="holes[0] || !showMounted"><input class="hole" v-model="holes[0]" :disabled="!canWrite" placeholder="先在这里写：searchRef.value.focus()"></div>
@@ -173,7 +173,7 @@
             </div>
 
             <div class="exec-card">
-                <div class="exec-head">执行记录 <span class="exec-sub">小V 帮你加的打印语句，查案就看它</span></div>
+                <div class="exec-head">执行记录 <span class="exec-sub">小智 帮你加的打印语句，查案就看它</span></div>
                 <div class="exec-body">
                     <div v-if="!execLog.length" class="exec-empty">运行后这里会打印 setup / onMounted 各拿到了什么</div>
                     <div v-for="(e, i) in execLog" :key="i" class="exec-item">
@@ -212,24 +212,24 @@
 <script type="module" src="js/track.js"></script>
 <script type="module" src="js/guide-lifecycle.js"></script>
 <script type="module">
-/* 小V悬浮球：页面级导引 + 自由提问 */
+/* 小智悬浮球：页面级导引 + 自由提问 */
 window.PAGE_COACH = {
     key: 'guide-p3-3',
     freeChat: true,
     trackScene: 'guide',
     placeholder: '问这一页怎么学，按回车发送',
-    footNote: '自由提问 · 每天 40 次 · 小V能看到你进行到哪一步',
+    footNote: '自由提问 · 每天 40 次 · 小智能看到你进行到哪一步',
     getContext: function () {
         try { return window.__guideCoachContext ? window.__guideCoachContext() : null; } catch (e) { return null; }
     },
-    hintTitle: '小V老师提示',
+    hintTitle: '小智老师提示',
     hint: '这一页用「搜索框光标就位」案例认识生命周期函数：组件挂载后自动聚焦输入框。代码要自己动手填，运行结果看右侧预览和执行记录。',
     fabSub: '点我问导学怎么用',
-    greeting: '我是小V老师。这一页是「生命周期函数」的导学：寄件页打开时搜索框光标自动就位——这就是 onMounted 的作用。下面是常见问题；步骤上的疑问可以用页面下方的对话框问我。',
+    greeting: '我是小智老师。这一页是「生命周期函数」的导学：寄件页打开时搜索框光标自动就位——这就是 onMounted 的作用。下面是常见问题；步骤上的疑问可以用页面下方的对话框问我。',
     chips: [
         { q: '生命周期函数是什么？', a: 'Vue 组件从"出生"到"销毁"的关键时刻会自动执行一些函数，叫生命周期函数。最常用的是 onMounted——组件挂载到页面后执行，适合做初始动作。' },
         { q: '为什么光标能自动就位？', a: '页面加载完（组件挂载）后，在 onMounted 里调用输入框的 focus() 方法。DOM 刚渲染完就去聚焦，用户打开页面就能直接打字，不用先点一下输入框。' },
-        { q: '代码填空填不出来怎么办？', a: '聊天里小V会先讲再让你填，空里都是刚出现过的写法。卡住就把疑问打字发给下方的对话框，小V换个方式讲给你听。' },
+        { q: '代码填空填不出来怎么办？', a: '聊天里小智会先讲再让你填，空里都是刚出现过的写法。卡住就把疑问打字发给下方的对话框，小智换个方式讲给你听。' },
         { q: '「执行记录」是什么？', a: '运行代码后，这一区会按顺序打印每个生命周期函数执行的时机，帮你看清 Vue 组件"先做什么后做什么"，这是本案例最重要的观察窗口。' },
         { q: '做完导学去哪？', a: '点「去做测评」进助学测评，或回课程地图进入「助训」闯关。导学完成状态会记录在课程地图的任务卡上。' }
     ]

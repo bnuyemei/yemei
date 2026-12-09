@@ -31,16 +31,16 @@
     .exec-line.err { color: #D64545; }
     .exec-line.warn { color: #E8914A; }
 
-    /* 对话里的执行记录卡：让探针输出直接出现在小V身边，不用去右边找 */
+    /* 对话里的执行记录卡：让探针输出直接出现在小智身边，不用去右边找 */
     .bubble.exec-bubble { padding: 0; overflow: hidden; min-width: 320px; }
     .bubble.exec-bubble .exec-head { padding: 8px 12px; background: #F3F6FA; font-size: 12.5px; font-weight: 700; color: #3B4A63; border-bottom: 1px solid #E4E9F0; }
     .bubble.exec-bubble .exec-body { padding: 9px 12px; max-height: none; overflow: visible; font-family: Consolas, Monaco, monospace; font-size: 12px; line-height: 1.9; }
 </style>
-  <script type="module" crossorigin src="/assets/guide-lifecycle-CjRQxcHd.js"></script>
+  <script type="module" crossorigin src="/assets/guide-lifecycle-C7Rz4vTL.js"></script>
   <link rel="modulepreload" crossorigin href="/assets/main-Dk7rAzJr.js">
   <link rel="modulepreload" crossorigin href="/assets/track-QNYwSziz.js">
   <link rel="modulepreload" crossorigin href="/assets/fab-drag-DYyxxy4e.js">
-  <link rel="modulepreload" crossorigin href="/assets/page-coach-CsLJoN1P.js">
+  <link rel="modulepreload" crossorigin href="/assets/page-coach-CShUkGao.js">
   <link rel="stylesheet" crossorigin href="/assets/main-CLDFmDJ3.css">
 </head>
 <body class="guide-body">
@@ -62,12 +62,12 @@
     </header>
 
     <div class="guide-main">
-        <!-- 左：小V老师对话 -->
+        <!-- 左：小智老师对话 -->
         <section class="panel chat guide-chat">
             <div class="chat-head">
-                <div class="coach-avatar"><img src="images/coach-bot.png" alt="小V老师"></div>
+                <div class="coach-avatar"><img src="images/coach-bot.png" alt="小智老师"></div>
                 <div class="who">
-                    <div class="name">小V老师</div>
+                    <div class="name">小智老师</div>
                     <div class="status"><span class="dot"></span>在线 · 入门教练</div>
                 </div>
                 <span class="step-badge">第 {{ step }} / 4 幕</span>
@@ -98,7 +98,7 @@
                     </div>
 
                     <div v-else-if="m.kind === 'exec'" class="bubble exec-bubble">
-                        <div class="exec-head">执行记录 <span class="exec-sub">小V 帮你加的打印语句刚打的</span></div>
+                        <div class="exec-head">执行记录 <span class="exec-sub">小智 帮你加的打印语句刚打的</span></div>
                         <div class="exec-body">
                             <div v-for="(t, j) in m.lines" :key="j" class="exec-line" :class="t.kind">{{ t.text }}</div>
                         </div>
@@ -146,7 +146,7 @@
                     <div class="cl i3">setup() {</div>
                     <div class="cl i4">const searchRef = ref(null);</div>
                     <div class="cl i4"></div>
-                    <div class="cl i4"><span class="cmt-inline">// 小V加的打印语句（console.log）：setup 这一刻，ref 拿到了什么？（别删）</span></div>
+                    <div class="cl i4"><span class="cmt-inline">// 小智加的打印语句（console.log）：setup 这一刻，ref 拿到了什么？（别删）</span></div>
                     <div class="cl i4">console.log("setup 时 searchRef.value =", searchRef.value);</div>
                     <div class="cl i4"></div>
                     <div class="cl i4" v-if="holes[0] || !showMounted"><input class="hole" v-model="holes[0]" :disabled="!canWrite" placeholder="先在这里写：searchRef.value.focus()"></div>
@@ -178,7 +178,7 @@
             </div>
 
             <div class="exec-card">
-                <div class="exec-head">执行记录 <span class="exec-sub">小V 帮你加的打印语句，查案就看它</span></div>
+                <div class="exec-head">执行记录 <span class="exec-sub">小智 帮你加的打印语句，查案就看它</span></div>
                 <div class="exec-body">
                     <div v-if="!execLog.length" class="exec-empty">运行后这里会打印 setup / onMounted 各拿到了什么</div>
                     <div v-for="(e, i) in execLog" :key="i" class="exec-item">

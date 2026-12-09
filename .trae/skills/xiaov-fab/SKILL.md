@@ -3,7 +3,7 @@ name: xiaov-fab
 description: Integrate or fix the reusable XiaoV AI assistant floating ball (drag, drawer, preset chips, free chat, page context, daily quota). Use when adding a ball to a new student or teacher page, making it draggable, or wiring page context. Do not use for the in-page quiz or train chat panels.
 ---
 
-# 小V AI 助手悬浮球
+# 小智 AI 助手悬浮球
 
 本项目的通用悬浮球由两个脚本组成，不要为单个页面重写一份：
 
@@ -37,14 +37,14 @@ window.PAGE_COACH = {
     freeChat: true,               // 开启自由提问输入框
     trackScene: 'assist',         // 埋点场景：guide / assist / train / extend / ethics
     placeholder: '问这一页怎么用，按回车发送',
-    footNote: '自由提问 · 每天 40 次 · 小V能看到你正在做的事',
+    footNote: '自由提问 · 每天 40 次 · 小智能看到你正在做的事',
     getContext: function () {     // 返回对象，会作为 context 传给后端
         try { return window.__xxxCoachContext ? window.__xxxCoachContext() : null; } catch (e) { return null; }
     },
-    hintTitle: '小V老师提示',
+    hintTitle: '小智老师提示',
     hint: '一句话说清这一页干什么、先做什么。',
     fabSub: '点我问本页怎么用',
-    greeting: '我是小V老师。这一页是……下面是常见问题，也可以直接打字问我。',
+    greeting: '我是小智老师。这一页是……下面是常见问题，也可以直接打字问我。',
     chips: [
         { q: '这一页要做什么？', a: '……' },
         { q: '……', a: '……' }

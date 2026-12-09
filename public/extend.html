@@ -318,23 +318,23 @@ return { picked: picked, pick: pick, cells: ['A-01', 'A-02', 'A-03', 'A-04', 'A-
 
 <div class="coach-hint" id="coachHint">
     <button class="hint-close" id="hintClose" type="button" aria-label="关闭">✕</button>
-    <div class="hint-title">我是 AI 助手小V老师</div>
+    <div class="hint-title">我是 AI 助手小智老师</div>
     <div class="hint-text">拓学这两个任务不知道从哪下手？点右下角问我，我带你一步一步改。</div>
 </div>
 
 <button class="coach-fab" id="coachFab" type="button" title="和 AI 助手聊聊">
-    <img class="fab-avatar" src="images/coach-bot.png" alt="AI 助手小V老师">
+    <img class="fab-avatar" src="images/coach-bot.png" alt="AI 助手小智老师">
     <span class="fab-text">
-        <span class="fab-t1">AI 助手 · 小V老师</span>
+        <span class="fab-t1">AI 助手 · 小智老师</span>
         <span class="fab-t2">点我聊拓学任务</span>
     </span>
 </button>
 
 <div class="coach-drawer" id="coachDrawer">
     <div class="drawer-head">
-        <div class="coach-face"><img src="images/coach-bot.png" alt="小V老师"></div>
+        <div class="coach-face"><img src="images/coach-bot.png" alt="小智老师"></div>
         <div class="who">
-            <div class="name">小V老师 · AI 助手</div>
+            <div class="name">小智老师 · AI 助手</div>
             <div class="status"><span class="dot"></span>在线 · 拓学教练</div>
         </div>
         <span class="step-badge" id="coachBadge">步骤 1 / 4</span>
@@ -647,7 +647,7 @@ return { picked: picked, pick: pick, cells: ['A-01', 'A-02', 'A-03', 'A-04', 'A-
         }
 
         function coachSay(text, fast, origin) {
-            /* 埋点：小V每说一个气泡记 1 次对话；提问回复由 send 传入真实 origin */
+            /* 埋点：小智每说一个气泡记 1 次对话；提问回复由 send 传入真实 origin */
             if (window.track) window.track.dialogue('extend', origin || 'preset');
             chain = chain.then(function () { return typeText(text, fast); });
             return chain;
@@ -767,7 +767,7 @@ return { picked: picked, pick: pick, cells: ['A-01', 'A-02', 'A-03', 'A-04', 'A-
             state.booted = true;
             var bizMap = { 'p3-3': '生命周期', 'p4-1': '组件注册', 'p4-2': '组件切换' };
             var biz = bizMap[SECTION_ID] || '计算属性';
-            coachSay('同学你好，我是小V老师。这里是「' + biz + '」的答疑间：点下面的序号听单步讲解，或点「演示 4 步」连播；想问什么直接打字。');
+            coachSay('同学你好，我是小智老师。这里是「' + biz + '」的答疑间：点下面的序号听单步讲解，或点「演示 4 步」连播；想问什么直接打字。');
         }
 
         function setOpen(v) {

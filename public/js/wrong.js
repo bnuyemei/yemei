@@ -312,7 +312,7 @@ createApp({
 
         if (state.student) loadList();
 
-        /* 悬浮球上下文：告诉小V学生当前在巩固题库做什么 */
+        /* 悬浮球上下文：告诉小智学生当前在巩固题库做什么 */
         window.__wrongCoachContext = function () {
             const ctx = {
                 page: 'wrong',

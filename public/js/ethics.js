@@ -378,7 +378,7 @@ createApp({
             location.href = 'index.html';
         }
 
-        // 页面助手（小V老师）读取的上下文：只放学生此刻在页面上看得到的内容
+        // 页面助手（小智老师）读取的上下文：只放学生此刻在页面上看得到的内容
         function buildCoachContext() {
             const unit = currentUnit.value;
             const layer = current.value;

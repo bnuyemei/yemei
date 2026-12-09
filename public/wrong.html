@@ -138,7 +138,7 @@
                         <img class="wps-btn-face" src="images/coach-bot.png" alt="">{{ sim.id ? '换一道' : '来一道同类题' }}
                     </button>
                 </div>
-                <div v-if="sim.loading" class="wps-tip">小V老师正在出题，请稍等…</div>
+                <div v-if="sim.loading" class="wps-tip">小智老师正在出题，请稍等…</div>
                 <div v-else-if="sim.error" class="wps-tip bad">{{ sim.error }}</div>
                 <template v-else-if="sim.id">
                     <div class="wps-stem">{{ sim.stem }}</div>
@@ -204,20 +204,20 @@
 <script type="module" src="/js/track.js"></script>
 <script type="module" src="/js/wrong.js"></script>
 <script type="module">
-/* 小V悬浮球：感知练习状态，支持自由提问 */
+/* 小智悬浮球：感知练习状态，支持自由提问 */
 window.PAGE_COACH = {
     key: 'wrong',
     freeChat: true,
     trackScene: 'assist',
     placeholder: '问巩固题库怎么用，按回车发送',
-    footNote: '自由提问 · 每天 40 次 · 小V能看到你正在练的题',
+    footNote: '自由提问 · 每天 40 次 · 小智能看到你正在练的题',
     getContext: function () {
         try { return window.__wrongCoachContext ? window.__wrongCoachContext() : null; } catch (e) { return null; }
     },
-    hintTitle: '小V老师提示',
+    hintTitle: '小智老师提示',
     hint: '连续答对 2 次的题可以申请移出；答完一道题后可以点「来一道同类题」让 AI 换个情境再练一道。',
     fabSub: '点我问题库怎么用',
-    greeting: '我是小V老师。这一页是你的巩固题库：答错的题在这里反复练，练到连对 2 次就可以移出。下面是常见问题，也可以直接打字问我。',
+    greeting: '我是小智老师。这一页是你的巩固题库：答错的题在这里反复练，练到连对 2 次就可以移出。下面是常见问题，也可以直接打字问我。',
     chips: [
         { q: '这一页是干什么的？', a: '「巩固题库」收录你在测评里答错的题，也支持把答对但没把握的题自己加进来。在这里反复练习，直到真正掌握。' },
         { q: '怎么把题移出去？', a: '一道题连续答对 2 次后，会弹窗问你要不要移出，你说了算：觉得稳了就移出，还想再练就保留。移出后再做错它会自动回来。' },

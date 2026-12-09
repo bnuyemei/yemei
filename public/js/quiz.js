@@ -1,4 +1,4 @@
-/* 助学页：① 技能学习（小V逐行写代码剧本） ② 知识测评 */
+/* 助学页：① 技能学习（小智逐行写代码剧本） ② 知识测评 */
 const { createApp, reactive, ref, nextTick } = window.Vue;
 
 const LETTERS = ['A', 'B', 'C', 'D'];
@@ -209,7 +209,7 @@ createApp({
 
         /* 教练侧逐字输出 */
         function typeText(text) {
-            // 埋点：小V每说一个气泡记 1 次对话（助学页台词均为预设）
+            // 埋点：小智每说一个气泡记 1 次对话（助学页台词均为预设）
             if (window.track) window.track.dialogue('assist', 'preset', sectionId);
             const rid = runId;
             const msg = { id: ++msgSeq, kind: 'text', text: '', typing: true };
@@ -283,7 +283,7 @@ createApp({
             syncQuizContext();
         }
 
-        /* 把当前题目上下文同步给悬浮球（小V答疑）读取；未作答时不暴露正确答案 */
+        /* 把当前题目上下文同步给悬浮球（小智答疑）读取；未作答时不暴露正确答案 */
         function syncQuizContext() {
             const cur = state.messages.find(function (x) {
                 return x.kind === 'question' && x.idx === state.index;
@@ -356,10 +356,10 @@ createApp({
             const profile = res.profile || { best: 0, attemptCount: 0, weak: [] };
             let welcome = '';
             if (!profile.attemptCount) {
-                welcome = '同学你好，我是**小V老师**，你的理论教练。这是你第一次做' + state.sectionMeta.title +
+                welcome = '同学你好，我是**小智老师**，你的理论教练。这是你第一次做' + state.sectionMeta.title +
                     '的测评，一共 **' + res.total + ' 题**，每题 10 分。\n点选项我就判对错、讲清为什么；每题答完点「下一题 →」我们再继续。';
             } else {
-                welcome = '又见面啦，我是**小V老师**。你之前最高拿过 **' + profile.best + ' 分**，一共做过 **' +
+                welcome = '又见面啦，我是**小智老师**。你之前最高拿过 **' + profile.best + ' 分**，一共做过 **' +
                     profile.attemptCount + ' 次**。这次还是 ' + res.total + ' 题，题目会重新抽一遍。';
                 if (profile.weak && profile.weak.length) {
                     welcome += '\n上次在「' + profile.weak[0].name + '」这类题上错得比较多，这次我多抽了 1 道，帮你重点练一下。';

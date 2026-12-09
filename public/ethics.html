@@ -93,9 +93,9 @@
                 <div v-if="currentUnit && step === 0 && hasReal" class="eth-story-card">
                     <div class="eth-card-head">
                         <div class="eth-coach">
-                            <img src="images/coach-bot.png" alt="小V老师">
+                            <img src="images/coach-bot.png" alt="小智老师">
                             <div>
-                                <div class="eth-coach-name">小V老师<span class="coach-tag real">真实故事</span></div>
+                                <div class="eth-coach-name">小智老师<span class="coach-tag real">真实故事</span></div>
                                 <div class="eth-coach-status">这是真实发生过的事，不是编出来的故事</div>
                             </div>
                         </div>
@@ -121,9 +121,9 @@
                 <div v-else-if="currentUnit && step === 1" class="eth-story-card">
                     <div class="eth-card-head">
                         <div class="eth-coach">
-                            <img src="images/coach-bot.png" alt="小V老师">
+                            <img src="images/coach-bot.png" alt="小智老师">
                             <div>
-                                <div class="eth-coach-name">小V老师<span class="coach-tag">情境故事</span></div>
+                                <div class="eth-coach-name">小智老师<span class="coach-tag">情境故事</span></div>
                                 <div class="eth-coach-status">同一个选择，换到一个你能代入的人身上</div>
                             </div>
                         </div>
@@ -133,7 +133,7 @@
                         <p v-for="(p, pi) in paragraphsOf(currentUnit.story.body)" :key="'s' + pi" v-html="richHtml(p)"></p>
                     </div>
                     <div class="eth-question">
-                        <div class="eth-question-label">小V老师的追问</div>
+                        <div class="eth-question-label">小智老师的追问</div>
                         <div class="eth-question-text">{{ currentUnit.question }}</div>
                     </div>
                     <div class="eth-story-foot">
@@ -208,7 +208,7 @@
                         </div>
                         <div class="eth-result-meta" v-if="resultOf().gradeSource === 'completion'">主观题按完成度计分（AI 评阅未启用）</div>
                         <div class="eth-result-comment">
-                            <div class="eth-comment-label">小V老师点评</div>
+                            <div class="eth-comment-label">小智老师点评</div>
                             <p>{{ resultOf().comment }}</p>
                         </div>
                     </div>
@@ -236,14 +236,14 @@ window.PAGE_COACH = {
     freeChat: true,
     trackScene: 'ethics',
     placeholder: '问这一页的内容或用法，按回车发送',
-    footNote: '自由提问 · 小V能看到你当前这一页',
+    footNote: '自由提问 · 小智能看到你当前这一页',
     getContext: function () {
         try { return window.__ethCoachContext ? window.__ethCoachContext() : null; } catch (e) { return null; }
     },
-    hintTitle: '小V老师提示',
+    hintTitle: '小智老师提示',
     hint: '这一页先读真实故事，再答 3 道客观题和主观题；不懂的地方直接打字问我。',
     fabSub: '点我问这一页',
-    greeting: '我是小V老师。这一页是思政测评：先看真实故事和情境故事，再完成客观题和主观题。下面这些是同学们最常问的问题，点一下就能看答案；也可以直接在下面打字问我，我能看到你正在看的这一页。',
+    greeting: '我是小智老师。这一页是思政测评：先看真实故事和情境故事，再完成客观题和主观题。下面这些是同学们最常问的问题，点一下就能看答案；也可以直接在下面打字问我，我能看到你正在看的这一页。',
     chips: [
         { q: '这一页要做什么？', a: '先读「真实故事」和「情境故事」，理解主人公当时的选择；然后做 3 道客观题和多道主观题；全部完成后点「提交」才会计分并给出点评。' },
         { q: '故事是编出来的吗？', a: '不是。真实故事来自可回查的官方报道，报道标题和链接就挂在故事里；情境故事是在真实事件的基础上换到你能代入的人身上，帮你思考「换成我会怎么选」。' },

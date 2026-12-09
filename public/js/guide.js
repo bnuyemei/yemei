@@ -148,7 +148,7 @@ createApp({
             return !!state.student;
         });
 
-        /* 悬浮球上下文：告诉小V学生导学进行到哪一步 */
+        /* 悬浮球上下文：告诉小智学生导学进行到哪一步 */
         window.__guideCoachContext = function () {
             return {
                 page: 'guide-p3-1',
@@ -192,7 +192,7 @@ createApp({
         }
 
         function coachSay(text, opts) {
-            // 埋点：小V每说一个气泡记 1 次对话；提问回复由 ask 传入真实 origin
+            // 埋点：小智每说一个气泡记 1 次对话；提问回复由 ask 传入真实 origin
             if (window.track) window.track.dialogue('guide', (opts && opts.origin) || 'preset', state.sectionId);
             chain = chain.then(function () { return typeText(text, opts); });
             return chain;
@@ -224,7 +224,7 @@ createApp({
         function startIntro() {
             state.phase = 'intro';
             state.step = 1;
-            coachSay('同学你好，我是小V老师。今天这一节不学新语法，只用你已经会的响应式数据 + 插值表达式，把一个小案例先做出来。')
+            coachSay('同学你好，我是小智老师。今天这一节不学新语法，只用你已经会的响应式数据 + 插值表达式，把一个小案例先做出来。')
                 .then(function () { showImage(); return wait(500); })
                 .then(function () {
                     return coachSay('这就是今天的案例：买苹果。单价 3.5 元一斤，买 2 斤，运费固定 6 元。页面上有三个位置都要显示「应付金额」。');
