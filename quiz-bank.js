@@ -2109,7 +2109,7 @@ module.exports = {
         title: '父向子传值',
         topics: {
             A: '父向子传值是什么与为什么',
-            B: 'props 的声明与类型',
+            B: 'props 的声明',
             C: '父组件用 v-bind 传值',
             D: '子组件模板里取 props',
             E: 'v-for 渲染运单列表与 :key'
@@ -2153,12 +2153,12 @@ module.exports = {
                 explain: '数据从父组件流向子组件：父组件准备数据，子组件通过 props 接收后渲染。'
             },
 
-            /* ---------- B props 的声明与类型 ---------- */
+            /* ---------- B props 的声明 ---------- */
             {
                 id: 'B1', topic: 'B',
                 stem: '子组件要接收一份 waybill 对象，下面哪种声明是正确的？',
                 options: [
-                    'props: { waybill: Object }',
+                    "props: ['waybill']",
                     'data: { waybill: Object }',
                     'methods: { waybill: Object }',
                     'template: { waybill: Object }'
@@ -2168,15 +2168,15 @@ module.exports = {
             },
             {
                 id: 'B2', topic: 'B',
-                stem: 'props: [\'waybill\'] 和 props: { waybill: Object } 的区别是？',
+                stem: "props: ['waybill'] 里的 waybill 表示什么？",
                 options: [
-                    '前者只能接收数字',
-                    '前者只声明名字，后者还顺便说明了它是对象类型',
-                    '后者不能接收对象',
-                    '两者完全一样，后者会报错'
+                    '父组件里的全部数据',
+                    '组件要接收的数据名字',
+                    '这个数据的初始值',
+                    '这个数据的类型'
                 ],
                 answer: 1,
-                explain: '数组写法只声明接收哪些名字；对象写法可以补充类型（如 Object），读代码和排错时更清楚。'
+                explain: 'props 数组里一项就是一个数据名字；父组件在标签上用同样的名字（:waybill）把值传进来。'
             },
             {
                 id: 'B3', topic: 'B',

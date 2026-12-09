@@ -81,7 +81,7 @@ const TOPIC_NAMES = {
     },
     'p4-3': {
         A: '父向子传值是什么与为什么',
-        B: 'props 的声明与类型',
+        B: 'props 的声明',
         C: '父组件用 v-bind 传值',
         D: '子组件模板里取 props',
         E: 'v-for 渲染运单列表与 :key'

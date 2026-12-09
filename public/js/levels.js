@@ -2308,7 +2308,7 @@ const P4_3_LEVELS = [
 
         const WaybillCard = {
             template: '#waybill-card-tpl',
-            // TODO_A 在这里声明 props：这张卡要接收一份 waybill，类型是 Object
+            // TODO_A 在这里声明 props：数组里写上要接收的名字 waybill
             // TODO_A_END
             setup: function () {
                 // 卡片自己不造数据，数据从父组件通过 props 传进来
@@ -2333,15 +2333,15 @@ const P4_3_LEVELS = [
 </html>`,
         goal: '给运单卡组件声明 props，父组件用 :waybill 传一份数据进去，卡片上显示运单号、收件人和状态',
         points: [
-            'TODO_A：在组件对象里写 props: { waybill: Object }，告诉组件它接收一份 waybill',
+            'TODO_A：在组件对象里写 props: [\'waybill\']，声明这张卡要接收一个叫 waybill 的数据',
             'TODO_B：模板里写三行，用 {{ waybill.no }}、{{ waybill.receiver }}、{{ waybill.status }} 取数据',
             'TODO_C：父组件标签写成 <waybill-card :waybill="waybill"></waybill-card>，冒号不能少',
             '不带冒号的 waybill="waybill" 传的是字符串，不是数据'
         ],
         hints: {
-            1: '这一关要打通「父给、子收、子显示」三步：① 子组件的 props 里声明 waybill（类型 Object）；② 模板里用 {{ waybill.no }} 这样从对象上取字段；③ 父组件模板里写 <waybill-card :waybill="waybill"></waybill-card>，冒号表示把变量传下去，不加冒号就只是个字符串。',
-            2: '子组件：\nprops: { waybill: Object }\n\n模板：\n<div class="no">运单号 {{ waybill.no }}</div>\n<div class="name">收件人 {{ waybill.receiver }}</div>\n<div class="status">{{ waybill.status }}</div>\n\n父组件模板：\n<waybill-card :waybill="waybill"></waybill-card>',
-            3: '完整写法：\n\nconst WaybillCard = {\n    template: \'#waybill-card-tpl\',\n    props: { waybill: Object },\n    setup: function () {\n        return {};\n    }\n};\n\n模板：\n<div class="waybill-card">\n    <div class="no">运单号 {{ waybill.no }}</div>\n    <div class="name">收件人 {{ waybill.receiver }}</div>\n    <div class="status">{{ waybill.status }}</div>\n</div>\n\n根模板：\n<waybill-card :waybill="waybill"></waybill-card>'
+            1: '这一关要打通「父给、子收、子显示」三步：① 子组件的 props 数组里写上 waybill；② 模板里用 {{ waybill.no }} 这样从对象上取字段；③ 父组件模板里写 <waybill-card :waybill="waybill"></waybill-card>，冒号表示把变量传下去，不加冒号就只是个字符串。',
+            2: '子组件：\nprops: [\'waybill\']\n\n模板：\n<div class="no">运单号 {{ waybill.no }}</div>\n<div class="name">收件人 {{ waybill.receiver }}</div>\n<div class="status">{{ waybill.status }}</div>\n\n父组件模板：\n<waybill-card :waybill="waybill"></waybill-card>',
+            3: '完整写法：\n\nconst WaybillCard = {\n    template: \'#waybill-card-tpl\',\n    props: [\'waybill\'],\n    setup: function () {\n        return {};\n    }\n};\n\n模板：\n<div class="waybill-card">\n    <div class="no">运单号 {{ waybill.no }}</div>\n    <div class="name">收件人 {{ waybill.receiver }}</div>\n    <div class="status">{{ waybill.status }}</div>\n</div>\n\n根模板：\n<waybill-card :waybill="waybill"></waybill-card>'
         },
         check: async function (win, doc, tick) {
             const checks = [];
@@ -2453,7 +2453,7 @@ const P4_3_LEVELS = [
         // 上一关已经写好了：卡片声明 props 接收一份 waybill
         const WaybillCard = {
             template: '#waybill-card-tpl',
-            props: { waybill: Object },
+            props: ['waybill'],
             setup: function () {
                 return {};
             }

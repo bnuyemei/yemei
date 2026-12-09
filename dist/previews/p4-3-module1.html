@@ -65,7 +65,7 @@ const { createApp, ref } = Vue;
 
 const WaybillCard = {
     template: '#waybill-card-tpl',
-    props: { waybill: Object },
+    props: ['waybill'],
     setup: function () {
         return {};
     }
