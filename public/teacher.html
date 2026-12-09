@@ -580,6 +580,17 @@
         </div>
     </div>
 
+    <div class="block" data-view="overview">
+        <h2>助训设置 <span class="sub">默认关闭：学生不能复制小智提供的答案；开启后提示卡上会出现「复制」按钮</span></h2>
+        <div class="llm-grid">
+            <div class="switch" id="trainCopySwitch">
+                <div class="track"><i></i></div>
+                <span id="trainCopyState" class="state off">不可复制</span>
+            </div>
+        </div>
+        <div class="msg-line" id="trainCopyMsg"></div>
+    </div>
+
     <div class="block" data-view="usage" style="display:none;">
         <h2>平台使用数据 <span class="sub">功能级埋点：页面访问、关键动作、小智助教对话次数与报错后调试时长；数据长期留存，可按班级与时间范围筛选</span></h2>
         <div class="tools">
@@ -1004,7 +1015,7 @@ function setView(name, force) {
 function loadView(name, force) {
     if (loadedView[name] && !force) return;
     loadedView[name] = true;
-    if (name === 'overview') { loadOverview(); loadLLM(); }
+    if (name === 'overview') { loadOverview(); loadLLM(); loadTrainSettings(); }
     else if (name === 'students') loadStudents(1);
     else if (name === 'scores') loadScores(1);
     else if (name === 'usage') loadUsage();
@@ -1988,6 +1999,42 @@ $('llmTest').onclick = async function () {
     $('llmMsg').textContent = '正在测试…';
     var r = await api('/api/teacher/llm/test', { method: 'POST', body: '{}' });
     $('llmMsg').textContent = (r.ok ? '✅ ' : '❌ ') + r.message;
+};
+
+/* ---------- 助训设置：小智答案是否允许复制 ---------- */
+var trainAnswerCopy = false;
+
+async function loadTrainSettings() {
+    var r = await api('/api/teacher/train-settings');
+    if (!r.ok) return;
+    trainAnswerCopy = !!r.answerCopy;
+    renderTrainCopySwitch();
+}
+
+function renderTrainCopySwitch() {
+    var sw = $('trainCopySwitch');
+    var st = $('trainCopyState');
+    sw.classList.toggle('on', trainAnswerCopy);
+    st.textContent = trainAnswerCopy ? '允许复制' : '不可复制';
+    st.classList.toggle('off', !trainAnswerCopy);
+}
+
+$('trainCopySwitch').onclick = async function () {
+    trainAnswerCopy = !trainAnswerCopy;
+    renderTrainCopySwitch();
+    var r = await api('/api/teacher/train-settings', {
+        method: 'POST',
+        body: JSON.stringify({ answerCopy: trainAnswerCopy })
+    });
+    if (!r.ok) {
+        trainAnswerCopy = !trainAnswerCopy;
+        renderTrainCopySwitch();
+        $('trainCopyMsg').textContent = '保存失败：' + (r.message || '');
+        return;
+    }
+    $('trainCopyMsg').textContent = trainAnswerCopy
+        ? '已开启：学生可以复制小智提供的答案'
+        : '已关闭：学生不能复制小智提供的答案';
 };
 
 /* ---------- 思政素材库 ---------- */

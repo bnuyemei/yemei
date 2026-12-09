@@ -10,6 +10,16 @@
     .chat-body .msg > .bubble { padding: 11px 14px; line-height: 1.85; }
     .chat-body .res-list { margin-top: 8px; gap: 7px; }
 
+    /* 小智提示卡：默认禁止选中/复制答案，教师开启后才出现复制按钮 */
+    .hint-card .hint-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .hint-card.no-copy .code { user-select: none; -webkit-user-select: none; }
+    .hint-copy-btn {
+        padding: 3px 10px; border-radius: 999px; border: 1px solid #CFE6E0; background: #fff;
+        color: #3E8F83; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .hint-copy-btn:hover { background: #F1F9F6; }
+    .hint-nocopy-tip { font-size: 11px; color: #93A8A3; white-space: nowrap; }
+
     /* 错因诊断按钮：只在本页用，独立于抽屉里的 mini-btn */
     .diag-cta { margin-top: 13px; padding-top: 12px; border-top: 1px dashed #E3EFEB; }
     .diag-btn {
@@ -31,7 +41,7 @@
     @keyframes diagSpin { to { transform: rotate(360deg); } }
     .diag-note { margin: 7px 0 0; text-align: center; font-size: 11px; color: #93A8A3; letter-spacing: .3px; }
 </style>
-  <script type="module" crossorigin src="/assets/train-BZWK6IOX.js"></script>
+  <script type="module" crossorigin src="/assets/train-dsYeatWe.js"></script>
   <link rel="modulepreload" crossorigin href="/assets/main-Dk7rAzJr.js">
   <link rel="modulepreload" crossorigin href="/assets/runner-BY34htbS.js">
   <link rel="modulepreload" crossorigin href="/assets/track-QNYwSziz.js">
@@ -117,8 +127,13 @@
                             </ul>
                         </div>
 
-                        <div v-else-if="m.type === 'hint'" class="card">
-                            <div class="card-title">{{ m.title }}</div>
+                        <div v-else-if="m.type === 'hint'" class="card hint-card" :class="{ 'no-copy': !answerCopyAllowed }"
+                             @copy="hintCopyGuard" @contextmenu="hintContext">
+                            <div class="hint-head">
+                                <div class="card-title">{{ m.title }}</div>
+                                <button v-if="answerCopyAllowed" class="hint-copy-btn" @click="copyHint(m)">复制</button>
+                                <span v-else class="hint-nocopy-tip">答案不可复制</span>
+                            </div>
                             <pre class="code" style="white-space:pre-wrap; font-family:Consolas,Monaco,monospace;">{{ m.text }}</pre>
                         </div>
 

@@ -55,7 +55,8 @@ const SETTING_DEFAULTS = [
     ['llm_enabled', LLM_DEFAULTS.enabled ? '1' : '0'],
     ['llm_base_url', LLM_DEFAULTS.baseUrl],
     ['llm_model', LLM_DEFAULTS.model],
-    ['llm_api_key', LLM_DEFAULTS.apiKey]
+    ['llm_api_key', LLM_DEFAULTS.apiKey],
+    ['train_answer_copy', '0']
 ];
 
 // 只在第一次启动写入默认值，之后以教师面板为准
@@ -832,6 +833,12 @@ app.get('/api/train/mode', ah(async (req, res) => {
         try { mode = await trainModeOf(stu.id, sectionId); } catch (e) { console.warn('[train/mode] 读取失败，回退闯关：', e.message); }
     }
     res.json({ ok: true, mode: mode });
+}));
+
+/* 助训页公共设置：小智答案是否允许复制（默认关闭，教师可在教师端开启） */
+app.get('/api/train/settings', ah(async (req, res) => {
+    const v = await getSetting('train_answer_copy', '0');
+    res.json({ ok: true, answerCopy: String(v) === '1' });
 }));
 
 app.post('/api/train/mode', ah(async (req, res) => {
@@ -5194,6 +5201,21 @@ app.post('/api/teacher/llm/test', checkTeacher, ah(async (req, res) => {
     });
     if (!result) return res.json({ ok: false, message: '调用失败：请检查 Key、接口地址、模型名，或网络是否可达' });
     res.json({ ok: true, message: '连通成功：' + result.reply.slice(0, 40), latencyMs: result.latencyMs });
+}));
+
+/* ---------- 教师：助训设置 ---------- */
+app.get('/api/teacher/train-settings', checkTeacher, ah(async (req, res) => {
+    const v = await getSetting('train_answer_copy', '0');
+    res.json({ ok: true, answerCopy: String(v) === '1' });
+}));
+
+app.post('/api/teacher/train-settings', checkTeacher, ah(async (req, res) => {
+    const b = req.body || {};
+    if (typeof b.answerCopy === 'boolean') {
+        await setSetting('train_answer_copy', b.answerCopy ? '1' : '0');
+    }
+    const v = await getSetting('train_answer_copy', '0');
+    res.json({ ok: true, answerCopy: String(v) === '1' });
 }));
 
 /* ---------- 健康探针：同时暴露数据库连通状态 ---------- */

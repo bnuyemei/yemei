@@ -882,6 +882,15 @@
                 // 重新来过 = 新一轮：告诉后端本轮从零开始，星级封顶只看这一轮用过的提示
                 hintMaxByLevel[currentNo.value] = 0;
                 hintMax.value = 0;
+                // 对话也回到本关最初状态，避免学生先看完整答案、再点重来照抄
+                messages.value.forEach(function (m) { if (m.timer) clearInterval(m.timer); });
+                messages.value = [];
+                question.value = '';
+                thinking.value = false;
+                lastResultText = '';
+                hintOpen.value = false;
+                talked[currentNo.value] = true;
+                enterLevel(currentNo.value);
                 postJSON('/api/train/round', {
                     studentId: student.value ? student.value.id : 0,
                     sectionId: SECTION_ID,
@@ -1004,6 +1013,32 @@
             // 真正的星级封顶由后端按本轮 hint_logs 计算
             const hintMax = ref(0);
             const hintMaxByLevel = {};
+            /* 小智答案是否允许复制：默认关闭，由教师端开关控制 */
+            const answerCopyAllowed = ref(false);
+
+            async function copyHint(m) {
+                if (!answerCopyAllowed.value) {
+                    toast('小智的答案默认不可复制');
+                    return;
+                }
+                try {
+                    await navigator.clipboard.writeText(String(m.text || ''));
+                    toast('已复制答案');
+                } catch (e) {
+                    toast('复制失败，请手动选择文字');
+                }
+            }
+
+            function hintCopyGuard(e) {
+                if (!answerCopyAllowed.value) {
+                    e.preventDefault();
+                    toast('小智的答案默认不可复制');
+                }
+            }
+
+            function hintContext(e) {
+                if (!answerCopyAllowed.value) e.preventDefault();
+            }
 
             function hintName(lv) {
                 return lv === 1 ? '思路提示' : (lv === 2 ? '代码框架' : '完整参考');
@@ -1369,6 +1404,10 @@
                 const ok = await refreshProgress();
                 if (!ok) return;
                 await loadMode();
+                // 读取教师端的「答案是否允许复制」开关
+                getJSON('/api/train/settings').then(function (r) {
+                    if (r && r.ok) answerCopyAllowed.value = !!r.answerCopy;
+                });
                 messages.value = [];
                 const passed = progress.value.passedCount;
                 let target = progress.value.unlocked;
@@ -1403,7 +1442,7 @@
                 codeA, codeB, codeC, codeD, codeE, fullCode, previewFrame, codeFrame, previewDot, resetCode,
                 codeHtml, syncCodeScroll, codeKeydown, codePaste,
                 messages, question, chatBody, thinking, ask,
-                hintOpen, takeHint, hintName,
+                hintOpen, takeHint, hintName, answerCopyAllowed, copyHint, hintCopyGuard, hintContext,
                 tab, submit, diagnose, nextLevel, switchTab, taskCardOpen,
                 teacherOpen, teacherPwd, teacherErr, teacherLogin,
                 menuCollapsed, chatCollapsed, chatWidth, toggleMenu,

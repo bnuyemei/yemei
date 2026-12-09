@@ -440,7 +440,7 @@
 @keyframes askFade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes askIn { from { opacity: 0; transform: translateY(8px) scale(.97); } to { opacity: 1; transform: none; } }
 </style>
-  <script type="module" crossorigin src="/assets/teacher-D_SXzIJH.js"></script>
+  <script type="module" crossorigin src="/assets/teacher-BGoG5T28.js"></script>
   <link rel="modulepreload" crossorigin href="/assets/main-Dk7rAzJr.js">
   <link rel="modulepreload" crossorigin href="/assets/fab-drag-DYyxxy4e.js">
   <link rel="modulepreload" crossorigin href="/assets/page-coach-CShUkGao.js">
@@ -582,6 +582,17 @@
             <div><b id="uTokens">0</b>累计 tokens</div>
             <div><b id="uKey">未配置</b>API Key 状态</div>
         </div>
+    </div>
+
+    <div class="block" data-view="overview">
+        <h2>助训设置 <span class="sub">默认关闭：学生不能复制小智提供的答案；开启后提示卡上会出现「复制」按钮</span></h2>
+        <div class="llm-grid">
+            <div class="switch" id="trainCopySwitch">
+                <div class="track"><i></i></div>
+                <span id="trainCopyState" class="state off">不可复制</span>
+            </div>
+        </div>
+        <div class="msg-line" id="trainCopyMsg"></div>
     </div>
 
     <div class="block" data-view="usage" style="display:none;">
