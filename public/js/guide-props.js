@@ -262,12 +262,12 @@ createApp({
         function startIntro() {
             state.phase = 'intro';
             state.step = 1;
-            coachSay('同学你好，我是小智老师。上一节我们已经把一张运单做成了一个组件，页面上标签写几遍，就出几张卡片。')
+            coachSay('同学你好，我是小智老师。上一节我们把一张运单做成了一个组件。用组件图什么？就图这套卡片结构**只写一次**——以后样式想改，改一处，三张卡一起变。')
                 .then(function () {
                     return showImage('images/guide-waybill-list.png?v=2', '这是今天导学要做的页面：今日运单。三条运单，只有运单号和收件人不一样。');
                 })
                 .then(function () {
-                    return coachSay('问题就在这里：**同一个组件，怎么显示三条不一样的运单？**');
+                    return coachSay('问题就在这里：**同一套结构，怎么让三张卡显示三条不同的运单？**');
                 })
                 .then(function () {
                     return coachSay('右边组件和三个标签已经写好了。先别急着改，直接点「运行预览」，看看现在是什么样子。');
@@ -330,10 +330,10 @@ createApp({
                 state.step = 3;
                 coachSay('看到了吧：你只改了模板里的两处，三张卡一起变成了「' + esc(nos[0]) + ' / ' + esc(names[0]) + '」。')
                     .then(function () {
-                        return coachSay('因为三张卡共用同一份结构，你改的不是某一张卡，而是三张卡共用的模板。');
+                        return coachSay('这不是坏事——恰恰说明这套结构确实只有一份，改一次，三张全跟着动。');
                     })
                     .then(function () {
-                        return coachSay('那要让三张各显示各的呢？只能给每张卡各做一份只认自己数据的组件。右边已经换成第二步：第一份给了样板，空③空④照抄两份，空⑤空⑥把两份注册上。');
+                        return coachSay('可三张要显示的内容不一样，总不能都一样。那只能给每张卡各做一份只认自己数据的组件。右边已经换成第二步：第一份是样板，空③空④照抄两份，空⑤空⑥把两份注册上。');
                     });
                 return;
             }
@@ -378,21 +378,27 @@ createApp({
 
             state.phase = 'reflect';
             state.step = 4;
-            coachSay('成了：001、002、003，三张终于各不相同。')
+            coachSay('成了：001、002、003，三张终于各不相同。不过先别急着高兴，我们来算笔账——')
                 .then(function () {
-                    return coachSay('可你回头数数代码：同样一份结构，你写了几遍？');
+                    return coachSay('模板：抄了 **三遍**。');
                 })
                 .then(function () {
-                    return coachSay('以后卡片样式改一次，要改三处；再来第四条运单，还得再抄一份。');
+                    return coachSay('组件对象：写了 **三个**；注册：写了 **三次**；标签：还是 **三个**。');
+                })
+                .then(function () {
+                    return coachSay('可我们当初用组件，图的就是同一套结构只写一次。现在结构没省下来，还额外背上三个组件对象、三次注册。');
+                })
+                .then(function () {
+                    return coachSay('说白了：为了显示不同的数据，组件绕了一圈，**反倒比不用组件、直接写三段 HTML 还麻烦**。');
                 })
                 .then(startReflect);
         }
 
         /* ---------- 幕4：反思（一轮问答） ---------- */
         function startReflect() {
-            const askMsg = pushAsk('为了让三张卡显示不同运单，你实际付出了什么？', ['只改了两行数据', '把同一份结构抄了三遍', '什么也没多写，标签写三遍就行'], function (i) {
+            const askMsg = pushAsk('那你觉得，问题到底出在哪？', ['组件这玩意儿不好用，不如不用', '组件收不到外面的数据，只能各写各的', '我刚才注册写错了'], function (i) {
                 if (i === 1) {
-                    coachSay('对。你不是「把 002 递给卡片」，而是「再做一个只认 002 的卡片」。')
+                    coachSay('对，问题不在组件，在于它只认自己肚子里写死的那条数据。')
                         .then(function () {
                             return coachSay('那页面要是显示 20 条运单呢？照这个写法，就得复制 20 份组件、注册 20 次。');
                         })
@@ -401,10 +407,14 @@ createApp({
                             state.step = 5;
                             startConcept();
                         });
+                } else if (i === 0) {
+                    askMsg.answered = false;
+                    askMsg.picked = -1;
+                    coachSay('先别急着怪组件。上一节它就是靠「结构只写一次」帮你省事的，只是现在这条运单数据它收不到。再选一次。');
                 } else {
                     askMsg.answered = false;
                     askMsg.picked = -1;
-                    coachSay('再看看右边代码：一份组件只认识一条运单，为了三张不同，你实际写了几份组件？');
+                    coachSay('注册没写错，三张卡都出来了。再想想：为什么必须写三份组件，才能显示出三条不同的运单？');
                 }
             });
         }
@@ -413,9 +423,9 @@ createApp({
         function startConcept() {
             state.phase = 'concept';
             state.step = 5;
-            coachSay('现在能说清楚问题在哪了：组件把运单数据写在了自己肚子里，所以一个组件只认识一条运单。')
+            coachSay('所以刚才这一圈不是白折腾：组件本身没问题，卡点在——模板是共用的，数据却进不来。')
                 .then(function () {
-                    return coachSay('正确方向是：组件结构只留一份，在它门口留一个**接收数据的位置**。谁用它，就把哪条运单递进去；递给它什么，它就显示什么。');
+                    return coachSay('正确方向：模板只留一份，在组件门口留一个**接收数据的位置**。谁用它，就把哪条运单递进去；递给它什么，它就显示什么。这样模板才真的只写一次，组件的初衷才算成立。');
                 })
                 .then(function () {
                     return coachSay('这个「数据入口」具体怎么写，下一节小智会一行一行写给你看。');
@@ -427,7 +437,7 @@ createApp({
             state.completed = true;
             state.replaying = false;
             localStorage.setItem(guideDoneKey(state.sectionId), 'done');
-            coachSay('导学完成！你已经亲手体会到了：数据写死在组件里，三张卡就分不出彼此。接下来要学的，就是怎么把数据从外面递给它。', { fast: true });
+            coachSay('导学完成！你刚才亲手证明了一件事：数据写死在组件里，模板就省不下来，甚至比不用组件还麻烦。接下来要学的，就是怎么把数据从外面递进去。', { fast: true });
         }
 
         /* ---------- 学生自由提问 ---------- */
