@@ -1379,6 +1379,7 @@ function studyP43Style() {
         '.wb{background:#fff;border-radius:12px;box-shadow:0 6px 20px rgba(63,120,110,.10);padding:14px 16px}',
         '.wb-top{display:flex;justify-content:space-between;align-items:center;gap:8px}',
         '.wb-no{font-size:13px;font-weight:700}',
+        '.wb-name{font-size:13.5px;font-weight:700;color:#3f4a4a}',
         '.wb-status{font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;background:#E4F4EF;color:#3E8F83}',
         '.wb-route{font-size:12px;color:#93a8a3;margin-top:10px;padding-top:10px;border-top:1px dashed #DFEDE8}',
         '.btn{margin-top:10px;padding:6px 10px;border:none;border-radius:8px;background:#3e8f83;color:#fff;font:inherit;font-size:12.5px;cursor:pointer}',
@@ -1404,12 +1405,14 @@ function p43Page(title, body, script) {
     ].join('\n');
 }
 
-/* 技能点一：一张运单，props 传进来 */
+/* 技能点一：和导学同一个案例，一个组件 + 三条数据，用 props 解决「三张不同」 */
 function buildP43Demo1() {
     const body = [
         '  <h1>今日运单</h1>',
-        '  <p class="sub">父组件把一张运单递给卡片</p>',
-        '  <waybill-card :waybill="current"></waybill-card>'
+        '  <p class="sub">一个卡片组件，三条运单各自递进来</p>',
+        '  <waybill-card :waybill="waybill1"></waybill-card>',
+        '  <waybill-card :waybill="waybill2"></waybill-card>',
+        '  <waybill-card :waybill="waybill3"></waybill-card>'
     ].join('\n');
     const script = [
         'const { createApp, ref } = Vue;',
@@ -1417,18 +1420,17 @@ function buildP43Demo1() {
         "  props: ['waybill'],",
         '  template: `',
         '    <div class="wb">',
-        '      <div class="wb-top">',
-        '        <div class="wb-no">{{ waybill.no }}</div>',
-        '        <span class="wb-status">{{ waybill.status }}</span>',
-        '      </div>',
-        '      <div class="wb-route">{{ waybill.route }}</div>',
+        '      <div class="wb-no">运单号 {{ waybill.no }}</div>',
+        '      <div class="wb-name">收件人 {{ waybill.name }}</div>',
         '    </div>',
         '  `',
         '};',
         'const app = createApp({',
         '  setup: function () {',
-        "    const current = ref({ no: 'YT20251201001', status: '运输中', route: '杭州西湖 → 北京朝阳' });",
-        '    return { current };',
+        "    const waybill1 = ref({ no: 'WX20261201001', name: '张明' });",
+        "    const waybill2 = ref({ no: 'WX20261201002', name: '李娜' });",
+        "    const waybill3 = ref({ no: 'WX20261201003', name: '王强' });",
+        '    return { waybill1, waybill2, waybill3 };',
         '  }',
         '});',
         "app.component('waybill-card', WaybillCard);",
@@ -1531,11 +1533,11 @@ window.STUDY_SECTIONS['p4-3'] = {
         {
             id: 'p43-props',
             name: 'props 声明与取值 · 给卡片开一个数据入口',
-            desc: '先声明 props，再让模板从 props 里取值',
+            desc: '先声明 props，再把三条运单分别递给同一个组件',
             level: '重点',
             script: {
                 fileTitle: 'index.html',
-                welcome: '导学里你为了让第二张卡片显示 002，复制了一整份组件。这一节把「复制一份」换成「开一个入口」：让卡片从外面接收运单数据。先只看一张运单，三件事：声明 props、模板取值、父组件递进来。',
+                welcome: '导学里为了让三张卡显示不同运单，你复制了三份组件，比不用组件还麻烦。这一节把「复制三份」换成「开一个入口」：组件只写一份，三条数据从父组件分别递进去。先声明 props，再准备三条数据，最后把数据递给三个标签。',
                 skeleton: {
                     htmlTop: ['<div id="app">', '  <h1>今日运单</h1>', '  <p class="sub">父组件把一张运单递给卡片</p>'],
                     htmlBottom: '</div>',
@@ -1543,52 +1545,53 @@ window.STUDY_SECTIONS['p4-3'] = {
                     jsBottom: '</script>'
                 },
                 buildDemo: function () { return buildP43Demo1(); },
-                runAfterStep: 1,
+                runAfterStep: 2,
                 steps: [
                     {
                         title: '声明入口：props',
-                        intro: '组件对象里加一个新成员 props，写明「我需要一张运单」。',
+                        intro: '组件对象里加一个新成员 props，写明「我需要一条运单」。',
                         lines: [
                             { region: 'js', code: 'const WaybillCard = {', say: '还是上一节的卡片组件。' },
-                            { region: 'js', code: "  props: ['waybill'],", cls: 'i1', ann: 'props 写成一个数组：里面是组件要接收的数据名', say: '新成员 props：数组里写 waybill，意思是「谁用我，谁就得递一张运单进来」。它不再自己去造数据。' },
+                            { region: 'js', code: "  props: ['waybill'],", cls: 'i1', ann: 'props 写成一个数组：里面是组件要接收的数据名', say: '新成员 props：数组里写 waybill，意思是「谁用我，谁就得递一条运单进来」。它不再自己去造数据。' },
                             { region: 'js', code: '  template: `', cls: 'i1', say: '模板开始。' },
                             { region: 'js', lang: 'html', code: '    <div class="wb">', cls: 'i2', say: '卡片外壳。' },
-                            { region: 'js', lang: 'html', code: '      <div class="wb-top">', cls: 'i3', say: '' },
-                            { region: 'js', lang: 'html', code: '        <div class="wb-no">{{ waybill.no }}</div>', cls: 'i3', ann: '原来写死的运单号，改成 props 里的值', say: '关键改动：运单号不再是写死的文字，而是 {{ waybill.no }}——从入口里取。' },
-                            { region: 'js', lang: 'html', code: '        <span class="wb-status">{{ waybill.status }}</span>', cls: 'i3', say: '状态同理，从 waybill.status 取。' },
-                            { region: 'js', lang: 'html', code: '      </div>', cls: 'i3', say: '' },
-                            { region: 'js', lang: 'html', code: '      <div class="wb-route">{{ waybill.route }}</div>', cls: 'i3', say: '路线也从入口里取。到这里，卡片里的数据全部来自外面。' },
+                            { region: 'js', lang: 'html', code: '      <div class="wb-no">运单号 {{ waybill.no }}</div>', cls: 'i3', ann: '原来写死的运单号，改成 props 里的值', say: '关键改动：运单号不再是写死的文字，而是 {{ waybill.no }}——从入口里取。' },
+                            { region: 'js', lang: 'html', code: '      <div class="wb-name">收件人 {{ waybill.name }}</div>', cls: 'i3', ann: '收件人也从 props 取', say: '收件人同理，从 waybill.name 取。导学里这两处只能各抄一遍，现在一份模板就够。' },
                             { region: 'js', lang: 'html', code: '    </div>', cls: 'i2', say: '' },
                             { region: 'js', code: '  `', cls: 'i1', say: '' },
-                            { region: 'js', code: '};', say: '组件声明完了：它现在只负责「显示递进来的运单」，不再自己写死。' }
+                            { region: 'js', code: '};', say: '组件声明完了：它只负责「显示递进来的运单」，不再自己写死。' }
                         ],
                         recap: ['props 写在组件对象里', '数组里是接收的数据名', '模板里用 props 名字取值'],
-                        outro: '入口开好了。但还没有人往里递数据——下一步去父组件造一张运单。'
+                        outro: '入口开好了。但还没有人往里递数据——下一步去父组件准备三条运单。'
                     },
                     {
-                        title: '父组件把运单递进去',
-                        intro: '在根组件里造一张运单，再用 v-bind 从标签上传给子组件。',
+                        title: '父组件准备三条运单',
+                        intro: '在根组件里准备三条运单数据，每条只有运单号和收件人。',
                         lines: [
                             { region: 'js', code: 'const app = createApp({', say: '根组件，也就是父组件。' },
                             { region: 'js', code: '  setup: function () {', cls: 'i1', say: '' },
-                            { region: 'js', code: "    const current = ref({ no: 'YT20251201001', status: '运输中', route: '杭州西湖 → 北京朝阳' });", cls: 'i2', ann: '运单数据放在父组件里，子组件只负责显示', say: '运单数据放在父组件里：一个对象，三个字段。' },
-                            { region: 'js', code: '    return { current };', cls: 'i2', say: '交出去，模板才拿得到。' },
+                            { region: 'js', code: "    const waybill1 = ref({ no: 'WX20261201001', name: '张明' });", cls: 'i2', ann: '三条数据都放在父组件里，子组件只负责显示', say: '第一条：运单号 001，收件人张明。数据放在父组件里，子组件不自己造。' },
+                            { region: 'js', code: "    const waybill2 = ref({ no: 'WX20261201002', name: '李娜' });", cls: 'i2', say: '第二条：换运单号、换收件人。' },
+                            { region: 'js', code: "    const waybill3 = ref({ no: 'WX20261201003', name: '王强' });", cls: 'i2', say: '第三条。' },
+                            { region: 'js', code: '    return { waybill1, waybill2, waybill3 };', cls: 'i2', say: '三条都交出去，模板才拿得到。' },
                             { region: 'js', code: '  }', cls: 'i1', say: '' },
                             { region: 'js', code: '});', say: '' },
                             { region: 'js', code: "app.component('waybill-card', WaybillCard);", cls: 'i1', say: '注册还是老样子。' },
                             { region: 'js', code: 'app.mount("#app");', cls: 'i1', say: '挂载。' }
                         ],
-                        recap: ['数据放在父组件里', '子组件通过 props 接收', '父组件负责「有什么数据」，子组件负责「怎么显示」'],
-                        outro: '还差最后一处：模板里的标签要写上传值，不然子组件收不到。看下一步。'
+                        recap: ['三条数据都放在父组件里', '子组件仍然只负责显示', '父组件有什么数据，子组件才显示什么'],
+                        outro: '三条数据备好了。最后一步：把三条运单分别递给三个标签。'
                     },
                     {
-                        title: '标签上传值：v-bind',
-                        intro: '只改标签这一行：把父组件的 current 绑到子组件的 waybill 上。',
+                        title: '三个标签分别传值：v-bind',
+                        intro: '三个标签各写一次，把三条运单分别绑到 waybill 上。',
                         lines: [
-                            { region: 'tags', lang: 'html', code: '  <waybill-card :waybill="current"></waybill-card>', ann: ':waybill="current"：冒号表示传的是数据，不是字符串', say: '在标签上写 :waybill="current"。冒号不能少：没有冒号，传进去的是字符串 "current"；有冒号，传的才是父组件里的那个对象。' }
+                            { region: 'tags', lang: 'html', code: '  <waybill-card :waybill="waybill1"></waybill-card>', ann: ':waybill="waybill1"：把第一条运单递给卡片', say: '第一个标签：:waybill="waybill1"，把第一条运单递给卡片。冒号不能少：没有冒号，传进去的是字符串。' },
+                            { region: 'tags', lang: 'html', code: '  <waybill-card :waybill="waybill2"></waybill-card>', say: '第二个标签：换成 waybill2。' },
+                            { region: 'tags', lang: 'html', code: '  <waybill-card :waybill="waybill3"></waybill-card>', ann: '同一个组件，三条数据，三张不同卡片', say: '第三个标签：换成 waybill3。同一个组件用了三次，每次递进去的数据不同，卡片就各不相同。' }
                         ],
                         recap: ['父传子用 v-bind：属性前加冒号', '左边是子组件 props 的名字', '右边是父组件里的数据'],
-                        outro: '点「运行看看」：卡片显示的就是 current 里的运单。下一层把一条变多条，用一个组件渲染整个列表。'
+                        outro: '点「运行看看」：导学里抄三份组件的活，现在一份组件加三行传值就解决了。下一层把三行标签合成一行，用 v-for 渲染列表。'
                     }
                 ]
             }
@@ -1600,7 +1603,7 @@ window.STUDY_SECTIONS['p4-3'] = {
             level: '重点',
             script: {
                 fileTitle: 'index.html',
-                welcome: '一张运单会传了，现在页面要显示三条。不需要三个组件，只需要把数据改成数组，让 v-for 帮我们一条一条地递进去。',
+                welcome: '三个标签写了三遍，再来第四条是不是还得再写一行？这一节把三个对象改成数组，用 v-for 让一行标签自动重复。',
                 skeleton: {
                     htmlTop: ['<div id="app">', '  <h1>今日运单</h1>', '  <p class="sub">三条运单，同一个卡片组件</p>'],
                     htmlBottom: '</div>',
@@ -1628,7 +1631,7 @@ window.STUDY_SECTIONS['p4-3'] = {
                 steps: [
                     {
                         title: '父组件：一条变三条',
-                        intro: '把 current 换成 waybills 数组，三条运单放进去。',
+                        intro: '把三个单独的运单对象，换成 waybills 数组。',
                         lines: [
                             { region: 'js', code: 'const app = createApp({', say: '根组件。' },
                             { region: 'js', code: '  setup: function () {', cls: 'i1', say: '' },
