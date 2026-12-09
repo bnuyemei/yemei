@@ -970,6 +970,7 @@
                     return;
                 }
                 // 切关前先结算上一关的停留时间，再开始本关计时
+                const prevNo = currentNo.value;
                 flushDwell(currentNo.value);
                 currentNo.value = no;
                 if (!dwellEnter[no]) dwellEnter[no] = Date.now();
@@ -992,8 +993,18 @@
                 codeD.value = holes.codeD;
                 codeE.value = holes.codeE;
                 previewDot.value = false;
+                // 手动切到另一关时，对话回到该关的初始状态，避免上一关的提示/答案串进来
+                const switched = !silent && prevNo !== no;
+                if (switched) {
+                    messages.value.forEach(function (m) { if (m.timer) clearInterval(m.timer); });
+                    messages.value = [];
+                    question.value = '';
+                    thinking.value = false;
+                    lastResultText = '';
+                    hintOpen.value = false;
+                }
                 if (!silent) scrollBottom();
-                if (!talked[no]) {
+                if (switched || !talked[no]) {
                     talked[no] = true;
                     enterLevel(no);
                 }
