@@ -295,16 +295,14 @@
             nextTick(function () {
                 [htmlEl, codeEl].forEach(function (box) {
                     if (!box.value) return;
-                    const anno = box.value.querySelector('.code-anno');
+                    const card = box.value.parentElement;
+                    const anno = card ? card.querySelector('.code-anno') : null;
                     if (!anno) return;
                     if (!study.ann.show || !study.ann.lid) { anno.classList.remove('on'); return; }
                     const wantHtml = (study.ann.region === 'tags' || study.ann.region === 'tpl');
                     const isHtml = (box === htmlEl);
                     if (wantHtml !== isHtml) { anno.classList.remove('on'); return; }
-                    const line = box.value.querySelector('[data-lid="' + study.ann.lid + '"]');
-                    if (!line) { anno.classList.remove('on'); return; }
                     anno.textContent = study.ann.text;
-                    anno.style.top = (line.offsetTop + line.offsetHeight / 2) + 'px';
                     anno.classList.add('on');
                 });
             });

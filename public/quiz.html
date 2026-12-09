@@ -74,12 +74,11 @@
     .code-lines.ide .cl.cur { background: #E4F4EF; }
     .study-code-card .code-lines.ide { max-height: 220px; overflow-y: auto; position: relative; }
     .study-code-card .code-lines.ide.js { max-height: 330px; }
-    /* 右侧醒目提示气泡：带左箭头指向当前讲解行，跟着行走 */
-    .code-anno { position: absolute; right: 8px; top: 0; display: none; max-width: 235px; background: #FFF7E6; border: 1px solid #F5C16A; border-radius: 10px; padding: 8px 11px 8px 13px; font-size: 12.5px; line-height: 1.7; color: #8A5A00; box-shadow: 0 5px 16px rgba(240,169,59,.28); z-index: 6; pointer-events: none; transform: translateY(-50%); }
-    .code-anno.on { display: block; animation: annoPop .25s ease both; }
-    .code-anno::before { content: ''; position: absolute; left: -7px; top: 50%; transform: translateY(-50%); border: 7px solid transparent; border-right-color: #F5C16A; }
-    .code-anno::after { content: ''; position: absolute; left: -5px; top: 50%; transform: translateY(-50%); border: 6px solid transparent; border-right-color: #FFF7E6; }
-    @keyframes annoPop { from { opacity: 0; transform: translate(8px, -50%); } to { opacity: 1; transform: translate(0, -50%); } }
+    /* 讲解提示条：放在代码区下方的空白处，不遮挡代码 */
+    .code-anno { display: none; margin: 0 10px 10px; padding: 8px 12px; background: #FFF7E6; border: 1px solid #F5C16A; border-left: 4px solid #F0A93B; border-radius: 8px; font-size: 12.5px; line-height: 1.7; color: #8A5A00; }
+    .code-anno.on { display: block; animation: annoIn .22s ease both; }
+    .code-anno::before { content: '当前讲解：'; font-weight: 700; }
+    @keyframes annoIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
     .hl-kw { color: #AF00DB; }
     .hl-str { color: #A31515; }
     .hl-cmt { color: #008000; font-style: italic; }
@@ -251,8 +250,8 @@
                                 <span class="cl-ord" v-if="ln.order">{{ ln.order }}</span>
                                 <span class="cl-code" v-html="ln.html"></span>
                             </div>
-                            <div class="code-anno"></div>
                         </div>
+                        <div class="code-anno"></div>
                     </div>
 
                     <div class="code-card study-code-card">
@@ -267,8 +266,8 @@
                                 <span class="cl-ord" v-if="ln.order">{{ ln.order }}</span>
                                 <span class="cl-code" v-html="ln.html"></span>
                             </div>
-                            <div class="code-anno"></div>
                         </div>
+                        <div class="code-anno"></div>
                     </div>
 
                     <div class="study-run-row" v-if="study.runUnlocked && !study.busy">
