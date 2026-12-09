@@ -461,7 +461,7 @@
                 const ranges = [];
                 const res = [
                     /\/\/\s*TODO_[A-Z][^\n]*\n[\s\S]*?\/\/\s*TODO_[A-Z]_END/g,
-                    /<!--\s*TODO_[A-Z][^\n]*-->[\s\S]*?<!--\s*TODO_[A-Z]_END\s*-->/g,
+                    /<!--\s*TODO_[A-Z][\s\S]*?-->[\s\S]*?<!--\s*TODO_[A-Z]_END\s*-->/g,
                     /\{\{\s*TODO_[A-Z]\s*\}\}/g
                 ];
                 res.forEach(function (re) {
