@@ -306,9 +306,49 @@ return { picked: picked, pick: pick, cells: ['A-01', 'A-02', 'A-03', 'A-04', 'A-
             </details>
         </article>
 
-    </div>
+        <!-- ============ 拓学 · 驿站取件码看板（父向子传值） ============ -->
+        <article class="extend-card" data-section="p4-3">
+            <img class="extend-preview" src="images/extend-p4-3-pickup.png" alt="驿站取件码看板效果预览">
 
-    <div class="extend-foot" id="extendFoot">
+            <h3>拓学 · 驿站取件码看板<span class="lv">⭐⭐</span></h3>
+            <p class="scene">
+                驿站有一块取件码看板：同一张卡片要显示三条不同的取件信息，已取件的那张变淡。
+                素材里父组件的 packages 数组和卡片样式都写好了，你要给卡片开一个 props 入口，
+                再用一行 v-for 把三条数据分别递进去。
+            </p>
+            <ul class="extend-tasks">
+                <li data-n="①"><code>声明入口</code>：在 <code>PickupCard</code> 里写 <code>props: ['pkg']</code>，表示接收一条取件信息</li>
+                <li data-n="②"><code>模板取数据</code>：在模板里用 <code>pkg.code</code>、<code>pkg.receiver</code>、<code>pkg.shelf</code>、<code>pkg.status</code> 显示四行内容</li>
+                <li data-n="③"><code>循环传值</code>：父组件写一行 <code>&lt;pickup-card v-for="item in packages" :key="item.code" :pkg="item"&gt;&lt;/pickup-card&gt;</code></li>
+            </ul>
+            <div class="extend-acts">
+                <a class="btn primary" href="materials/extend-p4-3-pickup.html" download>下载素材</a>
+            </div>
+            <details class="extend-ans">
+                <summary>查看参考答案</summary>
+<pre>// ① 组件声明 props：接收一条取件信息
+const PickupCard = {
+    template: '#pickup-card-tpl',
+    props: ['pkg'],
+    setup: function () {
+        return {};
+    }
+};
+
+// ② 模板里用 pkg 的字段显示数据
+&lt;div class="pickup-card" :class="{ done: pkg.status === '已取件' }"&gt;
+    &lt;div class="pk-code"&gt;{{ pkg.code }}&lt;/div&gt;
+    &lt;div class="pk-row"&gt;收件人：&lt;b&gt;{{ pkg.receiver }}&lt;/b&gt;&lt;/div&gt;
+    &lt;div class="pk-row"&gt;货架号：&lt;b&gt;{{ pkg.shelf }}&lt;/b&gt;&lt;/div&gt;
+    &lt;span class="pk-status"&gt;{{ pkg.status }}&lt;/span&gt;
+&lt;/div&gt;
+
+// ③ 父组件一行标签循环，把当前项递给 pkg
+&lt;pickup-card v-for="item in packages" :key="item.code" :pkg="item"&gt;&lt;/pickup-card&gt;</pre>
+            </details>
+        </article>
+
+    </div>
         <b>交作业前自查三件事：</b>
         ① 页面能跑起来，面单上的数字不再全是 0；
         ② 后写的计算属性里没有把前一个的公式再抄一遍；
@@ -424,13 +464,30 @@ return { picked: picked, pick: pick, cells: ['A-01', 'A-02', 'A-03', 'A-04', 'A-
                     '③ A 区选中 A-02 → 切到 C 区 → 切回 A 区，仍显示「已选中 A-02」。';
                 var draft42 = document.getElementById('coachDraft');
                 if (draft42) draft42.placeholder = '有疑问随时问，例如：keep-alive 为什么能保住状态？';
+            } else if (SECTION_ID === 'p4-3') {
+                pageTitle.textContent = '拓学 · 父向子传值 · 课后拓展任务';
+                brandTitle.innerHTML = '父向子传值 · 课后拓展任务<small>一个进阶任务，做一个驿站取件码看板</small>';
+                lead.innerHTML =
+                    '本模块是<b>课后拓展</b>，课上只做展示。任务建立在助训的运单列表上，' +
+                    '素材里样式和页面骨架都已经写好并可以运行。' +
+                    '你要做三件事：给取件卡声明 <code>props</code>、模板里用 <code>pkg</code> 的字段取值、' +
+                    '父组件用一行 <code>v-for</code> 把三条取件信息分别递给同一张卡。' +
+                    '三条取件码各不相同、已取件那张变淡，就算通关。';
+                var foot43 = document.getElementById('extendFoot');
+                if (foot43) foot43.innerHTML =
+                    '<b>交作业前自查三件事：</b>' +
+                    '① 页面上出现三张取件卡；' +
+                    '② 三张卡的取件码、收件人、货架号各不相同；' +
+                    '③ 第三张「已取件」卡片变淡，状态胶囊变灰。';
+                var draft43 = document.getElementById('coachDraft');
+                if (draft43) draft43.placeholder = '有疑问随时问，例如：props 里为什么要写 pkg？';
             } else {
                 /* p3-1 默认文案 */
                 pageTitle.textContent = '拓学 · 计算属性 · 课后拓展任务';
             }
 
             /* 单个任务的 section：提示语里不要再说"两个任务" */
-            if (SECTION_ID === 'p3-3' || SECTION_ID === 'p4-1' || SECTION_ID === 'p4-2') {
+            if (SECTION_ID === 'p3-3' || SECTION_ID === 'p4-1' || SECTION_ID === 'p4-2' || SECTION_ID === 'p4-3') {
                 var hintText = document.querySelector('.hint-text');
                 if (hintText) hintText.textContent = '拓学任务不知道从哪下手？点右下角问我，我带你一步一步改。';
             }
@@ -588,6 +645,33 @@ return { picked: picked, pick: pick, cells: ['A-01', 'A-02', 'A-03', 'A-04', 'A-
                         }
                     ]
                 }
+            },
+            'p4-3': {
+                1: {
+                    tag: '拓学 · 驿站取件码看板',
+                    steps: [
+                        {
+                            title: '看清目标',
+                            text: '打开素材，页面只有标题——因为父组件还没把数据渲染出来。这一题和助训的运单列表是同一个套路：父组件存一个数组，子组件用 props 接收其中一条，只负责显示这一条。区别是场景换成了驿站取件码。',
+                            pit: '先分工：父组件负责「有几条数据」，子组件负责「一条怎么显示」。'
+                        },
+                        {
+                            title: '声明 props',
+                            text: 'TODO ① 在 PickupCard 里写 `props: [\'pkg\']`。数组里写 pkg，意思是「谁用我，谁就递一条取件信息进来」，卡片自己不造数据。',
+                            pit: 'props 的名字要和标签上绑定的名字一致，这里都用 pkg。'
+                        },
+                        {
+                            title: '模板取字段',
+                            text: 'TODO ② 在模板里写四行：取件码 `pkg.code`、收件人 `pkg.receiver`、货架 `pkg.shelf`、状态 `pkg.status`。外层已经写好了 `:class="{ done: pkg.status === \'已取件\' }"`，状态是已取件时整张卡会自动变淡。',
+                            pit: '模板里直接写 pkg.xxx，不用写 props.pkg；四个字段拼错一个，那一行就会空白。'
+                        },
+                        {
+                            title: 'v-for 传每一条',
+                            text: 'TODO ③ 父组件里写一行 `<pickup-card v-for="item in packages" :key="item.code" :pkg="item"></pickup-card>`。v-for 让标签按数组重复，:key 用取件码保证唯一，:pkg="item" 把当前这一条递给卡片。',
+                            pit: '如果三张卡显示同一条数据，检查 :pkg 传的是不是 item，而不是整个 packages。'
+                        }
+                    ]
+                }
             }
         };
 
@@ -668,7 +752,8 @@ return { picked: picked, pick: pick, cells: ['A-01', 'A-02', 'A-03', 'A-04', 'A-
             var conf = {
                 'p3-3': { max: 1, names: { 1: '拓学 · 草稿自动保存' } },
                 'p4-1': { max: 1, names: { 1: '拓学 · 驿站包裹寄存架' } },
-                'p4-2': { max: 1, names: { 1: '拓学 · 快递柜分区监控' } }
+                'p4-2': { max: 1, names: { 1: '拓学 · 快递柜分区监控' } },
+                'p4-3': { max: 1, names: { 1: '拓学 · 驿站取件码看板' } }
             }[SECTION_ID] || { max: 2, names: { 1: '拓学一 · 体积重', 2: '拓学二 · 智能识别' } };
             var names = conf.names;
             var max = conf.max;
@@ -765,7 +850,7 @@ return { picked: picked, pick: pick, cells: ['A-01', 'A-02', 'A-03', 'A-04', 'A-
         function greet() {
             if (state.booted) return;
             state.booted = true;
-            var bizMap = { 'p3-3': '生命周期', 'p4-1': '组件注册', 'p4-2': '组件切换' };
+            var bizMap = { 'p3-3': '生命周期', 'p4-1': '组件注册', 'p4-2': '组件切换', 'p4-3': '父向子传值' };
             var biz = bizMap[SECTION_ID] || '计算属性';
             coachSay('同学你好，我是小智老师。这里是「' + biz + '」的答疑间：点下面的序号听单步讲解，或点「演示 4 步」连播；想问什么直接打字。');
         }

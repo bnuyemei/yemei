@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>拓学素材 · 驿站取件码看板</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            background: linear-gradient(135deg, #eaf7f2 0%, #f7fcfa 100%);
+            padding: 24px 16px 40px;
+            color: #3f4a4a;
+        }
+        .wrap { max-width: 420px; margin: 0 auto; }
+        .page-title { text-align: center; margin-bottom: 16px; }
+        .page-title h1 { font-size: 21px; letter-spacing: 1px; }
+        .page-title p { margin-top: 8px; font-size: 13px; color: #6b807b; line-height: 1.8; }
+        .page-title b { color: #3e8f83; }
+        .page-title .warn { display: block; margin-top: 8px; font-size: 12px; color: #c0504a; }
+
+        .cards { display: flex; flex-direction: column; gap: 12px; }
+        .pickup-card {
+            background: #fff; border: 1px solid #dfede8; border-radius: 12px;
+            padding: 15px 17px; box-shadow: 0 6px 20px rgba(63, 120, 110, .10);
+        }
+        .pickup-card .pk-code { font-size: 20px; font-weight: 700; letter-spacing: 1px; color: #2f4a45; margin-bottom: 10px; }
+        .pickup-card .pk-row { font-size: 12.5px; color: #6b807b; line-height: 1.9; }
+        .pickup-card .pk-row b { color: #3f4a4a; font-weight: 600; }
+        .pickup-card .pk-status {
+            display: inline-block; margin-top: 10px; font-size: 11.5px; font-weight: 700;
+            padding: 3px 10px; border-radius: 20px; color: #3e8f83; background: #e9f5f2;
+        }
+        .pickup-card.done { opacity: .55; }
+        .pickup-card.done .pk-status { color: #7c8798; background: #f0f2f5; }
+
+        .tip { margin-top: 14px; font-size: 12px; color: #93a8a3; line-height: 1.8; }
+    </style>
+</head>
+<body>
+    <div class="wrap" id="app">
+        <div class="page-title">
+            <h1>📦 驿站取件码看板</h1>
+            <p>三条取件信息都放在父组件里，用同一个卡片组件分别显示。<br />
+            要求：三张卡片的取件码、收件人、货架号各不相同；已取件的那张变淡。</p>
+            <p class="warn">本文件共 3 处 TODO：声明 props、子组件取数据、父组件 v-for 渲染。补完保存刷新即可看到效果。</p>
+        </div>
+
+        <div class="cards">
+            <!-- TODO_C 在这里写一行组件标签：
+                 循环 packages，用 code 做 key，把当前这一条传给子组件的 pkg -->
+            <!-- TODO_C END -->
+        </div>
+
+        <p class="tip">提示：卡片组件自己不造数据，数据在父组件的 packages 数组里，靠 :pkg 递进去。</p>
+    </div>
+
+    <!-- 卡片模板：结构已经写好，只留数据渲染的位置给你 -->
+    <template id="pickup-card-tpl">
+        <div class="pickup-card" :class="{ done: pkg.status === '已取件' }">
+            <!-- TODO_B 在这里写四行，用 pkg 上的字段显示数据：
+                 取件码 pkg.code、收件人 pkg.receiver、货架 pkg.shelf、状态 pkg.status -->
+            <!-- TODO_B END -->
+        </div>
+    </template>
+
+    <script src="./vue.global.js"></script>
+    <script>
+        if (!window.Vue) {
+            document.write('<script src="../vue.global.js"><\/script>');
+        }
+    </script>
+    <script>
+        const { createApp, ref } = Vue;
+
+        const PickupCard = {
+            template: '#pickup-card-tpl',
+            // TODO_A 在这里声明 props：数组里写 pkg，表示接收一条取件信息
+            // TODO_A END
+            setup: function () {
+                return {};
+            }
+        };
+
+        const app = createApp({
+            setup: function () {
+                // 父组件持有三条取件信息，每条内容都不一样
+                const packages = ref([
+                    { code: '8-2-3045', receiver: '张明', shelf: 'A-03', status: '待取件' },
+                    { code: '8-2-3046', receiver: '李娜', shelf: 'B-01', status: '待取件' },
+                    { code: '8-2-3047', receiver: '王芳', shelf: 'C-05', status: '已取件' }
+                ]);
+                return { packages: packages };
+            }
+        });
+        app.component('pickup-card', PickupCard);
+        app.mount("#app");
+    </script>
+</body>
+</html>
