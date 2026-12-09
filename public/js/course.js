@@ -102,7 +102,7 @@ const SECTION_LEVEL_TOTALS = {
     'p3-3': 3,
     'p4-1': 3,
     'p4-2': 3,
-    'p4-3': 3
+    'p4-3': 2
 };
 
 let student = null;

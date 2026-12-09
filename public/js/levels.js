@@ -2251,7 +2251,7 @@ app.mount("#app");
 
 /* ==================== p4-3：父向子传值（运单列表渲染） ====================
  * 认知链：props 声明接收 → 父组件 :waybill 传一份 → 子组件模板取值
- *        → v-for 渲染列表（每条各自的运单 + :key）→ 单向数据流（父改数据，子跟着变）
+ *        → v-for 渲染列表（每条各自的运单 + :key）
  * 组件关卡判分同样只看真实挂载后的 DOM，不比对源码写法。
  */
 const P4_3_LEVELS = [
@@ -2526,157 +2526,6 @@ const P4_3_LEVELS = [
             });
             return { checks: checks };
         }
-    },
-    {
-        no: 3,
-        title: '父组件改数据，列表跟着变',
-        kind: 'component',
-        file: 'p4-3-3.html',
-        targetSrc: '/previews/p4-3-module3.html',
-        prop: 'addWaybill',
-        holeTip: '在父组件 setup 里写 addWaybill：把新运单 push 进 waybills，并把 waybills 和 addWaybill 一起 return 出去（TODO_A）',
-        codeTemplate: `<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-    <meta charset="UTF-8" />
-    <title>第 3 关 · 父组件改数据，列表跟着变</title>
-    <style>
-        body { font-family: "Microsoft YaHei", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 14px; }
-        .wrap { max-width: 480px; margin: 0 auto; }
-        .panel { background: #fff; border: 1px solid #DFEDE8; border-radius: 10px; padding: 14px 16px; }
-        .panel-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-        .panel-head h3 { font-size: 12.5px; color: #3E8F83; letter-spacing: 1px; }
-        .add-btn { padding: 6px 13px; border: none; border-radius: 6px; background: #3E8F83; color: #fff; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
-        .cards { display: flex; flex-direction: column; gap: 10px; }
-        .waybill-card { border: 1px solid #DFEDE8; border-radius: 9px; padding: 12px 14px; background: #FBFEFD; }
-        .waybill-card .no { font-size: 12px; color: #93A8A3; margin-bottom: 6px; }
-        .waybill-card .name { font-size: 14px; font-weight: 700; }
-        .waybill-card .status { display: inline-block; font-size: 12px; color: #E8574F; background: #FDEDEB; border-radius: 4px; padding: 1px 8px; margin-top: 8px; }
-        .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 8px; }
-    </style>
-</head>
-<body>
-    <div class="wrap" id="app">
-        <div class="panel">
-            <div class="panel-head">
-                <h3>今日运单</h3>
-                <button class="add-btn" @click="addWaybill">新增运单</button>
-            </div>
-            <div class="cards">
-                <waybill-card v-for="item in waybills" :key="item.no" :waybill="item"></waybill-card>
-            </div>
-            <p class="tip">数据只在父组件这里改；子组件通过 props 接收，父数据一变，卡片自动跟着更新。</p>
-        </div>
-    </div>
-
-    <template id="waybill-card-tpl">
-        <div class="waybill-card">
-            <div class="no">运单号 {{ waybill.no }}</div>
-            <div class="name">收件人 {{ waybill.receiver }}</div>
-            <div class="status">{{ waybill.status }}</div>
-        </div>
-    </template>
-
-    <!-- vue.global.js 与本文件放在同一目录时，把路径改成 ./vue.global.js -->
-    <script src="../vue.global.js"><\/script>
-    <script>
-        const { createApp, ref } = Vue;
-
-        // 卡片只负责显示：props 是只读的，不要在这里改 waybill
-        const WaybillCard = {
-            template: '#waybill-card-tpl',
-            props: { waybill: Object },
-            setup: function () {
-                return {};
-            }
-        };
-
-        const app = createApp({
-            setup: function () {
-                const waybills = ref([
-                    { no: 'WX20261201001', receiver: '张明', status: '待揽收' },
-                    { no: 'WX20261201002', receiver: '李娜', status: '运输中' }
-                ]);
-
-                // TODO_A 在这里写 addWaybill，并把数据交出去：
-                //   ① function addWaybill() { ... }
-                //   ② 往 waybills 里 push 一条新运单：no 用 WX20261201003、receiver 用 陈晨、status 用 待揽收
-                //   ③ return { waybills: waybills, addWaybill: addWaybill };
-                // 记住：数据在父组件，改数据也在这里改，子组件不直接改 props
-                // TODO_A_END
-            }
-        });
-        app.component('waybill-card', WaybillCard);
-        app.mount("#app");
-    <\/script>
-</body>
-</html>`,
-        goal: '在父组件里写 addWaybill：点「新增运单」往 waybills 里加一条，列表自动多出一张卡，原来两张内容不变',
-        points: [
-            'TODO_A：写 addWaybill 函数，用 waybills.value.push(...) 加一条新运单',
-            '新运单的内容：no 为 WX20261201003、receiver 为 陈晨、status 为 待揽收',
-            '把 waybills 和 addWaybill 一起 return 出去，按钮才找得到这个函数',
-            '数据只在父组件改；子组件拿到的 props 是只读的，不要直接赋值修改'
-        ],
-        hints: {
-            1: '这一关练单向数据流：按钮在父组件，数据也在父组件。你只要写一个 addWaybill 函数，把一条新运单 push 进 waybills，然后把 waybills 和 addWaybill 一起 return。子组件什么都不用改——父数据一变，它接收到的值跟着变，卡片自动多一张。',
-            2: 'function addWaybill() {\n    waybills.value.push({ no: \'WX20261201003\', receiver: \'陈晨\', status: \'待揽收\' });\n}\nreturn { waybills: waybills, addWaybill: addWaybill };',
-            3: '完整写法：\nfunction addWaybill() {\n    waybills.value.push({\n        no: \'WX20261201003\',\n        receiver: \'陈晨\',\n        status: \'待揽收\'\n    });\n}\nreturn { waybills: waybills, addWaybill: addWaybill };\n\n注意：push 要加在 waybills.value 上；不要写进子组件，也不要在子组件里改 props.waybill。'
-        },
-        check: async function (win, doc, tick) {
-            const checks = [];
-            const cardsOf = function () { return doc.querySelectorAll('.waybill-card'); };
-            const textOf = function (i) {
-                const c = cardsOf()[i];
-                return c ? c.textContent : '';
-            };
-            const n0 = cardsOf().length;
-            checks.push({
-                name: '初始渲染出 2 张运单卡',
-                ok: n0 === 2,
-                detail: n0 === 2 ? '两张卡都在' : '现在有 ' + n0 + ' 张：检查 return 里有没有把 waybills 交出去'
-            });
-            const firstBefore = textOf(0);
-            checks.push({
-                name: '第 1 张是张明的运单',
-                ok: firstBefore.indexOf('WX20261201001') !== -1 && firstBefore.indexOf('张明') !== -1,
-                detail: firstBefore.indexOf('WX20261201001') !== -1 && firstBefore.indexOf('张明') !== -1
-                    ? '第 1 张数据正确'
-                    : '第 1 张读到：' + (firstBefore || '空')
-            });
-
-            const btn = doc.querySelector('.add-btn');
-            if (btn) btn.click();
-            await tick();
-
-            const n1 = cardsOf().length;
-            checks.push({
-                name: '点「新增运单」后变成 3 张',
-                ok: n1 === 3,
-                detail: n1 === 3
-                    ? '列表跟着父数据多了一张'
-                    : (n1 === n0
-                        ? '点了没变化：检查 addWaybill 有没有 push 到 waybills，以及有没有 return 出去'
-                        : '现在有 ' + n1 + ' 张，检查 push 的次数')
-            });
-            const last = textOf(n1 - 1);
-            checks.push({
-                name: '新卡片显示陈晨的运单',
-                ok: last.indexOf('WX20261201003') !== -1 && last.indexOf('陈晨') !== -1,
-                detail: last.indexOf('WX20261201003') !== -1 && last.indexOf('陈晨') !== -1
-                    ? '新运单已进入列表'
-                    : '新卡片读到：' + (last || '空') + '，检查 push 进去的 no 和 receiver'
-            });
-            const firstAfter = textOf(0);
-            checks.push({
-                name: '原有第 1 张内容不变',
-                ok: firstAfter.indexOf('WX20261201001') !== -1 && firstAfter.indexOf('张明') !== -1,
-                detail: firstAfter.indexOf('WX20261201001') !== -1 && firstAfter.indexOf('张明') !== -1
-                    ? '父数据只新增，没有覆盖原来的记录'
-                    : '第 1 张被改成了：' + (firstAfter || '空') + '，检查 push 有没有误改原数据'
-            });
-            return { checks: checks };
-        }
     }
 ];
 
@@ -2726,7 +2575,6 @@ window.LEVEL_TALK = {
     ],
     'p4-3': [
         '第 1 关：卡片自己不造数据，数据在父组件。你要做三件事：子组件声明 props 接收 waybill、模板里用 waybill 的字段显示、父组件标签上用 :waybill 把数据递进去。',
-        '第 2 关：一条数据变成三条。用 v-for 让同一行标签按数组长度重复，再用 :key 区分每一项、:waybill="item" 把当前这一条交给卡片。',
-        '第 3 关：单向数据流。按钮和数据都在父组件，你写 addWaybill 往 waybills 里 push 一条，列表会自动多一张——子组件不用改，它接收到的值跟着父数据走。'
+        '第 2 关：一条数据变成三条。用 v-for 让同一行标签按数组长度重复，再用 :key 区分每一项、:waybill="item" 把当前这一条交给卡片。'
     ]
 };

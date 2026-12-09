@@ -33,7 +33,7 @@ const SECTION_META = {
     'p4-3': {
         title: '父向子传值',
         crumb: '项目4 组件（运单卡片组件封装） › 任务3 父向子传值（运单列表渲染） › 助学',
-        tagline: 'props 声明 · v-bind 传值 · 单向数据流专项'
+        tagline: 'props 声明 · v-bind 传值 · 列表渲染专项'
     }
 };
 
@@ -84,8 +84,7 @@ const TOPIC_NAMES = {
         B: 'props 的声明与类型',
         C: '父组件用 v-bind 传值',
         D: '子组件模板里取 props',
-        E: 'v-for 渲染运单列表与 :key',
-        F: 'props 只读与单向数据流'
+        E: 'v-for 渲染运单列表与 :key'
     }
 };
 

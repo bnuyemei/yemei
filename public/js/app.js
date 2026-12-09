@@ -50,7 +50,7 @@
             todoLabel: '传值代码',
             component: true,
             forceChallenge: true,
-            forceChallengeNote: '必须使用闯关模式：先把数据传进去，再渲染列表，最后看单向数据流。'
+            forceChallengeNote: '必须使用闯关模式：先把数据传进去，再渲染列表。'
         }
     };
     const SECTION_UI_CUR = SECTION_UI[SECTION_ID] || SECTION_UI['p3-1'];

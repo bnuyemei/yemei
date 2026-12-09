@@ -101,7 +101,7 @@ const SECTION_MODULE_COUNTS = {
     'p3-3': 3,
     'p4-1': 3,
     'p4-2': 3,
-    'p4-3': 3
+    'p4-3': 2
 };
 /* 强制闯关的任务：关卡有严格前后时序，不开放自由通关，后端也按顺序校验防绕过 */
 const FORCE_CHALLENGE_SECTIONS = { 'p4-1': 1, 'p4-2': 1, 'p4-3': 1 };
