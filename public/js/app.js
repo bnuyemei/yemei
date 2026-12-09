@@ -1433,6 +1433,13 @@
             window.addEventListener('resize', function () {
                 if (window.innerWidth < 980) chatCollapsed.value = true;
             });
+            // 教师端随时可能切换「答案可复制」，学生页重新获得焦点时同步一次，不用刷新整页
+            window.addEventListener('focus', function () {
+                if (!student.value || !student.value.id) return;
+                getJSON('/api/train/settings').then(function (r) {
+                    if (r && r.ok) answerCopyAllowed.value = !!r.answerCopy;
+                });
+            });
 
             return {
                 allLevels, totalLevels, coachSvg, sectionUi: SECTION_UI_CUR,

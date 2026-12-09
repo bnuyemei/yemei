@@ -2005,10 +2005,18 @@ $('llmTest').onclick = async function () {
 var trainAnswerCopy = false;
 
 async function loadTrainSettings() {
-    var r = await api('/api/teacher/train-settings');
-    if (!r.ok) return;
-    trainAnswerCopy = !!r.answerCopy;
-    renderTrainCopySwitch();
+    try {
+        var r = await api('/api/teacher/train-settings');
+        if (!r || !r.ok) {
+            $('trainCopyMsg').textContent = '读取助训设置失败：' + ((r && r.message) || '接口不可用');
+            return;
+        }
+        trainAnswerCopy = !!r.answerCopy;
+        renderTrainCopySwitch();
+    } catch (e) {
+        // 后端还是旧版本时接口会返回非 JSON，这里给出明确提示而不是静默失败
+        $('trainCopyMsg').textContent = '读取助训设置失败：请确认后端已更新并重启';
+    }
 }
 
 function renderTrainCopySwitch() {
@@ -2022,19 +2030,27 @@ function renderTrainCopySwitch() {
 $('trainCopySwitch').onclick = async function () {
     trainAnswerCopy = !trainAnswerCopy;
     renderTrainCopySwitch();
-    var r = await api('/api/teacher/train-settings', {
-        method: 'POST',
-        body: JSON.stringify({ answerCopy: trainAnswerCopy })
-    });
-    if (!r.ok) {
+    try {
+        var r = await api('/api/teacher/train-settings', {
+            method: 'POST',
+            body: JSON.stringify({ answerCopy: trainAnswerCopy })
+        });
+        if (!r || !r.ok) {
+            trainAnswerCopy = !trainAnswerCopy;
+            renderTrainCopySwitch();
+            $('trainCopyMsg').textContent = '保存失败：' + ((r && r.message) || '接口不可用');
+            return;
+        }
+        trainAnswerCopy = !!r.answerCopy;
+        renderTrainCopySwitch();
+        $('trainCopyMsg').textContent = trainAnswerCopy
+            ? '已开启：学生可以复制小智提供的答案'
+            : '已关闭：学生不能复制小智提供的答案';
+    } catch (e) {
         trainAnswerCopy = !trainAnswerCopy;
         renderTrainCopySwitch();
-        $('trainCopyMsg').textContent = '保存失败：' + (r.message || '');
-        return;
+        $('trainCopyMsg').textContent = '保存失败：请确认后端已更新并重启';
     }
-    $('trainCopyMsg').textContent = trainAnswerCopy
-        ? '已开启：学生可以复制小智提供的答案'
-        : '已关闭：学生不能复制小智提供的答案';
 };
 
 /* ---------- 思政素材库 ---------- */
