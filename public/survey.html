@@ -153,8 +153,10 @@
         { k: 'q14', title: '学习报告和成绩反馈能让我知道自己薄弱在哪里。', type: 'agree' }
     ];
 
-    var QGROUP = new URLSearchParams(location.search).get('group') === 'control' ? 'control' : 'experimental';
-    var currentType = QGROUP === 'control' ? 'satisfaction' : 'platform';
+    var GROUP_PARAM = new URLSearchParams(location.search).get('group');
+    var QGROUP = GROUP_PARAM === 'control' ? 'control' : 'experimental';
+    // 带 group 参数（实验班或对照班）时直接打开满意度问卷；不带则保留原来的平台问卷
+    var currentType = GROUP_PARAM ? 'satisfaction' : 'platform';
 
     function currentList() {
         if (currentType === 'platform') return PLATFORM_SURVEY;
