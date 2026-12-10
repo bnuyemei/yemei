@@ -56,6 +56,7 @@
     .sv-btn:hover { background: var(--brand-deep); }
     .sv-btn:disabled { opacity: .6; cursor: default; }
     .sv-btn.ghost { background: #fff; color: var(--brand-deep); border: 1px solid #CFE6E0; }
+    .sv-btn.on { background: var(--brand); color: #fff; border-color: var(--brand); }
     .sv-msg { font-size: 12.5px; color: var(--accent); }
     .sv-done { text-align: center; padding: 48px 16px; }
     .sv-done-icon { font-size: 46px; margin-bottom: 12px; }
@@ -67,12 +68,21 @@
 <body class="sv-page">
 <div class="sv-wrap">
     <header class="sv-head">
-        <h1>学习反馈问卷</h1>
-        <p>共 10 道选择题 + 1 道主观题，约 3 分钟。本次为匿名填写，只记录你选择的班级，不记录姓名和学号，也不会影响你的成绩。请根据真实感受作答。</p>
+        <h1 id="svTitle">学习反馈问卷</h1>
+        <p id="svDesc">共 10 道选择题 + 1 道主观题，约 3 分钟。本次为匿名填写，只记录你选择的班级，不记录姓名和学号，也不会影响你的成绩。请根据真实感受作答。</p>
         <div class="sv-repeat" id="svRepeat" style="display:none;">你已经提交过一次啦，仍然可以再填一份，我们会一并参考。</div>
     </header>
 
     <main id="svForm">
+        <div class="sv-card">
+            <label class="sv-label">选择问卷</label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="sv-btn ghost" id="svTabPlatform">平台使用反馈（原问卷）</button>
+                <button type="button" class="sv-btn ghost" id="svTabSat">课程满意度调查（新增）</button>
+            </div>
+            <p class="sv-hint" id="svTabHint"></p>
+        </div>
+
         <div class="sv-card">
             <label class="sv-label" for="svClass">你的班级 <span class="sv-req">*</span></label>
             <select id="svClass"><option value="">正在加载班级…</option></select>
@@ -82,7 +92,7 @@
         <div id="svQuestions"></div>
 
         <div class="sv-card">
-            <label class="sv-label" for="svOpen">11. 你最想提的一条建议，或印象最深 / 最不满意的功能 <span class="sv-req">*</span></label>
+            <label class="sv-label" for="svOpen"><span id="svOpenNo">11</span>. 你最想提的一条建议，或印象最深 / 最不满意的功能 <span class="sv-req">*</span></label>
             <textarea id="svOpen" rows="4" maxlength="2000" placeholder="例如：哪一关 / 哪个按钮卡住了；或小智 哪句讲解帮到了你…（没有想法可以写「暂无」）"></textarea>
             <p class="sv-hint">描述得越具体越好，方便我们定位改进。</p>
         </div>
@@ -108,7 +118,9 @@
 <script type="module">
 (function () {
     var AGREE = ['非常不同意', '不太同意', '一般', '比较同意', '非常同意'];
-    var SURVEY = [
+
+    /* 原有问卷：平台使用反馈（保持不变） */
+    var PLATFORM_SURVEY = [
         { k: 'q1', title: '你有多大可能把这个平台推荐给同学？', type: 'scale0', low: '完全不会', high: '一定会' },
         { k: 'q2', title: '平台对你学习 Vue 的帮助有多大？', type: 'option', options: ['几乎没有帮助', '帮助较小', '一般', '帮助较大', '帮助很大'] },
         { k: 'q3', title: '小智老师的讲解是否通俗易懂、说人话？', type: 'agree' },
@@ -121,6 +133,56 @@
         { k: 'q10', title: '思政模块（真实事件 + 讨论题）是否让你觉得"技术学习"和"价值思考"有结合？', type: 'agree' }
     ];
 
+    /* 新增问卷：课程满意度调查（实验班 14 题 / 对照班 8 题，去掉思政） */
+    var SAT_COMMON = [
+        { k: 'q1', title: '你有多大可能把这门课推荐给同学？', type: 'scale0', low: '完全不会', high: '一定会' },
+        { k: 'q2', title: '这门课的学习任务让我愿意主动动手尝试。', type: 'agree' },
+        { k: 'q3', title: '课堂上我更愿意自己先做，再听讲解。', type: 'agree' },
+        { k: 'q4', title: '遇到报错时，我愿意自己先排查，而不是直接等答案。', type: 'agree' },
+        { k: 'q5', title: '我能说清楚计算属性、侦听器、生命周期、组件传值分别在解决什么问题。', type: 'agree' },
+        { k: 'q6', title: '我能独立完成一个包含组件拆分与父子传值的页面。', type: 'agree' },
+        { k: 'q7', title: '我能看懂报错信息，并定位到出错的代码位置。', type: 'agree' },
+        { k: 'q8', title: '总体而言，我对这门课的教学方式满意。', type: 'agree' }
+    ];
+    var SAT_EXTRA = [
+        { k: 'q9', title: '小智/小V 的提示能帮我找到思路，而不是直接替我写答案。', type: 'agree' },
+        { k: 'q10', title: 'AI 的讲解难度适合我当前的水平。', type: 'agree' },
+        { k: 'q11', title: '我担心过度依赖 AI 会削弱自己独立写代码的能力。', type: 'agree' },
+        { k: 'q12', title: '导学、助学、助训、拓学各环节衔接清楚，我知道每一步该做什么。', type: 'agree' },
+        { k: 'q13', title: '闯关与星级评价让我更有目标感。', type: 'agree' },
+        { k: 'q14', title: '学习报告和成绩反馈能让我知道自己薄弱在哪里。', type: 'agree' }
+    ];
+
+    var QGROUP = new URLSearchParams(location.search).get('group') === 'control' ? 'control' : 'experimental';
+    var currentType = QGROUP === 'control' ? 'satisfaction' : 'platform';
+
+    function currentList() {
+        if (currentType === 'platform') return PLATFORM_SURVEY;
+        return QGROUP === 'experimental' ? SAT_COMMON.concat(SAT_EXTRA) : SAT_COMMON.slice();
+    }
+
+    function syncHeader() {
+        var list = currentList();
+        document.getElementById('svOpenNo').textContent = String(list.length + 1);
+        var tabP = document.getElementById('svTabPlatform');
+        var tabS = document.getElementById('svTabSat');
+        tabP.classList.toggle('on', currentType === 'platform');
+        tabS.classList.toggle('on', currentType === 'satisfaction');
+        if (currentType === 'platform') {
+            document.getElementById('svTitle').textContent = '平台使用反馈问卷';
+            document.getElementById('svDesc').textContent = '共 10 道选择题 + 1 道主观题，约 3 分钟。匿名填写，只记录班级，不影响成绩。';
+            document.getElementById('svTabHint').textContent = '这是原有的平台使用反馈问卷。';
+        } else if (QGROUP === 'control') {
+            document.getElementById('svTitle').textContent = '课程满意度调查（对照班）';
+            document.getElementById('svDesc').textContent = '共 8 道选择题 + 1 道主观题，约 3 分钟。匿名填写，只记录班级，不影响成绩。';
+            document.getElementById('svTabHint').textContent = '对照班版：只回答通用题，不涉及平台功能。';
+        } else {
+            document.getElementById('svTitle').textContent = '课程满意度调查';
+            document.getElementById('svDesc').textContent = '共 14 道选择题 + 1 道主观题，约 5 分钟。匿名填写，只记录班级，不影响成绩。';
+            document.getElementById('svTabHint').textContent = '实验班版：包含 AI 协同与平台使用体验。';
+        }
+    }
+
     function esc(s) {
         return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
             return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -130,7 +192,7 @@
     function render() {
         var wrap = document.getElementById('svQuestions');
         var html = '';
-        SURVEY.forEach(function (q, idx) {
+        currentList().forEach(function (q, idx) {
             var no = idx + 1;
             var labels, base;
             if (q.type === 'scale0') {
@@ -191,8 +253,9 @@
         var cls = document.getElementById('svClass').value;
         if (!cls) { setMsg('请先选择班级'); scrollToTop(); return; }
         var answers = {};
-        for (var i = 0; i < SURVEY.length; i++) {
-            var q = SURVEY[i];
+        var list = currentList();
+        for (var i = 0; i < list.length; i++) {
+            var q = list[i];
             var el = document.querySelector('input[name="' + q.k + '"]:checked');
             if (!el) {
                 setMsg('还有题目没作答（第 ' + (i + 1) + ' 题）');
@@ -211,7 +274,13 @@
             var res = await fetch('/api/survey', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ className: cls, answers: answers, openText: open })
+                body: JSON.stringify({
+                    className: cls,
+                    answers: answers,
+                    openText: open,
+                    surveyType: currentType,
+                    group: QGROUP
+                })
             });
             var data = await res.json();
             if (!res.ok || !data.ok) throw new Error((data && data.message) || '提交失败');
@@ -232,6 +301,25 @@
     }
     function scrollToTop() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
 
+    function resetChoices() {
+        document.getElementById('svOpen').value = '';
+        document.getElementById('svQuestions').querySelectorAll('input[type="radio"]').forEach(function (r) { r.checked = false; });
+        document.getElementById('svQuestions').querySelectorAll('.sv-opt.sel').forEach(function (b) { b.classList.remove('sel'); });
+    }
+
+    function switchType(t) {
+        if (currentType === t) return;
+        currentType = t;
+        resetChoices();
+        syncHeader();
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.getElementById('svTabPlatform').addEventListener('click', function () { switchType('platform'); });
+    document.getElementById('svTabSat').addEventListener('click', function () { switchType('satisfaction'); });
+
+    syncHeader();
     render();
     loadClasses();
 
@@ -253,9 +341,7 @@
     document.getElementById('svAgain').addEventListener('click', function () {
         document.getElementById('svDone').style.display = 'none';
         document.getElementById('svForm').style.display = 'block';
-        document.getElementById('svOpen').value = '';
-        document.getElementById('svQuestions').querySelectorAll('input[type="radio"]').forEach(function (r) { r.checked = false; });
-        document.getElementById('svQuestions').querySelectorAll('.sv-opt.sel').forEach(function (b) { b.classList.remove('sel'); });
+        resetChoices();
         window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 })();

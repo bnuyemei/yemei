@@ -2657,7 +2657,8 @@ app.get('/api/survey/classes', ah(async (req, res) => {
     res.json({ ok: true, classes: list });
 }));
 
-// 提交问卷：匿名，不写 student_id；answers 为 q1..q10，主观题必填（可写“暂无”）
+// 提交问卷：匿名，不写 student_id
+// platform：q1..q10（原平台反馈）；satisfaction：公共 q1..q8，实验班再加 q9..q14
 app.post('/api/survey', ah(async (req, res) => {
     const body = req.body || {};
     const className = String(body.className || '').trim().slice(0, 50);
@@ -2666,8 +2667,18 @@ app.post('/api/survey', ah(async (req, res) => {
     if (!answers || typeof answers !== 'object') {
         return res.status(400).json({ ok: false, message: '答案格式不正确' });
     }
-    // 每题允许的取值范围：q1 推荐分 0-10，其余 1-5
-    const ranges = { q1: [0, 10], q2: [1, 5], q3: [1, 5], q4: [1, 5], q5: [1, 5], q6: [1, 5], q7: [1, 5], q8: [1, 5], q9: [1, 5], q10: [1, 5] };
+    const surveyType = body.surveyType === 'satisfaction' ? 'satisfaction' : 'platform';
+    const group = body.group === 'control' ? 'control' : 'experimental';
+
+    const ranges = { q1: [0, 10] };
+    if (surveyType === 'platform') {
+        ['q2', 'q3', 'q4', 'q5', 'q6', 'q7', 'q8', 'q9', 'q10'].forEach(function (k) { ranges[k] = [1, 5]; });
+    } else {
+        ['q2', 'q3', 'q4', 'q5', 'q6', 'q7', 'q8'].forEach(function (k) { ranges[k] = [1, 5]; });
+        if (group === 'experimental') {
+            ['q9', 'q10', 'q11', 'q12', 'q13', 'q14'].forEach(function (k) { ranges[k] = [1, 5]; });
+        }
+    }
     const clean = {};
     for (const k of Object.keys(ranges)) {
         const v = Number(answers[k]);
@@ -2676,6 +2687,9 @@ app.post('/api/survey', ah(async (req, res) => {
         }
         clean[k] = v;
     }
+    // 问卷类型与组别写进 answers，避免新增数据库字段；教师端按这两个键区分
+    clean.__type = surveyType;
+    clean.__group = surveyType === 'satisfaction' ? group : '';
     const openText = String(body.openText || '').trim().slice(0, 2000);
     if (!openText) return res.status(400).json({ ok: false, message: '请填写主观题（可写“暂无”）' });
     const rows = await db.insert('survey_responses', {
@@ -5054,22 +5068,37 @@ app.get('/api/teacher/ethics/results', checkTeacher, ah(async (req, res) => {
 /* ---------- 教师：学生反馈问卷统计 ---------- */
 app.get('/api/teacher/survey/results', checkTeacher, ah(async (req, res) => {
     const cls = String(req.query.class || '').trim();
+    const surveyType = req.query.type === 'satisfaction' ? 'satisfaction' : 'platform';
     const rows = await db.selectAll('survey_responses', { order: 'id.desc' });
-    const hit = rows.filter(function (r) { return !cls || String(r.class_name || '') === cls; });
+    const parse = function (v) {
+        let a = v || {};
+        if (typeof a === 'string') { try { a = JSON.parse(a); } catch (e) { a = {}; } }
+        return a;
+    };
+    const hit = rows.filter(function (r) {
+        const a = parse(r.answers);
+        const t = a.__type === 'satisfaction' ? 'satisfaction' : 'platform';
+        return t === surveyType && (!cls || String(r.class_name || '') === cls);
+    });
+    const maxQ = surveyType === 'satisfaction' ? 14 : 10;
     let promoters = 0, passives = 0, detractors = 0;
     const qDist = {};
     const qSum = {};
     const qCount = {};
     const opens = [];
     const classCount = {};
+    const groups = { experimental: 0, control: 0 };
     hit.forEach(function (r) {
-        let a = r.answers || {};
-        if (typeof a === 'string') { try { a = JSON.parse(a); } catch (e) { a = {}; } }
+        const a = parse(r.answers);
         const nps = Number(a.q1);
         if (nps >= 9) promoters++;
         else if (nps >= 7) passives++;
         else detractors++;
-        for (let i = 2; i <= 10; i++) {
+        if (surveyType === 'satisfaction') {
+            const g = a.__group === 'control' ? 'control' : 'experimental';
+            groups[g] = (groups[g] || 0) + 1;
+        }
+        for (let i = 2; i <= maxQ; i++) {
             const k = 'q' + i;
             const v = Number(a[k]);
             if (!v) continue;
@@ -5086,7 +5115,7 @@ app.get('/api/teacher/survey/results', checkTeacher, ah(async (req, res) => {
     const total = hit.length;
     const npsScore = total ? Math.round(((promoters - detractors) / total) * 100) : 0;
     const questions = {};
-    for (let i = 2; i <= 10; i++) {
+    for (let i = 2; i <= maxQ; i++) {
         const k = 'q' + i;
         questions[k] = {
             dist: qDist[k] || {},
@@ -5095,8 +5124,9 @@ app.get('/api/teacher/survey/results', checkTeacher, ah(async (req, res) => {
         };
     }
     res.json({
-        ok: true, total: total,
+        ok: true, total: total, surveyType: surveyType, maxQ: maxQ,
         nps: { score: npsScore, promoters: promoters, passives: passives, detractors: detractors },
+        groups: groups,
         questions: questions,
         opens: opens,
         classes: Object.keys(classCount).map(function (name) { return { name: name, count: classCount[name] }; })
@@ -5105,19 +5135,43 @@ app.get('/api/teacher/survey/results', checkTeacher, ah(async (req, res) => {
 }));
 
 app.get('/api/teacher/survey/export.csv', checkTeacher, ah(async (req, res) => {
+    const surveyType = req.query.type === 'satisfaction' ? 'satisfaction' : 'platform';
     const rows = await db.selectAll('survey_responses', { order: 'id.asc' });
-    const head = ['提交时间', '班级', '推荐分(0-10)', 'Q2学习帮助', 'Q3讲解易懂', 'Q4定位问题',
-        'Q5测评帮助', 'Q6闯关动力', 'Q7提示设计', 'Q8课程地图', 'Q9拓学', 'Q10思政', '主观建议'];
-    const lines = [head.join(',')];
-    rows.forEach(function (r) {
-        let a = r.answers || {};
+    const parse = function (v) {
+        let a = v || {};
         if (typeof a === 'string') { try { a = JSON.parse(a); } catch (e) { a = {}; } }
-        const cols = [fmtTime(r.created_at), r.class_name || '',
-            a.q1, a.q2, a.q3, a.q4, a.q5, a.q6, a.q7, a.q8, a.q9, a.q10, r.open_text || ''];
+        return a;
+    };
+    const filtered = rows.filter(function (r) {
+        const a = parse(r.answers);
+        return (a.__type === 'satisfaction' ? 'satisfaction' : 'platform') === surveyType;
+    });
+    let head;
+    if (surveyType === 'satisfaction') {
+        head = ['提交时间', '班级', '组别', '推荐分(0-10)',
+            'Q2兴趣主动', 'Q3先做再听', 'Q4报错自查', 'Q5概念理解', 'Q6独立完成页面', 'Q7定位报错', 'Q8总体满意',
+            'Q9AI提示有思路', 'Q10AI难度适配', 'Q11担心依赖AI', 'Q12五环衔接清楚', 'Q13闯关有目标感', 'Q14学情反馈有用', '主观建议'];
+    } else {
+        head = ['提交时间', '班级', '推荐分(0-10)', 'Q2学习帮助', 'Q3讲解易懂', 'Q4定位问题',
+            'Q5测评帮助', 'Q6闯关动力', 'Q7提示设计', 'Q8课程地图', 'Q9拓学', 'Q10思政', '主观建议'];
+    }
+    const lines = [head.join(',')];
+    filtered.forEach(function (r) {
+        const a = parse(r.answers);
+        let cols;
+        if (surveyType === 'satisfaction') {
+            cols = [fmtTime(r.created_at), r.class_name || '',
+                a.__group === 'control' ? '对照班' : '实验班',
+                a.q1, a.q2, a.q3, a.q4, a.q5, a.q6, a.q7, a.q8, a.q9, a.q10, a.q11, a.q12, a.q13, a.q14,
+                r.open_text || ''];
+        } else {
+            cols = [fmtTime(r.created_at), r.class_name || '',
+                a.q1, a.q2, a.q3, a.q4, a.q5, a.q6, a.q7, a.q8, a.q9, a.q10, r.open_text || ''];
+        }
         lines.push(cols.map(function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }).join(','));
     });
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-    res.setHeader('Content-Disposition', 'attachment; filename="survey.csv"');
+    res.setHeader('Content-Disposition', 'attachment; filename="' + (surveyType === 'satisfaction' ? 'satisfaction' : 'survey') + '.csv"');
     res.send('\uFEFF' + lines.join('\r\n'));
 }));
 

@@ -685,6 +685,10 @@
     <div class="block" data-view="survey" style="display:none;">
         <h2>学生反馈问卷 <span class="sub">匿名收集，只按班级汇总；可筛选班级查看各题分布、NPS 与主观建议</span></h2>
         <div class="tools">
+            <select id="surveyTypeSel">
+                <option value="platform">平台使用反馈（原问卷）</option>
+                <option value="satisfaction">课程满意度调查（新增）</option>
+            </select>
             <select id="surveyClass"></select>
             <button class="btn ghost" id="surveyQuery">查询</button>
             <button class="btn line" id="surveyExport">导出 CSV</button>
@@ -2870,30 +2874,56 @@ var SURVEY_DEF = {
     q10: { title: '思政与价值思考结合', options: SURVEY_AGREE }
 };
 
+/* 新增：课程满意度调查题目（实验班 14 题，对照班只答 q2-q8） */
+var SAT_DEF = {
+    q2: { title: '愿意主动动手尝试', options: SURVEY_AGREE },
+    q3: { title: '更愿意先做再听', options: SURVEY_AGREE },
+    q4: { title: '报错愿意先自查', options: SURVEY_AGREE },
+    q5: { title: '能说清核心概念', options: SURVEY_AGREE },
+    q6: { title: '能独立完成页面', options: SURVEY_AGREE },
+    q7: { title: '能看懂并定位报错', options: SURVEY_AGREE },
+    q8: { title: '总体教学方式满意', options: SURVEY_AGREE },
+    q9: { title: 'AI 提示能给思路', options: SURVEY_AGREE },
+    q10: { title: 'AI 讲解难度适合', options: SURVEY_AGREE },
+    q11: { title: '担心过度依赖 AI（反向）', options: SURVEY_AGREE },
+    q12: { title: '五环衔接清楚', options: SURVEY_AGREE },
+    q13: { title: '闯关星级有目标感', options: SURVEY_AGREE },
+    q14: { title: '学情反馈能看出薄弱点', options: SURVEY_AGREE }
+};
+
 async function loadSurvey() {
     var cls = $('surveyClass') ? $('surveyClass').value : '';
+    var stype = $('surveyTypeSel') ? $('surveyTypeSel').value : 'platform';
+    var DEF = stype === 'satisfaction' ? SAT_DEF : SURVEY_DEF;
     if ($('surveyMsg')) $('surveyMsg').textContent = '';
     var r;
-    try { r = await api('/api/teacher/survey/results?class=' + encodeURIComponent(cls)); }
+    try { r = await api('/api/teacher/survey/results?class=' + encodeURIComponent(cls) + '&type=' + stype); }
     catch (e) { if ($('surveyMsg')) $('surveyMsg').textContent = '加载失败，请稍后重试'; return; }
     if (!r.ok) { if ($('surveyMsg')) $('surveyMsg').textContent = r.message || '加载失败'; return; }
 
     var nps = r.nps || {};
-    $('surveyStats').innerHTML =
-        '<div class="stat-card"><b>' + (r.total || 0) + '</b><span>有效问卷数</span></div>' +
+    var stats = '<div class="stat-card"><b>' + (r.total || 0) + '</b><span>有效问卷数</span></div>' +
         '<div class="stat-card"><b>' + (nps.score || 0) + '</b><span>NPS 净推荐值</span></div>' +
         '<div class="stat-card"><b>' + (nps.promoters || 0) + '</b><span>推荐者 (9-10)</span></div>' +
         '<div class="stat-card"><b>' + (nps.passives || 0) + '</b><span>中立者 (7-8)</span></div>' +
         '<div class="stat-card"><b>' + (nps.detractors || 0) + '</b><span>贬损者 (0-6)</span></div>';
+    if (stype === 'satisfaction') {
+        var g = r.groups || {};
+        stats += '<div class="stat-card"><b>' + (g.experimental || 0) + '</b><span>实验班问卷</span></div>' +
+            '<div class="stat-card"><b>' + (g.control || 0) + '</b><span>对照班问卷</span></div>';
+    }
+    $('surveyStats').innerHTML = stats;
 
     if (!r.total) {
         $('surveyDist').innerHTML = '<div class="empty">还没有问卷数据</div>';
     } else {
         var html = '';
-        Object.keys(SURVEY_DEF).forEach(function (k) {
-            var def = SURVEY_DEF[k];
+        Object.keys(DEF).forEach(function (k) {
+            var def = DEF[k];
             var q = (r.questions && r.questions[k]) || { dist: {}, avg: 0, count: 0 };
             var cnt = q.count || 0;
+            // 满意度问卷：对照班没答 q9-q14，没数据的题直接不展示
+            if (stype === 'satisfaction' && !cnt) return;
             html += '<div style="margin-bottom:16px;">';
             html += '<div style="font-size:12.5px;color:var(--ink);margin-bottom:6px;">' + def.title +
                 ' <span style="color:var(--ink3);">（平均 ' + (q.avg || 0) + '）</span></div>';
@@ -2928,13 +2958,15 @@ async function loadSurvey() {
 }
 
 $('surveyQuery').onclick = loadSurvey;
+$('surveyTypeSel').onchange = loadSurvey;
 $('surveyExport').onclick = async function () {
-    var res = await fetch('/api/teacher/survey/export.csv', { headers: { 'x-teacher-pwd': pwd, 'x-teacher-token': token } });
+    var stype = $('surveyTypeSel') ? $('surveyTypeSel').value : 'platform';
+    var res = await fetch('/api/teacher/survey/export.csv?type=' + stype, { headers: { 'x-teacher-pwd': pwd, 'x-teacher-token': token } });
     if (!res.ok) { askAlert('导出失败，口令可能已失效'); return; }
     var blob = await res.blob();
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = '学生反馈问卷.csv';
+    a.download = stype === 'satisfaction' ? '课程满意度调查.csv' : '学生反馈问卷.csv';
     a.click();
     URL.revokeObjectURL(a.href);
 };
