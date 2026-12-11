@@ -2797,7 +2797,7 @@ const P4_4_LEVELS = [
         hints: {
             1: "这一关的关键是「认人」：子组件 emit 时把运单号作为第二个参数带上；父组件的处理函数写成 onSign(no) 接住它，再用 for 循环在 waybills 里一条一条比对，找到 no 相等的那一条才改。只报「有人签收了」，父组件就不知道改哪张。",
             2: "子组件：\ncontext.emit('sign', props.waybill.no);\n\n父组件模板：\n<waybill-card v-for=\"item in waybills\" :key=\"item.no\" :waybill=\"item\" @sign=\"onSign\"></waybill-card>\n\nonSign(no) 里：\nlet target = null;\nfor (let i = 0; i < waybills.value.length; i++) {\n    if (waybills.value[i].no === no) {\n        target = waybills.value[i];\n    }\n}",
-            3: "完整写法：\n\nfunction onSign(no) {\n    let target = null;\n    for (let i = 0; i < waybills.value.length; i++) {\n        if (waybills.value[i].no === no) {\n            target = waybills.value[i];\n        }\n    }\n    if (target) target.status = '已签收';\n    signedCount.value = signedCount.value + 1;\n}\n\n注意：只改 target 这一条，不要动整张列表。"
+            3: "完整写法：\n\nconst WaybillCard = {\n    template: '#waybill-card-tpl',\n    props: ['waybill'],\n    emits: ['sign'],\n    setup(props, context) {\n        function onSignClick() {\n            context.emit('sign', props.waybill.no);\n        }\n        return { onSignClick: onSignClick };\n    }\n};\n\n父组件模板：\n<waybill-card v-for=\"item in waybills\" :key=\"item.no\" :waybill=\"item\" @sign=\"onSign\"></waybill-card>\n\n父组件的 onSign：\nfunction onSign(no) {\n    let target = null;\n    for (let i = 0; i < waybills.value.length; i++) {\n        if (waybills.value[i].no === no) {\n            target = waybills.value[i];\n        }\n    }\n    if (target) target.status = '已签收';\n    signedCount.value = signedCount.value + 1;\n}\n\n注意：只改 target 这一条，不要动整张列表。"
         },
         check: async function (win, doc, tick) {
             const checks = [];
@@ -2988,7 +2988,7 @@ const P4_4_LEVELS = [
         hints: {
             1: "这一关在上一关基础上多两件事：① onSign 里除了改状态、加总数，再更新 log，记录里要出现运单号；② 卡片按钮加 v-if=\"waybill.status !== '已签收'\"，签收后按钮自己消失，防止重复点。",
             2: "onSign(no) 里：\nlet target = null;\nfor (let i = 0; i < waybills.value.length; i++) {\n    if (waybills.value[i].no === no) {\n        target = waybills.value[i];\n    }\n}\nif (target) target.status = '已签收';\nsignedCount.value = signedCount.value + 1;\nlog.value = '收到 ' + no + ' 要签收';\n\n按钮：\n<button class=\"sign-btn\" v-if=\"waybill.status !== '已签收'\" @click=\"onSignClick\">签收</button>",
-            3: "检查三件事：\n① log 里拼进了 no（运单号）\n② 按钮的 v-if 写的是 !== '已签收'（写反了会让按钮只在签收后才出现）\n③ 状态、总数、记录三行都在 onSign 里，别写到子组件去"
+            3: "完整写法：\n\nconst WaybillCard = {\n    template: '#waybill-card-tpl',\n    props: ['waybill'],\n    emits: ['sign'],\n    setup(props, context) {\n        function onSignClick() {\n            context.emit('sign', props.waybill.no);\n        }\n        return { onSignClick: onSignClick };\n    }\n};\n\n父组件模板：\n<waybill-card v-for=\"item in waybills\" :key=\"item.no\" :waybill=\"item\" @sign=\"onSign\"></waybill-card>\n\n父组件的 onSign：\nfunction onSign(no) {\n    let target = null;\n    for (let i = 0; i < waybills.value.length; i++) {\n        if (waybills.value[i].no === no) {\n            target = waybills.value[i];\n        }\n    }\n    if (target) target.status = '已签收';\n    signedCount.value = signedCount.value + 1;\n    log.value = '收到 ' + no + ' 要签收';\n}\n\n卡片按钮：\n<button class=\"sign-btn\" v-if=\"waybill.status !== '已签收'\" @click=\"onSignClick\">签收</button>\n\n三个检查点：log 里要拼进 no；v-if 写的是 !== '已签收'；状态、总数、记录三行都写在父组件里。"
         },
         check: async function (win, doc, tick) {
             const checks = [];
