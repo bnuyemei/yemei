@@ -1788,11 +1788,11 @@ window.STUDY_SECTIONS['p4-4'] = {
                             { region: 'js', id: 'p44c-fn-status', code: '      // 把这张运单改成已签收', cls: 'i3', say: '这一行先占位，回头补成改状态的代码。' },
                             { region: 'js', id: 'p44c-fn-count', code: '      // 签收总数加一', cls: 'i3', say: '这一行也先占位，回头补成真正的加一代码。' },
                             { region: 'js', code: '    }', cls: 'i2', say: '' },
-                            { region: 'js', id: 'p44c-return', code: '    return { waybill, signedCount };', cls: 'i2', say: '先把数据交出去；onSign 等补完再加进 return。' },
+                            { region: 'js', code: '    return { waybill, signedCount, onSign };', cls: 'i2', say: '函数声明好就一起交出去：数据和 onSign 都进 return，模板上的 @sign="onSign" 才接得到。' },
                             { region: 'js', code: '  }', cls: 'i1', say: '' },
                             { region: 'js', code: '});', say: '' }
                         ],
-                        recap: ['运单数据和计数都在父组件', 'onSign 先搭好空架子', 'return 暂时还没交出 onSign'],
+                        recap: ['运单数据和计数都在父组件', 'onSign 先搭好空架子', 'onSign 已经随 return 交出去'],
                         outro: '父组件的数据和计数好了。接下来写子组件：它怎么把「这一单签收了」发出去？'
                     },
                     {
@@ -1818,13 +1818,12 @@ window.STUDY_SECTIONS['p4-4'] = {
                     },
                     {
                         title: '回到父组件：写好 onSign 函数体',
-                        intro: '回到父组件刚才占位的两行，把状态和计数补上，并把 onSign 加进 return。',
+                        intro: '回到父组件刚才占位的两行，把状态和计数补上。',
                         lines: [
                             { revise: 'p44c-fn-status', code: "      waybill.value.status = '已签收';", ann: '状态由父组件改', say: '回到第一行占位：把这张运单的状态改成已签收。运单数据在父组件手里，子组件不碰它。' },
-                            { revise: 'p44c-fn-count', code: '      signedCount.value = signedCount.value + 1;', ann: '计数加一：账在父组件里更新', say: '这一行：签收计数加一。子组件的函数碰不到这个数，只有父组件自己能改。' },
-                            { revise: 'p44c-return', code: '    return { waybill, signedCount, onSign };', ann: 'return 里带上 onSign，模板的 @sign 才接得到', say: '回到 return 这一行，把 onSign 也交出去，模板上的 @sign="onSign" 才接得到。' }
+                            { revise: 'p44c-fn-count', code: '      signedCount.value = signedCount.value + 1;', ann: '计数加一：账在父组件里更新', say: '这一行：签收计数加一。子组件的函数碰不到这个数，只有父组件自己能改。' }
                         ],
-                        recap: ['状态和计数都由父组件改', 'onSign 的函数体补回了父组件', 'return 里加上了 onSign'],
+                        recap: ['状态和计数都由父组件改', 'onSign 的函数体补回了父组件', 'onSign 早在声明时就 return 了'],
                         outro: '处理函数写好了，但模板还没接。下一步回到模板，先把卡片挂上，再补事件监听。'
                     },
                     {
@@ -1883,11 +1882,11 @@ window.STUDY_SECTIONS['p4-4'] = {
                             { region: 'js', id: 'p44-fn-count', code: '      // 签收总数加一', cls: 'i3', say: '签收总数加一的占位。' },
                             { region: 'js', id: 'p44-fn-log', code: '      // 留一条操作记录', cls: 'i3', say: '留记录的占位。' },
                             { region: 'js', code: '    }', cls: 'i2', say: '' },
-                            { region: 'js', id: 'p44-return', code: '    return { waybills, signedCount, log };', cls: 'i2', say: '先把数据交出去；onSign 等补完再加进 return。' },
+                            { region: 'js', code: '    return { waybills, signedCount, log, onSign };', cls: 'i2', say: '函数声明好就一起交出去：数据和 onSign 都进 return，模板上的 @sign="onSign" 才接得到。' },
                             { region: 'js', code: '  }', cls: 'i1', say: '' },
                             { region: 'js', code: '});', say: '' }
                         ],
-                        recap: ['运单数据和账都在父组件', 'onSign 先搭好空架子', 'return 暂时还没交出 onSign'],
+                        recap: ['运单数据和账都在父组件', 'onSign 先搭好空架子', 'onSign 已经随 return 交出去'],
                         outro: '父组件的骨架和数据好了。接下来写子组件：它怎么把「这一单签收了」连同运单号发出去？'
                     },
                     {
@@ -1913,15 +1912,14 @@ window.STUDY_SECTIONS['p4-4'] = {
                     },
                     {
                         title: '回到父组件：写好 onSign 函数体',
-                        intro: '回到父组件刚才留空的几行，把收到运单号后的记账逻辑补上，并把 onSign 加进 return。',
+                        intro: '回到父组件刚才留空的几行，把收到运单号后的记账逻辑补上。',
                         lines: [
                             { revise: 'p44-fn-find', code: '      const target = waybills.value.find(function (item) { return item.no === no; });', ann: '用运单号找到对应的那条数据', say: '回到占位那一行：用子组件报上来的运单号，找到对应的运单。' },
                             { revise: 'p44-fn-status', code: "      if (target) target.status = '已签收';", ann: '状态由父组件改', say: '这一行补上：改运单状态。' },
                             { revise: 'p44-fn-count', code: '      signedCount.value = signedCount.value + 1;', ann: '签收总数加一：账在父组件里更新', say: '这一行补上：签收总数加一。' },
-                            { revise: 'p44-fn-log', code: "      log.value = '收到 ' + no + ' 要签收';", ann: '操作记录也由父组件留', say: '最后一行补上：留操作记录。' },
-                            { revise: 'p44-return', code: '    return { waybills, signedCount, log, onSign };', ann: 'return 里要带上 onSign，模板的 @sign 才接得到', say: '回到 return 这一行，把 onSign 也交出去，模板上的 @sign="onSign" 才接得到。' }
+                            { revise: 'p44-fn-log', code: "      log.value = '收到 ' + no + ' 要签收';", ann: '操作记录也由父组件留', say: '最后一行补上：留操作记录。' }
                         ],
-                        recap: ['onSign 用参数 no 定位运单', '状态、总数、记录都由父组件改', 'return 里加上了 onSign'],
+                        recap: ['onSign 用参数 no 定位运单', '状态、总数、记录都由父组件改', 'onSign 早在声明时就 return 了'],
                         outro: '处理函数写好了，但模板还没监听。下一步回到模板用 @sign 接上。'
                     },
                     {
