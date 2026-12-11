@@ -1669,7 +1669,7 @@ function buildP44Demo() {
         '    <div class="wb-no">运单号 {{ waybill.no }}</div>',
         '    <div class="wb-name">收件人 {{ waybill.name }}</div>',
         "    <span class=\"status\" :class=\"{ done: waybill.status === '已签收' }\">{{ waybill.status }}</span>",
-        '    <button class="sign-btn" @click="onSign">签收</button>',
+        '    <button class="sign-btn" @click="onSignClick">签收</button>',
         '  </div>',
         '</template>'
     ].join('\n');
@@ -1697,10 +1697,10 @@ function buildP44Demo() {
         "  emits: ['sign'],",
         "  template: '#p44-card-tpl',",
         '  setup(props, context) {',
-        '    function onSign() {',
+        '    function onSignClick() {',
         "      context.emit('sign', props.waybill.no);",
         '    }',
-        '    return { onSign };',
+        '    return { onSignClick };',
         '  }',
         '};',
         "app.component('waybill-card', WaybillCard);",
@@ -1723,7 +1723,7 @@ function buildP44CountDemo() {
         '    <div class="wb-no">运单号 {{ waybill.no }}</div>',
         '    <div class="wb-name">收件人 {{ waybill.name }}</div>',
         "    <span class=\"status\" :class=\"{ done: waybill.status === '已签收' }\">{{ waybill.status }}</span>",
-        '    <button class="sign-btn" @click="onSign">签收</button>',
+        '    <button class="sign-btn" @click="onSignClick">签收</button>',
         '  </div>',
         '</template>'
     ].join('\n');
@@ -1744,10 +1744,10 @@ function buildP44CountDemo() {
         "  emits: ['sign'],",
         "  template: '#p44-card-tpl',",
         '  setup(props, context) {',
-        '    function onSign() {',
+        '    function onSignClick() {',
         "      context.emit('sign');",
         '    }',
-        '    return { onSign };',
+        '    return { onSignClick };',
         '  }',
         '};',
         "app.component('waybill-card', WaybillCard);",
@@ -1768,7 +1768,7 @@ window.STUDY_SECTIONS['p4-4'] = {
                 welcome: '先看最简单的情况：子组件点签收，把「有人签收了」告诉父组件，父组件把签收计数加一。',
                 skeleton: {
                     htmlTop: ['<div id="app">', '  <h1>运单签收</h1>', '  <p class="sub">子组件发事件，父组件计数</p>', '  <p class="kpi">今日已签收：{{ signedCount }} 单</p>'],
-                    htmlBottom: ['</div>', '', '<template id="p44-card-tpl">', '  <div class="wb">', '    <div class="wb-no">运单号 {{ waybill.no }}</div>', '    <div class="wb-name">收件人 {{ waybill.name }}</div>', "    <span class=\"status\" :class=\"{ done: waybill.status === '已签收' }\">{{ waybill.status }}</span>", '    <button class="sign-btn" @click="onSign">签收</button>', '  </div>', '</template>'].join('\n'),
+                    htmlBottom: ['</div>', '', '<template id="p44-card-tpl">', '  <div class="wb">', '    <div class="wb-no">运单号 {{ waybill.no }}</div>', '    <div class="wb-name">收件人 {{ waybill.name }}</div>', "    <span class=\"status\" :class=\"{ done: waybill.status === '已签收' }\">{{ waybill.status }}</span>", '    <button class="sign-btn" @click="onSignClick">签收</button>', '  </div>', '</template>'].join('\n'),
                     jsTop: ['<script src="vue.global.js"></script>', '<script>', 'const { createApp, ref } = Vue;'],
                     jsBottom: '</script>'
                 },
@@ -1802,10 +1802,10 @@ window.STUDY_SECTIONS['p4-4'] = {
                             { region: 'js', code: "  emits: ['sign'],", cls: 'i1', ann: '声明：这个组件会发一个 sign 事件', say: '先声明它会发 sign 事件，外面才知道该听什么。' },
                             { region: 'js', code: "  template: '#p44-card-tpl',", cls: 'i1', ann: '卡片结构写在页面里的 template 标签', say: '模板引用页面上写好的卡片结构。' },
                             { region: 'js', code: '  setup(props, context) {', cls: 'i1', ann: '第一个参数 props 接父组件传进来的数据（这个函数体没用到它，但位置固定要占着）；第二个参数 context 是上下文对象，emit 就装在它身上，靠它向父组件发事件', say: '' },
-                            { region: 'js', code: '    function onSign() {', cls: 'i2', say: '' },
+                            { region: 'js', code: '    function onSignClick() {', cls: 'i2', say: '这个 onSignClick 就是卡片模板里按钮 @click 要调的函数，它只负责把事件发出去。' },
                             { region: 'js', code: "      context.emit('sign');", cls: 'i3', ann: '点击时把事件发出去', say: 'emit 括号里写事件名 sign。父组件收到后，就知道有人签收了。' },
                             { region: 'js', code: '    }', cls: 'i2', say: '' },
-                            { region: 'js', code: '    return { onSign };', cls: 'i2', say: '' },
+                            { region: 'js', code: '    return { onSignClick };', cls: 'i2', say: '把它交出去，模板里的 @click="onSignClick" 才找得到。' },
                             { region: 'js', code: '  }', cls: 'i1', say: '' },
                             { region: 'js', code: '};', say: '' },
                             { region: 'js', code: "app.component('waybill-card', WaybillCard);", cls: 'i1', say: '注册组件。' },
@@ -1840,7 +1840,7 @@ window.STUDY_SECTIONS['p4-4'] = {
                             { replace: 'p44c-card', region: 'tags', lang: 'html', code: '  <waybill-card :waybill="waybill" @sign="onSign"></waybill-card>', ann: '@sign 监听子组件发来的 sign 事件', say: '只补这一处：@sign 监听子组件 emit 出来的 sign 事件，onSign 是父组件里写好的处理函数。' }
                         ],
                         recap: ['@事件名 接住子组件的事件', '监听和处理函数都在父组件', '计数由父组件自己更新'],
-                        outro: '点「运行看看」：点签收，计数加一。注意看卡片——它还是「待签收」，因为父组件只收到「有人签收了」，不知道是哪一单。'
+                        outro: '点「运行看看」：点签收，计数加一。注意看卡片——它还是「待签收」，因为父组件只收到「有人签收了」，不知道是哪一单。另外，子组件的 onSignClick 和父组件的 onSign 是两个不同的函数，名字不同是为了让职责一眼看清；实际开发为了省事，两边都叫 onSign 也行，互不影响。'
                     }
                 ]
             }
@@ -1855,7 +1855,7 @@ window.STUDY_SECTIONS['p4-4'] = {
                 welcome: '上一个技能点里，子组件只报了「有人签收了」，父组件不知道是哪一单，卡片状态改不了。这一节让子组件把运单号一起报上去：父组件收到后就能改这一单状态、总数加一、留一条记录。',
                 skeleton: {
                     htmlTop: ['<div id="app">', '  <h1>运单签收</h1>', '  <p class="sub">子组件发事件，父组件记账</p>', '  <p class="kpi">今日已签收：{{ signedCount }} 单</p>', '  <p class="log">操作记录：{{ log || \'（还没有操作）\' }}</p>'],
-                    htmlBottom: ['</div>', '', '<template id="p44-card-tpl">', '  <div class="wb">', '    <div class="wb-no">运单号 {{ waybill.no }}</div>', '    <div class="wb-name">收件人 {{ waybill.name }}</div>', "    <span class=\"status\" :class=\"{ done: waybill.status === '已签收' }\">{{ waybill.status }}</span>", '    <button class="sign-btn" @click="onSign">签收</button>', '  </div>', '</template>'].join('\n'),
+                    htmlBottom: ['</div>', '', '<template id="p44-card-tpl">', '  <div class="wb">', '    <div class="wb-no">运单号 {{ waybill.no }}</div>', '    <div class="wb-name">收件人 {{ waybill.name }}</div>', "    <span class=\"status\" :class=\"{ done: waybill.status === '已签收' }\">{{ waybill.status }}</span>", '    <button class="sign-btn" @click="onSignClick">签收</button>', '  </div>', '</template>'].join('\n'),
                     jsTop: ['<script src="vue.global.js"></script>', '<script>', 'const { createApp, ref } = Vue;'],
                     jsBottom: '</script>'
                 },
@@ -1896,10 +1896,10 @@ window.STUDY_SECTIONS['p4-4'] = {
                             { region: 'js', code: "  emits: ['sign'],", cls: 'i1', ann: '声明：这个组件会发一个叫 sign 的事件', say: '先声明它会发 sign 事件。' },
                             { region: 'js', code: "  template: '#p44-card-tpl',", cls: 'i1', say: '模板引用页面上写好的卡片结构。' },
                             { region: 'js', code: '  setup(props, context) {', cls: 'i1', say: '' },
-                            { region: 'js', code: '    function onSign() {', cls: 'i2', say: '' },
+                            { region: 'js', code: '    function onSignClick() {', cls: 'i2', say: '这个 onSignClick 就是卡片模板里按钮 @click 要调的函数。' },
                             { region: 'js', code: "      context.emit('sign', props.waybill.no);", cls: 'i3', ann: '事件名 + 运单号：父组件才拿得到是哪一单', say: '和上一个技能点的区别就在这：emit 的第二个参数把运单号一起报上去，父组件才知道是哪一单。' },
                             { region: 'js', code: '    }', cls: 'i2', say: '' },
-                            { region: 'js', code: '    return { onSign };', cls: 'i2', say: '' },
+                            { region: 'js', code: '    return { onSignClick };', cls: 'i2', say: '交出去，模板里的 @click="onSignClick" 才找得到。' },
                             { region: 'js', code: '  }', cls: 'i1', say: '' },
                             { region: 'js', code: '};', say: '' },
                             { region: 'js', code: "app.component('waybill-card', WaybillCard);", cls: 'i1', say: '注册组件。' },
