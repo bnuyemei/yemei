@@ -11,7 +11,7 @@
     .extend-shot { margin: 0; display: flex; flex-direction: column; gap: 6px; }
     @media (max-width: 760px) { .extend-shots { grid-template-columns: 1fr; } }
 </style>
-  <script type="module" crossorigin src="/assets/extend-B7fGPoed.js"></script>
+  <script type="module" crossorigin src="/assets/extend-B-chhnx5.js"></script>
   <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-B5Qt9EMX.js">
   <link rel="modulepreload" crossorigin href="/assets/fab-drag-DYyxxy4e.js">
   <link rel="modulepreload" crossorigin href="/assets/track-QNYwSziz.js">
@@ -351,7 +351,58 @@ const PickupCard = {
             </details>
         </article>
 
+        <!-- ============ 拓学 · 快递柜格口开柜（子向父通信） ============ -->
+        <article class="extend-card" data-section="p4-4">
+            <img class="extend-preview" src="images/extend-p4-4-locker.png?v=1" alt="快递柜格口开柜效果预览">
+
+            <h3>拓学 · 快递柜格口开柜<span class="lv">⭐⭐⭐</span></h3>
+            <p class="scene">
+                快递柜有三个格口，点「开柜」只开被点的那一个，顶部同时更新开柜次数和最近开柜格口。
+                素材里格口数据、样式和父组件的账都写好了，你要让子组件把格口号报上来，
+                父组件定位到那一个格口再记账。
+            </p>
+            <ul class="extend-tasks">
+                <li data-n="①"><code>声明事件</code>：在 <code>CellCard</code> 里写 <code>emits: ['open']</code></li>
+                <li data-n="②"><code>上报格口号</code>：点击时写 <code>context.emit('open', props.cell.no)</code></li>
+                <li data-n="③"><code>监听事件</code>：父组件写一行 <code>&lt;cell-card v-for="item in cells" :key="item.no" :cell="item" @open="onOpen"&gt;&lt;/cell-card&gt;</code></li>
+                <li data-n="④"><code>父组件记账</code>：<code>onOpen(no)</code> 里用 for 循环按格口号定位，改状态、开柜次数加一、记录最近开柜</li>
+                <li data-n="⑤"><code>按钮隐藏</code>：按钮加 <code>v-if="cell.status !== '已开柜'"</code></li>
+            </ul>
+            <div class="extend-acts">
+                <a class="btn primary" href="materials/extend-p4-4-locker.html" download>下载素材</a>
+            </div>
+            <details class="extend-ans">
+                <summary>查看参考答案</summary>
+<pre>// ① 子组件声明事件
+emits: ['open']
+
+// ② 点击时把格口号报给父组件
+context.emit('open', props.cell.no);
+
+// ③ 父组件 v-for 渲染 + @open 监听
+&lt;cell-card v-for="item in cells" :key="item.no" :cell="item" @open="onOpen"&gt;&lt;/cell-card&gt;
+
+// ④ onOpen 里定位、改状态、记账
+function onOpen(no) {
+    let target = null;
+    for (let i = 0; i &lt; cells.value.length; i++) {
+        if (cells.value[i].no === no) {
+            target = cells.value[i];
+        }
+    }
+    if (target) target.status = '已开柜';
+    openCount.value = openCount.value + 1;
+    lastLog.value = '格口 ' + no;
+}
+
+// ⑤ 已开柜的格口不再显示按钮
+&lt;button class="open-btn" v-if="cell.status !== '已开柜'" @click="onOpenClick"&gt;开柜&lt;/button&gt;</pre>
+            </details>
+        </article>
+
     </div>
+
+    <div class="extend-foot" id="extendFoot">
         <b>交作业前自查三件事：</b>
         ① 页面能跑起来，面单上的数字不再全是 0；
         ② 后写的计算属性里没有把前一个的公式再抄一遍；

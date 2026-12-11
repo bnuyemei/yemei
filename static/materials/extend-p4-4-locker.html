@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>拓学素材 · 快递柜格口开柜</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            background: linear-gradient(135deg, #eaf7f2 0%, #f7fcfa 100%);
+            padding: 24px 16px 40px;
+            color: #3f4a4a;
+        }
+        .wrap { max-width: 420px; margin: 0 auto; }
+        .page-title { text-align: center; margin-bottom: 16px; }
+        .page-title h1 { font-size: 21px; letter-spacing: 1px; }
+        .page-title p { margin-top: 8px; font-size: 13px; color: #6b807b; line-height: 1.8; }
+        .page-title .warn { display: block; margin-top: 8px; font-size: 12px; color: #c0504a; }
+
+        .board {
+            background: #fff; border: 1px solid #dfede8; border-radius: 12px;
+            padding: 12px 16px; margin-bottom: 12px;
+            box-shadow: 0 6px 20px rgba(63, 120, 110, .08);
+        }
+        .board-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #6b807b; line-height: 2.1; }
+        .board-row b { color: #3e8f83; font-size: 15px; }
+        .board-row .log { color: #3f4a4a; font-size: 13px; font-weight: 600; }
+
+        .cells { display: flex; flex-direction: column; gap: 12px; }
+        .cell-card {
+            background: #fff; border: 1px solid #dfede8; border-radius: 12px;
+            padding: 14px 16px; box-shadow: 0 6px 20px rgba(63, 120, 110, .10);
+        }
+        .cell-card .cell-no { font-size: 19px; font-weight: 700; letter-spacing: 1px; color: #2f4a45; }
+        .cell-card .cell-pkg { margin-top: 6px; font-size: 12.5px; color: #6b807b; }
+        .cell-card .cell-status {
+            display: inline-block; margin-top: 9px; font-size: 11.5px; font-weight: 700;
+            padding: 3px 10px; border-radius: 20px; color: #e8574f; background: #fdedeb;
+        }
+        .cell-card.opened { opacity: .6; }
+        .cell-card.opened .cell-status { color: #3e8f83; background: #e4f4ef; }
+        .open-btn {
+            margin-left: 9px; padding: 4px 12px; border: none; border-radius: 7px;
+            background: #3e8f83; color: #fff; font: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer;
+        }
+
+        .tip { margin-top: 14px; font-size: 12px; color: #93a8a3; line-height: 1.8; }
+    </style>
+</head>
+<body>
+    <div class="wrap" id="app">
+        <div class="page-title">
+            <h1>🔐 快递柜格口开柜</h1>
+            <p>三个格口的状态、开柜次数、最近一次开柜记录都在父组件里。<br />
+            要求：子组件只上报「哪个格口要开」，父组件自己改数据。</p>
+            <p class="warn">本文件共 5 处 TODO：声明事件、上报格口号、父组件监听、父组件记账、按钮隐藏。补完保存刷新即可看到效果。</p>
+        </div>
+
+        <div class="board">
+            <div class="board-row"><span>今日开柜次数</span><b>{{ openCount }}</b></div>
+            <div class="board-row"><span>最近开柜</span><span class="log">{{ lastLog || '（还没有开柜）' }}</span></div>
+        </div>
+
+        <div class="cells">
+            <!-- TODO_C 用 v-for 把每个格口都渲染成一张卡，并用 @open 接住子组件报上来的事件 -->
+            <!-- TODO_C_END -->
+        </div>
+
+        <p class="tip">提示：格口数据在父组件的 cells 数组里，子组件只负责发事件，状态、次数、记录都由父组件改。</p>
+    </div>
+
+    <!-- 格口模板：结构已经写好，只留事件和按钮显示的位置给你 -->
+    <template id="cell-card-tpl">
+        <div class="cell-card" :class="{ opened: cell.status === '已开柜' }">
+            <div class="cell-no">{{ cell.no }}</div>
+            <div class="cell-pkg">{{ cell.pkg }}</div>
+            <span class="cell-status">{{ cell.status }}</span>
+            <!-- TODO_E 给按钮加 v-if：格口已开柜就不再显示按钮 -->
+            <button class="open-btn" @click="onOpenClick">开柜</button>
+            <!-- TODO_E_END -->
+        </div>
+    </template>
+
+    <script src="./vue.global.js"></script>
+    <script>
+        if (!window.Vue) {
+            document.write('<script src="../vue.global.js"><\/script>');
+        }
+    </script>
+    <script>
+        const { createApp, ref } = Vue;
+
+        const CellCard = {
+            template: '#cell-card-tpl',
+            props: ['cell'],
+            // TODO_A 在这里声明 open 事件：数组里写 open
+            // TODO_A_END
+            setup(props, context) {
+                function onOpenClick() {
+                    // TODO_B 把格口号报给父组件：context.emit('open', props.cell.no)
+                    // TODO_B_END
+                }
+                return { onOpenClick: onOpenClick };
+            }
+        };
+
+        const app = createApp({
+            setup() {
+                // 父组件持有三个格口，状态和包裹内容都不一样
+                const cells = ref([
+                    { no: 'A-01', pkg: '张明的包裹', status: '待开柜' },
+                    { no: 'A-02', pkg: '李娜的包裹', status: '待开柜' },
+                    { no: 'A-03', pkg: '王芳的包裹', status: '待开柜' }
+                ]);
+                const openCount = ref(0);
+                const lastLog = ref('');
+                function onOpen(no) {
+                    // TODO_D 找到这个格口改成已开柜，开柜次数加一，再记录最近开柜的格口号
+                    // TODO_D_END
+                }
+                return { cells: cells, openCount: openCount, lastLog: lastLog, onOpen: onOpen };
+            }
+        });
+        app.component('cell-card', CellCard);
+        app.mount("#app");
+    </script>
+</body>
+</html>

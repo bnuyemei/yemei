@@ -348,7 +348,58 @@ const PickupCard = {
             </details>
         </article>
 
+        <!-- ============ 拓学 · 快递柜格口开柜（子向父通信） ============ -->
+        <article class="extend-card" data-section="p4-4">
+            <img class="extend-preview" src="images/extend-p4-4-locker.png?v=1" alt="快递柜格口开柜效果预览">
+
+            <h3>拓学 · 快递柜格口开柜<span class="lv">⭐⭐⭐</span></h3>
+            <p class="scene">
+                快递柜有三个格口，点「开柜」只开被点的那一个，顶部同时更新开柜次数和最近开柜格口。
+                素材里格口数据、样式和父组件的账都写好了，你要让子组件把格口号报上来，
+                父组件定位到那一个格口再记账。
+            </p>
+            <ul class="extend-tasks">
+                <li data-n="①"><code>声明事件</code>：在 <code>CellCard</code> 里写 <code>emits: ['open']</code></li>
+                <li data-n="②"><code>上报格口号</code>：点击时写 <code>context.emit('open', props.cell.no)</code></li>
+                <li data-n="③"><code>监听事件</code>：父组件写一行 <code>&lt;cell-card v-for="item in cells" :key="item.no" :cell="item" @open="onOpen"&gt;&lt;/cell-card&gt;</code></li>
+                <li data-n="④"><code>父组件记账</code>：<code>onOpen(no)</code> 里用 for 循环按格口号定位，改状态、开柜次数加一、记录最近开柜</li>
+                <li data-n="⑤"><code>按钮隐藏</code>：按钮加 <code>v-if="cell.status !== '已开柜'"</code></li>
+            </ul>
+            <div class="extend-acts">
+                <a class="btn primary" href="materials/extend-p4-4-locker.html" download>下载素材</a>
+            </div>
+            <details class="extend-ans">
+                <summary>查看参考答案</summary>
+<pre>// ① 子组件声明事件
+emits: ['open']
+
+// ② 点击时把格口号报给父组件
+context.emit('open', props.cell.no);
+
+// ③ 父组件 v-for 渲染 + @open 监听
+&lt;cell-card v-for="item in cells" :key="item.no" :cell="item" @open="onOpen"&gt;&lt;/cell-card&gt;
+
+// ④ onOpen 里定位、改状态、记账
+function onOpen(no) {
+    let target = null;
+    for (let i = 0; i &lt; cells.value.length; i++) {
+        if (cells.value[i].no === no) {
+            target = cells.value[i];
+        }
+    }
+    if (target) target.status = '已开柜';
+    openCount.value = openCount.value + 1;
+    lastLog.value = '格口 ' + no;
+}
+
+// ⑤ 已开柜的格口不再显示按钮
+&lt;button class="open-btn" v-if="cell.status !== '已开柜'" @click="onOpenClick"&gt;开柜&lt;/button&gt;</pre>
+            </details>
+        </article>
+
     </div>
+
+    <div class="extend-foot" id="extendFoot">
         <b>交作业前自查三件事：</b>
         ① 页面能跑起来，面单上的数字不再全是 0；
         ② 后写的计算属性里没有把前一个的公式再抄一遍；
@@ -481,13 +532,30 @@ const PickupCard = {
                     '③ 第三张「已取件」卡片变淡，状态胶囊变灰。';
                 var draft43 = document.getElementById('coachDraft');
                 if (draft43) draft43.placeholder = '有疑问随时问，例如：props 里为什么要写 pkg？';
+            } else if (SECTION_ID === 'p4-4') {
+                pageTitle.textContent = '拓学 · 子向父通信 · 课后拓展任务';
+                brandTitle.innerHTML = '子向父通信 · 课后拓展任务<small>一个进阶任务，做快递柜格口开柜上报</small>';
+                lead.innerHTML =
+                    '本模块是<b>课后拓展</b>，课上只做展示。任务建立在助训的签收状态上报上，' +
+                    '素材里三个格口的数据、样式和父组件的账都已经写好并可以运行。' +
+                    '你要做四件事：子组件声明 <code>emits</code>、点击时用 <code>emit</code> 把格口号报上去、' +
+                    '父组件用一行 <code>v-for</code> 渲染并用 <code>@open</code> 监听、在 <code>onOpen</code> 里按格口号定位后改状态记账。' +
+                    '点哪个格口只开哪个、次数和最近开柜记录都对，就算通关。';
+                var foot44 = document.getElementById('extendFoot');
+                if (foot44) foot44.innerHTML =
+                    '<b>交作业前自查三件事：</b>' +
+                    '① 页面上出现三张格口卡；' +
+                    '② 点 A-01 只有 A-01 变「已开柜」，另外两个不动，开柜次数变 1；' +
+                    '③ 已开柜的格口按钮消失，最近开柜显示刚才点的格口号。';
+                var draft44 = document.getElementById('coachDraft');
+                if (draft44) draft44.placeholder = '有疑问随时问，例如：emit 的第二个参数是什么？';
             } else {
                 /* p3-1 默认文案 */
                 pageTitle.textContent = '拓学 · 计算属性 · 课后拓展任务';
             }
 
             /* 单个任务的 section：提示语里不要再说"两个任务" */
-            if (SECTION_ID === 'p3-3' || SECTION_ID === 'p4-1' || SECTION_ID === 'p4-2' || SECTION_ID === 'p4-3') {
+            if (SECTION_ID === 'p3-3' || SECTION_ID === 'p4-1' || SECTION_ID === 'p4-2' || SECTION_ID === 'p4-3' || SECTION_ID === 'p4-4') {
                 var hintText = document.querySelector('.hint-text');
                 if (hintText) hintText.textContent = '拓学任务不知道从哪下手？点右下角问我，我带你一步一步改。';
             }
@@ -672,6 +740,33 @@ const PickupCard = {
                         }
                     ]
                 }
+            },
+            'p4-4': {
+                1: {
+                    tag: '拓学 · 快递柜格口开柜',
+                    steps: [
+                        {
+                            title: '看清目标',
+                            text: '打开素材，三个格口已经渲染出来了，但点「开柜」没反应——因为子组件还没把事件报给父组件。这一题和助训的签收上报是同一个套路：子组件只发事件，父组件收到后自己改数据、记账。区别是场景换成了快递柜格口。',
+                            pit: '先分清楚：格口数据、开柜次数、最近开柜记录，三样都在父组件手里。'
+                        },
+                        {
+                            title: '声明并发出事件',
+                            text: 'TODO ① 在 CellCard 里写 `emits: [\'open\']`，先登记事件名。TODO ② 在 `onOpenClick` 里写 `context.emit(\'open\', props.cell.no)`：第一个参数是事件名，第二个参数是格口号，父组件要靠它认格口。',
+                            pit: '只写 `emit(\'open\')` 不带格口号，父组件只知道「有人开柜」，不知道开的是哪一个。'
+                        },
+                        {
+                            title: '父组件接住事件',
+                            text: 'TODO ③ 父组件写一行 `<cell-card v-for="item in cells" :key="item.no" :cell="item" @open="onOpen"></cell-card>`。v-for 渲染三个格口，:cell 把当前格口递给卡片，@open 监听子组件发来的事件。',
+                            pit: '@open 的名字要和 emit 的事件名一致；引号里的 onOpen 是父组件的处理函数。'
+                        },
+                        {
+                            title: '定位并记账',
+                            text: 'TODO ④ 在 `onOpen(no)` 里用普通 for 循环逐条比较 `cells.value[i].no === no`，找到 target 后把它改成「已开柜」，再让 openCount 加一、lastLog 记下格口号。TODO ⑤ 给按钮加 `v-if="cell.status !== \'已开柜\'"`，已开柜的格口不再显示按钮。',
+                            pit: '别把整个 cells 都改成已开柜；改状态、次数、记录三行都要写在父组件里，子组件不碰数据。'
+                        }
+                    ]
+                }
             }
         };
 
@@ -753,7 +848,8 @@ const PickupCard = {
                 'p3-3': { max: 1, names: { 1: '拓学 · 草稿自动保存' } },
                 'p4-1': { max: 1, names: { 1: '拓学 · 驿站包裹寄存架' } },
                 'p4-2': { max: 1, names: { 1: '拓学 · 快递柜分区监控' } },
-                'p4-3': { max: 1, names: { 1: '拓学 · 驿站取件码看板' } }
+                'p4-3': { max: 1, names: { 1: '拓学 · 驿站取件码看板' } },
+                'p4-4': { max: 1, names: { 1: '拓学 · 快递柜格口开柜' } }
             }[SECTION_ID] || { max: 2, names: { 1: '拓学一 · 体积重', 2: '拓学二 · 智能识别' } };
             var names = conf.names;
             var max = conf.max;
@@ -850,7 +946,7 @@ const PickupCard = {
         function greet() {
             if (state.booted) return;
             state.booted = true;
-            var bizMap = { 'p3-3': '生命周期', 'p4-1': '组件注册', 'p4-2': '组件切换', 'p4-3': '父向子传值' };
+            var bizMap = { 'p3-3': '生命周期', 'p4-1': '组件注册', 'p4-2': '组件切换', 'p4-3': '父向子传值', 'p4-4': '子向父通信' };
             var biz = bizMap[SECTION_ID] || '计算属性';
             coachSay('同学你好，我是小智老师。这里是「' + biz + '」的答疑间：点下面的序号听单步讲解，或点「演示 4 步」连播；想问什么直接打字。');
         }

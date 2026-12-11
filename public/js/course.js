@@ -56,7 +56,7 @@ const COURSE = [
             },
             {
                 key: 'p4-4', title: '用子向父通信实现签收状态上报', ready: true,
-                modules: { guide: true, assist: true, train: true }
+                modules: { guide: true, assist: true, train: true, extend: true }
             },
             {
                 key: 'p4-5', title: '用双向通信控制弹窗显隐', ready: true,
