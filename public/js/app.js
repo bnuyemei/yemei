@@ -1161,44 +1161,58 @@
                 }
                 const wait = 1200 - (Date.now() - started);
                 if (wait > 0) await sleep(wait);
-                thinking.value = false;
 
-                // 本次提交前在该关的累计停留时长；提交后重新起算下一轮
+                // 先出成绩单：批改结果不依赖后端保存，数据库慢或网络卡时学生也能马上看到反馈
                 const dwellMs = Math.round(currentDwell(lv.no));
-                const resp = await postJSON('/api/submit', {
-                    studentId: student.value.id,
-                    sectionId: SECTION_ID,
-                    moduleNo: lv.no,
-                    passed: result.passed,
-                    codeA: codeA.value,
-                    codeB: codeB.value,
-                    resultDetail: { checks: result.checks, cases: result.cases },
-                    failReason: result.failReason || '',
-                    dwellMs: dwellMs
-                });
-                resetDwell(lv.no);
-
-                let stars = 0;
-                if (resp.ok) {
-                    stars = resp.stars;
-                    applyProgress(resp.progress);
-                } else if (resp.message) {
-                    // 闯关模式下提交了还没解锁的关卡等后端拦截，提示原因
-                    toast(resp.message);
-                }
-
-                messages.value.push({
+                const msg = reactive({
                     role: 'coach',
                     type: 'result',
                     title: result.passed ? '📮 成绩单 · 第 ' + lv.no + ' 关通过' : '📮 成绩单 · 第 ' + lv.no + ' 关还没过',
                     passed: result.passed,
-                    stars: stars,
+                    stars: 0,
                     checks: result.checks || [],
                     cases: result.cases || [],
                     failReason: result.failReason || '',
                     diagnosed: false,
                     diagnosing: false
                 });
+                messages.value.push(msg);
+                scrollBottom();
+
+                // 再保存成绩：最多等 15 秒，避免数据库慢时按钮一直转圈
+                let resp;
+                try {
+                    resp = await Promise.race([
+                        postJSON('/api/submit', {
+                            studentId: student.value.id,
+                            sectionId: SECTION_ID,
+                            moduleNo: lv.no,
+                            passed: result.passed,
+                            codeA: codeA.value,
+                            codeB: codeB.value,
+                            resultDetail: { checks: result.checks, cases: result.cases },
+                            failReason: result.failReason || '',
+                            dwellMs: dwellMs
+                        }),
+                        new Promise(function (resolve) {
+                            setTimeout(function () {
+                                resolve({ ok: false, message: '成绩保存超时，刷新后可在成绩里查看' });
+                            }, 15000);
+                        })
+                    ]);
+                } catch (e) {
+                    resp = { ok: false, message: '成绩保存失败，请检查网络' };
+                }
+                resetDwell(lv.no);
+
+                if (resp.ok) {
+                    msg.stars = resp.stars;
+                    applyProgress(resp.progress);
+                } else if (resp.message) {
+                    // 闯关模式下提交了还没解锁的关卡等后端拦截，提示原因
+                    toast(resp.message);
+                }
+                thinking.value = false;
                 scrollBottom();
 
                 if (result.passed) {
@@ -1210,7 +1224,7 @@
                             ? '恭喜！生命周期三个钩子你都用明白了，onMounted 做事、onUpdated 记变化、onUnmounted 清尾巴！'
                             : SECTION_ID === 'p3-2'
                                 ? '全部通关，侦听器的变化追踪已经掌握了！'
-                                : '六关全部通关，你已经把计算属性用明白了！'));
+                                : '全部通关！「' + SECTION_UI_CUR.name + '」这几关你都掌握了。'));
                 } else {
                     lastResultText = result.failReason || '未通过';
                     failCount[lv.no] = (failCount[lv.no] || 0) + 1;
