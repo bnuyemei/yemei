@@ -264,23 +264,19 @@
                 if (chatEl.value) chatEl.value.scrollTop = chatEl.value.scrollHeight;
             });
         }
-        /* 代码写在哪个面板，就把哪个面板拉到底，学生不用自己拖滚动条 */
-        function boxOf(region) {
-            return (region === 'tags' || region === 'tpl') ? htmlEl : codeEl;
-        }
-        function scrollCode(region) {
-            const box = boxOf(region);
-            nextTick(function () {
-                if (box.value) box.value.scrollTop = box.value.scrollHeight;
-            });
-        }
+        /* 代码面板滚动统一走 scrollCurIntoView / scrollToLid：只保证目标行可见，不强行拉到底 */
         function scrollToLid(lid) {
             nextTick(function () {
                 if (!lid) return;
                 const box = (codeEl.value && codeEl.value.querySelector('[data-lid="' + lid + '"]')) ? codeEl.value : htmlEl.value;
                 if (!box) return;
                 const el = box.querySelector('[data-lid="' + lid + '"]');
-                if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center' });
+                if (!el) return;
+                /* 只滚代码面板内部，不带动整个页面 */
+                const top = el.offsetTop;
+                const h = box.clientHeight;
+                const lineH = el.offsetHeight || 24;
+                box.scrollTop = Math.max(0, top - Math.floor(h / 2) + Math.floor(lineH / 2));
             });
         }
 
@@ -321,7 +317,6 @@
                     anno.textContent = study.ann.text;
                     anno.classList.add('on');
                 });
-                scrollCurIntoView();
             });
         }
 
@@ -421,13 +416,7 @@
                 || study.feed.some(function (it) { return it.kind === 'outro' && it.step === runStep; });
             study.runUnlocked = !!runSt && runLinesDone && runRecapDone && runOutroDone;
             if (!study.runUnlocked) study.previewHtml = '';
-            /* 最近一次写入（行或替换）落在哪块面板，就滚哪块 */
-            let tail = null;
-            for (let i = study.feed.length - 1; i >= 0; i--) {
-                const it = study.feed[i];
-                if (it.kind === 'line' || it.kind === 'replace') { tail = it; break; }
-            }
-            scrollCode(tail ? tail.region : 'js');
+            /* 只重建内容，不动滚动位置：换步、小结、回填时视线停在原处 */
             renderAnno();
         }
 
@@ -469,7 +458,7 @@
                     }
                     item._code = full.slice(0, i);
                     syncEntry(item.lid);
-                    scrollCode(item.region);
+                    scrollCurIntoView();
                 }, 16);
             });
         }
@@ -553,7 +542,6 @@
                     staticEdits[item.lid] = item.code;
                     study.activeLid = item.lid;
                     rebuild();
-                    scrollCode('js');
                     scrollToLid(item.lid);
                     if (item.ann) {
                         study.ann.show = true; study.ann.lid = item.lid;
@@ -612,7 +600,7 @@
                 item._code = '';
                 rebuild();
                 scrollChat();
-                scrollToLid(item.lid);
+                scrollCurIntoView();
                 if (item.ann) {
                     study.ann.show = true; study.ann.lid = item.lid;
                     study.ann.text = item.ann; study.ann.region = item.region;
@@ -632,7 +620,7 @@
             rebuild();
             item._code = '';
             item._say = '';
-            scrollCode(item.region);
+            scrollCurIntoView();
             scrollChat();
             if (item.ann) {
                 study.ann.show = true; study.ann.lid = item.lid;
@@ -659,6 +647,7 @@
             study.activeLid = '';
             clearAnno();
             rebuild();
+            scrollCurIntoView();
             scrollChat();
         }
 
@@ -679,6 +668,7 @@
             study.activeLid = '';
             clearAnno();
             rebuild();
+            scrollCurIntoView();
             scrollChat();
         }
 
