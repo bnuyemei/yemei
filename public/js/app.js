@@ -425,7 +425,8 @@
                     progress.value = { unlocked: 1, stars: {}, attempts: {}, passedCount: 0, totalStars: 0, totalLevels: allLevels.length };
                     return;
                 }
-                const total = sec.totalLevels || allLevels.length;
+                /* 关卡数以前端 levels.js 为准，避免服务端未重启时把 3 关显示成 6 关 */
+                const total = allLevels.length || sec.totalLevels || 0;
                 progress.value = {
                     unlocked: unlockedFromStars(sec.stars || {}, total),
                     stars: sec.stars || {},

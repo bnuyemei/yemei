@@ -148,7 +148,8 @@ function moduleChips(t) {
         }
         if (m.key === 'train' && on && progress) {
             const at = (progress.attemptsBySection || {})[t.key];
-            const totalLv = (at && at.totalLevels) || SECTION_LEVEL_TOTALS[t.key] || 6;
+            /* 关卡数以前端配置为准：服务端进程未重启时仍可能是旧值，不能让它把 3 关显示成 6 关 */
+            const totalLv = SECTION_LEVEL_TOTALS[t.key] || (at && at.totalLevels) || 6;
             extra = ' · ' + (at ? at.passedCount : 0) + '/' + totalLv + ' 关';
         }
         if (m.key === 'assist' && on && progress) {
