@@ -1773,7 +1773,7 @@ window.STUDY_SECTIONS['p4-4'] = {
                     jsBottom: '</script>'
                 },
                 buildDemo: function () { return buildP44CountDemo(); },
-                runAfterStep: 3,
+                runAfterStep: 4,
                 steps: [
                     {
                         title: '先写父组件：运单数据和签收计数',
@@ -1822,13 +1822,22 @@ window.STUDY_SECTIONS['p4-4'] = {
                             { revise: 'p44c-return', code: '    return { waybill, signedCount, onSign };', ann: 'return 里带上 onSign，模板的 @sign 才接得到', say: '回到 return 这一行，把 onSign 也交出去，模板上的 @sign="onSign" 才接得到。' }
                         ],
                         recap: ['onSign 的函数体补回了父组件', 'return 里加上了 onSign', '事件处理函数归父组件'],
-                        outro: '处理函数写好了，但模板还没监听，父组件收不到事件。下一步回到模板用 @sign 接上。'
+                        outro: '处理函数写好了，但模板还没接。下一步回到模板，先把卡片挂上，再补事件监听。'
                     },
                     {
-                        title: '再回到父组件：模板监听 sign',
-                        intro: '回到父组件模板，用 @sign 接住子组件报上来的事件。',
+                        title: '回到父组件模板：先把卡片挂上',
+                        intro: '先做学过的事：用 :waybill 把父组件的运单递给卡片，事件监听留到下一步。',
                         lines: [
-                            { region: 'tags', lang: 'html', code: '  <waybill-card :waybill="waybill" @sign="onSign"></waybill-card>', ann: '@sign 监听子组件的事件', say: '回到父组件模板：把运单递给卡片，同时用 @sign 监听子组件发来的事件。' }
+                            { region: 'tags', lang: 'html', tag: 'p44c-card', code: '  <waybill-card :waybill="waybill"></waybill-card>', ann: ':waybill 把父组件的运单递给卡片', say: '回到父组件模板：先用 :waybill 把这条运单递给卡片，这一步是父向子传值，之前学过。' }
+                        ],
+                        recap: ['卡片先挂进父组件模板', ':waybill 把运单递给子组件', '事件监听还没写'],
+                        outro: '卡片能显示运单了，但子组件点签收发出来的事件父组件还收不到。下一步只补一个 @sign。'
+                    },
+                    {
+                        title: '补上 @sign：接住子组件的事件',
+                        intro: '在卡片标签后面补上 @sign="onSign"，父组件才收得到子组件发来的 sign 事件。',
+                        lines: [
+                            { replace: 'p44c-card', region: 'tags', lang: 'html', code: '  <waybill-card :waybill="waybill" @sign="onSign"></waybill-card>', ann: '@sign 监听子组件发来的 sign 事件', say: '只补这一处：@sign 监听子组件 emit 出来的 sign 事件，onSign 是父组件里写好的处理函数。' }
                         ],
                         recap: ['@事件名 接住子组件的事件', '监听和处理函数都在父组件', '计数由父组件自己更新'],
                         outro: '点「运行看看」：点签收，计数加一。注意看卡片——它还是「待签收」，因为父组件只收到「有人签收了」，不知道是哪一单。'
