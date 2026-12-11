@@ -51,6 +51,16 @@
             component: true,
             forceChallenge: true,
             forceChallengeNote: '必须使用闯关模式：先把数据传进去，再渲染列表。'
+        },
+        'p4-4': {
+            name: '子向父通信',
+            biz: '签收状态上报',
+            propLabel: '本关要写的代码',
+            propTip: '（emits 声明 / emit 发事件 / @sign 监听 / 父组件记账）',
+            todoLabel: '事件代码',
+            component: true,
+            forceChallenge: true,
+            forceChallengeNote: '必须使用闯关模式：先会发事件，再让事件带上运单号，最后补齐业务账。'
         }
     };
     const SECTION_UI_CUR = SECTION_UI[SECTION_ID] || SECTION_UI['p3-1'];
@@ -961,6 +971,10 @@
                 // 生命周期第 2 关：onUpdated 死循环是难点，布置任务后单独高亮提示
                 if (SECTION_ID === 'p3-3' && no === 2) {
                     pushTip('🔥 本关难点提示：lastCount 不能省', '这一关最容易踩的坑：在 onUpdated 里直接给 updateCount 加 1，会把你自己的这次更新再次触发，形成死循环，计数器一下子跳到 100。\n\n破解办法：在 onUpdated 外面用 let 记住「上一次的件数」lastCount。每次进来先判断件数有没有真的变化——没变就直接 return，变了才更新记事本并 +1。\n\n一句话：lastCount 是拿来「对暗号」的记事本，删掉它就会死循环，所以不能省。');
+                }
+                // 子向父第 2 关：带参 emit 是本节的难点，布置任务后单独高亮提示
+                if (SECTION_ID === 'p4-4' && no === 2) {
+                    pushTip('🔥 本关难点提示：emit 的第二个参数', '两张卡摆在页面上，子组件如果只报「有人签收了」，父组件根本不知道改哪一张。\n\n关键写法：子组件发事件时把运单号一起带上——context.emit("sign", props.waybill.no)；父组件的处理函数写成 onSign(no) 接住这个号，再用 for 循环一条一条比对 waybills.value[i].no === no，找到那一条才改它的状态。\n\n判分会真的点第一张、再点第二张：只改被点的那一张、另一张不动，才算过。只改状态不计数也过不了。');
                 }
             }
 

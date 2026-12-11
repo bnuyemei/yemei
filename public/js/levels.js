@@ -2529,13 +2529,557 @@ const P4_3_LEVELS = [
     }
 ];
 
+/* ==================== p4-4：子向父通信（签收状态上报） ====================
+ * 认知链：子组件声明 emits → 点击时 emit 发事件 → 父组件 @事件名 监听
+ *        → 父组件收到后改自己的数据（带参时先用运单号定位）
+ * 组件关卡判分只看真实挂载后点击产生的 DOM 变化，不比对源码写法。
+ */
+const P4_4_LEVELS = [
+    {
+        no: 1,
+        title: '把签收事件发出来',
+        kind: 'component',
+        file: 'p4-4-1.html',
+        targetSrc: '/previews/p4-4-module1.html',
+        prop: 'sign',
+        holeTip: '子组件声明 emits（TODO_A）、点击时 context.emit 发事件（TODO_B）、父组件标签 @sign 监听（TODO_C）、onSign 里改状态并计数（TODO_D）',
+        codeTemplate: `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <title>第 1 关 · 把签收事件发出来</title>
+    <style>
+        body { font-family: "Microsoft YaHei", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 14px; }
+        .wrap { max-width: 480px; margin: 0 auto; }
+        .panel { background: #fff; border: 1px solid #DFEDE8; border-radius: 10px; padding: 14px 16px; }
+        .panel h3 { font-size: 12.5px; color: #3E8F83; letter-spacing: 1px; margin-bottom: 10px; }
+        .kpi { padding: 9px 12px; background: #FBFEFD; border: 1px solid #DFEDE8; border-radius: 9px; font-size: 12px; color: #6B807B; margin-bottom: 10px; }
+        .kpi b { font-size: 16px; color: #3E8F83; margin: 0 2px; }
+        .cards { display: flex; flex-direction: column; gap: 10px; }
+        .waybill-card { border: 1px solid #DFEDE8; border-radius: 9px; padding: 12px 14px; background: #FBFEFD; }
+        .waybill-card .no { font-size: 12px; color: #93A8A3; margin-bottom: 6px; }
+        .waybill-card .name { font-size: 14px; font-weight: 700; }
+        .waybill-card .status { display: inline-block; font-size: 11px; font-weight: 700; color: #E8574F; background: #FDEDEB; border-radius: 20px; padding: 3px 10px; margin-top: 8px; }
+        .waybill-card .status.done { color: #3E8F83; background: #E4F4EF; }
+        .sign-btn { margin-left: 10px; padding: 4px 11px; border: none; border-radius: 7px; background: #3E8F83; color: #fff; font: inherit; font-size: 11.5px; cursor: pointer; }
+        .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 8px; }
+    </style>
+</head>
+<body>
+    <div class="wrap" id="app">
+        <div class="panel">
+            <h3>今日运单 · 签收</h3>
+            <p class="kpi">今日已签收：<b>{{ signedCount }}</b> 单</p>
+            <div class="cards">
+                <!-- TODO_C 把运单递给卡片，并用 @sign 接住子组件发来的事件 -->
+                <!-- TODO_C_END -->
+            </div>
+            <p class="tip">卡片只负责发「有人签收了」，状态和计数都由父组件改。</p>
+        </div>
+    </div>
+
+    <template id="waybill-card-tpl">
+        <div class="waybill-card">
+            <div class="no">运单号 {{ waybill.no }}</div>
+            <div class="name">收件人 {{ waybill.name }}</div>
+            <span class="status" :class="{ done: waybill.status === '已签收' }">{{ waybill.status }}</span>
+            <button class="sign-btn" @click="onSignClick">签收</button>
+        </div>
+    </template>
+
+    <!-- vue.global.js 与本文件放在同一目录时，把路径改成 ./vue.global.js -->
+    <script src="../vue.global.js"><\/script>
+    <script>
+        const { createApp, ref } = Vue;
+
+        const WaybillCard = {
+            template: '#waybill-card-tpl',
+            props: ['waybill'],
+            // TODO_A 声明这个组件会发出一个叫 sign 的事件
+            // TODO_A_END
+            setup(props, context) {
+                function onSignClick() {
+                    // TODO_B 把 sign 事件发出去
+                    // TODO_B_END
+                }
+                return { onSignClick: onSignClick };
+            }
+        };
+
+        const app = createApp({
+            setup() {
+                const waybill = ref({ no: 'WX20261201001', name: '张明', status: '待签收' });
+                const signedCount = ref(0);
+                function onSign() {
+                    // TODO_D 把运单改成已签收，再让签收计数加一
+                    // TODO_D_END
+                }
+                return { waybill: waybill, signedCount: signedCount, onSign: onSign };
+            }
+        });
+        app.component('waybill-card', WaybillCard);
+        app.mount("#app");
+    <\/script>
+</body>
+</html>`,
+        goal: '子组件被点击时把「有人签收了」报给父组件，父组件收到后把这张运单改成已签收，并让签收计数加一',
+        points: [
+            "TODO_A：子组件里写 emits: ['sign']，先登记这个事件名",
+            "TODO_B：onSignClick 里写 context.emit('sign')，点击时把事件发出去",
+            'TODO_C：父组件模板写 <waybill-card :waybill="waybill" @sign="onSign"></waybill-card>，@sign 负责监听',
+            "TODO_D：onSign 里写 waybill.value.status = '已签收'，再让 signedCount 加一",
+            '不用改：卡片模板和运单数据已经写好了'
+        ],
+        hints: {
+            1: "这一关打通「发—接—改」三步：① 子组件 emits 里登记 sign；② 点击函数里 context.emit('sign') 把事件发出去；③ 父组件标签用 @sign=\"onSign\" 监听；④ onSign 里改状态、加计数。四个位置缺一个，点签收都不会有反应。",
+            2: "子组件：\nemits: ['sign']\n\nfunction onSignClick() {\n    context.emit('sign');\n}\n\n父组件模板：\n<waybill-card :waybill=\"waybill\" @sign=\"onSign\"></waybill-card>\n\nonSign：\nwaybill.value.status = '已签收';\nsignedCount.value = signedCount.value + 1;",
+            3: "完整写法：\n\nconst WaybillCard = {\n    template: '#waybill-card-tpl',\n    props: ['waybill'],\n    emits: ['sign'],\n    setup(props, context) {\n        function onSignClick() {\n            context.emit('sign');\n        }\n        return { onSignClick: onSignClick };\n    }\n};\n\n父组件模板：\n<waybill-card :waybill=\"waybill\" @sign=\"onSign\"></waybill-card>\n\nfunction onSign() {\n    waybill.value.status = '已签收';\n    signedCount.value = signedCount.value + 1;\n}"
+        },
+        check: async function (win, doc, tick) {
+            const checks = [];
+            const cards = function () { return doc.querySelectorAll('.waybill-card'); };
+            const cardAt = function (i) { return cards()[i] || null; };
+            const statusOf = function (i) {
+                const c = cardAt(i);
+                const s = c ? c.querySelector('.status') : null;
+                return s ? s.textContent : '';
+            };
+            const kpiText = function () {
+                const el = doc.querySelector('.kpi');
+                return el ? el.textContent : '';
+            };
+            const countNow = function () {
+                const m = kpiText().match(/(\d+)/);
+                return m ? Number(m[1]) : -1;
+            };
+            const buttonAt = function (i) {
+                const c = cardAt(i);
+                return c ? c.querySelector('.sign-btn') : null;
+            };
+
+            const n = cards().length;
+            checks.push({
+                name: '渲染出 1 张运单卡',
+                ok: n === 1,
+                detail: n === 1 ? '卡片已出现' : (n === 0 ? '一张卡都没有：先看 TODO_C 有没有写组件标签' : '现在有 ' + n + ' 张，本关只需要一张')
+            });
+            checks.push({
+                name: '初始是待签收、计数 0',
+                ok: n === 1 && statusOf(0).indexOf('待签收') !== -1 && countNow() === 0,
+                detail: n === 1 && statusOf(0).indexOf('待签收') !== -1 && countNow() === 0
+                    ? '初始状态正确'
+                    : '初始应是「待签收」、计数 0；现在状态：' + (statusOf(0) || '空') + '，计数：' + countNow()
+            });
+
+            const btn = buttonAt(0);
+            checks.push({
+                name: '卡片上有签收按钮',
+                ok: !!btn,
+                detail: btn ? '找到签收按钮' : '没找到 .sign-btn：检查卡片模板有没有被改动'
+            });
+
+            if (btn) {
+                btn.click();
+                await tick();
+            }
+            checks.push({
+                name: '点签收后卡片变「已签收」',
+                ok: statusOf(0).indexOf('已签收') !== -1,
+                detail: statusOf(0).indexOf('已签收') !== -1 ? '状态已改变' : '状态没变：检查 TODO_B 的 emit 和 TODO_D 的改状态'
+            });
+            checks.push({
+                name: '点签收后计数变 1',
+                ok: countNow() === 1,
+                detail: countNow() === 1 ? '计数已加一' : '计数还是 ' + countNow() + '：检查 TODO_D 里 signedCount 有没有加一'
+            });
+            return { checks: checks };
+        }
+    },
+    {
+        no: 2,
+        title: '告诉父组件是哪一单',
+        kind: 'component',
+        file: 'p4-4-2.html',
+        targetSrc: '/previews/p4-4-module2.html',
+        prop: 'no',
+        holeTip: '子组件声明 emits（TODO_A）、emit 时带上运单号（TODO_B）、父组件 v-for 渲染并 @sign 监听（TODO_C）、onSign(no) 里用 for 循环定位并只改这一单（TODO_D）',
+        codeTemplate: `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <title>第 2 关 · 告诉父组件是哪一单</title>
+    <style>
+        body { font-family: "Microsoft YaHei", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 14px; }
+        .wrap { max-width: 480px; margin: 0 auto; }
+        .panel { background: #fff; border: 1px solid #DFEDE8; border-radius: 10px; padding: 14px 16px; }
+        .panel h3 { font-size: 12.5px; color: #3E8F83; letter-spacing: 1px; margin-bottom: 10px; }
+        .kpi { padding: 9px 12px; background: #FBFEFD; border: 1px solid #DFEDE8; border-radius: 9px; font-size: 12px; color: #6B807B; margin-bottom: 10px; }
+        .kpi b { font-size: 16px; color: #3E8F83; margin: 0 2px; }
+        .cards { display: flex; flex-direction: column; gap: 10px; }
+        .waybill-card { border: 1px solid #DFEDE8; border-radius: 9px; padding: 12px 14px; background: #FBFEFD; }
+        .waybill-card .no { font-size: 12px; color: #93A8A3; margin-bottom: 6px; }
+        .waybill-card .name { font-size: 14px; font-weight: 700; }
+        .waybill-card .status { display: inline-block; font-size: 11px; font-weight: 700; color: #E8574F; background: #FDEDEB; border-radius: 20px; padding: 3px 10px; margin-top: 8px; }
+        .waybill-card .status.done { color: #3E8F83; background: #E4F4EF; }
+        .sign-btn { margin-left: 10px; padding: 4px 11px; border: none; border-radius: 7px; background: #3E8F83; color: #fff; font: inherit; font-size: 11.5px; cursor: pointer; }
+        .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 8px; }
+    </style>
+</head>
+<body>
+    <div class="wrap" id="app">
+        <div class="panel">
+            <h3>今日运单 · 签收</h3>
+            <p class="kpi">今日已签收：<b>{{ signedCount }}</b> 单</p>
+            <div class="cards">
+                <!-- TODO_C 用 v-for 把两张运单都渲染成卡片，并用 @sign 接住子组件发来的事件 -->
+                <!-- TODO_C_END -->
+            </div>
+            <p class="tip">点哪张卡，只有那张变已签收；父组件靠子组件报上来的运单号认人。</p>
+        </div>
+    </div>
+
+    <template id="waybill-card-tpl">
+        <div class="waybill-card">
+            <div class="no">运单号 {{ waybill.no }}</div>
+            <div class="name">收件人 {{ waybill.name }}</div>
+            <span class="status" :class="{ done: waybill.status === '已签收' }">{{ waybill.status }}</span>
+            <button class="sign-btn" @click="onSignClick">签收</button>
+        </div>
+    </template>
+
+    <!-- vue.global.js 与本文件放在同一目录时，把路径改成 ./vue.global.js -->
+    <script src="../vue.global.js"><\/script>
+    <script>
+        const { createApp, ref } = Vue;
+
+        const WaybillCard = {
+            template: '#waybill-card-tpl',
+            props: ['waybill'],
+            // TODO_A 声明这个组件会发出一个叫 sign 的事件
+            // TODO_A_END
+            setup(props, context) {
+                function onSignClick() {
+                    // TODO_B 把 sign 事件发出去，第二个参数带上这条运单的运单号
+                    // TODO_B_END
+                }
+                return { onSignClick: onSignClick };
+            }
+        };
+
+        const app = createApp({
+            setup() {
+                const waybills = ref([
+                    { no: 'WX20261201001', name: '张明', status: '待签收' },
+                    { no: 'WX20261201002', name: '李娜', status: '待签收' }
+                ]);
+                const signedCount = ref(0);
+                function onSign(no) {
+                    // TODO_D 用运单号 no 找到对应的运单，只把这一条改成已签收，再让签收总数加一
+                    // TODO_D_END
+                }
+                return { waybills: waybills, signedCount: signedCount, onSign: onSign };
+            }
+        });
+        app.component('waybill-card', WaybillCard);
+        app.mount("#app");
+    <\/script>
+</body>
+</html>`,
+        goal: '子组件把运单号一起报给父组件，父组件只把被点的那一张改成已签收，另一张保持不动',
+        points: [
+            "TODO_A：子组件里写 emits: ['sign']",
+            "TODO_B：写 context.emit('sign', props.waybill.no)，把运单号作为第二个参数发出去",
+            'TODO_C：父组件模板用 v-for="item in waybills" 渲染两张卡，每条 :waybill="item"、@sign="onSign"',
+            'TODO_D：onSign(no) 里用 for 循环一条条比 waybills.value[i].no === no，找到 target',
+            "找到后只写 target.status = '已签收'，再让 signedCount 加一",
+            '不用改：卡片模板已经写好了'
+        ],
+        hints: {
+            1: "这一关的关键是「认人」：子组件 emit 时把运单号作为第二个参数带上；父组件的处理函数写成 onSign(no) 接住它，再用 for 循环在 waybills 里一条一条比对，找到 no 相等的那一条才改。只报「有人签收了」，父组件就不知道改哪张。",
+            2: "子组件：\ncontext.emit('sign', props.waybill.no);\n\n父组件模板：\n<waybill-card v-for=\"item in waybills\" :key=\"item.no\" :waybill=\"item\" @sign=\"onSign\"></waybill-card>\n\nonSign(no) 里：\nlet target = null;\nfor (let i = 0; i < waybills.value.length; i++) {\n    if (waybills.value[i].no === no) {\n        target = waybills.value[i];\n    }\n}",
+            3: "完整写法：\n\nfunction onSign(no) {\n    let target = null;\n    for (let i = 0; i < waybills.value.length; i++) {\n        if (waybills.value[i].no === no) {\n            target = waybills.value[i];\n        }\n    }\n    if (target) target.status = '已签收';\n    signedCount.value = signedCount.value + 1;\n}\n\n注意：只改 target 这一条，不要动整张列表。"
+        },
+        check: async function (win, doc, tick) {
+            const checks = [];
+            const cards = function () { return doc.querySelectorAll('.waybill-card'); };
+            const cardAt = function (i) { return cards()[i] || null; };
+            const statusOf = function (i) {
+                const c = cardAt(i);
+                const s = c ? c.querySelector('.status') : null;
+                return s ? s.textContent : '';
+            };
+            const kpiText = function () {
+                const el = doc.querySelector('.kpi');
+                return el ? el.textContent : '';
+            };
+            const countNow = function () {
+                const m = kpiText().match(/(\d+)/);
+                return m ? Number(m[1]) : -1;
+            };
+            const buttonAt = function (i) {
+                const c = cardAt(i);
+                return c ? c.querySelector('.sign-btn') : null;
+            };
+
+            const n = cards().length;
+            checks.push({
+                name: '渲染出 2 张运单卡',
+                ok: n === 2,
+                detail: n === 2 ? '两张卡都出现了' : '现在有 ' + n + ' 张：检查 TODO_C 的 v-for 是否循环 waybills'
+            });
+            checks.push({
+                name: '初始两张都是待签收、计数 0',
+                ok: n === 2 && statusOf(0).indexOf('待签收') !== -1 && statusOf(1).indexOf('待签收') !== -1 && countNow() === 0,
+                detail: n === 2 && statusOf(0).indexOf('待签收') !== -1 && statusOf(1).indexOf('待签收') !== -1 && countNow() === 0
+                    ? '初始状态正确'
+                    : '初始应两张都「待签收」、计数 0；现在：' + (statusOf(0) || '空') + ' / ' + (statusOf(1) || '空') + '，计数 ' + countNow()
+            });
+
+            const b0 = buttonAt(0);
+            const b1 = buttonAt(1);
+            checks.push({
+                name: '两张卡上都有签收按钮',
+                ok: !!b0 && !!b1,
+                detail: (!!b0 && !!b1) ? '按钮齐全' : '没找到签收按钮：检查卡片模板有没有被改动'
+            });
+
+            if (b0) {
+                b0.click();
+                await tick();
+            }
+            checks.push({
+                name: '点第 1 张：第 1 张变「已签收」',
+                ok: statusOf(0).indexOf('已签收') !== -1,
+                detail: statusOf(0).indexOf('已签收') !== -1 ? '第 1 张已签收' : '第 1 张没变：检查 emit 有没有带运单号、onSign 有没有改 target 的状态'
+            });
+            checks.push({
+                name: '点第 1 张：第 2 张仍是「待签收」',
+                ok: statusOf(1).indexOf('已签收') === -1 && statusOf(1).indexOf('待签收') !== -1,
+                detail: (statusOf(1).indexOf('已签收') === -1 && statusOf(1).indexOf('待签收') !== -1)
+                    ? '没有改错卡'
+                    : '第 2 张被一起改了：父组件只该改运单号对上的那一条'
+            });
+            checks.push({
+                name: '点第 1 张：计数变 1',
+                ok: countNow() === 1,
+                detail: countNow() === 1 ? '计数已加一' : '计数是 ' + countNow() + '，检查 signedCount 有没有加一'
+            });
+
+            if (b1) {
+                const again = buttonAt(1);
+                if (again) again.click();
+                await tick();
+            }
+            checks.push({
+                name: '再点第 2 张：第 2 张变「已签收」、计数变 2',
+                ok: statusOf(1).indexOf('已签收') !== -1 && countNow() === 2,
+                detail: (statusOf(1).indexOf('已签收') !== -1 && countNow() === 2)
+                    ? '两张都签收，计数正确'
+                    : '第 2 张状态：' + (statusOf(1) || '空') + '，计数：' + countNow() + '；检查运单号是否传对'
+            });
+            return { checks: checks };
+        }
+    },
+    {
+        no: 3,
+        title: '补齐业务账',
+        kind: 'component',
+        file: 'p4-4-3.html',
+        targetSrc: '/previews/p4-4-module3.html',
+        prop: 'log',
+        holeTip: 'emit 带运单号（TODO_B）、v-for 渲染并 @sign 监听（TODO_C）、onSign 里定位+改状态+计数+记录（TODO_D）、按钮加 v-if 已签收就隐藏（TODO_E）',
+        codeTemplate: `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <title>第 3 关 · 补齐业务账</title>
+    <style>
+        body { font-family: "Microsoft YaHei", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 14px; }
+        .wrap { max-width: 480px; margin: 0 auto; }
+        .panel { background: #fff; border: 1px solid #DFEDE8; border-radius: 10px; padding: 14px 16px; }
+        .panel h3 { font-size: 12.5px; color: #3E8F83; letter-spacing: 1px; margin-bottom: 10px; }
+        .kpi { padding: 9px 12px; background: #FBFEFD; border: 1px solid #DFEDE8; border-radius: 9px; font-size: 12px; color: #6B807B; margin-bottom: 8px; }
+        .kpi b { font-size: 16px; color: #3E8F83; margin: 0 2px; }
+        .log { padding: 9px 12px; background: #FBFEFD; border: 1px dashed #DFEDE8; border-radius: 9px; font-size: 12px; color: #93A8A3; margin-bottom: 10px; }
+        .cards { display: flex; flex-direction: column; gap: 10px; }
+        .waybill-card { border: 1px solid #DFEDE8; border-radius: 9px; padding: 12px 14px; background: #FBFEFD; }
+        .waybill-card .no { font-size: 12px; color: #93A8A3; margin-bottom: 6px; }
+        .waybill-card .name { font-size: 14px; font-weight: 700; }
+        .waybill-card .status { display: inline-block; font-size: 11px; font-weight: 700; color: #E8574F; background: #FDEDEB; border-radius: 20px; padding: 3px 10px; margin-top: 8px; }
+        .waybill-card .status.done { color: #3E8F83; background: #E4F4EF; }
+        .sign-btn { margin-left: 10px; padding: 4px 11px; border: none; border-radius: 7px; background: #3E8F83; color: #fff; font: inherit; font-size: 11.5px; cursor: pointer; }
+        .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 8px; }
+    </style>
+</head>
+<body>
+    <div class="wrap" id="app">
+        <div class="panel">
+            <h3>今日运单 · 签收</h3>
+            <p class="kpi">今日已签收：<b>{{ signedCount }}</b> 单</p>
+            <p class="log">操作记录：{{ log || '（还没有操作）' }}</p>
+            <div class="cards">
+                <!-- TODO_C 用 v-for 把两张运单都渲染成卡片，并用 @sign 接住子组件发来的事件 -->
+                <!-- TODO_C_END -->
+            </div>
+            <p class="tip">状态、总数、操作记录都由父组件改；已签收的卡不再显示签收按钮。</p>
+        </div>
+    </div>
+
+    <template id="waybill-card-tpl">
+        <div class="waybill-card">
+            <div class="no">运单号 {{ waybill.no }}</div>
+            <div class="name">收件人 {{ waybill.name }}</div>
+            <span class="status" :class="{ done: waybill.status === '已签收' }">{{ waybill.status }}</span>
+            <!-- TODO_E 给按钮加 v-if：运单已签收就不再显示按钮 -->
+            <button class="sign-btn" @click="onSignClick">签收</button>
+            <!-- TODO_E_END -->
+        </div>
+    </template>
+
+    <!-- vue.global.js 与本文件放在同一目录时，把路径改成 ./vue.global.js -->
+    <script src="../vue.global.js"><\/script>
+    <script>
+        const { createApp, ref } = Vue;
+
+        const WaybillCard = {
+            template: '#waybill-card-tpl',
+            props: ['waybill'],
+            // TODO_A 声明这个组件会发出一个叫 sign 的事件
+            // TODO_A_END
+            setup(props, context) {
+                function onSignClick() {
+                    // TODO_B 把 sign 事件发出去，第二个参数带上这条运单的运单号
+                    // TODO_B_END
+                }
+                return { onSignClick: onSignClick };
+            }
+        };
+
+        const app = createApp({
+            setup() {
+                const waybills = ref([
+                    { no: 'WX20261201001', name: '张明', status: '待签收' },
+                    { no: 'WX20261201002', name: '李娜', status: '待签收' }
+                ]);
+                const signedCount = ref(0);
+                const log = ref('');
+                function onSign(no) {
+                    // TODO_D 找到这一单并改成已签收，签收总数加一，再写一条带运单号的操作记录
+                    // TODO_D_END
+                }
+                return { waybills: waybills, signedCount: signedCount, log: log, onSign: onSign };
+            }
+        });
+        app.component('waybill-card', WaybillCard);
+        app.mount("#app");
+    <\/script>
+</body>
+</html>`,
+        goal: '签收后除了改状态、加总数，还要留一条带运单号的操作记录；已签收的卡片不再显示签收按钮',
+        points: [
+            "TODO_A：子组件里写 emits: ['sign']",
+            "TODO_B：context.emit('sign', props.waybill.no)，把运单号一起发出去",
+            'TODO_C：父组件模板用 v-for 渲染两张卡，每条 :waybill="item"、@sign="onSign"',
+            'TODO_D：onSign(no) 里用 for 循环找到 target，改状态、签收总数加一',
+            "TODO_D：再写 log.value = '收到 ' + no + ' 要签收'，记录里要带上运单号",
+            'TODO_E：给签收按钮加 v-if="waybill.status !== \'已签收\'"，已签收就不再显示',
+            '不用改：卡片结构和运单数据已经写好了'
+        ],
+        hints: {
+            1: "这一关在上一关基础上多两件事：① onSign 里除了改状态、加总数，再更新 log，记录里要出现运单号；② 卡片按钮加 v-if=\"waybill.status !== '已签收'\"，签收后按钮自己消失，防止重复点。",
+            2: "onSign(no) 里：\nlet target = null;\nfor (let i = 0; i < waybills.value.length; i++) {\n    if (waybills.value[i].no === no) {\n        target = waybills.value[i];\n    }\n}\nif (target) target.status = '已签收';\nsignedCount.value = signedCount.value + 1;\nlog.value = '收到 ' + no + ' 要签收';\n\n按钮：\n<button class=\"sign-btn\" v-if=\"waybill.status !== '已签收'\" @click=\"onSignClick\">签收</button>",
+            3: "检查三件事：\n① log 里拼进了 no（运单号）\n② 按钮的 v-if 写的是 !== '已签收'（写反了会让按钮只在签收后才出现）\n③ 状态、总数、记录三行都在 onSign 里，别写到子组件去"
+        },
+        check: async function (win, doc, tick) {
+            const checks = [];
+            const cards = function () { return doc.querySelectorAll('.waybill-card'); };
+            const cardAt = function (i) { return cards()[i] || null; };
+            const statusOf = function (i) {
+                const c = cardAt(i);
+                const s = c ? c.querySelector('.status') : null;
+                return s ? s.textContent : '';
+            };
+            const kpiText = function () {
+                const el = doc.querySelector('.kpi');
+                return el ? el.textContent : '';
+            };
+            const countNow = function () {
+                const m = kpiText().match(/(\d+)/);
+                return m ? Number(m[1]) : -1;
+            };
+            const logText = function () {
+                const el = doc.querySelector('.log');
+                return el ? el.textContent : '';
+            };
+            const buttonAt = function (i) {
+                const c = cardAt(i);
+                return c ? c.querySelector('.sign-btn') : null;
+            };
+
+            const n = cards().length;
+            checks.push({
+                name: '渲染出 2 张运单卡',
+                ok: n === 2,
+                detail: n === 2 ? '两张卡都出现了' : '现在有 ' + n + ' 张：检查 TODO_C 的 v-for'
+            });
+            checks.push({
+                name: '初始计数 0、记录为空',
+                ok: n === 2 && countNow() === 0 && logText().indexOf('还没有操作') !== -1,
+                detail: n === 2 && countNow() === 0 && logText().indexOf('还没有操作') !== -1
+                    ? '初始状态正确'
+                    : '初始应计数 0、记录显示「还没有操作」；现在计数 ' + countNow() + '，记录：' + logText()
+            });
+
+            const b0 = buttonAt(0);
+            const b1 = buttonAt(1);
+            checks.push({
+                name: '两张卡上都有签收按钮',
+                ok: !!b0 && !!b1,
+                detail: (!!b0 && !!b1) ? '按钮齐全' : '没找到签收按钮：检查 TODO_E 的 v-if 是不是写反了'
+            });
+
+            if (b0) {
+                b0.click();
+                await tick();
+            }
+            checks.push({
+                name: '点第 1 张：状态、计数、记录都对',
+                ok: statusOf(0).indexOf('已签收') !== -1 && statusOf(1).indexOf('待签收') !== -1 && countNow() === 1 && logText().indexOf('WX20261201001') !== -1,
+                detail: (statusOf(0).indexOf('已签收') !== -1 && statusOf(1).indexOf('待签收') !== -1 && countNow() === 1 && logText().indexOf('WX20261201001') !== -1)
+                    ? '状态、计数、记录都正确'
+                    : '检查：第 1 张状态 ' + (statusOf(0) || '空') + '，第 2 张 ' + (statusOf(1) || '空') + '，计数 ' + countNow() + '，记录：' + logText()
+            });
+            checks.push({
+                name: '第 1 张签收后按钮消失',
+                ok: !buttonAt(0),
+                detail: !buttonAt(0) ? '按钮已隐藏' : '按钮还在：TODO_E 的 v-if 写成 waybill.status !== \'已签收\''
+            });
+
+            if (b1) {
+                const again = buttonAt(1);
+                if (again) again.click();
+                await tick();
+            }
+            checks.push({
+                name: '再点第 2 张：计数 2、记录更新、按钮消失',
+                ok: statusOf(1).indexOf('已签收') !== -1 && countNow() === 2 && logText().indexOf('WX20261201002') !== -1 && !buttonAt(1),
+                detail: (statusOf(1).indexOf('已签收') !== -1 && countNow() === 2 && logText().indexOf('WX20261201002') !== -1 && !buttonAt(1))
+                    ? '两张都签收，账也记得对'
+                    : '第 2 张状态：' + (statusOf(1) || '空') + '，计数：' + countNow() + '，记录：' + logText()
+            });
+            return { checks: checks };
+        }
+    }
+];
+
 window.LEVELS_BY_SECTION = {
     'p3-1': P3_1_LEVELS,
     'p3-2': P3_2_LEVELS,
     'p3-3': P3_3_LEVELS,
     'p4-1': P4_1_LEVELS,
     'p4-2': P4_2_LEVELS,
-    'p4-3': P4_3_LEVELS
+    'p4-3': P4_3_LEVELS,
+    'p4-4': P4_4_LEVELS
 };
 
 /* 向后兼容：默认指向 p3-1 */
@@ -2576,5 +3120,10 @@ window.LEVEL_TALK = {
     'p4-3': [
         '第 1 关：卡片自己不造数据，数据在父组件。你要做三件事：子组件声明 props 接收 waybill、模板里用 waybill 的字段显示、父组件标签上用 :waybill 把数据递进去。',
         '第 2 关：一条数据变成三条。用 v-for 让同一行标签按数组长度重复，再用 :key 区分每一项、:waybill="item" 把当前这一条交给卡片。'
+    ],
+    'p4-4': [
+        '第 1 关：子组件点签收，得先把「有人签收了」这个事件报给父组件。子组件声明 emits、点击时 emit 发出去、父组件用 @sign 接住，收到后改状态、加计数。',
+        '第 2 关：这是难点。两张卡，光报「有人签收了」不够——得把运单号一起发出去，父组件用 for 循环按运单号找到那一单再改。判分会点两张卡，改错卡就过不了。',
+        '第 3 关：把业务账补齐：签收总数、操作记录都要更新；已经签收的卡按钮要消失，防止重复点。'
     ]
 };

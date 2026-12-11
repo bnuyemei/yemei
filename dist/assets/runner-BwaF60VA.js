@@ -889,7 +889,7 @@ const app = createApp({});
 app.component('waybill-card', WaybillCard);
 app.mount("#app");
 
-根模板：<waybill-card></waybill-card>`},check:async function(e,x,O){const a=[],r=function(){return x.querySelectorAll(".waybill-card")},s=function(E){if(!E)return"";const V=E.querySelector(".status"),Z=V?V.textContent:E.textContent;return Z.indexOf("已签收")!==-1?"已签收":Z.indexOf("待揽收")!==-1?"待揽收":""},f=r().length;a.push({name:"渲染出 1 张运单卡",ok:f===1,detail:f===1?"卡片已出现":f===0?"一张卡都没有：先检查 TODO_E 的注册语句写没写，再看标签写没写":"现在有 "+f+" 张，卡片最外层 class 要用 waybill-card"});const c=s(r()[0]);a.push({name:"状态初始是「待揽收」",ok:c==="待揽收",detail:c?"读到「"+c+"」":"没读到状态文字，检查 .status 那一行"});const b=r()[0],i=b?b.querySelector(".sign-btn")||b.querySelector("button"):null;i&&i.click(),await O();const o=s(r()[0]);let d;o?d="点完读到「"+o+"」":i?d="点完没读到状态文字":d="卡片里没有按钮：按钮上的 v-if 依赖 status，先把模板里的数据名和 setup 补好",a.push({name:"点「确认签收」后变成「已签收」",ok:o==="已签收",detail:d});const v=!!(r()[0]&&r()[0].querySelector(".sign-btn"));return a.push({name:"签收后按钮消失",ok:!v,detail:v?"状态变了但按钮还在，检查模板里按钮那行的 v-if":"按钮已隐藏，签收只能做一次"}),{checks:a}}},{no:2,title:"运单卡组件复用",kind:"component",file:"p4-1-2.html",targetSrc:"/previews/p4-1-module2.html",prop:"waybillCard",holeTip:"根模板里的三个组件标签（TODO_A）",needB:!0,blockKey:"A",codeTemplate:`<!DOCTYPE html>
+根模板：<waybill-card></waybill-card>`},check:async function(e,g,w){const n=[],p=function(){return g.querySelectorAll(".waybill-card")},l=function(m){if(!m)return"";const h=m.querySelector(".status"),S=h?h.textContent:m.textContent;return S.indexOf("已签收")!==-1?"已签收":S.indexOf("待揽收")!==-1?"待揽收":""},a=p().length;n.push({name:"渲染出 1 张运单卡",ok:a===1,detail:a===1?"卡片已出现":a===0?"一张卡都没有：先检查 TODO_E 的注册语句写没写，再看标签写没写":"现在有 "+a+" 张，卡片最外层 class 要用 waybill-card"});const d=l(p()[0]);n.push({name:"状态初始是「待揽收」",ok:d==="待揽收",detail:d?"读到「"+d+"」":"没读到状态文字，检查 .status 那一行"});const r=p()[0],i=r?r.querySelector(".sign-btn")||r.querySelector("button"):null;i&&i.click(),await w();const s=l(p()[0]);let c;s?c="点完读到「"+s+"」":i?c="点完没读到状态文字":c="卡片里没有按钮：按钮上的 v-if 依赖 status，先把模板里的数据名和 setup 补好",n.push({name:"点「确认签收」后变成「已签收」",ok:s==="已签收",detail:c});const u=!!(p()[0]&&p()[0].querySelector(".sign-btn"));return n.push({name:"签收后按钮消失",ok:!u,detail:u?"状态变了但按钮还在，检查模板里按钮那行的 v-if":"按钮已隐藏，签收只能做一次"}),{checks:n}}},{no:2,title:"运单卡组件复用",kind:"component",file:"p4-1-2.html",targetSrc:"/previews/p4-1-module2.html",prop:"waybillCard",holeTip:"根模板里的三个组件标签（TODO_A）",needB:!0,blockKey:"A",codeTemplate:`<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8" />
@@ -963,7 +963,7 @@ app.mount("#app");
     <waybill-card></waybill-card>
 </div>
 
-注意：注册语句 app.component('waybill-card', WaybillCard) 已经写好了，不用再写一遍。`},check:async function(e,x,O){const a=[],r=function(){return x.querySelectorAll(".waybill-card")},s=function(v){if(!v)return"";const E=v.querySelector(".status"),V=E?E.textContent:v.textContent;return V.indexOf("已签收")!==-1?"已签收":V.indexOf("待揽收")!==-1?"待揽收":""},f=r().length;a.push({name:"渲染出 3 张运单卡",ok:f===3,detail:f===3?"三张卡都出现了":"现在有 "+f+" 张，检查 .cards 里的标签写了几行"});const c=[0,1,2].map(function(v){return s(r()[v])});a.push({name:"三张卡初始都是「待揽收」",ok:c.length===3&&c[0]==="待揽收"&&c[1]==="待揽收"&&c[2]==="待揽收",detail:c.join("、")||"没读到状态"});const b=r()[0],i=b?b.querySelector(".sign-btn")||b.querySelector("button"):null;i&&i.click(),await O();const o=[0,1,2].map(function(v){return s(r()[v])});a.push({name:"点第 1 张，只有它变成「已签收」",ok:o[0]==="已签收"&&o[1]==="待揽收"&&o[2]==="待揽收",detail:o.join("、")||"没读到状态"});const d=[0,1,2].map(function(v){const E=r()[v];return!!(E&&E.querySelector(".sign-btn"))});return a.push({name:"只有第 1 张的签收按钮消失",ok:d[0]===!1&&d[1]===!0&&d[2]===!0,detail:d[0]===!1&&d[1]===!0&&d[2]===!0?"第 1 张按钮没了，另两张还在":"三张按钮状态是 "+d.map(function(v){return v?"在":"没了"}).join("、")+"，检查模板里按钮那行的 v-if"}),{checks:a}}},{no:3,title:"组件的注册范围",kind:"component",file:"p4-1-3.html",targetSrc:"/previews/p4-1-module3.html",prop:"waybillList",holeTip:"列表组件的局部注册与模板（TODO_A）、把列表组件注册成标签（TODO_B）、根模板里使用列表标签（TODO_C）",needE:!0,needD:!0,regKey:"B",tagKey:"C",regTip:"在 TODO_B 处把列表组件注册成 waybill-list 标签：app.component('waybill-list', WaybillList);",tagTip:"在根模板「运单列表」下面写一行 <waybill-list></waybill-list>，把列表组件摆到页面上",codeTemplate:`<!DOCTYPE html>
+注意：注册语句 app.component('waybill-card', WaybillCard) 已经写好了，不用再写一遍。`},check:async function(e,g,w){const n=[],p=function(){return g.querySelectorAll(".waybill-card")},l=function(u){if(!u)return"";const m=u.querySelector(".status"),h=m?m.textContent:u.textContent;return h.indexOf("已签收")!==-1?"已签收":h.indexOf("待揽收")!==-1?"待揽收":""},a=p().length;n.push({name:"渲染出 3 张运单卡",ok:a===3,detail:a===3?"三张卡都出现了":"现在有 "+a+" 张，检查 .cards 里的标签写了几行"});const d=[0,1,2].map(function(u){return l(p()[u])});n.push({name:"三张卡初始都是「待揽收」",ok:d.length===3&&d[0]==="待揽收"&&d[1]==="待揽收"&&d[2]==="待揽收",detail:d.join("、")||"没读到状态"});const r=p()[0],i=r?r.querySelector(".sign-btn")||r.querySelector("button"):null;i&&i.click(),await w();const s=[0,1,2].map(function(u){return l(p()[u])});n.push({name:"点第 1 张，只有它变成「已签收」",ok:s[0]==="已签收"&&s[1]==="待揽收"&&s[2]==="待揽收",detail:s.join("、")||"没读到状态"});const c=[0,1,2].map(function(u){const m=p()[u];return!!(m&&m.querySelector(".sign-btn"))});return n.push({name:"只有第 1 张的签收按钮消失",ok:c[0]===!1&&c[1]===!0&&c[2]===!0,detail:c[0]===!1&&c[1]===!0&&c[2]===!0?"第 1 张按钮没了，另两张还在":"三张按钮状态是 "+c.map(function(u){return u?"在":"没了"}).join("、")+"，检查模板里按钮那行的 v-if"}),{checks:n}}},{no:3,title:"组件的注册范围",kind:"component",file:"p4-1-3.html",targetSrc:"/previews/p4-1-module3.html",prop:"waybillList",holeTip:"列表组件的局部注册与模板（TODO_A）、把列表组件注册成标签（TODO_B）、根模板里使用列表标签（TODO_C）",needE:!0,needD:!0,regKey:"B",tagKey:"C",regTip:"在 TODO_B 处把列表组件注册成 waybill-list 标签：app.component('waybill-list', WaybillList);",tagTip:"在根模板「运单列表」下面写一行 <waybill-list></waybill-list>，把列表组件摆到页面上",codeTemplate:`<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8" />
@@ -1073,7 +1073,7 @@ app.component('waybill-list', WaybillList);
 app.mount("#app");
 
 <!-- TODO_C：根模板里用一次列表标签 -->
-<waybill-list></waybill-list>`},check:async function(e,x,O){const a=[],r=x.querySelectorAll(".waybill-list .waybill-card").length;a.push({name:"列表里渲染出 2 张运单卡",ok:r===2,detail:r===2?"两张卡都在列表里":"现在有 "+r+" 张，先看列表组件有没有注册成 waybill-list，再检查局部注册和两个标签"});const s=x.querySelectorAll(".stray .waybill-card").length;return a.push({name:"根组件里那一行标签没有渲染出卡片",ok:s===0,detail:s?"渲染出了 "+s+" 张——说明你把 waybill-card 登记给了整个应用，这一关要的是只登记给列表组件":"没有渲染，符合预期：范围之外用不了"}),{checks:a}}}],ne=[{no:1,title:"重量超限就提醒",prop:"overTip",file:"p3-2-1.html",kind:"watch",codeTemplate:`<!DOCTYPE html>
+<waybill-list></waybill-list>`},check:async function(e,g,w){const n=[],p=g.querySelectorAll(".waybill-list .waybill-card").length;n.push({name:"列表里渲染出 2 张运单卡",ok:p===2,detail:p===2?"两张卡都在列表里":"现在有 "+p+" 张，先看列表组件有没有注册成 waybill-list，再检查局部注册和两个标签"});const l=g.querySelectorAll(".stray .waybill-card").length;return n.push({name:"根组件里那一行标签没有渲染出卡片",ok:l===0,detail:l?"渲染出了 "+l+" 张——说明你把 waybill-card 登记给了整个应用，这一关要的是只登记给列表组件":"没有渲染，符合预期：范围之外用不了"}),{checks:n}}}],ne=[{no:1,title:"重量超限就提醒",prop:"overTip",file:"p3-2-1.html",kind:"watch",codeTemplate:`<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8" />
@@ -1502,7 +1502,7 @@ return { current, tabs, currentComp };
 <component :is="currentComp"></component>
 
 注册：
-app.component('fee-detail', FeeDetail);`},check:async function(e,x,O){const a=[],r=x.querySelectorAll(".tabs button"),s=function(o){return!!x.querySelector(".panel ."+o)},f=function(){return["info","track","fee"].filter(s).length},c=function(o){for(let d=0;d<r.length;d++)if((r[d].textContent||"").indexOf(o)!==-1)return r[d];return null};a.push({name:"标签栏渲染出 3 个按钮",ok:r.length===3,detail:r.length===3?"三个标签都在":"现在有 "+r.length+" 个按钮：检查 tabs 里有没有加费用明细"}),a.push({name:"初始只显示「基本信息」",ok:s("info")&&!s("track")&&!s("fee"),detail:s("info")?"初始面板正确":"初始没有显示基本信息：检查 current 初值是不是 info，以及面板里有没有写 <component :is>"});const b=c("费用明细");b&&b.click(),await O(),a.push({name:"点「费用明细」能切到费用面板",ok:!s("info")&&s("fee"),detail:s("fee")?"已切到费用明细":"点了没切过去：检查 currentComp 是否找到 fee-detail，以及 fee-detail 有没有注册"});const i=c("物流轨迹");return i&&i.click(),await O(),a.push({name:"点「物流轨迹」能切回轨迹",ok:!s("fee")&&s("track"),detail:s("track")?"已切回物流轨迹":"点了没切回：检查 current 是否跟着按钮改变"}),a.push({name:"同一时间只显示一块面板",ok:f()===1,detail:f()===1?"面板互斥正常":"现在同时显示了 "+f()+" 块：切换应该用 <component :is>，不要用 v-if 把多块都放进去"}),{checks:a}}},{no:2,title:"再加一个「电子回单」选项卡",kind:"component",file:"p4-2-2.html",targetSrc:"/previews/p4-2-module2.html",prop:"currentComp",holeTip:"往 tabs 里加「电子回单」（TODO_A）；注册电子回单组件（TODO_E）",needE:!0,regTip:"在 TODO_E 处写 app.component('e-receipt', EReceipt);",codeTemplate:`<!DOCTYPE html>
+app.component('fee-detail', FeeDetail);`},check:async function(e,g,w){const n=[],p=g.querySelectorAll(".tabs button"),l=function(s){return!!g.querySelector(".panel ."+s)},a=function(){return["info","track","fee"].filter(l).length},d=function(s){for(let c=0;c<p.length;c++)if((p[c].textContent||"").indexOf(s)!==-1)return p[c];return null};n.push({name:"标签栏渲染出 3 个按钮",ok:p.length===3,detail:p.length===3?"三个标签都在":"现在有 "+p.length+" 个按钮：检查 tabs 里有没有加费用明细"}),n.push({name:"初始只显示「基本信息」",ok:l("info")&&!l("track")&&!l("fee"),detail:l("info")?"初始面板正确":"初始没有显示基本信息：检查 current 初值是不是 info，以及面板里有没有写 <component :is>"});const r=d("费用明细");r&&r.click(),await w(),n.push({name:"点「费用明细」能切到费用面板",ok:!l("info")&&l("fee"),detail:l("fee")?"已切到费用明细":"点了没切过去：检查 currentComp 是否找到 fee-detail，以及 fee-detail 有没有注册"});const i=d("物流轨迹");return i&&i.click(),await w(),n.push({name:"点「物流轨迹」能切回轨迹",ok:!l("fee")&&l("track"),detail:l("track")?"已切回物流轨迹":"点了没切回：检查 current 是否跟着按钮改变"}),n.push({name:"同一时间只显示一块面板",ok:a()===1,detail:a()===1?"面板互斥正常":"现在同时显示了 "+a()+" 块：切换应该用 <component :is>，不要用 v-if 把多块都放进去"}),{checks:n}}},{no:2,title:"再加一个「电子回单」选项卡",kind:"component",file:"p4-2-2.html",targetSrc:"/previews/p4-2-module2.html",prop:"currentComp",holeTip:"往 tabs 里加「电子回单」（TODO_A）；注册电子回单组件（TODO_E）",needE:!0,regTip:"在 TODO_E 处写 app.component('e-receipt', EReceipt);",codeTemplate:`<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8" />
@@ -1586,7 +1586,7 @@ app.component('e-receipt', EReceipt);`,3:`完整写法：
 
 tabs.push({ key: 'receipt', label: '电子回单', comp: 'e-receipt' });
 
-app.component('e-receipt', EReceipt);`},check:async function(e,x,O){const a=[],r=x.querySelectorAll(".tabs button"),s=function(d){return!!x.querySelector(".panel ."+d)},f=function(){return["info","track","fee","receipt"].filter(s).length},c=function(d){for(let v=0;v<r.length;v++)if((r[v].textContent||"").indexOf(d)!==-1)return r[v];return null};a.push({name:"标签栏渲染出 4 个按钮",ok:r.length===4,detail:r.length===4?"四个标签都在":"现在有 "+r.length+" 个按钮：检查 tabs 里有没有加电子回单"}),a.push({name:"初始只显示「基本信息」",ok:s("info")&&f()===1,detail:s("info")?"初始面板正确":"初始没有显示基本信息"});const b=c("电子回单");b&&b.click(),await O(),a.push({name:"点「电子回单」能切到回单面板",ok:!s("info")&&s("receipt"),detail:s("receipt")?"已切到电子回单":"点了没切过去：检查 tabs 里 receipt 的 comp 是不是 e-receipt，以及有没有注册"});const i=c("费用明细");i&&i.click(),await O(),a.push({name:"点「费用明细」能切回去",ok:!s("receipt")&&s("fee"),detail:s("fee")?"已切到费用明细":"点了没切过去：检查原有标签是否被破坏"});const o=c("物流轨迹");return o&&o.click(),await O(),a.push({name:"原来的「物流轨迹」仍然正常",ok:!s("fee")&&s("track"),detail:s("track")?"原有标签正常":"原有标签被破坏了：检查有没有改动切换逻辑"}),a.push({name:"同一时间只显示一块面板",ok:f()===1,detail:f()===1?"面板互斥正常":"同时显示了 "+f()+" 块"}),{checks:a}}},{no:3,title:"切走再切回，备注还在",kind:"component",file:"p4-2-3.html",targetSrc:"/previews/p4-2-module3.html",prop:"remark",holeTip:"remark 状态（TODO_A）、备注输入框（TODO_B）、keep-alive 包住切换占位（TODO_D）",codeTemplate:`<!DOCTYPE html>
+app.component('e-receipt', EReceipt);`},check:async function(e,g,w){const n=[],p=g.querySelectorAll(".tabs button"),l=function(c){return!!g.querySelector(".panel ."+c)},a=function(){return["info","track","fee","receipt"].filter(l).length},d=function(c){for(let u=0;u<p.length;u++)if((p[u].textContent||"").indexOf(c)!==-1)return p[u];return null};n.push({name:"标签栏渲染出 4 个按钮",ok:p.length===4,detail:p.length===4?"四个标签都在":"现在有 "+p.length+" 个按钮：检查 tabs 里有没有加电子回单"}),n.push({name:"初始只显示「基本信息」",ok:l("info")&&a()===1,detail:l("info")?"初始面板正确":"初始没有显示基本信息"});const r=d("电子回单");r&&r.click(),await w(),n.push({name:"点「电子回单」能切到回单面板",ok:!l("info")&&l("receipt"),detail:l("receipt")?"已切到电子回单":"点了没切过去：检查 tabs 里 receipt 的 comp 是不是 e-receipt，以及有没有注册"});const i=d("费用明细");i&&i.click(),await w(),n.push({name:"点「费用明细」能切回去",ok:!l("receipt")&&l("fee"),detail:l("fee")?"已切到费用明细":"点了没切过去：检查原有标签是否被破坏"});const s=d("物流轨迹");return s&&s.click(),await w(),n.push({name:"原来的「物流轨迹」仍然正常",ok:!l("fee")&&l("track"),detail:l("track")?"原有标签正常":"原有标签被破坏了：检查有没有改动切换逻辑"}),n.push({name:"同一时间只显示一块面板",ok:a()===1,detail:a()===1?"面板互斥正常":"同时显示了 "+a()+" 块"}),{checks:n}}},{no:3,title:"切走再切回，备注还在",kind:"component",file:"p4-2-3.html",targetSrc:"/previews/p4-2-module3.html",prop:"remark",holeTip:"remark 状态（TODO_A）、备注输入框（TODO_B）、keep-alive 包住切换占位（TODO_D）",codeTemplate:`<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8" />
@@ -1694,7 +1694,7 @@ return { remark };
 <input class="remark" v-model="remark" placeholder="添加备注">
 
 面板：
-<keep-alive><component :is="currentComp"></component></keep-alive>`},check:async function(e,x,O){const a=[],r=x.querySelectorAll(".tabs button"),s=function(i){return!!x.querySelector(".panel ."+i)},f=function(){return["info","track","fee","receipt"].filter(s).length},c=x.querySelector(".panel .remark"),b=function(i){for(let o=0;o<r.length;o++)if((r[o].textContent||"").indexOf(i)!==-1)return r[o];return null};if(a.push({name:"基本信息里有备注输入框",ok:!!c,detail:c?"找到 .remark 输入框":'没找到 .remark：检查 TODO_B 的 input 有没有写 class="remark"'}),a.push({name:"四个标签都还在",ok:r.length===4,detail:r.length===4?"标签完整":"标签数量变少了，检查有没有改动 tabs"}),c){c.value="测试备注",c.dispatchEvent(new Event("input",{bubbles:!0})),await O();const i=b("费用明细");i&&i.click(),await O();const o=b("基本信息");o&&o.click(),await O();const d=x.querySelector(".panel .remark");a.push({name:"切走再切回，备注还在",ok:!!d&&d.value==="测试备注",detail:d&&d.value==="测试备注"?"备注被保留：keep-alive 生效":"备注丢了：面板里是不是没有用 <keep-alive> 包住 <component>"})}return a.push({name:"同一时间只显示一块面板",ok:f()===1,detail:f()===1?"面板互斥正常":"同时显示了 "+f()+" 块"}),{checks:a}}}],ie=[{no:1,title:"把运单数据传给卡片",kind:"component",file:"p4-3-1.html",targetSrc:"/previews/p4-3-module1.html",prop:"waybill",holeTip:"子组件声明 props（TODO_A）、模板里用 waybill 的字段显示数据（TODO_B）、父组件标签上用 :waybill 传值（TODO_C）",codeTemplate:`<!DOCTYPE html>
+<keep-alive><component :is="currentComp"></component></keep-alive>`},check:async function(e,g,w){const n=[],p=g.querySelectorAll(".tabs button"),l=function(i){return!!g.querySelector(".panel ."+i)},a=function(){return["info","track","fee","receipt"].filter(l).length},d=g.querySelector(".panel .remark"),r=function(i){for(let s=0;s<p.length;s++)if((p[s].textContent||"").indexOf(i)!==-1)return p[s];return null};if(n.push({name:"基本信息里有备注输入框",ok:!!d,detail:d?"找到 .remark 输入框":'没找到 .remark：检查 TODO_B 的 input 有没有写 class="remark"'}),n.push({name:"四个标签都还在",ok:p.length===4,detail:p.length===4?"标签完整":"标签数量变少了，检查有没有改动 tabs"}),d){d.value="测试备注",d.dispatchEvent(new Event("input",{bubbles:!0})),await w();const i=r("费用明细");i&&i.click(),await w();const s=r("基本信息");s&&s.click(),await w();const c=g.querySelector(".panel .remark");n.push({name:"切走再切回，备注还在",ok:!!c&&c.value==="测试备注",detail:c&&c.value==="测试备注"?"备注被保留：keep-alive 生效":"备注丢了：面板里是不是没有用 <keep-alive> 包住 <component>"})}return n.push({name:"同一时间只显示一块面板",ok:a()===1,detail:a()===1?"面板互斥正常":"同时显示了 "+a()+" 块"}),{checks:n}}}],ie=[{no:1,title:"把运单数据传给卡片",kind:"component",file:"p4-3-1.html",targetSrc:"/previews/p4-3-module1.html",prop:"waybill",holeTip:"子组件声明 props（TODO_A）、模板里用 waybill 的字段显示数据（TODO_B）、父组件标签上用 :waybill 传值（TODO_C）",codeTemplate:`<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8" />
@@ -1788,7 +1788,7 @@ const WaybillCard = {
 </div>
 
 根模板：
-<waybill-card :waybill="waybill"></waybill-card>`},check:async function(e,x,O){const a=[],r=function(){return x.querySelectorAll(".waybill-card")},s=function(o){const d=r()[o];return d?d.textContent:""},f=r().length;a.push({name:"渲染出 1 张运单卡",ok:f===1,detail:f===1?"卡片已出现":f===0?"一张卡都没有：先看 TODO_C 有没有写组件标签，再看 TODO_A 的 props 声明":"现在有 "+f+" 张，卡片外层 class 要用 waybill-card"});const c=s(0);a.push({name:"卡片显示运单号 WX20261201001",ok:c.indexOf("WX20261201001")!==-1,detail:c.indexOf("WX20261201001")!==-1?"运单号已显示":"没读到运单号：模板里用 {{ waybill.no }} 取数据，别把文字写死"}),a.push({name:"卡片显示收件人「张明」",ok:c.indexOf("张明")!==-1,detail:c.indexOf("张明")!==-1?"收件人已显示":"没读到收件人：模板里用 {{ waybill.receiver }} 取数据"}),a.push({name:"卡片显示状态「待揽收」",ok:c.indexOf("待揽收")!==-1,detail:c.indexOf("待揽收")!==-1?"状态已显示":"没读到状态：模板里用 {{ waybill.status }} 取数据"});let b=!1,i="没找到父组件的 waybill 数据";try{const o=e.__test__;o&&o.waybill&&o.waybill.value&&(o.waybill.value.receiver="李娜",await O(),b=s(0).indexOf("李娜")!==-1,i=b?"父组件数据一变，卡片立即跟着更新":"改了父组件的数据，卡片没跟着变：模板里可能把文字写死了，应该绑定 waybill 的字段")}catch(o){i="检查时出错："+(o&&o.message?o.message:o)}return a.push({name:"改父组件数据，卡片跟着更新",ok:b,detail:i}),{checks:a}}},{no:2,title:"用 v-for 渲染运单列表",kind:"component",file:"p4-3-2.html",targetSrc:"/previews/p4-3-module2.html",prop:"waybills",holeTip:"父组件模板里的 v-for 列表渲染（TODO_A）：循环 waybills、写 :key、把每一项用 :waybill 传给卡片",codeTemplate:`<!DOCTYPE html>
+<waybill-card :waybill="waybill"></waybill-card>`},check:async function(e,g,w){const n=[],p=function(){return g.querySelectorAll(".waybill-card")},l=function(s){const c=p()[s];return c?c.textContent:""},a=p().length;n.push({name:"渲染出 1 张运单卡",ok:a===1,detail:a===1?"卡片已出现":a===0?"一张卡都没有：先看 TODO_C 有没有写组件标签，再看 TODO_A 的 props 声明":"现在有 "+a+" 张，卡片外层 class 要用 waybill-card"});const d=l(0);n.push({name:"卡片显示运单号 WX20261201001",ok:d.indexOf("WX20261201001")!==-1,detail:d.indexOf("WX20261201001")!==-1?"运单号已显示":"没读到运单号：模板里用 {{ waybill.no }} 取数据，别把文字写死"}),n.push({name:"卡片显示收件人「张明」",ok:d.indexOf("张明")!==-1,detail:d.indexOf("张明")!==-1?"收件人已显示":"没读到收件人：模板里用 {{ waybill.receiver }} 取数据"}),n.push({name:"卡片显示状态「待揽收」",ok:d.indexOf("待揽收")!==-1,detail:d.indexOf("待揽收")!==-1?"状态已显示":"没读到状态：模板里用 {{ waybill.status }} 取数据"});let r=!1,i="没找到父组件的 waybill 数据";try{const s=e.__test__;s&&s.waybill&&s.waybill.value&&(s.waybill.value.receiver="李娜",await w(),r=l(0).indexOf("李娜")!==-1,i=r?"父组件数据一变，卡片立即跟着更新":"改了父组件的数据，卡片没跟着变：模板里可能把文字写死了，应该绑定 waybill 的字段")}catch(s){i="检查时出错："+(s&&s.message?s.message:s)}return n.push({name:"改父组件数据，卡片跟着更新",ok:r,detail:i}),{checks:n}}},{no:2,title:"用 v-for 渲染运单列表",kind:"component",file:"p4-3-2.html",targetSrc:"/previews/p4-3-module2.html",prop:"waybills",holeTip:"父组件模板里的 v-for 列表渲染（TODO_A）：循环 waybills、写 :key、把每一项用 :waybill 传给卡片",codeTemplate:`<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8" />
@@ -1866,4 +1866,321 @@ const WaybillCard = {
     <waybill-card v-for="item in waybills" :key="item.no" :waybill="item"></waybill-card>
 </div>
 
-检查三处：v-for 循环的是 waybills；:key 用 item.no；:waybill 传的是 item（不是 waybills）。`},check:async function(e,x,O){const a=[],r=function(){return x.querySelectorAll(".waybill-card")},s=function(o){const d=r()[o];return d?d.textContent:""},f=r().length;a.push({name:"渲染出 3 张运单卡",ok:f===3,detail:f===3?"三张卡都出现了":"现在有 "+f+" 张：检查 TODO_A 的 v-for 是否循环 waybills"});const c=s(0),b=s(1),i=s(2);return a.push({name:"第 1 张显示张明的运单",ok:c.indexOf("WX20261201001")!==-1&&c.indexOf("张明")!==-1,detail:c.indexOf("WX20261201001")!==-1&&c.indexOf("张明")!==-1?"第 1 张数据正确":"第 1 张读到："+(c||"空")+"，检查 :waybill 是否传的 item"}),a.push({name:"第 2 张显示李娜的运单",ok:b.indexOf("WX20261201002")!==-1&&b.indexOf("李娜")!==-1,detail:b.indexOf("WX20261201002")!==-1&&b.indexOf("李娜")!==-1?"第 2 张数据正确":"第 2 张读到："+(b||"空")+"，三张卡是不是显示成了同一条数据"}),a.push({name:"第 3 张显示王芳的运单",ok:i.indexOf("WX20261201003")!==-1&&i.indexOf("王芳")!==-1&&i.indexOf("已签收")!==-1,detail:i.indexOf("WX20261201003")!==-1&&i.indexOf("王芳")!==-1&&i.indexOf("已签收")!==-1?"第 3 张数据正确":"第 3 张读到："+(i||"空")+"，检查每条数据是否都传给了自己的卡片"}),{checks:a}}}];window.LEVELS_BY_SECTION={"p3-1":Q,"p3-2":ne,"p3-3":ee,"p4-1":te,"p4-2":ae,"p4-3":ie};window.LEVELS=window.LEVELS_BY_SECTION["p3-1"];window.LEVEL_TALK={"p3-1":["第 1 关来了！这关要解决一个很常见的问题：单选框拿到的是代号，面单上却要显示中文。",'第 2 关：把省份和详细地址拼成面单上的目的地。省份没选时，面单上也要显示详细地址；省份和地址都没填，才显示"未填写"。',"第 3 关：算运费。首重 + 续重，重量超一点点也要多算一公斤的钱。","第 4 关：把刚才的运费算账过程，写成一句人能看懂的话。","第 5 关：勾了哪些增值服务，就把它们的价格加在一起。","最后一关：把运费和服务费加起来得到总费用。这一关要用到前面两个计算属性。"],"p3-2":["第 1 关：客户改重量，面单上要跟着出现超重提醒。用 watch 盯住 weight，回调里改 overTip。这里有个最常见的坑：第一个参数写 weight，不是 weight.value——写了 .value 就悄悄失效，页面一动不动。","第 2 关：重量每改一次就要提交一次，但重复填同一个值不该重复提交。Vue 的 watch 自己就会跳过同一个值，所以这关不用写判断，别画蛇添足。","第 3 关：寄件人是一个对象，客户改的是对象里面的属性。默认的 watch 只盯对象本身换没换，看不到里面动了，得加 { deep: true } 才看得进去。",'第 4 关：这一单是从后台带进来的，一打开就是 12kg，客户没动过输入框。可 watch 默认只在"变了"的时候才触发，首屏根本不会跑。加 { immediate: true } 让它建立的那一刻先执行一次。','最后一关：要记下"改之前 → 改之后"。回调的两个参数是新值和旧值，顺序是 (n, o)，写反了记录就变成倒着的——这是这一节最高频的 bug。'],"p3-3":['第 1 关：onMounted 是"页面渲染完成后自动执行"的钩子。你要在里面把"上次寄件人"的信息重新带出来，让用户不用每次重填。','第 2 关：数据一变，页面重新渲染完成，onUpdated 就会触发一次。这关用计数器记录"件数改动了几次"，顺便看清一个坑：计数器自己也是响应式数据，直接在里面 ++ 会无限触发，得先判断件数有没有变。','第 3 关：onMounted 里启动一个 setInterval 让时钟每秒跳一次。注意：组件被卸载时（比如点"离开寄件页"）必须用 clearInterval 清掉，否则即使组件没了定时器还在后台跑，这叫"内存泄漏"。'],"p4-1":["第 1 关：先把「一张运单卡」写成一个组件对象——setup 造一份「待揽收」的状态，template 指向写好的模板，再把它注册成 waybill-card 标签，页面上写一次标签就能看到这张卡。","第 2 关：注册上一关已经练过了，这一关只做一件事——组件登记了一次，标签写几个就复用它几次，三张卡各管各的状态。","第 3 关：这是难点。先把列表组件注册成 waybill-list 标签，让它出现在页面上；再让它把运单卡只登记给自己——列表里两张卡正常，根组件里那一行同样的标签没登记，就显示不出来。谁登记，谁才能用。"],"p4-2":["第 1 关：运单详情页已经有两个标签了。这一关要加第三个「费用明细」，同时把切换逻辑补全：一个变量记住当前选谁，一个占位标签按变量放组件。","第 2 关：这一关不写切换逻辑，只做两件事——往 tabs 里加「电子回单」、注册对应组件。做完你会发现，加一个标签真的只加一项。","第 3 关：给基本信息加一个备注框，再用 keep-alive 包住切换占位。切到别的标签再切回来，备注要还在——这就是缓存组件状态。"],"p4-3":["第 1 关：卡片自己不造数据，数据在父组件。你要做三件事：子组件声明 props 接收 waybill、模板里用 waybill 的字段显示、父组件标签上用 :waybill 把数据递进去。",'第 2 关：一条数据变成三条。用 v-for 让同一行标签按数组长度重复，再用 :key 区分每一项、:waybill="item" 把当前这一条交给卡片。']};window.Runner=function(){let e=null,x=null;function O(t){e=t}function a(t){return fetch("/levels/"+t,{cache:"no-store"}).then(function(p){if(!p.ok)throw new Error("关卡文件读取失败");return p.text()})}function r(){return x||(x=fetch("/vue.global.js").then(function(t){return t.text()})),x}function s(t,p,h,w,_,m){return t.split("/*__BLANK_A__*/").join(p||"").split("__BLANK_B__").join(h||"").split("__BLANK_C__").join(w||"").split("__BLANK_D__").join(_||"").split("__BLANK_E__").join(m||"")}function f(t){let p=String(t||"");return p=p.replace(/<script\b[^>]*\bsrc\s*=\s*["'][^"']*vue\.global\.js[^"']*["'][^>]*>\s*<\/script>/gi,""),p=p.replace(/<script(?![^>]*\bsrc\s*=)(?![^>]*\btype\s*=)[^>]*>/gi,'<script type="text/plain" id="boot">'),p}function c(t,p,h,w,_,m,D){return D&&String(D).indexOf("<html")!==-1?Promise.resolve(f(D)):a(t.file).then(function(u){return s(u,p,h,w,_,m)})}function b(t,p,h,w,_,m,D){return Promise.all([c(t,p,h,w,_,m,D),r()]).then(function(u){const A=u[0],H=u[1];return new Promise(function(F){let z=!1;const j=setTimeout(function(){z||(z=!0,F({ok:!1,message:"页面加载超时，检查一下代码有没有死循环"}))},5e3);e.onload=function(){setTimeout(function(){if(!z){z=!0,clearTimeout(j);try{const T=e.contentWindow;if(T.eval(H),T.Vue&&typeof T.Vue.createApp=="function"){const k=T.Vue.createApp;T.Vue.createApp=function(S){if(S&&typeof S.setup=="function"){const L=S.setup;S.setup=function(){const N=L.apply(this,arguments);if(N&&typeof N=="object"){const U={};Object.keys(N).forEach(function(y){U[y]=N[y]}),T.__test__=U}return N}}return k.apply(this,arguments)}}const M=e.contentDocument.getElementById("boot");if(!M)throw new Error("页面里没有找到启动脚本");T.eval(M.textContent),F({ok:!0})}catch(T){F({ok:!1,message:T&&T.message?T.message:String(T)})}}},20)},e.removeAttribute("srcdoc"),e.srcdoc=A})})}function i(t){return String(t??"").replace(/¥/g,"").replace(/\u3000/g," ").replace(/\s+/g," ").trim()}function o(t){return i(t).replace(/（/g,"(").replace(/）/g,")").replace(/：/g,":").replace(/，/g,",").replace(/、/g,",").replace(/[×✕✖＊*]/g,"x").replace(/／/g,"/").replace(/＋/g,"+").replace(/\s+/g,"").replace(/[，,、：:；;（）()「」“”‘’？！?!]/g,"")}function d(t,p){const h=i(t),w=i(p);if(h===w||h!==""&&o(h)===o(w))return!0;const _=Number(h),m=Number(w);return h!==""&&w!==""&&isFinite(_)&&isFinite(m)?Math.abs(_-m)<1e-6:!1}function v(t){const p=i(t).match(/[0-9]+(?:\.[0-9]+)?/g);return p?p.map(Number):[]}function E(t,p){if(d(p,t.expect))return{ok:!0,why:""};if(typeof t.min=="number"){const m=v(p);return m.length?m[0]<t.min?{ok:!1,why:"时钟还没走起来（读到 "+m[0]+"，至少要 "+t.min+"）"}:{ok:!0,why:""}:{ok:!1,why:"没读到数字，时钟还没开始走"}}if(!t.numbers||!t.numbers.length)return{ok:!1,why:"说法和期望不一致"};const h=v(p);if(h.length!==t.numbers.length)return{ok:!1,why:"数字个数对不上（你写了 "+h.length+" 个，应为 "+t.numbers.length+" 个）"};for(let m=0;m<h.length;m++)if(Math.abs(h[m]-t.numbers[m])>1e-6)return{ok:!1,why:"第 "+(m+1)+" 个数字应为 "+t.numbers[m]+"，你写的是 "+h[m]};const w=o(p),_=(t.words||[]).filter(function(m){return w.indexOf(o(m))===-1});return _.length?{ok:!1,why:"缺了这些信息："+_.join("、")}:{ok:!0,why:""}}function V(t,p,h,w,_,m,D){return b(t,p,h,w,_,m,D)}async function Z(t,p,h,w,_,m,D){const u=[],A=[],H=!!(D&&t.codeTemplate&&String(D).replace(/\s+/g,"")!==String(t.codeTemplate).replace(/\s+/g,"")),F=t.regKey||"E",z=t.tagKey||"D",j=t.blockKey||"B",T={A:p,B:h,C:w,D:_,E:m},M=function(n){const B=new RegExp("(?:<!--|//)\\s*TODO_"+n+"\\s*([^\\n]*?)\\s*(?:-->)?\\s*\\n").exec(String(D||""));if(!B||!B[1])return"";const Y=String(B[1]).replace(/-->$/,"").replace(/[：:]\s*$/,"").trim();return Y.length>=4?Y.slice(0,60):""},k={};if(j!=="A"){const n=i(p)!=="",B=M("A");k.A={ok:n,skip:!n&&H,name:"TODO_A 的核心代码还没写",done:"TODO_A 的核心代码已填写",detail:B||"先写这一关最前面的状态 / 切换逻辑，后面的模板和注册都要引用它"}}if(t.needC){const n=i(w)!=="";k.C={ok:n,name:"模板引用 id 还没填（TODO_C）",done:"模板引用 id 已填写",detail:n?"已引用：# "+i(w):"组件对象里的 template 还写着 '#TODO_C'，换成上面 <template> 标签的 id"}}if(t.needB){const n=i(h)!=="";k[j]={ok:n,name:"页面里的组件内容还没写（TODO_"+j+"）",done:"页面里的组件内容已填写",detail:n?"已写："+i(h):"按代码注释把这一块补上"}}if(t.needE){const n=/\.component\s*\(/.test(m||"");k[F]={ok:n,name:"组件还没注册（TODO_"+F+"）",done:"组件已注册",detail:n?"已注册："+i(m):t.regTip||"写一行 app.component(...) 把组件登记成标签"}}if(t.needD){const n=i(_)!=="";k[z]={ok:n,name:"页面里还没写组件标签（TODO_"+z+"）",done:"页面里已写组件标签",detail:n?"已写："+i(_):t.tagTip||"在根模板里写一行组件标签"}}const S={},L=/TODO_([A-Z])(?![A-Z0-9_])/g;let N;for(;(N=L.exec(String(D||"")))!==null;)S[N[1]]=1;const U=function(n){const B=i(T[n])!=="",Y=M(n);return{ok:B,name:"TODO_"+n+" 还没写",done:"TODO_"+n+" 已填写",detail:B?"已填写":Y?"这一处要做的："+Y:"按代码里 TODO_"+n+" 的注释把这一处补上"}},y=[];k.A&&y.push(k.A),t.needC&&k.C&&y.push(k.C),t.needB&&k[j]&&y.push(k[j]),["B","D","C","A","E"].forEach(function(n){S[n]&&!k[n]&&y.push(U(n))}),t.needE&&k[F]&&y.push(k[F]),t.needD&&k[z]&&y.push(k[z]);const R=y.filter(function(n){return!n.skip}),X=R.filter(function(n){return!n.ok})[0],G=R.some(function(n){return n.ok});if(!H&&(R.forEach(function(n){u.push({name:n.ok?n.done:n.name,ok:!!n.ok,detail:n.detail})}),!G))return{passed:!1,checks:u,cases:A,failReason:X?"本关共 "+R.length+" 处要写，第一步是「"+X.name+"」："+X.detail:"代码区还是空的，先把这一关要写的代码补上"};const I=await b(t,p,h,w,_,m,D);if(!I.ok)return u.push({name:"代码能正常运行",ok:!1,detail:I.message}),{passed:!1,checks:u,cases:A,failReason:"代码没能运行起来："+I.message};u.push({name:"代码能正常运行",ok:!0,detail:"页面已成功挂载"});const q=e.contentWindow,K=e.contentDocument,$=function(){return new Promise(function(n){setTimeout(n,40)})};let W={checks:[],cases:[]};try{typeof t.check=="function"&&(W=await t.check(q,K,$))}catch(n){u.push({name:"检查过程出错",ok:!1,detail:String(n&&n.message?n.message:n)})}(W.checks||[]).forEach(function(n){u.push(n)}),(W.cases||[]).forEach(function(n){A.push(n)});const l=u.filter(function(n){return!n.ok})[0],g=A.filter(function(n){return!n.ok})[0],C=!l&&!g;let P="";return C||(l?P=l.name+(l.detail?"："+l.detail:""):g&&(P="「"+g.name+"」："+(g.detail||""))),{passed:C,checks:u,cases:A,failReason:P}}async function J(t,p,h,w,_,m,D){if(t.kind==="component")return Z(t,p,h,w,_,m,D);const u=[],A=[];if(!!!(D&&t.codeTemplate&&String(D).replace(/\s+/g,"")!==String(t.codeTemplate).replace(/\s+/g,""))){const l=i(p)!=="",g=i(h)!=="";if(u.push({name:l?"TODO_A 的核心代码已填写":"TODO_A 的核心代码还没写",ok:l,detail:l?"已填写":"先写这一关的计算属性 / 侦听器 / 生命周期钩子，模板要显示的结果靠它算出来"}),u.push({name:g?"模板绑定处已填写":"模板绑定处还没填（TODO_B）",ok:g,detail:g?"已填写："+i(h):"那里只需要写属性名，比如 "+t.prop}),!l)return{passed:!1,checks:u,cases:A,failReason:"本关共 "+(g?1:2)+" 处要写，第一步是「TODO_A 的核心代码还没写」：先写这一关的核心代码，模板显示什么由它决定"};if(!g)return{passed:!1,checks:u,cases:A,failReason:"模板绑定处（TODO_B）还没填，只需要写属性名，比如 "+t.prop}}const F=await b(t,p,h,w,_,m,D);if(!F.ok)return u.push({name:"代码能正常运行",ok:!1,detail:F.message}),{passed:!1,checks:u,cases:A,failReason:"代码没能运行起来："+F.message};const z=e.contentWindow,j=e.contentDocument,T=z.__test__;if(!T)return u.push({name:"代码能正常运行",ok:!1,detail:"__test__ 未挂载"}),{passed:!1,checks:u,cases:A,failReason:"页面没有正常启动，可能有语法错误，先看控制台第一条红字"};u.push({name:"代码能正常运行",ok:!0,detail:"页面已成功挂载"});const M=!!(t.checkMounted||t.checkUpdated||t.checkUnmounted),k=t.kind==="watch",S=M||k?"变量":"计算属性";if(T.missing)return u.push({name:"找到名为 "+t.prop+" 的"+S,ok:!1,detail:"没有找到 "+t.prop+"，检查变量名有没有拼错"}),{passed:!1,checks:u,cases:A,failReason:"没有找到名为 "+t.prop+" 的"+S+"，检查一下变量名是否写对"};u.push({name:"找到名为 "+t.prop+" 的"+S,ok:!0,detail:"变量名正确"});const L=function(){const l=j.querySelector('[data-check="'+t.prop+'"]');return l?l.textContent.trim():""},N=function(){return new Promise(function(l){setTimeout(l,30)})};let U=null;t.checkFirstPaint&&(U=L());let y=!!t.skipReact;if(!t.skipReact){try{t.cases[0].set(T),await N();const l=L();t.react(T);const g=t.waitAfterReact||30;await new Promise(function(P){setTimeout(P,g)});const C=L();y=l!==C}catch{y=!1}u.push({name:"数据变了，结果会跟着变",ok:y,detail:y?"改动依赖后页面同步更新":"改动数据后结果没变，检查一下钩子有没有写对"})}const R=/onMounted\s*[<(]/.test(p||""),X=/onUpdated\s*[<(]/.test(p||""),G=/onUnmounted\s*[<(]/.test(p||""),I=/computed\s*[<(]/.test(p||"");if(M){let l=t.checkMounted?"onMounted":"";t.checkUpdated&&(l=(l?l+" + ":"")+"onUpdated"),t.checkUnmounted&&(l=(l?l+" + ":"")+"onUnmounted");const g=!t.checkMounted||R,C=!t.checkUpdated||X,P=!t.checkUnmounted||G,n=g&&C&&P;u.push({name:"使用生命周期钩子（"+l+"）",ok:n||y,detail:n?"已使用 "+l:y?"没匹配到钩子名，但行为正确":"挖空 A 里没有出现对应钩子"})}else if(k){const l=/watch\s*[<(]/.test(p||"")||/watchEffect\s*[<(]/.test(p||"");u.push({name:"用 watch 创建侦听器",ok:l,detail:l?"已使用 watch(":y?"没匹配到 watch(，但行为正确":"挖空 A 里没有出现 watch("})}else u.push({name:"用 computed 创建计算属性",ok:I||y,detail:I?"已使用 computed(":y?"没匹配到 computed(，但行为符合计算属性":"挖空 A 里没有出现 computed("});if(t.requireRefs&&t.requireRefs.length){const l=(p||"").replace(/\s+/g,""),g=t.requireRefs.filter(function(C){return l.indexOf(C.replace(/\s+/g,""))===-1});u.push({name:"引用了 postage 和 serviceFee",ok:g.length===0||y,detail:g.length===0?"两个计算属性都引用到了":y?"没匹配到关键字，但结果会随依赖变化，建议直接引用 postage.value / serviceFee.value":"缺少："+g.join("、")})}let q=!0,K="";if(t.checkFirstPaint){const l=t.checkFirstPaint,g=E(l,U||"");A.unshift({name:l.name,ok:g.ok,actual:U||"",expect:l.expect}),g.ok||(q=!1,K="「"+l.name+"」：你显示「"+(U||"（空）")+"」，期望「"+l.expect+"」")}for(let l=0;l<t.cases.length;l++){const g=t.cases[l];let C="";try{g.set(T);const B=t.waitAfterReact||30;await new Promise(function(Y){setTimeout(Y,B)}),C=L()}catch{C="（运行出错）"}const P=E(g,C),n=P.ok;A.push({name:g.name,ok:n,actual:C,expect:g.expect}),!n&&q&&(q=!1,K="「"+g.name+"」：你显示「"+C+"」，期望「"+g.expect+"」"+(P.why?"（"+P.why+"）":""))}const $=y&&q;let W="";return $||(y?W=K:M?W="改动数据后结果没变，说明钩子没把数据写到页面上，检查 onMounted / onUpdated 里有没有给模板用的变量赋值":k?W="改动数据后结果没变，说明侦听器没生效。检查 watch 的第一个参数写的是不是 ref 本身（写成 weight.value 就再也盯不上了）":W="改动数据后结果没变，这说明它不是计算属性（普通变量不会跟着数据变化）"),{passed:$,checks:u,cases:A,failReason:W}}return{bind:O,renderInto:V,evaluate:J,same:d,caseMatches:E}}();
+检查三处：v-for 循环的是 waybills；:key 用 item.no；:waybill 传的是 item（不是 waybills）。`},check:async function(e,g,w){const n=[],p=function(){return g.querySelectorAll(".waybill-card")},l=function(s){const c=p()[s];return c?c.textContent:""},a=p().length;n.push({name:"渲染出 3 张运单卡",ok:a===3,detail:a===3?"三张卡都出现了":"现在有 "+a+" 张：检查 TODO_A 的 v-for 是否循环 waybills"});const d=l(0),r=l(1),i=l(2);return n.push({name:"第 1 张显示张明的运单",ok:d.indexOf("WX20261201001")!==-1&&d.indexOf("张明")!==-1,detail:d.indexOf("WX20261201001")!==-1&&d.indexOf("张明")!==-1?"第 1 张数据正确":"第 1 张读到："+(d||"空")+"，检查 :waybill 是否传的 item"}),n.push({name:"第 2 张显示李娜的运单",ok:r.indexOf("WX20261201002")!==-1&&r.indexOf("李娜")!==-1,detail:r.indexOf("WX20261201002")!==-1&&r.indexOf("李娜")!==-1?"第 2 张数据正确":"第 2 张读到："+(r||"空")+"，三张卡是不是显示成了同一条数据"}),n.push({name:"第 3 张显示王芳的运单",ok:i.indexOf("WX20261201003")!==-1&&i.indexOf("王芳")!==-1&&i.indexOf("已签收")!==-1,detail:i.indexOf("WX20261201003")!==-1&&i.indexOf("王芳")!==-1&&i.indexOf("已签收")!==-1?"第 3 张数据正确":"第 3 张读到："+(i||"空")+"，检查每条数据是否都传给了自己的卡片"}),{checks:n}}}],se=[{no:1,title:"把签收事件发出来",kind:"component",file:"p4-4-1.html",targetSrc:"/previews/p4-4-module1.html",prop:"sign",holeTip:"子组件声明 emits（TODO_A）、点击时 context.emit 发事件（TODO_B）、父组件标签 @sign 监听（TODO_C）、onSign 里改状态并计数（TODO_D）",codeTemplate:`<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <title>第 1 关 · 把签收事件发出来</title>
+    <style>
+        body { font-family: "Microsoft YaHei", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 14px; }
+        .wrap { max-width: 480px; margin: 0 auto; }
+        .panel { background: #fff; border: 1px solid #DFEDE8; border-radius: 10px; padding: 14px 16px; }
+        .panel h3 { font-size: 12.5px; color: #3E8F83; letter-spacing: 1px; margin-bottom: 10px; }
+        .kpi { padding: 9px 12px; background: #FBFEFD; border: 1px solid #DFEDE8; border-radius: 9px; font-size: 12px; color: #6B807B; margin-bottom: 10px; }
+        .kpi b { font-size: 16px; color: #3E8F83; margin: 0 2px; }
+        .cards { display: flex; flex-direction: column; gap: 10px; }
+        .waybill-card { border: 1px solid #DFEDE8; border-radius: 9px; padding: 12px 14px; background: #FBFEFD; }
+        .waybill-card .no { font-size: 12px; color: #93A8A3; margin-bottom: 6px; }
+        .waybill-card .name { font-size: 14px; font-weight: 700; }
+        .waybill-card .status { display: inline-block; font-size: 11px; font-weight: 700; color: #E8574F; background: #FDEDEB; border-radius: 20px; padding: 3px 10px; margin-top: 8px; }
+        .waybill-card .status.done { color: #3E8F83; background: #E4F4EF; }
+        .sign-btn { margin-left: 10px; padding: 4px 11px; border: none; border-radius: 7px; background: #3E8F83; color: #fff; font: inherit; font-size: 11.5px; cursor: pointer; }
+        .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 8px; }
+    </style>
+</head>
+<body>
+    <div class="wrap" id="app">
+        <div class="panel">
+            <h3>今日运单 · 签收</h3>
+            <p class="kpi">今日已签收：<b>{{ signedCount }}</b> 单</p>
+            <div class="cards">
+                <!-- TODO_C 把运单递给卡片，并用 @sign 接住子组件发来的事件 -->
+                <!-- TODO_C_END -->
+            </div>
+            <p class="tip">卡片只负责发「有人签收了」，状态和计数都由父组件改。</p>
+        </div>
+    </div>
+
+    <template id="waybill-card-tpl">
+        <div class="waybill-card">
+            <div class="no">运单号 {{ waybill.no }}</div>
+            <div class="name">收件人 {{ waybill.name }}</div>
+            <span class="status" :class="{ done: waybill.status === '已签收' }">{{ waybill.status }}</span>
+            <button class="sign-btn" @click="onSignClick">签收</button>
+        </div>
+    </template>
+
+    <!-- vue.global.js 与本文件放在同一目录时，把路径改成 ./vue.global.js -->
+    <script src="../vue.global.js"><\/script>
+    <script>
+        const { createApp, ref } = Vue;
+
+        const WaybillCard = {
+            template: '#waybill-card-tpl',
+            props: ['waybill'],
+            // TODO_A 声明这个组件会发出一个叫 sign 的事件
+            // TODO_A_END
+            setup(props, context) {
+                function onSignClick() {
+                    // TODO_B 把 sign 事件发出去
+                    // TODO_B_END
+                }
+                return { onSignClick: onSignClick };
+            }
+        };
+
+        const app = createApp({
+            setup() {
+                const waybill = ref({ no: 'WX20261201001', name: '张明', status: '待签收' });
+                const signedCount = ref(0);
+                function onSign() {
+                    // TODO_D 把运单改成已签收，再让签收计数加一
+                    // TODO_D_END
+                }
+                return { waybill: waybill, signedCount: signedCount, onSign: onSign };
+            }
+        });
+        app.component('waybill-card', WaybillCard);
+        app.mount("#app");
+    <\/script>
+</body>
+</html>`,goal:"子组件被点击时把「有人签收了」报给父组件，父组件收到后把这张运单改成已签收，并让签收计数加一",points:["TODO_A：子组件里写 emits: ['sign']，先登记这个事件名","TODO_B：onSignClick 里写 context.emit('sign')，点击时把事件发出去",'TODO_C：父组件模板写 <waybill-card :waybill="waybill" @sign="onSign"></waybill-card>，@sign 负责监听',"TODO_D：onSign 里写 waybill.value.status = '已签收'，再让 signedCount 加一","不用改：卡片模板和运单数据已经写好了"],hints:{1:`这一关打通「发—接—改」三步：① 子组件 emits 里登记 sign；② 点击函数里 context.emit('sign') 把事件发出去；③ 父组件标签用 @sign="onSign" 监听；④ onSign 里改状态、加计数。四个位置缺一个，点签收都不会有反应。`,2:`子组件：
+emits: ['sign']
+
+function onSignClick() {
+    context.emit('sign');
+}
+
+父组件模板：
+<waybill-card :waybill="waybill" @sign="onSign"></waybill-card>
+
+onSign：
+waybill.value.status = '已签收';
+signedCount.value = signedCount.value + 1;`,3:`完整写法：
+
+const WaybillCard = {
+    template: '#waybill-card-tpl',
+    props: ['waybill'],
+    emits: ['sign'],
+    setup(props, context) {
+        function onSignClick() {
+            context.emit('sign');
+        }
+        return { onSignClick: onSignClick };
+    }
+};
+
+父组件模板：
+<waybill-card :waybill="waybill" @sign="onSign"></waybill-card>
+
+function onSign() {
+    waybill.value.status = '已签收';
+    signedCount.value = signedCount.value + 1;
+}`},check:async function(e,g,w){const n=[],p=function(){return g.querySelectorAll(".waybill-card")},l=function(u){return p()[u]||null},a=function(u){const m=l(u),h=m?m.querySelector(".status"):null;return h?h.textContent:""},d=function(){const u=g.querySelector(".kpi");return u?u.textContent:""},r=function(){const u=d().match(/(\d+)/);return u?Number(u[1]):-1},i=function(u){const m=l(u);return m?m.querySelector(".sign-btn"):null},s=p().length;n.push({name:"渲染出 1 张运单卡",ok:s===1,detail:s===1?"卡片已出现":s===0?"一张卡都没有：先看 TODO_C 有没有写组件标签":"现在有 "+s+" 张，本关只需要一张"}),n.push({name:"初始是待签收、计数 0",ok:s===1&&a(0).indexOf("待签收")!==-1&&r()===0,detail:s===1&&a(0).indexOf("待签收")!==-1&&r()===0?"初始状态正确":"初始应是「待签收」、计数 0；现在状态："+(a(0)||"空")+"，计数："+r()});const c=i(0);return n.push({name:"卡片上有签收按钮",ok:!!c,detail:c?"找到签收按钮":"没找到 .sign-btn：检查卡片模板有没有被改动"}),c&&(c.click(),await w()),n.push({name:"点签收后卡片变「已签收」",ok:a(0).indexOf("已签收")!==-1,detail:a(0).indexOf("已签收")!==-1?"状态已改变":"状态没变：检查 TODO_B 的 emit 和 TODO_D 的改状态"}),n.push({name:"点签收后计数变 1",ok:r()===1,detail:r()===1?"计数已加一":"计数还是 "+r()+"：检查 TODO_D 里 signedCount 有没有加一"}),{checks:n}}},{no:2,title:"告诉父组件是哪一单",kind:"component",file:"p4-4-2.html",targetSrc:"/previews/p4-4-module2.html",prop:"no",holeTip:"子组件声明 emits（TODO_A）、emit 时带上运单号（TODO_B）、父组件 v-for 渲染并 @sign 监听（TODO_C）、onSign(no) 里用 for 循环定位并只改这一单（TODO_D）",codeTemplate:`<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <title>第 2 关 · 告诉父组件是哪一单</title>
+    <style>
+        body { font-family: "Microsoft YaHei", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 14px; }
+        .wrap { max-width: 480px; margin: 0 auto; }
+        .panel { background: #fff; border: 1px solid #DFEDE8; border-radius: 10px; padding: 14px 16px; }
+        .panel h3 { font-size: 12.5px; color: #3E8F83; letter-spacing: 1px; margin-bottom: 10px; }
+        .kpi { padding: 9px 12px; background: #FBFEFD; border: 1px solid #DFEDE8; border-radius: 9px; font-size: 12px; color: #6B807B; margin-bottom: 10px; }
+        .kpi b { font-size: 16px; color: #3E8F83; margin: 0 2px; }
+        .cards { display: flex; flex-direction: column; gap: 10px; }
+        .waybill-card { border: 1px solid #DFEDE8; border-radius: 9px; padding: 12px 14px; background: #FBFEFD; }
+        .waybill-card .no { font-size: 12px; color: #93A8A3; margin-bottom: 6px; }
+        .waybill-card .name { font-size: 14px; font-weight: 700; }
+        .waybill-card .status { display: inline-block; font-size: 11px; font-weight: 700; color: #E8574F; background: #FDEDEB; border-radius: 20px; padding: 3px 10px; margin-top: 8px; }
+        .waybill-card .status.done { color: #3E8F83; background: #E4F4EF; }
+        .sign-btn { margin-left: 10px; padding: 4px 11px; border: none; border-radius: 7px; background: #3E8F83; color: #fff; font: inherit; font-size: 11.5px; cursor: pointer; }
+        .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 8px; }
+    </style>
+</head>
+<body>
+    <div class="wrap" id="app">
+        <div class="panel">
+            <h3>今日运单 · 签收</h3>
+            <p class="kpi">今日已签收：<b>{{ signedCount }}</b> 单</p>
+            <div class="cards">
+                <!-- TODO_C 用 v-for 把两张运单都渲染成卡片，并用 @sign 接住子组件发来的事件 -->
+                <!-- TODO_C_END -->
+            </div>
+            <p class="tip">点哪张卡，只有那张变已签收；父组件靠子组件报上来的运单号认人。</p>
+        </div>
+    </div>
+
+    <template id="waybill-card-tpl">
+        <div class="waybill-card">
+            <div class="no">运单号 {{ waybill.no }}</div>
+            <div class="name">收件人 {{ waybill.name }}</div>
+            <span class="status" :class="{ done: waybill.status === '已签收' }">{{ waybill.status }}</span>
+            <button class="sign-btn" @click="onSignClick">签收</button>
+        </div>
+    </template>
+
+    <!-- vue.global.js 与本文件放在同一目录时，把路径改成 ./vue.global.js -->
+    <script src="../vue.global.js"><\/script>
+    <script>
+        const { createApp, ref } = Vue;
+
+        const WaybillCard = {
+            template: '#waybill-card-tpl',
+            props: ['waybill'],
+            // TODO_A 声明这个组件会发出一个叫 sign 的事件
+            // TODO_A_END
+            setup(props, context) {
+                function onSignClick() {
+                    // TODO_B 把 sign 事件发出去，第二个参数带上这条运单的运单号
+                    // TODO_B_END
+                }
+                return { onSignClick: onSignClick };
+            }
+        };
+
+        const app = createApp({
+            setup() {
+                const waybills = ref([
+                    { no: 'WX20261201001', name: '张明', status: '待签收' },
+                    { no: 'WX20261201002', name: '李娜', status: '待签收' }
+                ]);
+                const signedCount = ref(0);
+                function onSign(no) {
+                    // TODO_D 用运单号 no 找到对应的运单，只把这一条改成已签收，再让签收总数加一
+                    // TODO_D_END
+                }
+                return { waybills: waybills, signedCount: signedCount, onSign: onSign };
+            }
+        });
+        app.component('waybill-card', WaybillCard);
+        app.mount("#app");
+    <\/script>
+</body>
+</html>`,goal:"子组件把运单号一起报给父组件，父组件只把被点的那一张改成已签收，另一张保持不动",points:["TODO_A：子组件里写 emits: ['sign']","TODO_B：写 context.emit('sign', props.waybill.no)，把运单号作为第二个参数发出去",'TODO_C：父组件模板用 v-for="item in waybills" 渲染两张卡，每条 :waybill="item"、@sign="onSign"',"TODO_D：onSign(no) 里用 for 循环一条条比 waybills.value[i].no === no，找到 target","找到后只写 target.status = '已签收'，再让 signedCount 加一","不用改：卡片模板已经写好了"],hints:{1:"这一关的关键是「认人」：子组件 emit 时把运单号作为第二个参数带上；父组件的处理函数写成 onSign(no) 接住它，再用 for 循环在 waybills 里一条一条比对，找到 no 相等的那一条才改。只报「有人签收了」，父组件就不知道改哪张。",2:`子组件：
+context.emit('sign', props.waybill.no);
+
+父组件模板：
+<waybill-card v-for="item in waybills" :key="item.no" :waybill="item" @sign="onSign"></waybill-card>
+
+onSign(no) 里：
+let target = null;
+for (let i = 0; i < waybills.value.length; i++) {
+    if (waybills.value[i].no === no) {
+        target = waybills.value[i];
+    }
+}`,3:`完整写法：
+
+function onSign(no) {
+    let target = null;
+    for (let i = 0; i < waybills.value.length; i++) {
+        if (waybills.value[i].no === no) {
+            target = waybills.value[i];
+        }
+    }
+    if (target) target.status = '已签收';
+    signedCount.value = signedCount.value + 1;
+}
+
+注意：只改 target 这一条，不要动整张列表。`},check:async function(e,g,w){const n=[],p=function(){return g.querySelectorAll(".waybill-card")},l=function(m){return p()[m]||null},a=function(m){const h=l(m),S=h?h.querySelector(".status"):null;return S?S.textContent:""},d=function(){const m=g.querySelector(".kpi");return m?m.textContent:""},r=function(){const m=d().match(/(\d+)/);return m?Number(m[1]):-1},i=function(m){const h=l(m);return h?h.querySelector(".sign-btn"):null},s=p().length;n.push({name:"渲染出 2 张运单卡",ok:s===2,detail:s===2?"两张卡都出现了":"现在有 "+s+" 张：检查 TODO_C 的 v-for 是否循环 waybills"}),n.push({name:"初始两张都是待签收、计数 0",ok:s===2&&a(0).indexOf("待签收")!==-1&&a(1).indexOf("待签收")!==-1&&r()===0,detail:s===2&&a(0).indexOf("待签收")!==-1&&a(1).indexOf("待签收")!==-1&&r()===0?"初始状态正确":"初始应两张都「待签收」、计数 0；现在："+(a(0)||"空")+" / "+(a(1)||"空")+"，计数 "+r()});const c=i(0),u=i(1);if(n.push({name:"两张卡上都有签收按钮",ok:!!c&&!!u,detail:c&&u?"按钮齐全":"没找到签收按钮：检查卡片模板有没有被改动"}),c&&(c.click(),await w()),n.push({name:"点第 1 张：第 1 张变「已签收」",ok:a(0).indexOf("已签收")!==-1,detail:a(0).indexOf("已签收")!==-1?"第 1 张已签收":"第 1 张没变：检查 emit 有没有带运单号、onSign 有没有改 target 的状态"}),n.push({name:"点第 1 张：第 2 张仍是「待签收」",ok:a(1).indexOf("已签收")===-1&&a(1).indexOf("待签收")!==-1,detail:a(1).indexOf("已签收")===-1&&a(1).indexOf("待签收")!==-1?"没有改错卡":"第 2 张被一起改了：父组件只该改运单号对上的那一条"}),n.push({name:"点第 1 张：计数变 1",ok:r()===1,detail:r()===1?"计数已加一":"计数是 "+r()+"，检查 signedCount 有没有加一"}),u){const m=i(1);m&&m.click(),await w()}return n.push({name:"再点第 2 张：第 2 张变「已签收」、计数变 2",ok:a(1).indexOf("已签收")!==-1&&r()===2,detail:a(1).indexOf("已签收")!==-1&&r()===2?"两张都签收，计数正确":"第 2 张状态："+(a(1)||"空")+"，计数："+r()+"；检查运单号是否传对"}),{checks:n}}},{no:3,title:"补齐业务账",kind:"component",file:"p4-4-3.html",targetSrc:"/previews/p4-4-module3.html",prop:"log",holeTip:"emit 带运单号（TODO_B）、v-for 渲染并 @sign 监听（TODO_C）、onSign 里定位+改状态+计数+记录（TODO_D）、按钮加 v-if 已签收就隐藏（TODO_E）",codeTemplate:`<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <title>第 3 关 · 补齐业务账</title>
+    <style>
+        body { font-family: "Microsoft YaHei", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 14px; }
+        .wrap { max-width: 480px; margin: 0 auto; }
+        .panel { background: #fff; border: 1px solid #DFEDE8; border-radius: 10px; padding: 14px 16px; }
+        .panel h3 { font-size: 12.5px; color: #3E8F83; letter-spacing: 1px; margin-bottom: 10px; }
+        .kpi { padding: 9px 12px; background: #FBFEFD; border: 1px solid #DFEDE8; border-radius: 9px; font-size: 12px; color: #6B807B; margin-bottom: 8px; }
+        .kpi b { font-size: 16px; color: #3E8F83; margin: 0 2px; }
+        .log { padding: 9px 12px; background: #FBFEFD; border: 1px dashed #DFEDE8; border-radius: 9px; font-size: 12px; color: #93A8A3; margin-bottom: 10px; }
+        .cards { display: flex; flex-direction: column; gap: 10px; }
+        .waybill-card { border: 1px solid #DFEDE8; border-radius: 9px; padding: 12px 14px; background: #FBFEFD; }
+        .waybill-card .no { font-size: 12px; color: #93A8A3; margin-bottom: 6px; }
+        .waybill-card .name { font-size: 14px; font-weight: 700; }
+        .waybill-card .status { display: inline-block; font-size: 11px; font-weight: 700; color: #E8574F; background: #FDEDEB; border-radius: 20px; padding: 3px 10px; margin-top: 8px; }
+        .waybill-card .status.done { color: #3E8F83; background: #E4F4EF; }
+        .sign-btn { margin-left: 10px; padding: 4px 11px; border: none; border-radius: 7px; background: #3E8F83; color: #fff; font: inherit; font-size: 11.5px; cursor: pointer; }
+        .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 8px; }
+    </style>
+</head>
+<body>
+    <div class="wrap" id="app">
+        <div class="panel">
+            <h3>今日运单 · 签收</h3>
+            <p class="kpi">今日已签收：<b>{{ signedCount }}</b> 单</p>
+            <p class="log">操作记录：{{ log || '（还没有操作）' }}</p>
+            <div class="cards">
+                <!-- TODO_C 用 v-for 把两张运单都渲染成卡片，并用 @sign 接住子组件发来的事件 -->
+                <!-- TODO_C_END -->
+            </div>
+            <p class="tip">状态、总数、操作记录都由父组件改；已签收的卡不再显示签收按钮。</p>
+        </div>
+    </div>
+
+    <template id="waybill-card-tpl">
+        <div class="waybill-card">
+            <div class="no">运单号 {{ waybill.no }}</div>
+            <div class="name">收件人 {{ waybill.name }}</div>
+            <span class="status" :class="{ done: waybill.status === '已签收' }">{{ waybill.status }}</span>
+            <!-- TODO_E 给按钮加 v-if：运单已签收就不再显示按钮 -->
+            <button class="sign-btn" @click="onSignClick">签收</button>
+            <!-- TODO_E_END -->
+        </div>
+    </template>
+
+    <!-- vue.global.js 与本文件放在同一目录时，把路径改成 ./vue.global.js -->
+    <script src="../vue.global.js"><\/script>
+    <script>
+        const { createApp, ref } = Vue;
+
+        const WaybillCard = {
+            template: '#waybill-card-tpl',
+            props: ['waybill'],
+            // TODO_A 声明这个组件会发出一个叫 sign 的事件
+            // TODO_A_END
+            setup(props, context) {
+                function onSignClick() {
+                    // TODO_B 把 sign 事件发出去，第二个参数带上这条运单的运单号
+                    // TODO_B_END
+                }
+                return { onSignClick: onSignClick };
+            }
+        };
+
+        const app = createApp({
+            setup() {
+                const waybills = ref([
+                    { no: 'WX20261201001', name: '张明', status: '待签收' },
+                    { no: 'WX20261201002', name: '李娜', status: '待签收' }
+                ]);
+                const signedCount = ref(0);
+                const log = ref('');
+                function onSign(no) {
+                    // TODO_D 找到这一单并改成已签收，签收总数加一，再写一条带运单号的操作记录
+                    // TODO_D_END
+                }
+                return { waybills: waybills, signedCount: signedCount, log: log, onSign: onSign };
+            }
+        });
+        app.component('waybill-card', WaybillCard);
+        app.mount("#app");
+    <\/script>
+</body>
+</html>`,goal:"签收后除了改状态、加总数，还要留一条带运单号的操作记录；已签收的卡片不再显示签收按钮",points:["TODO_A：子组件里写 emits: ['sign']","TODO_B：context.emit('sign', props.waybill.no)，把运单号一起发出去",'TODO_C：父组件模板用 v-for 渲染两张卡，每条 :waybill="item"、@sign="onSign"',"TODO_D：onSign(no) 里用 for 循环找到 target，改状态、签收总数加一","TODO_D：再写 log.value = '收到 ' + no + ' 要签收'，记录里要带上运单号",`TODO_E：给签收按钮加 v-if="waybill.status !== '已签收'"，已签收就不再显示`,"不用改：卡片结构和运单数据已经写好了"],hints:{1:`这一关在上一关基础上多两件事：① onSign 里除了改状态、加总数，再更新 log，记录里要出现运单号；② 卡片按钮加 v-if="waybill.status !== '已签收'"，签收后按钮自己消失，防止重复点。`,2:`onSign(no) 里：
+let target = null;
+for (let i = 0; i < waybills.value.length; i++) {
+    if (waybills.value[i].no === no) {
+        target = waybills.value[i];
+    }
+}
+if (target) target.status = '已签收';
+signedCount.value = signedCount.value + 1;
+log.value = '收到 ' + no + ' 要签收';
+
+按钮：
+<button class="sign-btn" v-if="waybill.status !== '已签收'" @click="onSignClick">签收</button>`,3:`检查三件事：
+① log 里拼进了 no（运单号）
+② 按钮的 v-if 写的是 !== '已签收'（写反了会让按钮只在签收后才出现）
+③ 状态、总数、记录三行都在 onSign 里，别写到子组件去`},check:async function(e,g,w){const n=[],p=function(){return g.querySelectorAll(".waybill-card")},l=function(h){return p()[h]||null},a=function(h){const S=l(h),$=S?S.querySelector(".status"):null;return $?$.textContent:""},d=function(){const h=g.querySelector(".kpi");return h?h.textContent:""},r=function(){const h=d().match(/(\d+)/);return h?Number(h[1]):-1},i=function(){const h=g.querySelector(".log");return h?h.textContent:""},s=function(h){const S=l(h);return S?S.querySelector(".sign-btn"):null},c=p().length;n.push({name:"渲染出 2 张运单卡",ok:c===2,detail:c===2?"两张卡都出现了":"现在有 "+c+" 张：检查 TODO_C 的 v-for"}),n.push({name:"初始计数 0、记录为空",ok:c===2&&r()===0&&i().indexOf("还没有操作")!==-1,detail:c===2&&r()===0&&i().indexOf("还没有操作")!==-1?"初始状态正确":"初始应计数 0、记录显示「还没有操作」；现在计数 "+r()+"，记录："+i()});const u=s(0),m=s(1);if(n.push({name:"两张卡上都有签收按钮",ok:!!u&&!!m,detail:u&&m?"按钮齐全":"没找到签收按钮：检查 TODO_E 的 v-if 是不是写反了"}),u&&(u.click(),await w()),n.push({name:"点第 1 张：状态、计数、记录都对",ok:a(0).indexOf("已签收")!==-1&&a(1).indexOf("待签收")!==-1&&r()===1&&i().indexOf("WX20261201001")!==-1,detail:a(0).indexOf("已签收")!==-1&&a(1).indexOf("待签收")!==-1&&r()===1&&i().indexOf("WX20261201001")!==-1?"状态、计数、记录都正确":"检查：第 1 张状态 "+(a(0)||"空")+"，第 2 张 "+(a(1)||"空")+"，计数 "+r()+"，记录："+i()}),n.push({name:"第 1 张签收后按钮消失",ok:!s(0),detail:s(0)?"按钮还在：TODO_E 的 v-if 写成 waybill.status !== '已签收'":"按钮已隐藏"}),m){const h=s(1);h&&h.click(),await w()}return n.push({name:"再点第 2 张：计数 2、记录更新、按钮消失",ok:a(1).indexOf("已签收")!==-1&&r()===2&&i().indexOf("WX20261201002")!==-1&&!s(1),detail:a(1).indexOf("已签收")!==-1&&r()===2&&i().indexOf("WX20261201002")!==-1&&!s(1)?"两张都签收，账也记得对":"第 2 张状态："+(a(1)||"空")+"，计数："+r()+"，记录："+i()}),{checks:n}}}];window.LEVELS_BY_SECTION={"p3-1":Q,"p3-2":ne,"p3-3":ee,"p4-1":te,"p4-2":ae,"p4-3":ie,"p4-4":se};window.LEVELS=window.LEVELS_BY_SECTION["p3-1"];window.LEVEL_TALK={"p3-1":["第 1 关来了！这关要解决一个很常见的问题：单选框拿到的是代号，面单上却要显示中文。",'第 2 关：把省份和详细地址拼成面单上的目的地。省份没选时，面单上也要显示详细地址；省份和地址都没填，才显示"未填写"。',"第 3 关：算运费。首重 + 续重，重量超一点点也要多算一公斤的钱。","第 4 关：把刚才的运费算账过程，写成一句人能看懂的话。","第 5 关：勾了哪些增值服务，就把它们的价格加在一起。","最后一关：把运费和服务费加起来得到总费用。这一关要用到前面两个计算属性。"],"p3-2":["第 1 关：客户改重量，面单上要跟着出现超重提醒。用 watch 盯住 weight，回调里改 overTip。这里有个最常见的坑：第一个参数写 weight，不是 weight.value——写了 .value 就悄悄失效，页面一动不动。","第 2 关：重量每改一次就要提交一次，但重复填同一个值不该重复提交。Vue 的 watch 自己就会跳过同一个值，所以这关不用写判断，别画蛇添足。","第 3 关：寄件人是一个对象，客户改的是对象里面的属性。默认的 watch 只盯对象本身换没换，看不到里面动了，得加 { deep: true } 才看得进去。",'第 4 关：这一单是从后台带进来的，一打开就是 12kg，客户没动过输入框。可 watch 默认只在"变了"的时候才触发，首屏根本不会跑。加 { immediate: true } 让它建立的那一刻先执行一次。','最后一关：要记下"改之前 → 改之后"。回调的两个参数是新值和旧值，顺序是 (n, o)，写反了记录就变成倒着的——这是这一节最高频的 bug。'],"p3-3":['第 1 关：onMounted 是"页面渲染完成后自动执行"的钩子。你要在里面把"上次寄件人"的信息重新带出来，让用户不用每次重填。','第 2 关：数据一变，页面重新渲染完成，onUpdated 就会触发一次。这关用计数器记录"件数改动了几次"，顺便看清一个坑：计数器自己也是响应式数据，直接在里面 ++ 会无限触发，得先判断件数有没有变。','第 3 关：onMounted 里启动一个 setInterval 让时钟每秒跳一次。注意：组件被卸载时（比如点"离开寄件页"）必须用 clearInterval 清掉，否则即使组件没了定时器还在后台跑，这叫"内存泄漏"。'],"p4-1":["第 1 关：先把「一张运单卡」写成一个组件对象——setup 造一份「待揽收」的状态，template 指向写好的模板，再把它注册成 waybill-card 标签，页面上写一次标签就能看到这张卡。","第 2 关：注册上一关已经练过了，这一关只做一件事——组件登记了一次，标签写几个就复用它几次，三张卡各管各的状态。","第 3 关：这是难点。先把列表组件注册成 waybill-list 标签，让它出现在页面上；再让它把运单卡只登记给自己——列表里两张卡正常，根组件里那一行同样的标签没登记，就显示不出来。谁登记，谁才能用。"],"p4-2":["第 1 关：运单详情页已经有两个标签了。这一关要加第三个「费用明细」，同时把切换逻辑补全：一个变量记住当前选谁，一个占位标签按变量放组件。","第 2 关：这一关不写切换逻辑，只做两件事——往 tabs 里加「电子回单」、注册对应组件。做完你会发现，加一个标签真的只加一项。","第 3 关：给基本信息加一个备注框，再用 keep-alive 包住切换占位。切到别的标签再切回来，备注要还在——这就是缓存组件状态。"],"p4-3":["第 1 关：卡片自己不造数据，数据在父组件。你要做三件事：子组件声明 props 接收 waybill、模板里用 waybill 的字段显示、父组件标签上用 :waybill 把数据递进去。",'第 2 关：一条数据变成三条。用 v-for 让同一行标签按数组长度重复，再用 :key 区分每一项、:waybill="item" 把当前这一条交给卡片。'],"p4-4":["第 1 关：子组件点签收，得先把「有人签收了」这个事件报给父组件。子组件声明 emits、点击时 emit 发出去、父组件用 @sign 接住，收到后改状态、加计数。","第 2 关：这是难点。两张卡，光报「有人签收了」不够——得把运单号一起发出去，父组件用 for 循环按运单号找到那一单再改。判分会点两张卡，改错卡就过不了。","第 3 关：把业务账补齐：签收总数、操作记录都要更新；已经签收的卡按钮要消失，防止重复点。"]};window.Runner=function(){let e=null,g=null;function w(t){e=t}function n(t){return fetch("/levels/"+t,{cache:"no-store"}).then(function(b){if(!b.ok)throw new Error("关卡文件读取失败");return b.text()})}function p(){return g||(g=fetch("/vue.global.js").then(function(t){return t.text()})),g}function l(t,b,v,_,D,y){return t.split("/*__BLANK_A__*/").join(b||"").split("__BLANK_B__").join(v||"").split("__BLANK_C__").join(_||"").split("__BLANK_D__").join(D||"").split("__BLANK_E__").join(y||"")}function a(t){let b=String(t||"");return b=b.replace(/<script\b[^>]*\bsrc\s*=\s*["'][^"']*vue\.global\.js[^"']*["'][^>]*>\s*<\/script>/gi,""),b=b.replace(/<script(?![^>]*\bsrc\s*=)(?![^>]*\btype\s*=)[^>]*>/gi,'<script type="text/plain" id="boot">'),b}function d(t,b,v,_,D,y,C){return C&&String(C).indexOf("<html")!==-1?Promise.resolve(a(C)):n(t.file).then(function(x){return l(x,b,v,_,D,y)})}function r(t,b,v,_,D,y,C){return Promise.all([d(t,b,v,_,D,y,C),p()]).then(function(x){const E=x[0],X=x[1];return new Promise(function(z){let B=!1;const M=setTimeout(function(){B||(B=!0,z({ok:!1,message:"页面加载超时，检查一下代码有没有死循环"}))},5e3);e.onload=function(){setTimeout(function(){if(!B){B=!0,clearTimeout(M);try{const A=e.contentWindow;if(A.eval(X),A.Vue&&typeof A.Vue.createApp=="function"){const T=A.Vue.createApp;A.Vue.createApp=function(P){if(P&&typeof P.setup=="function"){const V=P.setup;P.setup=function(){const W=V.apply(this,arguments);if(W&&typeof W=="object"){const Y={};Object.keys(W).forEach(function(k){Y[k]=W[k]}),A.__test__=Y}return W}}return T.apply(this,arguments)}}const U=e.contentDocument.getElementById("boot");if(!U)throw new Error("页面里没有找到启动脚本");A.eval(U.textContent),z({ok:!0})}catch(A){z({ok:!1,message:A&&A.message?A.message:String(A)})}}},20)},e.removeAttribute("srcdoc"),e.srcdoc=E})})}function i(t){return String(t??"").replace(/¥/g,"").replace(/\u3000/g," ").replace(/\s+/g," ").trim()}function s(t){return i(t).replace(/（/g,"(").replace(/）/g,")").replace(/：/g,":").replace(/，/g,",").replace(/、/g,",").replace(/[×✕✖＊*]/g,"x").replace(/／/g,"/").replace(/＋/g,"+").replace(/\s+/g,"").replace(/[，,、：:；;（）()「」“”‘’？！?!]/g,"")}function c(t,b){const v=i(t),_=i(b);if(v===_||v!==""&&s(v)===s(_))return!0;const D=Number(v),y=Number(_);return v!==""&&_!==""&&isFinite(D)&&isFinite(y)?Math.abs(D-y)<1e-6:!1}function u(t){const b=i(t).match(/[0-9]+(?:\.[0-9]+)?/g);return b?b.map(Number):[]}function m(t,b){if(c(b,t.expect))return{ok:!0,why:""};if(typeof t.min=="number"){const y=u(b);return y.length?y[0]<t.min?{ok:!1,why:"时钟还没走起来（读到 "+y[0]+"，至少要 "+t.min+"）"}:{ok:!0,why:""}:{ok:!1,why:"没读到数字，时钟还没开始走"}}if(!t.numbers||!t.numbers.length)return{ok:!1,why:"说法和期望不一致"};const v=u(b);if(v.length!==t.numbers.length)return{ok:!1,why:"数字个数对不上（你写了 "+v.length+" 个，应为 "+t.numbers.length+" 个）"};for(let y=0;y<v.length;y++)if(Math.abs(v[y]-t.numbers[y])>1e-6)return{ok:!1,why:"第 "+(y+1)+" 个数字应为 "+t.numbers[y]+"，你写的是 "+v[y]};const _=s(b),D=(t.words||[]).filter(function(y){return _.indexOf(s(y))===-1});return D.length?{ok:!1,why:"缺了这些信息："+D.join("、")}:{ok:!0,why:""}}function h(t,b,v,_,D,y,C){return r(t,b,v,_,D,y,C)}async function S(t,b,v,_,D,y,C){const x=[],E=[],X=!!(C&&t.codeTemplate&&String(C).replace(/\s+/g,"")!==String(t.codeTemplate).replace(/\s+/g,"")),z=t.regKey||"E",B=t.tagKey||"D",M=t.blockKey||"B",A={A:b,B:v,C:_,D,E:y},U=function(o){const j=new RegExp("(?:<!--|//)\\s*TODO_"+o+"\\s*([^\\n]*?)\\s*(?:-->)?\\s*\\n").exec(String(C||""));if(!j||!j[1])return"";const q=String(j[1]).replace(/-->$/,"").replace(/[：:]\s*$/,"").trim();return q.length>=4?q.slice(0,60):""},T={};if(M!=="A"){const o=i(b)!=="",j=U("A");T.A={ok:o,skip:!o&&X,name:"TODO_A 的核心代码还没写",done:"TODO_A 的核心代码已填写",detail:j||"先写这一关最前面的状态 / 切换逻辑，后面的模板和注册都要引用它"}}if(t.needC){const o=i(_)!=="";T.C={ok:o,name:"模板引用 id 还没填（TODO_C）",done:"模板引用 id 已填写",detail:o?"已引用：# "+i(_):"组件对象里的 template 还写着 '#TODO_C'，换成上面 <template> 标签的 id"}}if(t.needB){const o=i(v)!=="";T[M]={ok:o,name:"页面里的组件内容还没写（TODO_"+M+"）",done:"页面里的组件内容已填写",detail:o?"已写："+i(v):"按代码注释把这一块补上"}}if(t.needE){const o=/\.component\s*\(/.test(y||"");T[z]={ok:o,name:"组件还没注册（TODO_"+z+"）",done:"组件已注册",detail:o?"已注册："+i(y):t.regTip||"写一行 app.component(...) 把组件登记成标签"}}if(t.needD){const o=i(D)!=="";T[B]={ok:o,name:"页面里还没写组件标签（TODO_"+B+"）",done:"页面里已写组件标签",detail:o?"已写："+i(D):t.tagTip||"在根模板里写一行组件标签"}}const P={},V=/TODO_([A-Z])(?![A-Z0-9_])/g;let W;for(;(W=V.exec(String(C||"")))!==null;)P[W[1]]=1;const Y=function(o){const j=i(A[o])!=="",q=U(o);return{ok:j,name:"TODO_"+o+" 还没写",done:"TODO_"+o+" 已填写",detail:j?"已填写":q?"这一处要做的："+q:"按代码里 TODO_"+o+" 的注释把这一处补上"}},k=[];T.A&&k.push(T.A),t.needC&&T.C&&k.push(T.C),t.needB&&T[M]&&k.push(T[M]),["B","D","C","A","E"].forEach(function(o){P[o]&&!T[o]&&k.push(Y(o))}),t.needE&&T[z]&&k.push(T[z]),t.needD&&T[B]&&k.push(T[B]);const R=k.filter(function(o){return!o.skip}),K=R.filter(function(o){return!o.ok})[0],J=R.some(function(o){return o.ok});if(!X&&(R.forEach(function(o){x.push({name:o.ok?o.done:o.name,ok:!!o.ok,detail:o.detail})}),!J))return{passed:!1,checks:x,cases:E,failReason:K?"本关共 "+R.length+" 处要写，第一步是「"+K.name+"」："+K.detail:"代码区还是空的，先把这一关要写的代码补上"};const H=await r(t,b,v,_,D,y,C);if(!H.ok)return x.push({name:"代码能正常运行",ok:!1,detail:H.message}),{passed:!1,checks:x,cases:E,failReason:"代码没能运行起来："+H.message};x.push({name:"代码能正常运行",ok:!0,detail:"页面已成功挂载"});const I=e.contentWindow,Z=e.contentDocument,G=function(){return new Promise(function(o){setTimeout(o,40)})};let L={checks:[],cases:[]};try{typeof t.check=="function"&&(L=await t.check(I,Z,G))}catch(o){x.push({name:"检查过程出错",ok:!1,detail:String(o&&o.message?o.message:o)})}(L.checks||[]).forEach(function(o){x.push(o)}),(L.cases||[]).forEach(function(o){E.push(o)});const f=x.filter(function(o){return!o.ok})[0],O=E.filter(function(o){return!o.ok})[0],F=!f&&!O;let N="";return F||(f?N=f.name+(f.detail?"："+f.detail:""):O&&(N="「"+O.name+"」："+(O.detail||""))),{passed:F,checks:x,cases:E,failReason:N}}async function $(t,b,v,_,D,y,C){if(t.kind==="component")return S(t,b,v,_,D,y,C);const x=[],E=[];if(!!!(C&&t.codeTemplate&&String(C).replace(/\s+/g,"")!==String(t.codeTemplate).replace(/\s+/g,""))){const f=i(b)!=="",O=i(v)!=="";if(x.push({name:f?"TODO_A 的核心代码已填写":"TODO_A 的核心代码还没写",ok:f,detail:f?"已填写":"先写这一关的计算属性 / 侦听器 / 生命周期钩子，模板要显示的结果靠它算出来"}),x.push({name:O?"模板绑定处已填写":"模板绑定处还没填（TODO_B）",ok:O,detail:O?"已填写："+i(v):"那里只需要写属性名，比如 "+t.prop}),!f)return{passed:!1,checks:x,cases:E,failReason:"本关共 "+(O?1:2)+" 处要写，第一步是「TODO_A 的核心代码还没写」：先写这一关的核心代码，模板显示什么由它决定"};if(!O)return{passed:!1,checks:x,cases:E,failReason:"模板绑定处（TODO_B）还没填，只需要写属性名，比如 "+t.prop}}const z=await r(t,b,v,_,D,y,C);if(!z.ok)return x.push({name:"代码能正常运行",ok:!1,detail:z.message}),{passed:!1,checks:x,cases:E,failReason:"代码没能运行起来："+z.message};const B=e.contentWindow,M=e.contentDocument,A=B.__test__;if(!A)return x.push({name:"代码能正常运行",ok:!1,detail:"__test__ 未挂载"}),{passed:!1,checks:x,cases:E,failReason:"页面没有正常启动，可能有语法错误，先看控制台第一条红字"};x.push({name:"代码能正常运行",ok:!0,detail:"页面已成功挂载"});const U=!!(t.checkMounted||t.checkUpdated||t.checkUnmounted),T=t.kind==="watch",P=U||T?"变量":"计算属性";if(A.missing)return x.push({name:"找到名为 "+t.prop+" 的"+P,ok:!1,detail:"没有找到 "+t.prop+"，检查变量名有没有拼错"}),{passed:!1,checks:x,cases:E,failReason:"没有找到名为 "+t.prop+" 的"+P+"，检查一下变量名是否写对"};x.push({name:"找到名为 "+t.prop+" 的"+P,ok:!0,detail:"变量名正确"});const V=function(){const f=M.querySelector('[data-check="'+t.prop+'"]');return f?f.textContent.trim():""},W=function(){return new Promise(function(f){setTimeout(f,30)})};let Y=null;t.checkFirstPaint&&(Y=V());let k=!!t.skipReact;if(!t.skipReact){try{t.cases[0].set(A),await W();const f=V();t.react(A);const O=t.waitAfterReact||30;await new Promise(function(N){setTimeout(N,O)});const F=V();k=f!==F}catch{k=!1}x.push({name:"数据变了，结果会跟着变",ok:k,detail:k?"改动依赖后页面同步更新":"改动数据后结果没变，检查一下钩子有没有写对"})}const R=/onMounted\s*[<(]/.test(b||""),K=/onUpdated\s*[<(]/.test(b||""),J=/onUnmounted\s*[<(]/.test(b||""),H=/computed\s*[<(]/.test(b||"");if(U){let f=t.checkMounted?"onMounted":"";t.checkUpdated&&(f=(f?f+" + ":"")+"onUpdated"),t.checkUnmounted&&(f=(f?f+" + ":"")+"onUnmounted");const O=!t.checkMounted||R,F=!t.checkUpdated||K,N=!t.checkUnmounted||J,o=O&&F&&N;x.push({name:"使用生命周期钩子（"+f+"）",ok:o||k,detail:o?"已使用 "+f:k?"没匹配到钩子名，但行为正确":"挖空 A 里没有出现对应钩子"})}else if(T){const f=/watch\s*[<(]/.test(b||"")||/watchEffect\s*[<(]/.test(b||"");x.push({name:"用 watch 创建侦听器",ok:f,detail:f?"已使用 watch(":k?"没匹配到 watch(，但行为正确":"挖空 A 里没有出现 watch("})}else x.push({name:"用 computed 创建计算属性",ok:H||k,detail:H?"已使用 computed(":k?"没匹配到 computed(，但行为符合计算属性":"挖空 A 里没有出现 computed("});if(t.requireRefs&&t.requireRefs.length){const f=(b||"").replace(/\s+/g,""),O=t.requireRefs.filter(function(F){return f.indexOf(F.replace(/\s+/g,""))===-1});x.push({name:"引用了 postage 和 serviceFee",ok:O.length===0||k,detail:O.length===0?"两个计算属性都引用到了":k?"没匹配到关键字，但结果会随依赖变化，建议直接引用 postage.value / serviceFee.value":"缺少："+O.join("、")})}let I=!0,Z="";if(t.checkFirstPaint){const f=t.checkFirstPaint,O=m(f,Y||"");E.unshift({name:f.name,ok:O.ok,actual:Y||"",expect:f.expect}),O.ok||(I=!1,Z="「"+f.name+"」：你显示「"+(Y||"（空）")+"」，期望「"+f.expect+"」")}for(let f=0;f<t.cases.length;f++){const O=t.cases[f];let F="";try{O.set(A);const j=t.waitAfterReact||30;await new Promise(function(q){setTimeout(q,j)}),F=V()}catch{F="（运行出错）"}const N=m(O,F),o=N.ok;E.push({name:O.name,ok:o,actual:F,expect:O.expect}),!o&&I&&(I=!1,Z="「"+O.name+"」：你显示「"+F+"」，期望「"+O.expect+"」"+(N.why?"（"+N.why+"）":""))}const G=k&&I;let L="";return G||(k?L=Z:U?L="改动数据后结果没变，说明钩子没把数据写到页面上，检查 onMounted / onUpdated 里有没有给模板用的变量赋值":T?L="改动数据后结果没变，说明侦听器没生效。检查 watch 的第一个参数写的是不是 ref 本身（写成 weight.value 就再也盯不上了）":L="改动数据后结果没变，这说明它不是计算属性（普通变量不会跟着数据变化）"),{passed:G,checks:x,cases:E,failReason:L}}return{bind:w,renderInto:h,evaluate:$,same:c,caseMatches:m}}();

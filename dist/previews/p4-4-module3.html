@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>目标效果 · 第3关：补齐业务账</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            background: linear-gradient(135deg, #eef3fb 0%, #f7f9fc 100%);
+            padding: 20px 14px;
+            color: #2c3e50;
+        }
+        #app { max-width: 480px; margin: 0 auto; }
+        .panel {
+            background: #fff;
+            border: 1px solid #e2e9f0;
+            border-radius: 12px;
+            padding: 16px 18px;
+            box-shadow: 0 2px 8px rgba(79, 134, 247, .06);
+        }
+        .panel h3 { font-size: 13px; color: #4f86f7; letter-spacing: 1px; margin-bottom: 10px; font-weight: 700; }
+        .badge {
+            display: inline-block;
+            font-size: 11px;
+            color: #2ea86a;
+            background: #eaf8f0;
+            border: 1px solid #c9ecda;
+            border-radius: 10px;
+            padding: 1px 8px;
+            margin-bottom: 8px;
+        }
+        .kpi { padding: 9px 12px; background: #FBFEFD; border: 1px solid #DFEDE8; border-radius: 9px; font-size: 12px; color: #6B807B; margin-bottom: 8px; }
+        .kpi b { font-size: 16px; color: #3E8F83; margin: 0 2px; }
+        .log { padding: 9px 12px; background: #FBFEFD; border: 1px dashed #DFEDE8; border-radius: 9px; font-size: 12px; color: #93A8A3; margin-bottom: 10px; }
+        .cards { display: flex; flex-direction: column; gap: 10px; }
+        .waybill-card { border: 1px solid #DFEDE8; border-radius: 9px; padding: 12px 14px; background: #FBFEFD; }
+        .waybill-card .no { font-size: 12px; color: #93A8A3; margin-bottom: 6px; }
+        .waybill-card .name { font-size: 14px; font-weight: 700; }
+        .waybill-card .status { display: inline-block; font-size: 11px; font-weight: 700; color: #E8574F; background: #FDEDEB; border-radius: 20px; padding: 3px 10px; margin-top: 8px; }
+        .waybill-card .status.done { color: #3E8F83; background: #E4F4EF; }
+        .sign-btn { margin-left: 10px; padding: 4px 11px; border: none; border-radius: 7px; background: #3E8F83; color: #fff; font: inherit; font-size: 11.5px; cursor: pointer; }
+        .tip { font-size: 12.5px; color: #8a95a5; line-height: 1.8; margin-top: 8px; }
+    </style>
+</head>
+<body>
+<div id="app">
+    <div class="panel">
+        <span class="badge">目标效果</span>
+        <h3>第3关 · 补齐业务账</h3>
+        <p class="kpi">今日已签收：<b>{{ signedCount }}</b> 单</p>
+        <p class="log">操作记录：{{ log || '（还没有操作）' }}</p>
+        <div class="cards">
+            <waybill-card v-for="item in waybills" :key="item.no" :waybill="item" @sign="onSign"></waybill-card>
+        </div>
+        <p class="tip">签收后状态、总数、操作记录一起更新；已经签收的卡，签收按钮不再显示。</p>
+    </div>
+</div>
+
+<template id="waybill-card-tpl">
+    <div class="waybill-card">
+        <div class="no">运单号 {{ waybill.no }}</div>
+        <div class="name">收件人 {{ waybill.name }}</div>
+        <span class="status" :class="{ done: waybill.status === '已签收' }">{{ waybill.status }}</span>
+        <button class="sign-btn" v-if="waybill.status !== '已签收'" @click="onSignClick">签收</button>
+    </div>
+</template>
+
+<script src="../vue.global.js"></script>
+<script>
+const { createApp, ref } = Vue;
+
+const WaybillCard = {
+    template: '#waybill-card-tpl',
+    props: ['waybill'],
+    emits: ['sign'],
+    setup(props, context) {
+        function onSignClick() {
+            context.emit('sign', props.waybill.no);
+        }
+        return { onSignClick: onSignClick };
+    }
+};
+
+const app = createApp({
+    setup() {
+        const waybills = ref([
+            { no: 'WX20261201001', name: '张明', status: '待签收' },
+            { no: 'WX20261201002', name: '李娜', status: '待签收' }
+        ]);
+        const signedCount = ref(0);
+        const log = ref('');
+        function onSign(no) {
+            let target = null;
+            for (let i = 0; i < waybills.value.length; i++) {
+                if (waybills.value[i].no === no) {
+                    target = waybills.value[i];
+                }
+            }
+            if (target) target.status = '已签收';
+            signedCount.value = signedCount.value + 1;
+            log.value = '收到 ' + no + ' 要签收';
+        }
+        return { waybills: waybills, signedCount: signedCount, log: log, onSign: onSign };
+    }
+});
+app.component('waybill-card', WaybillCard);
+app.mount("#app");
+</script>
+</body>
+</html>
