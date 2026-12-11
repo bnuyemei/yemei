@@ -1669,7 +1669,7 @@ function buildP44Demo() {
         '    <div class="wb-no">运单号 {{ waybill.no }}</div>',
         '    <div class="wb-name">收件人 {{ waybill.name }}</div>',
         "    <span class=\"status\" :class=\"{ done: waybill.status === '已签收' }\">{{ waybill.status }}</span>",
-        '    <button class="sign-btn" @click="onSignClick">签收</button>',
+        '    <button class="sign-btn" v-if="waybill.status !== \'已签收\'" @click="onSignClick">签收</button>',
         '  </div>',
         '</template>'
     ].join('\n');
@@ -1723,7 +1723,7 @@ function buildP44CountDemo() {
         '    <div class="wb-no">运单号 {{ waybill.no }}</div>',
         '    <div class="wb-name">收件人 {{ waybill.name }}</div>',
         "    <span class=\"status\" :class=\"{ done: waybill.status === '已签收' }\">{{ waybill.status }}</span>",
-        '    <button class="sign-btn" @click="onSignClick">签收</button>',
+        '    <button class="sign-btn" v-if="waybill.status !== \'已签收\'" @click="onSignClick">签收</button>',
         '  </div>',
         '</template>'
     ].join('\n');
@@ -1734,6 +1734,7 @@ function buildP44CountDemo() {
         "    const waybill = ref({ no: 'WX20261201001', name: '张明', status: '待签收' });",
         '    const signedCount = ref(0);',
         '    function onSign() {',
+        "      waybill.value.status = '已签收';",
         '      signedCount.value = signedCount.value + 1;',
         '    }',
         '    return { waybill, signedCount, onSign };',
@@ -1768,7 +1769,7 @@ window.STUDY_SECTIONS['p4-4'] = {
                 welcome: '先看最简单的情况：子组件点签收，把「有人签收了」告诉父组件，父组件把签收计数加一。',
                 skeleton: {
                     htmlTop: ['<div id="app">', '  <h1>运单签收</h1>', '  <p class="sub">子组件发事件，父组件计数</p>', '  <p class="kpi">今日已签收：{{ signedCount }} 单</p>'],
-                    htmlBottom: ['</div>', '', '<template id="p44-card-tpl">', '  <div class="wb">', '    <div class="wb-no">运单号 {{ waybill.no }}</div>', '    <div class="wb-name">收件人 {{ waybill.name }}</div>', "    <span class=\"status\" :class=\"{ done: waybill.status === '已签收' }\">{{ waybill.status }}</span>", '    <button class="sign-btn" @click="onSignClick">签收</button>', '  </div>', '</template>'].join('\n'),
+                    htmlBottom: ['</div>', '', '<template id="p44-card-tpl">', '  <div class="wb">', '    <div class="wb-no">运单号 {{ waybill.no }}</div>', '    <div class="wb-name">收件人 {{ waybill.name }}</div>', "    <span class=\"status\" :class=\"{ done: waybill.status === '已签收' }\">{{ waybill.status }}</span>", '    <button class="sign-btn" v-if="waybill.status !== \'已签收\'" @click="onSignClick">签收</button>', '  </div>', '</template>'].join('\n'),
                     jsTop: ['<script src="vue.global.js"></script>', '<script>', 'const { createApp, ref } = Vue;'],
                     jsBottom: '</script>'
                 },
@@ -1784,7 +1785,8 @@ window.STUDY_SECTIONS['p4-4'] = {
                             { region: 'js', code: "    const waybill = ref({ no: 'WX20261201001', name: '张明', status: '待签收' });", cls: 'i2', ann: '一条运单数据，归父组件', say: '父组件持有运单数据。' },
                             { region: 'js', code: '    const signedCount = ref(0);', cls: 'i2', ann: '签收计数：归父组件', say: '签收计数是所有签收的合计，只能由父组件持有。' },
                             { region: 'js', code: '    function onSign() {', cls: 'i2', say: '先把处理函数架子搭好，函数体等子组件写完再回来补。' },
-                            { region: 'js', id: 'p44c-fn-count', code: '      // 签收总数加一', cls: 'i3', say: '这一行先占位，回头补成真正的加一代码。' },
+                            { region: 'js', id: 'p44c-fn-status', code: '      // 把这张运单改成已签收', cls: 'i3', say: '这一行先占位，回头补成改状态的代码。' },
+                            { region: 'js', id: 'p44c-fn-count', code: '      // 签收总数加一', cls: 'i3', say: '这一行也先占位，回头补成真正的加一代码。' },
                             { region: 'js', code: '    }', cls: 'i2', say: '' },
                             { region: 'js', id: 'p44c-return', code: '    return { waybill, signedCount };', cls: 'i2', say: '先把数据交出去；onSign 等补完再加进 return。' },
                             { region: 'js', code: '  }', cls: 'i1', say: '' },
@@ -1816,12 +1818,13 @@ window.STUDY_SECTIONS['p4-4'] = {
                     },
                     {
                         title: '回到父组件：写好 onSign 函数体',
-                        intro: '回到父组件刚才占位的那一行，把计数加一补上，并把 onSign 加进 return。',
+                        intro: '回到父组件刚才占位的两行，把状态和计数补上，并把 onSign 加进 return。',
                         lines: [
-                            { revise: 'p44c-fn-count', code: '      signedCount.value = signedCount.value + 1;', ann: '计数加一：账在父组件里更新', say: '回到占位的那一行：计数加一。子组件的函数碰不到这个数，只有父组件自己能改。' },
+                            { revise: 'p44c-fn-status', code: "      waybill.value.status = '已签收';", ann: '状态由父组件改', say: '回到第一行占位：把这张运单的状态改成已签收。运单数据在父组件手里，子组件不碰它。' },
+                            { revise: 'p44c-fn-count', code: '      signedCount.value = signedCount.value + 1;', ann: '计数加一：账在父组件里更新', say: '这一行：签收计数加一。子组件的函数碰不到这个数，只有父组件自己能改。' },
                             { revise: 'p44c-return', code: '    return { waybill, signedCount, onSign };', ann: 'return 里带上 onSign，模板的 @sign 才接得到', say: '回到 return 这一行，把 onSign 也交出去，模板上的 @sign="onSign" 才接得到。' }
                         ],
-                        recap: ['onSign 的函数体补回了父组件', 'return 里加上了 onSign', '事件处理函数归父组件'],
+                        recap: ['状态和计数都由父组件改', 'onSign 的函数体补回了父组件', 'return 里加上了 onSign'],
                         outro: '处理函数写好了，但模板还没接。下一步回到模板，先把卡片挂上，再补事件监听。'
                     },
                     {
@@ -1840,7 +1843,7 @@ window.STUDY_SECTIONS['p4-4'] = {
                             { replace: 'p44c-card', region: 'tags', lang: 'html', code: '  <waybill-card :waybill="waybill" @sign="onSign"></waybill-card>', ann: '@sign 监听子组件发来的 sign 事件', say: '只补这一处：@sign 监听子组件 emit 出来的 sign 事件，onSign 是父组件里写好的处理函数。' }
                         ],
                         recap: ['@事件名 接住子组件的事件', '监听和处理函数都在父组件', '计数由父组件自己更新'],
-                        outro: '点「运行看看」：点签收，计数加一。注意看卡片——它还是「待签收」，因为父组件只收到「有人签收了」，不知道是哪一单。另外，子组件的 onSignClick 和父组件的 onSign 是两个不同的函数，名字不同是为了让职责一眼看清；实际开发为了省事，两边都叫 onSign 也行，互不影响。'
+                        outro: '点「运行看看」：点签收，卡片变「已签收」，计数加一。现在只有一张卡，父组件收到事件就能直接改；如果页面有多张卡，父组件就不知道改哪一张——这就是下一个技能点要解决的。另外，子组件的 onSignClick 和父组件的 onSign 是两个不同的函数，名字不同是为了让职责一眼看清；实际开发为了省事，两边都叫 onSign 也行，互不影响。'
                     }
                 ]
             }
@@ -1852,10 +1855,10 @@ window.STUDY_SECTIONS['p4-4'] = {
             level: '重点',
             script: {
                 fileTitle: 'index.html',
-                welcome: '上一个技能点里，子组件只报了「有人签收了」，父组件不知道是哪一单，卡片状态改不了。这一节让子组件把运单号一起报上去：父组件收到后就能改这一单状态、总数加一、留一条记录。',
+                welcome: '上一个技能点里只有一张卡，父组件收到「有人签收了」就能直接改。这一节页面有两张卡，光报「有人签收了」不够——父组件得知道是哪一张。所以让子组件把运单号一起报上去：父组件收到后就能改这一单状态、总数加一、留一条记录。',
                 skeleton: {
                     htmlTop: ['<div id="app">', '  <h1>运单签收</h1>', '  <p class="sub">子组件发事件，父组件记账</p>', '  <p class="kpi">今日已签收：{{ signedCount }} 单</p>', '  <p class="log">操作记录：{{ log || \'（还没有操作）\' }}</p>'],
-                    htmlBottom: ['</div>', '', '<template id="p44-card-tpl">', '  <div class="wb">', '    <div class="wb-no">运单号 {{ waybill.no }}</div>', '    <div class="wb-name">收件人 {{ waybill.name }}</div>', "    <span class=\"status\" :class=\"{ done: waybill.status === '已签收' }\">{{ waybill.status }}</span>", '    <button class="sign-btn" @click="onSignClick">签收</button>', '  </div>', '</template>'].join('\n'),
+                    htmlBottom: ['</div>', '', '<template id="p44-card-tpl">', '  <div class="wb">', '    <div class="wb-no">运单号 {{ waybill.no }}</div>', '    <div class="wb-name">收件人 {{ waybill.name }}</div>', "    <span class=\"status\" :class=\"{ done: waybill.status === '已签收' }\">{{ waybill.status }}</span>", '    <button class="sign-btn" v-if="waybill.status !== \'已签收\'" @click="onSignClick">签收</button>', '  </div>', '</template>'].join('\n'),
                     jsTop: ['<script src="vue.global.js"></script>', '<script>', 'const { createApp, ref } = Vue;'],
                     jsBottom: '</script>'
                 },
