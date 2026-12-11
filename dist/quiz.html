@@ -95,6 +95,8 @@
     .cl.dim { opacity: .4; }
     .cl.cur { background: #E4F4EF; border-radius: 4px; }
     .cl.cur .cl-no { color: #3E8F83; font-weight: 700; }
+    .cl .cl-anno { margin-left: 12px; padding: 1px 8px; font-family: "Microsoft YaHei", sans-serif; font-size: 11.5px; line-height: 1.6; color: #8A5A00; background: #FFF7E6; border: 1px solid #F5C16A; border-left: 4px solid #F0A93B; border-radius: 6px; white-space: normal; max-width: 46%; flex: 0 0 auto; align-self: center; }
+    .cl .cl-anno::before { content: '讲解：'; font-weight: 700; }
     /* 写入顺序编号：标的是「第几个动作写出来的」 */
     .cl .cl-ord { flex: 0 0 16px; text-align: center; color: #C5D5D0; font-size: 10px; font-family: Consolas, monospace; user-select: none; }
     /* 回填：正在改的这一行闪一下，改过的留一道绿边 */
@@ -119,8 +121,8 @@
         .study-chat { height: 420px; }
     }
 </style>
-  <script type="module" crossorigin src="/assets/quiz-rXtXJMTp.js"></script>
-  <link rel="modulepreload" crossorigin href="/assets/main-Dk7rAzJr.js">
+  <script type="module" crossorigin src="/assets/quiz-CBOOF4iG.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-B5Qt9EMX.js">
   <link rel="modulepreload" crossorigin href="/assets/track-QNYwSziz.js">
   <link rel="modulepreload" crossorigin href="/assets/fab-drag-DYyxxy4e.js">
   <link rel="stylesheet" crossorigin href="/assets/main-CLDFmDJ3.css">
@@ -253,9 +255,9 @@
                                 <span class="cl-no">{{ ln.no }}</span>
                                 <span class="cl-ord" v-if="ln.order">{{ ln.order }}</span>
                                 <span class="cl-code" v-html="ln.html"></span>
+                                <span v-if="ln.cur && study.ann.show && study.ann.lid === ln.lid" class="cl-anno">{{ study.ann.text }}</span>
                             </div>
                         </div>
-                        <div class="code-anno"></div>
                     </div>
 
                     <div class="code-card study-code-card">
@@ -269,9 +271,9 @@
                                 <span class="cl-no">{{ ln.no }}</span>
                                 <span class="cl-ord" v-if="ln.order">{{ ln.order }}</span>
                                 <span class="cl-code" v-html="ln.html"></span>
+                                <span v-if="ln.cur && study.ann.show && study.ann.lid === ln.lid" class="cl-anno">{{ study.ann.text }}</span>
                             </div>
                         </div>
-                        <div class="code-anno"></div>
                     </div>
 
                     <div class="study-run-row" v-if="study.runUnlocked && !study.busy">

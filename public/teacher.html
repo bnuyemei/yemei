@@ -683,18 +683,27 @@
     </div>
 
     <div class="block" data-view="survey" style="display:none;">
-        <h2>学生反馈问卷 <span class="sub">匿名收集，只按班级汇总；可筛选班级查看各题分布、NPS 与主观建议</span></h2>
+        <h2>学生反馈问卷 <span class="sub">匿名收集，只按班级汇总；分维度问卷可查看五维度均分、满意率、雷达图与各题分布</span></h2>
         <div class="tools">
             <select id="surveyTypeSel">
+                <option value="dimension">课程满意度调查（分维度·推荐）</option>
                 <option value="platform">平台使用反馈（原问卷）</option>
-                <option value="satisfaction">课程满意度调查（新增）</option>
+                <option value="satisfaction">课程满意度调查（旧版）</option>
             </select>
             <select id="surveyClass"></select>
             <button class="btn ghost" id="surveyQuery">查询</button>
             <button class="btn line" id="surveyExport">导出 CSV</button>
+            <a class="btn line" href="/satisfaction.html" target="_blank" style="text-decoration:none;">打开看板</a>
             <span class="msg-line" id="surveyMsg" style="margin:0;"></span>
         </div>
         <div class="stat-grid" id="surveyStats"></div>
+        <div class="stat-grid" id="surveyDimStats"></div>
+        <div class="chart-row">
+            <div class="chart-card" id="surveyRadarCard" style="flex:1 1 100%;display:none;">
+                <h4>维度雷达图</h4>
+                <div id="surveyRadar" style="height:300px;"></div>
+            </div>
+        </div>
         <div class="chart-row">
             <div class="chart-card" style="flex:1 1 100%;">
                 <h4>各题作答分布</h4>
@@ -766,6 +775,7 @@
 
 <div id="drawerRoot"></div>
 
+<script type="module" src="/js/survey-schema.js"></script>
 <script src="/js/echarts.min.js"></script>
 <script type="module" src="js/fab-drag.js"></script>
 <script type="module" src="js/page-coach.js"></script>
@@ -2891,10 +2901,63 @@ var SAT_DEF = {
     q14: { title: '学情反馈能看出薄弱点', options: SURVEY_AGREE }
 };
 
+var surveyRadarChart = null;
+
+/* 五维度雷达图：均分 1-5 分 */
+function renderSurveyRadar(dims) {
+    var card = $('surveyRadarCard');
+    var el = $('surveyRadar');
+    if (!card || !el) return;
+    if (!dims || !dims.length || typeof echarts === 'undefined') {
+        card.style.display = 'none';
+        if (surveyRadarChart) { surveyRadarChart.dispose(); surveyRadarChart = null; }
+        return;
+    }
+    card.style.display = 'block';
+    if (!surveyRadarChart) surveyRadarChart = echarts.init(el);
+    surveyRadarChart.setOption({
+        tooltip: {},
+        radar: {
+            indicator: dims.map(function (d) { return { name: d.name, max: 5 }; }),
+            radius: '62%',
+            splitNumber: 5,
+            axisName: { color: '#5B7A74', fontSize: 11 },
+            splitArea: { areaStyle: { color: ['#FFFFFF', '#F5FBF9'] } },
+            splitLine: { lineStyle: { color: '#DCEBE7' } },
+            axisLine: { lineStyle: { color: '#DCEBE7' } }
+        },
+        series: [{
+            type: 'radar',
+            data: [{
+                value: dims.map(function (d) { return d.avg; }),
+                name: '维度均分',
+                areaStyle: { color: 'rgba(79,169,155,.25)' },
+                lineStyle: { color: '#4FA99B', width: 2 },
+                itemStyle: { color: '#4FA99B' }
+            }]
+        }]
+    });
+    surveyRadarChart.resize();
+}
+
 async function loadSurvey() {
     var cls = $('surveyClass') ? $('surveyClass').value : '';
-    var stype = $('surveyTypeSel') ? $('surveyTypeSel').value : 'platform';
-    var DEF = stype === 'satisfaction' ? SAT_DEF : SURVEY_DEF;
+    var stype = $('surveyTypeSel') ? $('surveyTypeSel').value : 'dimension';
+    var schema = window.SURVEY_DIM_SCHEMA;
+    var DEF;
+    if (stype === 'dimension' && schema) {
+        DEF = {};
+        schema.dimensions.forEach(function (d) {
+            d.items.forEach(function (it) {
+                DEF[it.k] = { title: d.name + ' · ' + it.title, options: SURVEY_AGREE };
+            });
+        });
+        DEF[schema.overall.k] = { title: '总体评价 · 课程总体满意', options: SURVEY_AGREE };
+    } else if (stype === 'satisfaction') {
+        DEF = SAT_DEF;
+    } else {
+        DEF = SURVEY_DEF;
+    }
     if ($('surveyMsg')) $('surveyMsg').textContent = '';
     var r;
     try { r = await api('/api/teacher/survey/results?class=' + encodeURIComponent(cls) + '&type=' + stype); }
@@ -2908,11 +2971,28 @@ async function loadSurvey() {
         '<div class="stat-card"><b>' + (nps.passives || 0) + '</b><span>中立者 (7-8)</span></div>' +
         '<div class="stat-card"><b>' + (nps.detractors || 0) + '</b><span>贬损者 (0-6)</span></div>';
     if (stype === 'satisfaction') {
+        var sat = r.satisfaction || { rate: 0, agree: 0, count: 0 };
+        stats += '<div class="stat-card"><b>' + (sat.rate || 0) + '%</b><span>总体满意率 · 有效 ' + (sat.count || 0) + ' 人</span></div>';
         var g = r.groups || {};
         stats += '<div class="stat-card"><b>' + (g.experimental || 0) + '</b><span>实验班问卷</span></div>' +
             '<div class="stat-card"><b>' + (g.control || 0) + '</b><span>对照班问卷</span></div>';
     }
+    var dims = (stype === 'dimension' && r.dimensions) ? r.dimensions : [];
+    if (stype === 'dimension') {
+        var ov = r.overall || { rate: 0, avg: 0, count: 0 };
+        var avgAll = ov.avg || 0;
+        stats += '<div class="stat-card"><b>' + (ov.rate || 0) + '%</b><span>总体满意率 · ' + (ov.agree || 0) + '/' + (ov.count || 0) + ' 份作答</span></div>' +
+            '<div class="stat-card"><b>' + avgAll + '</b><span>五维度均分（满分 5）</span></div>';
+    }
     $('surveyStats').innerHTML = stats;
+
+    if ($('surveyDimStats')) {
+        $('surveyDimStats').innerHTML = dims.map(function (d) {
+            return '<div class="stat-card"><b>' + (d.avg || 0) + '</b><span>' + escapeHtml(d.name) +
+                ' · 满意率 ' + (d.rate || 0) + '% · ' + (d.count || 0) + ' 份</span></div>';
+        }).join('');
+    }
+    renderSurveyRadar(dims);
 
     if (!r.total) {
         $('surveyDist').innerHTML = '<div class="empty">还没有问卷数据</div>';
@@ -2922,8 +3002,8 @@ async function loadSurvey() {
             var def = DEF[k];
             var q = (r.questions && r.questions[k]) || { dist: {}, avg: 0, count: 0 };
             var cnt = q.count || 0;
-            // 满意度问卷：对照班没答 q9-q14，没数据的题直接不展示
-            if (stype === 'satisfaction' && !cnt) return;
+            // 满意度类问卷：没作答的题（如对照班未答 q9-q14）直接不展示
+            if (stype !== 'platform' && !cnt) return;
             html += '<div style="margin-bottom:16px;">';
             html += '<div style="font-size:12.5px;color:var(--ink);margin-bottom:6px;">' + def.title +
                 ' <span style="color:var(--ink3);">（平均 ' + (q.avg || 0) + '）</span></div>';
@@ -2966,7 +3046,8 @@ $('surveyExport').onclick = async function () {
     var blob = await res.blob();
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = stype === 'satisfaction' ? '课程满意度调查.csv' : '学生反馈问卷.csv';
+    a.download = stype === 'satisfaction' ? '课程满意度调查（旧版）.csv'
+        : (stype === 'dimension' ? '课程满意度调查（分维度）.csv' : '学生反馈问卷.csv');
     a.click();
     URL.revokeObjectURL(a.href);
 };

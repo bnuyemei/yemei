@@ -440,8 +440,9 @@
 @keyframes askFade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes askIn { from { opacity: 0; transform: translateY(8px) scale(.97); } to { opacity: 1; transform: none; } }
 </style>
-  <script type="module" crossorigin src="/assets/teacher-DOMYdOr6.js"></script>
-  <link rel="modulepreload" crossorigin href="/assets/main-Dk7rAzJr.js">
+  <script type="module" crossorigin src="/assets/teacher-BEckuvBy.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-B5Qt9EMX.js">
+  <link rel="modulepreload" crossorigin href="/assets/survey-schema-DpdfhHJn.js">
   <link rel="modulepreload" crossorigin href="/assets/fab-drag-DYyxxy4e.js">
   <link rel="modulepreload" crossorigin href="/assets/page-coach-CShUkGao.js">
   <link rel="stylesheet" crossorigin href="/assets/main-CLDFmDJ3.css">
@@ -687,18 +688,27 @@
     </div>
 
     <div class="block" data-view="survey" style="display:none;">
-        <h2>学生反馈问卷 <span class="sub">匿名收集，只按班级汇总；可筛选班级查看各题分布、NPS 与主观建议</span></h2>
+        <h2>学生反馈问卷 <span class="sub">匿名收集，只按班级汇总；分维度问卷可查看五维度均分、满意率、雷达图与各题分布</span></h2>
         <div class="tools">
             <select id="surveyTypeSel">
+                <option value="dimension">课程满意度调查（分维度·推荐）</option>
                 <option value="platform">平台使用反馈（原问卷）</option>
-                <option value="satisfaction">课程满意度调查（新增）</option>
+                <option value="satisfaction">课程满意度调查（旧版）</option>
             </select>
             <select id="surveyClass"></select>
             <button class="btn ghost" id="surveyQuery">查询</button>
             <button class="btn line" id="surveyExport">导出 CSV</button>
+            <a class="btn line" href="/satisfaction.html" target="_blank" style="text-decoration:none;">打开看板</a>
             <span class="msg-line" id="surveyMsg" style="margin:0;"></span>
         </div>
         <div class="stat-grid" id="surveyStats"></div>
+        <div class="stat-grid" id="surveyDimStats"></div>
+        <div class="chart-row">
+            <div class="chart-card" id="surveyRadarCard" style="flex:1 1 100%;display:none;">
+                <h4>维度雷达图</h4>
+                <div id="surveyRadar" style="height:300px;"></div>
+            </div>
+        </div>
         <div class="chart-row">
             <div class="chart-card" style="flex:1 1 100%;">
                 <h4>各题作答分布</h4>

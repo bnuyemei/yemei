@@ -55,8 +55,8 @@ const COURSE = [
                 modules: { guide: true, assist: true, train: true, extend: true }
             },
             {
-                key: 'p4-4', title: '用子向父通信实现搜索关键词回传', ready: true,
-                modules: {}
+                key: 'p4-4', title: '用子向父通信实现签收状态上报', ready: true,
+                modules: { guide: true, assist: true }
             },
             {
                 key: 'p4-5', title: '用双向通信控制弹窗显隐', ready: true,
@@ -127,6 +127,7 @@ function moduleUrl(taskKey, moduleKey) {
         if (taskKey === 'p4-1') return 'guide-component.html?section=' + taskKey;
         if (taskKey === 'p4-2') return 'guide-switch.html?section=' + taskKey;
         if (taskKey === 'p4-3') return 'guide-props.html?section=' + taskKey;
+        if (taskKey === 'p4-4') return 'guide-sign.html?section=' + taskKey;
         return 'guide.html?section=' + taskKey;
     }
     if (moduleKey === 'train') return 'train.html?section=' + taskKey + '&module=train';

@@ -291,6 +291,22 @@
             study.ann.text = '';
             renderAnno();
         }
+        /* 让正在讲的那一行始终出现在代码可视区（回填到顶部时也不用手动往上找） */
+        function scrollCurIntoView() {
+            [htmlEl, codeEl].forEach(function (boxRef) {
+                const box = boxRef.value;
+                if (!box) return;
+                const line = box.querySelector('.cl.cur');
+                if (!line) return;
+                const top = line.offsetTop;
+                const h = box.clientHeight;
+                const lineH = line.offsetHeight || 24;
+                const margin = 36;
+                if (top < box.scrollTop + margin || top + lineH > box.scrollTop + h - margin) {
+                    box.scrollTop = Math.max(0, top - Math.floor(h / 2) + Math.floor(lineH / 2));
+                }
+            });
+        }
         function renderAnno() {
             nextTick(function () {
                 [htmlEl, codeEl].forEach(function (box) {
@@ -305,6 +321,7 @@
                     anno.textContent = study.ann.text;
                     anno.classList.add('on');
                 });
+                scrollCurIntoView();
             });
         }
 

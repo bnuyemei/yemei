@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>导学 · 子向父通信 · 运单签收</title>
+<script src="/vue.global.js"></script>
+<style>
+    /* 防止右侧空间不足时代码卡被 flex 压缩，裁掉最下方的代码 */
+    .work-panel > .code-card { flex-shrink: 0; }
+    .preview { height: 300px; }
+    .next-card { padding: 8px 10px; }
+    .next-card .btn-primary { width: 100%; }
+    .code-foot { padding: 9px 12px; border-top: 1px solid #EEF5F2; display: flex; justify-content: flex-end; background: #fff; }
+    .picks { margin-top: 10px; }
+    .picks-title { font-size: 12px; color: #93A8A3; margin-bottom: 8px; }
+    .picks button {
+        display: block; width: 100%; text-align: left; margin-bottom: 6px;
+        padding: 8px 11px; border: 1px solid #DFEDE8; background: #fff; border-radius: 8px;
+        font: inherit; font-size: 12px; color: #6B807B; cursor: pointer;
+    }
+    .picks button.active { border-color: #3E8F83; background: #E4F4EF; color: #3E8F83; font-weight: 700; }
+    .picks button:disabled { opacity: .55; cursor: not-allowed; }
+    .picks .tick { margin-right: 6px; font-size: 13px; }
+    .picks-submit { margin-top: 4px; display: flex; }
+    .picks-submit .btn-primary { width: 100%; }
+    .no-code-note {
+        font-size: 11.5px; color: #93A8A3; line-height: 1.7; margin-top: 12px;
+        padding: 9px 11px; background: #F5FAF8; border-left: 3px solid #3E8F83;
+        border-radius: 0 6px 6px 0;
+    }
+</style>
+  <script type="module" crossorigin src="/assets/guide-sign-C7RDZS96.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-B5Qt9EMX.js">
+  <link rel="modulepreload" crossorigin href="/assets/track-QNYwSziz.js">
+  <link rel="modulepreload" crossorigin href="/assets/fab-drag-DYyxxy4e.js">
+  <link rel="modulepreload" crossorigin href="/assets/page-coach-CShUkGao.js">
+  <link rel="stylesheet" crossorigin href="/assets/main-CLDFmDJ3.css">
+</head>
+<body class="guide-body">
+
+<div id="app" class="guide-shell" v-cloak>
+    <header class="topbar">
+        <div class="brand">
+            <span class="mark">导学</span>
+            <div class="title">
+                子向父通信 · 运单签收
+                <small>先体会：签收发生在卡片里，账为什么要交给父组件记</small>
+            </div>
+        </div>
+        <div class="right">
+            <a class="link-btn" href="/course.html">课程地图</a>
+            <a class="link-btn" href="/teacher.html">教师入口</a>
+            <span class="who" v-if="student">{{ student.name }}<small>{{ student.stuNo }}</small></span>
+        </div>
+    </header>
+
+    <div class="guide-main">
+        <!-- 左：对话 -->
+        <section class="panel chat guide-chat">
+            <div class="chat-head">
+                <div class="coach-avatar"><img src="images/coach-bot.png" alt="小智老师"></div>
+                <div class="who">
+                    <div class="name">小智老师</div>
+                    <div class="status"><span class="dot"></span>在线 · 入门教练</div>
+                </div>
+                <span class="step-badge">第 {{ step }} / 2 幕</span>
+            </div>
+
+            <div class="chat-body" ref="chatBody">
+                <div v-for="m in messages" :key="m.id" class="msg" :class="{ mine: m.role === 'student' }">
+                    <div v-if="m.role !== 'student'" class="coach-avatar small"><img src="images/coach-bot.png" alt=""></div>
+
+                    <div v-if="m.kind === 'text'" class="bubble">
+                        <div v-if="m.html" class="msg-text" v-html="m.html"></div>
+                        <div v-else class="msg-text typing-text">{{ m.shown }}</div>
+                    </div>
+
+                    <div v-else-if="m.kind === 'image'" class="bubble img-card">
+                        <img class="case-img" :src="m.src" alt="案例效果图">
+                        <div v-if="m.caption" class="img-caption" v-html="m.caption"></div>
+                    </div>
+
+                    <div v-else-if="m.kind === 'next'" class="bubble next-card">
+                        <button class="btn-primary" :disabled="m.used" @click="next(m)">{{ m.used ? '已进入下一步' : '下一步' }}</button>
+                    </div>
+
+                    <div v-else-if="m.kind === 'ask'" class="bubble ask-card">
+                        <div class="ask-q">{{ m.q }}</div>
+                        <div class="ask-options">
+                            <button v-for="(op, i) in m.options" :key="i"
+                                class="ask-opt"
+                                :class="{ picked: m.picked === i, dim: m.answered && m.picked !== i }"
+                                :disabled="m.answered" @click="pick(m, i)">{{ op }}</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-input">
+                <input v-model="draft" :disabled="!student || sending"
+                    placeholder="有疑问随时问，例如：卡片为什么不能自己改记录？"
+                    @keyup.enter="ask">
+                <button class="send-btn" :disabled="!student || sending || !draft.trim()" @click="ask">发送</button>
+            </div>
+        </section>
+
+        <!-- 右：动手区（上方补代码，下方预览） -->
+        <section class="panel work-panel">
+            <div class="work-head">
+                <span class="work-title">动手区</span>
+                <span class="work-tip">{{ workTip }}</span>
+            </div>
+
+            <div class="code-card">
+                <div class="code-bar">
+                    <span class="code-name">index.html · 运单签收</span>
+                </div>
+                <div class="code-lines">
+                    <div class="cl" v-pre>&lt;div id="app"&gt;</div>
+                    <div class="cl i1" v-pre>&lt;p class="kpi"&gt;今日已签收：{{ signedCount }} 单&lt;/p&gt;</div>
+                    <div class="cl i1" v-pre>&lt;p class="log"&gt;操作记录：{{ log || '（还没有操作）' }}&lt;/p&gt;</div>
+                    <div class="cl i1" v-pre>&lt;waybill-card v-for="item in waybills" :key="item.no" :waybill="item"&gt;&lt;/waybill-card&gt;</div>
+                    <div class="cl" v-pre>&lt;/div&gt;</div>
+                    <div class="cl cmt">—— 上面是父组件，签收总数在这里 ——</div>
+                    <div class="cl">&nbsp;</div>
+                    <div class="cl" v-pre>&lt;script src="/vue.global.js"&gt;&lt;/script&gt;</div>
+                    <div class="cl" v-pre>&lt;script&gt;</div>
+                    <div class="cl" v-pre>const { createApp, ref } = Vue;</div>
+                    <div class="cl cmt">—— 下面是你负责的子组件 ——</div>
+                    <div class="cl" v-pre>const WaybillCard = {</div>
+                    <div class="cl i1" v-pre>props: ['waybill'],</div>
+                    <div class="cl i1" v-pre>template: `</div>
+                    <div class="cl i2" v-pre>&lt;div class="wb"&gt;</div>
+                    <div class="cl i3" v-pre>&lt;div class="wb-no"&gt;运单号 {{ waybill.no }}&lt;/div&gt;</div>
+                    <div class="cl i3" v-pre>&lt;div class="wb-name"&gt;收件人 {{ waybill.name }}&lt;/div&gt;</div>
+                    <div class="cl i3" v-pre>&lt;span class="status"&gt;{{ waybill.status || '待签收' }}&lt;/span&gt;</div>
+                    <div class="cl i3" v-pre>&lt;button class="sign-btn" @click="onSign"&gt;签收&lt;/button&gt;</div>
+                    <div class="cl i2" v-pre>&lt;/div&gt;</div>
+                    <div class="cl i1" v-pre>`,</div>
+                    <div class="cl i1" v-pre>setup(props) {</div>
+                    <div class="cl i2" v-pre>function onSign() {</div>
+                    <div class="cl i3 cmt">空①：点这一单签收后，让父组件「今日已签收 +1、记录留一条」</div>
+                    <div class="cl i3"><textarea class="hole hole-block" rows="3" v-model="holes[0]" :disabled="discovered" placeholder="自己写，或从下面挑一个"></textarea></div>
+                    <div class="cl i2" v-pre>}</div>
+                    <div class="cl i2" v-pre>return { onSign };</div>
+                    <div class="cl i1" v-pre>}</div>
+                    <div class="cl" v-pre>};</div>
+                    <div class="cl">&nbsp;</div>
+                    <div class="cl cmt">—— 父组件不用改，你看它在记什么账 ——</div>
+                    <div class="cl" v-pre>const app = createApp({</div>
+                    <div class="cl i1" v-pre>setup() {</div>
+                    <div class="cl i2" v-pre>const waybills = ref([</div>
+                    <div class="cl i3" v-pre>{ no: 'WX20261201001', name: '张明', status: '待签收' },</div>
+                    <div class="cl i3" v-pre>{ no: 'WX20261201002', name: '李娜', status: '待签收' }</div>
+                    <div class="cl i2" v-pre>]);</div>
+                    <div class="cl i2" v-pre>const signedCount = ref(0);</div>
+                    <div class="cl i2" v-pre>const log = ref('');</div>
+                    <div class="cl i2" v-pre>return { waybills, signedCount, log };</div>
+                    <div class="cl i1" v-pre>}</div>
+                    <div class="cl" v-pre>});</div>
+                    <div class="cl" v-pre>app.component('waybill-card', WaybillCard);</div>
+                    <div class="cl" v-pre>app.mount("#app");</div>
+                    <div class="cl" v-pre>&lt;/script&gt;</div>
+                </div>
+            </div>
+
+            <div class="picks" v-if="stage === 1">
+                <p class="picks-title">按编程直觉，可以多选；选完点下面「提交并运行」。</p>
+                <button v-for="(c, i) in candidates" :key="i"
+                    :class="{ active: picked.indexOf(i) >= 0 }"
+                    :disabled="discovered"
+                    @click="choose(i)">
+                    <span class="tick">{{ picked.indexOf(i) >= 0 ? '☑' : '☐' }}</span>{{ c.label }}
+                </button>
+                <div class="picks-submit">
+                    <button class="btn-primary" :disabled="!canRun || discovered" @click="runCode">提交并运行</button>
+                </div>
+            </div>
+
+            <div class="preview-head">
+                <span class="work-title">案例预览</span>
+                <span class="work-tip">运行后，在这里点一下「签收」</span>
+            </div>
+
+            <div class="preview-wrap">
+                <iframe class="preview" :srcdoc="previewHtml" sandbox="allow-scripts"></iframe>
+                <div v-if="!previewHtml" class="preview-empty">正在准备预览…</div>
+            </div>
+
+            <p class="no-code-note">先在子组件的函数里凭直觉写，或从候选里多选；点「提交并运行」后，再在预览里点「签收」。</p>
+        </section>
+    </div>
+
+    <div class="guide-foot" v-if="completed && !replaying">
+        <span class="done-tag">导学已完成</span>
+        <button class="btn-ghost" @click="goCourse">返回课程地图</button>
+    </div>
+
+    <div v-if="!student" class="gate-mask">
+        <div class="login-card">
+            <h1>还没有登录</h1>
+            <p class="desc">请先在入口页输入姓名和学号，再进入导学</p>
+            <button class="go" @click="goLogin">去登录</button>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

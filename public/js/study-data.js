@@ -1612,3 +1612,317 @@ window.STUDY_SECTIONS['p4-3'] = {
         }
     ]
 };
+
+
+
+/* ==================== p4-4 子向父通信 · 技能学习 ====================
+ * 案例：两张运单卡（与导学同款）；子组件发 sign 事件，父组件记账。
+ * 顺序：先父组件数据 -> 子组件发事件 -> 回父组件模板监听 -> 再回父组件补 onSign 函数体。
+ */
+function studyP44Style() {
+    return [
+        '*{margin:0;padding:0;box-sizing:border-box}',
+        'body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:linear-gradient(135deg,#eaf7f2 0%,#f7fcfa 100%);display:flex;justify-content:center;padding:24px 12px;color:#3f4a4a}',
+        '#app{width:100%;max-width:380px;display:flex;flex-direction:column;gap:10px}',
+        'h1{font-size:19px;text-align:center}',
+        '.sub{font-size:12px;text-align:center;color:#93a8a3;margin:-4px 0 4px}',
+        '.kpi{padding:10px 12px;background:#fff;border:1px solid #DFEDE8;border-radius:9px;font-size:12px;color:#6b807b}',
+        '.kpi b{font-size:17px;color:#3E8F83;margin:0 2px}',
+        '.log{padding:10px 12px;background:#fff;border:1px dashed #DFEDE8;border-radius:9px;font-size:12px;color:#93a8a3}',
+        '.wb{background:#fff;border-radius:12px;box-shadow:0 6px 20px rgba(63,120,110,.10);padding:14px 16px}',
+        '.wb-no{font-size:12px;color:#93a8a3;margin-bottom:6px}',
+        '.wb-name{font-size:13.5px;font-weight:700;color:#3f4a4a}',
+        '.status{display:inline-block;margin-top:8px;font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;background:#FDEDEB;color:#E8574F}',
+        '.status.done{background:#E4F4EF;color:#3E8F83}',
+        '.sign-btn{margin-top:10px;padding:5px 14px;border:none;border-radius:7px;background:#3E8F83;color:#fff;font:inherit;font-size:12px;font-weight:700;cursor:pointer}'
+    ].join('\n');
+}
+
+function p44Page(title, body, script, extra) {
+    return [
+        '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">',
+        '<title>' + title + '</title>',
+        '<style>' + studyP44Style() + '</style></head><body>',
+        '<div id="app">',
+        body,
+        '</div>',
+        extra || '',
+        '<script src="vue.global.js"></script>',
+        '<script>',
+        script,
+        '</script>',
+        '</body></html>'
+    ].join('\n');
+}
+
+function buildP44Demo() {
+    const body = [
+        '  <h1>运单签收</h1>',
+        '  <p class="sub">子组件发事件，父组件记账</p>',
+        '  <p class="kpi">今日已签收：<b>{{ signedCount }}</b> 单</p>',
+        "  <p class=\"log\">操作记录：{{ log || '（还没有操作）' }}</p>",
+        '  <waybill-card v-for="item in waybills" :key="item.no" :waybill="item" @sign="onSign"></waybill-card>'
+    ].join('\n');
+    const extra = [
+        '<template id="p44-card-tpl">',
+        '  <div class="wb">',
+        '    <div class="wb-no">运单号 {{ waybill.no }}</div>',
+        '    <div class="wb-name">收件人 {{ waybill.name }}</div>',
+        "    <span class=\"status\" :class=\"{ done: waybill.status === '已签收' }\">{{ waybill.status }}</span>",
+        '    <button class="sign-btn" @click="onSign">签收</button>',
+        '  </div>',
+        '</template>'
+    ].join('\n');
+    const script = [
+        'const { createApp, ref } = Vue;',
+        'const app = createApp({',
+        '  setup: function () {',
+        '    const waybills = ref([',
+        "      { no: 'WX20261201001', name: '张明', status: '待签收' },",
+        "      { no: 'WX20261201002', name: '李娜', status: '待签收' }",
+        '    ]);',
+        '    const signedCount = ref(0);',
+        "    const log = ref('');",
+        '    function onSign(no) {',
+        '      const target = waybills.value.find(function (item) { return item.no === no; });',
+        "      if (target) target.status = '已签收';",
+        '      signedCount.value = signedCount.value + 1;',
+        "      log.value = '收到 ' + no + ' 要签收';",
+        '    }',
+        '    return { waybills, signedCount, log, onSign };',
+        '  }',
+        '});',
+        'const WaybillCard = {',
+        "  props: ['waybill'],",
+        "  emits: ['sign'],",
+        "  template: '#p44-card-tpl',",
+        '  setup: function (props, context) {',
+        '    function onSign() {',
+        "      context.emit('sign', props.waybill.no);",
+        '    }',
+        '    return { onSign };',
+        '  }',
+        '};',
+        "app.component('waybill-card', WaybillCard);",
+        'app.mount("#app");'
+    ].join('\n');
+    return p44Page('运单签收', body, script, extra);
+}
+
+/* ---- 技能点1：子组件发事件，父组件计数 ---- */
+function buildP44CountDemo() {
+    const body = [
+        '  <h1>运单签收</h1>',
+        '  <p class="sub">子组件发事件，父组件计数</p>',
+        '  <p class="kpi">今日已签收：<b>{{ signedCount }}</b> 单</p>',
+        '  <waybill-card :waybill="waybill" @sign="onSign"></waybill-card>'
+    ].join('\n');
+    const extra = [
+        '<template id="p44-card-tpl">',
+        '  <div class="wb">',
+        '    <div class="wb-no">运单号 {{ waybill.no }}</div>',
+        '    <div class="wb-name">收件人 {{ waybill.name }}</div>',
+        "    <span class=\"status\" :class=\"{ done: waybill.status === '已签收' }\">{{ waybill.status }}</span>",
+        '    <button class="sign-btn" @click="onSign">签收</button>',
+        '  </div>',
+        '</template>'
+    ].join('\n');
+    const script = [
+        'const { createApp, ref } = Vue;',
+        'const app = createApp({',
+        '  setup: function () {',
+        "    const waybill = ref({ no: 'WX20261201001', name: '张明', status: '待签收' });",
+        '    const signedCount = ref(0);',
+        '    function onSign() {',
+        '      signedCount.value = signedCount.value + 1;',
+        '    }',
+        '    return { waybill, signedCount, onSign };',
+        '  }',
+        '});',
+        'const WaybillCard = {',
+        "  props: ['waybill'],",
+        "  emits: ['sign'],",
+        "  template: '#p44-card-tpl',",
+        '  setup: function (props, context) {',
+        '    function onSign() {',
+        "      context.emit('sign');",
+        '    }',
+        '    return { onSign };',
+        '  }',
+        '};',
+        "app.component('waybill-card', WaybillCard);",
+        'app.mount("#app");'
+    ].join('\n');
+    return p44Page('运单签收', body, script, extra);
+}
+
+window.STUDY_SECTIONS['p4-4'] = {
+    skills: [
+        {
+            id: 'p44-emit-count',
+            name: '自定义事件 · 子组件发事件，父组件计数',
+            desc: '子组件只发「有人签收了」，父组件把计数加一',
+            level: '重点',
+            script: {
+                fileTitle: 'index.html',
+                welcome: '先看最简单的情况：子组件点签收，把「有人签收了」告诉父组件，父组件把签收计数加一。',
+                skeleton: {
+                    htmlTop: ['<div id="app">', '  <h1>运单签收</h1>', '  <p class="sub">子组件发事件，父组件计数</p>', '  <p class="kpi">今日已签收：{{ signedCount }} 单</p>'],
+                    htmlBottom: ['</div>', '', '<template id="p44-card-tpl">', '  <div class="wb">', '    <div class="wb-no">运单号 {{ waybill.no }}</div>', '    <div class="wb-name">收件人 {{ waybill.name }}</div>', "    <span class=\"status\" :class=\"{ done: waybill.status === '已签收' }\">{{ waybill.status }}</span>", '    <button class="sign-btn" @click="onSign">签收</button>', '  </div>', '</template>'].join('\n'),
+                    jsTop: ['<script src="vue.global.js"></script>', '<script>', 'const { createApp, ref } = Vue;'],
+                    jsBottom: '</script>'
+                },
+                buildDemo: function () { return buildP44CountDemo(); },
+                runAfterStep: 3,
+                steps: [
+                    {
+                        title: '先写父组件：运单数据和签收计数',
+                        intro: '父组件持有运单数据和签收计数；处理函数先搭个空架子，函数体稍后回来补。',
+                        lines: [
+                            { region: 'js', code: 'const app = createApp({', say: '还是先从父组件开始。' },
+                            { region: 'js', code: '  setup: function () {', cls: 'i1', say: '' },
+                            { region: 'js', code: "    const waybill = ref({ no: 'WX20261201001', name: '张明', status: '待签收' });", cls: 'i2', ann: '一条运单数据，归父组件', say: '父组件持有运单数据。' },
+                            { region: 'js', code: '    const signedCount = ref(0);', cls: 'i2', ann: '签收计数：归父组件', say: '签收计数是所有签收的合计，只能由父组件持有。' },
+                            { region: 'js', code: '    function onSign() {', cls: 'i2', say: '先把处理函数架子搭好，函数体等子组件写完再回来补。' },
+                            { region: 'js', id: 'p44c-fn-count', code: '      // 签收总数加一', cls: 'i3', say: '这一行先占位，回头补成真正的加一代码。' },
+                            { region: 'js', code: '    }', cls: 'i2', say: '' },
+                            { region: 'js', id: 'p44c-return', code: '    return { waybill, signedCount };', cls: 'i2', say: '先把数据交出去；onSign 等补完再加进 return。' },
+                            { region: 'js', code: '  }', cls: 'i1', say: '' },
+                            { region: 'js', code: '});', say: '' }
+                        ],
+                        recap: ['运单数据和计数都在父组件', 'onSign 先搭好空架子', 'return 暂时还没交出 onSign'],
+                        outro: '父组件的数据和计数好了。接下来写子组件：它怎么把「这一单签收了」发出去？'
+                    },
+                    {
+                        title: '再写子组件：声明事件并触发',
+                        intro: '卡片只声明 sign 事件，被点击时把事件发出去。',
+                        lines: [
+                            { region: 'js', code: 'const WaybillCard = {', say: '写卡片子组件。' },
+                            { region: 'js', code: "  props: ['waybill'],", cls: 'i1', say: '接自己那一条运单。' },
+                            { region: 'js', code: "  emits: ['sign'],", cls: 'i1', ann: '声明：这个组件会发一个 sign 事件', say: '先声明它会发 sign 事件，外面才知道该听什么。' },
+                            { region: 'js', code: "  template: '#p44-card-tpl',", cls: 'i1', ann: '卡片结构写在页面里的 template 标签', say: '模板引用页面上写好的卡片结构。' },
+                            { region: 'js', code: '  setup: function (props, context) {', cls: 'i1', say: '' },
+                            { region: 'js', code: '    function onSign() {', cls: 'i2', say: '' },
+                            { region: 'js', code: "      context.emit('sign');", cls: 'i3', ann: '点击时把事件发出去', say: 'emit 括号里写事件名 sign。父组件收到后，就知道有人签收了。' },
+                            { region: 'js', code: '    }', cls: 'i2', say: '' },
+                            { region: 'js', code: '    return { onSign };', cls: 'i2', say: '' },
+                            { region: 'js', code: '  }', cls: 'i1', say: '' },
+                            { region: 'js', code: '};', say: '' },
+                            { region: 'js', code: "app.component('waybill-card', WaybillCard);", cls: 'i1', say: '注册组件。' },
+                            { region: 'js', code: 'app.mount("#app");', cls: 'i1', say: '挂载到页面上。' }
+                        ],
+                        recap: ['emits 声明事件名', "context.emit('sign') 只发事件", '子组件不碰父组件的计数'],
+                        outro: '子组件会发事件了，但父组件还没接。下一步回到父组件，先把收到事件后的处理函数写好。'
+                    },
+                    {
+                        title: '回到父组件：写好 onSign 函数体',
+                        intro: '回到父组件刚才占位的那一行，把计数加一补上，并把 onSign 加进 return。',
+                        lines: [
+                            { revise: 'p44c-fn-count', code: '      signedCount.value = signedCount.value + 1;', ann: '计数加一：账在父组件里更新', say: '回到占位的那一行：计数加一。子组件的函数碰不到这个数，只有父组件自己能改。' },
+                            { revise: 'p44c-return', code: '    return { waybill, signedCount, onSign };', ann: 'return 里带上 onSign，模板的 @sign 才接得到', say: '回到 return 这一行，把 onSign 也交出去，模板上的 @sign="onSign" 才接得到。' }
+                        ],
+                        recap: ['onSign 的函数体补回了父组件', 'return 里加上了 onSign', '事件处理函数归父组件'],
+                        outro: '处理函数写好了，但模板还没监听，父组件收不到事件。下一步回到模板用 @sign 接上。'
+                    },
+                    {
+                        title: '再回到父组件：模板监听 sign',
+                        intro: '回到父组件模板，用 @sign 接住子组件报上来的事件。',
+                        lines: [
+                            { region: 'tags', lang: 'html', code: '  <waybill-card :waybill="waybill" @sign="onSign"></waybill-card>', ann: '@sign 监听子组件的事件', say: '回到父组件模板：把运单递给卡片，同时用 @sign 监听子组件发来的事件。' }
+                        ],
+                        recap: ['@事件名 接住子组件的事件', '监听和处理函数都在父组件', '计数由父组件自己更新'],
+                        outro: '点「运行看看」：点签收，计数加一。注意看卡片——它还是「待签收」，因为父组件只收到「有人签收了」，不知道是哪一单。'
+                    }
+                ]
+            }
+        },
+        {
+            id: 'p44-emit-param',
+            name: '自定义事件 · 带参数：告诉父组件是哪一单',
+            desc: '子组件把运单号一起上报，父组件定位这一单并记账',
+            level: '重点',
+            script: {
+                fileTitle: 'index.html',
+                welcome: '上一个技能点里，子组件只报了「有人签收了」，父组件不知道是哪一单，卡片状态改不了。这一节让子组件把运单号一起报上去：父组件收到后就能改这一单状态、总数加一、留一条记录。',
+                skeleton: {
+                    htmlTop: ['<div id="app">', '  <h1>运单签收</h1>', '  <p class="sub">子组件发事件，父组件记账</p>', '  <p class="kpi">今日已签收：{{ signedCount }} 单</p>', '  <p class="log">操作记录：{{ log || \'（还没有操作）\' }}</p>'],
+                    htmlBottom: ['</div>', '', '<template id="p44-card-tpl">', '  <div class="wb">', '    <div class="wb-no">运单号 {{ waybill.no }}</div>', '    <div class="wb-name">收件人 {{ waybill.name }}</div>', "    <span class=\"status\" :class=\"{ done: waybill.status === '已签收' }\">{{ waybill.status }}</span>", '    <button class="sign-btn" @click="onSign">签收</button>', '  </div>', '</template>'].join('\n'),
+                    jsTop: ['<script src="vue.global.js"></script>', '<script>', 'const { createApp, ref } = Vue;'],
+                    jsBottom: '</script>'
+                },
+                buildDemo: function () { return buildP44Demo(); },
+                runAfterStep: 3,
+                steps: [
+                    {
+                        title: '先写父组件：两张运单 + 一本账',
+                        intro: '先打开父组件，把两张运单、签收总数、操作记录写进去；事件处理函数先搭个空架子，函数体稍后回来补。',
+                        lines: [
+                            { region: 'js', code: 'const app = createApp({', say: '从父组件开始写。' },
+                            { region: 'js', code: '  setup: function () {', cls: 'i1', say: '' },
+                            { region: 'js', code: '    const waybills = ref([', cls: 'i2', ann: '两张运单，两条数据', say: '两条运单放进数组，页面就渲染两张卡。' },
+                            { region: 'js', code: "      { no: 'WX20261201001', name: '张明', status: '待签收' },", cls: 'i3', say: '第一条，张明。' },
+                            { region: 'js', code: "      { no: 'WX20261201002', name: '李娜', status: '待签收' }", cls: 'i3', say: '第二条，李娜。' },
+                            { region: 'js', code: '    ]);', cls: 'i2', say: '' },
+                            { region: 'js', code: '    const signedCount = ref(0);', cls: 'i2', ann: '签收总数：所有运单的合计，归父组件', say: '签收总数是所有运单加起来的总数，这种汇总数只能由父组件持有。' },
+                            { region: 'js', code: "    const log = ref('');", cls: 'i2', ann: '操作记录也归父组件', say: '操作记录也放在父组件。' },
+                            { region: 'js', code: '    function onSign(no) {', cls: 'i2', say: '处理函数架子先搭好。参数 no 就是子组件报上来的运单号，函数体稍后回来补。' },
+                            { region: 'js', id: 'p44-fn-find', code: '      // 按运单号找到对应的运单', cls: 'i3', say: '这一行先占位，回头补成真正的查找代码。' },
+                            { region: 'js', id: 'p44-fn-status', code: '      // 把这条运单的状态改成已签收', cls: 'i3', say: '这一行也先占位。' },
+                            { region: 'js', id: 'p44-fn-count', code: '      // 签收总数加一', cls: 'i3', say: '签收总数加一的占位。' },
+                            { region: 'js', id: 'p44-fn-log', code: '      // 留一条操作记录', cls: 'i3', say: '留记录的占位。' },
+                            { region: 'js', code: '    }', cls: 'i2', say: '' },
+                            { region: 'js', id: 'p44-return', code: '    return { waybills, signedCount, log };', cls: 'i2', say: '先把数据交出去；onSign 等补完再加进 return。' },
+                            { region: 'js', code: '  }', cls: 'i1', say: '' },
+                            { region: 'js', code: '});', say: '' }
+                        ],
+                        recap: ['运单数据和账都在父组件', 'onSign 先搭好空架子', 'return 暂时还没交出 onSign'],
+                        outro: '父组件的骨架和数据好了。接下来写子组件：它怎么把「这一单签收了」连同运单号发出去？'
+                    },
+                    {
+                        title: '再写子组件：带参数发事件',
+                        intro: '卡片不碰账，声明 sign 事件，被点击时把运单号一起发出去。',
+                        lines: [
+                            { region: 'js', code: 'const WaybillCard = {', say: '写卡片子组件。' },
+                            { region: 'js', code: "  props: ['waybill'],", cls: 'i1', say: '只接自己那一条运单。' },
+                            { region: 'js', code: "  emits: ['sign'],", cls: 'i1', ann: '声明：这个组件会发一个叫 sign 的事件', say: '先声明它会发 sign 事件。' },
+                            { region: 'js', code: "  template: '#p44-card-tpl',", cls: 'i1', say: '模板引用页面上写好的卡片结构。' },
+                            { region: 'js', code: '  setup: function (props, context) {', cls: 'i1', say: '' },
+                            { region: 'js', code: '    function onSign() {', cls: 'i2', say: '' },
+                            { region: 'js', code: "      context.emit('sign', props.waybill.no);", cls: 'i3', ann: '事件名 + 运单号：父组件才拿得到是哪一单', say: '和上一个技能点的区别就在这：emit 的第二个参数把运单号一起报上去，父组件才知道是哪一单。' },
+                            { region: 'js', code: '    }', cls: 'i2', say: '' },
+                            { region: 'js', code: '    return { onSign };', cls: 'i2', say: '' },
+                            { region: 'js', code: '  }', cls: 'i1', say: '' },
+                            { region: 'js', code: '};', say: '' },
+                            { region: 'js', code: "app.component('waybill-card', WaybillCard);", cls: 'i1', say: '注册组件。' },
+                            { region: 'js', code: 'app.mount("#app");', cls: 'i1', say: '挂载到页面上。' }
+                        ],
+                        recap: ["context.emit('sign', 运单号)", '参数是父组件定位运单的依据', '子组件仍然不碰账'],
+                        outro: '事件带着运单号发出去了。下一步回到父组件，把收到事件后的处理函数写好。'
+                    },
+                    {
+                        title: '回到父组件：写好 onSign 函数体',
+                        intro: '回到父组件刚才留空的几行，把收到运单号后的记账逻辑补上，并把 onSign 加进 return。',
+                        lines: [
+                            { revise: 'p44-fn-find', code: '      const target = waybills.value.find(function (item) { return item.no === no; });', ann: '用运单号找到对应的那条数据', say: '回到占位那一行：用子组件报上来的运单号，找到对应的运单。' },
+                            { revise: 'p44-fn-status', code: "      if (target) target.status = '已签收';", ann: '状态由父组件改', say: '这一行补上：改运单状态。' },
+                            { revise: 'p44-fn-count', code: '      signedCount.value = signedCount.value + 1;', ann: '签收总数加一：账在父组件里更新', say: '这一行补上：签收总数加一。' },
+                            { revise: 'p44-fn-log', code: "      log.value = '收到 ' + no + ' 要签收';", ann: '操作记录也由父组件留', say: '最后一行补上：留操作记录。' },
+                            { revise: 'p44-return', code: '    return { waybills, signedCount, log, onSign };', ann: 'return 里要带上 onSign，模板的 @sign 才接得到', say: '回到 return 这一行，把 onSign 也交出去，模板上的 @sign="onSign" 才接得到。' }
+                        ],
+                        recap: ['onSign 用参数 no 定位运单', '状态、总数、记录都由父组件改', 'return 里加上了 onSign'],
+                        outro: '处理函数写好了，但模板还没监听。下一步回到模板用 @sign 接上。'
+                    },
+                    {
+                        title: '再回到父组件：模板监听 sign',
+                        intro: '回到父组件模板，用 @sign 接住子组件报上来的事件。',
+                        lines: [
+                            { region: 'tags', lang: 'html', code: '  <waybill-card v-for="item in waybills" :key="item.no" :waybill="item" @sign="onSign"></waybill-card>', ann: '@sign 监听子组件报上来的事件', say: '回到父组件模板：v-for 渲染两张卡；每条运单递进去，同时用 @sign 监听子组件发来的事件。' }
+                        ],
+                        recap: ['@事件名 接住子组件的事件', 'v-for 让两张卡共用同一个组件', '监听和处理函数都在父组件'],
+                        outro: '点「运行看看」：点哪张卡，哪张变已签收，总数 +1，记录留一条。和上一个技能点比，这次父组件拿着运单号，才能精确到是哪一单。'
+                    }
+                ]
+            }
+        }
+    ]
+};

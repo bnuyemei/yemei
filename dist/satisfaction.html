@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>课程满意度看板 · AI协同前端框架开发实战</title>
+<style>
+    :root {
+        --brand: #4FA99B; --brand-deep: #3E8F83; --brand-soft: #E4F4EF;
+        --ink: #3F4A4A; --ink2: #5C6B68; --ink3: #93A8A3;
+        --line: #E2F1EC; --line2: #D6E7E2; --bg: #F1F8F6; --accent: #E8574F;
+    }
+    * { box-sizing: border-box; }
+    body {
+        margin: 0; background: var(--bg); color: var(--ink);
+        font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    }
+    [hidden] { display: none !important; }
+    .dash-top {
+        height: 56px; background: var(--brand-deep); color: #fff;
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 0 24px;
+    }
+    .dash-top .brand { font-size: 15px; font-weight: 700; letter-spacing: .4px; }
+    .dash-top .brand small { font-size: 12px; font-weight: 400; opacity: .72; margin-left: 8px; }
+    .dash-top a { color: #fff; font-size: 12.5px; text-decoration: none; opacity: .9; }
+    .dash-top a:hover { text-decoration: underline; }
+    .dash-main { max-width: 1240px; margin: 0 auto; padding: 24px 24px 48px; }
+    .dash-head {
+        display: flex; align-items: flex-end; justify-content: space-between;
+        gap: 16px; flex-wrap: wrap; margin-bottom: 18px;
+    }
+    .dash-head h1 { margin: 0 0 6px; font-size: 22px; color: var(--brand-deep); }
+    .dash-head p { margin: 0; font-size: 12.5px; color: var(--ink3); }
+    .tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .tools select, .tools button {
+        font: inherit; font-size: 12.5px; padding: 8px 12px; border-radius: 8px;
+        border: 1px solid var(--line2); background: #fff; color: var(--ink); outline: none;
+    }
+    .tools button {
+        background: var(--brand); border-color: var(--brand); color: #fff;
+        font-weight: 600; cursor: pointer;
+    }
+    .tools button:hover { background: var(--brand-deep); }
+    .tools button:disabled { opacity: .6; cursor: default; }
+    .demo-badge {
+        font-size: 11.5px; color: #8A6A1E; background: #FFF8E6;
+        border: 1px solid #F2D28A; border-radius: 999px; padding: 4px 10px;
+    }
+    .updated { font-size: 11.5px; color: var(--ink3); }
+    .msg { font-size: 12px; color: var(--accent); }
+    .stat-row {
+        display: grid; grid-template-columns: repeat(4, 1fr);
+        gap: 14px; margin-bottom: 16px;
+    }
+    .stat-card {
+        background: #fff; border: 1px solid var(--line); border-radius: 14px;
+        padding: 16px 18px; box-shadow: 0 2px 10px rgba(63, 120, 110, .05);
+    }
+    .stat-card b {
+        display: block; font-size: 30px; line-height: 1.2; color: var(--brand-deep);
+        font-family: Arial, "Microsoft YaHei", sans-serif;
+    }
+    .stat-card span { display: block; margin-top: 4px; font-size: 12.5px; color: var(--ink2); }
+    .stat-card em { display: block; margin-top: 6px; font-size: 11.5px; font-style: normal; color: var(--ink3); }
+    .chart-card {
+        background: #fff; border: 1px solid var(--line); border-radius: 16px;
+        padding: 18px 20px 10px; box-shadow: 0 2px 10px rgba(63, 120, 110, .05);
+    }
+    .chart-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+    .chart-title h2 { margin: 0; font-size: 16px; color: var(--ink); }
+    .chart-title span { font-size: 12px; color: var(--ink3); }
+    .chart-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 8px; align-items: center; }
+    .bar-chart, .ring-chart { height: 360px; }
+    .empty {
+        background: #fff; border: 1px dashed var(--line2); border-radius: 16px;
+        padding: 56px 20px; text-align: center; font-size: 13px; color: var(--ink3);
+    }
+    .foot { margin-top: 14px; font-size: 11.5px; line-height: 1.7; color: var(--ink3); }
+    .detail-card {
+        margin-top: 16px; background: #fff; border: 1px solid var(--line);
+        border-radius: 16px; padding: 18px 20px; box-shadow: 0 2px 10px rgba(63, 120, 110, .05);
+    }
+    .detail-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+    .detail-head h2 { margin: 0; font-size: 16px; color: var(--ink); }
+    .detail-head span { font-size: 12px; color: var(--ink3); }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 10px 8px; text-align: left; font-size: 12.5px; border-bottom: 1px solid var(--line); }
+    th { font-size: 11.5px; font-weight: 600; color: var(--ink3); }
+    td b { color: var(--brand-deep); font-size: 15px; }
+    tr:last-child td { border-bottom: none; }
+    tr.total td { background: #F7FCFA; }
+    @media (max-width: 860px) {
+        .stat-row { grid-template-columns: repeat(2, 1fr); }
+        .chart-grid { grid-template-columns: 1fr; }
+        .bar-chart, .ring-chart { height: 300px; }
+        .dash-main { padding: 16px 16px 36px; }
+        th, td { padding: 8px 4px; font-size: 11.5px; }
+    }
+</style>
+  <script type="module" crossorigin src="/assets/satisfaction-BUlxRN5R.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-B5Qt9EMX.js">
+</head>
+<body>
+<header class="dash-top">
+    <div class="brand">知行智学 <small>满意度看板</small></div>
+    <a href="/course.html">← 返回课程地图</a>
+</header>
+
+<main class="dash-main">
+    <section class="dash-head">
+        <div>
+            <h1>课程满意度看板</h1>
+            <p>问卷数据实时汇总 · 匿名统计 · 满意 = 比较满意 / 非常满意</p>
+        </div>
+        <div class="tools">
+            <span class="demo-badge" id="demoBadge" hidden>演示数据</span>
+            <select id="classSel" aria-label="选择班级"></select>
+            <button id="refreshBtn" type="button">刷新</button>
+            <span class="updated" id="updated"></span>
+            <span class="msg" id="msg"></span>
+        </div>
+    </section>
+
+    <section class="stat-row" id="statRow"></section>
+
+    <section class="chart-card" id="chartCard">
+        <div class="chart-title">
+            <h2>各维度满意率</h2>
+            <span id="chartSub"></span>
+        </div>
+        <div class="chart-grid">
+            <div class="bar-chart" id="barChart"></div>
+            <div class="ring-chart" id="ringChart"></div>
+        </div>
+    </section>
+
+    <section class="empty" id="empty" hidden>还没有收到分维度问卷数据。</section>
+
+    <section class="detail-card" id="detailCard">
+        <div class="detail-head">
+            <h2>维度明细</h2>
+            <span>均分按 5 分制 · 满意 = 4–5 级</span>
+        </div>
+        <table>
+            <thead>
+            <tr><th>维度</th><th>均分</th><th>满意率</th><th>作答样本</th></tr>
+            </thead>
+            <tbody id="detailBody"></tbody>
+        </table>
+    </section>
+
+    <p class="foot">
+        数据来源：课程满意度调查（匿名，仅展示聚合结果，不下发主观原文）。
+        总体满意率按五个维度 15 道题项合成，满意 = 比较满意 / 非常满意。
+        <span id="demoNote" hidden>当前为演示数据，正式材料请替换为真实回收结果。</span>
+    </p>
+</main>
+
+<script src="/js/echarts.min.js"></script>
+</body>
+</html>

@@ -15,6 +15,9 @@
     .sv-head p { font-size: 13px; color: var(--ink2); line-height: 1.7; margin: 0; }
     .sv-repeat { margin-top: 10px; padding: 8px 12px; border-radius: 8px; background: #FFF8E6;
         border: 1px solid #F2D28A; color: #8A6A1E; font-size: 12.5px; }
+    .sv-dim-head { margin: 22px 2px 0; padding-left: 10px; border-left: 4px solid var(--brand); }
+    .sv-dim-head b { display: block; font-size: 14.5px; color: var(--brand-deep); }
+    .sv-dim-head span { display: block; margin-top: 3px; font-size: 12px; color: var(--ink3); }
     .sv-card { background: #fff; border: 1px solid #E2F1EC; border-radius: 12px;
         padding: 16px 16px 14px; margin-top: 14px; box-shadow: 0 2px 10px rgba(63,120,110,.06); }
     .sv-label { display: block; font-size: 14px; font-weight: 700; color: var(--ink); margin-bottom: 8px; }
@@ -77,8 +80,9 @@
         <div class="sv-card">
             <label class="sv-label">选择问卷</label>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="sv-btn ghost" id="svTabDim">课程满意度调查（分维度）</button>
                 <button type="button" class="sv-btn ghost" id="svTabPlatform">平台使用反馈（原问卷）</button>
-                <button type="button" class="sv-btn ghost" id="svTabSat">课程满意度调查（新增）</button>
+                <button type="button" class="sv-btn ghost" id="svTabSat">课程满意度调查（旧版）</button>
             </div>
             <p class="sv-hint" id="svTabHint"></p>
         </div>
@@ -92,7 +96,7 @@
         <div id="svQuestions"></div>
 
         <div class="sv-card">
-            <label class="sv-label" for="svOpen"><span id="svOpenNo">11</span>. 你最想提的一条建议，或印象最深 / 最不满意的功能 <span class="sv-req">*</span></label>
+            <label class="sv-label" for="svOpen"><span id="svOpenNo">11</span>. <span id="svOpenTitle">你最想提的一条建议，或印象最深 / 最不满意的功能</span> <span class="sv-req">*</span></label>
             <textarea id="svOpen" rows="4" maxlength="2000" placeholder="例如：哪一关 / 哪个按钮卡住了；或小智 哪句讲解帮到了你…（没有想法可以写「暂无」）"></textarea>
             <p class="sv-hint">描述得越具体越好，方便我们定位改进。</p>
         </div>
@@ -114,6 +118,7 @@
     </section>
 </div>
 
+<script type="module" src="/js/survey-schema.js"></script>
 <script type="module" src="/js/track.js"></script>
 <script type="module">
 (function () {
@@ -154,12 +159,35 @@
     ];
 
     var GROUP_PARAM = new URLSearchParams(location.search).get('group');
+    var TYPE_PARAM = new URLSearchParams(location.search).get('type');
     var QGROUP = GROUP_PARAM === 'control' ? 'control' : 'experimental';
-    // 带 group 参数（实验班或对照班）时直接打开满意度问卷；不带则保留原来的平台问卷
-    var currentType = GROUP_PARAM ? 'satisfaction' : 'platform';
+    var DIM_SCHEMA = window.SURVEY_DIM_SCHEMA || null;
+    // 默认进入分维度满意度调查；带 group 参数时兼容旧的实验班/对照班问卷，?type=platform 可回到平台反馈
+    var currentType = (TYPE_PARAM === 'platform' || TYPE_PARAM === 'satisfaction' || TYPE_PARAM === 'dimension')
+        ? TYPE_PARAM
+        : (GROUP_PARAM ? 'satisfaction' : 'dimension');
+
+    function dimSurveyList() {
+        if (!DIM_SCHEMA) return [];
+        var list = [{
+            k: DIM_SCHEMA.nps.k, title: DIM_SCHEMA.nps.title, type: 'scale0',
+            low: DIM_SCHEMA.nps.low, high: DIM_SCHEMA.nps.high, dim: '推荐意愿'
+        }];
+        DIM_SCHEMA.dimensions.forEach(function (d, i) {
+            d.items.forEach(function (it) {
+                list.push({
+                    k: it.k, title: it.title, type: 'agree',
+                    dim: '维度' + '一二三四五六'[i] + ' · ' + d.name, dimIntro: d.intro
+                });
+            });
+        });
+        list.push({ k: DIM_SCHEMA.overall.k, title: DIM_SCHEMA.overall.title, type: 'agree', dim: '总体评价' });
+        return list;
+    }
 
     function currentList() {
         if (currentType === 'platform') return PLATFORM_SURVEY;
+        if (currentType === 'dimension') return dimSurveyList();
         return QGROUP === 'experimental' ? SAT_COMMON.concat(SAT_EXTRA) : SAT_COMMON.slice();
     }
 
@@ -168,20 +196,34 @@
         document.getElementById('svOpenNo').textContent = String(list.length + 1);
         var tabP = document.getElementById('svTabPlatform');
         var tabS = document.getElementById('svTabSat');
+        var tabD = document.getElementById('svTabDim');
+        var openTitle = document.getElementById('svOpenTitle');
+        var openBox = document.getElementById('svOpen');
         tabP.classList.toggle('on', currentType === 'platform');
         tabS.classList.toggle('on', currentType === 'satisfaction');
-        if (currentType === 'platform') {
+        if (tabD) tabD.classList.toggle('on', currentType === 'dimension');
+        if (currentType === 'dimension') {
+            document.getElementById('svTitle').textContent = DIM_SCHEMA ? DIM_SCHEMA.title + '（学生填写）' : '课程满意度调查（学生填写）';
+            document.getElementById('svDesc').textContent = DIM_SCHEMA ? DIM_SCHEMA.desc : '约 3 分钟，匿名填写，只记录班级，不影响成绩。';
+            document.getElementById('svTabHint').textContent = '按课程目标、教学环节、AI 协同、平台功能、学习收获五个维度收集反馈。';
+            if (openTitle) openTitle.textContent = DIM_SCHEMA ? DIM_SCHEMA.open.title : '最满意的一点，或最需要改进的一点';
+            if (openBox && DIM_SCHEMA) openBox.placeholder = DIM_SCHEMA.open.placeholder;
+        } else if (currentType === 'platform') {
             document.getElementById('svTitle').textContent = '平台使用反馈问卷';
             document.getElementById('svDesc').textContent = '共 10 道选择题 + 1 道主观题，约 3 分钟。匿名填写，只记录班级，不影响成绩。';
             document.getElementById('svTabHint').textContent = '这是原有的平台使用反馈问卷。';
+            if (openTitle) openTitle.textContent = '你最想提的一条建议，或印象最深 / 最不满意的功能';
+            if (openBox) openBox.placeholder = '例如：哪一关 / 哪个按钮卡住了；或小智 哪句讲解帮到了你…（没有想法可以写「暂无」）';
         } else if (QGROUP === 'control') {
             document.getElementById('svTitle').textContent = '课程满意度调查（对照班）';
             document.getElementById('svDesc').textContent = '共 8 道选择题 + 1 道主观题，约 3 分钟。匿名填写，只记录班级，不影响成绩。';
             document.getElementById('svTabHint').textContent = '对照班版：只回答通用题，不涉及平台功能。';
+            if (openTitle) openTitle.textContent = '你最想提的一条建议，或印象最深 / 最不满意的功能';
         } else {
             document.getElementById('svTitle').textContent = '课程满意度调查';
             document.getElementById('svDesc').textContent = '共 14 道选择题 + 1 道主观题，约 5 分钟。匿名填写，只记录班级，不影响成绩。';
             document.getElementById('svTabHint').textContent = '实验班版：包含 AI 协同与平台使用体验。';
+            if (openTitle) openTitle.textContent = '你最想提的一条建议，或印象最深 / 最不满意的功能';
         }
     }
 
@@ -194,6 +236,7 @@
     function render() {
         var wrap = document.getElementById('svQuestions');
         var html = '';
+        var lastDim = '';
         currentList().forEach(function (q, idx) {
             var no = idx + 1;
             var labels, base;
@@ -204,6 +247,11 @@
                 labels = AGREE; base = 1;
             } else {
                 labels = q.options; base = 1;
+            }
+            if (currentType === 'dimension' && q.dim && q.dim !== lastDim) {
+                html += '<div class="sv-dim-head"><b>' + esc(q.dim) + '</b>' +
+                    (q.dimIntro ? '<span>' + esc(q.dimIntro) + '</span>' : '') + '</div>';
+                lastDim = q.dim;
             }
             html += '<div class="sv-card sv-q" data-q="' + q.k + '">' +
                 '<div class="sv-q-title"><span class="sv-no">' + no + '.</span>' + esc(q.title) + ' <span class="sv-req">*</span></div>';
@@ -318,6 +366,7 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    document.getElementById('svTabDim').addEventListener('click', function () { switchType('dimension'); });
     document.getElementById('svTabPlatform').addEventListener('click', function () { switchType('platform'); });
     document.getElementById('svTabSat').addEventListener('click', function () { switchType('satisfaction'); });
 
