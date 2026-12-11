@@ -1,7 +1,7 @@
 /* ==================== 助学 · 技能点学习剧本 ====================
  * 按小节（sectionId）配置，本文件先落地 p4-1 组件注册。
  * 剧本为预编排数据（逐行代码 + 逐行话术），播放器照数据演示，不调用大模型。
- * 代码写法：组合式 API（CDN 全局构建，setup 写在组件对象里），常规 function，不用箭头函数。
+ * 代码写法：组合式 API（CDN 全局构建，setup 写在组件对象里，对象方法用 setup() 简写），常规 function，不用箭头函数。
  * 案例与导学保持同款：学习打卡墙 · CheckinCard · <checkin-card> · class=checkin。
  *
  * 代码面板分两块：
@@ -65,7 +65,7 @@ function buildInlineDemo() {
         '  template: `',
         cardTemplateInner('    ').join('\n'),
         '  `,',
-        '  setup: function () {',
+        '  setup() {',
         '    const count = ref(0);',
         '    function add() {',
         '      count.value++;',
@@ -102,7 +102,7 @@ function buildExtDemo() {
         'const { createApp, ref } = Vue;',
         'const CheckinCard = {',
         "  template: '#checkin-card-tpl',",
-        '  setup: function () {',
+        '  setup() {',
         '    const count = ref(0);',
         '    function add() {',
         '      count.value++;',
@@ -141,7 +141,7 @@ function buildScopeDemo(withStray) {
     lines.push('  template: `');
     lines.push(cardTemplateInner('    ').join('\n'));
     lines.push('  `,');
-    lines.push('  setup: function () {');
+    lines.push('  setup() {');
     lines.push('    const count = ref(0);');
     lines.push('    function add() { count.value++; }');
     lines.push('    return { count: count, add: add };');
@@ -198,7 +198,7 @@ window.STUDY_SECTIONS['p4-1'] = {
                         '      <button @click="add">打 卡</button>',
                         '    </div>',
                         '  `,',
-                        '  setup: function () {',
+                        '  setup() {',
                         '    const count = ref(0);',
                         '    function add() { count.value++; }',
                         '    return { count: count, add: add };',
@@ -294,7 +294,7 @@ window.STUDY_SECTIONS['p4-1'] = {
                     { region: 'js', lang: 'html', code: '    </div>', cls: 'i2', tag: 'tplInline' },
                     { region: 'js', code: '  `,', cls: 'i1', tag: 'tplInline', say: '结构摆完了。记住现在这两处是空的：次数、点击——因为数据还没造。图纸先画好，电路等下接。' },
                     /* --- 1b 造数据 --- */
-                    { region: 'js', code: '  setup: function () {', cls: 'i1', say: '写下 setup，进「数据车间」——数据和动作都在这里造。' },
+                    { region: 'js', code: '  setup() {', cls: 'i1', say: '写下 setup，进「数据车间」——数据和动作都在这里造。' },
                     { region: 'js', code: '    const count = ref(0);', cls: 'i2', say: '我脑子里先冒出来的是「0」：要存一个从 0 开始数的数；再给它起名 count，用 const 声明、用 ref 包起来。一句话：定义一个叫 count 的数据，初值 0。' },
                     { region: 'js', code: '    function add() {', cls: 'i2', say: '刚才那个按钮要干什么？让次数加 1。先写下这个动作的壳子：add。' },
                     { region: 'js', code: '      count.value++;', cls: 'i3', say: '动作写进壳子里：count 加 1。ref 的值必须用 .value 去改，这点漏了不生效。' },
@@ -397,7 +397,7 @@ function buildP42Demo() {
         "const WaybillInfo = { template: '<div class=\"info\"><p>寄件人：张伟</p><p>收件人：李娜</p><p>始发：杭州西湖揽收点</p></div>' };",
         "const TrackTimeline = { template: '<ul class=\"track\"><li>已揽收 12-01 09:20</li><li>运输中 12-01 15:40</li><li>待派送 预计 12-02 18:00</li></ul>' };",
         'const app = createApp({',
-        '  setup: function () {',
+        '  setup() {',
         "    const current = ref('info');",
         '    const currentComp = computed(function () {',
         "      return current.value === 'info' ? 'waybill-info' : 'track-timeline';",
@@ -434,7 +434,7 @@ function buildP42Demo2() {
         "const WaybillInfo = { template: '<div class=\"info\"><p>寄件人：张伟</p><p>收件人：李娜</p><p>始发：杭州西湖揽收点</p></div>' };",
         "const TrackTimeline = { template: '<ul class=\"track\"><li>已揽收 12-01 09:20</li><li>运输中 12-01 15:40</li><li>待派送 预计 12-02 18:00</li></ul>' };",
         'const app = createApp({',
-        '  setup: function () {',
+        '  setup() {',
         "    const current = ref('info');",
         '    const tabs = [',
         "      { key: 'info', label: '基本信息', comp: 'waybill-info' },",
@@ -484,14 +484,14 @@ function buildP42Demo3(stepIdx) {
         'const { createApp, ref, computed } = Vue;',
         'const WaybillInfo = {',
         "  template: '<div class=\"info\"><p>寄件人：张伟</p><p>收件人：李娜</p><input v-model=\"remark\" placeholder=\"添加备注\"></div>',",
-        '  setup: function () {',
+        '  setup() {',
         "    const remark = ref('');",
         '    return { remark };',
         '  }',
         '};',
         "const TrackTimeline = { template: '<ul class=\"track\"><li>已揽收 12-01 09:20</li><li>运输中 12-01 15:40</li><li>待派送 预计 12-02 18:00</li></ul>' };",
         'const app = createApp({',
-        '  setup: function () {',
+        '  setup() {',
         "    const current = ref('info');",
         '    const tabs = [',
         "      { key: 'info', label: '基本信息', comp: 'waybill-info' },",
@@ -543,7 +543,7 @@ window.STUDY_SECTIONS['p4-2'] = {
                         "const WaybillInfo = { template: '<div class=\"info\">寄件人 / 收件人 / 网点</div>' };",
                         "const TrackTimeline = { template: '<ul class=\"track\">已揽收 → 运输中 → 待派送</ul>' };",
                         'const app = createApp({',
-                        '  setup: function () {',
+                        '  setup() {',
                         "    const current = ref('info');"
                     ],
                     jsBottom: '</script>'
@@ -636,7 +636,7 @@ window.STUDY_SECTIONS['p4-2'] = {
                         '',
                         'const WaybillInfo = {',
                         { id: 'wi-tpl', code: "  template: '<div class=\"info\"><p>寄件人：张伟</p><p>收件人：李娜</p></div>'," },
-                        '  setup: function () {',
+                        '  setup() {',
                         { id: 'wi-state', code: '    // 备注状态写在这里' },
                         { id: 'wi-return', code: '    // 把状态 return 出去' },
                         '  }',
@@ -645,7 +645,7 @@ window.STUDY_SECTIONS['p4-2'] = {
                         "const TrackTimeline = { template: '<ul class=\"track\"><li>已揽收 12-01 09:20</li><li>运输中 12-01 15:40</li><li>待派送 预计 12-02 18:00</li></ul>' };",
                         '',
                         'const app = createApp({',
-                        '  setup: function () {',
+                        '  setup() {',
                         "    const current = ref('info');",
                         '    const tabs = [',
                         "      { key: 'info', label: '基本信息', comp: 'waybill-info' },",
@@ -740,7 +740,7 @@ window.STUDY_SECTIONS['p4-2'] = {
                 intro: '两个按钮已经在骨架里写死。现在创建根组件，把响应式数据写在 setup 里面。',
                 lines: [
                     { region: 'js', code: 'const app = createApp({', say: '第一步的两个组件已经备好。现在创建根组件——它是整个页面的入口。' },
-                    { region: 'js', code: '  setup: function () {', cls: 'i1', say: '响应式数据和计算属性都写在 setup 里面，这是组合式 API 的固定位置。' },
+                    { region: 'js', code: '  setup() {', cls: 'i1', say: '响应式数据和计算属性都写在 setup 里面，这是组合式 API 的固定位置。' },
                     { region: 'js', code: "    const current = ref('info');", cls: 'i2', say: 'current 记住现在选的是谁，初值 info。按钮点一下就改它。' }
                 ],
                 recap: ['根组件用 createApp 创建', '响应式数据写在 setup 里', 'current 记住当前选的是谁'],
@@ -835,7 +835,7 @@ function buildP31Demo1() {
     const script = [
         'const { createApp, ref, computed } = Vue;',
         'createApp({',
-        '  setup: function () {',
+        '  setup() {',
         '    const price = ref(12);',
         '    const count = ref(2);',
         '    const subtotal = computed(function () {',
@@ -866,7 +866,7 @@ function buildP31Demo2() {
     const script = [
         'const { createApp, ref, computed } = Vue;',
         'createApp({',
-        '  setup: function () {',
+        '  setup() {',
         '    const price = ref(12);',
         '    const count = ref(2);',
         '    const subtotal = computed(function () {',
@@ -919,7 +919,7 @@ function buildP31Demo3(stepIdx) {
     const script = [
         'const { createApp, ref, computed } = Vue;',
         'createApp({',
-        '  setup: function () {',
+        '  setup() {',
         '    const price = ref(12);',
         '    const count = ref(2);',
         '    const subtotal = computed(function () {',
@@ -973,7 +973,7 @@ function buildP31Demo4(withComputed) {
     const script = [
         'const { createApp, ref, computed } = Vue;',
         'createApp({',
-        '  setup: function () {',
+        '  setup() {',
         '    const price = ref(12);',
         '    const count = ref(2);',
         '    const note = ref("欢迎光临");',
@@ -1034,7 +1034,7 @@ window.STUDY_SECTIONS['p3-1'] = {
                         intro: '进 setup 造两个数据，然后把「单价 × 杯数」收进计算属性 subtotal。',
                         lines: [
                             { region: 'js', code: 'createApp({', say: '创建应用。' },
-                            { region: 'js', code: '  setup: function () {', cls: 'i1', say: '数据和计算属性都写在 setup 里面。' },
+                            { region: 'js', code: '  setup() {', cls: 'i1', say: '数据和计算属性都写在 setup 里面。' },
                             { region: 'js', code: '    const price = ref(12);', cls: 'i2', say: '单价：一杯 12 元。用 ref 存，它变了页面会跟着更新。' },
                             { region: 'js', code: '    const count = ref(2);', cls: 'i2', say: '杯数：先点 2 杯。' },
                             { region: 'js', code: '    const subtotal = computed(function () {', cls: 'i2', ann: '新面孔：const 名字 = computed(function () { return 算出来的值; })', say: '新面孔来了：把函数交给 computed 包一层，函数返回什么，这个计算属性就是什么。注意——subtotal 不是函数，你不需要在模板里加括号调用它。' },
@@ -1076,7 +1076,7 @@ window.STUDY_SECTIONS['p3-1'] = {
                         '<script>',
                         'const { createApp, ref, computed } = Vue;',
                         'createApp({',
-                        '  setup: function () {',
+                        '  setup() {',
                         '    // 上一节的小计，直接沿用',
                         '    const price = ref(12);',
                         '    const count = ref(2);',
@@ -1183,7 +1183,7 @@ window.STUDY_SECTIONS['p3-1'] = {
                         '<script>',
                         'const { createApp, ref, computed } = Vue;',
                         'createApp({',
-                        '  setup: function () {',
+                        '  setup() {',
                         '    // 前两节的结果，直接摆在这',
                         '    const price = ref(12);',
                         '    const count = ref(2);',
@@ -1294,7 +1294,7 @@ window.STUDY_SECTIONS['p3-1'] = {
                         '<script>',
                         'const { createApp, ref, computed } = Vue;',
                         'createApp({',
-                        '  setup: function () {',
+                        '  setup() {',
                         '    const price = ref(12);',
                         '    const count = ref(2);',
                         '    const note = ref("欢迎光临");'
@@ -1425,7 +1425,7 @@ function buildP43Demo1() {
         '  `',
         '};',
         'const app = createApp({',
-        '  setup: function () {',
+        '  setup() {',
         "    const waybill1 = ref({ no: 'WX20261201001', name: '张明' });",
         "    const waybill2 = ref({ no: 'WX20261201002', name: '李娜' });",
         "    const waybill3 = ref({ no: 'WX20261201003', name: '王强' });",
@@ -1457,7 +1457,7 @@ function buildP43Demo2() {
         '  `',
         '};',
         'const app = createApp({',
-        '  setup: function () {',
+        '  setup() {',
         '    const waybills = ref([',
         "      { no: 'WX20261201001', name: '张明' },",
         "      { no: 'WX20261201002', name: '李娜' },",
@@ -1496,7 +1496,7 @@ window.STUDY_SECTIONS['p4-3'] = {
                         intro: '子组件要接的运单，先从父组件里准备出来。先看清楚数据长什么样。',
                         lines: [
                             { region: 'js', code: 'const app = createApp({', say: '根组件，也就是父组件。' },
-                            { region: 'js', code: '  setup: function () {', cls: 'i1', say: '' },
+                            { region: 'js', code: '  setup() {', cls: 'i1', say: '' },
                             { region: 'js', code: "    const waybill1 = ref({ no: 'WX20261201001', name: '张明' });", cls: 'i2', ann: '手里先有三条运单数据', say: '第一条：运单号 001，收件人张明。三条运单都放在父组件里。' },
                             { region: 'js', code: "    const waybill2 = ref({ no: 'WX20261201002', name: '李娜' });", cls: 'i2', say: '第二条：换运单号、换收件人。' },
                             { region: 'js', code: "    const waybill3 = ref({ no: 'WX20261201003', name: '王强' });", cls: 'i2', say: '第三条。' },
@@ -1583,7 +1583,7 @@ window.STUDY_SECTIONS['p4-3'] = {
                         intro: '把上一步的三个运单对象，按顺序放进 waybills 数组。',
                         lines: [
                             { region: 'js', code: 'const app = createApp({', say: '还是那个根组件。' },
-                            { region: 'js', code: '  setup: function () {', cls: 'i1', say: '' },
+                            { region: 'js', code: '  setup() {', cls: 'i1', say: '' },
                             { region: 'js', code: '    const waybills = ref([', cls: 'i2', ann: '数据源从三个对象变成一个数组', say: '上一步是 waybill1、waybill2、waybill3 三个单独的对象；现在把它们按顺序放进一个数组。数组里有几条，页面上就该出现几张卡片。' },
                             { region: 'js', code: "      { no: 'WX20261201001', name: '张明' },", cls: 'i3', say: '第一条，和上一步一样。' },
                             { region: 'js', code: "      { no: 'WX20261201002', name: '李娜' },", cls: 'i3', say: '第二条。' },
