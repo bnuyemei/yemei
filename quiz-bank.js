@@ -2305,5 +2305,257 @@ module.exports = {
                 explain: '每张卡都要拿到属于自己的那一条数据；如果 :waybill 传的是同一个值，三张卡自然长得一样。'
             }
         ]
+    },
+    'p4-4': {
+        title: '子向父通信',
+        topics: {
+            A: '子向父通信是什么与为什么',
+            B: 'emits 声明事件名',
+            C: '子组件用 context.emit 发事件',
+            D: '父组件监听事件',
+            E: '带参上报与父组件定位',
+            F: '常见错误与数据所有权'
+        },
+        questions: [
+            /* ---------- A 子向父通信是什么与为什么 ---------- */
+            {
+                id: 'A1', topic: 'A',
+                stem: '父组件里有一个签收计数 signedCount，卡片子组件点签收后想让它加一。为什么子组件不能直接写 signedCount.value = signedCount.value + 1？',
+                options: [
+                    '子组件函数里根本拿不到父组件作用域的 signedCount，访问不到',
+                    '子组件里不能写 .value',
+                    'Vue 不允许子组件里有函数',
+                    '计数只能在模板里改'
+                ],
+                answer: 0,
+                explain: 'signedCount 定义在父组件的 setup 里，子组件函数看不到它；正确做法是子组件发事件，父组件收到后自己加一。'
+            },
+            {
+                id: 'A2', topic: 'A',
+                stem: '子组件向父组件通信的正确流程是？',
+                options: [
+                    '子组件直接修改父组件的数据',
+                    '子组件用 emit 发出事件，父组件监听后自己改数据',
+                    '父组件复制一份数据给子组件，让子组件改副本',
+                    '子组件把数据写进 localStorage，父组件再读出来'
+                ],
+                answer: 1,
+                explain: '子组件只上报「发生了什么」，数据在父组件手里，由父组件自己修改，这就是数据所有权。'
+            },
+            {
+                id: 'A3', topic: 'A',
+                stem: '关于「子组件只发意图、父组件自己改数据」，下面哪种说法对？',
+                options: [
+                    '因为子组件里不能有按钮',
+                    '因为数据定义在父组件，谁持有谁负责改，子组件改不到也不该硬改',
+                    '因为 emit 不能带参数',
+                    '因为父组件必须监听所有事件'
+                ],
+                answer: 1,
+                explain: '数据在哪个组件定义，修改权就在哪个组件；子组件只负责上报，父组件负责改自己的数据。'
+            },
+
+            /* ---------- B emits 声明事件名 ---------- */
+            {
+                id: 'B1', topic: 'B',
+                stem: '卡片组件被点击时会发出一个叫 sign 的事件，下面哪种声明是正确的？',
+                options: [
+                    "emits: ['sign']",
+                    "props: ['sign']",
+                    "methods: { sign: 函数 }",
+                    "events: ['sign']"
+                ],
+                answer: 0,
+                explain: "emits 数组用来声明组件会发出的事件名；props 是接收父组件传下来的值。"
+            },
+            {
+                id: 'B2', topic: 'B',
+                stem: "emits: ['sign'] 这句话的作用是？",
+                options: [
+                    '让父组件把 sign 这个数据传进来',
+                    '声明这个组件会发出一个叫 sign 的事件，外面才知道该监听什么',
+                    '定义 sign 这个函数',
+                    '把 sign 事件绑定到按钮上'
+                ],
+                answer: 1,
+                explain: "emits 只负责「登记事件名」；真正发出事件要靠 context.emit('sign')，父组件用 @sign 监听。"
+            },
+            {
+                id: 'B3', topic: 'B',
+                stem: "子组件声明了 emits: ['sign']，但 context.emit 里写成 'signUp'，父组件写 @sign=\"onSign\"，结果会怎样？",
+                options: [
+                    '父组件能收到，因为名字差不多',
+                    '父组件收不到：真正发出去的名字是 signUp，和监听的名字 sign 对不上',
+                    'Vue 会自动把两个名字改成一样',
+                    '页面直接报错打不开'
+                ],
+                answer: 1,
+                explain: '事件名必须完全一致：emits 声明名、emit 实际发出的名字、父组件 @ 后面的名字，三处要统一。'
+            },
+
+            /* ---------- C 子组件用 context.emit 发事件 ---------- */
+            {
+                id: 'C1', topic: 'C',
+                stem: "在 setup 里要发 sign 事件，emit 从哪里拿？",
+                options: [
+                    "setup 的第二个参数 context 上，写 context.emit('sign')",
+                    '从 window.emit 拿',
+                    '从 props.emit 拿',
+                    '不定义，直接写 emit(\'sign\')'
+                ],
+                answer: 0,
+                explain: "setup(props, context)，context 是上下文对象，emit 就装在它身上。"
+            },
+            {
+                id: 'C2', topic: 'C',
+                stem: '子组件点击按钮时要发出 sign 事件，下面写法正确的是？',
+                options: [
+                    "context.emit('sign')",
+                    "props.emit('sign')",
+                    'this.sign()',
+                    "context.on('sign')"
+                ],
+                answer: 0,
+                explain: "emit 在 context 上；props 只放父组件传下来的数据，没有 emit 方法。"
+            },
+            {
+                id: 'C3', topic: 'C',
+                stem: '子组件写成 setup(props, context)，函数体里只用到 context.emit，没用到 props。关于参数说法正确的是？',
+                options: [
+                    '第一个参数位置固定是 props，要用 context 就得把它写在后一位',
+                    '可以直接写成 setup(context)',
+                    '用不到的参数必须删掉，否则报错',
+                    'setup 不能带参数'
+                ],
+                answer: 0,
+                explain: 'setup 的签名固定是 (props, context)；只写一个参数时拿到的是 props，context.emit 会失效。用不到 props 也要占住第一位。'
+            },
+
+            /* ---------- D 父组件监听事件 ---------- */
+            {
+                id: 'D1', topic: 'D',
+                stem: '父组件要监听子组件发出的 sign 事件，模板里正确写法是？',
+                options: [
+                    '<waybill-card @sign="onSign"></waybill-card>',
+                    '<waybill-card sign="onSign"></waybill-card>',
+                    '<waybill-card :sign="onSign"></waybill-card>',
+                    '<waybill-card v-on="sign"></waybill-card>'
+                ],
+                answer: 0,
+                explain: '@事件名="处理函数" 是 v-on 的简写，用来监听事件；: 是 v-bind，用来传值，不是监听。'
+            },
+            {
+                id: 'D2', topic: 'D',
+                stem: '@sign="onSign" 里的 onSign 是什么？',
+                options: [
+                    '事件名',
+                    '父组件里的处理函数名',
+                    '子组件的函数名',
+                    '一段普通字符串'
+                ],
+                answer: 1,
+                explain: '@ 后面是事件名 sign；引号里是父组件的处理函数，事件发生时调用它。'
+            },
+            {
+                id: 'D3', topic: 'D',
+                stem: '子组件点击时调用的函数叫 onSignClick，父组件处理函数叫 onSign，两个名字不同行不行？',
+                options: [
+                    '不行，必须完全一样',
+                    '行：它们是两个不同的函数，@sign="onSign" 对上父组件自己的函数就行',
+                    '不行，Vue 靠同名把两个函数关联起来',
+                    '行，但两个函数都必须写成全局函数'
+                ],
+                answer: 1,
+                explain: '只有事件名必须一致（emits、emit、@ 后面）；函数名各自独立，父组件引号里的名字对上自己的函数即可。'
+            },
+
+            /* ---------- E 带参上报与父组件定位 ---------- */
+            {
+                id: 'E1', topic: 'E',
+                stem: "页面上有两张卡，子组件只写 context.emit('sign')，父组件收到后能做什么？",
+                options: [
+                    '能准确把被点的那一张改成已签收',
+                    '只知道「有人签收了」，不知道是哪一单，没法定位',
+                    '会把两张都改成已签收',
+                    '会直接报错'
+                ],
+                answer: 1,
+                explain: '事件没带数据，父组件拿不到运单号；这就是第 2 个技能点要解决的问题。'
+            },
+            {
+                id: 'E2', topic: 'E',
+                stem: '子组件要把运单号一起报给父组件，正确写法是？',
+                options: [
+                    "context.emit('sign', props.waybill.no)",
+                    "context.emit('sign')，再让子组件自己改 props",
+                    "context.emit(props.waybill.no, 'sign')",
+                    "context.emit('sign', 'waybill')"
+                ],
+                answer: 0,
+                explain: 'emit 第一个参数是事件名，第二个参数是要传给父组件的数据；顺序反了父组件就收不到正确的运单号。'
+            },
+            {
+                id: 'E3', topic: 'E',
+                stem: '父组件收到运单号后，要把对应那一单改成已签收，最合适的写法是？',
+                options: [
+                    '把 waybills 里所有运单都改成已签收',
+                    '用 for 循环逐条比较 waybills.value[i].no === no，找到那一条再改',
+                    '直接改 waybills.value[0]',
+                    '在父组件里改子组件的 props'
+                ],
+                answer: 1,
+                explain: '只有运单号对上的那一条才是目标；全改会误伤别的单，改 props 也不是父组件正确的做法。'
+            },
+            {
+                id: 'E4', topic: 'E',
+                stem: '点第 1 张卡后，第 2 张也变成了已签收，最可能的原因是？',
+                options: [
+                    '按钮的点击事件绑错了',
+                    '改状态时没有按运单号定位，把整个列表都改了',
+                    '忘了写 emits 声明',
+                    '忘了写 @sign 监听'
+                ],
+                answer: 1,
+                explain: '现象是「改多了」，说明定位没做对：遍历时对每一项都赋值，或者根本没比较运单号。'
+            },
+
+            /* ---------- F 常见错误与数据所有权 ---------- */
+            {
+                id: 'F1', topic: 'F',
+                stem: "子组件里直接写 props.waybill.status = '已签收'，会怎样？",
+                options: [
+                    '很正常，父组件的运单也会跟着变',
+                    '改的是父组件传下来的数据，违反单向数据流，Vue 会警告',
+                    '页面会直接报错打不开',
+                    '只会改子组件里的副本，父组件完全不受影响'
+                ],
+                answer: 1,
+                explain: 'props 属于父组件，子组件不该修改；正确做法是 emit 事件，让父组件自己改。'
+            },
+            {
+                id: 'F2', topic: 'F',
+                stem: '已签收的卡片还显示「签收」按钮，会导致什么问题？',
+                options: [
+                    '没问题，可以多点几次',
+                    '重复点击会把签收总数重复累加、记录重复，应该给按钮加 v-if 隐藏',
+                    '会让页面直接崩溃',
+                    '按钮会自动变成灰色不可点'
+                ],
+                answer: 1,
+                explain: '已签收的卡不该再签收；按钮加 v-if="waybill.status !== \'已签收\'"，签收后就不再显示。'
+            },
+            {
+                id: 'F3', topic: 'F',
+                stem: '点签收后页面一点反应都没有，下面排查顺序哪个最合理？',
+                options: [
+                    '先怀疑浏览器坏了',
+                    '依次查：emits 有没有声明 → emit 的事件名对不对 → 父组件 @ 的名字对不对 → 处理函数有没有 return 出去',
+                    '先把代码全删掉重写',
+                    '先改 CSS 看是不是被挡住了'
+                ],
+                answer: 1,
+                explain: '事件链四环：声明、发出、监听、处理函数可用；按这个顺序查，能最快定位断在哪一环。'
+            }
+        ]
     }
 };
