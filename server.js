@@ -5616,7 +5616,8 @@ app.use((err, req, res, next) => {
 });
 
 const PORT = Number(process.env.DEPLOY_RUN_PORT || process.env.PORT || 3000);
-const HOST = '0.0.0.0';
+// 本地调试可设 HOST_BIND=127.0.0.1 只允许本机访问；不设时仍绑 0.0.0.0 供扣子部署使用
+const HOST = process.env.HOST_BIND || '0.0.0.0';
 
 // 首次启动把预置素材（十七所报道 + 原有已审核素材）写进素材库，之后以教师面板为准
 const ETHICS_SEED_FLAG = 'ethics_materials_seeded';
