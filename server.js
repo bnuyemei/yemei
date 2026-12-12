@@ -111,6 +111,19 @@ async function writeAudit(action, ids, detail, req) {
     }
 }
 
+/* 审计表是否已建（没执行 schema.sql 升级时跳过请求留痕，避免每次请求都报错） */
+let auditTableReady = null;
+async function hasAuditTable() {
+    if (auditTableReady !== null) return auditTableReady;
+    try {
+        await db.select('audit_logs', { select: 'id', limit: 1 });
+        auditTableReady = true;
+    } catch (e) {
+        auditTableReady = false;
+    }
+    return auditTableReady;
+}
+
 /** 一次取回该生全部闯关记录，避免多次往返 */
 function loadAttempts(studentId) {
     return db.select('attempts', {
@@ -811,6 +824,37 @@ app.use('/api', (req, res, next) => {
             return res.status(429).json({ ok: false, message: '请求太频繁，请稍后再试' });
         }
     }
+    next();
+});
+/* 请求级审计：所有写类接口（POST/PUT/DELETE/PATCH）记录访问 IP、UA、路径、状态码
+   /api/track 是页面埋点，已经有 event_logs，不重复记录 */
+const AUDIT_METHODS = { POST: 1, PUT: 1, DELETE: 1, PATCH: 1 };
+app.use('/api', (req, res, next) => {
+    if (!AUDIT_METHODS[req.method]) return next();
+    const fullUrl = String(req.originalUrl || '');
+    const pathOnly = fullUrl.split('?')[0];
+    if (pathOnly === '/api/track') return next();
+    const started = Date.now();
+    res.on('finish', function () {
+        hasAuditTable().then(function (ready) {
+            if (!ready) return;
+            db.insert('audit_logs', {
+                action: 'http',
+                actor: '',
+                target_ids: [],
+                detail: {
+                    method: req.method,
+                    path: pathOnly.slice(0, 200),
+                    url: fullUrl.slice(0, 300),
+                    ip: clientIp(req),
+                    ua: String(req.headers['user-agent'] || '').slice(0, 160),
+                    status: res.statusCode,
+                    ms: Date.now() - started
+                },
+                created_at: now()
+            }).catch(function () { /* 留痕失败不影响业务 */ });
+        }).catch(function () {});
+    });
     next();
 });
 // 构建产物优先：dist 存在就服务 dist，没有（本地未构建）就回退到 public 源码目录
