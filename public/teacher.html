@@ -732,6 +732,10 @@
             <button class="btn" id="stuRestoreBtn" style="display:none;background:#4C7A6C;border-color:#3F6A5E;color:#fff;">恢复选中</button>
             <span class="msg-line" id="stuMsg" style="margin:0;"></span>
         </div>
+        <div class="tools" style="align-items:flex-start;">
+            <textarea id="stuAddText" placeholder="名单制登录：学生必须先在这里加入名单才能登录。每行一个，格式：学号,姓名,班级（班级可省略）" style="flex:1;min-width:320px;height:62px;padding:8px 10px;border:1px solid #D9E1DE;border-radius:6px;font-size:13px;font-family:inherit;"></textarea>
+            <button class="btn" id="stuAddBtn">添加名单</button>
+        </div>
         <table>
             <thead>
                 <tr>
@@ -808,11 +812,12 @@ var TEACHER_COACH = {
     students: {
         key: 'teacher-students',
         hintTitle: '小智老师提示',
-        hint: '班级列可以直接点开修改，改完记得保存；移出名单只归档、不清成绩，可随时恢复。',
+        hint: '登录是名单制：学生必须先在名单里才能登录，未在名单的学生联系你时用上方输入框添加；移出名单只归档、可恢复。',
         fabSub: '点我问名单怎么管',
-        greeting: '这一页管学生名单。班级、移出/恢复、筛选这些操作，先看我下面的说明再动手。',
+        greeting: '这一页管学生名单。名单制登录、添加学生、移出/恢复、筛选这些操作，先看我下面的说明再动手。',
         chips: [
-            { q: '班级怎么补录？', a: '在班级列点一下直接改，改完保存即写入。登录页现在暂时不收集班级，所以新老学生都可以在这一列补齐，方便后续按班级筛选统计。' },
+            { q: '学生说登录不进去？', a: '先确认他是不是在名单里：搜索姓名或学号，有记录才能登录。没有的话用上方输入框添加，每行一个：学号,姓名,班级。' },
+            { q: '怎么批量添加学生？', a: '上方输入框一行一个学生，格式「学号,姓名,班级」，班级可省略；一次最多 200 人，学号重复的会自动跳过。' },
             { q: '移出学生会删掉什么？', a: '不删任何成绩。移出只是把学生归档，TA 无法再登录，闯关、测评、思政记录全部保留；在左上角切到「已移除」勾选后点「恢复选中」即可找回。' },
             { q: '怎么按班级筛选？', a: '左上角下拉选班级后点「查询」；要恢复到全部学生，把下拉选回「全部班级」再查询。搜索框支持姓名或学号。' },
             { q: '能批量操作吗？', a: '勾表头的复选框可以选中本页全部学生，再点「移出选中」或「恢复选中」。跨页的不会一起选中，逐页处理更稳妥。' }
@@ -1455,6 +1460,34 @@ $('stuSearch').onclick = function () { loadStudents(1); };
 $('stuQ').onkeyup = function (e) { if (e.key === 'Enter') loadStudents(1); };
 $('stuClass').onchange = function () { loadStudents(1); };
 $('stuStatus').onchange = function () { loadStudents(1); };
+
+/* 添加名单：名单制登录的唯一入口 */
+$('stuAddBtn').onclick = async function () {
+    var txt = $('stuAddText').value.trim();
+    if (!txt) { $('stuMsg').textContent = '请先粘贴名单：每行一个，格式 学号,姓名,班级'; return; }
+    var list = [];
+    txt.split(/\r?\n/).forEach(function (line) {
+        line = line.trim();
+        if (!line) return;
+        var parts = line.split(/[,，\t]/);
+        list.push({
+            stuNo: (parts[0] || '').trim(),
+            name: (parts[1] || '').trim(),
+            className: (parts[2] || '').trim()
+        });
+    });
+    if (!list.length) return;
+    $('stuAddBtn').disabled = true;
+    var r = await api('/api/teacher/students', { method: 'POST', body: JSON.stringify({ students: list }) });
+    $('stuAddBtn').disabled = false;
+    if (!r.ok) { $('stuMsg').textContent = r.message || '添加失败'; return; }
+    var msg = '已添加 ' + r.added + ' 人';
+    if (r.skipped) msg += '，跳过 ' + r.skipped + ' 人：' + (r.skippedList || []).join('；');
+    $('stuMsg').textContent = msg;
+    if (r.added) $('stuAddText').value = '';
+    loadStudents(1);
+    loadClasses();
+};
 
 $('stuTbody').addEventListener('click', async function (e) {
     var rbtn = e.target.closest('[data-restore]');

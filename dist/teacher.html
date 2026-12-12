@@ -440,7 +440,7 @@
 @keyframes askFade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes askIn { from { opacity: 0; transform: translateY(8px) scale(.97); } to { opacity: 1; transform: none; } }
 </style>
-  <script type="module" crossorigin src="/assets/teacher-Bxm5VPmt.js"></script>
+  <script type="module" crossorigin src="/assets/teacher-B2f9MUrF.js"></script>
   <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-B5Qt9EMX.js">
   <link rel="modulepreload" crossorigin href="/assets/survey-schema-DpdfhHJn.js">
   <link rel="modulepreload" crossorigin href="/assets/fab-drag-DYyxxy4e.js">
@@ -736,6 +736,10 @@
             <button class="btn" id="stuDelBtn" style="display:none;background:#C9705B;border-color:#B85E4A;color:#fff;">移出选中</button>
             <button class="btn" id="stuRestoreBtn" style="display:none;background:#4C7A6C;border-color:#3F6A5E;color:#fff;">恢复选中</button>
             <span class="msg-line" id="stuMsg" style="margin:0;"></span>
+        </div>
+        <div class="tools" style="align-items:flex-start;">
+            <textarea id="stuAddText" placeholder="名单制登录：学生必须先在这里加入名单才能登录。每行一个，格式：学号,姓名,班级（班级可省略）" style="flex:1;min-width:320px;height:62px;padding:8px 10px;border:1px solid #D9E1DE;border-radius:6px;font-size:13px;font-family:inherit;"></textarea>
+            <button class="btn" id="stuAddBtn">添加名单</button>
         </div>
         <table>
             <thead>

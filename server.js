@@ -767,7 +767,6 @@ const teacherLLM = createLimiter(60 * 1000, 40); // 教师端：每 IP 40 次/�
 // ---- 公开接口限流：问卷与学生登录不鉴权，是外部脚本批量灌数据的入口 ----
 const surveyLLM = createLimiter(60 * 1000, 20);   // 问卷：每 IP 20 次/分钟
 const surveyHourly = createLimiter(60 * 60 * 1000, 200); // 问卷：每 IP 200 次/小时
-const newStudentGuard = createLimiter(10 * 60 * 1000, 60); // 新建学生：每 IP 10 分钟 60 个（正常一个班登录够用）
 
 /* 真实客户端 IP：扣子/反向代理下 req.ip 是代理地址，优先取 X-Forwarded-For */
 function clientIp(req) {
@@ -847,18 +846,13 @@ app.post('/api/login', ah(async (req, res) => {
         return res.status(403).json({ ok: false, message: '该学号已被教师移出名单，如需恢复请联系老师' });
     }
     if (!row) {
-        // 只允许真实学号格式建档：10~12 位数字，堵住脚本刷登录批量灌入垃圾学生
+        // 名单制登录：学生必须由教师先加入名单，登录不再自动建档（防止脚本批量注册垃圾账号）
         if (!/^\d{10,12}$/.test(stuNo)) {
-            return res.status(400).json({ ok: false, message: '学号格式不正确：应为 10~12 位数字，请核对后重新输入' });
+            return res.status(400).json({ ok: false, message: '学号格式不正确，或该学号不在名单里，请联系老师核对后再登录' });
         }
-        // 新建账号按 IP 限流：正常班级集中登录够用，批量脚本会被挡住
-        if (rateLimited(req, res, newStudentGuard, '新增账号过于频繁')) return;
-        const inserted = await db.insert('students', {
-            stu_no: stuNo, name: name, class_name: className, created_at: now()
-        });
-        row = inserted[0];
-        await writeAudit('student_register', [row && row.id], { stuNo: stuNo, name: name, className: className, ua: String(req.headers['user-agent'] || '').slice(0, 120) }, req);
-    } else if (className && String(row.class_name || '') !== className) {
+        return res.status(403).json({ ok: false, message: '你的学号不在名单里，请联系老师先把你加入名单再登录' });
+    }
+    if (className && String(row.class_name || '') !== className) {
         // 学生登录时填了班级，且与库里不一致，以学生填写为准（教师端可再纠正）
         const updated = await db.update('students', { class_name: className }, { id: row.id });
         if (updated.length) row = updated[0];
@@ -4405,6 +4399,37 @@ app.get('/api/teacher/students', checkTeacher, ah(async (req, res) => {
         archived = Number(rows) || 0;
     }
     res.json({ ok: true, total: hit.length, page: pg.page, pageSize: pg.pageSize, list: list, archived: archived });
+}));
+
+// 教师新增学生：登录改为名单制后，由教师在名单页统一加入（支持一次多行：学号,姓名,班级）
+app.post('/api/teacher/students', checkTeacher, ah(async (req, res) => {
+    const raw = Array.isArray(req.body && req.body.students) ? req.body.students : [];
+    if (!raw.length) return res.status(400).json({ ok: false, message: '没有要添加的学生' });
+    if (raw.length > 200) return res.status(400).json({ ok: false, message: '一次最多添加 200 名学生' });
+    const existing = await db.selectAll('students', { select: 'id,stu_no,name' });
+    const byNo = {};
+    existing.forEach(function (s) { byNo[String(s.stu_no)] = s; });
+    const added = [];
+    const skipped = [];
+    for (const item of raw) {
+        const stuNo = String((item && item.stuNo) || '').trim();
+        const name = String((item && item.name) || '').trim().slice(0, 50);
+        const className = String((item && item.className) || '').trim().slice(0, 50);
+        if (!/^[A-Za-z0-9]{4,20}$/.test(stuNo) || !name) {
+            skipped.push(stuNo + ' ' + name + '（学号或姓名不合法）');
+            continue;
+        }
+        if (byNo[stuNo]) {
+            skipped.push(stuNo + ' ' + name + '（学号已在名单）');
+            continue;
+        }
+        const rows = await db.insert('students', {
+            stu_no: stuNo, name: name, class_name: className, created_at: now()
+        });
+        if (rows[0]) { byNo[stuNo] = rows[0]; added.push(rows[0]); }
+    }
+    await writeAudit('student_add', added.map(function (s) { return s.id; }), { count: added.length, skipped: skipped.length }, req);
+    res.json({ ok: true, added: added.length, skipped: skipped.length, skippedList: skipped.slice(0, 20) });
 }));
 
 app.put('/api/teacher/students/:id', checkTeacher, ah(async (req, res) => {
