@@ -11,6 +11,20 @@ CREATE TABLE IF NOT EXISTS students (
 );
 -- 已有表补列（可重复执行）：学生班级，教师端可按班级筛选
 ALTER TABLE students ADD COLUMN IF NOT EXISTS class_name varchar(50) NOT NULL DEFAULT '';
+-- 学生软删除：删除只归档不物理删除，避免级联清空成绩与行为记录（active 在读 / archived 已移出）
+ALTER TABLE students ADD COLUMN IF NOT EXISTS status varchar(12) NOT NULL DEFAULT 'active';
+CREATE INDEX IF NOT EXISTS idx_students_status ON students(status);
+
+-- 敏感操作审计：删除/恢复学生等留痕，出问题可追查操作时间与对象
+CREATE TABLE IF NOT EXISTS audit_logs (
+  id         bigserial PRIMARY KEY,
+  action     varchar(32) NOT NULL,
+  actor      varchar(50) NOT NULL DEFAULT '',
+  target_ids jsonb NOT NULL DEFAULT '[]'::jsonb,
+  detail     jsonb NOT NULL DEFAULT '{}'::jsonb,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_audit_created ON audit_logs(created_at);
 
 CREATE TABLE IF NOT EXISTS attempts (
   id            bigserial PRIMARY KEY,
@@ -279,3 +293,4 @@ ALTER TABLE ethics_attempts DISABLE ROW LEVEL SECURITY;
 ALTER TABLE ethics_materials DISABLE ROW LEVEL SECURITY;
 ALTER TABLE survey_responses DISABLE ROW LEVEL SECURITY;
 ALTER TABLE paste_logs DISABLE ROW LEVEL SECURITY;
+ALTER TABLE audit_logs DISABLE ROW LEVEL SECURITY;

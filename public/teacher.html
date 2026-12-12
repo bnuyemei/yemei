@@ -719,19 +719,24 @@
     </div>
 
     <div class="block" data-view="students" style="display:none;">
-        <h2>学生名单 <span class="sub">学号、姓名、班级；班级可直接修改后保存</span></h2>
+        <h2>学生名单 <span class="sub">学号、姓名、班级；班级可直接修改后保存。移出名单只归档、不清成绩，可随时恢复</span></h2>
         <div class="tools">
+            <select id="stuStatus">
+                <option value="active">在读学生</option>
+                <option value="archived">已移除</option>
+            </select>
             <select id="stuClass"></select>
             <input id="stuQ" placeholder="搜索姓名或学号" />
             <button class="btn ghost" id="stuSearch">查询</button>
-            <button class="btn" id="stuDelBtn" style="display:none;background:#C9705B;border-color:#B85E4A;color:#fff;">删除选中</button>
+            <button class="btn" id="stuDelBtn" style="display:none;background:#C9705B;border-color:#B85E4A;color:#fff;">移出选中</button>
+            <button class="btn" id="stuRestoreBtn" style="display:none;background:#4C7A6C;border-color:#3F6A5E;color:#fff;">恢复选中</button>
             <span class="msg-line" id="stuMsg" style="margin:0;"></span>
         </div>
         <table>
             <thead>
                 <tr>
                     <th style="width:36px"><input type="checkbox" id="stuAll" title="选择本页全部" /></th>
-                    <th style="width:64px">#</th><th>学号</th><th>姓名</th><th>班级</th><th style="width:86px">操作</th>
+                    <th style="width:64px">#</th><th>学号</th><th>姓名</th><th>班级</th><th style="width:76px">状态</th><th style="width:86px">操作</th>
                 </tr>
             </thead>
             <tbody id="stuTbody"></tbody>
@@ -803,14 +808,14 @@ var TEACHER_COACH = {
     students: {
         key: 'teacher-students',
         hintTitle: '小智老师提示',
-        hint: '班级列可以直接点开修改，改完记得保存；删除学生会连带删除他的成绩记录。',
+        hint: '班级列可以直接点开修改，改完记得保存；移出名单只归档、不清成绩，可随时恢复。',
         fabSub: '点我问名单怎么管',
-        greeting: '这一页管学生名单。班级、删除、筛选这些操作，先看我下面的说明再动手。',
+        greeting: '这一页管学生名单。班级、移出/恢复、筛选这些操作，先看我下面的说明再动手。',
         chips: [
             { q: '班级怎么补录？', a: '在班级列点一下直接改，改完保存即写入。登录页现在暂时不收集班级，所以新老学生都可以在这一列补齐，方便后续按班级筛选统计。' },
-            { q: '删除学生会删掉什么？', a: '会级联删除他的闯关记录、知识测评成绩和思政记录，删除前有二次确认。需要留档的话，先点右上角「导出 CSV」再删。' },
+            { q: '移出学生会删掉什么？', a: '不删任何成绩。移出只是把学生归档，TA 无法再登录，闯关、测评、思政记录全部保留；在左上角切到「已移除」勾选后点「恢复选中」即可找回。' },
             { q: '怎么按班级筛选？', a: '左上角下拉选班级后点「查询」；要恢复到全部学生，把下拉选回「全部班级」再查询。搜索框支持姓名或学号。' },
-            { q: '能批量操作吗？', a: '勾表头的复选框可以选中本页全部学生，再点「删除选中」。跨页的不会一起选中，逐页处理更稳妥。' }
+            { q: '能批量操作吗？', a: '勾表头的复选框可以选中本页全部学生，再点「移出选中」或「恢复选中」。跨页的不会一起选中，逐页处理更稳妥。' }
         ]
     },
     scores: {
@@ -1344,7 +1349,8 @@ function renderPager(id, page, total, size, go) {
 
 /* ---------- 学生名单 ---------- */
 async function loadStudents(page) {
-    var url = '/api/teacher/students?page=' + page + '&pageSize=50';
+    var viewStatus = $('stuStatus').value === 'archived' ? 'archived' : 'active';
+    var url = '/api/teacher/students?page=' + page + '&pageSize=50&status=' + viewStatus;
     var cls = $('stuClass').value;
     if (cls) url += '&class=' + encodeURIComponent(cls);
     var q = $('stuQ').value.trim();
@@ -1355,7 +1361,9 @@ async function loadStudents(page) {
     var tb = $('stuTbody');
     tb.innerHTML = '';
     $('stuEmpty').style.display = r.list.length ? 'none' : 'block';
+    $('stuEmpty').textContent = viewStatus === 'archived' ? '没有已移除的学生' : '还没有学生登录';
     r.list.forEach(function (s, i) {
+        var archived = s.status === 'archived';
         var tr = document.createElement('tr');
         tr.innerHTML =
             '<td><input type="checkbox" class="stu-check" value="' + s.id + '" /></td>' +
@@ -1363,7 +1371,12 @@ async function loadStudents(page) {
             '<td>' + escapeHtml(s.stuNo) + '</td>' +
             '<td>' + escapeHtml(s.name) + '</td>' +
             '<td><input class="cls-input" data-id="' + s.id + '" /></td>' +
-            '<td><button class="eth-link" data-save="' + s.id + '">保存</button></td>';
+            '<td>' + (archived
+                ? '<span style="color:#9AA9A4;">已移除</span>'
+                : '<span style="color:#4C7A6C;">在读</span>') + '</td>' +
+            '<td>' + (archived
+                ? '<button class="eth-link" data-restore="' + s.id + '">恢复</button>'
+                : '<button class="eth-link" data-save="' + s.id + '">保存</button>') + '</td>';
         tb.appendChild(tr);
         tr.querySelector('.cls-input').value = s.className || '';
     });
@@ -1381,8 +1394,11 @@ function stuCheckedIds() {
 
 function updateStuSel() {
     var n = stuCheckedIds().length;
-    $('stuDelBtn').style.display = n ? '' : 'none';
-    $('stuDelBtn').textContent = '删除选中 (' + n + ')';
+    var archivedView = $('stuStatus').value === 'archived';
+    $('stuDelBtn').style.display = (!archivedView && n) ? '' : 'none';
+    $('stuDelBtn').textContent = '移出选中 (' + n + ')';
+    $('stuRestoreBtn').style.display = (archivedView && n) ? '' : 'none';
+    $('stuRestoreBtn').textContent = '恢复选中 (' + n + ')';
     var boxes = $('stuTbody').querySelectorAll('.stu-check');
     $('stuAll').checked = boxes.length > 0 && n === boxes.length;
 }
@@ -1400,9 +1416,9 @@ $('stuTbody').addEventListener('change', function (e) {
 $('stuDelBtn').onclick = async function () {
     var ids = stuCheckedIds();
     if (!ids.length) return;
-    var okDel = await askConfirm('确定删除选中的 ' + ids.length + ' 名学生？\n\n' +
-        'TA 们的闯关记录、助学测评、思政成绩会一并删除，且不可恢复。',
-        { title: '删除学生', okText: '删除' });
+    var okDel = await askConfirm('确定把选中的 ' + ids.length + ' 名学生移出名单？\n\n' +
+        '移出后学生无法登录，但 TA 们的闯关、测评、思政成绩全部保留，可随时在「已移除」里恢复。',
+        { title: '移出学生名单', okText: '移出' });
     if (!okDel) return;
     $('stuDelBtn').disabled = true;
     var r = await api('/api/teacher/students/delete', {
@@ -1410,8 +1426,27 @@ $('stuDelBtn').onclick = async function () {
         body: JSON.stringify({ ids: ids })
     });
     $('stuDelBtn').disabled = false;
-    if (!r.ok) { $('stuMsg').textContent = r.message || '删除失败'; return; }
-    $('stuMsg').textContent = '已删除 ' + r.deleted + ' 名学生';
+    if (!r.ok) { $('stuMsg').textContent = r.message || '移出失败'; return; }
+    $('stuMsg').textContent = '已移出 ' + (r.archived || 0) + ' 名学生（成绩保留，可恢复）';
+    loadStudents(1);
+    loadClasses();
+};
+
+/* 恢复选中：把「已移除」的学生移回在读名单 */
+$('stuRestoreBtn').onclick = async function () {
+    var ids = stuCheckedIds();
+    if (!ids.length) return;
+    var okR = await askConfirm('确定把选中的 ' + ids.length + ' 名学生恢复回在读名单？',
+        { title: '恢复学生', okText: '恢复' });
+    if (!okR) return;
+    $('stuRestoreBtn').disabled = true;
+    var r = await api('/api/teacher/students/restore', {
+        method: 'POST',
+        body: JSON.stringify({ ids: ids })
+    });
+    $('stuRestoreBtn').disabled = false;
+    if (!r.ok) { $('stuMsg').textContent = r.message || '恢复失败'; return; }
+    $('stuMsg').textContent = '已恢复 ' + (r.restored || 0) + ' 名学生';
     loadStudents(1);
     loadClasses();
 };
@@ -1419,8 +1454,20 @@ $('stuDelBtn').onclick = async function () {
 $('stuSearch').onclick = function () { loadStudents(1); };
 $('stuQ').onkeyup = function (e) { if (e.key === 'Enter') loadStudents(1); };
 $('stuClass').onchange = function () { loadStudents(1); };
+$('stuStatus').onchange = function () { loadStudents(1); };
 
 $('stuTbody').addEventListener('click', async function (e) {
+    var rbtn = e.target.closest('[data-restore]');
+    if (rbtn) {
+        var rid = Number(rbtn.getAttribute('data-restore'));
+        var r = await api('/api/teacher/students/restore', {
+            method: 'POST',
+            body: JSON.stringify({ ids: [rid] })
+        });
+        $('stuMsg').textContent = r.ok ? '已恢复该学生' : (r.message || '恢复失败');
+        if (r.ok) { loadStudents(1); loadClasses(); }
+        return;
+    }
     var btn = e.target.closest('[data-save]');
     if (!btn) return;
     var id = Number(btn.getAttribute('data-save'));

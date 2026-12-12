@@ -74,7 +74,41 @@ async function mustStudent(id) {
     const sid = Number(id);
     if (!sid) return null;
     const rows = await db.select('students', { id: 'eq.' + sid, limit: 1 });
-    return rows[0] || null;
+    const row = rows[0] || null;
+    if (!row) return null;
+    // 已移出（归档）的学生不能继续使用平台，等同于不存在
+    if (row.status && row.status !== 'active') return null;
+    return row;
+}
+
+/* ---------- 学生软删除 ----------
+   status=active 在读 / archived 已移出；学生表不物理删除，避免级联清空成绩与行为记录。
+   老库还没执行 schema.sql 升级时，探测一次并降级：读取照常、删除接口提示先升级。 */
+let studentStatusReady = null;
+async function hasStudentStatus() {
+    if (studentStatusReady !== null) return studentStatusReady;
+    try {
+        await db.select('students', { select: 'status', limit: 1 });
+        studentStatusReady = true;
+    } catch (e) {
+        studentStatusReady = false;
+    }
+    return studentStatusReady;
+}
+
+/* 审计日志：敏感操作留痕（写失败只告警，不影响主流程） */
+async function writeAudit(action, ids, detail, req) {
+    try {
+        await db.insert('audit_logs', {
+            action: action,
+            actor: 'teacher',
+            target_ids: Array.isArray(ids) ? ids : [],
+            detail: Object.assign({ ip: (req && req.ip) || '' }, detail || {}),
+            created_at: now()
+        });
+    } catch (e) {
+        console.warn('[audit] 写入失败：' + e.message);
+    }
 }
 
 /** 一次取回该生全部闯关记录，避免多次往返 */
@@ -790,7 +824,14 @@ app.post('/api/login', ah(async (req, res) => {
         stu_no: 'eq.' + stuNo, name: 'eq.' + name, limit: 1
     });
     let row = found[0];
+    if (row && row.status && row.status !== 'active') {
+        return res.status(403).json({ ok: false, message: '该学号已被教师移出名单，如需恢复请联系老师' });
+    }
     if (!row) {
+        // 只允许真实学号格式建档：10~12 位数字，堵住脚本刷登录批量灌入垃圾学生
+        if (!/^\d{10,12}$/.test(stuNo)) {
+            return res.status(400).json({ ok: false, message: '学号格式不正确：应为 10~12 位数字，请核对后重新输入' });
+        }
         const inserted = await db.insert('students', {
             stu_no: stuNo, name: name, class_name: className, created_at: now()
         });
@@ -2659,9 +2700,11 @@ function surveyTypeOf(a) {
     return a.__type === 'satisfaction' || a.__type === 'dimension' ? a.__type : 'platform';
 }
 
-// 班级下拉：只返回班级名与人数，不暴露任何学生身份信息
+// 班级下拉：只返回班级名与人数，不暴露任何学生身份信息（只算在读学生）
 app.get('/api/survey/classes', ah(async (req, res) => {
-    const rows = await db.selectAll('students', { select: 'class_name' });
+    const params = { select: 'class_name' };
+    if (await hasStudentStatus()) params.status = 'eq.active';
+    const rows = await db.selectAll('students', params);
     const seen = {};
     rows.forEach(function (s) {
         const c = String(s.class_name || '').trim();
@@ -3749,10 +3792,10 @@ app.post('/api/teacher/ethics/media', checkTeacher,
     }));
 
 app.get('/api/teacher/overview', checkTeacher, ah(async (req, res) => {
+    const stuParams = { select: 'id,name,stu_no,class_name,created_at', order: 'created_at.asc' };
+    if (await hasStudentStatus()) stuParams.status = 'eq.active';
     const [students, attempts, quizRows, ethicsRows] = await Promise.all([
-        db.selectAll('students', {
-            select: 'id,name,stu_no,class_name,created_at', order: 'created_at.asc'
-        }),
+        db.selectAll('students', stuParams),
         db.selectAll('attempts', {
             select: 'id,student_id,module_no,passed,stars,code_a,code_b,created_at',
             order: 'id.asc'
@@ -3916,7 +3959,9 @@ app.get('/api/teacher/usage', checkTeacher, ah(async (req, res) => {
     from.setDate(from.getDate() - days + 1);
     from.setHours(0, 0, 0, 0);
 
-    const students = await db.selectAll('students', { select: 'id,class_name', order: 'id.asc' });
+    const stuParams = { select: 'id,class_name', order: 'id.asc' };
+    if (await hasStudentStatus()) stuParams.status = 'eq.active';
+    const students = await db.selectAll('students', stuParams);
     const stuMap = {};
     students.forEach((s) => { stuMap[s.id] = s; });
     const inClass = cls ? students.filter((s) => classHit(s.class_name, cls)) : students;
@@ -4089,7 +4134,9 @@ app.get('/api/teacher/pilot-trend', checkTeacher, ah(async (req, res) => {
     const cls = String(req.query.class || '').trim();
     const weeks = Math.min(16, Math.max(2, parseInt(req.query.weeks, 10) || 4));
 
-    const students = await db.selectAll('students', { select: 'id,class_name', order: 'id.asc' });
+    const stuParams = { select: 'id,class_name', order: 'id.asc' };
+    if (await hasStudentStatus()) stuParams.status = 'eq.active';
+    const students = await db.selectAll('students', stuParams);
     const inIds = {};
     students.forEach(function (s) { if (!cls || classHit(s.class_name, cls)) inIds[s.id] = true; });
     const stuCount = Object.keys(inIds).length;
@@ -4269,9 +4316,10 @@ function pageParams(q) {
 }
 
 async function studentIndex() {
-    const rows = await db.selectAll('students', {
-        select: 'id,name,stu_no,class_name,created_at', order: 'id.asc'
-    });
+    // 统计口径只算在读学生；已移出（归档）的学生不进任何成绩/概览统计
+    const params = { select: 'id,name,stu_no,class_name,created_at', order: 'id.asc' };
+    if (await hasStudentStatus()) params.status = 'eq.active';
+    const rows = await db.selectAll('students', params);
     const byId = {};
     rows.forEach((s) => { byId[s.id] = s; });
     return { rows: rows, byId: byId };
@@ -4285,7 +4333,9 @@ function classHit(className, cls) {
 }
 
 app.get('/api/teacher/classes', checkTeacher, ah(async (req, res) => {
-    const rows = await db.selectAll('students', { select: 'class_name' });
+    const params = { select: 'class_name' };
+    if (await hasStudentStatus()) params.status = 'eq.active';
+    const rows = await db.selectAll('students', params);
     const stat = {};
     let blank = 0;
     rows.forEach((s) => {
@@ -4302,9 +4352,14 @@ app.get('/api/teacher/students', checkTeacher, ah(async (req, res) => {
     const pg = pageParams(req.query);
     const cls = String(req.query.class || '').trim();
     const kw = String(req.query.q || '').trim().toLowerCase();
-    const all = await db.selectAll('students', {
-        select: 'id,name,stu_no,class_name,created_at', order: 'id.asc'
-    });
+    const wantArchived = String(req.query.status || '').trim() === 'archived';
+    const withStatus = await hasStudentStatus();
+    const params = {
+        select: withStatus ? 'id,name,stu_no,class_name,created_at,status' : 'id,name,stu_no,class_name,created_at',
+        order: 'id.asc'
+    };
+    if (withStatus) params.status = wantArchived ? 'eq.archived' : 'eq.active';
+    const all = await db.selectAll('students', params);
     const hit = all.filter((s) => {
         if (cls && !classHit(s.class_name, cls)) return false;
         if (!kw) return true;
@@ -4313,9 +4368,16 @@ app.get('/api/teacher/students', checkTeacher, ah(async (req, res) => {
     });
     const list = hit.slice(pg.offset, pg.offset + pg.pageSize).map((s) => ({
         id: s.id, stuNo: s.stu_no, name: s.name,
-        className: s.class_name || '', createdAt: s.created_at
+        className: s.class_name || '', createdAt: s.created_at,
+        status: s.status || 'active'
     }));
-    res.json({ ok: true, total: hit.length, page: pg.page, pageSize: pg.pageSize, list: list });
+    // 已移出人数：给「已移除」入口显示角标
+    let archived = 0;
+    if (withStatus) {
+        const rows = await db.count('students', { status: 'eq.archived' });
+        archived = Number(rows) || 0;
+    }
+    res.json({ ok: true, total: hit.length, page: pg.page, pageSize: pg.pageSize, list: list, archived: archived });
 }));
 
 app.put('/api/teacher/students/:id', checkTeacher, ah(async (req, res) => {
@@ -4327,24 +4389,53 @@ app.put('/api/teacher/students/:id', checkTeacher, ah(async (req, res) => {
     res.json({ ok: true, student: { id: id, className: className } });
 }));
 
-// 批量删除学生：students 有 ON DELETE CASCADE，闯关/测评/思政记录随学生一起清空
+// 移出学生：只做归档（status=archived），不再物理删除，成绩与行为记录全部保留，可随时恢复
 app.post('/api/teacher/students/delete', checkTeacher, ah(async (req, res) => {
     const raw = Array.isArray(req.body && req.body.ids) ? req.body.ids : [];
     const ids = raw.map(function (v) { return Number(v); }).filter(function (v) { return v > 0; });
     if (!ids.length) return res.status(400).json({ ok: false, message: '没有选中学生' });
-    if (ids.length > 200) return res.status(400).json({ ok: false, message: '一次最多删除 200 名学生' });
+    if (ids.length > 200) return res.status(400).json({ ok: false, message: '一次最多处理 200 名学生' });
+    if (!(await hasStudentStatus())) {
+        return res.status(503).json({
+            ok: false,
+            message: '数据库还没升级：请先在 Supabase SQL Editor 执行 db/schema.sql 里 students.status 与 audit_logs 相关语句，再重试'
+        });
+    }
     const idx = await studentIndex();
     const alive = ids.filter(function (id) { return idx.byId[id]; });
     const results = await Promise.all(alive.map(function (id) {
-        return db.remove('students', { id: id }).then(function () { return 1; }).catch(function () { return 0; });
+        return db.update('students', { status: 'archived' }, { id: id })
+            .then(function () { return 1; }).catch(function () { return 0; });
     }));
-    const deleted = results.reduce(function (a, b) { return a + b; }, 0);
-    res.json({ ok: true, deleted: deleted, skipped: ids.length - deleted });
+    const archived = results.reduce(function (a, b) { return a + b; }, 0);
+    await writeAudit('student_archive', alive, { count: archived }, req);
+    res.json({ ok: true, archived: archived, deleted: archived, skipped: ids.length - archived });
+}));
+
+// 恢复学生：把归档的学生移回在读名单
+app.post('/api/teacher/students/restore', checkTeacher, ah(async (req, res) => {
+    const raw = Array.isArray(req.body && req.body.ids) ? req.body.ids : [];
+    const ids = raw.map(function (v) { return Number(v); }).filter(function (v) { return v > 0; });
+    if (!ids.length) return res.status(400).json({ ok: false, message: '没有选中学生' });
+    if (ids.length > 200) return res.status(400).json({ ok: false, message: '一次最多处理 200 名学生' });
+    if (!(await hasStudentStatus())) {
+        return res.status(503).json({ ok: false, message: '数据库还没升级：请先执行 db/schema.sql 里的升级语句' });
+    }
+    const results = await Promise.all(ids.map(function (id) {
+        return db.update('students', { status: 'active' }, { id: id })
+            .then(function () { return 1; }).catch(function () { return 0; });
+    }));
+    const restored = results.reduce(function (a, b) { return a + b; }, 0);
+    await writeAudit('student_restore', ids, { count: restored }, req);
+    res.json({ ok: true, restored: restored, skipped: ids.length - restored });
 }));
 
 app.get('/api/teacher/export.csv', checkTeacher, ah(async (req, res) => {
+    // 导出只含在读学生，已移出（归档）的不出现在成绩单里
+    const studentParams = { order: 'id.asc' };
+    if (await hasStudentStatus()) studentParams.status = 'eq.active';
     const [students, attempts, quizRows] = await Promise.all([
-        db.select('students', { order: 'id.asc' }),
+        db.select('students', studentParams),
         db.selectAll('attempts', { select: 'student_id,module_no,passed,stars,created_at', order: 'id.asc' }),
         // 全部小节一起取回，按 学生+小节 分别聚合
         db.selectAll('quiz_attempts', { select: 'student_id,score,section_id' })

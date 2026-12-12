@@ -440,7 +440,7 @@
 @keyframes askFade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes askIn { from { opacity: 0; transform: translateY(8px) scale(.97); } to { opacity: 1; transform: none; } }
 </style>
-  <script type="module" crossorigin src="/assets/teacher-BEckuvBy.js"></script>
+  <script type="module" crossorigin src="/assets/teacher-Bxm5VPmt.js"></script>
   <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-B5Qt9EMX.js">
   <link rel="modulepreload" crossorigin href="/assets/survey-schema-DpdfhHJn.js">
   <link rel="modulepreload" crossorigin href="/assets/fab-drag-DYyxxy4e.js">
@@ -724,19 +724,24 @@
     </div>
 
     <div class="block" data-view="students" style="display:none;">
-        <h2>学生名单 <span class="sub">学号、姓名、班级；班级可直接修改后保存</span></h2>
+        <h2>学生名单 <span class="sub">学号、姓名、班级；班级可直接修改后保存。移出名单只归档、不清成绩，可随时恢复</span></h2>
         <div class="tools">
+            <select id="stuStatus">
+                <option value="active">在读学生</option>
+                <option value="archived">已移除</option>
+            </select>
             <select id="stuClass"></select>
             <input id="stuQ" placeholder="搜索姓名或学号" />
             <button class="btn ghost" id="stuSearch">查询</button>
-            <button class="btn" id="stuDelBtn" style="display:none;background:#C9705B;border-color:#B85E4A;color:#fff;">删除选中</button>
+            <button class="btn" id="stuDelBtn" style="display:none;background:#C9705B;border-color:#B85E4A;color:#fff;">移出选中</button>
+            <button class="btn" id="stuRestoreBtn" style="display:none;background:#4C7A6C;border-color:#3F6A5E;color:#fff;">恢复选中</button>
             <span class="msg-line" id="stuMsg" style="margin:0;"></span>
         </div>
         <table>
             <thead>
                 <tr>
                     <th style="width:36px"><input type="checkbox" id="stuAll" title="选择本页全部" /></th>
-                    <th style="width:64px">#</th><th>学号</th><th>姓名</th><th>班级</th><th style="width:86px">操作</th>
+                    <th style="width:64px">#</th><th>学号</th><th>姓名</th><th>班级</th><th style="width:76px">状态</th><th style="width:86px">操作</th>
                 </tr>
             </thead>
             <tbody id="stuTbody"></tbody>
