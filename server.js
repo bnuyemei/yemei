@@ -764,6 +764,25 @@ app.use('/api', (req, res, next) => {
 // ---- LLM 接口限流：防止循环请求刷爆 token ----
 const studentLLM = createLimiter(60 * 1000, 15); // 学生端：每学生 15 次/分钟
 const teacherLLM = createLimiter(60 * 1000, 40); // 教师端：每 IP 40 次/分钟
+// ---- 公开接口限流：问卷与学生登录不鉴权，是外部脚本批量灌数据的入口 ----
+const surveyLLM = createLimiter(60 * 1000, 20);   // 问卷：每 IP 20 次/分钟
+const surveyHourly = createLimiter(60 * 60 * 1000, 200); // 问卷：每 IP 200 次/小时
+const newStudentGuard = createLimiter(10 * 60 * 1000, 60); // 新建学生：每 IP 10 分钟 60 个（正常一个班登录够用）
+
+/* 真实客户端 IP：扣子/反向代理下 req.ip 是代理地址，优先取 X-Forwarded-For */
+function clientIp(req) {
+    const xf = String((req.headers && req.headers['x-forwarded-for']) || '').split(',')[0].trim();
+    return xf || (req && req.ip) || 'unknown';
+}
+function rateLimited(req, res, limiter, msg) {
+    const r = limiter.check('ip:' + clientIp(req));
+    if (!r.allowed) {
+        res.setHeader('Retry-After', r.retryAfter);
+        res.status(429).json({ ok: false, message: msg + '，请 ' + r.retryAfter + ' 秒后再试' });
+        return true;
+    }
+    return false;
+}
 
 const STUDENT_LLM_PATHS = new Set([
     '/api/chat', '/api/coach/chat', '/api/hint', '/api/train/diagnose',
@@ -832,10 +851,13 @@ app.post('/api/login', ah(async (req, res) => {
         if (!/^\d{10,12}$/.test(stuNo)) {
             return res.status(400).json({ ok: false, message: '学号格式不正确：应为 10~12 位数字，请核对后重新输入' });
         }
+        // 新建账号按 IP 限流：正常班级集中登录够用，批量脚本会被挡住
+        if (rateLimited(req, res, newStudentGuard, '新增账号过于频繁')) return;
         const inserted = await db.insert('students', {
             stu_no: stuNo, name: name, class_name: className, created_at: now()
         });
         row = inserted[0];
+        await writeAudit('student_register', [row && row.id], { stuNo: stuNo, name: name, className: className, ua: String(req.headers['user-agent'] || '').slice(0, 120) }, req);
     } else if (className && String(row.class_name || '') !== className) {
         // 学生登录时填了班级，且与库里不一致，以学生填写为准（教师端可再纠正）
         const updated = await db.update('students', { class_name: className }, { id: row.id });
@@ -2817,6 +2839,9 @@ app.get('/api/survey/dashboard', ah(async (req, res) => {
 // 提交问卷：匿名，不写 student_id
 // platform：q1..q10（原平台反馈）；satisfaction：公共 q1..q8，实验班再加 q9..q14；dimension：q1 + q2..q17
 app.post('/api/survey', ah(async (req, res) => {
+    // 问卷接口不鉴权，必须限流：外部脚本/AI 代理曾一次刷入数千份假问卷
+    if (rateLimited(req, res, surveyLLM, '提交太频繁')) return;
+    if (rateLimited(req, res, surveyHourly, '提交次数过多')) return;
     const body = req.body || {};
     const className = String(body.className || '').trim().slice(0, 50);
     if (!className) return res.status(400).json({ ok: false, message: '请选择班级' });
@@ -2886,10 +2911,12 @@ function checkTeacher(req, res, next) {
 
 app.post('/api/teacher/login', (req, res) => {
     if (String(req.body.pwd || '') !== TEACHER_PWD) {
+        writeAudit('teacher_login_fail', [], { ua: String(req.headers['user-agent'] || '').slice(0, 120) }, req);
         return res.status(401).json({ ok: false, message: '口令不正确' });
     }
     const token = crypto.randomBytes(24).toString('hex');
     TEACHER_TOKENS.set(token, Date.now() + TEACHER_TTL);
+    writeAudit('teacher_login_ok', [], { ua: String(req.headers['user-agent'] || '').slice(0, 120) }, req);
     res.json({ ok: true, token: token });
 });
 
