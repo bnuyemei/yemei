@@ -904,6 +904,46 @@ app.use('/api', (req, res, next) => {
     });
     next();
 });
+/* ---------- 攻击探测留痕：可疑路径与 4xx 一律写入 security_logs ---------- */
+const SUSPICIOUS_PATTERNS = [
+    /\.env/i, /\.git/i, /wp-(admin|login|content)/i, /phpmyadmin/i, /\.php(\?|$)/i,
+    /\/etc\/passwd/i, /(\.\.\/|%2e%2e)/i, /union[\s+%]+(all[\s+%]+)?select/i, /information_schema/i,
+    /(sleep|benchmark)\s*\(/i, /(<|%3C)script/i, /(cmd|exec|system)\s*=/i,
+    /(\bor\b|\band\b)[\s+%]+1\s*=\s*1/i, /%27/i,
+    /\/admin(\/|$)/i, /xmlrpc/i, /\.(sql|bak|zip|rar)(\?|$)/i, /\/shell/i
+];
+// 同一 IP + 路径 + 状态码 5 分钟内只记一条，避免扫描器刷爆日志表
+const SUSPICIOUS_SEEN = new Map();
+function shouldLogSuspicious(key) {
+    const t = Date.now();
+    const last = SUSPICIOUS_SEEN.get(key) || 0;
+    if (t - last < 5 * 60 * 1000) return false;
+    SUSPICIOUS_SEEN.set(key, t);
+    if (SUSPICIOUS_SEEN.size > 5000) {
+        SUSPICIOUS_SEEN.forEach(function (v, k) { if (t - v > 10 * 60 * 1000) SUSPICIOUS_SEEN.delete(k); });
+    }
+    return true;
+}
+app.use((req, res, next) => {
+    res.on('finish', function () {
+        const status = res.statusCode;
+        const fullUrl = String(req.originalUrl || '');
+        const pathOnly = fullUrl.split('?')[0];
+        if (pathOnly === '/favicon.ico') return;
+        const hit = SUSPICIOUS_PATTERNS.some(function (re) { return re.test(fullUrl); });
+        const isErr = status === 400 || status === 401 || status === 403 || status === 404 || status === 405 || status === 429;
+        if (!hit && !isErr) return;
+        if (!shouldLogSuspicious(clientIp(req) + '|' + pathOnly.slice(0, 120) + '|' + status)) return;
+        const qIndex = fullUrl.indexOf('?');
+        writeSecurity(hit ? 'suspicious_request' : 'http_error', req, {
+            status: status,
+            query: qIndex > -1 ? fullUrl.slice(qIndex).slice(0, 300) : '',
+            hit: hit ? fullUrl.slice(0, 200) : ''
+        });
+    });
+    next();
+});
+
 // 构建产物优先：dist 存在就服务 dist，没有（本地未构建）就回退到 public 源码目录
 const DIST_DIR = path.join(__dirname, 'dist');
 const PUBLIC_DIR = path.join(__dirname, 'public');
