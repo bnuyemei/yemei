@@ -109,7 +109,7 @@
     <section class="dash-head">
         <div>
             <h1>课程满意度看板</h1>
-            <p>问卷数据实时汇总 · 匿名统计 · 满意 = 比较满意 / 非常满意</p>
+            <p>问卷数据实时汇总 · 按班级统计 · 满意 = 比较满意 / 非常满意</p>
         </div>
         <div class="tools">
             <span class="demo-badge" id="demoBadge" hidden>演示数据</span>
@@ -149,7 +149,7 @@
     </section>
 
     <p class="foot">
-        数据来源：课程满意度调查（匿名，仅展示聚合结果，不下发主观原文）。
+        数据来源：课程满意度调查（仅展示聚合结果，不下发主观原文）。
         总体满意率按五个维度 15 道题项合成，满意 = 比较满意 / 非常满意。
         <span id="demoNote" hidden>当前为演示数据，正式材料请替换为真实回收结果。</span>
     </p>
@@ -193,7 +193,7 @@
         var ov = d.overall || {};
         var nps = d.nps || {};
         $('statRow').innerHTML =
-            statCard(d.total, '有效问卷', '匿名填写，只按班级汇总') +
+            statCard(d.total, '有效问卷', '只按班级汇总') +
             statCard((ov.rate || 0) + '%', '总体满意率', (ov.agree || 0) + ' / ' + (ov.count || 0) + ' 份作答满意') +
             statCard((ov.avg || 0) + ' / 5', '维度均分', '15 个维度题项的合计平均') +
             statCard(nps.score || 0, 'NPS 净推荐值',

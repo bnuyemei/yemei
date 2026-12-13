@@ -2809,6 +2809,28 @@ function surveyTypeOf(a) {
     return a.__type === 'satisfaction' || a.__type === 'dimension' ? a.__type : 'platform';
 }
 
+function parseSurveyAnswers(v) {
+    let a = v || {};
+    if (typeof a === 'string') { try { a = JSON.parse(a); } catch (e) { a = {}; } }
+    return a;
+}
+
+// 各问卷类型的合法答案范围，提交与教师修改共用，避免两处口径漂移
+function surveyAnswerRanges(surveyType, group) {
+    const ranges = { q1: [0, 10] };
+    if (surveyType === 'platform') {
+        ['q2', 'q3', 'q4', 'q5', 'q6', 'q7', 'q8', 'q9', 'q10'].forEach(function (k) { ranges[k] = [1, 5]; });
+    } else if (surveyType === 'dimension') {
+        for (let i = 2; i <= 15; i++) ranges['q' + i] = [1, 5];
+    } else {
+        ['q2', 'q3', 'q4', 'q5', 'q6', 'q7', 'q8'].forEach(function (k) { ranges[k] = [1, 5]; });
+        if (group === 'experimental') {
+            ['q9', 'q10', 'q11', 'q12', 'q13', 'q14'].forEach(function (k) { ranges[k] = [1, 5]; });
+        }
+    }
+    return ranges;
+}
+
 // 班级下拉：只返回班级名与人数，不暴露任何学生身份信息（只算在读学生）
 app.get('/api/survey/classes', ah(async (req, res) => {
     const params = { select: 'class_name' };
@@ -2941,17 +2963,7 @@ app.post('/api/survey', ah(async (req, res) => {
         : 'platform';
     const group = body.group === 'control' ? 'control' : 'experimental';
 
-    const ranges = { q1: [0, 10] };
-    if (surveyType === 'platform') {
-        ['q2', 'q3', 'q4', 'q5', 'q6', 'q7', 'q8', 'q9', 'q10'].forEach(function (k) { ranges[k] = [1, 5]; });
-    } else if (surveyType === 'dimension') {
-        for (let i = 2; i <= 17; i++) ranges['q' + i] = [1, 5];
-    } else {
-        ['q2', 'q3', 'q4', 'q5', 'q6', 'q7', 'q8'].forEach(function (k) { ranges[k] = [1, 5]; });
-        if (group === 'experimental') {
-            ['q9', 'q10', 'q11', 'q12', 'q13', 'q14'].forEach(function (k) { ranges[k] = [1, 5]; });
-        }
-    }
+    const ranges = surveyAnswerRanges(surveyType, group);
     const clean = {};
     for (const k of Object.keys(ranges)) {
         const v = Number(answers[k]);
@@ -2965,9 +2977,34 @@ app.post('/api/survey', ah(async (req, res) => {
     clean.__group = surveyType === 'satisfaction' ? group : '';
     const openText = String(body.openText || '').trim().slice(0, 2000);
     if (!openText) return res.status(400).json({ ok: false, message: '请填写主观题（可写“暂无”）' });
-    const rows = await db.insert('survey_responses', {
-        class_name: className, answers: clean, open_text: openText, created_at: now()
-    });
+    // 静默关联提交人：只存库供教师端查看，接口不回传、页面不展示
+    let studentId = null, stuNo = '', studentName = '';
+    const sid = Number(body.studentId);
+    if (sid > 0) {
+        try {
+            const s = await db.select('students', { select: 'id,stu_no,name', id: 'eq.' + sid, limit: 1 });
+            if (s[0]) { studentId = s[0].id; stuNo = s[0].stu_no || ''; studentName = s[0].name || ''; }
+        } catch (e) { /* 身份查询失败不影响交卷 */ }
+    }
+    // 一人一份：已提交过分维度问卷的学生直接拒绝；表还没加身份列时跳过校验
+    if (studentId && surveyType === 'dimension') {
+        try {
+            const mine = await db.select('survey_responses', { select: 'id,answers', student_id: 'eq.' + studentId, limit: 200 });
+            const dup = mine.some(function (r) { return surveyTypeOf(parseSurveyAnswers(r.answers)) === 'dimension'; });
+            if (dup) return res.status(409).json({ ok: false, message: '你已经提交过这份问卷，不用再填一次啦' });
+        } catch (e) { /* 旧库没有身份列时不拦截 */ }
+    }
+    const baseRow = { class_name: className, answers: clean, open_text: openText, created_at: now() };
+    let rows;
+    try {
+        rows = await db.insert('survey_responses', Object.assign({
+            student_id: studentId, stu_no: stuNo, student_name: studentName
+        }, baseRow));
+    } catch (e) {
+        // 数据库还没加身份列时退回旧字段，保证学生能正常交卷
+        if (!/student_id|stu_no|student_name/.test(String(e.message))) throw e;
+        rows = await db.insert('survey_responses', baseRow);
+    }
     writeSecurity('survey_submit', req, { className: className, surveyType: surveyType });
     res.json({ ok: true, id: rows[0] && rows[0].id });
 }));
@@ -5522,6 +5559,7 @@ app.get('/api/teacher/survey/results', checkTeacher, ah(async (req, res) => {
     const qSum = {};
     const qCount = {};
     const opens = [];
+    const responseList = [];
     const classCount = {};
     const groups = { experimental: 0, control: 0 };
     hit.forEach(function (r) {
@@ -5561,7 +5599,11 @@ app.get('/api/teacher/survey/results', checkTeacher, ah(async (req, res) => {
             qCount[k] = (qCount[k] || 0) + 1;
         }
         const open = String(r.open_text || '').trim();
-        if (open) opens.push({ text: open, className: r.class_name || '', createdAt: r.created_at });
+        if (open) opens.push({ text: open, className: r.class_name || '', stuNo: r.stu_no || '', studentName: r.student_name || '', createdAt: r.created_at });
+        responseList.push({
+            id: r.id, className: r.class_name || '', stuNo: r.stu_no || '', studentName: r.student_name || '',
+            createdAt: r.created_at, answers: a, openText: r.open_text || ''
+        });
         const c = String(r.class_name || '').trim() || '未填写';
         classCount[c] = (classCount[c] || 0) + 1;
     });
@@ -5611,13 +5653,43 @@ app.get('/api/teacher/survey/results', checkTeacher, ah(async (req, res) => {
         groups: groups,
         questions: questions,
         opens: opens,
+        responses: surveyType === 'dimension' ? responseList : [],
         classes: Object.keys(classCount).map(function (name) { return { name: name, count: classCount[name] }; })
             .sort(function (a, b) { return b.count - a.count; })
     });
 }));
 
-app.get('/api/teacher/survey/export.csv', checkTeacher, ah(async (req, res) => {
-    const typeRaw = String(req.query.type || '');
+// 教师修改问卷结果：只允许改答案与主观题，问卷类型与组别保持不变
+app.patch('/api/teacher/survey/response/:id', checkTeacher, ah(async (req, res) => {
+    const id = Number(req.params.id);
+    if (!id) return res.status(400).json({ ok: false, message: '问卷 ID 不合法' });
+    const rows = await db.select('survey_responses', { id: 'eq.' + id, limit: 1 });
+    const row = rows[0];
+    if (!row) return res.status(404).json({ ok: false, message: '问卷不存在' });
+    const old = parseSurveyAnswers(row.answers);
+    const surveyType = surveyTypeOf(old);
+    const group = old.__group === 'control' ? 'control' : 'experimental';
+    const body = req.body || {};
+    const input = body.answers;
+    if (!input || typeof input !== 'object') return res.status(400).json({ ok: false, message: '答案格式不正确' });
+    const ranges = surveyAnswerRanges(surveyType, group);
+    const clean = {};
+    for (const k of Object.keys(ranges)) {
+        const v = Number(input[k]);
+        if (!Number.isInteger(v) || v < ranges[k][0] || v > ranges[k][1]) {
+            return res.status(400).json({ ok: false, message: '第 ' + k.slice(1) + ' 题答案不合法' });
+        }
+        clean[k] = v;
+    }
+    clean.__type = surveyType;
+    clean.__group = surveyType === 'satisfaction' ? group : '';
+    const openText = String(body.openText || '').trim().slice(0, 2000);
+    await db.update('survey_responses', { answers: clean, open_text: openText }, { id: id });
+    await writeAudit('survey_edit', [id], { surveyType: surveyType }, req);
+    res.json({ ok: true, id: id });
+}));
+
+app.get('/api/teacher/survey/export.csv', checkTeacher, ah(async (req, res) => {    const typeRaw = String(req.query.type || '');
     const surveyType = typeRaw === 'satisfaction' || typeRaw === 'dimension' ? typeRaw : 'platform';
     const rows = await db.selectAll('survey_responses', { order: 'id.asc' });
     const parse = function (v) {
@@ -5631,15 +5703,15 @@ app.get('/api/teacher/survey/export.csv', checkTeacher, ah(async (req, res) => {
     });
     let head;
     if (surveyType === 'satisfaction') {
-        head = ['提交时间', '班级', '组别', '推荐分(0-10)',
+        head = ['提交时间', '班级', '学号', '姓名', '组别', '推荐分(0-10)',
             'Q2兴趣主动', 'Q3先做再听', 'Q4报错自查', 'Q5概念理解', 'Q6独立完成页面', 'Q7定位报错', 'Q8总体满意',
             'Q9AI提示有思路', 'Q10AI难度适配', 'Q11担心依赖AI', 'Q12五环衔接清楚', 'Q13闯关有目标感', 'Q14学情反馈有用', '主观建议'];
     } else if (surveyType === 'dimension') {
-        head = ['提交时间', '班级', '推荐分(0-10)'];
-        for (let i = 2; i <= 17; i++) head.push('Q' + i);
+        head = ['提交时间', '班级', '学号', '姓名', '推荐分(0-10)'];
+        for (let i = 2; i <= 15; i++) head.push('Q' + i);
         head.push('主观建议');
     } else {
-        head = ['提交时间', '班级', '推荐分(0-10)', 'Q2学习帮助', 'Q3讲解易懂', 'Q4定位问题',
+        head = ['提交时间', '班级', '学号', '姓名', '推荐分(0-10)', 'Q2学习帮助', 'Q3讲解易懂', 'Q4定位问题',
             'Q5测评帮助', 'Q6闯关动力', 'Q7提示设计', 'Q8课程地图', 'Q9拓学', 'Q10思政', '主观建议'];
     }
     const lines = [head.join(',')];
@@ -5647,16 +5719,16 @@ app.get('/api/teacher/survey/export.csv', checkTeacher, ah(async (req, res) => {
         const a = parse(r.answers);
         let cols;
         if (surveyType === 'satisfaction') {
-            cols = [fmtTime(r.created_at), r.class_name || '',
+            cols = [fmtTime(r.created_at), r.class_name || '', r.stu_no || '', r.student_name || '',
                 a.__group === 'control' ? '对照班' : '实验班',
                 a.q1, a.q2, a.q3, a.q4, a.q5, a.q6, a.q7, a.q8, a.q9, a.q10, a.q11, a.q12, a.q13, a.q14,
                 r.open_text || ''];
         } else if (surveyType === 'dimension') {
-            cols = [fmtTime(r.created_at), r.class_name || '', a.q1];
-            for (let i = 2; i <= 17; i++) cols.push(a['q' + i]);
+            cols = [fmtTime(r.created_at), r.class_name || '', r.stu_no || '', r.student_name || '', a.q1];
+            for (let i = 2; i <= 15; i++) cols.push(a['q' + i]);
             cols.push(r.open_text || '');
         } else {
-            cols = [fmtTime(r.created_at), r.class_name || '',
+            cols = [fmtTime(r.created_at), r.class_name || '', r.stu_no || '', r.student_name || '',
                 a.q1, a.q2, a.q3, a.q4, a.q5, a.q6, a.q7, a.q8, a.q9, a.q10, r.open_text || ''];
         }
         lines.push(cols.map(function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }).join(','));

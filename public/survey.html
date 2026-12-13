@@ -72,8 +72,7 @@
 <div class="sv-wrap">
     <header class="sv-head">
         <h1 id="svTitle">学习反馈问卷</h1>
-        <p id="svDesc">共 10 道选择题 + 1 道主观题，约 3 分钟。本次为匿名填写，只记录你选择的班级，不记录姓名和学号，也不会影响你的成绩。请根据真实感受作答。</p>
-        <div class="sv-repeat" id="svRepeat" style="display:none;">你已经提交过一次啦，仍然可以再填一份，我们会一并参考。</div>
+        <p id="svDesc">共 15 道选择题 + 1 道主观题，约 3 分钟。请根据真实感受作答，不会影响你的成绩。</p>
     </header>
 
     <main id="svForm">
@@ -99,11 +98,10 @@
 
     <section id="svDone" class="sv-done" style="display:none;">
         <div class="sv-done-icon">✅</div>
-        <h2>提交成功，谢谢你的反馈！</h2>
-        <p>你的每一条意见，都会用来把这个平台做得更好。</p>
+        <h2>问卷已提交，谢谢你的反馈！</h2>
+        <p>每人限提交一份。你的每一条意见，都会用来把这个平台做得更好。</p>
         <div>
             <a class="sv-btn ghost" href="/course.html" style="text-decoration:none;display:inline-block;">返回课程地图</a>
-            <button class="sv-btn ghost" id="svAgain">再填一份</button>
         </div>
     </section>
 </div>
@@ -144,7 +142,7 @@
         var openTitle = document.getElementById('svOpenTitle');
         var openBox = document.getElementById('svOpen');
         document.getElementById('svTitle').textContent = DIM_SCHEMA ? DIM_SCHEMA.title + '（学生填写）' : '课程满意度调查（学生填写）';
-        document.getElementById('svDesc').textContent = DIM_SCHEMA ? DIM_SCHEMA.desc : '约 3 分钟，匿名填写，只记录班级，不影响成绩。';
+        document.getElementById('svDesc').textContent = DIM_SCHEMA ? DIM_SCHEMA.desc : '约 3 分钟，只记录班级，不影响成绩。';
         if (openTitle) openTitle.textContent = DIM_SCHEMA ? DIM_SCHEMA.open.title : '最满意的一点，或最需要改进的一点';
         if (openBox && DIM_SCHEMA) openBox.placeholder = DIM_SCHEMA.open.placeholder;
     }
@@ -224,6 +222,9 @@
         setMsg('');
         var cls = document.getElementById('svClass').value;
         if (!cls) { setMsg('请先选择班级'); scrollToTop(); return; }
+        // 静默带上登录学生 ID，服务端只存库供教师端查看，页面不展示
+        var stu = null;
+        try { stu = JSON.parse(localStorage.getItem('wb_student') || 'null'); } catch (e) { stu = null; }
         var answers = {};
         var list = currentList();
         for (var i = 0; i < list.length; i++) {
@@ -250,10 +251,19 @@
                     className: cls,
                     answers: answers,
                     openText: open,
-                    surveyType: 'dimension'
+                    surveyType: 'dimension',
+                    studentId: (stu && stu.id) ? stu.id : null
                 })
             });
             var data = await res.json();
+            // 409：服务端判定该学号已提交过，直接展示已提交状态，不重复入库
+            if (res.status === 409) {
+                localStorage.setItem('wb_survey_done', '1');
+                document.getElementById('svForm').style.display = 'none';
+                document.getElementById('svDone').style.display = 'block';
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                return;
+            }
             if (!res.ok || !data.ok) throw new Error((data && data.message) || '提交失败');
             localStorage.setItem('wb_survey_done', '1');
             document.getElementById('svForm').style.display = 'none';
@@ -272,12 +282,6 @@
     }
     function scrollToTop() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
 
-    function resetChoices() {
-        document.getElementById('svOpen').value = '';
-        document.getElementById('svQuestions').querySelectorAll('input[type="radio"]').forEach(function (r) { r.checked = false; });
-        document.getElementById('svQuestions').querySelectorAll('.sv-opt.sel').forEach(function (b) { b.classList.remove('sel'); });
-    }
-
     syncHeader();
     render();
     loadClasses();
@@ -293,16 +297,12 @@
         });
     });
 
+    // 一人一份：填过就直接展示已提交状态，不再显示问卷
     if (localStorage.getItem('wb_survey_done') === '1') {
-        document.getElementById('svRepeat').style.display = 'block';
+        document.getElementById('svForm').style.display = 'none';
+        document.getElementById('svDone').style.display = 'block';
     }
     document.getElementById('svSubmit').addEventListener('click', submit);
-    document.getElementById('svAgain').addEventListener('click', function () {
-        document.getElementById('svDone').style.display = 'none';
-        document.getElementById('svForm').style.display = 'block';
-        resetChoices();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
 })();
 </script>
 </body>

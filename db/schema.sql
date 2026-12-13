@@ -287,12 +287,19 @@ ALTER TABLE learning_reports DISABLE ROW LEVEL SECURITY;
 
 -- 学生反馈问卷：匿名收集（不存学号/姓名），班级由学生手选，answers 存 10 道选择题答案
 CREATE TABLE IF NOT EXISTS survey_responses (
-  id         bigserial PRIMARY KEY,
-  class_name varchar(50) NOT NULL DEFAULT '',
-  answers    jsonb NOT NULL DEFAULT '{}'::jsonb,
-  open_text  text NOT NULL DEFAULT '',
-  created_at timestamptz NOT NULL DEFAULT now()
+  id           bigserial PRIMARY KEY,
+  class_name   varchar(50) NOT NULL DEFAULT '',
+  student_id   bigint REFERENCES students(id) ON DELETE SET NULL,
+  stu_no       varchar(32) NOT NULL DEFAULT '',
+  student_name varchar(50) NOT NULL DEFAULT '',
+  answers      jsonb NOT NULL DEFAULT '{}'::jsonb,
+  open_text    text NOT NULL DEFAULT '',
+  created_at   timestamptz NOT NULL DEFAULT now()
 );
+-- 问卷身份回填：学生提交时静默关联学号，教师端可查，学生端不展示
+ALTER TABLE survey_responses ADD COLUMN IF NOT EXISTS student_id bigint;
+ALTER TABLE survey_responses ADD COLUMN IF NOT EXISTS stu_no varchar(32) NOT NULL DEFAULT '';
+ALTER TABLE survey_responses ADD COLUMN IF NOT EXISTS student_name varchar(50) NOT NULL DEFAULT '';
 CREATE INDEX IF NOT EXISTS idx_survey_created ON survey_responses(created_at);
 CREATE INDEX IF NOT EXISTS idx_survey_class ON survey_responses(class_name, created_at);
 

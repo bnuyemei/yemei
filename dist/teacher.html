@@ -440,9 +440,9 @@
 @keyframes askFade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes askIn { from { opacity: 0; transform: translateY(8px) scale(.97); } to { opacity: 1; transform: none; } }
 </style>
-  <script type="module" crossorigin src="/assets/teacher-DrbFdfyM.js"></script>
+  <script type="module" crossorigin src="/assets/teacher-8Ih05xI0.js"></script>
   <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-B5Qt9EMX.js">
-  <link rel="modulepreload" crossorigin href="/assets/survey-schema-BZN17kQv.js">
+  <link rel="modulepreload" crossorigin href="/assets/survey-schema-CEQnzD_z.js">
   <link rel="modulepreload" crossorigin href="/assets/fab-drag-DYyxxy4e.js">
   <link rel="modulepreload" crossorigin href="/assets/page-coach-CShUkGao.js">
   <link rel="stylesheet" crossorigin href="/assets/main-DHYpa3ni.css">
@@ -689,7 +689,7 @@
     </div>
 
     <div class="block" data-view="survey" style="display:none;">
-        <h2>学生反馈问卷 <span class="sub">匿名收集，只按班级汇总；分维度问卷可查看五维度均分、满意率、雷达图与各题分布</span></h2>
+        <h2>学生反馈问卷 <span class="sub">每次提交都会记录学号（仅教师可见）；分维度问卷可查看五维度均分、满意率、雷达图与各题分布</span></h2>
         <div class="tools">
             <select id="surveyTypeSel">
                 <option value="dimension">课程满意度调查（分维度·推荐）</option>
@@ -722,6 +722,12 @@
         <h2>主观建议 <span class="sub">学生填写的主观题原文</span></h2>
         <div id="surveyOpens"></div>
         <div class="empty" id="surveyOpensEmpty" style="display:none">还没有主观建议</div>
+    </div>
+
+    <div class="block" data-view="survey" style="display:none;" id="surveyRespBlock">
+        <h2>问卷明细 <span class="sub">按学号记录，可逐份修改学生作答与主观建议</span></h2>
+        <div id="surveyResponses"></div>
+        <div class="empty" id="surveyResponsesEmpty" style="display:none">还没有问卷记录</div>
     </div>
 
     <div class="block" data-view="students" style="display:none;">
