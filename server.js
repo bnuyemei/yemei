@@ -14,13 +14,12 @@ const ETHICS_BANK = require('./ethics-bank');
 const { LLM_DEFAULTS, getSetting, getLLMConfig, callLLM, searchWeb, callArkResponses, buildSearchQueries, cleanStr } = require('./lib/llm');
 const crypto = require('crypto');
 const { createLimiter } = require('./lib/rate-limit');
+const studentPwd = require('./lib/student-pwd');
 
 /* ==================== 可修改的配置区 ==================== */
 
 // 教师口令：必须由环境变量 TEACHER_PWD 提供；没配置时教师端直接禁用，杜绝默认口令 123456
 const TEACHER_PWD = process.env.TEACHER_PWD || '';
-// 诱捕期开关：=1 时允许学生登录自动建档并记录访问 IP，仅用于公开期取证，用完必须关闭
-const ALLOW_SELF_REGISTER = String(process.env.ALLOW_SELF_REGISTER || '') === '1';
 
 
 /* ==================== 数据库 ==================== */
@@ -922,53 +921,35 @@ app.get('/teacher', (req, res) => {
     res.sendFile(path.join(STATIC_DIR, 'teacher.html'));
 });
 
-/* ---------- 学生登录 ---------- */
+/* ---------- 学生登录：名单制 + 学号密码 ---------- */
 app.post('/api/login', ah(async (req, res) => {
-    const name = String(req.body.name || '').trim();
     const stuNo = String(req.body.stu_no || '').trim();
-    if (!name || !stuNo) {
-        return res.status(400).json({ ok: false, message: '姓名和学号都要填' });
+    const pwd = String(req.body.pwd || '').trim();
+    if (!stuNo || !pwd) {
+        return res.status(400).json({ ok: false, message: '学号和密码都要填' });
     }
-    const className = String(req.body.class_name || '').trim().slice(0, 50);
+    // 名单制登录：只有教师名单里的学生才能进，不在名单一律拒绝，不再自动建档
     const found = await db.select('students', {
-        stu_no: 'eq.' + stuNo, name: 'eq.' + name, limit: 1
+        stu_no: 'eq.' + stuNo, limit: 1
     });
-    let row = found[0];
-    if (row && row.status && row.status !== 'active') {
+    const row = found[0];
+    if (!row) {
+        console.log('[login-miss] ' + now() + ' ip=' + clientIp(req) + ' stuNo=' + stuNo + ' (不在名单)');
+        writeSecurity('login_miss', req, { stuNo: stuNo });
+        return res.status(403).json({ ok: false, message: '你的学号不在名单里，请联系老师先把你加入名单再登录' });
+    }
+    if (row.status && row.status !== 'active') {
         return res.status(403).json({ ok: false, message: '该学号已被教师移出名单，如需恢复请联系老师' });
     }
-    if (!row) {
-        // 名单制登录；ALLOW_SELF_REGISTER=1 时临时开放自动建档（仅用于公开期抓访问者，用完务必关闭）
-        if (!ALLOW_SELF_REGISTER) {
-            if (!/^\d{10,12}$/.test(stuNo)) {
-                console.log('[login-miss] ' + now() + ' ip=' + clientIp(req) + ' stuNo=' + stuNo + ' name=' + name + ' (学号格式不符)');
-                writeSecurity('login_format_error', req, { stuNo: stuNo, name: name });
-                return res.status(400).json({ ok: false, message: '学号格式不正确，或该学号不在名单里，请联系老师核对后再登录' });
-            }
-            console.log('[login-miss] ' + now() + ' ip=' + clientIp(req) + ' stuNo=' + stuNo + ' name=' + name + ' (不在名单)');
-            writeSecurity('login_miss', req, { stuNo: stuNo, name: name });
-            return res.status(403).json({ ok: false, message: '你的学号不在名单里，请联系老师先把你加入名单再登录' });
-        }
-        if (!/^\d{10,12}$/.test(stuNo)) {
-            return res.status(400).json({ ok: false, message: '学号格式不正确：应为 10~12 位数字，请核对后重新输入' });
-        }
-        const inserted = await db.insert('students', {
-            stu_no: stuNo, name: name, class_name: className, created_at: now()
-        });
-        row = inserted[0];
-        await writeAudit('student_register', [row && row.id], {
-            stuNo: stuNo, name: name, className: className,
-            ip: clientIp(req), ua: String(req.headers['user-agent'] || '').slice(0, 160)
-        }, req);
-        console.log('[register] ' + now() + ' ip=' + clientIp(req) + ' stuNo=' + stuNo + ' name=' + name +
-            ' class=' + className + ' ua=' + String(req.headers['user-agent'] || '').slice(0, 100));
-        writeSecurity('register', req, { stuNo: stuNo, name: name, className: className, studentId: row && row.id });
-    } else if (className && String(row.class_name || '') !== className) {
-        // 学生登录时填了班级，且与库里不一致，以学生填写为准（教师端可再纠正）
-        const updated = await db.update('students', { class_name: className }, { id: row.id });
-        if (updated.length) row = updated[0];
+    // 明文比对；老数据密码为空时按默认密码（学号后六位）校验，首次通过后写回库
+    if (!studentPwd.match(pwd, row.pwd, stuNo)) {
+        writeSecurity('login_pwd_fail', req, { stuNo: stuNo });
+        return res.status(401).json({ ok: false, message: '学号或密码不正确' });
     }
-    writeSecurity('login_ok', req, { stuNo: stuNo, name: name, className: row.class_name || '', studentId: row.id });
+    if (!row.pwd) {
+        await db.update('students', { pwd: studentPwd.defaultPassword(stuNo) }, { id: row.id }).catch(function () {});
+    }
+    writeSecurity('login_ok', req, { stuNo: stuNo, studentId: row.id });
     res.json({ ok: true, student: studentPublic(row), progress: await buildProgress(row.id) });
 }));
 
@@ -4546,7 +4527,8 @@ app.post('/api/teacher/students', checkTeacher, ah(async (req, res) => {
             continue;
         }
         const rows = await db.insert('students', {
-            stu_no: stuNo, name: name, class_name: className, created_at: now()
+            stu_no: stuNo, name: name, class_name: className, created_at: now(),
+            pwd: studentPwd.defaultPassword(stuNo)
         });
         if (rows[0]) { byNo[stuNo] = rows[0]; added.push(rows[0]); }
     }

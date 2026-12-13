@@ -2,6 +2,7 @@
 // 用法：node import-students.js
 require('dotenv').config();
 const db = require('./db');
+const studentPwd = require('./lib/student-pwd');
 
 const ROSTER = [
     ['陈舒琦', '0120250005'],
@@ -60,7 +61,7 @@ async function main() {
         process.exit(1);
     }
 
-    const existing = await db.select('students', { select: 'id,stu_no,name' });
+    const existing = await db.select('students', { select: 'id,stu_no,name,pwd' });
     const byName = {};
     const byStuNo = {};
     for (const s of existing) {
@@ -69,6 +70,7 @@ async function main() {
     }
 
     let added = 0;
+    let backfilled = 0;
     const skipped = [];
     const conflicts = [];
 
@@ -77,6 +79,11 @@ async function main() {
         const stuNo = rawNo.replace(/\s+/g, '');
         const sameName = byName[name];
         if (sameName && sameName.stu_no === stuNo) {
+            // 老记录没有密码时补上默认密码（学号后六位）
+            if (!sameName.pwd) {
+                await db.update('students', { pwd: studentPwd.defaultPassword(stuNo) }, { id: sameName.id });
+                backfilled += 1;
+            }
             skipped.push(`${name} ${stuNo}`);
             continue;
         }
@@ -90,7 +97,8 @@ async function main() {
             continue;
         }
         const rows = await db.insert('students', {
-            stu_no: stuNo, name: name, created_at: new Date().toISOString()
+            stu_no: stuNo, name: name, created_at: new Date().toISOString(),
+            pwd: studentPwd.defaultPassword(stuNo)
         });
         byName[name] = rows[0];
         byStuNo[stuNo] = rows[0];
@@ -98,7 +106,7 @@ async function main() {
     }
 
     const total = await db.count('students');
-    console.log(`名单 ${ROSTER.length} 人：新增 ${added}，已存在跳过 ${skipped.length}，冲突 ${conflicts.length}`);
+    console.log(`名单 ${ROSTER.length} 人：新增 ${added}，已存在跳过 ${skipped.length}（其中补默认密码 ${backfilled}），冲突 ${conflicts.length}`);
     conflicts.forEach((c) => console.log('  冲突：' + c));
     console.log(`当前 students 表共 ${total} 条记录`);
 }

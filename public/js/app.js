@@ -299,12 +299,12 @@
 
             /* ---------- 登录 ---------- */
             const student = ref(null);
-            const loginName = ref('');
+            const loginPwd = ref('');
             const loginNo = ref('');
             const loginClass = ref('');
             const loginErr = ref('');
             const logging = ref(false);
-            const canLogin = computed(() => !logging.value && loginName.value.trim() !== '' && loginNo.value.trim() !== '');
+            const canLogin = computed(() => !logging.value && loginPwd.value.trim() !== '' && loginNo.value.trim() !== '');
 
             const saved = localStorage.getItem('wb_student');
             if (saved) {
@@ -1360,9 +1360,8 @@
                 logging.value = true;
                 loginErr.value = '';
                 const r = await postJSON('/api/login', {
-                    name: loginName.value.trim(),
                     stu_no: loginNo.value.trim(),
-                    class_name: loginClass.value.trim()
+                    pwd: loginPwd.value.trim()
                 });
                 logging.value = false;
                 if (!r.ok) {
@@ -1396,7 +1395,7 @@
             function switchAccount() {
                 localStorage.removeItem('wb_student');
                 student.value = null;
-                loginName.value = '';
+                loginPwd.value = '';
                 loginNo.value = '';
                 loginClass.value = '';
                 loginErr.value = '';
@@ -1470,7 +1469,7 @@
 
             return {
                 allLevels, totalLevels, coachSvg, sectionUi: SECTION_UI_CUR,
-                student, loginName, loginNo, loginClass, loginErr, logging, canLogin, doLogin, switchAccount,
+                student, loginPwd, loginNo, loginClass, loginErr, logging, canLogin, doLogin, switchAccount,
                 progress, currentNo, level, targetSrc, isUnlocked, levelIcon, starText, canNext,
                 trainMode, setMode, modeConfirmOpen, applyMode,
                 codeA, codeB, codeC, codeD, codeE, fullCode, previewFrame, codeFrame, previewDot, resetCode,

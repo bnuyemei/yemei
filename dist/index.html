@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>AI协同前端框架开发实战 · 学习系统</title>
-  <script type="module" crossorigin src="/assets/index-DJsD49KA.js"></script>
+  <script type="module" crossorigin src="/assets/index-BHZAbfsc.js"></script>
   <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-B5Qt9EMX.js">
   <link rel="modulepreload" crossorigin href="/assets/runner-AXCbPI6C.js">
   <link rel="modulepreload" crossorigin href="/assets/track-QNYwSziz.js">
@@ -18,11 +18,11 @@
         <div class="login-card">
             <div class="logo">知行智学 · Vue 前端开发</div>
             <h1>AI协同前端框架开发实战</h1>
-            <p class="desc">输入姓名和学号进入课程。导学、知识测评、编码闯关，跟着课程地图一步步学习。</p>
-            <label>姓名</label>
-            <input v-model="loginName" placeholder="例如：张三" @keyup.enter="doLogin" />
+            <p class="desc">输入学号和密码进入课程，密码默认为学号后六位。导学、知识测评、编码闯关，跟着课程地图一步步学习。</p>
             <label>学号</label>
-            <input v-model="loginNo" placeholder="例如：20260101" @keyup.enter="doLogin" />
+            <input v-model="loginNo" placeholder="例如：0120250005" @keyup.enter="doLogin" />
+            <label>密码</label>
+            <input v-model="loginPwd" type="password" placeholder="默认密码为学号后六位" @keyup.enter="doLogin" />
             <!-- 班级暂时隐藏（不收集也不覆盖库里的班级），需要时取消下面两行注释即可 -->
             <!--
             <label>班级（选填）</label>

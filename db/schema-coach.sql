@@ -1,5 +1,5 @@
 ﻿-- 当前平台专用命名空间 coach：与 public 里的旧版表（students/ethics_attempts 等）完全隔离
--- 用法：在 Supabase SQL Editor 整段执行，然后到 Settings -> API -> Exposed schemas 添加 coach
+-- 用法：在 Supabase SQL Editor 整段执行，然后到 Settings -> Data API -> Settings 里把 coach 加入 Exposed schemas
 
 CREATE SCHEMA IF NOT EXISTS coach;
 
@@ -14,9 +14,12 @@ CREATE TABLE IF NOT EXISTS students (
   stu_no     varchar(32) NOT NULL,
   name       varchar(50) NOT NULL,
   class_name varchar(50) NOT NULL DEFAULT '',
+  pwd        varchar(64) NOT NULL DEFAULT '',
   created_at timestamptz NOT NULL DEFAULT now(),
   UNIQUE (stu_no, name)
 );
+-- 已有表补列（可重复执行）：学生登录密码（明文，空串表示未设置，按「学号后六位」默认密码校验）
+ALTER TABLE students ADD COLUMN IF NOT EXISTS pwd varchar(64) NOT NULL DEFAULT '';
 -- 已有表补列（可重复执行）：学生班级，教师端可按班级筛选
 ALTER TABLE students ADD COLUMN IF NOT EXISTS class_name varchar(50) NOT NULL DEFAULT '';
 -- 学生软删除：删除只归档不物理删除，避免级联清空成绩与行为记录（active 在读 / archived 已移出）
