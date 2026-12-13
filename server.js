@@ -17,8 +17,10 @@ const { createLimiter } = require('./lib/rate-limit');
 
 /* ==================== 可修改的配置区 ==================== */
 
-// 教师口令（临时使用，正式上课前可改成自己的）
-const TEACHER_PWD = process.env.TEACHER_PWD || '123456';
+// 教师口令：必须由环境变量 TEACHER_PWD 提供；没配置时教师端直接禁用，杜绝默认口令 123456
+const TEACHER_PWD = process.env.TEACHER_PWD || '';
+// 诱捕期开关：=1 时允许学生登录自动建档并记录访问 IP，仅用于公开期取证，用完必须关闭
+const ALLOW_SELF_REGISTER = String(process.env.ALLOW_SELF_REGISTER || '') === '1';
 
 
 /* ==================== 数据库 ==================== */
@@ -122,6 +124,34 @@ async function hasAuditTable() {
         auditTableReady = false;
     }
     return auditTableReady;
+}
+
+/* 安全事件日志：记录登录/注册/教师登录/问卷等关键请求的 IP、UA、来源页，用于公开期取证 */
+let securityLogReady = null;
+async function hasSecurityLogs() {
+    if (securityLogReady !== null) return securityLogReady;
+    try {
+        await db.select('security_logs', { select: 'id', limit: 1 });
+        securityLogReady = true;
+    } catch (e) {
+        securityLogReady = false;
+    }
+    return securityLogReady;
+}
+async function writeSecurity(event, req, detail) {
+    try {
+        if (!(await hasSecurityLogs())) return;
+        await db.insert('security_logs', {
+            event: String(event).slice(0, 80),
+            ip: clientIp(req),
+            user_agent: String(req.headers['user-agent'] || '').slice(0, 200),
+            referer: String(req.headers['referer'] || '').slice(0, 300),
+            method: String(req.method || '').slice(0, 10),
+            path: String(req.originalUrl || '').split('?')[0].slice(0, 200),
+            detail: detail ? JSON.stringify(detail).slice(0, 1000) : '',
+            created_at: now()
+        });
+    } catch (e) { /* 留痕失败不影响业务 */ }
 }
 
 /** 一次取回该生全部闯关记录，避免多次往返 */
@@ -809,6 +839,24 @@ function llmKey(req) {
     const id = (req.body && req.body.studentId) || (req.query && req.query.studentId) || '';
     return id ? ('stu:' + id) : ('ip:' + (req.ip || 'unknown'));
 }
+/* 访问留痕（控制台）：公开期抓访问者 IP / UA，扣子日志可直接查看；/api/track 页面埋点除外 */
+app.use('/api', (req, res, next) => {
+    const p = (req.originalUrl || '').split('?')[0];
+    if (p === '/api/track') return next();
+    const ip = clientIp(req);
+    const xff = String(req.headers['x-forwarded-for'] || '');
+    const xreal = String(req.headers['x-real-ip'] || '');
+    const ua = String(req.headers['user-agent'] || '').slice(0, 120);
+    const started = Date.now();
+    res.on('finish', function () {
+        console.log('[req] ' + now() + ' ' + req.method + ' ' + (req.originalUrl || '').slice(0, 180) +
+            ' ' + res.statusCode + ' ' + (Date.now() - started) + 'ms ip=' + ip +
+            (xff ? ' xff=' + xff.slice(0, 80) : '') +
+            (xreal ? ' xreal=' + xreal : '') +
+            ' ua=' + ua);
+    });
+    next();
+});
 app.use('/api', (req, res, next) => {
     const p = (req.originalUrl || '').split('?')[0];
     if (STUDENT_LLM_PATHS.has(p)) {
@@ -890,17 +938,37 @@ app.post('/api/login', ah(async (req, res) => {
         return res.status(403).json({ ok: false, message: '该学号已被教师移出名单，如需恢复请联系老师' });
     }
     if (!row) {
-        // 名单制登录：学生必须由教师先加入名单，登录不再自动建档（防止脚本批量注册垃圾账号）
-        if (!/^\d{10,12}$/.test(stuNo)) {
-            return res.status(400).json({ ok: false, message: '学号格式不正确，或该学号不在名单里，请联系老师核对后再登录' });
+        // 名单制登录；ALLOW_SELF_REGISTER=1 时临时开放自动建档（仅用于公开期抓访问者，用完务必关闭）
+        if (!ALLOW_SELF_REGISTER) {
+            if (!/^\d{10,12}$/.test(stuNo)) {
+                console.log('[login-miss] ' + now() + ' ip=' + clientIp(req) + ' stuNo=' + stuNo + ' name=' + name + ' (学号格式不符)');
+                writeSecurity('login_format_error', req, { stuNo: stuNo, name: name });
+                return res.status(400).json({ ok: false, message: '学号格式不正确，或该学号不在名单里，请联系老师核对后再登录' });
+            }
+            console.log('[login-miss] ' + now() + ' ip=' + clientIp(req) + ' stuNo=' + stuNo + ' name=' + name + ' (不在名单)');
+            writeSecurity('login_miss', req, { stuNo: stuNo, name: name });
+            return res.status(403).json({ ok: false, message: '你的学号不在名单里，请联系老师先把你加入名单再登录' });
         }
-        return res.status(403).json({ ok: false, message: '你的学号不在名单里，请联系老师先把你加入名单再登录' });
-    }
-    if (className && String(row.class_name || '') !== className) {
+        if (!/^\d{10,12}$/.test(stuNo)) {
+            return res.status(400).json({ ok: false, message: '学号格式不正确：应为 10~12 位数字，请核对后重新输入' });
+        }
+        const inserted = await db.insert('students', {
+            stu_no: stuNo, name: name, class_name: className, created_at: now()
+        });
+        row = inserted[0];
+        await writeAudit('student_register', [row && row.id], {
+            stuNo: stuNo, name: name, className: className,
+            ip: clientIp(req), ua: String(req.headers['user-agent'] || '').slice(0, 160)
+        }, req);
+        console.log('[register] ' + now() + ' ip=' + clientIp(req) + ' stuNo=' + stuNo + ' name=' + name +
+            ' class=' + className + ' ua=' + String(req.headers['user-agent'] || '').slice(0, 100));
+        writeSecurity('register', req, { stuNo: stuNo, name: name, className: className, studentId: row && row.id });
+    } else if (className && String(row.class_name || '') !== className) {
         // 学生登录时填了班级，且与库里不一致，以学生填写为准（教师端可再纠正）
         const updated = await db.update('students', { class_name: className }, { id: row.id });
         if (updated.length) row = updated[0];
     }
+    writeSecurity('login_ok', req, { stuNo: stuNo, name: name, className: row.class_name || '', studentId: row.id });
     res.json({ ok: true, student: studentPublic(row), progress: await buildProgress(row.id) });
 }));
 
@@ -2919,6 +2987,7 @@ app.post('/api/survey', ah(async (req, res) => {
     const rows = await db.insert('survey_responses', {
         class_name: className, answers: clean, open_text: openText, created_at: now()
     });
+    writeSecurity('survey_submit', req, { className: className, surveyType: surveyType });
     res.json({ ok: true, id: rows[0] && rows[0].id });
 }));
 
@@ -2934,6 +3003,10 @@ const TEACHER_TOKENS = new Map(); // token -> expiresAt
 const TEACHER_TTL = 12 * 60 * 60 * 1000; // 12 小时有效
 
 function checkTeacher(req, res, next) {
+    // 没配置教师口令时教师端整体禁用，避免空口令被人绕过
+    if (!TEACHER_PWD) {
+        return res.status(503).json({ ok: false, message: '服务端未配置教师口令（TEACHER_PWD），教师端已禁用' });
+    }
     const token = String(req.headers['x-teacher-token'] || '');
     if (token) {
         const exp = TEACHER_TOKENS.get(token);
@@ -2948,13 +3021,18 @@ function checkTeacher(req, res, next) {
 }
 
 app.post('/api/teacher/login', (req, res) => {
+    if (!TEACHER_PWD) {
+        return res.status(503).json({ ok: false, message: '服务端未配置教师口令（TEACHER_PWD），教师端已禁用' });
+    }
     if (String(req.body.pwd || '') !== TEACHER_PWD) {
         writeAudit('teacher_login_fail', [], { ua: String(req.headers['user-agent'] || '').slice(0, 120) }, req);
+        writeSecurity('teacher_login_fail', req, {});
         return res.status(401).json({ ok: false, message: '口令不正确' });
     }
     const token = crypto.randomBytes(24).toString('hex');
     TEACHER_TOKENS.set(token, Date.now() + TEACHER_TTL);
     writeAudit('teacher_login_ok', [], { ua: String(req.headers['user-agent'] || '').slice(0, 120) }, req);
+    writeSecurity('teacher_login_ok', req, {});
     res.json({ ok: true, token: token });
 });
 
@@ -4473,6 +4551,7 @@ app.post('/api/teacher/students', checkTeacher, ah(async (req, res) => {
         if (rows[0]) { byNo[stuNo] = rows[0]; added.push(rows[0]); }
     }
     await writeAudit('student_add', added.map(function (s) { return s.id; }), { count: added.length, skipped: skipped.length }, req);
+    writeSecurity('student_add', req, { count: added.length, skipped: skipped.length });
     res.json({ ok: true, added: added.length, skipped: skipped.length, skippedList: skipped.slice(0, 20) });
 }));
 
@@ -4505,6 +4584,7 @@ app.post('/api/teacher/students/delete', checkTeacher, ah(async (req, res) => {
     }));
     const archived = results.reduce(function (a, b) { return a + b; }, 0);
     await writeAudit('student_archive', alive, { count: archived }, req);
+    writeSecurity('student_archive', req, { count: archived });
     res.json({ ok: true, archived: archived, deleted: archived, skipped: ids.length - archived });
 }));
 
@@ -4523,7 +4603,73 @@ app.post('/api/teacher/students/restore', checkTeacher, ah(async (req, res) => {
     }));
     const restored = results.reduce(function (a, b) { return a + b; }, 0);
     await writeAudit('student_restore', ids, { count: restored }, req);
+    writeSecurity('student_restore', req, { count: restored });
     res.json({ ok: true, restored: restored, skipped: ids.length - restored });
+}));
+
+/* 教师：安全日志（登录/注册/教师登录/问卷等关键请求的 IP 与来源），用于追溯异常访问 */
+app.get('/api/teacher/security-logs', checkTeacher, ah(async (req, res) => {
+    if (!(await hasSecurityLogs())) {
+        return res.json({ ok: false, message: 'security_logs 表还没建：请先在 Supabase SQL Editor 执行建表语句' });
+    }
+    const pg = pageParams(req.query);
+    const eventF = String(req.query.event || '').trim();
+    const ipF = String(req.query.ip || '').trim();
+    const fromTs = String(req.query.from || '').trim();
+    const toTs = String(req.query.to || '').trim();
+    const rows = await db.selectAll('security_logs', { order: 'created_at.desc' });
+    const hit = rows.filter(function (r) {
+        if (eventF && r.event !== eventF) return false;
+        if (ipF && String(r.ip || '').indexOf(ipF) < 0) return false;
+        if (fromTs && String(r.created_at) < fromTs) return false;
+        if (toTs && String(r.created_at).substring(0, 10) > toTs) return false;
+        return true;
+    });
+    const ipStat = {};
+    const eventStat = {};
+    hit.forEach(function (r) {
+        const ip = r.ip || '(未知)';
+        if (!ipStat[ip]) {
+            ipStat[ip] = { ip: ip, count: 0, events: {}, firstAt: r.created_at, lastAt: r.created_at, ua: r.user_agent || '' };
+        }
+        const s = ipStat[ip];
+        s.count += 1;
+        s.events[r.event] = (s.events[r.event] || 0) + 1;
+        if (String(r.created_at) < String(s.firstAt)) s.firstAt = r.created_at;
+        if (String(r.created_at) > String(s.lastAt)) {
+            s.lastAt = r.created_at;
+            if (r.user_agent) s.ua = r.user_agent;
+        }
+        eventStat[r.event] = (eventStat[r.event] || 0) + 1;
+    });
+    const topIps = Object.keys(ipStat).map(function (k) {
+        const s = ipStat[k];
+        return {
+            ip: s.ip, count: s.count, firstAt: s.firstAt, lastAt: s.lastAt, ua: s.ua,
+            events: Object.keys(s.events).sort(function (a, b) { return s.events[b] - s.events[a]; }).join(' / ')
+        };
+    }).sort(function (a, b) { return b.count - a.count; }).slice(0, 20);
+    const events = Object.keys(eventStat).map(function (e) {
+        return { event: e, count: eventStat[e] };
+    }).sort(function (a, b) { return b.count - a.count; });
+    const list = hit.slice(pg.offset, pg.offset + pg.pageSize).map(function (r) {
+        return {
+            id: r.id, event: r.event, ip: r.ip || '', ua: r.user_agent || '',
+            referer: r.referer || '', method: r.method || '', path: r.path || '',
+            detail: r.detail || '', createdAt: r.created_at
+        };
+    });
+    res.json({
+        ok: true,
+        total: hit.length,
+        page: pg.page,
+        pageSize: pg.pageSize,
+        ipCount: Object.keys(ipStat).length,
+        lastAt: hit.length ? hit[0].created_at : '',
+        topIps: topIps,
+        events: events,
+        list: list
+    });
 }));
 
 app.get('/api/teacher/export.csv', checkTeacher, ah(async (req, res) => {
@@ -5737,7 +5883,8 @@ async function start() {
         console.log('  闯关助手已启动');
         console.log('  监听：' + HOST + ':' + PORT);
         console.log('  学生端：http://localhost:' + PORT);
-        console.log('  教师端：http://localhost:' + PORT + '/teacher   口令：' + TEACHER_PWD);
+        console.log('  教师端：http://localhost:' + PORT + '/teacher   ' +
+            (TEACHER_PWD ? '口令：已配置（环境变量 TEACHER_PWD）' : '⚠ 未配置 TEACHER_PWD，教师端已禁用'));
         console.log('  数据库：Supabase（' + db.source() + '）');
         if (!db.configured()) console.log('  ⚠ 未配置 Supabase 环境变量，接口将返回 503');
         console.log('');

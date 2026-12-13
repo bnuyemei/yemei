@@ -476,6 +476,7 @@
         <a href="#/pilot" data-view="pilot">🏁 试点效果</a>
         <a href="#/survey" data-view="survey">📝 问卷反馈</a>
         <a href="#/ethics" data-view="ethics">🚩 思政素材库</a>
+        <a href="#/security" data-view="security">🛡️ 安全日志</a>
     </nav>
 
     <div class="block ethics-theme" data-view="ethics">
@@ -749,6 +750,37 @@
         <div class="pager" id="stuPager"></div>
     </div>
 
+    <div class="block" data-view="security" style="display:none;">
+        <h2>安全日志 <span class="sub">学生登录/注册、教师端登录、问卷提交等关键请求的 IP、设备与来源页；按 IP 聚合追溯异常访问</span></h2>
+        <div class="tools" style="flex-wrap:wrap;gap:8px;">
+            <select id="secEvent"><option value="">全部事件</option></select>
+            <input id="secIp" placeholder="按 IP 筛选（支持片段）" style="padding:6px 10px;border:1px solid #D9E1DE;border-radius:6px;font-size:13px;width:180px;" />
+            <input type="date" id="secFrom" style="padding:6px 8px;border:1px solid #D9E1DE;border-radius:6px;font-size:13px;" />
+            <span style="color:#93A8A3;font-size:13px;">至</span>
+            <input type="date" id="secTo" style="padding:6px 8px;border:1px solid #D9E1DE;border-radius:6px;font-size:13px;" />
+            <button class="btn ghost" id="secSearch">查询</button>
+            <button class="btn ghost" id="secClear">清除筛选</button>
+            <span class="msg-line" id="secMsg" style="margin:0;"></span>
+        </div>
+        <div id="secCards" style="display:flex;gap:12px;flex-wrap:wrap;margin:10px 0 14px;"></div>
+        <h3 style="font-size:14px;color:#4A5F59;margin:8px 0;">高频来源 IP Top 20</h3>
+        <div class="score-table-wrap">
+            <table>
+                <thead><tr><th>IP</th><th style="width:70px">次数</th><th>事件类型</th><th style="width:130px">首次</th><th style="width:130px">最近</th><th>最近 UA</th></tr></thead>
+                <tbody id="secIpBody"></tbody>
+            </table>
+        </div>
+        <h3 style="font-size:14px;color:#4A5F59;margin:18px 0 8px;">事件明细</h3>
+        <div class="score-table-wrap">
+            <table>
+                <thead><tr><th style="width:130px">时间</th><th style="width:130px">事件</th><th style="width:130px">IP</th><th style="width:150px">请求</th><th>UA / 来源页</th><th>附加信息</th></tr></thead>
+                <tbody id="secTbody"></tbody>
+            </table>
+        </div>
+        <div class="empty" id="secEmpty">还没有安全日志</div>
+        <div class="pager" id="secPager"></div>
+    </div>
+
     <div class="block" data-view="scores" style="display:none;">
         <h2>测评成绩 <span class="sub">助学按「学生 + 小节」聚合，展示最好分/最近分/次数，点「展开」看每次明细；闯关按「学生 + 任务」聚合；思政为单次提交</span></h2>
         <div class="tools" style="flex-wrap:wrap;align-items:center;gap:8px;">
@@ -821,6 +853,19 @@ var TEACHER_COACH = {
             { q: '移出学生会删掉什么？', a: '不删任何成绩。移出只是把学生归档，TA 无法再登录，闯关、测评、思政记录全部保留；在左上角切到「已移除」勾选后点「恢复选中」即可找回。' },
             { q: '怎么按班级筛选？', a: '左上角下拉选班级后点「查询」；要恢复到全部学生，把下拉选回「全部班级」再查询。搜索框支持姓名或学号。' },
             { q: '能批量操作吗？', a: '勾表头的复选框可以选中本页全部学生，再点「移出选中」或「恢复选中」。跨页的不会一起选中，逐页处理更稳妥。' }
+        ]
+    },
+    security: {
+        key: 'teacher-security',
+        hintTitle: '小智老师提示',
+        hint: '这一页记录关键请求的来源 IP：学生登录/注册、教师端登录、问卷提交。先看上方汇总找可疑 IP，再用筛选和明细定位时间。',
+        fabSub: '点我问日志怎么看',
+        greeting: '这一页是安全日志。先看高频 IP 和事件类型，再按时间、IP 筛选，异常访问一般都能在这里看出来。',
+        chips: [
+            { q: '这些日志有什么用？', a: '登录、注册、教师端登录、问卷提交都会记录访问 IP、设备和来源页。出现批量注册、反复登录失败、异常问卷时，可以按 IP 聚合看出是谁。' },
+            { q: '怎么判断是机器人？', a: '看 UA 列：出现 python-requests、curl、Playwright、HeadlessChrome 这类就是脚本；再看时间是否集中在几秒内、同一个 IP 是否高频。' },
+            { q: '为什么没有数据？', a: '先确认 security_logs 表已建（按提示执行建表 SQL）；再从学生端登录一次、教师端登录一次，就会产生记录。' },
+            { q: '怎么按时间段查？', a: '用上方的起止日期筛选，配合 IP 片段搜索，可以还原某次异常访问的完整时间线。' }
         ]
     },
     scores: {
@@ -1011,7 +1056,7 @@ $('logoutBtn').onclick = function () {
 var students = [];
 
 /* ---------- 视图切换（hash 路由） ---------- */
-var VIEWS = ['overview', 'students', 'scores', 'usage', 'pilot', 'survey', 'ethics'];
+var VIEWS = ['overview', 'students', 'scores', 'usage', 'pilot', 'survey', 'ethics', 'security'];
 var loadedView = {};
 var currentView = '';
 
@@ -1046,6 +1091,7 @@ function loadView(name, force) {
     else if (name === 'pilot') loadPilot();
     else if (name === 'survey') loadSurvey();
     else if (name === 'ethics') loadEthicsSections().then(loadEthicsMaterials);
+    else if (name === 'security') loadSecurityLogs(1);
 }
 
 window.addEventListener('hashchange', function () { setView(currentHash(), false); });
@@ -1513,6 +1559,122 @@ $('stuTbody').addEventListener('click', async function (e) {
     $('stuMsg').textContent = r.ok ? '已保存：' + (input.value.trim() || '未填班级') : (r.message || '保存失败');
     if (r.ok) loadClasses();
 });
+
+/* ---------- 安全日志 ---------- */
+var SEC_EVENT_LABEL = {
+    login_ok: '学生登录成功',
+    login_miss: '登录失败（不在名单）',
+    login_format_error: '登录失败（学号格式）',
+    register: '自动建档',
+    teacher_login_ok: '教师登录成功',
+    teacher_login_fail: '教师登录失败',
+    teacher_auth_fail: '接口认证失败',
+    honeypot_triggered: '诱捕口令命中',
+    survey_submit: '问卷提交',
+    student_add: '新增学生',
+    student_archive: '移出学生',
+    student_restore: '恢复学生'
+};
+var SEC_EVENT_COLOR = {
+    teacher_login_fail: '#C9705B',
+    teacher_auth_fail: '#C9705B',
+    honeypot_triggered: '#B03030',
+    login_miss: '#B8863B',
+    login_format_error: '#B8863B',
+    register: '#4C7A6C',
+    login_ok: '#4C7A6C',
+    teacher_login_ok: '#4C7A6C',
+    survey_submit: '#5A6E69'
+};
+function secEventLabel(e) { return SEC_EVENT_LABEL[e] || e; }
+function secFmt(t) {
+    if (!t) return '';
+    var d = new Date(t);
+    if (isNaN(d.getTime())) return String(t);
+    function p2(n) { return String(n).padStart(2, '0'); }
+    return (d.getMonth() + 1) + '-' + p2(d.getDate()) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds());
+}
+function secCard(label, value) {
+    return '<div style="flex:1;min-width:150px;background:#fff;border:1px solid #E3EBE7;border-radius:10px;padding:12px 14px;">' +
+        '<div style="font-size:12px;color:#7B8F89;">' + label + '</div>' +
+        '<div style="font-size:19px;font-weight:700;color:#2F4A43;margin-top:4px;word-break:break-all;">' + escapeHtml(String(value)) + '</div></div>';
+}
+
+async function loadSecurityLogs(page) {
+    var url = '/api/teacher/security-logs?page=' + page + '&pageSize=50';
+    var ev = $('secEvent').value;
+    if (ev) url += '&event=' + encodeURIComponent(ev);
+    var ip = $('secIp').value.trim();
+    if (ip) url += '&ip=' + encodeURIComponent(ip);
+    if ($('secFrom').value) url += '&from=' + $('secFrom').value;
+    if ($('secTo').value) url += '&to=' + $('secTo').value;
+    var r = await api(url);
+    if (!r.ok) {
+        $('secMsg').textContent = r.message || '加载失败';
+        $('secCards').innerHTML = '';
+        $('secIpBody').innerHTML = '';
+        $('secTbody').innerHTML = '';
+        $('secEmpty').style.display = 'none';
+        return;
+    }
+    $('secMsg').textContent = '';
+    // 事件下拉（保留当前选择）
+    var sel = $('secEvent');
+    var cur = sel.value;
+    var opts = '<option value="">全部事件</option>';
+    (r.events || []).forEach(function (x) {
+        opts += '<option value="' + escapeHtml(x.event) + '">' + escapeHtml(secEventLabel(x.event)) + '（' + x.count + '）</option>';
+    });
+    sel.innerHTML = opts;
+    if (cur) sel.value = cur;
+    // 汇总卡片
+    var top = (r.topIps && r.topIps[0]) ? r.topIps[0] : null;
+    $('secCards').innerHTML =
+        secCard('事件总数', r.total || 0) +
+        secCard('独立 IP', r.ipCount || 0) +
+        secCard('最高频 IP', top ? (top.ip + '（' + top.count + ' 次）') : '—') +
+        secCard('最近事件', r.lastAt ? secFmt(r.lastAt) : '—');
+    // IP 汇总
+    var ipBody = $('secIpBody');
+    ipBody.innerHTML = '';
+    (r.topIps || []).forEach(function (s) {
+        var tr = document.createElement('tr');
+        tr.innerHTML = '<td><b>' + escapeHtml(s.ip) + '</b></td>' +
+            '<td>' + s.count + '</td>' +
+            '<td>' + escapeHtml(s.events) + '</td>' +
+            '<td>' + secFmt(s.firstAt) + '</td>' +
+            '<td>' + secFmt(s.lastAt) + '</td>' +
+            '<td style="max-width:320px;word-break:break-all;color:#5A6E69;">' + escapeHtml(s.ua || '') + '</td>';
+        ipBody.appendChild(tr);
+    });
+    // 事件明细
+    var tb = $('secTbody');
+    tb.innerHTML = '';
+    $('secEmpty').style.display = r.list.length ? 'none' : 'block';
+    r.list.forEach(function (x) {
+        var color = SEC_EVENT_COLOR[x.event] || '#5A6E69';
+        var tr = document.createElement('tr');
+        tr.innerHTML = '<td>' + secFmt(x.createdAt) + '</td>' +
+            '<td><span style="color:' + color + ';font-weight:600;">' + escapeHtml(secEventLabel(x.event)) + '</span></td>' +
+            '<td>' + escapeHtml(x.ip) + '</td>' +
+            '<td>' + escapeHtml(x.method + ' ' + x.path) + '</td>' +
+            '<td style="max-width:300px;word-break:break-all;color:#5A6E69;">' + escapeHtml(x.ua || '') +
+            (x.referer ? '<br><span style="color:#93A8A3;">来源：' + escapeHtml(x.referer) + '</span>' : '') + '</td>' +
+            '<td style="max-width:260px;word-break:break-all;color:#5A6E69;">' + escapeHtml(x.detail || '') + '</td>';
+        tb.appendChild(tr);
+    });
+    renderPager('secPager', page, r.total, 50, loadSecurityLogs);
+}
+
+$('secSearch').onclick = function () { loadSecurityLogs(1); };
+$('secIp').onkeyup = function (e) { if (e.key === 'Enter') loadSecurityLogs(1); };
+$('secClear').onclick = function () {
+    $('secEvent').value = '';
+    $('secIp').value = '';
+    $('secFrom').value = '';
+    $('secTo').value = '';
+    loadSecurityLogs(1);
+};
 
 /* ---------- 测评成绩 ---------- */
 var scoreTab = 'quiz';

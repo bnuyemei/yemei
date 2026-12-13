@@ -440,7 +440,7 @@
 @keyframes askFade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes askIn { from { opacity: 0; transform: translateY(8px) scale(.97); } to { opacity: 1; transform: none; } }
 </style>
-  <script type="module" crossorigin src="/assets/teacher-B2f9MUrF.js"></script>
+  <script type="module" crossorigin src="/assets/teacher-D48NnLo6.js"></script>
   <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-B5Qt9EMX.js">
   <link rel="modulepreload" crossorigin href="/assets/survey-schema-DpdfhHJn.js">
   <link rel="modulepreload" crossorigin href="/assets/fab-drag-DYyxxy4e.js">
@@ -481,6 +481,7 @@
         <a href="#/pilot" data-view="pilot">🏁 试点效果</a>
         <a href="#/survey" data-view="survey">📝 问卷反馈</a>
         <a href="#/ethics" data-view="ethics">🚩 思政素材库</a>
+        <a href="#/security" data-view="security">🛡️ 安全日志</a>
     </nav>
 
     <div class="block ethics-theme" data-view="ethics">
@@ -752,6 +753,37 @@
         </table>
         <div class="empty" id="stuEmpty">还没有学生登录</div>
         <div class="pager" id="stuPager"></div>
+    </div>
+
+    <div class="block" data-view="security" style="display:none;">
+        <h2>安全日志 <span class="sub">学生登录/注册、教师端登录、问卷提交等关键请求的 IP、设备与来源页；按 IP 聚合追溯异常访问</span></h2>
+        <div class="tools" style="flex-wrap:wrap;gap:8px;">
+            <select id="secEvent"><option value="">全部事件</option></select>
+            <input id="secIp" placeholder="按 IP 筛选（支持片段）" style="padding:6px 10px;border:1px solid #D9E1DE;border-radius:6px;font-size:13px;width:180px;" />
+            <input type="date" id="secFrom" style="padding:6px 8px;border:1px solid #D9E1DE;border-radius:6px;font-size:13px;" />
+            <span style="color:#93A8A3;font-size:13px;">至</span>
+            <input type="date" id="secTo" style="padding:6px 8px;border:1px solid #D9E1DE;border-radius:6px;font-size:13px;" />
+            <button class="btn ghost" id="secSearch">查询</button>
+            <button class="btn ghost" id="secClear">清除筛选</button>
+            <span class="msg-line" id="secMsg" style="margin:0;"></span>
+        </div>
+        <div id="secCards" style="display:flex;gap:12px;flex-wrap:wrap;margin:10px 0 14px;"></div>
+        <h3 style="font-size:14px;color:#4A5F59;margin:8px 0;">高频来源 IP Top 20</h3>
+        <div class="score-table-wrap">
+            <table>
+                <thead><tr><th>IP</th><th style="width:70px">次数</th><th>事件类型</th><th style="width:130px">首次</th><th style="width:130px">最近</th><th>最近 UA</th></tr></thead>
+                <tbody id="secIpBody"></tbody>
+            </table>
+        </div>
+        <h3 style="font-size:14px;color:#4A5F59;margin:18px 0 8px;">事件明细</h3>
+        <div class="score-table-wrap">
+            <table>
+                <thead><tr><th style="width:130px">时间</th><th style="width:130px">事件</th><th style="width:130px">IP</th><th style="width:150px">请求</th><th>UA / 来源页</th><th>附加信息</th></tr></thead>
+                <tbody id="secTbody"></tbody>
+            </table>
+        </div>
+        <div class="empty" id="secEmpty">还没有安全日志</div>
+        <div class="pager" id="secPager"></div>
     </div>
 
     <div class="block" data-view="scores" style="display:none;">
