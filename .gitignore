@@ -1,6 +1,7 @@
 node_modules/
 data/
 .env
+.env.*
 *.log
 
 # 临时生成/缓存文件（部署打包必须排除）

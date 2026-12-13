@@ -11,6 +11,9 @@ if (BASE && !/\/rest\/v1$/i.test(BASE)) BASE = BASE + '/rest/v1';
 
 var SERVICE_ROLE = RAW_KEY;
 
+// 当前平台独占的 PostgreSQL schema，与 public 里的旧版表隔离
+var PROFILE = (process.env.SUPABASE_SCHEMA || 'coach').trim();
+
 function source() {
     if (process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY) return 'env';
     return 'none';
@@ -27,6 +30,8 @@ function headers(extra) {
     var h = {
         'apikey': SERVICE_ROLE,
         'Content-Type': 'application/json',
+        'Accept-Profile': PROFILE,
+        'Content-Profile': PROFILE,
         'Prefer': 'return=representation'
     };
     // 新版 sb_secret_ 密钥由网关校验，不是 JWT，不能放 Authorization
