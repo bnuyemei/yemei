@@ -477,6 +477,30 @@ body.course-page { overflow: auto; }
 .course-head h2 { font-size: 19px; letter-spacing: 1px; }
 .course-head p { font-size: 12.5px; color: var(--ink3); margin-top: 6px; }
 
+/* 满意度问卷提示条：进入课程地图第一眼可见 */
+.survey-banner {
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    margin: 0 0 18px; padding: 14px 18px;
+    border-radius: 12px; border: 1px solid #F2C879;
+    background: linear-gradient(100deg, #FFF6DE 0%, #FFE7B0 55%, #FFD98A 100%);
+    box-shadow: 0 4px 14px rgba(184, 130, 20, .16);
+    animation: surveyPulse 2.4s ease-in-out infinite;
+}
+@keyframes surveyPulse {
+    0%, 100% { box-shadow: 0 4px 14px rgba(184, 130, 20, .16); }
+    50% { box-shadow: 0 4px 22px rgba(184, 130, 20, .34); }
+}
+.survey-banner-icon { font-size: 26px; line-height: 1; }
+.survey-banner-text { flex: 1 1 260px; min-width: 0; }
+.survey-banner-text b { display: block; font-size: 15px; color: #8A5A0B; }
+.survey-banner-text span { display: block; margin-top: 4px; font-size: 12px; color: #9A7420; }
+.survey-banner-btn {
+    flex: 0 0 auto; padding: 9px 20px; border-radius: 999px;
+    background: #E8574F; color: #fff; font-size: 13.5px; font-weight: 700;
+    text-decoration: none; box-shadow: 0 3px 10px rgba(232, 87, 79, .32); white-space: nowrap;
+}
+.survey-banner-btn:hover { background: #D6463E; }
+
 /* 环节图例：说明任务行右侧五个按钮分别是什么 */
 .course-legend { display: flex; align-items: center; gap: 6px 10px; flex-wrap: wrap; }
 .lg-label { font-size: 11.5px; color: var(--ink3); margin-right: 2px; }
