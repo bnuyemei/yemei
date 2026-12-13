@@ -2986,13 +2986,25 @@ app.post('/api/survey', ah(async (req, res) => {
             if (s[0]) { studentId = s[0].id; stuNo = s[0].stu_no || ''; studentName = s[0].name || ''; }
         } catch (e) { /* 身份查询失败不影响交卷 */ }
     }
-    // 一人一份：已提交过分维度问卷的学生直接拒绝；表还没加身份列时跳过校验
+    // 可重复提交，但只保留最后一次：同一学生的旧记录直接覆盖，多余历史一并清掉
     if (studentId && surveyType === 'dimension') {
         try {
             const mine = await db.select('survey_responses', { select: 'id,answers', student_id: 'eq.' + studentId, limit: 200 });
-            const dup = mine.some(function (r) { return surveyTypeOf(parseSurveyAnswers(r.answers)) === 'dimension'; });
-            if (dup) return res.status(409).json({ ok: false, message: '你已经提交过这份问卷，不用再填一次啦' });
-        } catch (e) { /* 旧库没有身份列时不拦截 */ }
+            const sameType = mine.filter(function (r) { return surveyTypeOf(parseSurveyAnswers(r.answers)) === 'dimension'; });
+            if (sameType.length) {
+                sameType.sort(function (a, b) { return b.id - a.id; });
+                const keepId = sameType[0].id;
+                await db.update('survey_responses', {
+                    class_name: className, answers: clean, open_text: openText, created_at: now(),
+                    student_id: studentId, stu_no: stuNo, student_name: studentName
+                }, { id: keepId });
+                for (let i = 1; i < sameType.length; i++) {
+                    await db.remove('survey_responses', { id: sameType[i].id }).catch(function () {});
+                }
+                writeSecurity('survey_submit', req, { className: className, surveyType: surveyType });
+                return res.json({ ok: true, id: keepId });
+            }
+        } catch (e) { /* 旧库没有身份列时退回普通新增 */ }
     }
     const baseRow = { class_name: className, answers: clean, open_text: openText, created_at: now() };
     let rows;
@@ -5659,37 +5671,8 @@ app.get('/api/teacher/survey/results', checkTeacher, ah(async (req, res) => {
     });
 }));
 
-// 教师修改问卷结果：只允许改答案与主观题，问卷类型与组别保持不变
-app.patch('/api/teacher/survey/response/:id', checkTeacher, ah(async (req, res) => {
-    const id = Number(req.params.id);
-    if (!id) return res.status(400).json({ ok: false, message: '问卷 ID 不合法' });
-    const rows = await db.select('survey_responses', { id: 'eq.' + id, limit: 1 });
-    const row = rows[0];
-    if (!row) return res.status(404).json({ ok: false, message: '问卷不存在' });
-    const old = parseSurveyAnswers(row.answers);
-    const surveyType = surveyTypeOf(old);
-    const group = old.__group === 'control' ? 'control' : 'experimental';
-    const body = req.body || {};
-    const input = body.answers;
-    if (!input || typeof input !== 'object') return res.status(400).json({ ok: false, message: '答案格式不正确' });
-    const ranges = surveyAnswerRanges(surveyType, group);
-    const clean = {};
-    for (const k of Object.keys(ranges)) {
-        const v = Number(input[k]);
-        if (!Number.isInteger(v) || v < ranges[k][0] || v > ranges[k][1]) {
-            return res.status(400).json({ ok: false, message: '第 ' + k.slice(1) + ' 题答案不合法' });
-        }
-        clean[k] = v;
-    }
-    clean.__type = surveyType;
-    clean.__group = surveyType === 'satisfaction' ? group : '';
-    const openText = String(body.openText || '').trim().slice(0, 2000);
-    await db.update('survey_responses', { answers: clean, open_text: openText }, { id: id });
-    await writeAudit('survey_edit', [id], { surveyType: surveyType }, req);
-    res.json({ ok: true, id: id });
-}));
-
-app.get('/api/teacher/survey/export.csv', checkTeacher, ah(async (req, res) => {    const typeRaw = String(req.query.type || '');
+app.get('/api/teacher/survey/export.csv', checkTeacher, ah(async (req, res) => {
+    const typeRaw = String(req.query.type || '');
     const surveyType = typeRaw === 'satisfaction' || typeRaw === 'dimension' ? typeRaw : 'platform';
     const rows = await db.selectAll('survey_responses', { order: 'id.asc' });
     const parse = function (v) {

@@ -73,6 +73,7 @@
     <header class="sv-head">
         <h1 id="svTitle">学习反馈问卷</h1>
         <p id="svDesc">共 15 道选择题 + 1 道主观题，约 3 分钟。请根据真实感受作答，不会影响你的成绩。</p>
+        <div class="sv-repeat" id="svRepeat" style="display:none;">你已经提交过啦，可以重新填写，我们会以最后一次为准。</div>
     </header>
 
     <main id="svForm">
@@ -98,10 +99,11 @@
 
     <section id="svDone" class="sv-done" style="display:none;">
         <div class="sv-done-icon">✅</div>
-        <h2>问卷已提交，谢谢你的反馈！</h2>
-        <p>每人限提交一份。你的每一条意见，都会用来把这个平台做得更好。</p>
+        <h2>提交成功，谢谢你的反馈！</h2>
+        <p>如需调整，可以重新填写，我们会以最后一次为准。</p>
         <div>
             <a class="sv-btn ghost" href="/course.html" style="text-decoration:none;display:inline-block;">返回课程地图</a>
+            <button class="sv-btn ghost" id="svAgain">重新填写</button>
         </div>
     </section>
 </div>
@@ -256,14 +258,6 @@
                 })
             });
             var data = await res.json();
-            // 409：服务端判定该学号已提交过，直接展示已提交状态，不重复入库
-            if (res.status === 409) {
-                localStorage.setItem('wb_survey_done', '1');
-                document.getElementById('svForm').style.display = 'none';
-                document.getElementById('svDone').style.display = 'block';
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-                return;
-            }
             if (!res.ok || !data.ok) throw new Error((data && data.message) || '提交失败');
             localStorage.setItem('wb_survey_done', '1');
             document.getElementById('svForm').style.display = 'none';
@@ -282,6 +276,12 @@
     }
     function scrollToTop() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
 
+    function resetChoices() {
+        document.getElementById('svOpen').value = '';
+        document.getElementById('svQuestions').querySelectorAll('input[type="radio"]').forEach(function (r) { r.checked = false; });
+        document.getElementById('svQuestions').querySelectorAll('.sv-opt.sel').forEach(function (b) { b.classList.remove('sel'); });
+    }
+
     syncHeader();
     render();
     loadClasses();
@@ -297,12 +297,17 @@
         });
     });
 
-    // 一人一份：填过就直接展示已提交状态，不再显示问卷
+    // 允许重复提交：填过只做一次提示，问卷照常显示，以最后一次提交为准
     if (localStorage.getItem('wb_survey_done') === '1') {
-        document.getElementById('svForm').style.display = 'none';
-        document.getElementById('svDone').style.display = 'block';
+        document.getElementById('svRepeat').style.display = 'block';
     }
     document.getElementById('svSubmit').addEventListener('click', submit);
+    document.getElementById('svAgain').addEventListener('click', function () {
+        document.getElementById('svDone').style.display = 'none';
+        document.getElementById('svForm').style.display = 'block';
+        resetChoices();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
 })();
 </script>
 </body>

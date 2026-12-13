@@ -720,7 +720,7 @@
     </div>
 
     <div class="block" data-view="survey" style="display:none;" id="surveyRespBlock">
-        <h2>问卷明细 <span class="sub">按学号记录，可逐份修改学生作答与主观建议</span></h2>
+        <h2>问卷明细 <span class="sub">按学号记录，点击「查看答卷」可看完整作答（只读）</span></h2>
         <div id="surveyResponses"></div>
         <div class="empty" id="surveyResponsesEmpty" style="display:none">还没有问卷记录</div>
     </div>
@@ -3290,8 +3290,13 @@ async function loadSurvey() {
     if ($('surveyRespBlock')) $('surveyRespBlock').style.display = stype === 'dimension' ? 'block' : 'none';
 }
 
-/* ---------- 问卷明细：逐份查看与修改 ---------- */
+/* ---------- 问卷明细：逐份查看（只读） ---------- */
 var SURVEY_RESPONSES = {};
+
+function surveyAnswerText(it, val) {
+    if (it.scale) return String(val);
+    return val + ' · ' + (SURVEY_AGREE[val - 1] || '');
+}
 
 function renderSurveyResponses(list) {
     SURVEY_RESPONSES = {};
@@ -3307,70 +3312,47 @@ function renderSurveyResponses(list) {
             '<span>' + escapeHtml(r.className || '未填班级') + ' · ' +
             (r.stuNo ? '学号 ' + escapeHtml(r.stuNo) + (r.studentName ? ' ' + escapeHtml(r.studentName) : '') + ' · ' : '') +
             escapeHtml(String(r.createdAt || '').replace('T', ' ').slice(0, 19)) + '</span>' +
-            '<button class="btn ghost svr-edit" type="button" data-id="' + r.id + '">编辑</button></div>' +
+            '<button class="btn ghost svr-view" type="button" data-id="' + r.id + '">查看答卷</button></div>' +
             '<div style="font-size:12.5px;color:var(--ink2);margin-top:6px;white-space:pre-wrap;">' +
             escapeHtml(r.openText || '（未填主观建议）') + '</div>' +
-            '<div class="svr-form" style="display:none;margin-top:10px;"></div></div>';
+            '<div class="svr-detail" style="display:none;margin-top:10px;"></div></div>';
     });
     box.innerHTML = html;
-    box.querySelectorAll('.svr-edit').forEach(function (btn) {
-        btn.onclick = function () { toggleSurveyEditor(Number(btn.dataset.id)); };
+    box.querySelectorAll('.svr-view').forEach(function (btn) {
+        btn.onclick = function () { toggleSurveyDetail(Number(btn.dataset.id)); };
     });
 }
 
-function toggleSurveyEditor(id) {
+function toggleSurveyDetail(id) {
     var r = SURVEY_RESPONSES[id];
     var card = document.querySelector('[data-svr="' + id + '"]');
     if (!r || !card) return;
-    var form = card.querySelector('.svr-form');
-    if (!form) return;
-    if (form.style.display === 'block') { form.style.display = 'none'; return; }
-
-    var schema = window.SURVEY_DIM_SCHEMA;
-    var items = [];
-    if (schema) {
-        items.push({ k: 'q1', title: schema.nps.title, scale: true });
-        schema.dimensions.forEach(function (d) {
-            d.items.forEach(function (it) { items.push({ k: it.k, title: d.name + ' · ' + it.title }); });
-        });
-        items.push({ k: schema.overall.k, title: '总体评价 · ' + schema.overall.title });
-    }
-    var html = '';
-    items.forEach(function (it) {
-        var val = Number((r.answers || {})[it.k]);
-        var opts = '';
-        if (it.scale) {
-            for (var v = 0; v <= 10; v++) opts += '<option value="' + v + '"' + (v === val ? ' selected' : '') + '>' + v + '</option>';
-        } else {
-            SURVEY_AGREE.forEach(function (t, i) {
-                var v = i + 1;
-                opts += '<option value="' + v + '"' + (v === val ? ' selected' : '') + '>' + v + ' · ' + t + '</option>';
+    var box = card.querySelector('.svr-detail');
+    if (!box) return;
+    if (box.style.display === 'block') { box.style.display = 'none'; return; }
+    if (!box.innerHTML) {
+        var schema = window.SURVEY_DIM_SCHEMA;
+        var items = [];
+        if (schema) {
+            items.push({ k: 'q1', title: schema.nps.title, scale: true });
+            schema.dimensions.forEach(function (d) {
+                d.items.forEach(function (it) { items.push({ k: it.k, title: d.name + ' · ' + it.title }); });
             });
+            items.push({ k: schema.overall.k, title: '总体评价 · ' + schema.overall.title });
         }
-        html += '<label style="display:block;font-size:12px;color:var(--ink2);margin:8px 0 4px;">' + escapeHtml(it.title) + '</label>' +
-            '<select class="svr-q" data-k="' + it.k + '" style="width:100%;padding:6px 8px;border:1px solid var(--line2);border-radius:6px;">' + opts + '</select>';
-    });
-    html += '<label style="display:block;font-size:12px;color:var(--ink2);margin:10px 0 4px;">主观建议</label>' +
-        '<textarea class="svr-text" rows="3" style="width:100%;padding:8px;border:1px solid var(--line2);border-radius:6px;font:inherit;font-size:12.5px;">' + escapeHtml(r.openText || '') + '</textarea>' +
-        '<div style="margin-top:10px;display:flex;gap:8px;align-items:center;">' +
-        '<button class="btn svr-save" type="button">保存修改</button>' +
-        '<button class="btn ghost svr-cancel" type="button">取消</button>' +
-        '<span class="svr-msg" style="font-size:12px;color:var(--accent);"></span></div>';
-    form.innerHTML = html;
-    form.style.display = 'block';
-    form.querySelector('.svr-cancel').onclick = function () { form.style.display = 'none'; };
-    form.querySelector('.svr-save').onclick = async function () {
-        var answers = {};
-        form.querySelectorAll('select.svr-q').forEach(function (sel) { answers[sel.dataset.k] = Number(sel.value); });
-        var openText = form.querySelector('.svr-text').value;
-        var msg = form.querySelector('.svr-msg');
-        msg.textContent = '保存中…';
-        var r2 = await api('/api/teacher/survey/response/' + id, {
-            method: 'PATCH', body: JSON.stringify({ answers: answers, openText: openText })
+        var html = '';
+        items.forEach(function (it, i) {
+            var val = Number((r.answers || {})[it.k]);
+            html += '<div style="display:flex;gap:10px;font-size:12.5px;color:var(--ink2);padding:5px 0;border-bottom:1px dashed var(--line);">' +
+                '<span style="color:var(--ink3);flex:0 0 24px;">' + (i + 1) + '.</span>' +
+                '<span style="flex:1;">' + escapeHtml(it.title) + '</span>' +
+                '<b style="color:var(--brand-deep);white-space:nowrap;">' + escapeHtml(surveyAnswerText(it, val)) + '</b></div>';
         });
-        if (!r2.ok) { msg.textContent = r2.message || '保存失败'; return; }
-        await loadSurvey();
-    };
+        html += '<div style="font-size:12.5px;color:var(--ink2);margin-top:8px;white-space:pre-wrap;">' +
+            '<b style="color:var(--ink3);font-weight:600;">主观建议：</b>' + escapeHtml(r.openText || '（未填写）') + '</div>';
+        box.innerHTML = html;
+    }
+    box.style.display = 'block';
 }
 
 $('surveyQuery').onclick = loadSurvey;

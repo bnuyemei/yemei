@@ -66,7 +66,7 @@
     .sv-done p { font-size: 13px; color: var(--ink2); margin: 0 0 20px; }
     .sv-done .sv-btn { margin: 6px; }
 </style>
-  <script type="module" crossorigin src="/assets/survey-B8Z0Koh2.js"></script>
+  <script type="module" crossorigin src="/assets/survey-B4A9jUtI.js"></script>
   <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-B5Qt9EMX.js">
   <link rel="modulepreload" crossorigin href="/assets/survey-schema-CEQnzD_z.js">
   <link rel="modulepreload" crossorigin href="/assets/track-QNYwSziz.js">
@@ -77,6 +77,7 @@
     <header class="sv-head">
         <h1 id="svTitle">学习反馈问卷</h1>
         <p id="svDesc">共 15 道选择题 + 1 道主观题，约 3 分钟。请根据真实感受作答，不会影响你的成绩。</p>
+        <div class="sv-repeat" id="svRepeat" style="display:none;">你已经提交过啦，可以重新填写，我们会以最后一次为准。</div>
     </header>
 
     <main id="svForm">
@@ -102,10 +103,11 @@
 
     <section id="svDone" class="sv-done" style="display:none;">
         <div class="sv-done-icon">✅</div>
-        <h2>问卷已提交，谢谢你的反馈！</h2>
-        <p>每人限提交一份。你的每一条意见，都会用来把这个平台做得更好。</p>
+        <h2>提交成功，谢谢你的反馈！</h2>
+        <p>如需调整，可以重新填写，我们会以最后一次为准。</p>
         <div>
             <a class="sv-btn ghost" href="/course.html" style="text-decoration:none;display:inline-block;">返回课程地图</a>
+            <button class="sv-btn ghost" id="svAgain">重新填写</button>
         </div>
     </section>
 </div>
