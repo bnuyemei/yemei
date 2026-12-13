@@ -2796,13 +2796,13 @@ function bankComment(sectionId, layerKey) {
 }
 
 /* ==================== 学生反馈问卷（匿名） ==================== */
-/* 分维度满意度问卷：维度与题号映射，Q17 为总体满意度 */
+/* 分维度满意度问卷：维度与题号映射，Q15 为总体满意度 */
 const SURVEY_DIM_DEFS = [
     { key: 'd1', name: '课程目标与内容', items: ['q2', 'q3', 'q4'] },
     { key: 'd2', name: '教学环节与节奏', items: ['q5', 'q6', 'q7'] },
     { key: 'd3', name: 'AI 协同体验', items: ['q8', 'q9', 'q10'] },
-    { key: 'd4', name: '平台功能与反馈', items: ['q11', 'q12', 'q13'] },
-    { key: 'd5', name: '学习收获与负担', items: ['q14', 'q15', 'q16'] }
+    { key: 'd4', name: '平台功能与反馈', items: ['q11', 'q12'] },
+    { key: 'd5', name: '学习收获与负担', items: ['q13', 'q14'] }
 ];
 
 function surveyTypeOf(a) {
@@ -2924,7 +2924,7 @@ app.get('/api/survey/dashboard', ah(async (req, res) => {
 }));
 
 // 提交问卷：匿名，不写 student_id
-// platform：q1..q10（原平台反馈）；satisfaction：公共 q1..q8，实验班再加 q9..q14；dimension：q1 + q2..q17
+// platform：q1..q10（原平台反馈）；satisfaction：公共 q1..q8，实验班再加 q9..q14；dimension：q1 + q2..q15
 app.post('/api/survey', ah(async (req, res) => {
     // 问卷接口不鉴权，必须限流：外部脚本/AI 代理曾一次刷入数千份假问卷
     if (rateLimited(req, res, surveyLLM, '提交太频繁')) return;
@@ -5513,7 +5513,7 @@ app.get('/api/teacher/survey/results', checkTeacher, ah(async (req, res) => {
         const a = parse(r.answers);
         return surveyTypeOf(a) === surveyType && (!cls || String(r.class_name || '') === cls);
     });
-    const maxQ = surveyType === 'dimension' ? 17 : (surveyType === 'satisfaction' ? 14 : 10);
+    const maxQ = surveyType === 'dimension' ? 15 : (surveyType === 'satisfaction' ? 14 : 10);
     let promoters = 0, passives = 0, detractors = 0;
     let satAgree = 0, satBase = 0;
     const dimAgg = {};
