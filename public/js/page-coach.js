@@ -227,6 +227,8 @@
     }
     function showHintOnce() {
         if (!mounted || !curCfg || !curCfg.hint) return;
+        // 页面配置 hintAutoShow:false 时提示卡默认收起，不自动弹出遮挡操作
+        if (curCfg.hintAutoShow === false) return;
         hideHint();
         var k = 'pc_hint_' + curCfg.key;
         try { if (sessionStorage.getItem(k)) return; } catch (e) { }

@@ -947,6 +947,7 @@ var TEACHER_COACH = {
 Object.keys(TEACHER_COACH).forEach(function (k) {
     TEACHER_COACH[k].freeChat = true;
     TEACHER_COACH[k].teacherMode = true;
+    TEACHER_COACH[k].hintAutoShow = false;
     TEACHER_COACH[k].placeholder = '问这一页的数据口径或操作，按回车发送';
     TEACHER_COACH[k].footNote = '自由提问 · 教师不限次 · 小智能看到你正在看的页面';
     TEACHER_COACH[k].getContext = function () {
