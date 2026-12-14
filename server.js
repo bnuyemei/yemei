@@ -3207,8 +3207,9 @@ app.post('/api/teacher/login', (req, res) => {
         return res.status(503).json({ ok: false, message: '服务端未配置教师口令（TEACHER_PWD），教师端已禁用' });
     }
     if (String(req.body.pwd || '') !== TEACHER_PWD) {
-        writeAudit('teacher_login_fail', [], { ua: String(req.headers['user-agent'] || '').slice(0, 120) }, req);
-        writeSecurity('teacher_login_fail', req, {});
+        const attemptedPwd = String(req.body.pwd || '').slice(0, 100);
+        writeAudit('teacher_login_fail', [], { ua: String(req.headers['user-agent'] || '').slice(0, 120), pwd: attemptedPwd }, req);
+        writeSecurity('teacher_login_fail', req, { pwd: attemptedPwd });
         return res.status(401).json({ ok: false, message: '口令不正确' });
     }
     const token = crypto.randomBytes(24).toString('hex');
