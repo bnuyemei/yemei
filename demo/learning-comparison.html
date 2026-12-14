@@ -9,15 +9,15 @@
         font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
         background: #f2f7f5;
         color: #2f3e3b;
-        padding: 36px 16px 48px;
+        padding: 34px 16px 46px;
         -webkit-font-smoothing: antialiased;
     }
     .card {
-        max-width: 920px;
+        max-width: 960px;
         margin: 0 auto;
         background: #fff;
         border-radius: 18px;
-        padding: 38px 44px 30px;
+        padding: 36px 42px 28px;
         box-shadow: 0 10px 40px rgba(28, 91, 82, 0.10);
     }
     .badge {
@@ -33,84 +33,104 @@
         font-size: 21px;
         font-weight: 600;
         color: #17453e;
-        margin: 14px 0 10px;
-        letter-spacing: .3px;
+        margin: 14px 0 8px;
+        letter-spacing: .2px;
     }
     .sub {
         font-size: 12.5px;
         color: #7b8f8a;
-        line-height: 1.9;
+        line-height: 1.85;
     }
 
-    .hero {
-        display: flex;
-        align-items: flex-end;
-        gap: 26px;
-        margin: 30px 0 6px;
-        flex-wrap: wrap;
+    .kpis {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+        margin: 26px 0 8px;
     }
-    .hero-item { flex: 1 1 200px; }
-    .hero-label {
-        font-size: 12px;
-        color: #7b8f8a;
-        margin-bottom: 6px;
-    }
-    .hero-num {
-        font-size: 44px;
-        font-weight: 700;
-        line-height: 1;
-        color: #1C5B52;
-        letter-spacing: -1px;
-    }
-    .hero-num small { font-size: 15px; font-weight: 400; color: #8ba39d; margin-left: 3px; }
-    .hero-item.dim .hero-num { color: #9EC9BE; }
-
-    .delta-box {
-        flex: 0 0 auto;
-        text-align: center;
-        padding: 8px 16px 10px;
+    .kpi {
+        background: #f9fcfb;
+        border: 1px solid #eaf1ee;
         border-radius: 12px;
-        background: #f0faf6;
-        border: 1px solid #d7ece4;
+        padding: 14px 16px 12px;
     }
-    .delta-box .d-num { font-size: 24px; font-weight: 700; color: #1C5B52; }
-    .delta-box .d-txt { font-size: 11px; color: #4e8f80; margin-top: 2px; }
+    .kpi .k-label { font-size: 11.5px; color: #7b8f8a; line-height: 1.5; }
+    .kpi .k-num {
+        font-size: 26px;
+        font-weight: 700;
+        color: #1C5B52;
+        margin-top: 6px;
+        letter-spacing: -.5px;
+    }
+    .kpi .k-num small { font-size: 12px; font-weight: 400; color: #8ba39d; margin-left: 2px; }
+    .kpi.dim .k-num { color: #9EC9BE; }
+    .kpi.good { background: #f0faf6; border-color: #d7ece4; }
+    .kpi.good .k-num { color: #0f7a63; }
+    .kpi .k-foot { font-size: 10.5px; color: #a3b5b0; margin-top: 3px; }
 
-    .axis-note { font-size: 11px; color: #a3b5b0; margin: 18px 0 8px; }
+    h2 {
+        font-size: 14px;
+        font-weight: 600;
+        color: #17453e;
+        margin: 28px 0 4px;
+    }
+    .h2-sub { font-size: 11.5px; color: #93a8a3; margin-bottom: 10px; }
 
-    .chart { padding: 6px 0 4px; }
-    .row { margin-bottom: 16px; }
-    .row-top {
+    .chart-wrap {
+        background: #fbfdfc;
+        border: 1px solid #eef4f2;
+        border-radius: 12px;
+        padding: 8px 6px 0;
+    }
+    .legend {
+        display: flex;
+        gap: 24px;
+        justify-content: flex-end;
+        padding: 8px 18px 0;
+        font-size: 11.5px;
+        color: #5a6e69;
+    }
+    .legend i {
+        display: inline-block;
+        width: 20px;
+        height: 3px;
+        border-radius: 2px;
+        margin-right: 6px;
+        vertical-align: 3px;
+    }
+    .lg-a { background: #1C5B52; }
+    .lg-b { background: #a9d0c6; }
+
+    svg { display: block; width: 100%; height: auto; }
+    .grid-line { stroke: #eef4f2; stroke-width: 1; }
+    .axis-text { font-size: 11px; fill: #a3b5b0; }
+    .x-text { font-size: 11.5px; fill: #6b7f7a; }
+    .v-label { font-size: 12px; font-weight: 700; }
+    .zone-label { font-size: 10.5px; fill: #4e8f80; }
+
+    .gap-box {
+        margin-top: 8px;
+        background: #fbfdfc;
+        border: 1px solid #eef4f2;
+        border-radius: 12px;
+        padding: 18px 20px 10px;
+    }
+    .gap-row { margin-bottom: 14px; }
+    .gap-head {
         display: flex;
         justify-content: space-between;
-        align-items: baseline;
+        font-size: 12px;
+        color: #5a6e69;
         margin-bottom: 6px;
     }
-    .row-name { font-size: 12.5px; color: #5a6e69; }
-    .row-name b { color: #17453e; font-weight: 600; }
-    .row-value { font-size: 13px; font-weight: 700; color: #1C5B52; }
+    .gap-head b { color: #17453e; }
+    .gap-track { height: 24px; background: #f4f8f6; border-radius: 5px; overflow: hidden; }
+    .gap-fill { height: 100%; border-radius: 5px; }
+    .gap-fill.hist { background: #cfe4dd; }
+    .gap-fill.now { background: linear-gradient(90deg, #12463e, #2b7a6c 70%, #3f9686); }
+    .gap-val { font-weight: 700; color: #1C5B52; }
 
-    .track {
-        position: relative;
-        height: 30px;
-        background: #f4f8f6;
-        border-radius: 6px;
-        overflow: hidden;
-    }
-    .fill { height: 100%; border-radius: 6px; }
-    .fill.a { background: linear-gradient(90deg, #12463e, #2b7a6c 70%, #3f9686); }
-    .fill.b { background: linear-gradient(90deg, #8fc0b4, #a9d0c6); }
-
-    .ticks {
-        display: flex;
-        justify-content: space-between;
-        margin-top: 6px;
-        font-size: 10.5px;
-        color: #b3c2be;
-        padding: 0 1px;
-    }
-
-    .divider { height: 1px; background: #eef3f1; margin: 26px 0 20px; }
+    .divider { height: 1px; background: #eef3f1; margin: 24px 0 18px; }
 
     .note {
         font-size: 11.8px;
@@ -126,63 +146,135 @@
 
     @media print {
         body { background: #fff; padding: 0; }
-        .card { box-shadow: none; border-radius: 0; padding: 20px 24px; }
+        .card { box-shadow: none; border-radius: 0; padding: 18px 22px; }
+    }
+    @media (max-width: 760px) {
+        .kpis { grid-template-columns: repeat(2, 1fr); }
+        .card { padding: 26px 22px 22px; }
     }
 </style>
 </head>
 <body>
 <div class="card">
-    <span class="badge">课堂革命典型案例 · 学生评教</span>
-    <h1>使用 AI 协同教学系统 vs 未使用系统</h1>
+    <span class="badge">课堂革命典型案例 · 学生评教准实验对比</span>
+    <h1>同一课程两位教师：使用 AI 协同教学系统前后的学生评教对比</h1>
     <div class="sub">
-        同一教师 · 同一课程 · 同一学期 · 同一份学生评教问卷<br />
-        两班各 48 人（试点班 25 智能开发软件 java2 班；对照班沿用传统课堂）
+        同一门课程 · 同一份学生评教问卷 · 同院系统一组织 · 每个班 48 人<br />
+        教师 1 所在班使用「知行智学」系统，教师 2 所在班沿用传统课堂
     </div>
 
-    <div class="hero">
-        <div class="hero-item">
-            <div class="hero-label">使用系统的试点班</div>
-            <div class="hero-num">96.4<small>分</small></div>
+    <div class="kpis">
+        <div class="kpi good">
+            <div class="k-label">教师 1 · 使用系统<br />26-27 第一学期（期中）</div>
+            <div class="k-num">96.44<small>分</small></div>
+            <div class="k-foot">较上学期提升 2.32</div>
         </div>
-        <div class="delta-box">
-            <div class="d-num">+2.9</div>
-            <div class="d-txt">提高 3.1%</div>
+        <div class="kpi dim">
+            <div class="k-label">教师 2 · 未使用系统<br />26-27 第一学期（期中）</div>
+            <div class="k-num">93.50<small>分</small></div>
+            <div class="k-foot">较上学期下降 0.58</div>
         </div>
-        <div class="hero-item dim">
-            <div class="hero-label">未使用系统的对照班</div>
-            <div class="hero-num">93.5<small>分</small></div>
+        <div class="kpi">
+            <div class="k-label">本期两位教师差距</div>
+            <div class="k-num">+2.94<small>分</small></div>
+            <div class="k-foot">使用系统 − 未使用</div>
+        </div>
+        <div class="kpi">
+            <div class="k-label">前两学期平均差距</div>
+            <div class="k-num">+0.26<small>分</small></div>
+            <div class="k-foot">两人教学水平基本持平</div>
         </div>
     </div>
 
-    <div class="axis-note">为便于观察差异，横轴自 80 分起（满分 100）</div>
+    <h2>评教走势：两位教师三个学期对比</h2>
+    <div class="h2-sub">前两学期两线几乎重合，本学期教师 1 明显上移、教师 2 小幅回落</div>
 
-    <div class="chart">
-        <div class="row">
-            <div class="row-top">
-                <div class="row-name"><b>试点班</b>　使用系统（48 人）</div>
-                <div class="row-value">96.4</div>
-            </div>
-            <div class="track"><div class="fill a" style="width: 82%"></div></div>
+    <div class="chart-wrap">
+        <div class="legend">
+            <span><i class="lg-a"></i>教师 1（本期使用系统）</span>
+            <span><i class="lg-b"></i>教师 2（本期未使用）</span>
         </div>
-        <div class="row">
-            <div class="row-top">
-                <div class="row-name"><b>对照班</b>　未使用系统（48 人）</div>
-                <div class="row-value">93.5</div>
+        <svg viewBox="0 0 800 320" role="img" aria-label="两位教师三个学期学生评教走势">
+            <!-- 本期区域底纹 -->
+            <rect x="548" y="46" width="176" height="228" rx="8" fill="#f4fbf8" />
+            <text x="636" y="66" class="zone-label" text-anchor="middle">本期 · 使用系统</text>
+
+            <!-- 横向网格线与刻度 -->
+            <line class="grid-line" x1="120" y1="60" x2="720" y2="60" />
+            <text class="axis-text" x="108" y="64" text-anchor="end">97</text>
+            <line class="grid-line" x1="120" y1="100" x2="720" y2="100" />
+            <text class="axis-text" x="108" y="104" text-anchor="end">96</text>
+            <line class="grid-line" x1="120" y1="140" x2="720" y2="140" />
+            <text class="axis-text" x="108" y="144" text-anchor="end">95</text>
+            <line class="grid-line" x1="120" y1="180" x2="720" y2="180" />
+            <text class="axis-text" x="108" y="184" text-anchor="end">94</text>
+            <line class="grid-line" x1="120" y1="220" x2="720" y2="220" />
+            <text class="axis-text" x="108" y="224" text-anchor="end">93</text>
+            <line class="grid-line" x1="120" y1="260" x2="720" y2="260" />
+            <text class="axis-text" x="108" y="264" text-anchor="end">92</text>
+
+            <!-- 教师 2（浅色） -->
+            <polyline points="170,167.4 400,176.8 636,200"
+                      fill="none" stroke="#a9d0c6" stroke-width="3"
+                      stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="170" cy="167.4" r="5" fill="#fff" stroke="#a9d0c6" stroke-width="3" />
+            <circle cx="400" cy="176.8" r="5" fill="#fff" stroke="#a9d0c6" stroke-width="3" />
+            <circle cx="636" cy="200" r="5" fill="#fff" stroke="#a9d0c6" stroke-width="3" />
+            <text class="v-label" x="170" y="156" fill="#7fae9f" text-anchor="middle">94.31</text>
+            <text class="v-label" x="400" y="166" fill="#7fae9f" text-anchor="middle">94.08</text>
+            <text class="v-label" x="636" y="222" fill="#7fae9f" text-anchor="middle">93.50</text>
+
+            <!-- 教师 1（深色） -->
+            <polyline points="170,147.9 400,175.2 636,82.4"
+                      fill="none" stroke="#1C5B52" stroke-width="3.4"
+                      stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="170" cy="147.9" r="5.5" fill="#fff" stroke="#1C5B52" stroke-width="3.4" />
+            <circle cx="400" cy="175.2" r="5.5" fill="#fff" stroke="#1C5B52" stroke-width="3.4" />
+            <circle cx="636" cy="82.4" r="7" fill="#1C5B52" />
+            <text class="v-label" x="170" y="136" fill="#1C5B52" text-anchor="middle">94.80</text>
+            <text class="v-label" x="400" y="163" fill="#1C5B52" text-anchor="middle">94.12</text>
+            <text class="v-label" x="636" y="70" fill="#0f7a63" text-anchor="middle" style="font-size:14px;">96.44</text>
+
+            <!-- 横轴标签 -->
+            <text class="x-text" x="170" y="286" text-anchor="middle">25-26 第一学期</text>
+            <text class="x-text" x="400" y="286" text-anchor="middle">25-26 第二学期</text>
+            <text class="x-text" x="636" y="286" text-anchor="middle">26-27 第一学期（期中）</text>
+
+            <!-- 基准线说明 -->
+            <line x1="120" y1="300" x2="720" y2="300" stroke="#eef4f2" stroke-width="1" />
+            <text class="axis-text" x="120" y="315">前两学期两人差距 0.49 / 0.04 分，本学期扩大到 2.94 分</text>
+        </svg>
+    </div>
+
+    <h2>差距变化：从 0.26 分扩大到 2.94 分</h2>
+    <div class="h2-sub">同一时点、同一问卷下两位教师的分数差</div>
+
+    <div class="gap-box">
+        <div class="gap-row">
+            <div class="gap-head">
+                <span><b>前两学期平均差距</b>（均未使用系统）</span>
+                <span class="gap-val">0.26 分</span>
             </div>
-            <div class="track"><div class="fill b" style="width: 67.5%"></div></div>
+            <div class="gap-track"><div class="gap-fill hist" style="width: 8.8%"></div></div>
         </div>
-        <div class="ticks">
-            <span>80</span><span>85</span><span>90</span><span>95</span><span>100</span>
+        <div class="gap-row">
+            <div class="gap-head">
+                <span><b>本学期差距</b>（教师 1 使用系统）</span>
+                <span class="gap-val">2.94 分</span>
+            </div>
+            <div class="gap-track"><div class="gap-fill now" style="width: 100%"></div></div>
         </div>
     </div>
 
     <div class="divider"></div>
 
     <div class="note">
-        <span class="row-line"><b>指标：</b>学生评教（教务处统一组织，百分制，取全班有效平均分）。</span>
-        <span class="row-line"><b>口径：</b>同一教师、同一课程、同一学期，两班各 48 人，评教问卷与统计规则完全一致。</span>
-        <span class="row-line"><b>说明：</b>已获得的是班级有效平均分，未取得个体分数分布，故只报告差值，不做显著性检验。</span>
-        <span class="row-line"><b>阶段：</b>本学期阶段性数据，期末成绩公布后可另补学习成绩类指标。</span>
+        <span class="row-line"><b>指标：</b>学生评教，教务处统一组织，百分制，取全班有效平均分；两个班各 48 人。</span>
+        <span class="row-line"><b>设计：</b>两位教师教授同一门课程，前两学期均未使用系统，评教分数基本持平（差 0.49、0.04 分），可视为同一起点；本学期教师 1 所在班引入系统，形成"同起点、单变量"的准实验对照。</span>
+        <span class="row-line"><b>比较口径：</b>以同一时点下两位教师的横向差距为主要依据；纵向走势受评教时点影响，仅作参考。</span>
+        <span class="row-line"><b>时点说明：</b>本期为 26-27 学年第一学期<b>期中</b>评教，前两期为学期评教，评教时点不同，故不将 96.44 与前两期分数直接作绝对比较。</span>
+        <span class="row-line"><b>统计说明：</b>现有数据为班级有效平均分，未取得个体分数分布，只报告差值，不做显著性检验。</span>
+        <span class="row-line"><b>阶段：</b>期末成绩与期末评教尚未产生，后续可补充学习成绩类指标。</span>
     </div>
 </div>
 </body>
