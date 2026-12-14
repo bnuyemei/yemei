@@ -73,10 +73,32 @@ window.Runner = (function () {
                         if (settled) return;
                         settled = true;
                         clearTimeout(timer);
+                        const win = frame.contentWindow;
+                        // 把 iframe 里的运行错误回传给编辑器：父页面只读不执行，纯展示用
+                        const relay = function (msg, line) {
+                            try {
+                                win.parent.postMessage({
+                                    __coachDiag: 1,
+                                    message: String(msg == null ? '' : msg).slice(0, 160),
+                                    line: Number(line) || 0
+                                }, '*');
+                            } catch (e) { }
+                        };
+                        win.addEventListener('error', function (ev) {
+                            relay(ev && ev.message, ev && ev.lineno);
+                        });
+                        win.addEventListener('unhandledrejection', function (ev) {
+                            const reason = ev && ev.reason;
+                            relay(reason && reason.message ? reason.message : reason, 0);
+                        });
                         try {
-                            const win = frame.contentWindow;
                             // Vue 必须在 iframe 自己的 window 里执行，否则它会把页面渲染到父文档
                             win.eval(vueSrc);
+                            if (win.Vue && win.Vue.config) {
+                                win.Vue.config.errorHandler = function (err) {
+                                    relay(err && err.message ? err.message : err, 0);
+                                };
+                            }
                             // 整页代码里没有骨架页那套 window.__test__；
                             // 挂载前包一层 createApp，把根组件 setup 的返回值自动暴露成 __test__，
                             // 这样评测仍能改数据看反应，学生也不用在代码里看到测试钩子
@@ -103,7 +125,9 @@ window.Runner = (function () {
                             win.eval(boot.textContent);
                             resolve({ ok: true });
                         } catch (e) {
-                            resolve({ ok: false, message: e && e.message ? e.message : String(e) });
+                            const message = e && e.message ? e.message : String(e);
+                            relay(message, 0);
+                            resolve({ ok: false, message: message });
                         }
                     }, 20);
                 };

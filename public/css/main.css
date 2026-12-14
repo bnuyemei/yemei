@@ -311,6 +311,72 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
     overflow: hidden;
 }
 
+/* 代码框下方工具条：AI 补全 + 问题栏折叠按钮 */
+.code-tools {
+    display: flex;
+    gap: 8px;
+    padding: 0 10px 10px;
+}
+
+.code-tool-btn {
+    border: 1px solid #3E8F83;
+    background: #EEF7F5;
+    color: #1C5B52;
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.code-tool-btn.ai {
+    background: #1C5B52;
+    border-color: #1C5B52;
+    color: #fff;
+}
+
+.code-tool-btn.ai:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+.code-tool-btn.diag.warn {
+    border-color: #D9822B;
+    color: #A8560C;
+    background: #FFF5E8;
+}
+
+.code-diag-list {
+    margin: 0 10px 10px;
+    border: 1px solid #F0C58A;
+    border-radius: 6px;
+    background: #FFF9F0;
+    max-height: 132px;
+    overflow: auto;
+}
+
+.code-diag-item {
+    display: flex;
+    gap: 8px;
+    padding: 6px 10px;
+    font-size: 12px;
+    line-height: 1.5;
+    cursor: pointer;
+    border-bottom: 1px solid #F6E2C6;
+}
+
+.code-diag-item:last-child {
+    border-bottom: 0;
+}
+
+.code-diag-line {
+    flex: 0 0 auto;
+    color: #A8560C;
+}
+
+.code-diag-msg {
+    color: #5A3A16;
+}
+
 /* 高亮层：不可点击，只负责显示颜色 */
 .code-hl {
     position: absolute;

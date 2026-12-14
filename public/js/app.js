@@ -1121,8 +1121,125 @@
 
             async function renderPreview() {
                 if (!previewFrame.value) return;
+                clearRuntimeDiag();
                 const r = await window.Runner.renderInto(level.value, codeA.value, codeB.value, codeC.value, codeD.value, codeE.value, fullCode.value);
                 if (!r.ok) toast('代码暂时跑不起来：' + r.message);
+            }
+
+            /* ---------- 代码诊断：本地规则 + 运行期错误 ---------- */
+            const diagList = ref([]);
+            const diagOpen = ref(false);
+            let diagTimer = null;
+
+            function pickDiag(items) {
+                const seen = {};
+                const out = [];
+                items.forEach(function (d) {
+                    const k = d.kind + '|' + d.message;
+                    if (seen[k]) return;
+                    seen[k] = 1;
+                    out.push(d);
+                });
+                return out.sort(function (a, b) { return (a.line || 9999) - (b.line || 9999); }).slice(0, 5);
+            }
+
+            function clearRuntimeDiag() {
+                diagList.value = diagList.value.filter(function (d) { return d.kind !== 'runtime'; });
+            }
+
+            function runDiag() {
+                const local = window.CodeDiag ? window.CodeDiag.analyze(fullCode.value || '') : [];
+                const keep = diagList.value.filter(function (d) { return d.kind === 'runtime'; });
+                diagList.value = pickDiag(keep.concat(local));
+            }
+
+            function scheduleDiag() {
+                clearTimeout(diagTimer);
+                diagTimer = setTimeout(runDiag, 350);
+            }
+
+            function onDiagMessage(e) {
+                const d = e.data;
+                if (!d || d.__coachDiag !== 1) return;
+                const whole = (fullCode.value || '').indexOf('<html') !== -1;
+                diagList.value = pickDiag(diagList.value.concat([{
+                    kind: 'runtime',
+                    line: whole ? (Number(d.line) || 0) : 0,
+                    message: String(d.message || '运行出错').slice(0, 120)
+                }]));
+                diagOpen.value = true;
+            }
+            window.addEventListener('message', onDiagMessage);
+
+            function jumpToLine(n) {
+                const ta = codeFrame.value;
+                if (!ta || !n) return;
+                const rows = (fullCode.value || '').split('\n');
+                let pos = 0;
+                for (let i = 0; i < n - 1 && i < rows.length; i++) pos += rows[i].length + 1;
+                ta.focus();
+                ta.setSelectionRange(pos, pos + (rows[n - 1] || '').length);
+                ta.scrollTop = Math.max(0, (n - 3) * 21);
+                if (ta.previousElementSibling) ta.previousElementSibling.scrollTop = ta.scrollTop;
+            }
+
+            /* ---------- AI 补全：只补光标所在的那一处挖空 ---------- */
+            const aiBusy = ref(false);
+            const aiCompleteAllowed = ref(true);
+
+            function holeSpans(code) {
+                const out = [];
+                let m;
+                const re1 = /\/\/\s*TODO_([A-Z])[^\n]*\n([\s\S]*?)\/\/\s*TODO_\1_END/g;
+                while ((m = re1.exec(code)) !== null) {
+                    const bodyStart = m.index + m[0].indexOf('\n') + 1;
+                    out.push({ key: m[1], start: m.index, end: m.index + m[0].length, bodyStart: bodyStart, bodyEnd: bodyStart + m[2].length });
+                }
+                const re2 = /<!--\s*TODO_([A-Z])(?:\s*_START)?[\s\S]*?-->([\s\S]*?)<!--\s*TODO_\1_END\s*-->/g;
+                while ((m = re2.exec(code)) !== null) {
+                    const bodyStart = m.index + m[0].indexOf('-->') + 3;
+                    out.push({ key: m[1], start: m.index, end: m.index + m[0].length, bodyStart: bodyStart, bodyEnd: bodyStart + m[2].length });
+                }
+                const re3 = /\{\{\s*TODO_([A-Z])\s*\}\}/g;
+                while ((m = re3.exec(code)) !== null) {
+                    out.push({ key: m[1], start: m.index, end: m.index + m[0].length, bodyStart: m.index, bodyEnd: m.index + m[0].length });
+                }
+                return out.sort(function (a, b) { return a.start - b.start; });
+            }
+
+            async function aiCompleteOne() {
+                if (aiBusy.value) return;
+                if (!student.value || !student.value.id) { toast('请先登录'); return; }
+                if (!aiCompleteAllowed.value) { toast('老师暂时关闭了 AI 补全'); return; }
+                const ta = codeFrame.value;
+                if (!ta) return;
+                const code = fullCode.value || '';
+                const spans = holeSpans(code);
+                if (!spans.length) { toast('这一关没有待补的挖空'); return; }
+                const pos = ta.selectionStart;
+                const hit = spans.filter(function (s) { return pos >= s.start && pos <= s.end; })[0];
+                if (!hit) { toast('先把光标放进 TODO 挖空里，再点 AI 补全'); return; }
+
+                aiBusy.value = true;
+                try {
+                    const r = await postJSON('/api/train/complete', {
+                        studentId: student.value.id,
+                        sectionId: SECTION_ID,
+                        moduleNo: currentNo.value,
+                        holeKey: hit.key,
+                        code: code,
+                        prop: level.value.prop || '',
+                        hint: [level.value.holeTip, level.value.goal].filter(function (v) { return !!v; }).join('；')
+                    });
+                    if (!r || !r.ok) { toast((r && r.message) || '补全失败，稍后再试'); return; }
+                    fullCode.value = code.slice(0, hit.bodyStart) + String(r.code || '') + code.slice(hit.bodyEnd);
+                    clearRuntimeDiag();
+                    toast('已补全 TODO_' + hit.key + '，先看懂再改成自己的写法');
+                } catch (e) {
+                    toast('补全失败，检查一下网络');
+                } finally {
+                    aiBusy.value = false;
+                }
             }
 
             /* ---------- 提交 ---------- */
@@ -1417,6 +1534,7 @@
                 }
                 previewDot.value = true;
                 schedulePreview();
+                scheduleDiag();
             });
 
             watch(student, async function (v) {
@@ -1430,9 +1548,12 @@
                 const ok = await refreshProgress();
                 if (!ok) return;
                 await loadMode();
-                // 读取教师端的「答案是否允许复制」开关
+                // 读取教师端的「答案是否允许复制」与 AI 补全开关
                 getJSON('/api/train/settings').then(function (r) {
-                    if (r && r.ok) answerCopyAllowed.value = !!r.answerCopy;
+                    if (r && r.ok) {
+                        answerCopyAllowed.value = !!r.answerCopy;
+                        aiCompleteAllowed.value = r.aiComplete !== false;
+                    }
                 });
                 messages.value = [];
                 const passed = progress.value.passedCount;
@@ -1463,7 +1584,10 @@
             window.addEventListener('focus', function () {
                 if (!student.value || !student.value.id) return;
                 getJSON('/api/train/settings').then(function (r) {
-                    if (r && r.ok) answerCopyAllowed.value = !!r.answerCopy;
+                    if (r && r.ok) {
+                        answerCopyAllowed.value = !!r.answerCopy;
+                        aiCompleteAllowed.value = r.aiComplete !== false;
+                    }
                 });
             });
 
@@ -1474,6 +1598,7 @@
                 trainMode, setMode, modeConfirmOpen, applyMode,
                 codeA, codeB, codeC, codeD, codeE, fullCode, previewFrame, codeFrame, previewDot, resetCode,
                 codeHtml, syncCodeScroll, codeKeydown, codePaste,
+                diagList, diagOpen, jumpToLine, aiBusy, aiCompleteOne,
                 messages, question, chatBody, thinking, ask,
                 hintOpen, takeHint, hintName, answerCopyAllowed, hintCopyGuard, hintContext,
                 tab, submit, diagnose, nextLevel, switchTab, taskCardOpen,

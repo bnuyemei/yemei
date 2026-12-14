@@ -57,7 +57,8 @@ const SETTING_DEFAULTS = [
     ['llm_base_url', LLM_DEFAULTS.baseUrl],
     ['llm_model', LLM_DEFAULTS.model],
     ['llm_api_key', LLM_DEFAULTS.apiKey],
-    ['train_answer_copy', '0']
+    ['train_answer_copy', '0'],
+    ['train_ai_complete', '1']
 ];
 
 // 只在第一次启动写入默认值，之后以教师面板为准
@@ -826,7 +827,7 @@ function rateLimited(req, res, limiter, msg) {
 }
 
 const STUDENT_LLM_PATHS = new Set([
-    '/api/chat', '/api/coach/chat', '/api/hint', '/api/train/diagnose',
+    '/api/chat', '/api/coach/chat', '/api/hint', '/api/train/diagnose', '/api/train/complete',
     '/api/wrong/similar', '/api/ethics/generate',
     '/api/ethics/submit', '/api/learning/report'
 ]);
@@ -1027,10 +1028,11 @@ app.get('/api/train/mode', ah(async (req, res) => {
     res.json({ ok: true, mode: mode });
 }));
 
-/* 助训页公共设置：小智答案是否允许复制（默认关闭，教师可在教师端开启） */
+/* 助训页公共设置：小智答案是否允许复制、AI 补全是否开放（教师可在教师端调整） */
 app.get('/api/train/settings', ah(async (req, res) => {
     const v = await getSetting('train_answer_copy', '0');
-    res.json({ ok: true, answerCopy: String(v) === '1' });
+    const a = await getSetting('train_ai_complete', '1');
+    res.json({ ok: true, answerCopy: String(v) === '1', aiComplete: String(a) === '1' });
 }));
 
 app.post('/api/train/mode', ah(async (req, res) => {
@@ -2224,6 +2226,116 @@ app.post('/api/train/diagnose', ah(async (req, res) => {
         tokens: r.tokens, latency_ms: r.latencyMs, created_at: now()
     });
     res.json({ ok: true, source: 'llm', reply: r.reply });
+}));
+
+/* ---------- AI 补全：只补光标所在的那一处挖空 ---------- */
+const COMPLETE_DAILY_LIMIT = 10;    // 每生每天 AI 补全上限
+const COMPLETE_MODULE_NO = 97;      // 独立配额池，不和聊天/提示/定位抢
+const PAGE_BANNED_RE = /<!DOCTYPE|<html|<head|<body|<template|<style|<script/i;
+
+function stripFence(text) {
+    const s = String(text || '').trim();
+    const m = /^```[a-zA-Z]*\s*\n([\s\S]*?)\n?```$/.exec(s);
+    return (m ? m[1] : s).trim();
+}
+
+/* 统计代码里还剩几处空挖空：挖空标记常驻，不能只数标记总数 */
+function emptyHoleCount(code) {
+    let n = 0;
+    let m;
+    const re1 = /\/\/\s*TODO_([A-Z])[^\n]*\n([\s\S]*?)\/\/\s*TODO_\1_END/g;
+    while ((m = re1.exec(code)) !== null) if (!m[2].replace(/\s+/g, '')) n++;
+    const re2 = /<!--\s*TODO_([A-Z])(?:\s*_START)?[\s\S]*?-->([\s\S]*?)<!--\s*TODO_\1_END\s*-->/g;
+    while ((m = re2.exec(code)) !== null) if (!m[2].replace(/\s+/g, '')) n++;
+    const re3 = /\{\{\s*TODO_([A-Z])\s*\}\}/g;
+    while ((m = re3.exec(code)) !== null) n++;
+    return n;
+}
+
+app.post('/api/train/complete', ah(async (req, res) => {
+    const b = req.body || {};
+    const stu = await mustStudent(b.studentId);
+    if (!stu) return res.status(401).json({ ok: false, message: '学生不存在，请重新登录' });
+
+    const sectionId = String(b.sectionId || 'p3-1');
+    const moduleNo = Number(b.moduleNo);
+    const holeKey = String(b.holeKey || '').toUpperCase();
+    if (!/^[a-z0-9-]{2,20}$/.test(sectionId) || !(moduleNo >= 1 && moduleNo <= sectionModuleCount(sectionId))) {
+        return res.status(400).json({ ok: false, message: '参数不正确' });
+    }
+    if (!/^[A-Z]$/.test(holeKey)) {
+        return res.status(400).json({ ok: false, message: '请先把光标放进 TODO 挖空处' });
+    }
+
+    const enabled = await getSetting('train_ai_complete', '1');
+    if (String(enabled) !== '1') return res.status(403).json({ ok: false, message: '老师暂时关闭了 AI 补全' });
+
+    const cfg = await getLLMConfig();
+    if (!cfg.enabled || !cfg.apiKey) return res.status(503).json({ ok: false, message: 'AI 暂时不可用，先自己试一试' });
+
+    const used = await db.count('usage_logs', {
+        student_id: 'eq.' + stu.id, module_no: 'eq.' + COMPLETE_MODULE_NO,
+        source: 'eq.llm', created_at: 'gte.' + startOfTodayISO()
+    }).catch(function () { return 0; });
+    if (used >= COMPLETE_DAILY_LIMIT) {
+        return res.status(429).json({ ok: false, message: '今天的 AI 补全用完啦（每天 ' + COMPLETE_DAILY_LIMIT + ' 次），试着自己写' });
+    }
+
+    const code = String(b.code || '').slice(0, 6000);
+    const emptyBefore = emptyHoleCount(code);
+    const sys = [
+        '你是 Vue 助教，正在帮学生补全助训代码里的「一处」挖空。',
+        '任务：' + trainSectionTitle(sectionId) + ' · 第 ' + moduleNo + ' 关。',
+        '本关要求：' + (String(b.hint || '').slice(0, 240) || '按代码上下文补全'),
+        '学生整页代码（只需补 TODO_' + holeKey + ' 这一处，其余代码保持不变）：',
+        code,
+        '输出纪律：',
+        '1. 只输出填进 TODO_' + holeKey + ' 挖空区内部的代码，不要输出挖空标记本身。',
+        '2. 严禁输出 HTML 骨架、<template>、<style>、<script> 或整页代码。',
+        '3. 不要解释，不要额外文字；可以用 ``` 代码块包裹。',
+        '4. 缩进与学生原代码保持一致，保证放回原位置即可运行。',
+        '5. 用普通的 function 写法和 for 循环，不要用箭头函数、reduce 这类简写。'
+    ].join('\n');
+
+    let out = '';
+    for (let attempt = 0; attempt < 2; attempt++) {
+        const r = await callLLM({
+            messages: [
+                { role: 'system', content: sys },
+                { role: 'user', content: attempt === 0 ? ('请补全 TODO_' + holeKey + '。') : ('只要 TODO_' + holeKey + ' 处应填的代码，其它什么都不要。') }
+            ],
+            temperature: 0.2,
+            maxTokens: 500,
+            timeoutMs: 20000
+        });
+        if (!r) break;
+        const text = stripFence(r.reply);
+        if (text && !PAGE_BANNED_RE.test(text)) {
+            out = text;
+            await db.insert('usage_logs', {
+                student_id: stu.id, module_no: COMPLETE_MODULE_NO, source: 'llm',
+                tokens: r.tokens, latency_ms: r.latencyMs, created_at: now()
+            }).catch(function () { });
+            break;
+        }
+    }
+    if (!out) return res.status(502).json({ ok: false, message: 'AI 这次没给出能用的代码，稍后再试或自己写一下' });
+
+    // 还剩一处理空以上：本次只补一处，封顶 2 星；补的是最后一处空：封顶 1 星
+    const level = emptyBefore > 1 ? 2 : 3;
+    try {
+        await db.insert('hint_logs', {
+            student_id: stu.id, section_id: sectionId, module_no: moduleNo,
+            level: level, origin: 'ai', created_at: now()
+        });
+    } catch (e) {
+        await db.insert('hint_logs', {
+            student_id: stu.id, section_id: sectionId, module_no: moduleNo,
+            level: level, created_at: now()
+        }).catch(function () { });
+    }
+
+    res.json({ ok: true, code: out, level: level, remaining: Math.max(0, emptyBefore - 1) });
 }));
 
 /* ---------- 页面助手自由提问：小智老师能看到学生当前这一页的内容 ---------- */
@@ -5848,7 +5960,8 @@ app.post('/api/teacher/llm/test', checkTeacher, ah(async (req, res) => {
 /* ---------- 教师：助训设置 ---------- */
 app.get('/api/teacher/train-settings', checkTeacher, ah(async (req, res) => {
     const v = await getSetting('train_answer_copy', '0');
-    res.json({ ok: true, answerCopy: String(v) === '1' });
+    const a = await getSetting('train_ai_complete', '1');
+    res.json({ ok: true, answerCopy: String(v) === '1', aiComplete: String(a) === '1' });
 }));
 
 app.post('/api/teacher/train-settings', checkTeacher, ah(async (req, res) => {
@@ -5856,8 +5969,12 @@ app.post('/api/teacher/train-settings', checkTeacher, ah(async (req, res) => {
     if (typeof b.answerCopy === 'boolean') {
         await setSetting('train_answer_copy', b.answerCopy ? '1' : '0');
     }
+    if (typeof b.aiComplete === 'boolean') {
+        await setSetting('train_ai_complete', b.aiComplete ? '1' : '0');
+    }
     const v = await getSetting('train_answer_copy', '0');
-    res.json({ ok: true, answerCopy: String(v) === '1' });
+    const a = await getSetting('train_ai_complete', '1');
+    res.json({ ok: true, answerCopy: String(v) === '1', aiComplete: String(a) === '1' });
 }));
 
 /* ---------- 健康探针：同时暴露数据库连通状态 ---------- */

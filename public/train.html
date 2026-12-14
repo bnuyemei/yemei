@@ -235,6 +235,21 @@
                                   @scroll="syncCodeScroll" @input="syncCodeScroll" @paste="codePaste" @keydown="codeKeydown"
                                   placeholder="这里显示本关完整可运行的 Vue 页面代码。可以复制去 IDE 对照，但只能粘回 TODO 挖空处，其它位置或整页粘回会被拦截。"></textarea>
                     </div>
+
+                    <div class="code-tools">
+                        <button class="code-tool-btn ai" :disabled="aiBusy" @click="aiCompleteOne">
+                            {{ aiBusy ? '补全中…' : '✨ AI 补全这一处' }}
+                        </button>
+                        <button class="code-tool-btn diag" :class="{ warn: diagList.length > 0 }" @click="diagOpen = !diagOpen">
+                            {{ diagList.length ? '⚠ ' + diagList.length + ' 个问题' : '✓ 没发现语法问题' }}
+                        </button>
+                    </div>
+                    <div class="code-diag-list" v-show="diagOpen && diagList.length">
+                        <div class="code-diag-item" v-for="(d, i) in diagList" :key="i" @click="jumpToLine(d.line)">
+                            <span class="code-diag-line">{{ d.line ? '第 ' + d.line + ' 行' : '运行' }}</span>
+                            <span class="code-diag-msg">{{ d.message }}</span>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="work-body" v-show="tab === 'preview'" style="padding:8px;">
@@ -295,6 +310,7 @@
 </div>
 
 <script src="/vue.global.js"></script>
+<script src="/js/diagnostics.js"></script>
 <script type="module" src="/js/levels.js"></script>
 <script type="module" src="/js/runner.js"></script>
 <script type="module" src="/js/track.js"></script>
