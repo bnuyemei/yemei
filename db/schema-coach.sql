@@ -267,6 +267,7 @@ CREATE TABLE IF NOT EXISTS wrong_questions (
   wrong_count      int NOT NULL DEFAULT 1,
   streak           int NOT NULL DEFAULT 0,
   status           varchar(12) NOT NULL DEFAULT 'active',
+  source           varchar(10) NOT NULL DEFAULT 'wrong',
   last_wrong_at    timestamptz,
   last_practice_at timestamptz,
   removed_at       timestamptz,
@@ -274,6 +275,8 @@ CREATE TABLE IF NOT EXISTS wrong_questions (
   updated_at       timestamptz NOT NULL DEFAULT now(),
   UNIQUE (student_id, section_id, qid)
 );
+-- 已有表补列（可重复执行）：题目来源 wrong=答错自动入库 / manual=学生自主加入
+ALTER TABLE wrong_questions ADD COLUMN IF NOT EXISTS source varchar(10) NOT NULL DEFAULT 'wrong';
 CREATE INDEX IF NOT EXISTS idx_wrong_student ON wrong_questions(student_id, status, section_id);
 ALTER TABLE wrong_questions DISABLE ROW LEVEL SECURITY;
 
