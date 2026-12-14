@@ -324,9 +324,10 @@ async function boot() {
 
     document.getElementById('switchBtn').addEventListener('click', switchAccount);
 
-    // 反馈问卷入口：本地留痕显示「已填写」，但仍允许再次进入填写
+    // 反馈问卷入口：按当前学生账号记录，避免同一浏览器换账号误显示「已填」
     const surveyBtn = document.getElementById('surveyBtn');
-    if (surveyBtn && localStorage.getItem('wb_survey_done') === '1') {
+    const surveyDoneKey = 'wb_survey_done_' + (student && student.id ? student.id : 'anon');
+    if (surveyBtn && localStorage.getItem(surveyDoneKey) === '1') {
         surveyBtn.textContent = '✓ 已填问卷';
         surveyBtn.style.background = '#E4F4EF';
         surveyBtn.style.color = '#3E8F83';

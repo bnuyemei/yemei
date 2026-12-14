@@ -57,9 +57,12 @@
 </div>
 
 <script>
-/* 已填过问卷就不再置顶提示，仍可从右上角入口重填 */
+/* 已填过问卷就不再置顶提示；按学生账号记录，换账号不会串 */
 (function () {
-    if (localStorage.getItem('wb_survey_done') === '1') {
+    var stu = null;
+    try { stu = JSON.parse(localStorage.getItem('wb_student') || 'null'); } catch (e) { stu = null; }
+    var key = 'wb_survey_done_' + (stu && stu.id ? stu.id : 'anon');
+    if (localStorage.getItem(key) === '1') {
         var banner = document.getElementById('surveyBanner');
         if (banner) banner.style.display = 'none';
     }

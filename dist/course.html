@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>课程地图 · AI协同前端框架开发实战</title>
-  <script type="module" crossorigin src="/assets/course-D3_uxJ4m.js"></script>
+  <script type="module" crossorigin src="/assets/course-BkFqzkV0.js"></script>
   <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-B5Qt9EMX.js">
   <link rel="modulepreload" crossorigin href="/assets/track-QNYwSziz.js">
   <link rel="modulepreload" crossorigin href="/assets/fab-drag-DYyxxy4e.js">
@@ -62,9 +62,12 @@
 </div>
 
 <script>
-/* 已填过问卷就不再置顶提示，仍可从右上角入口重填 */
+/* 已填过问卷就不再置顶提示；按学生账号记录，换账号不会串 */
 (function () {
-    if (localStorage.getItem('wb_survey_done') === '1') {
+    var stu = null;
+    try { stu = JSON.parse(localStorage.getItem('wb_student') || 'null'); } catch (e) { stu = null; }
+    var key = 'wb_survey_done_' + (stu && stu.id ? stu.id : 'anon');
+    if (localStorage.getItem(key) === '1') {
         var banner = document.getElementById('surveyBanner');
         if (banner) banner.style.display = 'none';
     }
