@@ -150,10 +150,13 @@
         var payload = { studentId: stuId(), page: curCfg.key, question: q, context: null };
         try { if (curCfg.getContext) payload.context = curCfg.getContext() || null; } catch (e) { }
 
-        // 教师页走口令认证；学生页走 studentId + 每日配额
+        // 教师页走会话 token 认证；学生页走 studentId + 每日配额
         var headers = { 'Content-Type': 'application/json' };
         if (curCfg.teacherMode) {
-            try { headers['x-teacher-pwd'] = sessionStorage.getItem('teacherPwd') || ''; } catch (e) { }
+            try {
+                var tk = sessionStorage.getItem('teacherToken') || '';
+                if (tk) headers['x-teacher-token'] = tk;
+            } catch (e) { }
         }
 
         function finish(reply, source, quotaLeft) {

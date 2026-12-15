@@ -846,7 +846,6 @@
 <script type="module" src="js/fab-drag.js"></script>
 <script type="module" src="js/page-coach.js"></script>
 <script type="module">
-var pwd = sessionStorage.getItem('teacherPwd') || '';
 var token = sessionStorage.getItem('teacherToken') || '';
 var teacherName = sessionStorage.getItem('teacherName') || '';
 var $ = function (id) { return document.getElementById(id); };
@@ -1018,7 +1017,7 @@ function askAlert(msg, opt) {
 }
 
 function headers() {
-    var h = { 'Content-Type': 'application/json', 'x-teacher-pwd': pwd };
+    var h = { 'Content-Type': 'application/json' };
     if (token) h['x-teacher-token'] = token;
     return h;
 }
@@ -1071,10 +1070,9 @@ $('gateBtn').onclick = async function () {
         body: JSON.stringify({ pwd: p })
     }).then(function (x) { return x.json(); });
     if (r.ok) {
-        pwd = p;
         token = r.token || '';
         teacherName = $('gateName').value.trim();
-        sessionStorage.setItem('teacherPwd', p);
+        sessionStorage.removeItem('teacherPwd');
         sessionStorage.setItem('teacherToken', token);
         sessionStorage.setItem('teacherName', teacherName);
         showMain();
@@ -1087,7 +1085,6 @@ $('logoutBtn').onclick = function () {
     sessionStorage.removeItem('teacherPwd');
     sessionStorage.removeItem('teacherToken');
     sessionStorage.removeItem('teacherName');
-    pwd = '';
     token = '';
     teacherName = '';
     showGate();
@@ -3016,7 +3013,7 @@ function openEthicsEditor(m, gen) {
             });
             var resp = await fetch('/api/teacher/ethics/media', {
                 method: 'POST',
-                headers: { 'Content-Type': 'text/plain', 'x-teacher-pwd': pwd, 'x-teacher-token': token },
+                headers: { 'Content-Type': 'text/plain', 'x-teacher-token': token },
                 body: JSON.stringify({ fileName: f.name, mime: f.type, dataUrl: dataUrl })
             });
             var r = await resp.json();
@@ -3244,7 +3241,7 @@ function openEthicsEditor(m, gen) {
 
 /* ---------- 导出 ---------- */
 $('exportBtn').onclick = async function () {
-    var res = await fetch('/api/teacher/export.csv', { headers: { 'x-teacher-pwd': pwd, 'x-teacher-token': token } });
+    var res = await fetch('/api/teacher/export.csv', { headers: { 'x-teacher-token': token } });
     if (!res.ok) { askAlert('导出失败，口令可能已失效'); return; }
     var blob = await res.blob();
     var a = document.createElement('a');
@@ -3494,7 +3491,7 @@ $('surveyQuery').onclick = loadSurvey;
 $('surveyTypeSel').onchange = loadSurvey;
 $('surveyExport').onclick = async function () {
     var stype = $('surveyTypeSel') ? $('surveyTypeSel').value : 'platform';
-    var res = await fetch('/api/teacher/survey/export.csv?type=' + stype, { headers: { 'x-teacher-pwd': pwd, 'x-teacher-token': token } });
+    var res = await fetch('/api/teacher/survey/export.csv?type=' + stype, { headers: { 'x-teacher-token': token } });
     if (!res.ok) { askAlert('导出失败，口令可能已失效'); return; }
     var blob = await res.blob();
     var a = document.createElement('a');
@@ -3508,7 +3505,7 @@ $('surveyExport').onclick = async function () {
 $('refreshBtn').onclick = loadAll;
 
 /* ---------- 启动 ---------- */
-if (pwd) {
+if (token) {
     api('/api/teacher/llm').then(function (r) {
         if (r.ok) showMain(); else showGate();
     });

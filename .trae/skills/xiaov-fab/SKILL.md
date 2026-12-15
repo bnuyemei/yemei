@@ -53,7 +53,7 @@ window.PAGE_COACH = {
 ```
 
 - `theme: 'red'` 仅思政页使用。
-- `teacherMode: true` 表示教师端：请求带头 `x-teacher-pwd`（取自 `sessionStorage.teacherPwd`），不占学生配额。
+- `teacherMode: true` 表示教师端：请求带头 `x-teacher-token`（取自 `sessionStorage.teacherToken`），不占学生配额；服务端不再在浏览器保存明文教师口令。
 - 页面上下文不要通过全局变量互相污染：每个页面暴露一个独立命名的 `window.__<page>CoachContext` 函数，组件在提问时调用。
 - 仅供预设问答、不调用大模型时，省略 `freeChat`。
 

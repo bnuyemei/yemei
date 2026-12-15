@@ -1424,7 +1424,8 @@
                 }
                 const r = await postJSON('/api/teacher/login', { pwd: pwdText });
                 if (r.ok) {
-                    sessionStorage.setItem('teacherPwd', pwdText);
+                    sessionStorage.removeItem('teacherPwd');
+                    sessionStorage.setItem('teacherToken', r.token || '');
                     location.href = '/teacher';
                 } else {
                     teacherErr.value = r.message || '口令不正确';

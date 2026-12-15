@@ -18,8 +18,18 @@ const studentPwd = require('./lib/student-pwd');
 
 /* ==================== 可修改的配置区 ==================== */
 
-// 教师口令：必须由环境变量 TEACHER_PWD 提供；没配置时教师端直接禁用，杜绝默认口令 123456
-const TEACHER_PWD = process.env.TEACHER_PWD || '';
+// 教师口令：优先读环境变量 TEACHER_PWD_HASH（scrypt 哈希，不存明文）；
+// 兼容旧变量 TEACHER_PWD（若仍填明文则按明文比对，建议尽快改为哈希）。没配置时教师端禁用
+const TEACHER_PWD_RAW = String(process.env.TEACHER_PWD_HASH || process.env.TEACHER_PWD || '').trim();
+function teacherPwdConfigured() {
+    return !!TEACHER_PWD_RAW;
+}
+function checkTeacherPwd(input) {
+    const v = String(input || '').trim();
+    if (!TEACHER_PWD_RAW || !v) return false;
+    if (TEACHER_PWD_RAW.indexOf('scrypt$') === 0) return studentPwd.verifySync(v, TEACHER_PWD_RAW);
+    return v === TEACHER_PWD_RAW;
+}
 
 
 /* ==================== 数据库 ==================== */
@@ -2477,7 +2487,8 @@ app.post('/api/coach/chat', ah(async (req, res) => {
     // 教师页：口令认证，不占学生配额；学生页：登录 + 每日配额
     let stu = null;
     if (isTeacher) {
-        if (String(req.headers['x-teacher-pwd'] || '') !== TEACHER_PWD) {
+        const tk = String(req.headers['x-teacher-token'] || '');
+        if (!teacherTokenValid(tk) && !checkTeacherPwd(req.headers['x-teacher-pwd'] || '')) {
             return res.status(401).json({ ok: false, message: '口令不正确' });
         }
     } else {
@@ -3262,29 +3273,33 @@ app.use('/api/teacher', (req, res, next) => {
 const TEACHER_TOKENS = new Map(); // token -> expiresAt
 const TEACHER_TTL = 12 * 60 * 60 * 1000; // 12 小时有效
 
+function teacherTokenValid(token) {
+    const t = String(token || '');
+    if (!t) return false;
+    const exp = TEACHER_TOKENS.get(t);
+    if (exp && exp > Date.now()) return true;
+    if (exp && exp <= Date.now()) TEACHER_TOKENS.delete(t); // 过期清掉
+    return false;
+}
+
 function checkTeacher(req, res, next) {
     // 没配置教师口令时教师端整体禁用，避免空口令被人绕过
-    if (!TEACHER_PWD) {
-        return res.status(503).json({ ok: false, message: '服务端未配置教师口令（TEACHER_PWD），教师端已禁用' });
+    if (!teacherPwdConfigured()) {
+        return res.status(503).json({ ok: false, message: '服务端未配置教师口令（TEACHER_PWD_HASH），教师端已禁用' });
     }
-    const token = String(req.headers['x-teacher-token'] || '');
-    if (token) {
-        const exp = TEACHER_TOKENS.get(token);
-        if (exp && exp > Date.now()) return next();
-        if (exp && exp <= Date.now()) TEACHER_TOKENS.delete(token); // 过期清掉
-    }
-    // 过渡兜底：仍接受口令头，便于前端逐步切换到 token
-    if (String(req.headers['x-teacher-pwd'] || '') !== TEACHER_PWD) {
+    if (teacherTokenValid(req.headers['x-teacher-token'])) return next();
+    // 过渡兜底：仍接受口令头（服务端只比对哈希）
+    if (!checkTeacherPwd(req.headers['x-teacher-pwd'] || '')) {
         return res.status(401).json({ ok: false, message: '口令不正确' });
     }
     next();
 }
 
 app.post('/api/teacher/login', (req, res) => {
-    if (!TEACHER_PWD) {
-        return res.status(503).json({ ok: false, message: '服务端未配置教师口令（TEACHER_PWD），教师端已禁用' });
+    if (!teacherPwdConfigured()) {
+        return res.status(503).json({ ok: false, message: '服务端未配置教师口令（TEACHER_PWD_HASH），教师端已禁用' });
     }
-    if (String(req.body.pwd || '') !== TEACHER_PWD) {
+    if (!checkTeacherPwd(req.body.pwd)) {
         const attemptedPwd = String(req.body.pwd || '').slice(0, 100);
         writeAudit('teacher_login_fail', [], { ua: String(req.headers['user-agent'] || '').slice(0, 120), pwd: attemptedPwd }, req);
         writeSecurity('teacher_login_fail', req, { pwd: attemptedPwd });
@@ -6202,7 +6217,7 @@ async function start() {
         console.log('  监听：' + HOST + ':' + PORT);
         console.log('  学生端：http://localhost:' + PORT);
         console.log('  教师端：http://localhost:' + PORT + '/teacher   ' +
-            (TEACHER_PWD ? '口令：已配置（环境变量 TEACHER_PWD）' : '⚠ 未配置 TEACHER_PWD，教师端已禁用'));
+            (teacherPwdConfigured() ? '口令：已配置（哈希校验）' : '⚠ 未配置 TEACHER_PWD_HASH，教师端已禁用'));
         console.log('  数据库：Supabase（' + db.source() + '）');
         if (!db.configured()) console.log('  ⚠ 未配置 Supabase 环境变量，接口将返回 503');
         console.log('');
