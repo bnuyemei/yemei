@@ -85,9 +85,9 @@ async function mustStudent(id, opts) {
     return row;
 }
 
-/* 是否仍在使用初始密码（学号后六位）：需要强制修改密码 */
+/* 是否需要教师重置密码（未哈希的旧明文，或哈希标记为初始密码 d） */
 function studentMustChangePwd(row) {
-    return studentPwd.isDefault(row && row.pwd, row && row.stu_no);
+    return studentPwd.isDefault(row && row.pwd);
 }
 
 /* ---------- 学生软删除 ----------
@@ -992,18 +992,15 @@ app.post('/api/login', ah(async (req, res) => {
     if (row.status && row.status !== 'active') {
         return res.status(403).json({ ok: false, message: '该学号已被教师移出名单，如需恢复请联系老师' });
     }
-    // 明文比对；老数据密码为空时按默认密码（学号后六位）校验
-    if (!studentPwd.match(pwd, row.pwd, stuNo)) {
-        writeSecurity('login_pwd_fail', req, { stuNo: stuNo });
-        return res.status(401).json({ ok: false, message: '学号或密码不正确' });
-    }
-    // 仍在使用初始密码（学号后六位）的账号禁止登录，避免被人用默认密码冒用/抢先改密，等教师后台统一重置后再登录
+    // 尚未重置为随机密码（旧明文或初始密码）的账号禁止登录，等教师后台一键重置后再登录
     if (studentMustChangePwd(row)) {
         writeSecurity('login_default_pwd_blocked', req, { stuNo: stuNo });
-        return res.status(403).json({ ok: false, message: '你的账号仍在使用初始密码，已暂停登录。请联系老师在后台重置密码后再登录' });
+        return res.status(403).json({ ok: false, message: '你的账号尚未重置密码，请联系老师在后台重置后再登录' });
     }
-    if (!row.pwd) {
-        await db.update('students', { pwd: studentPwd.defaultPassword(stuNo) }, { id: row.id }).catch(function () {});
+    // 哈希比对（不再接受明文存储的旧密码）
+    if (!(await studentPwd.match(pwd, row.pwd))) {
+        writeSecurity('login_pwd_fail', req, { stuNo: stuNo });
+        return res.status(401).json({ ok: false, message: '学号或密码不正确' });
     }
     writeSecurity('login_ok', req, { stuNo: stuNo, studentId: row.id });
     res.json({ ok: true, student: studentPublic(row), progress: await buildProgress(row.id) });
@@ -1022,11 +1019,11 @@ app.post('/api/student/change-pwd', ah(async (req, res) => {
     if (row.status && row.status !== 'active') {
         return res.status(403).json({ ok: false, message: '该学号已被教师移出名单，如需恢复请联系老师' });
     }
-    // 初始密码账号不允许自助改密，必须由教师在后台统一重置为随机密码，防止攻击者用默认密码抢先批量改密
+    // 尚未重置密码的账号不允许自助改密，必须由教师在后台统一重置为随机密码
     if (studentMustChangePwd(row)) {
-        return res.status(403).json({ ok: false, message: '初始密码账号不能自助改密，请联系老师在后台重置密码' });
+        return res.status(403).json({ ok: false, message: '账号尚未重置密码，不能自助改密，请联系老师在后台重置' });
     }
-    if (!studentPwd.match(oldPwd, row.pwd, row.stu_no)) {
+    if (!(await studentPwd.match(oldPwd, row.pwd))) {
         return res.status(401).json({ ok: false, message: '当前密码不正确' });
     }
     if (newPwd.length < 6 || newPwd.length > 20) {
@@ -1038,8 +1035,9 @@ app.post('/api/student/change-pwd', ah(async (req, res) => {
     if (newPwd === oldPwd) {
         return res.status(400).json({ ok: false, message: '新密码不能与当前密码相同' });
     }
-    await db.update('students', { pwd: newPwd }, { id: row.id });
-    row.pwd = newPwd;
+    const newHash = await studentPwd.hash(newPwd, false);
+    await db.update('students', { pwd: newHash }, { id: row.id });
+    row.pwd = newHash;
     writeSecurity('student_change_pwd', req, { stuNo: row.stu_no, studentId: row.id });
     res.json({ ok: true, student: studentPublic(row) });
 }));
@@ -4810,7 +4808,7 @@ app.post('/api/teacher/students', checkTeacher, ah(async (req, res) => {
         }
         const rows = await db.insert('students', {
             stu_no: stuNo, name: name, class_name: className, created_at: now(),
-            pwd: studentPwd.defaultPassword(stuNo)
+            pwd: await studentPwd.hash(studentPwd.defaultPassword(stuNo), true)
         });
         if (rows[0]) { byNo[stuNo] = rows[0]; added.push(rows[0]); }
     }
@@ -4852,7 +4850,7 @@ app.post('/api/teacher/students/delete', checkTeacher, ah(async (req, res) => {
     res.json({ ok: true, archived: archived, deleted: archived, skipped: ids.length - archived });
 }));
 
-// 教师一键重置：把所有仍在使用初始密码（学号后六位）的在读学生改为随机密码，返回名单供教师分发
+// 教师一键重置：把所有尚未重置密码（初始密码或旧明文）的在读学生改为随机密码，库里只存哈希，明文仅返回供教师导出分发
 function randomStudentPwd(used) {
     const chars = 'abcdefghjkmnpqrstuvwxyz23456789';
     let s = '';
@@ -4866,10 +4864,10 @@ function randomStudentPwd(used) {
 app.post('/api/teacher/students/reset-default-pwd', checkTeacher, ah(async (req, res) => {
     const all = await db.selectAll('students', { select: 'id,stu_no,name,class_name,status,pwd' });
     const targets = all.filter(function (s) {
-        return (!s.status || s.status === 'active') && studentPwd.isDefault(s.pwd, s.stu_no);
+        return (!s.status || s.status === 'active') && studentPwd.isDefault(s.pwd);
     });
     if (!targets.length) {
-        return res.json({ ok: true, count: 0, failed: 0, list: [], message: '没有仍在使用初始密码的在读学生' });
+        return res.json({ ok: true, count: 0, failed: 0, list: [], message: '没有仍需重置密码的在读学生' });
     }
     const used = new Set();
     const list = [];
@@ -4880,7 +4878,8 @@ app.post('/api/teacher/students/reset-default-pwd', checkTeacher, ah(async (req,
         const results = await Promise.all(part.map(async function (s) {
             const newPwd = randomStudentPwd(used);
             try {
-                await db.update('students', { pwd: newPwd }, { id: s.id });
+                // 库里只存哈希，明文 newPwd 仅返回给教师导出分发
+                await db.update('students', { pwd: await studentPwd.hash(newPwd, false) }, { id: s.id });
                 return { id: s.id, stuNo: s.stu_no, name: s.name, className: s.class_name || '', newPwd: newPwd };
             } catch (e) {
                 return null;

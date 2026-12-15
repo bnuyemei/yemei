@@ -440,7 +440,7 @@
 @keyframes askFade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes askIn { from { opacity: 0; transform: translateY(8px) scale(.97); } to { opacity: 1; transform: none; } }
 </style>
-  <script type="module" crossorigin src="/assets/teacher-B0uNxzQG.js"></script>
+  <script type="module" crossorigin src="/assets/teacher-DUJ4p8Lw.js"></script>
   <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-B5Qt9EMX.js">
   <link rel="modulepreload" crossorigin href="/assets/survey-schema-CEQnzD_z.js">
   <link rel="modulepreload" crossorigin href="/assets/fab-drag-DYyxxy4e.js">
@@ -746,11 +746,11 @@
             <button class="btn ghost" id="stuSearch">查询</button>
             <button class="btn" id="stuDelBtn" style="display:none;background:#C9705B;border-color:#B85E4A;color:#fff;">移出选中</button>
             <button class="btn" id="stuRestoreBtn" style="display:none;background:#4C7A6C;border-color:#3F6A5E;color:#fff;">恢复选中</button>
-            <button class="btn" id="stuResetPwdBtn" title="把所有仍在用初始密码（学号后六位）的在读学生改为随机密码" style="background:#B8863B;border-color:#A6762F;color:#fff;">一键重置默认密码</button>
+            <button class="btn" id="stuResetPwdBtn" title="把所有尚未重置密码的在读学生改为随机密码（库里只存哈希），并导出新密码文件" style="background:#B8863B;border-color:#A6762F;color:#fff;">一键重置密码</button>
             <span class="msg-line" id="stuMsg" style="margin:0;"></span>
         </div>
         <div class="tools" style="align-items:flex-start;">
-            <textarea id="stuAddText" placeholder="名单制登录：只有名单里的学生才能登录，登录用学号+密码，默认密码为学号后六位。每行一个，格式：学号,姓名,班级（班级可省略）" style="flex:1;min-width:320px;height:62px;padding:8px 10px;border:1px solid #D9E1DE;border-radius:6px;font-size:13px;font-family:inherit;"></textarea>
+            <textarea id="stuAddText" placeholder="名单制登录：只有名单里的学生才能登录，登录用学号+密码。每行一个，格式：学号,姓名,班级（班级可省略）。新加入的学生需点「一键重置密码」生成随机密码后分发" style="flex:1;min-width:320px;height:62px;padding:8px 10px;border:1px solid #D9E1DE;border-radius:6px;font-size:13px;font-family:inherit;"></textarea>
             <button class="btn" id="stuAddBtn">添加名单</button>
         </div>
         <div id="stuResetPanel" style="display:none;margin:10px 0 14px;padding:12px 14px;border:1px solid #EADFC4;background:#FFFBF0;border-radius:8px;">

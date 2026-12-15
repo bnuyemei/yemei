@@ -11,6 +11,7 @@ _ark_gen_tmp.js
 *.bak
 
 # 本地素材与工具运行产物（体积大/非代码，不纳入仓库）
+release/知行智学-学生新密码-*.csv
 操作视频/
 .workbuddy/
 .slidep/
