@@ -1107,19 +1107,41 @@ app.post('/api/train/round', ah(async (req, res) => {
     res.json({ ok: true });
 }));
 
-/** 本轮提示的最高级别：只统计最近一次「重新来过」之后的提示；没有轮次记录时统计全部历史 */
-async function maxHintLevel(studentId, sectionId, moduleNo, since) {
-    const query = {
+/** 本轮提示与 AI 补全统计：只统计最近一次「重新来过」之后的记录；没有轮次记录时统计全部历史。
+ *  AI 补全日志的 origin 记为 ai:挖空字母，单独按使用次数和被 AI 补过的挖空统计，不计入提示级别 */
+async function roundSupportStats(studentId, sectionId, moduleNo, since) {
+    const base = {
         student_id: 'eq.' + Number(studentId),
         section_id: 'eq.' + sectionId,
-        module_no: 'eq.' + Number(moduleNo),
-        select: 'level',
-        order: 'level.desc',
-        limit: 1
+        module_no: 'eq.' + Number(moduleNo)
     };
-    if (since) query.created_at = 'gt.' + since;
-    const rows = await db.select('hint_logs', query);
-    return (rows[0] && rows[0].level) || 0;
+    if (since) base.created_at = 'gt.' + since;
+
+    let rows;
+    try {
+        rows = await db.select('hint_logs', Object.assign({ select: 'level,origin' }, base));
+    } catch (e) {
+        // 旧库还没执行 origin 列迁移时，只能按提示级别统计，AI 补全无法区分
+        rows = await db.select('hint_logs', Object.assign({ select: 'level' }, base));
+    }
+
+    let hintsLevel = 0;
+    let aiUses = 0;
+    const aiHoles = {};
+    for (const r of rows) {
+        const origin = String(r.origin || '');
+        if (origin === 'ai' || origin.indexOf('ai:') === 0) {
+            aiUses += 1;
+            if (origin.indexOf('ai:') === 0) {
+                const k = origin.slice(3).toUpperCase();
+                if (/^[A-Z]$/.test(k)) aiHoles[k] = 1;
+            }
+            continue;
+        }
+        const lv = Number(r.level) || 0;
+        if (lv > hintsLevel) hintsLevel = lv;
+    }
+    return { hintsLevel: hintsLevel, aiUses: aiUses, aiHoles: Object.keys(aiHoles).length };
 }
 
 /** 最近一次重刷轮次的开始时间；没有记录（或表未建）时返回空串 */
@@ -1172,13 +1194,18 @@ app.post('/api/submit', ah(async (req, res) => {
     }
 
     const passed = b.passed ? 1 : 0;
-    // 星级封顶只看本轮（最近一次「重新来过」之后）用过的最高提示：
+    // 星级封顶只看本轮（最近一次「重新来过」之后）用过的最高提示与 AI 补全：
     // 重刷一次就重新计算，学生不靠提示独立写出来，照样能拿满星
     const roundStart = await lastRoundStart(stu.id, sectionId, moduleNo);
-    const hintsLevel = await maxHintLevel(stu.id, sectionId, moduleNo, roundStart);
+    const support = await roundSupportStats(stu.id, sectionId, moduleNo, roundStart);
+    const hintsLevel = support.hintsLevel;
+    const holeTotal = Math.max(0, Math.min(20, parseInt(b.holeTotal, 10) || 0));
+    const allByAi = holeTotal > 0 && support.aiHoles >= holeTotal;
     let stars = 0;
     if (passed) {
-        stars = hintsLevel >= 3 ? 1 : (hintsLevel === 2 ? 2 : 3);
+        const hintCap = hintsLevel >= 3 ? 1 : (hintsLevel === 2 ? 2 : 3);
+        // 全部代码挖空都用 AI 补齐：本关 0 星；否则每用一次 AI 补齐降一星
+        stars = allByAi ? 0 : Math.max(0, hintCap - support.aiUses);
     }
 
     const prevAttempts = await db.count('attempts', {
@@ -2321,12 +2348,12 @@ app.post('/api/train/complete', ah(async (req, res) => {
     }
     if (!out) return res.status(502).json({ ok: false, message: 'AI 这次没给出能用的代码，稍后再试或自己写一下' });
 
-    // 还剩一处理空以上：本次只补一处，封顶 2 星；补的是最后一处空：封顶 1 星
+    // 还剩一处以上：本次只补一处；补的是最后一处空也按 AI 补齐次数计星
     const level = emptyBefore > 1 ? 2 : 3;
     try {
         await db.insert('hint_logs', {
             student_id: stu.id, section_id: sectionId, module_no: moduleNo,
-            level: level, origin: 'ai', created_at: now()
+            level: level, origin: 'ai:' + holeKey, created_at: now()
         });
     } catch (e) {
         await db.insert('hint_logs', {

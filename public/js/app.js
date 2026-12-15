@@ -1207,6 +1207,15 @@
                 return out.sort(function (a, b) { return a.start - b.start; });
             }
 
+            /** 本关一共有几处挖空（按原始模板里的 TODO 字母去重统计） */
+            function holeKeyCount(template) {
+                const keys = {};
+                const re = /TODO_([A-Z])(?![A-Z_])/g;
+                let m;
+                while ((m = re.exec(String(template || ''))) !== null) keys[m[1]] = 1;
+                return Object.keys(keys).length;
+            }
+
             async function aiCompleteOne() {
                 if (aiBusy.value) return;
                 if (!student.value || !student.value.id) { toast('请先登录'); return; }
@@ -1307,6 +1316,7 @@
                             passed: result.passed,
                             codeA: codeA.value,
                             codeB: codeB.value,
+                            holeTotal: holeKeyCount(lv.codeTemplate),
                             resultDetail: { checks: result.checks, cases: result.cases },
                             failReason: result.failReason || '',
                             dwellMs: dwellMs
