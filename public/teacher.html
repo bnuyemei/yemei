@@ -1027,8 +1027,23 @@ async function api(url, opt) {
     var options = opt || {};
     options.headers = headers();
     options.cache = 'no-store';
-    var r = await fetch(url, options);
-    return await r.json();
+    try {
+        var r = await fetch(url, options);
+        var ct = r.headers.get('content-type') || '';
+        if (ct.indexOf('application/json') >= 0) {
+            var data = await r.json();
+            if (data && typeof data === 'object' && typeof data.ok === 'undefined') data.ok = r.ok;
+            return data;
+        }
+        return {
+            ok: false,
+            message: r.status === 404
+                ? '接口不存在（本机服务可能还是旧版本，请重启 node server.js 后再试）'
+                : '服务返回异常（状态码 ' + r.status + '）'
+        };
+    } catch (e) {
+        return { ok: false, message: '请求失败：' + ((e && e.message) ? e.message : '请稍后再试') };
+    }
 }
 
 /* ---------- 口令 ---------- */
@@ -1556,9 +1571,14 @@ $('stuResetPwdBtn').onclick = async function () {
         { title: '一键重置默认密码', okText: '确认重置' });
     if (!okR) return;
     $('stuResetPwdBtn').disabled = true;
+    $('stuMsg').textContent = '正在重置，请稍候…';
     var r = await api('/api/teacher/students/reset-default-pwd', { method: 'POST' });
     $('stuResetPwdBtn').disabled = false;
-    if (!r.ok) { $('stuMsg').textContent = r.message || '重置失败'; return; }
+    if (!r.ok) {
+        $('stuMsg').textContent = r.message || '重置失败';
+        await askAlert(r.message || '重置失败，请稍后再试', { title: '重置失败' });
+        return;
+    }
     if (!r.count) {
         $('stuMsg').textContent = r.message || '没有仍在使用初始密码的在读学生';
         $('stuResetPanel').style.display = 'none';
