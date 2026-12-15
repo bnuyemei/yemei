@@ -295,7 +295,8 @@
             // 按 section 取关卡组：LEVELS_BY_SECTION 不存在时回退到 window.LEVELS（旧版本兼容）
             const allLevels = (window.LEVELS_BY_SECTION && window.LEVELS_BY_SECTION[SECTION_ID]) || window.LEVELS || [];
             const coachSvg = COACH_SVG;
-            document.title = '助训 · ' + SECTION_UI_CUR.name + '编码闯关';
+            // 只有助训页才覆盖标题，登录页保持「知行智学」
+            if (isTrainPage) document.title = '助训 · ' + SECTION_UI_CUR.name + '编码闯关';
 
             /* ---------- 登录 ---------- */
             const student = ref(null);
