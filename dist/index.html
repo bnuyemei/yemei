@@ -4,11 +4,11 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>知行智学</title>
-  <script type="module" crossorigin src="/assets/index-C_OQnOYz.js"></script>
+  <script type="module" crossorigin src="/assets/index-Dr7k6V2g.js"></script>
   <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-B5Qt9EMX.js">
   <link rel="modulepreload" crossorigin href="/assets/runner-DTT8u_2u.js">
   <link rel="modulepreload" crossorigin href="/assets/track-QNYwSziz.js">
-  <link rel="stylesheet" crossorigin href="/assets/main-CaTZ0Pnw.css">
+  <link rel="stylesheet" crossorigin href="/assets/main-aUGmMkoi.css">
 </head>
 <body>
 <div id="app" v-cloak>
@@ -32,6 +32,23 @@
             <div class="err">{{ loginErr }}</div>
             <div style="text-align:right;">
                 <button class="link-btn" @click="teacherOpen = true">教师入口</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 初始密码强制修改弹框：不改密不能进入系统 -->
+    <div v-if="forcePwd.open" class="mask">
+        <div class="dialog">
+            <h3>请先修改初始密码</h3>
+            <p>检测到你的密码仍是学号后六位（初始密码）。为了账号安全，必须修改密码后才能进入系统。</p>
+            <div class="pwd-form">
+                <input v-model="forcePwd.newPwd" type="password" placeholder="新密码（6~20位）" autocomplete="new-password" />
+                <input v-model="forcePwd.confirm" type="password" placeholder="再次输入新密码" autocomplete="new-password" @keyup.enter="submitForcePwd" />
+            </div>
+            <div class="msg-err">{{ forcePwd.err }}</div>
+            <div class="acts">
+                <button class="btn line" @click="cancelForcePwd">返回登录</button>
+                <button class="btn primary" :disabled="forcePwd.saving" @click="submitForcePwd">{{ forcePwd.saving ? '提交中…' : '确认修改并进入' }}</button>
             </div>
         </div>
     </div>

@@ -72,7 +72,7 @@ async function ensureSettingDefaults() {
 }
 
 
-async function mustStudent(id) {
+async function mustStudent(id, opts) {
     const sid = Number(id);
     if (!sid) return null;
     const rows = await db.select('students', { id: 'eq.' + sid, limit: 1 });
@@ -80,7 +80,14 @@ async function mustStudent(id) {
     if (!row) return null;
     // 已移出（归档）的学生不能继续使用平台，等同于不存在
     if (row.status && row.status !== 'active') return null;
+    // 仍在使用初始密码（学号后六位）的学生在校内先改密，未改密前拦截所有学生端操作
+    if (!(opts && opts.allowDefaultPwd) && studentMustChangePwd(row)) return null;
     return row;
+}
+
+/* 是否仍在使用初始密码（学号后六位）：需要强制修改密码 */
+function studentMustChangePwd(row) {
+    return studentPwd.isDefault(row && row.pwd, row && row.stu_no);
 }
 
 /* ---------- 学生软删除 ----------
@@ -316,7 +323,10 @@ async function buildProgress(studentId) {
 }
 
 function studentPublic(row) {
-    return { id: row.id, name: row.name, stuNo: row.stu_no, className: row.class_name || '' };
+    return {
+        id: row.id, name: row.name, stuNo: row.stu_no, className: row.class_name || '',
+        mustChangePwd: studentMustChangePwd(row)
+    };
 }
 
 /* ==================== 关卡元数据（用于评语与模型提示） ==================== */
@@ -992,6 +1002,37 @@ app.post('/api/login', ah(async (req, res) => {
     }
     writeSecurity('login_ok', req, { stuNo: stuNo, studentId: row.id });
     res.json({ ok: true, student: studentPublic(row), progress: await buildProgress(row.id) });
+}));
+
+/* ---------- 学生修改密码（初始密码必须先改密才能进入系统） ---------- */
+app.post('/api/student/change-pwd', ah(async (req, res) => {
+    const b = req.body || {};
+    const sid = Number(b.studentId);
+    const oldPwd = String(b.oldPwd || '').trim();
+    const newPwd = String(b.newPwd || '').trim();
+    if (!sid) return res.status(400).json({ ok: false, message: '登录信息已失效，请重新登录' });
+    const rows = await db.select('students', { id: 'eq.' + sid, limit: 1 });
+    const row = rows[0] || null;
+    if (!row) return res.status(404).json({ ok: false, message: '学生不存在，请重新登录' });
+    if (row.status && row.status !== 'active') {
+        return res.status(403).json({ ok: false, message: '该学号已被教师移出名单，如需恢复请联系老师' });
+    }
+    if (!studentPwd.match(oldPwd, row.pwd, row.stu_no)) {
+        return res.status(401).json({ ok: false, message: '当前密码不正确' });
+    }
+    if (newPwd.length < 6 || newPwd.length > 20) {
+        return res.status(400).json({ ok: false, message: '新密码长度需为 6~20 位' });
+    }
+    if (newPwd === studentPwd.defaultPassword(row.stu_no)) {
+        return res.status(400).json({ ok: false, message: '新密码不能继续使用学号后六位' });
+    }
+    if (newPwd === oldPwd) {
+        return res.status(400).json({ ok: false, message: '新密码不能与当前密码相同' });
+    }
+    await db.update('students', { pwd: newPwd }, { id: row.id });
+    row.pwd = newPwd;
+    writeSecurity('student_change_pwd', req, { stuNo: row.stu_no, studentId: row.id });
+    res.json({ ok: true, student: studentPublic(row) });
 }));
 
 /* ---------- 学生进度 ---------- */
@@ -3161,7 +3202,10 @@ app.post('/api/survey', ah(async (req, res) => {
     const sid = Number(body.studentId);
     if (sid > 0) {
         try {
-            const s = await db.select('students', { select: 'id,stu_no,name', id: 'eq.' + sid, limit: 1 });
+            const s = await db.select('students', { select: 'id,stu_no,name,pwd', id: 'eq.' + sid, limit: 1 });
+            if (s[0] && studentMustChangePwd(s[0])) {
+                return res.status(403).json({ ok: false, message: '请先修改初始密码后再提交问卷' });
+            }
             if (s[0]) { studentId = s[0].id; stuNo = s[0].stu_no || ''; studentName = s[0].name || ''; }
         } catch (e) { /* 身份查询失败不影响交卷 */ }
     }
@@ -4211,7 +4255,7 @@ app.get('/api/teacher/overview', checkTeacher, ah(async (req, res) => {
 }));
 
 app.get('/api/teacher/student/:id', checkTeacher, ah(async (req, res) => {
-    const stu = await mustStudent(req.params.id);
+    const stu = await mustStudent(req.params.id, { allowDefaultPwd: true });
     if (!stu) return res.status(404).json({ ok: false, message: '学生不存在' });
     const [attempts, quizRows, quiz1, quiz2] = await Promise.all([
         db.select('attempts', { student_id: 'eq.' + stu.id, order: 'id.desc' }),
@@ -5511,7 +5555,7 @@ app.get('/api/learning/report', ah(async (req, res) => {
 
 /* 教师：查看某学生的学情报告（默认只读缓存，refresh=1 才现场生成） */
 app.get('/api/teacher/learning/report/:id', checkTeacher, ah(async (req, res) => {
-    const stu = await mustStudent(req.params.id);
+    const stu = await mustStudent(req.params.id, { allowDefaultPwd: true });
     if (!stu) return res.status(404).json({ ok: false, message: '学生不存在' });
     const r = await getLearningReport(stu, req.query.refresh === '1');
     res.json(Object.assign({ ok: true }, r));

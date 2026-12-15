@@ -4,12 +4,12 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>课程地图 · AI协同前端框架开发实战</title>
-  <script type="module" crossorigin src="/assets/course-BKDDnHeV.js"></script>
+  <script type="module" crossorigin src="/assets/course-DSywgvSl.js"></script>
   <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-B5Qt9EMX.js">
   <link rel="modulepreload" crossorigin href="/assets/track-QNYwSziz.js">
   <link rel="modulepreload" crossorigin href="/assets/fab-drag-DYyxxy4e.js">
   <link rel="modulepreload" crossorigin href="/assets/page-coach-D0payxeJ.js">
-  <link rel="stylesheet" crossorigin href="/assets/main-CaTZ0Pnw.css">
+  <link rel="stylesheet" crossorigin href="/assets/main-aUGmMkoi.css">
 </head>
 <body class="course-page">
 <div class="course-shell">
@@ -26,6 +26,7 @@
             <a class="link-btn" href="/learn.html" id="learnBtn" style="background:#F1EFFB;color:#6B5BD2;text-decoration:none;">🧭 学情分析</a>
             <a class="link-btn" href="/grade.html" id="myGradeBtn" style="background:#E7F4F1;color:#3E8F83;text-decoration:none;">📊 我的成绩</a>
             <a class="link-btn" href="/survey.html" id="surveyBtn" style="background:#FFF3D6;color:#8A6A1E;text-decoration:none;">📝 填写满意度问卷</a>
+            <button class="link-btn" id="changePwdBtn">修改密码</button>
             <button class="link-btn" id="switchBtn">切换账号</button>
             <a class="link-btn" href="/teacher.html">教师入口</a>
             <span class="who" id="who"></span>
@@ -59,6 +60,24 @@
         </div>
         <div class="course-projects" id="projList"></div>
     </main>
+</div>
+
+<!-- 修改密码弹框 -->
+<div class="mask" id="pwdMask" style="display:none">
+    <div class="dialog">
+        <h3>修改密码</h3>
+        <p>新密码长度 6~20 位，不能继续使用学号后六位。</p>
+        <div class="pwd-form">
+            <input id="pwdOld" type="password" placeholder="当前密码" autocomplete="current-password" />
+            <input id="pwdNew" type="password" placeholder="新密码（6~20位）" autocomplete="new-password" />
+            <input id="pwdNew2" type="password" placeholder="再次输入新密码" autocomplete="new-password" />
+        </div>
+        <div class="msg-err" id="pwdMsg"></div>
+        <div class="acts">
+            <button class="btn line" id="pwdCancel">取消</button>
+            <button class="btn primary" id="pwdSave">确认修改</button>
+        </div>
+    </div>
 </div>
 
 <script>

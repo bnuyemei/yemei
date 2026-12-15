@@ -290,6 +290,78 @@ function switchAccount() {
     location.href = 'index.html';
 }
 
+/* ---------- 修改密码 ---------- */
+function initChangePwd() {
+    const btn = document.getElementById('changePwdBtn');
+    const mask = document.getElementById('pwdMask');
+    const oldEl = document.getElementById('pwdOld');
+    const newEl = document.getElementById('pwdNew');
+    const new2El = document.getElementById('pwdNew2');
+    const msg = document.getElementById('pwdMsg');
+    const cancelBtn = document.getElementById('pwdCancel');
+    const saveBtn = document.getElementById('pwdSave');
+    if (!btn || !mask) return;
+
+    function close() {
+        mask.style.display = 'none';
+        oldEl.value = '';
+        newEl.value = '';
+        new2El.value = '';
+        msg.textContent = '';
+        msg.style.color = '';
+        saveBtn.disabled = false;
+    }
+
+    btn.addEventListener('click', function () {
+        if (!student) return;
+        oldEl.value = '';
+        newEl.value = '';
+        new2El.value = '';
+        msg.textContent = '';
+        msg.style.color = '';
+        saveBtn.disabled = false;
+        mask.style.display = 'flex';
+    });
+    cancelBtn.addEventListener('click', close);
+    mask.addEventListener('click', function (e) { if (e.target === mask) close(); });
+
+    saveBtn.addEventListener('click', async function () {
+        if (!student || saveBtn.disabled) return;
+        msg.style.color = '';
+        msg.textContent = '';
+        const oldPwd = oldEl.value.trim();
+        const newPwd = newEl.value.trim();
+        if (!oldPwd) { msg.textContent = '请输入当前密码'; return; }
+        if (newPwd.length < 6 || newPwd.length > 20) { msg.textContent = '新密码长度需为 6~20 位'; return; }
+        if (newPwd !== new2El.value.trim()) { msg.textContent = '两次输入的新密码不一致'; return; }
+        if (newPwd === oldPwd) { msg.textContent = '新密码不能与当前密码相同'; return; }
+        saveBtn.disabled = true;
+        try {
+            const res = await fetch('/api/student/change-pwd', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ studentId: student.id, oldPwd: oldPwd, newPwd: newPwd })
+            });
+            const r = await res.json();
+            if (!r.ok) {
+                msg.textContent = r.message || '修改失败，请重试';
+                saveBtn.disabled = false;
+                return;
+            }
+            if (r.student) {
+                student = r.student;
+                localStorage.setItem('wb_student', JSON.stringify(r.student));
+            }
+            msg.style.color = '#3E8F83';
+            msg.textContent = '密码修改成功';
+            setTimeout(close, 900);
+        } catch (e) {
+            msg.textContent = '服务没有响应，请稍后再试';
+            saveBtn.disabled = false;
+        }
+    });
+}
+
 /* 悬浮球上下文：告诉小智学生当前在课程地图看到什么 */
 window.__courseCoachContext = function () {
     if (!student) return { page: 'course', loggedIn: false };
@@ -323,6 +395,7 @@ async function boot() {
     if (student) who.innerHTML = student.name + '<small>' + student.stuNo + '</small>';
 
     document.getElementById('switchBtn').addEventListener('click', switchAccount);
+    initChangePwd();
 
     // 反馈问卷入口：按当前学生账号记录，避免同一浏览器换账号误显示「已填」
     const surveyBtn = document.getElementById('surveyBtn');

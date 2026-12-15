@@ -38,6 +38,23 @@ try {
         </div>
     </div>
 
+    <!-- 初始密码强制修改弹框：不改密不能进入系统 -->
+    <div v-if="forcePwd.open" class="mask">
+        <div class="dialog">
+            <h3>请先修改初始密码</h3>
+            <p>检测到你的密码仍是学号后六位（初始密码）。为了账号安全，必须修改密码后才能进入系统。</p>
+            <div class="pwd-form">
+                <input v-model="forcePwd.newPwd" type="password" placeholder="新密码（6~20位）" autocomplete="new-password" />
+                <input v-model="forcePwd.confirm" type="password" placeholder="再次输入新密码" autocomplete="new-password" @keyup.enter="submitForcePwd" />
+            </div>
+            <div class="msg-err">{{ forcePwd.err }}</div>
+            <div class="acts">
+                <button class="btn line" @click="cancelForcePwd">返回登录</button>
+                <button class="btn primary" :disabled="forcePwd.saving" @click="submitForcePwd">{{ forcePwd.saving ? '提交中…' : '确认修改并进入' }}</button>
+            </div>
+        </div>
+    </div>
+
     <!-- 教师口令弹框 -->
     <div v-if="teacherOpen" class="mask" @click.self="teacherOpen = false">
         <div class="dialog">

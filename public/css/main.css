@@ -475,6 +475,7 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
     border-radius: 8px; background: #F7FCFA; outline: none;
 }
 .dialog input:focus { border-color: var(--brand); background: #fff; }
+.dialog .pwd-form input + input { margin-top: 10px; }
 .dialog .acts { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 .dialog .msg-err { color: var(--accent); font-size: 12px; min-height: 16px; margin-top: 8px; }
 .hint-option {

@@ -306,6 +306,8 @@
             const loginErr = ref('');
             const logging = ref(false);
             const canLogin = computed(() => !logging.value && loginPwd.value.trim() !== '' && loginNo.value.trim() !== '');
+            /* 仍在使用初始密码（学号后六位）的学生：登录成功后先强制改密，未改密不进入系统 */
+            const forcePwd = reactive({ open: false, studentId: 0, oldPwd: '', newPwd: '', confirm: '', err: '', saving: false });
 
             const saved = localStorage.getItem('wb_student');
             if (saved) {
@@ -1498,9 +1500,60 @@
                 }
                 student.value = r.student;
                 progress.value = r.progress;
+                if (r.student && r.student.mustChangePwd) {
+                    // 初始密码：不写入登录态，必须改密后才能进入系统
+                    forcePwd.open = true;
+                    forcePwd.studentId = r.student.id;
+                    forcePwd.oldPwd = loginPwd.value.trim();
+                    forcePwd.newPwd = '';
+                    forcePwd.confirm = '';
+                    forcePwd.err = '';
+                    forcePwd.saving = false;
+                    return;
+                }
                 localStorage.setItem('wb_student', JSON.stringify(r.student));
                 // 登录成功后先进入课程地图
                 location.href = 'course.html';
+            }
+
+            async function submitForcePwd() {
+                if (forcePwd.saving) return;
+                forcePwd.err = '';
+                const np = forcePwd.newPwd.trim();
+                if (np.length < 6 || np.length > 20) {
+                    forcePwd.err = '新密码长度需为 6~20 位';
+                    return;
+                }
+                if (np !== forcePwd.confirm.trim()) {
+                    forcePwd.err = '两次输入的新密码不一致';
+                    return;
+                }
+                if (np === forcePwd.oldPwd) {
+                    forcePwd.err = '新密码不能与当前密码相同';
+                    return;
+                }
+                forcePwd.saving = true;
+                const r = await postJSON('/api/student/change-pwd', {
+                    studentId: forcePwd.studentId,
+                    oldPwd: forcePwd.oldPwd,
+                    newPwd: np
+                });
+                forcePwd.saving = false;
+                if (!r.ok) {
+                    forcePwd.err = r.message || '修改失败，请重试';
+                    return;
+                }
+                forcePwd.open = false;
+                student.value = r.student;
+                localStorage.setItem('wb_student', JSON.stringify(r.student));
+                location.href = 'course.html';
+            }
+
+            function cancelForcePwd() {
+                forcePwd.open = false;
+                forcePwd.newPwd = '';
+                forcePwd.confirm = '';
+                forcePwd.err = '';
             }
 
             async function refreshProgress() {
@@ -1605,6 +1658,7 @@
             return {
                 allLevels, totalLevels, coachSvg, sectionUi: SECTION_UI_CUR,
                 student, loginPwd, loginNo, loginClass, loginErr, logging, canLogin, doLogin, switchAccount,
+                forcePwd, submitForcePwd, cancelForcePwd,
                 progress, currentNo, level, targetSrc, isUnlocked, levelIcon, starText, canNext,
                 trainMode, setMode, modeConfirmOpen, applyMode,
                 codeA, codeB, codeC, codeD, codeE, fullCode, previewFrame, codeFrame, previewDot, resetCode,
