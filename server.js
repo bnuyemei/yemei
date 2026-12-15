@@ -992,10 +992,15 @@ app.post('/api/login', ah(async (req, res) => {
     if (row.status && row.status !== 'active') {
         return res.status(403).json({ ok: false, message: '该学号已被教师移出名单，如需恢复请联系老师' });
     }
-    // 明文比对；老数据密码为空时按默认密码（学号后六位）校验，首次通过后写回库
+    // 明文比对；老数据密码为空时按默认密码（学号后六位）校验
     if (!studentPwd.match(pwd, row.pwd, stuNo)) {
         writeSecurity('login_pwd_fail', req, { stuNo: stuNo });
         return res.status(401).json({ ok: false, message: '学号或密码不正确' });
+    }
+    // 仍在使用初始密码（学号后六位）的账号禁止登录，避免被人用默认密码冒用/抢先改密，等教师后台统一重置后再登录
+    if (studentMustChangePwd(row)) {
+        writeSecurity('login_default_pwd_blocked', req, { stuNo: stuNo });
+        return res.status(403).json({ ok: false, message: '你的账号仍在使用初始密码，已暂停登录。请联系老师在后台重置密码后再登录' });
     }
     if (!row.pwd) {
         await db.update('students', { pwd: studentPwd.defaultPassword(stuNo) }, { id: row.id }).catch(function () {});
@@ -1016,6 +1021,10 @@ app.post('/api/student/change-pwd', ah(async (req, res) => {
     if (!row) return res.status(404).json({ ok: false, message: '学生不存在，请重新登录' });
     if (row.status && row.status !== 'active') {
         return res.status(403).json({ ok: false, message: '该学号已被教师移出名单，如需恢复请联系老师' });
+    }
+    // 初始密码账号不允许自助改密，必须由教师在后台统一重置为随机密码，防止攻击者用默认密码抢先批量改密
+    if (studentMustChangePwd(row)) {
+        return res.status(403).json({ ok: false, message: '初始密码账号不能自助改密，请联系老师在后台重置密码' });
     }
     if (!studentPwd.match(oldPwd, row.pwd, row.stu_no)) {
         return res.status(401).json({ ok: false, message: '当前密码不正确' });
@@ -4841,6 +4850,50 @@ app.post('/api/teacher/students/delete', checkTeacher, ah(async (req, res) => {
     await writeAudit('student_archive', alive, { count: archived }, req);
     writeSecurity('student_archive', req, { count: archived });
     res.json({ ok: true, archived: archived, deleted: archived, skipped: ids.length - archived });
+}));
+
+// 教师一键重置：把所有仍在使用初始密码（学号后六位）的在读学生改为随机密码，返回名单供教师分发
+function randomStudentPwd(used) {
+    const chars = 'abcdefghjkmnpqrstuvwxyz23456789';
+    let s = '';
+    do {
+        s = '';
+        for (let i = 0; i < 8; i++) s += chars[crypto.randomInt(0, chars.length)];
+    } while (used && used.has(s));
+    if (used) used.add(s);
+    return s;
+}
+app.post('/api/teacher/students/reset-default-pwd', checkTeacher, ah(async (req, res) => {
+    const all = await db.selectAll('students', { select: 'id,stu_no,name,class_name,status,pwd' });
+    const targets = all.filter(function (s) {
+        return (!s.status || s.status === 'active') && studentPwd.isDefault(s.pwd, s.stu_no);
+    });
+    if (!targets.length) {
+        return res.json({ ok: true, count: 0, failed: 0, list: [], message: '没有仍在使用初始密码的在读学生' });
+    }
+    const used = new Set();
+    const list = [];
+    let failed = 0;
+    const CHUNK = 10;
+    for (let i = 0; i < targets.length; i += CHUNK) {
+        const part = targets.slice(i, i + CHUNK);
+        const results = await Promise.all(part.map(async function (s) {
+            const newPwd = randomStudentPwd(used);
+            try {
+                await db.update('students', { pwd: newPwd }, { id: s.id });
+                return { id: s.id, stuNo: s.stu_no, name: s.name, className: s.class_name || '', newPwd: newPwd };
+            } catch (e) {
+                return null;
+            }
+        }));
+        for (const r of results) { if (r) list.push(r); else failed++; }
+    }
+    list.sort(function (a, b) {
+        return String(a.className).localeCompare(String(b.className)) || String(a.stuNo).localeCompare(String(b.stuNo));
+    });
+    await writeAudit('student_reset_pwd', list.map(function (x) { return x.id; }), { count: list.length, failed: failed }, req);
+    writeSecurity('teacher_reset_pwd', req, { count: list.length, failed: failed });
+    res.json({ ok: true, count: list.length, failed: failed, list: list });
 }));
 
 // 恢复学生：把归档的学生移回在读名单
