@@ -212,6 +212,7 @@ function tbl(table) {
 var JSON_COLS = {
     audit_logs: ['target_ids', 'detail'],
     ethics_materials: ['quiz'],
+    extend_attempts: ['checks', 'transfer_checks'],
     learning_reports: ['metrics', 'ai_text'],
     survey_responses: ['answers'],
     wrong_questions: ['options']

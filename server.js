@@ -13,6 +13,7 @@ const QUIZ_BANK = require('./quiz-bank');
 const ETHICS_BANK = require('./ethics-bank');
 const { LLM_DEFAULTS, getSetting, getLLMConfig, callLLM, searchWeb, callArkResponses, buildSearchQueries, cleanStr } = require('./lib/llm');
 const crypto = require('crypto');
+const acorn = require('acorn');
 const { createLimiter } = require('./lib/rate-limit');
 const studentPwd = require('./lib/student-pwd');
 
@@ -2552,7 +2553,7 @@ const TRACK_EVENT_NAMES = [
     // 关键动作
     'run_preview', 'submit_attempt', 'start_quiz', 'train_diagnose',
     'assist_mode_learn', 'assist_mode_quiz', 'add_to_bank',
-    'study_done', 'study_run'
+    'study_done', 'study_run', 'extend_submit', 'extend_view_answer'
 ];
 // 技能点演示是动态动作：study_skill_<技能点 id>，按前缀放行并原样入库
 const TRACK_EVENT_PREFIX = /^study_skill_[A-Za-z0-9_-]{1,40}$/;
@@ -5900,6 +5901,462 @@ app.get('/api/teacher/attempts', checkTeacher, ah(async (req, res) => {
             ...Object.keys(TRAIN_SECTION_TITLES),
             ...rows.map(r => r.section_id).filter(Boolean)
         ])).sort().map(sec => ({ sectionId: sec, title: trainSectionTitle(sec) }))
+    });
+}));
+
+/* ==================== 拓学 · 迁移检验 ====================
+   两层检验：
+   ① 行为层（浏览器 iframe 整页直跑 + DOM 断言，沿用助训判分原语）由前端计算后随代码一起上报；
+   ② 迁移层（源码静态检查，acorn 解析 AST）在服务端做，防止「重抄/直接改 props 也能跑通」拿满分。
+   仅作形成性诊断，不折算课程总分；不叫得分/星级，用「通过 / 未通过 + 迁移写法检查」。 */
+const EXTEND_SECTION_TITLES = {
+    'p3-1': '计算属性 · 课后拓展',
+    'p3-3': '生命周期 · 草稿自动保存',
+    'p4-1': '组件注册 · 驿站包裹寄存架',
+    'p4-2': '组件切换 · 快递柜分区监控',
+    'p4-3': '父向子传值 · 驿站取件码看板',
+    'p4-4': '子向父通信 · 快递柜格口开柜'
+};
+
+const EXTEND_TRANSFER_LABELS = {
+    emits: '子组件用 emits 声明事件',
+    emit_arg: '点击时 emit 事件并带上格口编号',
+    no_mutate: '子组件不直接修改 props 里的格口状态',
+    listener: '父组件用 @事件 监听子组件上报',
+    param_used: '处理函数用上报的格口号定位格口',
+    vfor: '父组件用 v-for 渲染格口列表'
+};
+
+/** 取出页面里所有内联 JS（跳过外链脚本和 text/plain 模板块） */
+function extendScriptOf(html) {
+    const parts = [];
+    const re = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
+    let m;
+    while ((m = re.exec(String(html || '')))) {
+        const attrs = m[1] || '';
+        if (/\bsrc\s*=/i.test(attrs)) continue;
+        const tm = /\btype\s*=\s*["']([^"']+)["']/i.exec(attrs);
+        if (tm && !/^(text\/javascript|application\/javascript|module)$/i.test(tm[1])) continue;
+        parts.push(m[2]);
+    }
+    return parts.join('\n;\n');
+}
+
+function walkAst(node, fn) {
+    if (!node || typeof node !== 'object') return;
+    if (Array.isArray(node)) {
+        for (let i = 0; i < node.length; i++) walkAst(node[i], fn);
+        return;
+    }
+    if (typeof node.type !== 'string') return;
+    fn(node);
+    const keys = Object.keys(node);
+    for (let i = 0; i < keys.length; i++) {
+        const k = keys[i];
+        if (k === 'type' || k === 'start' || k === 'end' || k === 'loc' || k === 'range') continue;
+        const v = node[k];
+        if (v && typeof v === 'object') walkAst(v, fn);
+    }
+}
+
+function astPropName(keyNode) {
+    if (!keyNode) return '';
+    if (keyNode.type === 'Identifier') return keyNode.name;
+    if (keyNode.type === 'Literal') return String(keyNode.value);
+    return '';
+}
+
+/** 统计某个标识符在表达式里被引用的次数（跳过成员属性名和对象键名，避免把 .no 当成参数 no） */
+function countIdentifierRefs(node, name) {
+    let count = 0;
+    if (!node || typeof node !== 'object') return 0;
+    if (Array.isArray(node)) {
+        node.forEach(function (x) { count += countIdentifierRefs(x, name); });
+        return count;
+    }
+    if (node.type === 'Identifier') return node.name === name ? 1 : 0;
+    if (node.type === 'MemberExpression') {
+        count += countIdentifierRefs(node.object, name);
+        if (node.computed) count += countIdentifierRefs(node.property, name);
+        return count;
+    }
+    if (node.type === 'Property') {
+        if (node.computed) count += countIdentifierRefs(node.key, name);
+        count += countIdentifierRefs(node.value, name);
+        return count;
+    }
+    Object.keys(node).forEach(function (k) {
+        if (k === 'type' || k === 'start' || k === 'end' || k === 'loc' || k === 'range') return;
+        const v = node[k];
+        if (v && typeof v === 'object') count += countIdentifierRefs(v, name);
+    });
+    return count;
+}
+
+function findFunctionByName(ast, name) {
+    let found = null;
+    walkAst(ast, function (n) {
+        if (found) return;
+        if (n.type === 'FunctionDeclaration' && n.id && n.id.name === name) {
+            found = n;
+        } else if (n.type === 'VariableDeclarator' && n.id && n.id.type === 'Identifier' && n.id.name === name &&
+            n.init && (n.init.type === 'FunctionExpression' || n.init.type === 'ArrowFunctionExpression')) {
+            found = n.init;
+        } else if (n.type === 'Property' && !n.computed && astPropName(n.key) === name &&
+            n.value && (n.value.type === 'FunctionExpression' || n.value.type === 'ArrowFunctionExpression')) {
+            found = n.value;
+        }
+    });
+    return found;
+}
+
+/** 找到子组件对象里的 setup（同时有 props 与 setup 的对象表达式） */
+function findChildSetup(ast) {
+    let setup = null;
+    walkAst(ast, function (n) {
+        if (setup || n.type !== 'ObjectExpression') return;
+        let hasProps = false;
+        let setupProp = null;
+        (n.properties || []).forEach(function (p) {
+            if (!p || p.type !== 'Property' || p.computed) return;
+            const k = astPropName(p.key);
+            if (k === 'props') hasProps = true;
+            if (k === 'setup') setupProp = p;
+        });
+        if (hasProps && setupProp && setupProp.value &&
+            (setupProp.value.type === 'FunctionExpression' || setupProp.value.type === 'ArrowFunctionExpression')) {
+            setup = setupProp.value;
+        }
+    });
+    return setup;
+}
+
+/** p4-4 迁移层静态检查：子向父通信的 6 个关键迁移动作 */
+function analyzeExtendP444(html) {
+    const code = String(html || '');
+    const checks = [];
+    const add = function (key, ok, detail) {
+        checks.push({ key: key, label: EXTEND_TRANSFER_LABELS[key] || key, ok: !!ok, detail: detail });
+    };
+    let ast = null;
+    let parseErr = '';
+    try {
+        const js = extendScriptOf(code);
+        if (!js.trim()) throw new Error('页面里没有找到脚本代码');
+        ast = acorn.parse(js, { ecmaVersion: 2022, sourceType: 'script' });
+    } catch (e) {
+        parseErr = e && e.message ? e.message : String(e);
+    }
+    if (!ast) {
+        Object.keys(EXTEND_TRANSFER_LABELS).forEach(function (k) {
+            add(k, false, '代码有语法错误，无法做迁移写法检查：' + parseErr.slice(0, 120));
+        });
+        return checks;
+    }
+
+    let hasEmits = false;
+    const declared = [];
+    const emitCalls = [];
+    walkAst(ast, function (n) {
+        if (n.type === 'Property' && !n.computed && astPropName(n.key) === 'emits') {
+            hasEmits = true;
+            const v = n.value;
+            if (v && v.type === 'ArrayExpression') {
+                (v.elements || []).forEach(function (el) {
+                    if (el && el.type === 'Literal' && typeof el.value === 'string') declared.push(el.value);
+                });
+            } else if (v && v.type === 'ObjectExpression') {
+                (v.properties || []).forEach(function (p) {
+                    if (p && p.type === 'Property') declared.push(astPropName(p.key));
+                });
+            } else if (v && v.type === 'Literal' && typeof v.value === 'string') {
+                declared.push(v.value);
+            }
+        }
+        if (n.type === 'CallExpression' && n.callee && n.callee.type === 'MemberExpression' &&
+            !n.callee.computed && astPropName(n.callee.property) === 'emit') {
+            const args = n.arguments || [];
+            if (args[0] && args[0].type === 'Literal' && typeof args[0].value === 'string') {
+                emitCalls.push({ name: args[0].value, argCount: args.length, second: args[1] || null });
+            }
+        }
+    });
+    const eventName = (emitCalls[0] && emitCalls[0].name) || declared[0] || 'open';
+
+    // ① emits 声明
+    add('emits', hasEmits && declared.indexOf(eventName) >= 0,
+        !hasEmits ? 'CellCard 里没有找到 emits 选项，事件必须先登记'
+            : (declared.indexOf(eventName) < 0
+                ? 'emits 里声明的是 [' + declared.join(', ') + ']，但 emit 发出的是 ' + eventName + '，两边要一致'
+                : '已声明事件 ' + eventName));
+
+    // ② emit 带上格口编号（不能写死格号，也不能只发事件名）
+    // 允许 props.cell.no、解构变量、中间变量 cellNo 等写法，只排除写死的字面量
+    function isDynamicPayload(expr) {
+        if (!expr) return false;
+        if (expr.type === 'Literal') return false;
+        if (expr.type === 'TemplateLiteral' && (!expr.expressions || !expr.expressions.length)) return false;
+        return true;
+    }
+    const goodEmit = emitCalls.some(function (c) {
+        return c.name === eventName && c.argCount >= 2 && isDynamicPayload(c.second);
+    });
+    add('emit_arg', goodEmit,
+        goodEmit ? 'emit 时把格口号一起报给了父组件'
+            : (!emitCalls.length ? '没有找到 emit 调用：子组件点击时还要把事件发出去'
+                : (emitCalls[0].argCount < 2
+                    ? 'emit 只写了事件名，没有把格口号作为第二个参数传出去'
+                    : 'emit 的第二个参数是写死的值，应该引用 props.cell.no 这类动态数据')));
+
+    // ③ 子组件不能绕过通信直接改 props 里的状态
+    let mutatesCell = false;
+    const childSetup = findChildSetup(ast);
+    if (childSetup) {
+        walkAst(childSetup.body || {}, function (n) {
+            if (n.type === 'AssignmentExpression' && n.left && n.left.type === 'MemberExpression' &&
+                astPropName(n.left.property) === 'status') {
+                mutatesCell = true;
+            }
+        });
+    }
+    walkAst(ast, function (n) {
+        if (n.type === 'AssignmentExpression' && n.left && n.left.type === 'MemberExpression' &&
+            astPropName(n.left.property) === 'status') {
+            const obj = n.left.object;
+            if (obj && obj.type === 'MemberExpression' && astPropName(obj.property) === 'cell') mutatesCell = true;
+        }
+    });
+    add('no_mutate', !mutatesCell,
+        mutatesCell ? '子组件里直接改了 cell.status（改的是 props 对象），应该只 emit，由父组件改状态'
+            : '子组件没有直接改格口状态，状态修改留在父组件');
+
+    // ④ 父组件监听事件
+    const escEvent = eventName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const listenerRe = new RegExp('(?:@|v-on:)' + escEvent + '\\s*=\\s*["\']([^"\']+)["\']');
+    const lm = listenerRe.exec(code);
+    const handlerExpr = lm ? lm[1].trim() : '';
+    const handlerName = (handlerExpr.match(/^([A-Za-z_$][\w$]*)/) || [])[1] || '';
+    add('listener', !!lm,
+        lm ? '父组件用 @' + eventName + ' 监听了子组件上报' : '父组件模板里没有找到 @' + eventName + '（或 v-on:' + eventName + '）监听');
+
+    // ⑤ 处理函数使用上报的格口号定位（参数要参与比较/查找，不能只拿去拼提示）
+    function paramUsedInCompare(node, name) {
+        let hit = false;
+        walkAst(node, function (n) {
+            if (hit) return;
+            if (n.type === 'BinaryExpression' &&
+                ['===', '==', '!==', '!=', '>', '<', '>=', '<='].indexOf(n.operator) >= 0) {
+                if (countIdentifierRefs(n.left, name) > 0 || countIdentifierRefs(n.right, name) > 0) hit = true;
+            }
+        });
+        return hit;
+    }
+    let paramOk = false;
+    let paramDetail = '';
+    if (!handlerName) {
+        paramDetail = '模板里 @' + eventName + ' 绑定的不是处理函数名，无法确认有没有用上报的格口号';
+    } else {
+        const fn = findFunctionByName(ast, handlerName);
+        if (!fn) {
+            paramDetail = '没有找到处理函数 ' + handlerName + ' 的定义';
+        } else {
+            const p0 = (fn.params || [])[0];
+            const pname = p0 && p0.type === 'Identifier' ? p0.name : '';
+            if (!pname) {
+                paramDetail = handlerName + ' 没有接收格口号参数（应写成 ' + handlerName + '(no)）';
+            } else {
+                paramOk = paramUsedInCompare(fn.body, pname);
+                paramDetail = paramOk
+                    ? handlerName + '(' + pname + ') 用上报的格口号比较定位格口'
+                    : handlerName + '(' + pname + ') 的参数 ' + pname + ' 没有参与格口比对，不能只拿去拼提示';
+            }
+        }
+    }
+    add('param_used', paramOk, paramDetail);
+
+    // ⑥ v-for 渲染格口列表
+    const vforOk = /v-for\s*=\s*["'][^"']*\bin\s+[^"']*\bcells\b/i.test(code);
+    add('vfor', vforOk,
+        vforOk ? '父组件用 v-for 渲染格口列表' : '父组件没有用 v-for 遍历 cells 渲染格口（不要手写三行标签）');
+
+    return checks;
+}
+
+const EXTEND_TASKS = {
+    'p4-4': { extendNo: 1, title: EXTEND_SECTION_TITLES['p4-4'], analyze: analyzeExtendP444 }
+};
+
+/* 学生：提交拓学验证（行为层结果来自浏览器整页直跑，迁移层在服务端做源码静态检查） */
+app.post('/api/extend/submit', ah(async (req, res) => {
+    const b = req.body || {};
+    const stu = await mustStudent(b.studentId);
+    if (!stu) return res.status(401).json({ ok: false, message: '学生不存在，请重新登录' });
+    const sectionId = String(b.sectionId || '');
+    const task = EXTEND_TASKS[sectionId];
+    if (!task) return res.status(400).json({ ok: false, message: '该任务的拓学检验还没有开放' });
+    const code = String(b.code || '').slice(0, 60000);
+    if (code.trim().length < 50) {
+        return res.status(400).json({ ok: false, message: '代码内容太短，先把素材页代码补完再提交' });
+    }
+    const behaviorRaw = (b.behavior && typeof b.behavior === 'object') ? b.behavior : {};
+    const behaviorPassed = !!behaviorRaw.passed;
+    const behaviorChecks = Array.isArray(behaviorRaw.checks) ? behaviorRaw.checks.slice(0, 30).map(function (c) {
+        return {
+            name: String((c && c.name) || '').slice(0, 80),
+            ok: !!(c && c.ok),
+            detail: String((c && c.detail) || '').slice(0, 200)
+        };
+    }) : [];
+    const answerViewed = !!b.answerViewed;
+    let durationMs = Math.round(Number(b.durationMs) || 0);
+    durationMs = Math.max(0, Math.min(durationMs, DWELL_MS_MAX));
+
+    let transferChecks = [];
+    try {
+        transferChecks = task.analyze(code) || [];
+    } catch (e) {
+        transferChecks = Object.keys(EXTEND_TRANSFER_LABELS).map(function (k) {
+            return { key: k, label: EXTEND_TRANSFER_LABELS[k], ok: false, detail: '源码检查出错：' + String(e && e.message || e).slice(0, 100) };
+        });
+    }
+    const okCount = transferChecks.filter(function (c) { return c.ok; }).length;
+    const transferScore = transferChecks.length ? Math.round(okCount / transferChecks.length * 100) : 0;
+    const transferPassed = okCount === transferChecks.length;
+    const passed = behaviorPassed && transferPassed;
+
+    const row = {
+        student_id: stu.id,
+        section_id: sectionId,
+        extend_no: task.extendNo,
+        behavior_passed: behaviorPassed ? 1 : 0,
+        transfer_score: transferScore,
+        passed: passed ? 1 : 0,
+        checks: behaviorChecks,
+        transfer_checks: transferChecks,
+        code: code,
+        answer_viewed: answerViewed ? 1 : 0,
+        duration_ms: durationMs,
+        created_at: now()
+    };
+    try {
+        await db.insert('extend_attempts', row);
+    } catch (e) {
+        console.warn('[extend/submit] 写入失败：' + e.message);
+        return res.status(503).json({ ok: false, message: '拓学提交表还没建，请先执行 db/schema.sql 里的 extend_attempts 建表语句' });
+    }
+    res.json({
+        ok: true,
+        behaviorPassed: behaviorPassed,
+        transferScore: transferScore,
+        transferPassed: transferPassed,
+        passed: passed,
+        independent: passed && !answerViewed,
+        answerViewed: answerViewed,
+        behaviorChecks: behaviorChecks,
+        transferChecks: transferChecks,
+        failReason: behaviorRaw.failReason ? String(behaviorRaw.failReason).slice(0, 200) : ''
+    });
+}));
+
+/* 教师：拓学迁移看板（按 学生 × 任务 聚合） */
+app.get('/api/teacher/extend', checkTeacher, ah(async (req, res) => {
+    const cls = String(req.query.class || '').trim();
+    const sectionFilter = String(req.query.sectionId || '').trim();
+    let rows = [];
+    try {
+        rows = await db.selectAll('extend_attempts', { order: 'id.desc' });
+    } catch (e) {
+        rows = [];
+    }
+    const idx = await studentIndex();
+    const groups = {};
+    const seenStu = {};
+    let attemptsTotal = 0;
+
+    rows.forEach(function (a) {
+        const stu = idx.byId[a.student_id];
+        if (!stu) return;
+        if (sectionFilter && a.section_id !== sectionFilter) return;
+        if (cls && !classHit(stu.class_name, cls)) return;
+        const key = a.student_id + '|' + a.section_id;
+        let g = groups[key];
+        if (!g) {
+            g = groups[key] = {
+                studentId: stu.id,
+                name: stu.name,
+                stuNo: stu.stu_no,
+                className: stu.class_name || '',
+                sectionId: a.section_id,
+                sectionTitle: EXTEND_SECTION_TITLES[a.section_id] || a.section_id,
+                attempts: 0,
+                lastAt: '',
+                lastBehaviorPassed: 0,
+                lastTransferScore: 0,
+                lastPassed: 0,
+                lastAnswerViewed: 0,
+                lastBehaviorChecks: [],
+                lastTransferChecks: [],
+                bestTransferScore: 0,
+                everBehaviorPassed: false,
+                everPassed: false,
+                everIndependent: false,
+                everViewedAnswer: false
+            };
+        }
+        seenStu[stu.id] = 1;
+        attemptsTotal++;
+        const isLatest = g.attempts === 0;
+        g.attempts++;
+        if (Number(a.behavior_passed)) g.everBehaviorPassed = true;
+        if (Number(a.passed)) g.everPassed = true;
+        if (Number(a.passed) && !Number(a.answer_viewed)) g.everIndependent = true;
+        if (Number(a.answer_viewed)) g.everViewedAnswer = true;
+        g.bestTransferScore = Math.max(g.bestTransferScore, Number(a.transfer_score) || 0);
+        if (isLatest) {
+            g.lastAt = a.created_at;
+            g.lastBehaviorPassed = Number(a.behavior_passed) ? 1 : 0;
+            g.lastTransferScore = Number(a.transfer_score) || 0;
+            g.lastPassed = Number(a.passed) ? 1 : 0;
+            g.lastAnswerViewed = Number(a.answer_viewed) ? 1 : 0;
+            g.lastBehaviorChecks = Array.isArray(a.checks) ? a.checks : [];
+            g.lastTransferChecks = Array.isArray(a.transfer_checks) ? a.transfer_checks : [];
+        }
+    });
+
+    const list = Object.keys(groups).map(function (k) { return groups[k]; })
+        .sort(function (x, y) {
+            if (x.lastAt === y.lastAt) return 0;
+            return x.lastAt < y.lastAt ? 1 : -1;
+        });
+
+    const allGroups = Object.keys(groups).length;
+    let qualified = 0, independent = 0, behaviorPassed = 0, viewed = 0, transferSum = 0;
+    list.forEach(function (g) {
+        if (g.everBehaviorPassed) behaviorPassed++;
+        if (g.everPassed) qualified++;
+        if (g.everIndependent) independent++;
+        if (g.everViewedAnswer) viewed++;
+        transferSum += g.bestTransferScore;
+    });
+    const totalStudents = idx.rows.filter(function (s) { return !cls || classHit(s.class_name, cls); }).length;
+    res.json({
+        ok: true,
+        total: list.length,
+        list: list,
+        stats: {
+            totalStudents: totalStudents,
+            participants: allGroups,
+            uniqueStudents: Object.keys(seenStu).length,
+            attempts: attemptsTotal,
+            behaviorPassed: behaviorPassed,
+            qualified: qualified,
+            independent: independent,
+            viewedAnswer: viewed,
+            avgBestTransfer: allGroups ? Math.round(transferSum / allGroups) : 0
+        },
+        sections: Object.keys(EXTEND_SECTION_TITLES).map(function (sid) {
+            return { sectionId: sid, title: EXTEND_SECTION_TITLES[sid] };
+        })
     });
 }));
 

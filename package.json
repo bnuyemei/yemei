@@ -15,6 +15,7 @@
     "node": ">=18"
   },
   "dependencies": {
+    "acorn": "^8.19.2",
     "dotenv": "^16.6.1",
     "express": "^4.19.2",
     "pg": "^8.23.1"

@@ -42,7 +42,8 @@ window.Runner = (function () {
         // 外链 vue.global.js 在 srcdoc 里加载不到，去掉，由父页面注入
         html = html.replace(/<script\b[^>]*\bsrc\s*=\s*["'][^"']*vue\.global\.js[^"']*["'][^>]*>\s*<\/script>/gi, '');
         // 页面里的启动脚本改成纯文本块，避免浏览器解析页面时抢先执行（此时 Vue 还没注入）
-        html = html.replace(/<script(?![^>]*\bsrc\s*=)(?![^>]*\btype\s*=)[^>]*>/gi, '<script type="text/plain" id="boot">');
+        // 允许存在多段内联脚本（如素材页带着 Vue 路径兜底脚本），挂载时按顺序依次执行
+        html = html.replace(/<script(?![^>]*\bsrc\s*=)(?![^>]*\btype\s*=)[^>]*>/gi, '<script type="text/plain" data-boot="1">');
         return html;
     }
 
@@ -120,9 +121,11 @@ window.Runner = (function () {
                                     return origCreateApp.apply(this, arguments);
                                 };
                             }
-                            const boot = frame.contentDocument.getElementById('boot');
-                            if (!boot) throw new Error('页面里没有找到启动脚本');
-                            win.eval(boot.textContent);
+                            const boots = frame.contentDocument.querySelectorAll('script[data-boot]');
+                            if (!boots.length) throw new Error('页面里没有找到启动脚本');
+                            for (let bi = 0; bi < boots.length; bi++) {
+                                win.eval(boots[bi].textContent);
+                            }
                             resolve({ ok: true });
                         } catch (e) {
                             const message = e && e.message ? e.message : String(e);

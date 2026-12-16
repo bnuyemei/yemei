@@ -322,3 +322,24 @@ ALTER TABLE survey_responses DISABLE ROW LEVEL SECURITY;
 ALTER TABLE paste_logs DISABLE ROW LEVEL SECURITY;
 ALTER TABLE audit_logs DISABLE ROW LEVEL SECURITY;
 ALTER TABLE security_logs DISABLE ROW LEVEL SECURITY;
+
+-- ==================== 拓学 · 迁移检验（提交记录） ====================
+-- 一次提交一行：行为层判分 + 迁移层源码检查 + 是否参考过答案；
+-- 仅作形成性诊断，不折算课程总分（不叫得分/星级，口径与拓学定位一致）
+CREATE TABLE IF NOT EXISTS extend_attempts (
+  id                  bigserial PRIMARY KEY,
+  student_id          bigint NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+  section_id          varchar(20) NOT NULL,
+  extend_no           int NOT NULL DEFAULT 1,
+  behavior_passed     int NOT NULL DEFAULT 0,
+  transfer_score      int NOT NULL DEFAULT 0,
+  passed              int NOT NULL DEFAULT 0,
+  checks              jsonb NOT NULL DEFAULT '[]'::jsonb,
+  transfer_checks     jsonb NOT NULL DEFAULT '[]'::jsonb,
+  code                text NOT NULL DEFAULT '',
+  answer_viewed       int NOT NULL DEFAULT 0,
+  duration_ms         int NOT NULL DEFAULT 0,
+  created_at          timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_extend_student ON extend_attempts(student_id, section_id, created_at DESC);
+ALTER TABLE extend_attempts DISABLE ROW LEVEL SECURITY;

@@ -480,6 +480,7 @@
         <a href="#/students" data-view="students">👥 学生名单</a>
         <a href="#/scores" data-view="scores">📝 测评成绩</a>
         <a href="#/usage" data-view="usage">📈 使用数据</a>
+        <a href="#/extend" data-view="extend">🎯 拓学迁移</a>
         <a href="#/pilot" data-view="pilot">🏁 试点效果</a>
         <a href="#/survey" data-view="survey">📝 问卷反馈</a>
         <a href="#/ethics" data-view="ethics">🚩 思政素材库</a>
@@ -782,6 +783,29 @@
         <div class="pager" id="stuPager"></div>
     </div>
 
+    <div class="block" data-view="extend" style="display:none;">
+        <h2>拓学迁移 <span class="sub">行为层看页面跑得对不对，迁移层看是不是用 emits / emit 带参 / @事件 监听写的；独立达标 = 两层都过且提交前没看参考答案</span></h2>
+        <div class="tools">
+            <select id="extendClass"></select>
+            <select id="extendSection"><option value="">全部任务</option></select>
+            <button class="btn ghost" id="extendQuery">查询</button>
+            <span class="msg-line" id="extendMsg" style="margin:0;"></span>
+        </div>
+        <div class="stat-grid" id="extendStats"></div>
+        <div class="score-table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>姓名</th><th>学号</th><th>班级</th><th>任务</th><th>提交次数</th>
+                        <th>行为层</th><th>迁移分</th><th>达标情况</th><th>参考答案</th><th>最近检查点</th><th>最近提交</th>
+                    </tr>
+                </thead>
+                <tbody id="extendTbody"></tbody>
+            </table>
+        </div>
+        <div class="empty" id="extendEmpty">还没有学生提交拓学验证</div>
+    </div>
+
     <div class="block" data-view="security" style="display:none;">
         <h2>安全日志 <span class="sub">学生登录/注册、教师端登录、问卷提交等关键请求的 IP、设备与来源页；按 IP 聚合追溯异常访问</span></h2>
         <div class="tools" style="flex-wrap:wrap;gap:8px;">
@@ -965,6 +989,19 @@ var TEACHER_COACH = {
             { q: '「重置演示素材」做什么？', a: '只把预置演示素材的演示计数清零，方便课堂重新演示；不会删除你已经保存的素材记录。' },
             { q: '分值怎么分？', a: '3 道客观题每题 15 分共 45 分，主观题合计 55 分；主观题可以拆成多道小题，拆分后分值自动分配，教师可改最终分数。' }
         ]
+    },
+    extend: {
+        key: 'teacher-extend',
+        hintTitle: '小智老师提示',
+        hint: '这一页看拓学迁移检验：行为层看页面跑得对不对，迁移层看是不是用事件通信写的，两个都过才算达标。',
+        fabSub: '点我问迁移分怎么看',
+        greeting: '这一页是拓学迁移看板。通过率、迁移分和「参考过答案」标记的口径，都写在下面的问题里。',
+        chips: [
+            { q: '两层检验分别看什么？', a: '行为层在浏览器里真实运行学生代码，点格口看状态、次数、最近开柜对不对；迁移层在服务端解析源码，检查 emits 声明、emit 带格口号、@open 监听、处理函数用参数定位、v-for 渲染，以及有没有偷偷直接改 props。' },
+            { q: '为什么行为通过还不算达标？', a: '比如子组件直接改 props.cell.status，页面看起来也能跑，但没有走子向父通信，迁移层会判不通过。只有行为层和迁移层都过才算达标。' },
+            { q: '「独立达标」是什么意思？', a: '提交时没有展开过参考答案且两层都通过，记为「独立达标」；展开过答案再通过会单独显示「参考过答案」，不混进独立达标。' },
+            { q: '迁移分怎么算？', a: '6 个迁移检查点每项等权，通过几项就是 100 分制里的对应分值；它只作形成性诊断，不折算进课程总分，也不叫得分/星级。' }
+        ]
     }
 };
 
@@ -1127,7 +1164,7 @@ $('logoutBtn').onclick = function () {
 var students = [];
 
 /* ---------- 视图切换（hash 路由） ---------- */
-var VIEWS = ['overview', 'students', 'scores', 'usage', 'pilot', 'survey', 'ethics', 'security'];
+var VIEWS = ['overview', 'students', 'scores', 'usage', 'extend', 'pilot', 'survey', 'ethics', 'security'];
 var loadedView = {};
 var currentView = '';
 
@@ -1159,6 +1196,7 @@ function loadView(name, force) {
     else if (name === 'students') loadStudents(1);
     else if (name === 'scores') loadScores(1);
     else if (name === 'usage') loadUsage();
+    else if (name === 'extend') loadExtend();
     else if (name === 'pilot') loadPilot();
     else if (name === 'survey') loadSurvey();
     else if (name === 'ethics') loadEthicsSections().then(loadEthicsMaterials);
@@ -1413,6 +1451,7 @@ function renderUsageClasses(classes) {
 }
 
 $('usageQuery').onclick = function () { loadUsage(); };
+$('extendQuery').onclick = function () { loadExtend(); };
 $('pilotQuery').onclick = function () { loadPilot(); };
 $('pilotWeeks').onchange = function () { loadPilot(); };
 $('pilotClass').onchange = function () { pilotUserPicked = true; loadPilot(); };
@@ -1432,7 +1471,7 @@ async function loadClasses() {
     list.forEach(function (c) {
         opts += '<option value="' + escapeHtml(c.name) + '">' + escapeHtml(c.name) + '（' + c.count + '）</option>';
     });
-    ['stuClass', 'scoreClass', 'usageClass', 'pilotClass', 'surveyClass'].forEach(function (id) {
+    ['stuClass', 'scoreClass', 'usageClass', 'extendClass', 'pilotClass', 'surveyClass'].forEach(function (id) {
         var sel = $(id);
         if (!sel) return;
         var keep = sel.value;
@@ -1734,6 +1773,67 @@ function secCard(label, value) {
     return '<div style="flex:1;min-width:150px;background:#fff;border:1px solid #E3EBE7;border-radius:10px;padding:12px 14px;">' +
         '<div style="font-size:12px;color:#7B8F89;">' + label + '</div>' +
         '<div style="font-size:19px;font-weight:700;color:#2F4A43;margin-top:4px;word-break:break-all;">' + escapeHtml(String(value)) + '</div></div>';
+}
+
+/* ---------- 拓学迁移看板 ---------- */
+async function loadExtend() {
+    var cls = $('extendClass') ? $('extendClass').value : '';
+    var sec = $('extendSection') ? $('extendSection').value : '';
+    var msg = $('extendMsg');
+    if (msg) msg.textContent = '';
+    var r;
+    try {
+        r = await api('/api/teacher/extend?class=' + encodeURIComponent(cls) + '&sectionId=' + encodeURIComponent(sec));
+    } catch (e) {
+        r = { ok: false, message: '加载失败，请稍后重试' };
+    }
+    if (!r || !r.ok) { if (msg) msg.textContent = (r && r.message) || '加载失败'; return; }
+
+    var sel = $('extendSection');
+    if (sel && sel.options.length <= 1 && r.sections) {
+        r.sections.forEach(function (s) {
+            var o = document.createElement('option');
+            o.value = s.sectionId;
+            o.textContent = s.title;
+            sel.appendChild(o);
+        });
+    }
+
+    var st = r.stats || {};
+    var cards = [
+        { v: st.participants || 0, t: '参与提交（按学生×任务）' },
+        { v: st.attempts || 0, t: '提交次数' },
+        { v: st.behaviorPassed || 0, t: '行为层曾通过' },
+        { v: st.qualified || 0, t: '两层达标' },
+        { v: st.independent || 0, t: '独立达标（未看答案）' },
+        { v: st.avgBestTransfer || 0, t: '平均最高迁移分' }
+    ];
+    $('extendStats').innerHTML = cards.map(function (c) {
+        return '<div class="stat-card"><b>' + escapeHtml(String(c.v)) + '</b><span>' + escapeHtml(c.t) + '</span></div>';
+    }).join('');
+
+    var list = r.list || [];
+    $('extendEmpty').style.display = list.length ? 'none' : '';
+    $('extendTbody').innerHTML = list.map(function (g) {
+        var checks = g.lastTransferChecks || [];
+        var failedLabels = checks.filter(function (c) { return !c.ok; }).map(function (c) { return c.label || ''; }).filter(Boolean);
+        var checkText = (g.lastBehaviorPassed ? '行为✓' : '行为✗') + ' / 迁移 ' + (g.lastTransferScore || 0);
+        if (failedLabels.length) checkText += '（缺：' + failedLabels.join('、') + '）';
+        var statusText = g.everPassed ? (g.everIndependent ? '✓ 独立达标' : '✓ 参考过答案') : '未达标';
+        return '<tr>' +
+            '<td>' + escapeHtml(g.name) + '</td>' +
+            '<td>' + escapeHtml(g.stuNo) + '</td>' +
+            '<td>' + escapeHtml(g.className || '—') + '</td>' +
+            '<td>' + escapeHtml(g.sectionTitle) + '</td>' +
+            '<td>' + (g.attempts || 0) + '</td>' +
+            '<td>' + (g.everBehaviorPassed ? '✓' : '—') + '</td>' +
+            '<td>' + (g.bestTransferScore || 0) + '</td>' +
+            '<td>' + statusText + '</td>' +
+            '<td>' + (g.everViewedAnswer ? '看过' : '未看') + '</td>' +
+            '<td style="max-width:360px;white-space:normal;">' + escapeHtml(checkText) + '</td>' +
+            '<td>' + escapeHtml(fmtShortTime(g.lastAt)) + '</td>' +
+            '</tr>';
+    }).join('');
 }
 
 async function loadSecurityLogs(page) {
