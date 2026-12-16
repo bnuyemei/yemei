@@ -1,4 +1,4 @@
-﻿-- 当前平台专用命名空间 coach：与 public 里的旧版表（students/ethics_attempts 等）完全隔离
+-- 当前平台专用命名空间 coach：与 public 里的旧版表（students/ethics_attempts 等）完全隔离
 -- 用法：在 Supabase SQL Editor 整段执行，然后到 Settings -> Data API -> Settings 里把 coach 加入 Exposed schemas
 
 CREATE SCHEMA IF NOT EXISTS coach;
@@ -337,3 +337,27 @@ GRANT ALL ON ALL TABLES IN SCHEMA coach TO service_role;
 GRANT ALL ON ALL SEQUENCES IN SCHEMA coach TO service_role;
 ALTER DEFAULT PRIVILEGES IN SCHEMA coach GRANT ALL ON TABLES TO service_role;
 ALTER DEFAULT PRIVILEGES IN SCHEMA coach GRANT ALL ON SEQUENCES TO service_role;
+
+-- ==================== 迁移后自增序列校准（必执行） ====================
+-- 迁移时带显式 id 导入历史数据，bigserial/identity 底层序列不会自动前进，
+-- 下一次 INSERT 会报 duplicate key value violates unique constraint "..._pkey"。
+-- 本段可重复执行：把所有带自增 id 的表序列对齐到当前 max(id)，空表保持从 1 开始。
+DO $$
+DECLARE
+  r record;
+  max_id bigint;
+BEGIN
+  FOR r IN
+    SELECT c.table_name,
+           c.column_name,
+           pg_get_serial_sequence(format('%I.%I', c.table_schema, c.table_name), c.column_name) AS seq_name
+    FROM information_schema.columns c
+    WHERE c.table_schema = 'coach'
+      AND c.column_name = 'id'
+  LOOP
+    IF r.seq_name IS NOT NULL THEN
+      EXECUTE format('SELECT COALESCE(MAX(%I), 0) FROM coach.%I', r.column_name, r.table_name) INTO max_id;
+      PERFORM setval(r.seq_name, GREATEST(max_id, 1), max_id > 0);
+    END IF;
+  END LOOP;
+END $$;
