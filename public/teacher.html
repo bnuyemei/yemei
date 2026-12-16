@@ -448,6 +448,13 @@
     <div class="block">
         <h2>知行智学 · Vue 前端开发 · 教师工作台</h2>
         <div class="field"><label>教师口令</label><input type="password" id="gatePwd" /></div>
+        <div class="field" id="gateCapRow" style="margin-top:8px; display:none;">
+            <label>图形验证码</label>
+            <div style="display:flex; align-items:center; gap:8px;">
+                <input id="gateCap" placeholder="请输入图片中的验证码" autocomplete="off" style="flex:1;" />
+                <div id="gateCapImg" title="看不清？点击图片刷新" style="cursor:pointer; line-height:0;"></div>
+            </div>
+        </div>
         <div class="field" style="margin-top:8px;"><label>审核人姓名</label><input id="gateName" placeholder="用于素材入库记录，可留空" /></div>
         <div class="msg-line" id="gateMsg"></div>
         <div style="margin-top:12px; text-align:right;">
@@ -1061,13 +1068,32 @@ function showMain() {
     });
 }
 
+var gateCaptchaNeeded = false;
+var gateCaptchaToken = '';
+async function loadGateCaptcha() {
+    var r = await fetch('/api/teacher/captcha', { cache: 'no-store' }).then(function (x) { return x.json(); }).catch(function () { return null; });
+    if (r && r.ok) {
+        gateCaptchaToken = r.token || '';
+        $('gateCapImg').innerHTML = r.svg || '';
+        $('gateCap').value = '';
+    }
+}
+$('gateCapImg').addEventListener('click', loadGateCaptcha);
+
 $('gateBtn').onclick = async function () {
     var p = $('gatePwd').value.trim();
     if (!p) { $('gateMsg').textContent = '请输入教师口令'; return; }
+    var body = { pwd: p };
+    if (gateCaptchaNeeded) {
+        var cap = $('gateCap').value.trim();
+        if (!cap) { $('gateMsg').textContent = '请输入图片中的验证码'; return; }
+        body.captchaToken = gateCaptchaToken;
+        body.captchaCode = cap;
+    }
     var r = await fetch('/api/teacher/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ pwd: p })
+        body: JSON.stringify(body)
     }).then(function (x) { return x.json(); });
     if (r.ok) {
         token = r.token || '';
@@ -1075,9 +1101,16 @@ $('gateBtn').onclick = async function () {
         sessionStorage.removeItem('teacherPwd');
         sessionStorage.setItem('teacherToken', token);
         sessionStorage.setItem('teacherName', teacherName);
+        gateCaptchaNeeded = false;
+        $('gateCapRow').style.display = 'none';
         showMain();
     } else {
         $('gateMsg').textContent = r.message || '口令不正确';
+        if (r.captchaRequired) {
+            gateCaptchaNeeded = true;
+            $('gateCapRow').style.display = '';
+            await loadGateCaptcha();
+        }
     }
 };
 
@@ -1563,8 +1596,8 @@ $('stuResetClose').onclick = function () {
     $('stuResetPanel').style.display = 'none';
 };
 $('stuResetPwdBtn').onclick = async function () {
-    var okR = await askConfirm('将把所有尚未重置密码（初始密码或旧明文）的在读学生重置为随机密码。\n\n' +
-        '新密码在数据库里只保存哈希，明文只显示这一次并自动导出 CSV；学生需用新密码登录。确定继续？',
+    var okR = await askConfirm('将把所有仍在使用初始密码的在读学生重新生成随机初始密码。\n\n' +
+        '新密码在数据库里只保存哈希，明文只显示这一次并自动导出 CSV；学生首次用新密码登录时必须修改密码才能进入系统。确定继续？',
         { title: '一键重置密码', okText: '确认重置' });
     if (!okR) return;
     $('stuResetPwdBtn').disabled = true;
@@ -1675,7 +1708,8 @@ var SEC_EVENT_LABEL = {
     student_restore: '恢复学生',
     student_change_pwd: '学生修改密码',
     teacher_reset_pwd: '重置默认密码',
-    login_default_pwd_blocked: '初始密码登录被拦'
+    login_default_pwd_blocked: '初始密码登录被拦',
+    login_initial_pwd: '初始密码登录（待改密）'
 };
 var SEC_EVENT_COLOR = {
     teacher_login_fail: '#C9705B',

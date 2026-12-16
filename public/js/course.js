@@ -290,6 +290,29 @@ function switchAccount() {
     location.href = 'index.html';
 }
 
+/* 学生新密码强度校验（与后端 lib/student-pwd.js 保持同一套规则） */
+var WEAK_PWDS = ['123456','1234567','12345678','123456789','1234567890','11111111','88888888','00000000','66666666','password','password1','password123','qwerty','qwerty123','abc123','abcd1234','abcdefgh','1q2w3e4r','1qaz2wsx','iloveyou','admin123','welcome','a123456','a12345678','student','teacher'];
+function pwdRuleError(pwd, stuNo) {
+    var s = String(pwd || '').trim();
+    if (s.length < 8 || s.length > 20) return '新密码长度需为 8~20 位';
+    if (!/[A-Za-z]/.test(s) || !/[0-9]/.test(s)) return '新密码必须同时包含字母和数字';
+    var low = s.toLowerCase();
+    var no = String(stuNo || '').trim().toLowerCase();
+    if (no) {
+        var tail = no.slice(-6);
+        if (low === no || low.indexOf(no) > -1 || (tail.length >= 6 && low.indexOf(tail) > -1)) return '新密码不能包含学号或学号后六位';
+    }
+    if (WEAK_PWDS.indexOf(low) > -1) return '新密码太常见，请换一个';
+    if (/(.)\1\1/.test(low)) return '新密码不能包含连续重复的字符';
+    var seq = '0123456789abcdefghijklmnopqrstuvwxyz';
+    for (var i = 0; i + 4 <= low.length; i++) {
+        var seg = low.slice(i, i + 4);
+        var rev = seg.split('').reverse().join('');
+        if (seq.indexOf(seg) > -1 || seq.indexOf(rev) > -1) return '新密码不能包含连续顺序的字符';
+    }
+    return '';
+}
+
 /* ---------- 修改密码 ---------- */
 function initChangePwd() {
     const btn = document.getElementById('changePwdBtn');
@@ -332,7 +355,8 @@ function initChangePwd() {
         const oldPwd = oldEl.value.trim();
         const newPwd = newEl.value.trim();
         if (!oldPwd) { msg.textContent = '请输入当前密码'; return; }
-        if (newPwd.length < 6 || newPwd.length > 20) { msg.textContent = '新密码长度需为 6~20 位'; return; }
+        const ruleErr = pwdRuleError(newPwd, student.stuNo);
+        if (ruleErr) { msg.textContent = ruleErr; return; }
         if (newPwd !== new2El.value.trim()) { msg.textContent = '两次输入的新密码不一致'; return; }
         if (newPwd === oldPwd) { msg.textContent = '新密码不能与当前密码相同'; return; }
         saveBtn.disabled = true;

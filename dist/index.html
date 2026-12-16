@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>知行智学</title>
-  <script type="module" crossorigin src="/assets/index-TAkTT19D.js"></script>
+  <script type="module" crossorigin src="/assets/index-Bah4nZd7.js"></script>
   <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-B5Qt9EMX.js">
   <link rel="modulepreload" crossorigin href="/assets/runner-DTT8u_2u.js">
   <link rel="modulepreload" crossorigin href="/assets/track-QNYwSziz.js">
@@ -40,11 +40,12 @@
     <div v-if="forcePwd.open" class="mask">
         <div class="dialog">
             <h3>请先修改初始密码</h3>
-            <p>检测到你的密码仍是学号后六位（初始密码）。为了账号安全，必须修改密码后才能进入系统。</p>
+            <p>检测到你正在使用老师分配的初始密码，为了账号安全，必须修改密码后才能进入系统。</p>
             <div class="pwd-form">
-                <input v-model="forcePwd.newPwd" type="password" placeholder="新密码（6~20位）" autocomplete="new-password" />
+                <input v-model="forcePwd.newPwd" type="password" placeholder="新密码（8~20位，需含字母和数字）" autocomplete="new-password" />
                 <input v-model="forcePwd.confirm" type="password" placeholder="再次输入新密码" autocomplete="new-password" @keyup.enter="submitForcePwd" />
             </div>
+            <p style="font-size:12px;color:#8a9a96;margin:6px 0 0;">要求：8~20位，必须同时含字母和数字；不能包含学号或学号后六位，不能是常见弱密码、连续重复或顺序字符。</p>
             <div class="msg-err">{{ forcePwd.err }}</div>
             <div class="acts">
                 <button class="btn line" @click="cancelForcePwd">返回登录</button>
@@ -59,6 +60,11 @@
             <h3>教师入口</h3>
             <p>请输入教师口令</p>
             <input v-model="teacherPwd" type="password" placeholder="请输入口令" @keyup.enter="teacherLogin" />
+            <div v-if="teacherCaptchaNeeded">
+                <input v-model="teacherCaptchaCode" placeholder="请输入图片中的验证码" autocomplete="off" @keyup.enter="teacherLogin" />
+                <div style="display:flex;align-items:center;gap:8px;margin-top:8px;" title="看不清？点击图片刷新" @click="loadTeacherCaptcha" v-html="teacherCaptchaSvg"></div>
+                <p style="font-size:12px;color:#8a9a96;margin:4px 0 0;">看不清？点击图片刷新</p>
+            </div>
             <div class="msg-err">{{ teacherErr }}</div>
             <div class="acts">
                 <button class="btn line" @click="teacherOpen = false">取消</button>

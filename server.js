@@ -1002,17 +1002,17 @@ app.post('/api/login', ah(async (req, res) => {
     if (row.status && row.status !== 'active') {
         return res.status(403).json({ ok: false, message: '该学号已被教师移出名单，如需恢复请联系老师' });
     }
-    // 尚未重置为随机密码（旧明文或初始密码）的账号禁止登录，等教师后台一键重置后再登录
-    if (studentMustChangePwd(row)) {
-        writeSecurity('login_default_pwd_blocked', req, { stuNo: stuNo });
-        return res.status(403).json({ ok: false, message: '你的账号尚未重置密码，请联系老师在后台重置后再登录' });
-    }
-    // 哈希比对（不再接受明文存储的旧密码）
+    // 哈希比对（不再接受明文存储的旧密码）；初始密码（旧明文或标记为 d）不再直接拒绝，登录成功后强制改密
     if (!(await studentPwd.match(pwd, row.pwd))) {
+        if (studentMustChangePwd(row) && !studentPwd.isHashed(row.pwd)) {
+            writeSecurity('login_default_pwd_blocked', req, { stuNo: stuNo });
+            return res.status(403).json({ ok: false, message: '你的账号尚未重置密码，请联系老师在后台重置后再登录' });
+        }
         writeSecurity('login_pwd_fail', req, { stuNo: stuNo });
         return res.status(401).json({ ok: false, message: '学号或密码不正确' });
     }
-    writeSecurity('login_ok', req, { stuNo: stuNo, studentId: row.id });
+    const needChange = studentMustChangePwd(row);
+    writeSecurity(needChange ? 'login_initial_pwd' : 'login_ok', req, { stuNo: stuNo, studentId: row.id });
     res.json({ ok: true, student: studentPublic(row), progress: await buildProgress(row.id) });
 }));
 
@@ -1029,18 +1029,12 @@ app.post('/api/student/change-pwd', ah(async (req, res) => {
     if (row.status && row.status !== 'active') {
         return res.status(403).json({ ok: false, message: '该学号已被教师移出名单，如需恢复请联系老师' });
     }
-    // 尚未重置密码的账号不允许自助改密，必须由教师在后台统一重置为随机密码
-    if (studentMustChangePwd(row)) {
-        return res.status(403).json({ ok: false, message: '账号尚未重置密码，不能自助改密，请联系老师在后台重置' });
-    }
     if (!(await studentPwd.match(oldPwd, row.pwd))) {
         return res.status(401).json({ ok: false, message: '当前密码不正确' });
     }
-    if (newPwd.length < 6 || newPwd.length > 20) {
-        return res.status(400).json({ ok: false, message: '新密码长度需为 6~20 位' });
-    }
-    if (newPwd === studentPwd.defaultPassword(row.stu_no)) {
-        return res.status(400).json({ ok: false, message: '新密码不能继续使用学号后六位' });
+    const strength = studentPwd.checkStrength(newPwd, row.stu_no);
+    if (!strength.ok) {
+        return res.status(400).json({ ok: false, message: strength.message });
     }
     if (newPwd === oldPwd) {
         return res.status(400).json({ ok: false, message: '新密码不能与当前密码相同' });
@@ -3295,16 +3289,133 @@ function checkTeacher(req, res, next) {
     next();
 }
 
+/* ---------- 教师口令登录防护：连续失败限流 + 图形验证码 ---------- */
+const TEACHER_FAIL_WINDOW = 30 * 60 * 1000;     // 失败计数窗口 30 分钟
+const TEACHER_FAIL_CAPTCHA_AFTER = 3;           // 连续失败 3 次后要求图形验证码
+const TEACHER_FAIL_LOCK_AFTER = 5;              // 连续失败 5 次锁定
+const TEACHER_FAIL_LOCK_MS = 10 * 60 * 1000;    // 锁定 10 分钟
+const TEACHER_LOGIN_GUARD = new Map();          // ip -> { fails, firstAt, lockUntil }
+const CAPTCHA_TTL = 5 * 60 * 1000;              // 验证码 5 分钟有效
+const CAPTCHA_SECRET = crypto.createHash('sha256')
+    .update('teacher-captcha|' + (process.env.TEACHER_CAPTCHA_SECRET || TEACHER_PWD_RAW || 'fallback'))
+    .digest('hex');
+
+function teacherGuardOf(ip) {
+    const t = Date.now();
+    let rec = TEACHER_LOGIN_GUARD.get(ip);
+    if (rec) {
+        const locked = rec.lockUntil && rec.lockUntil > t;
+        if (!locked && t - rec.firstAt > TEACHER_FAIL_WINDOW) {
+            TEACHER_LOGIN_GUARD.delete(ip);
+            rec = null;
+        }
+    }
+    return rec || null;
+}
+function teacherGuardFail(ip, rec) {
+    const t = Date.now();
+    if (!rec) rec = { fails: 0, firstAt: t, lockUntil: 0 };
+    rec.fails += 1;
+    if (rec.fails >= TEACHER_FAIL_LOCK_AFTER) rec.lockUntil = t + TEACHER_FAIL_LOCK_MS;
+    TEACHER_LOGIN_GUARD.set(ip, rec);
+    if (TEACHER_LOGIN_GUARD.size > 5000) {
+        TEACHER_LOGIN_GUARD.forEach(function (v, k) {
+            if ((!v.lockUntil || v.lockUntil <= t) && t - v.firstAt > TEACHER_FAIL_WINDOW) TEACHER_LOGIN_GUARD.delete(k);
+        });
+    }
+    return rec;
+}
+function randHex(n) {
+    let s = '';
+    for (let i = 0; i < n; i++) s += '0123456789abcdef'[crypto.randomInt(0, 16)];
+    return s;
+}
+function buildCaptchaSvg(code) {
+    const w = 128, h = 40;
+    let items = '';
+    for (let i = 0; i < 5; i++) {
+        items += '<line x1="' + crypto.randomInt(0, w) + '" y1="' + crypto.randomInt(0, h) +
+            '" x2="' + crypto.randomInt(0, w) + '" y2="' + crypto.randomInt(0, h) +
+            '" stroke="#' + randHex(3) + '" stroke-width="1.2" />';
+    }
+    for (let i = 0; i < 18; i++) {
+        items += '<circle cx="' + crypto.randomInt(0, w) + '" cy="' + crypto.randomInt(0, h) +
+            '" r="1" fill="#' + randHex(3) + '" />';
+    }
+    for (let i = 0; i < code.length; i++) {
+        const x = 16 + i * 27 + crypto.randomInt(-3, 4);
+        const y = 28 + crypto.randomInt(-4, 4);
+        const rot = crypto.randomInt(-22, 23);
+        items += '<text x="' + x + '" y="' + y + '" font-size="' + (22 + crypto.randomInt(-2, 3)) +
+            '" font-family="Arial, sans-serif" font-weight="bold" fill="#' + randHex(3) + '" transform="rotate(' +
+            rot + ' ' + x + ' ' + y + ')">' + code[i] + '</text>';
+    }
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h +
+        '" role="img" aria-label="图形验证码"><rect width="' + w + '" height="' + h + '" rx="6" fill="#eef3f4" />' +
+        items + '</svg>';
+}
+function makeCaptcha() {
+    const chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+    let code = '';
+    for (let i = 0; i < 4; i++) code += chars[crypto.randomInt(0, chars.length)];
+    const exp = Date.now() + CAPTCHA_TTL;
+    const payload = Buffer.from(JSON.stringify({ c: code.toLowerCase(), e: exp })).toString('base64url');
+    const sig = crypto.createHmac('sha256', CAPTCHA_SECRET).update(payload).digest('base64url');
+    return { token: payload + '.' + sig, svg: buildCaptchaSvg(code) };
+}
+function verifyCaptcha(token, input) {
+    const code = String(input || '').trim().toLowerCase();
+    if (!code) return { ok: false, message: '请输入验证码' };
+    const parts = String(token || '').split('.');
+    if (parts.length !== 2) return { ok: false, message: '验证码无效，请点击图片刷新' };
+    const expect = crypto.createHmac('sha256', CAPTCHA_SECRET).update(parts[0]).digest('base64url');
+    const a = Buffer.from(parts[1]);
+    const b = Buffer.from(expect);
+    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+        return { ok: false, message: '验证码无效，请点击图片刷新' };
+    }
+    let payload = null;
+    try { payload = JSON.parse(Buffer.from(parts[0], 'base64url').toString('utf8')); } catch (e) {}
+    if (!payload || !payload.e || payload.e < Date.now()) {
+        return { ok: false, message: '验证码已过期，请点击图片刷新' };
+    }
+    if (String(payload.c || '') !== code) return { ok: false, message: '验证码错误' };
+    return { ok: true };
+}
+
+app.get('/api/teacher/captcha', (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    res.json(Object.assign({ ok: true }, makeCaptcha()));
+});
+
 app.post('/api/teacher/login', (req, res) => {
     if (!teacherPwdConfigured()) {
         return res.status(503).json({ ok: false, message: '服务端未配置教师口令（TEACHER_PWD_HASH），教师端已禁用' });
+    }
+    const ip = clientIp(req);
+    const nowMs = Date.now();
+    let rec = teacherGuardOf(ip);
+    if (rec && rec.lockUntil && rec.lockUntil > nowMs) {
+        const mins = Math.max(1, Math.ceil((rec.lockUntil - nowMs) / 60000));
+        return res.status(429).json({ ok: false, message: '口令错误次数过多，请 ' + mins + ' 分钟后再试', captchaRequired: true });
+    }
+    if (rec && rec.fails >= TEACHER_FAIL_CAPTCHA_AFTER) {
+        const cap = verifyCaptcha(req.body.captchaToken, req.body.captchaCode);
+        if (!cap.ok) {
+            return res.status(400).json({ ok: false, message: cap.message, captchaRequired: true, captchaWrong: true });
+        }
     }
     if (!checkTeacherPwd(req.body.pwd)) {
         const attemptedPwd = String(req.body.pwd || '').slice(0, 100);
         writeAudit('teacher_login_fail', [], { ua: String(req.headers['user-agent'] || '').slice(0, 120), pwd: attemptedPwd }, req);
         writeSecurity('teacher_login_fail', req, { pwd: attemptedPwd });
-        return res.status(401).json({ ok: false, message: '口令不正确' });
+        const rr = teacherGuardFail(ip, rec);
+        if (rr.lockUntil && rr.lockUntil > Date.now()) {
+            return res.status(429).json({ ok: false, message: '口令错误次数过多，请 10 分钟后再试', captchaRequired: true });
+        }
+        return res.status(401).json({ ok: false, message: '口令不正确', captchaRequired: rr.fails >= TEACHER_FAIL_CAPTCHA_AFTER });
     }
+    TEACHER_LOGIN_GUARD.delete(ip);
     const token = crypto.randomBytes(24).toString('hex');
     TEACHER_TOKENS.set(token, Date.now() + TEACHER_TTL);
     writeAudit('teacher_login_ok', [], { ua: String(req.headers['user-agent'] || '').slice(0, 120) }, req);
@@ -4865,14 +4976,25 @@ app.post('/api/teacher/students/delete', checkTeacher, ah(async (req, res) => {
     res.json({ ok: true, archived: archived, deleted: archived, skipped: ids.length - archived });
 }));
 
-// 教师一键重置：把所有尚未重置密码（初始密码或旧明文）的在读学生改为随机密码，库里只存哈希，明文仅返回供教师导出分发
+// 教师一键重置：把所有仍使用初始密码（含旧明文）的在读学生重新生成随机初始密码；
+// 生成结果必含字母和数字且符合强度规则，库里只存哈希（标记 d 表示首次登录必须改密），明文仅返回供教师导出分发
 function randomStudentPwd(used) {
-    const chars = 'abcdefghjkmnpqrstuvwxyz23456789';
+    const letters = 'abcdefghjkmnpqrstuvwxyz';
+    const digits = '23456789';
+    const all = letters + digits;
     let s = '';
     do {
-        s = '';
-        for (let i = 0; i < 8; i++) s += chars[crypto.randomInt(0, chars.length)];
-    } while (used && used.has(s));
+        const arr = [];
+        for (let i = 0; i < 8; i++) arr.push(all[crypto.randomInt(0, all.length)]);
+        // 固定放入至少 1 个字母和 1 个数字，再随机打乱位置
+        arr[0] = letters[crypto.randomInt(0, letters.length)];
+        arr[1] = digits[crypto.randomInt(0, digits.length)];
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = crypto.randomInt(0, i + 1);
+            const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+        }
+        s = arr.join('');
+    } while ((used && used.has(s)) || !studentPwd.checkStrength(s, '').ok);
     if (used) used.add(s);
     return s;
 }
@@ -4882,7 +5004,7 @@ app.post('/api/teacher/students/reset-default-pwd', checkTeacher, ah(async (req,
         return (!s.status || s.status === 'active') && studentPwd.isDefault(s.pwd);
     });
     if (!targets.length) {
-        return res.json({ ok: true, count: 0, failed: 0, list: [], message: '没有仍需重置密码的在读学生' });
+        return res.json({ ok: true, count: 0, failed: 0, list: [], message: '没有仍使用初始密码的在读学生' });
     }
     const used = new Set();
     const list = [];
@@ -4893,8 +5015,8 @@ app.post('/api/teacher/students/reset-default-pwd', checkTeacher, ah(async (req,
         const results = await Promise.all(part.map(async function (s) {
             const newPwd = randomStudentPwd(used);
             try {
-                // 库里只存哈希，明文 newPwd 仅返回给教师导出分发
-                await db.update('students', { pwd: await studentPwd.hash(newPwd, false) }, { id: s.id });
+                // 库里只存哈希，明文 newPwd 仅返回给教师导出分发；标记 d 表示学生首次登录必须改密
+                await db.update('students', { pwd: await studentPwd.hash(newPwd, true) }, { id: s.id });
                 return { id: s.id, stuNo: s.stu_no, name: s.name, className: s.class_name || '', newPwd: newPwd };
             } catch (e) {
                 return null;

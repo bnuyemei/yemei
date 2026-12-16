@@ -265,6 +265,29 @@
         return out.join('');
     }
 
+    /* 学生新密码强度校验（与后端 lib/student-pwd.js 保持同一套规则） */
+    const WEAK_PWDS = ['123456','1234567','12345678','123456789','1234567890','11111111','88888888','00000000','66666666','password','password1','password123','qwerty','qwerty123','abc123','abcd1234','abcdefgh','1q2w3e4r','1qaz2wsx','iloveyou','admin123','welcome','a123456','a12345678','student','teacher'];
+    function pwdRuleError(pwd, stuNo) {
+        const s = String(pwd || '').trim();
+        if (s.length < 8 || s.length > 20) return '新密码长度需为 8~20 位';
+        if (!/[A-Za-z]/.test(s) || !/[0-9]/.test(s)) return '新密码必须同时包含字母和数字';
+        const low = s.toLowerCase();
+        const no = String(stuNo || '').trim().toLowerCase();
+        if (no) {
+            const tail = no.slice(-6);
+            if (low === no || low.indexOf(no) > -1 || (tail.length >= 6 && low.indexOf(tail) > -1)) return '新密码不能包含学号或学号后六位';
+        }
+        if (WEAK_PWDS.indexOf(low) > -1) return '新密码太常见，请换一个';
+        if (/(.)\1\1/.test(low)) return '新密码不能包含连续重复的字符';
+        const seq = '0123456789abcdefghijklmnopqrstuvwxyz';
+        for (let i = 0; i + 4 <= low.length; i++) {
+            const seg = low.slice(i, i + 4);
+            const rev = seg.split('').reverse().join('');
+            if (seq.indexOf(seg) > -1 || seq.indexOf(rev) > -1) return '新密码不能包含连续顺序的字符';
+        }
+        return '';
+    }
+
     async function getJSON(url) {
         try {
             const r = await fetch(url);
@@ -1413,6 +1436,19 @@
             const teacherOpen = ref(false);
             const teacherPwd = ref('');
             const teacherErr = ref('');
+            const teacherCaptchaNeeded = ref(false);
+            const teacherCaptchaSvg = ref('');
+            const teacherCaptchaToken = ref('');
+            const teacherCaptchaCode = ref('');
+
+            async function loadTeacherCaptcha() {
+                const r = await getJSON('/api/teacher/captcha');
+                if (r && r.ok) {
+                    teacherCaptchaSvg.value = r.svg || '';
+                    teacherCaptchaToken.value = r.token || '';
+                    teacherCaptchaCode.value = '';
+                }
+            }
 
             async function teacherLogin() {
                 teacherErr.value = '';
@@ -1422,13 +1458,27 @@
                     teacherErr.value = '请输入教师口令';
                     return;
                 }
-                const r = await postJSON('/api/teacher/login', { pwd: pwdText });
+                const body = { pwd: pwdText };
+                if (teacherCaptchaNeeded.value) {
+                    const code = String(teacherCaptchaCode.value || '').trim();
+                    if (!code) {
+                        teacherErr.value = '请输入图片中的验证码';
+                        return;
+                    }
+                    body.captchaToken = teacherCaptchaToken.value;
+                    body.captchaCode = code;
+                }
+                const r = await postJSON('/api/teacher/login', body);
                 if (r.ok) {
                     sessionStorage.removeItem('teacherPwd');
                     sessionStorage.setItem('teacherToken', r.token || '');
                     location.href = '/teacher';
                 } else {
                     teacherErr.value = r.message || '口令不正确';
+                    if (r.captchaRequired) {
+                        teacherCaptchaNeeded.value = true;
+                        await loadTeacherCaptcha();
+                    }
                 }
             }
 
@@ -1521,8 +1571,9 @@
                 if (forcePwd.saving) return;
                 forcePwd.err = '';
                 const np = forcePwd.newPwd.trim();
-                if (np.length < 6 || np.length > 20) {
-                    forcePwd.err = '新密码长度需为 6~20 位';
+                const ruleErr = pwdRuleError(np, student.value && student.value.stuNo);
+                if (ruleErr) {
+                    forcePwd.err = ruleErr;
                     return;
                 }
                 if (np !== forcePwd.confirm.trim()) {
@@ -1669,6 +1720,7 @@
                 hintOpen, takeHint, hintName, answerCopyAllowed, hintCopyGuard, hintContext,
                 tab, submit, diagnose, nextLevel, switchTab, taskCardOpen,
                 teacherOpen, teacherPwd, teacherErr, teacherLogin,
+                teacherCaptchaNeeded, teacherCaptchaSvg, teacherCaptchaCode, loadTeacherCaptcha,
                 menuCollapsed, chatCollapsed, chatWidth, toggleMenu,
                 startDrag, resetChatWidth,
                 toastText, toastShow, hl, openLevel
