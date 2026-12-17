@@ -33,7 +33,7 @@ hljs.registerLanguage('css', cssLang);
     try { student = JSON.parse(localStorage.getItem('wb_student') || 'null'); } catch (e) { }
     var sid = (student && student.id) ? String(student.id) : 'anon';
     var CODE_KEY = 'wb_extend_p44_code_' + sid;
-    var SUBMITTED_KEY = 'wb_extend_p44_submitted_' + sid;
+    var PASSED_KEY = 'wb_extend_p44_passed_' + sid;
     var VIEWED_KEY = 'wb_extend_p44_viewed_' + sid;
 
     var state = {
@@ -41,11 +41,11 @@ hljs.registerLanguage('css', cssLang);
         codeTemplateLoaded: false,
         running: false,
         startedAt: Date.now(),
-        submittedOnce: false,
+        answerUnlocked: false,
         answerViewed: false
     };
     try {
-        state.submittedOnce = localStorage.getItem(SUBMITTED_KEY) === '1';
+        state.answerUnlocked = localStorage.getItem(PASSED_KEY) === '1';
         state.answerViewed = sessionStorage.getItem(VIEWED_KEY) === '1';
     } catch (e) { }
 
@@ -71,12 +71,12 @@ hljs.registerLanguage('css', cssLang);
     }
     codeEl.addEventListener('scroll', syncScroll);
 
-    /* ---------- 参考答案锁：首次提交前不让展开 ---------- */
+    /* ---------- 参考答案锁：两项检查都通过后才解锁，避免空提交直接看答案 ---------- */
     function refreshAnswerLock() {
         if (!answerEl) return;
-        answerEl.setAttribute('data-locked', state.submittedOnce ? '0' : '1');
+        answerEl.setAttribute('data-locked', state.answerUnlocked ? '0' : '1');
         var sum = answerEl.querySelector('summary');
-        if (sum) sum.textContent = state.submittedOnce ? '查看参考答案' : '查看参考答案（先提交一次后解锁）';
+        if (sum) sum.textContent = state.answerUnlocked ? '查看参考答案' : '查看参考答案（两项检查都通过后解锁）';
     }
     refreshAnswerLock();
 
@@ -84,9 +84,9 @@ hljs.registerLanguage('css', cssLang);
         var ansSummary = answerEl.querySelector('summary');
         if (ansSummary) {
             ansSummary.addEventListener('click', function (ev) {
-                if (!state.submittedOnce) {
+                if (!state.answerUnlocked) {
                     ev.preventDefault();
-                    lockTip.textContent = '先自己点一次「运行」或「提交」，再对照参考答案。';
+                    lockTip.textContent = '先把页面跑对、写法检查也通过，才能展开参考答案核对。';
                     return;
                 }
                 if (!answerEl.open && !state.answerViewed) {
@@ -287,10 +287,14 @@ hljs.registerLanguage('css', cssLang);
             if (!resp.ok || !data || !data.ok) throw new Error((data && data.message) || '提交失败，请稍后再试');
 
             renderTransfer(data);
-            state.submittedOnce = true;
-            try { localStorage.setItem(SUBMITTED_KEY, '1'); } catch (e) { }
-            refreshAnswerLock();
-            lockTip.textContent = '已提交一次，现在可以展开参考答案核对了。';
+            if (data.passed) {
+                state.answerUnlocked = true;
+                try { localStorage.setItem(PASSED_KEY, '1'); } catch (e) { }
+                refreshAnswerLock();
+                lockTip.textContent = '两项检查都通过了，现在可以展开参考答案核对了。';
+            } else {
+                lockTip.textContent = '还没全部通过，参考答案暂时不解锁，继续改完再提交。';
+            }
             if (window.track) window.track.action('extend_submit', 'p4-4');
 
             if (data.passed) {
