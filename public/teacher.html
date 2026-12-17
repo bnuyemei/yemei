@@ -784,7 +784,7 @@
     </div>
 
     <div class="block" data-view="extend" style="display:none;">
-        <h2>拓学迁移 <span class="sub">行为层看页面跑得对不对，迁移层看是不是用 emits / emit 带参 / @事件 监听写的；独立达标 = 两层都过且提交前没看参考答案</span></h2>
+        <h2>拓学迁移 <span class="sub">先看页面跑得对不对（真实运行），再看代码写法是不是用 emits / emit 带参 / @事件 监听写的；独立达标 = 两项都过且提交前没看参考答案</span></h2>
         <div class="tools">
             <select id="extendClass"></select>
             <select id="extendSection"><option value="">全部任务</option></select>
@@ -797,7 +797,7 @@
                 <thead>
                     <tr>
                         <th>姓名</th><th>学号</th><th>班级</th><th>任务</th><th>提交次数</th>
-                        <th>行为层</th><th>迁移分</th><th>达标情况</th><th>参考答案</th><th>最近检查点</th><th>最近提交</th>
+                        <th>页面跑对</th><th>写法分</th><th>达标情况</th><th>参考答案</th><th>最近检查点</th><th>最近提交</th>
                     </tr>
                 </thead>
                 <tbody id="extendTbody"></tbody>
@@ -993,14 +993,14 @@ var TEACHER_COACH = {
     extend: {
         key: 'teacher-extend',
         hintTitle: '小智老师提示',
-        hint: '这一页看拓学迁移检验：行为层看页面跑得对不对，迁移层看是不是用事件通信写的，两个都过才算达标。',
-        fabSub: '点我问迁移分怎么看',
-        greeting: '这一页是拓学迁移看板。通过率、迁移分和「参考过答案」标记的口径，都写在下面的问题里。',
+        hint: '这一页看拓学检验：先看页面跑得对不对，再看代码写法是不是用事件通信写的，两项都过才算达标。',
+        fabSub: '点我问写法分怎么看',
+        greeting: '这一页是拓学看板。通过率、写法分和「参考过答案」标记的口径，都写在下面的问题里。',
         chips: [
-            { q: '两层检验分别看什么？', a: '行为层在浏览器里真实运行学生代码，点格口看状态、次数、最近开柜对不对；迁移层在服务端解析源码，检查 emits 声明、emit 带格口号、@open 监听、处理函数用参数定位、v-for 渲染，以及有没有偷偷直接改 props。' },
-            { q: '为什么行为通过还不算达标？', a: '比如子组件直接改 props.cell.status，页面看起来也能跑，但没有走子向父通信，迁移层会判不通过。只有行为层和迁移层都过才算达标。' },
-            { q: '「独立达标」是什么意思？', a: '提交时没有展开过参考答案且两层都通过，记为「独立达标」；展开过答案再通过会单独显示「参考过答案」，不混进独立达标。' },
-            { q: '迁移分怎么算？', a: '6 个迁移检查点每项等权，通过几项就是 100 分制里的对应分值；它只作形成性诊断，不折算进课程总分，也不叫得分/星级。' }
+            { q: '两项检查分别看什么？', a: '先真实运行学生代码，点格口看状态、次数、最近开柜对不对（页面跑对）；再解析源码，检查 emits 声明、emit 带格口号、@open 监听、处理函数用参数定位、v-for 渲染，以及有没有直接改 props（写法检查）。' },
+            { q: '为什么页面跑对还不算达标？', a: '比如子组件直接改 props.cell.status，页面看起来也能跑，但没有走子向父通信，写法检查会判不通过。两项都过才算达标。' },
+            { q: '「独立达标」是什么意思？', a: '提交时没有展开过参考答案且两项都通过，记为「独立达标」；展开过答案再通过会单独显示「参考过答案」，不混进独立达标。' },
+            { q: '写法分怎么算？', a: '6 个写法检查点每项等权，通过几项就是 100 分制里的对应分值；它只作形成性诊断，不折算进课程总分，也不叫得分/星级。' }
         ]
     }
 };
@@ -1803,10 +1803,10 @@ async function loadExtend() {
     var cards = [
         { v: st.participants || 0, t: '参与提交（按学生×任务）' },
         { v: st.attempts || 0, t: '提交次数' },
-        { v: st.behaviorPassed || 0, t: '行为层曾通过' },
-        { v: st.qualified || 0, t: '两层达标' },
+        { v: st.behaviorPassed || 0, t: '页面跑对过' },
+        { v: st.qualified || 0, t: '两项达标' },
         { v: st.independent || 0, t: '独立达标（未看答案）' },
-        { v: st.avgBestTransfer || 0, t: '平均最高迁移分' }
+        { v: st.avgBestTransfer || 0, t: '平均最高写法分' }
     ];
     $('extendStats').innerHTML = cards.map(function (c) {
         return '<div class="stat-card"><b>' + escapeHtml(String(c.v)) + '</b><span>' + escapeHtml(c.t) + '</span></div>';
@@ -1817,7 +1817,7 @@ async function loadExtend() {
     $('extendTbody').innerHTML = list.map(function (g) {
         var checks = g.lastTransferChecks || [];
         var failedLabels = checks.filter(function (c) { return !c.ok; }).map(function (c) { return c.label || ''; }).filter(Boolean);
-        var checkText = (g.lastBehaviorPassed ? '行为✓' : '行为✗') + ' / 迁移 ' + (g.lastTransferScore || 0);
+        var checkText = (g.lastBehaviorPassed ? '页面✓' : '页面✗') + ' / 写法 ' + (g.lastTransferScore || 0);
         if (failedLabels.length) checkText += '（缺：' + failedLabels.join('、') + '）';
         var statusText = g.everPassed ? (g.everIndependent ? '✓ 独立达标' : '✓ 参考过答案') : '未达标';
         return '<tr>' +

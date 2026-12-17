@@ -77,7 +77,7 @@
     .ew-lock-tip { font-size: 12px; color: #b07a2a; margin-top: 8px; min-height: 18px; }
     .extend-ans[data-locked="1"] summary { color: #93a8a3; }
 </style>
-  <script type="module" crossorigin src="/assets/extend-D9gnD0W6.js"></script>
+  <script type="module" crossorigin src="/assets/extend-o-_Supry.js"></script>
   <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-B5Qt9EMX.js">
   <link rel="modulepreload" crossorigin href="/assets/fab-drag-DYyxxy4e.js">
   <link rel="modulepreload" crossorigin href="/assets/runner-CJYZP7Cj.js">
@@ -441,12 +441,13 @@ const PickupCard = {
 
             <div class="ew-work">
                 <div class="ew-note">
-                    在下方<b>在线编辑区</b>直接补完素材代码：先点「运行验证」看页面跑得对不对（行为层），
-                    再点「提交验证」检查是不是用 <b>emit 事件通信</b>写的（迁移层）。
-                    参考答案要提交一次验证之后才解锁。
+                    在下方<b>在线编辑区</b>直接补完素材代码，分两步检查：<br>
+                    ① 点「运行验证」——真实运行页面，看格口开柜效果对不对（页面跑得对不对）；<br>
+                    ② 点「提交验证」——再检查代码写法，是不是让子组件用 <b>emit</b> 把格口号报给父组件、由父组件改数据（写法检查）。
+                    两项都通过才算达标，参考答案要提交一次验证之后才解锁。
                 </div>
                 <div class="ew-toolbar">
-                    <button class="btn ghost" id="ewRunBtn" type="button">▶ 运行验证（行为层）</button>
+                    <button class="btn ghost" id="ewRunBtn" type="button">▶ 运行验证</button>
                     <button class="btn primary" id="ewSubmitBtn" type="button">提交验证</button>
                     <span class="ew-status" id="ewStatus">正在载入素材...</span>
                 </div>
@@ -455,11 +456,11 @@ const PickupCard = {
                     <textarea class="ew-editor" id="ewCode" spellcheck="false" autocomplete="off" wrap="off" aria-label="拓学素材代码编辑区"></textarea>
                 </div>
                 <div class="ew-section" id="ewBehaviorBox" style="display:none;">
-                    <h4>① 行为层 · 跑得对不对</h4>
+                    <h4>① 页面跑得对不对</h4>
                     <ul class="ew-checks" id="ewBehaviorList"></ul>
                 </div>
                 <div class="ew-section" id="ewTransferBox" style="display:none;">
-                    <h4>② 迁移层 · 是不是事件通信写法</h4>
+                    <h4>② 写法检查 · 是不是用事件通信写的</h4>
                     <ul class="ew-checks" id="ewTransferList"></ul>
                     <div class="ew-summary" id="ewSummary" style="display:none;"></div>
                 </div>

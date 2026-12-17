@@ -225,13 +225,13 @@ hljs.registerLanguage('css', cssLang);
         var failed = (data.transferChecks || []).filter(function (c) { return !c.ok; }).length;
         summaryEl.className = 'ew-summary' + (data.passed ? '' : ' bad');
         if (data.passed && data.independent) {
-            summaryEl.textContent = '两层都通过 · 独立通过（本次没有展开参考答案）';
+            summaryEl.textContent = '全部通过 · 独立通过（本次没有展开参考答案）';
         } else if (data.passed) {
-            summaryEl.textContent = '两层都通过 · 本次参考过答案（已记录，独立达标以未看答案的提交为准）';
+            summaryEl.textContent = '全部通过 · 本次参考过答案（已记录，独立达标以未看答案的提交为准）';
         } else if (data.behaviorPassed) {
-            summaryEl.textContent = '行为层通过，但迁移层还有 ' + failed + ' 项没做到（迁移写法分 ' + data.transferScore + ' / 100），按下面逐条改完再提交';
+            summaryEl.textContent = '页面跑对了，但写法检查还有 ' + failed + ' 项没做到（写法分 ' + data.transferScore + ' / 100），按下面逐条改完再提交';
         } else {
-            summaryEl.textContent = '迁移层 ' + data.transferScore + ' / 100；行为层还没通过，先把页面效果改对再提交';
+            summaryEl.textContent = '写法检查 ' + data.transferScore + ' / 100；页面还没跑对，先把页面效果改对再提交';
         }
     }
 
@@ -241,12 +241,12 @@ hljs.registerLanguage('css', cssLang);
         state.running = true;
         setBusy(true);
         try {
-            setStatus('', '正在运行行为验证...');
+            setStatus('', '正在运行页面检查...');
             var res = await runBehavior();
             if (res) {
                 setStatus(res.passed ? 'ok' : 'bad', res.passed
-                    ? '行为层通过：页面交互结果正确（还没提交到服务端）'
-                    : '行为层还没通过：' + (res.failReason || '按下面提示继续改'));
+                    ? '页面跑通了：点击效果都正确（还没提交到服务端）'
+                    : '页面还没跑对：' + (res.failReason || '按下面提示继续改'));
             }
         } catch (e) {
             setStatus('bad', '运行出错：' + String(e && e.message || e));
@@ -266,9 +266,9 @@ hljs.registerLanguage('css', cssLang);
         state.running = true;
         setBusy(true);
         try {
-            setStatus('', '正在运行行为验证...');
+            setStatus('', '正在运行页面检查...');
             var res = await runBehavior();
-            if (!res) throw new Error('行为验证没有跑起来，请刷新页面重试');
+            if (!res) throw new Error('页面检查没有跑起来，请刷新页面重试');
             setStatus('', '正在提交验证...');
             var resp = await fetch('/api/extend/submit', {
                 method: 'POST',
@@ -295,12 +295,12 @@ hljs.registerLanguage('css', cssLang);
 
             if (data.passed) {
                 setStatus('ok', data.independent
-                    ? '验证通过：行为层 + 迁移层都通过，且未看参考答案（独立通过）'
-                    : '验证通过：行为层 + 迁移层都通过（本次参考过答案，已记录）');
+                    ? '验证通过：页面跑对了，写法也符合事件通信，且未看参考答案（独立通过）'
+                    : '验证通过：页面跑对了，写法也符合事件通信（本次参考过答案，已记录）');
             } else if (!data.behaviorPassed) {
-                setStatus('bad', '还没达标：先把行为层改到通过，再看迁移层提示');
+                setStatus('bad', '还没达标：先让页面跑对，再看下方的写法提示');
             } else {
-                setStatus('bad', '行为层通过了，但迁移层还有没做到的地方（见下方 ②），按提示改完再提交');
+                setStatus('bad', '页面跑对了，但代码写法还有没做到的地方（见下方 ②），按提示改完再提交');
             }
         } catch (e) {
             setStatus('bad', String(e && e.message || e));

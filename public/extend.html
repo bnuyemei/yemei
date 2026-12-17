@@ -437,12 +437,13 @@ const PickupCard = {
 
             <div class="ew-work">
                 <div class="ew-note">
-                    在下方<b>在线编辑区</b>直接补完素材代码：先点「运行验证」看页面跑得对不对（行为层），
-                    再点「提交验证」检查是不是用 <b>emit 事件通信</b>写的（迁移层）。
-                    参考答案要提交一次验证之后才解锁。
+                    在下方<b>在线编辑区</b>直接补完素材代码，分两步检查：<br>
+                    ① 点「运行验证」——真实运行页面，看格口开柜效果对不对（页面跑得对不对）；<br>
+                    ② 点「提交验证」——再检查代码写法，是不是让子组件用 <b>emit</b> 把格口号报给父组件、由父组件改数据（写法检查）。
+                    两项都通过才算达标，参考答案要提交一次验证之后才解锁。
                 </div>
                 <div class="ew-toolbar">
-                    <button class="btn ghost" id="ewRunBtn" type="button">▶ 运行验证（行为层）</button>
+                    <button class="btn ghost" id="ewRunBtn" type="button">▶ 运行验证</button>
                     <button class="btn primary" id="ewSubmitBtn" type="button">提交验证</button>
                     <span class="ew-status" id="ewStatus">正在载入素材...</span>
                 </div>
@@ -451,11 +452,11 @@ const PickupCard = {
                     <textarea class="ew-editor" id="ewCode" spellcheck="false" autocomplete="off" wrap="off" aria-label="拓学素材代码编辑区"></textarea>
                 </div>
                 <div class="ew-section" id="ewBehaviorBox" style="display:none;">
-                    <h4>① 行为层 · 跑得对不对</h4>
+                    <h4>① 页面跑得对不对</h4>
                     <ul class="ew-checks" id="ewBehaviorList"></ul>
                 </div>
                 <div class="ew-section" id="ewTransferBox" style="display:none;">
-                    <h4>② 迁移层 · 是不是事件通信写法</h4>
+                    <h4>② 写法检查 · 是不是用事件通信写的</h4>
                     <ul class="ew-checks" id="ewTransferList"></ul>
                     <div class="ew-summary" id="ewSummary" style="display:none;"></div>
                 </div>
@@ -644,7 +645,7 @@ function onOpen(no) {
                     '① 页面上出现三张格口卡；' +
                     '② 点 A-01 只有 A-01 变「已开柜」，另外两个不动，开柜次数变 1；' +
                     '③ 已开柜的格口按钮消失，最近开柜显示刚才点的格口号；' +
-                    '④ 提交时行为层和迁移层都显示通过（迁移层看的是有没有用 emits / emit 带格口号 / @open 监听，而不是直接改 props）。';
+                    '④ 提交时两项检查都显示 ✓：页面跑对，并且是用 emits / emit 带格口号 / @open 监听写的，而不是直接改 props。';
                 var draft44 = document.getElementById('coachDraft');
                 if (draft44) draft44.placeholder = '有疑问随时问，例如：emit 的第二个参数是什么？';
             } else {

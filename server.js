@@ -6049,7 +6049,7 @@ function analyzeExtendP444(html) {
     }
     if (!ast) {
         Object.keys(EXTEND_TRANSFER_LABELS).forEach(function (k) {
-            add(k, false, '代码有语法错误，无法做迁移写法检查：' + parseErr.slice(0, 120));
+            add(k, false, '代码有语法错误，无法检查写法：' + parseErr.slice(0, 120));
         });
         return checks;
     }
