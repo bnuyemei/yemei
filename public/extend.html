@@ -24,9 +24,9 @@
     .ew-status { font-size: 12px; color: #93a8a3; }
     .ew-status.ok { color: #2f8f6f; }
     .ew-status.bad { color: #c0504a; }
-    /* p4-4 示意图缩小并居中，避免把页面拉太长 */
+    /* p4-4 示意图等比例缩放到父元素宽度的 70%，居中显示 */
     .extend-card[data-section="p4-4"] .extend-preview {
-        width: auto; max-width: 300px; max-height: 260px; margin: 0 auto 12px; display: block;
+        width: 70%; max-width: 70%; height: auto; margin: 0 auto 12px; display: block;
     }
     .ew-code-wrap {
         position: relative; height: 430px; border: 1px solid #cfe7e1; border-radius: 10px;
