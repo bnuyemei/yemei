@@ -438,13 +438,13 @@ const PickupCard = {
             <div class="ew-work">
                 <div class="ew-note">
                     在下方<b>在线编辑区</b>直接补完素材代码，分两步检查：<br>
-                    ① 点「运行验证」——真实运行页面，看格口开柜效果对不对（页面跑得对不对）；<br>
-                    ② 点「提交验证」——再检查代码写法，是不是让子组件用 <b>emit</b> 把格口号报给父组件、由父组件改数据（写法检查）。
-                    两项都通过才算达标，参考答案要提交一次验证之后才解锁。
+                    ① 点「运行」——真实运行页面，看格口开柜效果对不对（页面跑得对不对）；<br>
+                    ② 点「提交」——再检查代码写法，是不是让子组件用 <b>emit</b> 把格口号报给父组件、由父组件改数据（写法检查）。
+                    两项都通过才算达标，参考答案要提交一次之后才解锁。
                 </div>
                 <div class="ew-toolbar">
-                    <button class="btn ghost" id="ewRunBtn" type="button">▶ 运行验证</button>
-                    <button class="btn primary" id="ewSubmitBtn" type="button">提交验证</button>
+                    <button class="btn ghost" id="ewRunBtn" type="button">▶ 运行</button>
+                    <button class="btn primary" id="ewSubmitBtn" type="button">提交</button>
                     <span class="ew-status" id="ewStatus">正在载入素材...</span>
                 </div>
                 <div class="ew-code-wrap">
@@ -641,7 +641,7 @@ function onOpen(no) {
                     '点哪个格口只开哪个、次数和最近开柜记录都对，就算通关。';
                 var foot44 = document.getElementById('extendFoot');
                 if (foot44) foot44.innerHTML =
-                    '<b>提交验证前自查四件事：</b>' +
+                    '<b>提交前自查四件事：</b>' +
                     '① 页面上出现三张格口卡；' +
                     '② 点 A-01 只有 A-01 变「已开柜」，另外两个不动，开柜次数变 1；' +
                     '③ 已开柜的格口按钮消失，最近开柜显示刚才点的格口号；' +

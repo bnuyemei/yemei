@@ -76,7 +76,7 @@ hljs.registerLanguage('css', cssLang);
         if (!answerEl) return;
         answerEl.setAttribute('data-locked', state.submittedOnce ? '0' : '1');
         var sum = answerEl.querySelector('summary');
-        if (sum) sum.textContent = state.submittedOnce ? '查看参考答案' : '查看参考答案（先提交一次验证后解锁）';
+        if (sum) sum.textContent = state.submittedOnce ? '查看参考答案' : '查看参考答案（先提交一次后解锁）';
     }
     refreshAnswerLock();
 
@@ -86,7 +86,7 @@ hljs.registerLanguage('css', cssLang);
             ansSummary.addEventListener('click', function (ev) {
                 if (!state.submittedOnce) {
                     ev.preventDefault();
-                    lockTip.textContent = '先自己点一次「运行验证」或「提交验证」，再对照参考答案。';
+                    lockTip.textContent = '先自己点一次「运行」或「提交」，再对照参考答案。';
                     return;
                 }
                 if (!answerEl.open && !state.answerViewed) {
@@ -269,7 +269,7 @@ hljs.registerLanguage('css', cssLang);
             setStatus('', '正在运行页面检查...');
             var res = await runBehavior();
             if (!res) throw new Error('页面检查没有跑起来，请刷新页面重试');
-            setStatus('', '正在提交验证...');
+            setStatus('', '正在提交...');
             var resp = await fetch('/api/extend/submit', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -324,7 +324,7 @@ hljs.registerLanguage('css', cssLang);
             codeEl.value = saved || html;
             renderHighlight();
             state.startedAt = Date.now();
-            setStatus('', '素材已载入：直接在代码里补完 TODO，改完点「运行验证」');
+            setStatus('', '素材已载入：直接在代码里补完 TODO，改完点「运行」');
         })
         .catch(function (e) {
             setStatus('bad', '素材载入失败：' + String(e && e.message || e) + '，可点「下载素材」离线完成');
