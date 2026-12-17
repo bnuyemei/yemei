@@ -24,13 +24,43 @@
     .ew-status { font-size: 12px; color: #93a8a3; }
     .ew-status.ok { color: #2f8f6f; }
     .ew-status.bad { color: #c0504a; }
-    .ew-editor {
-        width: 100%; height: 420px; resize: vertical; box-sizing: border-box;
-        border: 1px solid #cfe7e1; border-radius: 10px; padding: 12px 14px;
-        background: #fff; color: #2f4a45; font-family: Consolas, "Courier New", monospace;
-        font-size: 12.5px; line-height: 1.55; tab-size: 4; white-space: pre; overflow: auto;
+    /* p4-4 示意图缩小并居中，避免把页面拉太长 */
+    .extend-card[data-section="p4-4"] .extend-preview {
+        width: auto; max-width: 300px; max-height: 260px; margin: 0 auto 12px; display: block;
     }
-    .ew-editor:focus { outline: none; border-color: #3e8f83; box-shadow: 0 0 0 2px rgba(62,143,131,.12); }
+    .ew-code-wrap {
+        position: relative; height: 430px; border: 1px solid #cfe7e1; border-radius: 10px;
+        background: #fff; overflow: hidden;
+    }
+    .ew-code-wrap:focus-within { border-color: #3e8f83; box-shadow: 0 0 0 2px rgba(62,143,131,.12); }
+    .ew-highlight, .ew-editor {
+        position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 12px 14px; box-sizing: border-box;
+        font-family: Consolas, "Courier New", monospace; font-size: 12.5px; line-height: 1.55;
+        tab-size: 4; white-space: pre; overflow: auto;
+    }
+    .ew-highlight { z-index: 1; color: #2f4a45; pointer-events: none; overflow: hidden; }
+    .ew-highlight code { font-family: inherit; font-size: inherit; background: none; padding: 0; color: inherit; }
+    .ew-editor {
+        z-index: 2; resize: none; border: 0; outline: none; background: transparent;
+        color: transparent; caret-color: #1f3d38;
+    }
+    .ew-editor::selection { background: rgba(62,143,131,.25); }
+    /* 语法高亮配色（与页面青绿主题一致） */
+    .ew-highlight .hljs-comment { color: #7a9a93; font-style: italic; }
+    .ew-highlight .hljs-tag { color: #2b6cb0; }
+    .ew-highlight .hljs-name { color: #1f6f8b; font-weight: 600; }
+    .ew-highlight .hljs-attr { color: #b7791f; }
+    .ew-highlight .hljs-string { color: #2f8f6f; }
+    .ew-highlight .hljs-keyword { color: #8e44ad; font-weight: 600; }
+    .ew-highlight .hljs-title, .ew-highlight .hljs-title.function_ { color: #c0504a; }
+    .ew-highlight .hljs-number { color: #c05621; }
+    .ew-highlight .hljs-literal { color: #8e44ad; }
+    .ew-highlight .hljs-built_in { color: #2b6cb0; }
+    .ew-highlight .hljs-property { color: #1f6f8b; }
+    .ew-highlight .hljs-selector-tag, .ew-highlight .hljs-selector-class { color: #b7791f; }
+    .ew-highlight .hl-todo {
+        background: #fff1c9; color: #a15c00; font-weight: 700; border-radius: 3px; padding: 0 2px;
+    }
     .ew-section { margin-top: 12px; }
     .ew-section h4 { margin: 0 0 6px; font-size: 12.5px; color: #3e8f83; }
     .ew-checks { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
@@ -416,7 +446,10 @@ const PickupCard = {
                     <button class="btn primary" id="ewSubmitBtn" type="button">提交验证</button>
                     <span class="ew-status" id="ewStatus">正在载入素材...</span>
                 </div>
-                <textarea class="ew-editor" id="ewCode" spellcheck="false" autocomplete="off" wrap="off" aria-label="拓学素材代码编辑区"></textarea>
+                <div class="ew-code-wrap">
+                    <pre class="ew-highlight" id="ewHighlight" aria-hidden="true"><code id="ewHighlightCode"></code></pre>
+                    <textarea class="ew-editor" id="ewCode" spellcheck="false" autocomplete="off" wrap="off" aria-label="拓学素材代码编辑区"></textarea>
+                </div>
                 <div class="ew-section" id="ewBehaviorBox" style="display:none;">
                     <h4>① 行为层 · 跑得对不对</h4>
                     <ul class="ew-checks" id="ewBehaviorList"></ul>
@@ -600,7 +633,7 @@ function onOpen(no) {
                 pageTitle.textContent = '拓学 · 子向父通信 · 课后拓展任务';
                 brandTitle.innerHTML = '子向父通信 · 课后拓展任务<small>一个进阶任务，做快递柜格口开柜上报</small>';
                 lead.innerHTML =
-                    '本模块是<b>课后拓展</b>，课上只做展示。任务建立在助训的签收状态上报上，' +
+                    '本模块是<b>课后拓展</b>。任务建立在助训的签收状态上报上，' +
                     '素材里三个格口的数据、样式和父组件的账都已经写好并可以运行。' +
                     '你要做四件事：子组件声明 <code>emits</code>、点击时用 <code>emit</code> 把格口号报上去、' +
                     '父组件用一行 <code>v-for</code> 渲染并用 <code>@open</code> 监听、在 <code>onOpen</code> 里按格口号定位后改状态记账。' +

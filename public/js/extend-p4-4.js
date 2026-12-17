@@ -1,4 +1,12 @@
 /* 拓学 p4-4 迁移检验：在线编辑 + 行为层整页直跑 + 提交服务端做迁移层源码检查 */
+import hljs from 'highlight.js/lib/core';
+import xmlLang from 'highlight.js/lib/languages/xml';
+import javascriptLang from 'highlight.js/lib/languages/javascript';
+import cssLang from 'highlight.js/lib/languages/css';
+hljs.registerLanguage('xml', xmlLang);
+hljs.registerLanguage('javascript', javascriptLang);
+hljs.registerLanguage('css', cssLang);
+
 (function () {
     var params = new URLSearchParams(location.search);
     if ((params.get('section') || 'p3-1') !== 'p4-4') return;
@@ -6,6 +14,8 @@
     if (!card) return;
 
     var codeEl = document.getElementById('ewCode');
+    var highlightPre = document.getElementById('ewHighlight');
+    var highlightCode = document.getElementById('ewHighlightCode');
     var statusEl = document.getElementById('ewStatus');
     var frame = document.getElementById('ewFrame');
     var runBtn = document.getElementById('ewRunBtn');
@@ -38,6 +48,28 @@
         state.submittedOnce = localStorage.getItem(SUBMITTED_KEY) === '1';
         state.answerViewed = sessionStorage.getItem(VIEWED_KEY) === '1';
     } catch (e) { }
+
+    /* ---------- 语法高亮：透明 textarea 叠在高亮层上，滚动同步 ---------- */
+    function syncScroll() {
+        if (!highlightPre) return;
+        highlightPre.scrollTop = codeEl.scrollTop;
+        highlightPre.scrollLeft = codeEl.scrollLeft;
+    }
+    function renderHighlight() {
+        if (!highlightCode) return;
+        var text = codeEl.value;
+        var html = '';
+        try {
+            html = hljs.highlight(text, { language: 'xml' }).value;
+        } catch (e) {
+            html = String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+        // TODO 挖空标记单独高亮，方便学生一眼找到要补的地方
+        html = html.replace(/TODO_([A-Z])/g, '<span class="hl-todo">TODO_$1</span>');
+        highlightCode.innerHTML = html + '\n';
+        syncScroll();
+    }
+    codeEl.addEventListener('scroll', syncScroll);
 
     /* ---------- 参考答案锁：首次提交前不让展开 ---------- */
     function refreshAnswerLock() {
@@ -290,6 +322,7 @@
             var saved = '';
             try { saved = localStorage.getItem(CODE_KEY) || ''; } catch (e) { }
             codeEl.value = saved || html;
+            renderHighlight();
             state.startedAt = Date.now();
             setStatus('', '素材已载入：直接在代码里补完 TODO，改完点「运行验证」');
         })
@@ -298,11 +331,27 @@
         });
 
     var saveTimer = null;
-    codeEl.addEventListener('input', function () {
-        if (!state.codeTemplateLoaded) return;
+    function scheduleSave() {
         clearTimeout(saveTimer);
         saveTimer = setTimeout(function () {
             try { localStorage.setItem(CODE_KEY, codeEl.value); } catch (e) { }
         }, 400);
+    }
+    codeEl.addEventListener('input', function () {
+        if (!state.codeTemplateLoaded) return;
+        requestAnimationFrame(renderHighlight);
+        scheduleSave();
+    });
+    // Tab 键插入 4 个空格，避免编辑代码时焦点跳到下一个控件
+    codeEl.addEventListener('keydown', function (ev) {
+        if (ev.key !== 'Tab') return;
+        ev.preventDefault();
+        var start = codeEl.selectionStart;
+        var end = codeEl.selectionEnd;
+        var val = codeEl.value;
+        codeEl.value = val.slice(0, start) + '    ' + val.slice(end);
+        codeEl.selectionStart = codeEl.selectionEnd = start + 4;
+        renderHighlight();
+        scheduleSave();
     });
 })();
