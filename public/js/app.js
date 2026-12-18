@@ -467,6 +467,13 @@
                     totalStars: sec.totalStars || 0,
                     totalLevels: total
                 };
+                // 把服务端记录的每关历史最高提示级别同步到前端，刷新后星级提示也准确
+                const lvMap = sec.hintLevels || {};
+                Object.keys(lvMap).forEach(function (k) {
+                    const n = Number(k);
+                    hintMaxByLevel[n] = Math.max(hintMaxByLevel[n] || 0, Number(lvMap[k]) || 0);
+                });
+                hintMax.value = hintMaxByLevel[currentNo.value] || 0;
             }
 
             /* ---------- 代码存储（整块完整代码 + 自动提取挖空） ---------- */
@@ -922,10 +929,9 @@
                 codeE.value = holes.codeE;
                 codeStore[currentNo.value] = { tv: tplStamp(level.value.codeTemplate), full: fullCode.value, a: codeA.value, b: codeB.value, c: codeC.value, d: codeD.value, e: codeE.value };
                 localStorage.setItem(storeKey(), JSON.stringify(codeStore));
-                // 重新来过 = 新一轮：告诉后端本轮从零开始，星级封顶只看这一轮用过的提示
-                hintMaxByLevel[currentNo.value] = 0;
-                hintMax.value = 0;
-                // 对话也回到本关最初状态，避免学生先看完整答案、再点重来照抄
+                // 重新来过 = 新一轮：AI 补全次数重新计算；看过的 2/3 级提示仍永久计入本关星级封顶
+                hintMax.value = hintMaxByLevel[currentNo.value] || 0;
+                // 对话也回到本关最初状态
                 messages.value.forEach(function (m) { if (m.timer) clearInterval(m.timer); });
                 messages.value = [];
                 question.value = '';
@@ -940,7 +946,7 @@
                     sectionId: SECTION_ID,
                     moduleNo: currentNo.value
                 });
-                toast('已恢复到关卡原始代码模板，这一轮重新计算星级');
+                toast('已恢复到关卡原始代码模板；看过的 2/3 级提示仍计入本关星级');
                 schedulePreview();
             }
 
@@ -1224,6 +1230,8 @@
             /* ---------- AI 补全：只补光标所在的那一处挖空 ---------- */
             const aiBusy = ref(false);
             const aiCompleteAllowed = ref(true);
+            const aiConfirmOpen = ref(false);
+            let pendingAi = null;
 
             function holeSpans(code) {
                 const out = [];
@@ -1254,7 +1262,7 @@
                 return Object.keys(keys).length;
             }
 
-            async function aiCompleteOne() {
+            function aiCompleteOne() {
                 if (aiBusy.value) return;
                 if (!student.value || !student.value.id) { toast('请先登录'); return; }
                 if (!aiCompleteAllowed.value) { toast('老师暂时关闭了 AI 补全'); return; }
@@ -1266,22 +1274,36 @@
                 const pos = ta.selectionStart;
                 const hit = spans.filter(function (s) { return pos >= s.start && pos <= s.end; })[0];
                 if (!hit) { toast('先把光标放进 TODO 挖空里，再点 AI 补全'); return; }
+                // 先用弹窗明确告知 AI 补全会降星，避免学生以为只是普通功能
+                pendingAi = { hit: hit, code: code, no: currentNo.value, lv: level.value };
+                aiConfirmOpen.value = true;
+            }
 
+            async function aiConfirmGo() {
+                aiConfirmOpen.value = false;
+                if (!pendingAi || aiBusy.value) return;
+                const job = pendingAi;
+                pendingAi = null;
+                const hit = job.hit;
                 aiBusy.value = true;
                 try {
                     const r = await postJSON('/api/train/complete', {
                         studentId: student.value.id,
                         sectionId: SECTION_ID,
-                        moduleNo: currentNo.value,
+                        moduleNo: job.no,
                         holeKey: hit.key,
-                        code: code,
-                        prop: level.value.prop || '',
-                        hint: [level.value.holeTip, level.value.goal].filter(function (v) { return !!v; }).join('；')
+                        code: job.code,
+                        prop: job.lv.prop || '',
+                        hint: [job.lv.holeTip, job.lv.goal].filter(function (v) { return !!v; }).join('；')
                     });
                     if (!r || !r.ok) { toast((r && r.message) || '补全失败，稍后再试'); return; }
-                    fullCode.value = code.slice(0, hit.bodyStart) + String(r.code || '') + code.slice(hit.bodyEnd);
+                    fullCode.value = job.code.slice(0, hit.bodyStart) + String(r.code || '') + job.code.slice(hit.bodyEnd);
                     clearRuntimeDiag();
-                    toast('已补全 TODO_' + hit.key + '，先看懂再改成自己的写法');
+                    if (r.support) {
+                        toast('已补全 TODO_' + hit.key + '：本关已用 AI 补全 ' + r.support.aiUses + ' 次（每次降 1 星），当前最高可得 ' + r.support.potentialStars + ' 星');
+                    } else {
+                        toast('已补全 TODO_' + hit.key + '，先看懂再改成自己的写法');
+                    }
                 } catch (e) {
                     toast('补全失败，检查一下网络');
                 } finally {
@@ -1345,6 +1367,7 @@
                     passed: result.passed,
                     stars: null,
                     attemptStars: null,
+                    starDetail: '',
                     checks: result.checks || [],
                     cases: result.cases || [],
                     failReason: result.failReason || '',
@@ -1383,6 +1406,7 @@
 
                 if (resp.ok) {
                     msg.attemptStars = Number(resp.stars) || 0;
+                    msg.starDetail = resp.starDetail || '';
                     applyProgress(resp.progress);
                     // 关卡星级按历史最高记录：重做时本次星级较低，不能把成绩单显示成降星
                     const best = (progress.value.stars && progress.value.stars[lv.no] != null)
@@ -1756,7 +1780,7 @@
                 trainMode, setMode, modeConfirmOpen, applyMode,
                 codeA, codeB, codeC, codeD, codeE, fullCode, previewFrame, codeFrame, previewDot, resetCode,
                 codeHtml, syncCodeScroll, codeKeydown, codePaste,
-                diagList, diagOpen, jumpToLine, aiBusy, aiCompleteOne,
+                diagList, diagOpen, jumpToLine, aiBusy, aiCompleteOne, aiConfirmOpen, aiConfirmGo,
                 messages, question, chatBody, thinking, ask,
                 hintOpen, takeHint, hintName, maxHint, answerCopyAllowed, hintCopyGuard, hintContext,
                 tab, submit, diagnose, nextLevel, switchTab, taskCardOpen,

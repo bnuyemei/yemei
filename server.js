@@ -312,12 +312,27 @@ async function ethicsSummary(studentId, sectionId) {
 async function buildProgress(studentId) {
     // 题库 key 动态遍历，新增小节（如 p3-3）无需再改这里
     const quizKeys = Object.keys(QUIZ_BANK);
-    const [attempts, ethics, ...quizList] = await Promise.all([
+    const [attempts, ethics, hintRows, ...quizList] = await Promise.all([
         loadAttempts(studentId),
         // 思政表未建时不影响课程地图与其它模块
         ethicsSummary(studentId, 'p3-1').catch(() => ({ best: 0, count: 0, layers: {} })),
+        // 每关历史看过的最高提示级别（2/3 级提示永久计入星级封顶，前端据此显示准确）
+        db.selectAll('hint_logs', {
+            student_id: 'eq.' + Number(studentId),
+            select: 'section_id,module_no,level,origin'
+        }).catch(() => []),
         ...quizKeys.map(k => quizBest(studentId, k))
     ]);
+    const hintMaxBySection = {};
+    for (const h of hintRows) {
+        const origin = String(h.origin || '');
+        if (origin === 'ai' || origin.indexOf('ai:') === 0) continue;
+        const sec = h.section_id || 'p3-1';
+        const no = Number(h.module_no);
+        const lv = Number(h.level) || 0;
+        if (!hintMaxBySection[sec]) hintMaxBySection[sec] = {};
+        if (lv > (hintMaxBySection[sec][no] || 0)) hintMaxBySection[sec][no] = lv;
+    }
     // 闯关记录按任务小节分组（旧数据无 section_id，回退 p3-1）
     const bySection = {};
     for (const a of attempts) {
@@ -341,7 +356,7 @@ async function buildProgress(studentId) {
             totalStars += stars[i] || 0;
             if (passedLevels[i]) passedCount++;
         }
-        progress.attemptsBySection[sec] = { stars, passedLevels, attempts: counts, passedCount, totalStars, totalLevels: total };
+        progress.attemptsBySection[sec] = { stars, passedLevels, attempts: counts, passedCount, totalStars, totalLevels: total, hintLevels: hintMaxBySection[sec] || {} };
     }
     return progress;
 }
@@ -1173,30 +1188,35 @@ app.post('/api/train/round', ah(async (req, res) => {
     res.json({ ok: true });
 }));
 
-/** 本轮提示与 AI 补全统计：只统计最近一次「重新来过」之后的记录；没有轮次记录时统计全部历史。
- *  AI 补全日志的 origin 记为 ai:挖空字母，单独按使用次数和被 AI 补过的挖空统计，不计入提示级别 */
+/** 提示与 AI 补全统计：
+ *  - 2/3 级提示一旦看过就永久计入本关星级封顶（「重新来过」不能把看过的答案洗白）；
+ *  - AI 补全次数只统计最近一次「重新来过」之后的记录，没有轮次记录时统计全部历史，
+ *    这样 0 星的学生重做一版不靠 AI 的写法可以把星级刷上去；
+ *  - AI 补全日志的 origin 记为 ai:挖空字母，不计入提示级别 */
 async function roundSupportStats(studentId, sectionId, moduleNo, since) {
     const base = {
         student_id: 'eq.' + Number(studentId),
         section_id: 'eq.' + sectionId,
         module_no: 'eq.' + Number(moduleNo)
     };
-    if (since) base.created_at = 'gt.' + since;
 
     let rows;
     try {
-        rows = await db.select('hint_logs', Object.assign({ select: 'level,origin' }, base));
+        rows = await db.select('hint_logs', Object.assign({ select: 'level,origin,created_at' }, base));
     } catch (e) {
         // 旧库还没执行 origin 列迁移时，只能按提示级别统计，AI 补全无法区分
         rows = await db.select('hint_logs', Object.assign({ select: 'level' }, base));
     }
 
+    const sinceMs = since ? Date.parse(since) : 0;
     let hintsLevel = 0;
     let aiUses = 0;
     const aiHoles = {};
     for (const r of rows) {
         const origin = String(r.origin || '');
         if (origin === 'ai' || origin.indexOf('ai:') === 0) {
+            const t = r.created_at instanceof Date ? r.created_at.getTime() : Date.parse(r.created_at || '');
+            if (sinceMs && !(t > sinceMs)) continue;
             aiUses += 1;
             if (origin.indexOf('ai:') === 0) {
                 const k = origin.slice(3).toUpperCase();
@@ -1260,18 +1280,30 @@ app.post('/api/submit', ah(async (req, res) => {
     }
 
     const passed = b.passed ? 1 : 0;
-    // 星级封顶只看本轮（最近一次「重新来过」之后）用过的最高提示与 AI 补全：
-    // 重刷一次就重新计算，学生不靠提示独立写出来，照样能拿满星
+    // 2/3 级提示按历史全部记录封顶（看过答案不能靠「重新来过」洗成 3 星）；
+    // AI 补全次数按本轮（最近一次「重新来过」之后）统计，重做可重新计算
     const roundStart = await lastRoundStart(stu.id, sectionId, moduleNo);
     const support = await roundSupportStats(stu.id, sectionId, moduleNo, roundStart);
     const hintsLevel = support.hintsLevel;
     const holeTotal = Math.max(0, Math.min(20, parseInt(b.holeTotal, 10) || 0));
     const allByAi = holeTotal > 0 && support.aiHoles >= holeTotal;
+    const hintCap = hintsLevel >= 3 ? 1 : (hintsLevel === 2 ? 2 : 3);
     let stars = 0;
+    let starDetail = '';
     if (passed) {
-        const hintCap = hintsLevel >= 3 ? 1 : (hintsLevel === 2 ? 2 : 3);
         // 全部代码挖空都用 AI 补齐：本关 0 星；否则每用一次 AI 补齐降一星
         stars = allByAi ? 0 : Math.max(0, hintCap - support.aiUses);
+        if (allByAi) {
+            starDetail = '本关全部挖空都用 AI 补全，记 0 星';
+        } else if (hintsLevel < 2 && support.aiUses === 0) {
+            starDetail = '未用 2/3 级提示、未用 AI 补全，本次 3 星';
+        } else {
+            const bits = [];
+            if (hintsLevel >= 3) bits.push('看过 3 级完整参考（本关最高 1 星）');
+            else if (hintsLevel === 2) bits.push('看过 2 级代码框架（本关最高 2 星）');
+            if (support.aiUses > 0) bits.push('AI 补全 ' + support.aiUses + ' 次（每次降 1 星）');
+            starDetail = bits.join('；') + '，本次 ' + stars + ' 星';
+        }
     }
 
     const prevAttempts = await db.count('attempts', {
@@ -1330,7 +1362,7 @@ app.post('/api/submit', ah(async (req, res) => {
 
     // 同一关保留历史最高星级：返回给前端刷新用
     const progress = await buildProgress(stu.id);
-    res.json({ ok: true, passed, stars, hintsLevel, progress });
+    res.json({ ok: true, passed, stars, hintsLevel, starDetail, progress });
 }));
 
 /* ---------- 助学测评：随机抽 10 题、逐题判分、交卷入库 ---------- */
@@ -2437,7 +2469,19 @@ app.post('/api/train/complete', ah(async (req, res) => {
         }).catch(function () { });
     }
 
-    res.json({ ok: true, code: out, level: level, remaining: Math.max(0, emptyBefore - 1) });
+    // 返回本关当前支架统计，前端提示学生这次 AI 补全对星级的影响
+    let supportInfo = null;
+    try {
+        const roundStart = await lastRoundStart(stu.id, sectionId, moduleNo);
+        const st = await roundSupportStats(stu.id, sectionId, moduleNo, roundStart);
+        const cap = st.hintsLevel >= 3 ? 1 : (st.hintsLevel === 2 ? 2 : 3);
+        supportInfo = {
+            aiUses: st.aiUses,
+            hintsLevel: st.hintsLevel,
+            potentialStars: Math.max(0, cap - st.aiUses)
+        };
+    } catch (e) { /* 统计失败不影响补全结果返回 */ }
+    res.json({ ok: true, code: out, level: level, remaining: Math.max(0, emptyBefore - 1), support: supportInfo });
 }));
 
 /* ---------- 页面助手自由提问：小智老师能看到学生当前这一页的内容 ---------- */

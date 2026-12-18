@@ -208,6 +208,7 @@
                                 <p class="diag-note" v-if="!m.diagnosed">只指出卡在哪、为什么、下一步，不直接给答案</p>
                             </div>
                             <div v-if="m.passed && m.stars !== null" class="stamp">已签收 · {{ m.stars }} 星<span v-if="m.attemptStars != null && m.attemptStars < m.stars" style="font-size:11.5px;font-weight:400;margin-left:4px;opacity:.85;">（本次 {{ m.attemptStars }} 星，按本关历史最高记录）</span></div>
+                            <div v-if="m.passed && m.starDetail" class="star-detail-tip">星级说明：{{ m.starDetail }}</div>
                             <div v-if="m.passed && m.stars === 0" class="zero-star-tip">0 星只有 50 分，建议点右上角「重新来过」重做一次，把星级刷上去。</div>
                         </div>
                     </div>
@@ -285,7 +286,7 @@
                                 <button type="button" class="code-tool-btn" @click="takeHint(2)">2 级 · 框架</button>
                                 <button type="button" class="code-tool-btn" @click="takeHint(3)">3 级 · 参考</button>
                             </div>
-                            <div class="editor-hint-rule">1 级不降星；2 级最高 2 星；3 级最高 1 星</div>
+                            <div class="editor-hint-rule">1 级不降星；2 级最高 2 星；3 级最高 1 星（看过即计入，重新来过不清除）</div>
                             <div v-if="maxHint" class="editor-max-hint">
                                 <div class="editor-side-title">{{ maxHint.level }} 级提示 · {{ maxHint.name }}</div>
                                 <pre class="code" :class="{ 'no-copy': !answerCopyAllowed }" @copy="hintCopyGuard" @contextmenu="hintContext">{{ maxHint.text }}</pre>
@@ -300,6 +301,7 @@
                                 {{ diagList.length ? '⚠ ' + diagList.length + ' 个问题' : '✓ 没发现语法问题' }}
                             </button>
                         </div>
+                        <div class="editor-hint-rule">AI 补全每用 1 次降 1 星；本关全部挖空都用 AI 补全记 0 星</div>
                         <div class="code-diag-list" v-show="(diagOpen || editorMax) && diagList.length">
                             <div class="code-diag-item" v-for="(d, i) in diagList" :key="i" @click="jumpToLine(d.line)">
                                 <span class="code-diag-line">{{ d.line ? '第 ' + d.line + ' 行' : '运行' }}</span>
@@ -335,7 +337,7 @@
     <div v-if="hintOpen" class="mask" @click.self="hintOpen = false">
         <div class="dialog">
             <h3>需要哪一级提示？</h3>
-            <p>1 级只讲思路，用多少次都不降星；2 级给代码框架，最高 2 星；3 级直接看完整参考，最高 1 星。</p>
+            <p>1 级只讲思路，用多少次都不降星；2 级给代码框架，最高 2 星；3 级直接看完整参考，最高 1 星。看过的 2/3 级提示会一直计入本关星级，点「重新来过」也不会清除。</p>
             <p class="hint-ai-rule"><b>AI 补齐规则：</b>每用一次 AI 补齐降 1 星；如果本关所有代码挖空都用 AI 补齐，本关成绩为 0 星。</p>
             <button class="hint-option" @click="takeHint(1)">
                 <b>1 级 · 思路提示</b>告诉你从哪里下手，不给代码
@@ -346,6 +348,19 @@
             <button class="hint-option" @click="takeHint(3)">
                 <b>3 级 · 完整参考</b>完整代码直接看（降为 1 星）
             </button>
+        </div>
+    </div>
+
+    <!-- AI 补全确认弹框：明确告知会降星，避免学生不知情拿 0 星 -->
+    <div v-if="aiConfirmOpen" class="mask" @click.self="aiConfirmOpen = false">
+        <div class="dialog">
+            <h3>要用 AI 补全这一处吗？</h3>
+            <p>AI 补全会直接替你填好当前 TODO 挖空处的代码。<b>每用 1 次，本关星级降 1 星；本关所有挖空都用 AI 补全，本关记 0 星。</b></p>
+            <p>1 级思路提示不降星；看过 2/3 级提示后，本关最高分别为 2 星 / 1 星。</p>
+            <div class="acts">
+                <button class="btn line" @click="aiConfirmOpen = false">我自己写</button>
+                <button class="btn primary" @click="aiConfirmGo">确定用 AI 补全</button>
+            </div>
         </div>
     </div>
 
