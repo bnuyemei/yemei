@@ -154,7 +154,7 @@
         var headers = { 'Content-Type': 'application/json' };
         if (curCfg.teacherMode) {
             try {
-                var tk = sessionStorage.getItem('teacherToken') || '';
+                var tk = localStorage.getItem('teacherToken') || sessionStorage.getItem('teacherToken') || '';
                 if (tk) headers['x-teacher-token'] = tk;
             } catch (e) { }
         }

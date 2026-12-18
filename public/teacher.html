@@ -167,7 +167,7 @@
     .score-table-wrap::-webkit-scrollbar { height: 8px; }
     .score-table-wrap::-webkit-scrollbar-thumb { background: #CFE3DD; border-radius: 4px; }
     .score-table-wrap::-webkit-scrollbar-track { background: #F3F9F7; border-radius: 4px; }
-    /* 助学测评：聚合行 + 展开的逐次明细 */
+    /* 助学知识测评：聚合行 + 展开的逐次明细 */
     .score-toggle {
         padding: 3px 10px; border: 1px solid #CFE3DD; border-radius: 12px; background: #fff;
         color: var(--brand-deep); font-size: 12px; cursor: pointer; white-space: nowrap;
@@ -479,8 +479,9 @@
         <a href="#/overview" data-view="overview">📊 概览</a>
         <a href="#/students" data-view="students">👥 学生名单</a>
         <a href="#/scores" data-view="scores">📝 测评成绩</a>
+        <a href="#/evaluation" data-view="evaluation">📊 课程评价</a>
         <a href="#/usage" data-view="usage">📈 使用数据</a>
-        <a href="#/extend" data-view="extend">🎯 拓学迁移</a>
+        <a href="#/extend" data-view="extend">🎯 拓学实战</a>
         <a href="#/pilot" data-view="pilot">🏁 试点效果</a>
         <a href="#/survey" data-view="survey">📝 问卷反馈</a>
         <a href="#/ethics" data-view="ethics">🚩 思政素材库</a>
@@ -557,7 +558,7 @@
     </div>
 
     <div class="block" data-view="overview">
-        <h2>分班学习情况 <span class="sub">通关进度 / 助学测评均分 / 思政参与率</span></h2>
+        <h2>分班学习情况 <span class="sub">通关进度 / 助学知识测评均分 / 思政参与率</span></h2>
         <div class="cls-grid" id="ovClasses"></div>
     </div>
 
@@ -784,7 +785,7 @@
     </div>
 
     <div class="block" data-view="extend" style="display:none;">
-        <h2>拓学迁移 <span class="sub">先看页面跑得对不对（真实运行），再看代码写法是不是用 emits / emit 带参 / @事件 监听写的；独立达标 = 两项都过且提交前没看参考答案</span></h2>
+        <h2>拓学实战 <span class="sub">先看页面跑得对不对（真实运行），再看写法检查；12 个检查点加权满分 100（能运行 10 + 页面跑对 40 + 写法 50），并记录独立/提示后/参考后通过档位</span></h2>
         <div class="tools">
             <select id="extendClass"></select>
             <select id="extendSection"><option value="">全部任务</option></select>
@@ -797,7 +798,7 @@
                 <thead>
                     <tr>
                         <th>姓名</th><th>学号</th><th>班级</th><th>任务</th><th>提交次数</th>
-                        <th>页面跑对</th><th>写法分</th><th>达标情况</th><th>参考答案</th><th>最近检查点</th><th>最近提交</th>
+                        <th>页面跑对</th><th>加权分(100)</th><th>通过档位</th><th>达标情况</th><th>参考答案</th><th>最近检查点</th><th>最近提交</th>
                     </tr>
                 </thead>
                 <tbody id="extendTbody"></tbody>
@@ -841,7 +842,7 @@
         <h2>测评成绩 <span class="sub">助学按「学生 + 小节」聚合，展示最好分/最近分/次数，点「展开」看每次明细；闯关按「学生 + 任务」聚合；思政为单次提交</span></h2>
         <div class="tools" style="flex-wrap:wrap;align-items:center;gap:8px;">
             <select id="scoreClass"></select>
-            <!-- 助学测评：小节下拉（动态显示） -->
+            <!-- 助学知识测评：小节下拉（动态显示） -->
             <select id="scoreQuizSection" style="display:none;"><option value="">全部小节</option></select>
             <!-- 闯关测评：关卡下拉 -->
             <select id="scoreAttemptSection" style="display:none;"><option value="">全部任务</option><option value="p3-1">计算属性 · 面单费用自动核算</option></select>
@@ -856,8 +857,8 @@
             <input type="date" id="scoreTo" title="结束日期" style="padding:6px 8px;border:1px solid #D9E1DE;border-radius:6px;font-size:13px;" />
             <button id="scoreFilterClear" style="padding:6px 12px;border:1px solid #D9E1DE;border-radius:6px;background:#fff;cursor:pointer;font-size:13px;color:#5A6E69;">清除筛选</button>
             <div class="tabs" style="margin-left:auto;">
-                <button data-tab="quiz" class="on">助学测评</button>
-                <button data-tab="attempt">助训闯关测评</button>
+                <button data-tab="quiz" class="on">助学知识测评</button>
+                <button data-tab="attempt">助训编码闯关测评</button>
                 <button data-tab="ethics">思政测评</button>
             </div>
             <span class="msg-line" id="scoreMsg" style="margin:0;"></span>
@@ -868,6 +869,34 @@
         <div class="empty" id="scoreEmpty">还没有成绩记录</div>
         <div class="pager" id="scorePager"></div>
     </div>
+
+    <div class="block" data-view="evaluation" style="display:none;">
+        <h2>课程评价 <span class="sub">结果 70 + 过程 30；权重按维度定、任务归一化恒为 100；规则判分、AI 只做辅助解释，分数可逐层追溯到证据</span></h2>
+        <div class="tools" style="flex-wrap:wrap;gap:8px;">
+            <select id="evalClass"></select>
+            <button class="btn ghost" id="evalQuery">查询</button>
+            <button class="btn ghost" id="evalExport">导出评价 CSV</button>
+            <span class="msg-line" id="evalMsg" style="margin:0;"></span>
+        </div>
+        <div class="stat-grid" id="evalStats"></div>
+        <div id="evalWeightNote" style="font-size:12px;color:#6C847D;line-height:1.9;margin:8px 0 12px;"></div>
+        <div class="score-table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>姓名</th><th>学号</th><th>班级</th><th>总分</th><th>等级</th>
+                        <th>结果(70)</th><th>过程(30)</th>
+                        <th>助学知识(20)</th><th>助训编码(30)</th><th>拓学实战(15)</th><th>思政(5)</th>
+                        <th>导学(8)</th><th>调试(7)</th><th>错题(8)</th><th>规范(7)</th>
+                        <th>明细</th>
+                    </tr>
+                </thead>
+                <tbody id="evalTbody"></tbody>
+            </table>
+        </div>
+        <div class="empty" id="evalEmpty">暂无学生</div>
+        <div id="evalDetail" style="margin-top:16px;"></div>
+    </div>
 </div>
 
 <div id="drawerRoot"></div>
@@ -877,8 +906,19 @@
 <script type="module" src="js/fab-drag.js"></script>
 <script type="module" src="js/page-coach.js"></script>
 <script type="module">
-var token = sessionStorage.getItem('teacherToken') || '';
-var teacherName = sessionStorage.getItem('teacherName') || '';
+/* 登录身份保存在浏览器本地（localStorage），跨标签页、刷新、关闭重开都记住；退出按钮才清除 */
+function readTeacherStore(key) {
+    try { return localStorage.getItem(key) || sessionStorage.getItem(key) || ''; } catch (e) { return ''; }
+}
+var token = readTeacherStore('teacherToken');
+var teacherName = readTeacherStore('teacherName');
+try {
+    // 旧版只存在 sessionStorage 的会话，迁移到 localStorage 长期记住
+    if (token && !localStorage.getItem('teacherToken')) {
+        localStorage.setItem('teacherToken', token);
+        if (teacherName) localStorage.setItem('teacherName', teacherName);
+    }
+} catch (e) { }
 var $ = function (id) { return document.getElementById(id); };
 
 /* ---------- 各页 AI 助手：预设问答 + 自由提问（教师身份，口令认证，不限次数） ---------- */
@@ -926,14 +966,28 @@ var TEACHER_COACH = {
     scores: {
         key: 'teacher-scores',
         hintTitle: '小智老师提示',
-        hint: '三个 Tab 分别是助学理论题、助训闯关、思政测评，统计口径不一样，看表头先确认在哪个 Tab。',
+        hint: '三个 Tab 分别是助学知识测评、助训编码闯关、思政测评，统计口径不一样，看表头先确认在哪个 Tab。',
         fabSub: '点我问成绩怎么看',
         greeting: '这一页是三类测评的成绩。聚合口径、星级含义和导出方式，都在下面的问题里。',
         chips: [
-            { q: '三个 Tab 有什么区别？', a: '助学测评是理论题，按「学生 + 小节」聚合；助训闯关是编码关卡，按「学生 + 任务」聚合；思政测评是单次提交流水，一次一行，不做聚合。' },
+            { q: '三个 Tab 有什么区别？', a: '助学知识测评是理论题，按「学生 + 小节」聚合；助训编码闯关是编码关卡，按「学生 + 任务」聚合；思政测评是单次提交流水，一次一行，不做聚合。' },
             { q: '为什么一个学生只有一行？', a: '助学和闯关都做了聚合：一行里给出最好分、最近分、提交次数和最近时间，点「展开」才看逐次明细。想看总流水就切到思政 Tab。' },
             { q: '闯关星级怎么读？', a: '星级按每一关的最好成绩换算，金色星星越多说明那一关掌握得越稳。星星偏少的关卡，建议回到对应的助训任务重做一次。' },
             { q: '怎么导出成绩？', a: '先在筛选器里选好班级、小节或任务、时间范围，再点右上角「导出 CSV」。导出的是当前 Tab 当前的筛选结果，不是全量。' }
+        ]
+    },
+    evaluation: {
+        key: 'teacher-evaluation',
+        hintTitle: '小智老师提示',
+        hint: '这一页是按课程评价体系 v1 算出的总分：结果 70 + 过程 30，共 8 个二级维度；每个分数都能点明细追溯到任务、关卡和检查点。',
+        fabSub: '点我问分数怎么算',
+        greeting: '这一页是课程评价总表。权重口径、防刷分规则和证据追溯都在下面的问题里。',
+        chips: [
+            { q: '总分怎么构成？', a: '结果性评价 70 分：助学知识测评 20、助训编码闯关 30、拓学实战 15、思政素养 5；过程性评价 30 分：导学与技能 8、调试与坚持 7、错题巩固 8、学习规范 7。任务再多总分也恒为 100，因为权重按维度定，维度得分率按已开放任务归一化。' },
+            { q: '助训星级怎么折算？', a: '每关取历史最高星级：3★=100、2★=80、1★=60；通过但 0★ 记 50 分并提示建议重做；未通过记 0 分。任务分是全部关卡的均分。' },
+            { q: '拓学分数怎么算？', a: 'p4-4 按 12 个检查点加权：能运行 10 分 + 页面跑对 5 项×8=40 分 + 写法检查 6 项共 50 分；再乘独立性系数（独立通过 1.0、提示后 0.8、参考后 0.6），取历史最好一次。' },
+            { q: '过程分怎么防刷分？', a: '导学只认关键节点完成；调试与坚持按关卡取档位，有上限；错题只看移出闭环，不按刷题数量；学习规范是扣分项，整块粘贴每次 -5、停留不足 8 秒通过每次 -5，保底不为负。' },
+            { q: '学生能看到排名吗？', a: '不能。学生端只展示自己的等级、分项和行动建议，不做排名和同学对比；教师端明细可以逐层点到检查点与原始记录，分数可复核、可申诉。' }
         ]
     },
     usage: {
@@ -999,8 +1053,9 @@ var TEACHER_COACH = {
         chips: [
             { q: '两项检查分别看什么？', a: '先真实运行学生代码，点格口看状态、次数、最近开柜对不对（页面跑对）；再解析源码，检查 emits 声明、emit 带格口号、@open 监听、处理函数用参数定位、v-for 渲染，以及有没有直接改 props（写法检查）。' },
             { q: '为什么页面跑对还不算达标？', a: '比如子组件直接改 props.cell.status，页面看起来也能跑，但没有走子向父通信，写法检查会判不通过。两项都过才算达标。' },
-            { q: '「独立达标」是什么意思？', a: '提交时没有展开过参考答案且两项都通过，记为「独立达标」；展开过答案再通过会单独显示「参考过答案」，不混进独立达标。' },
-            { q: '写法分怎么算？', a: '6 个写法检查点每项等权，通过几项就是 100 分制里的对应分值；它只作形成性诊断，不折算进课程总分，也不叫得分/星级。' }
+            { q: '「独立达标」是什么意思？', a: '通过时没有看过参考答案、也没有用思路提示或向小智提问，记为「独立通过」；用了提示记「提示后通过」，看过答案记「参考后通过」，三档都算学会，但作为独立性证据影响评价系数。' },
+            { q: '写法分怎么算？', a: '12 个检查点加权满分 100：能运行 10 分 + 页面跑对 5 项×8=40 分 + 写法检查 6 项共 50 分；代码跑不起来时，能解析的写法检查项仍独立计分。' },
+            { q: '答案什么时候解锁？', a: '按努力门槛解锁（满足任意一条）：失败提交≥2次且距首次进入≥3分钟；失败≥1次且向小智提问≥2次；运行≥2次且停留≥8分钟；通过后也可随时展开核对。两次提交至少间隔 30 秒。' }
         ]
     }
 };
@@ -1093,6 +1148,7 @@ async function api(url, opt) {
 function showGate() {
     $('gate').style.display = 'block';
     $('main').style.display = 'none';
+    if (teacherName && $('gateName') && !$('gateName').value) $('gateName').value = teacherName;
     if (window.PageCoach) PageCoach.show(false);
 }
 function showMain() {
@@ -1135,9 +1191,13 @@ $('gateBtn').onclick = async function () {
     if (r.ok) {
         token = r.token || '';
         teacherName = $('gateName').value.trim();
-        sessionStorage.removeItem('teacherPwd');
-        sessionStorage.setItem('teacherToken', token);
-        sessionStorage.setItem('teacherName', teacherName);
+        try {
+            localStorage.setItem('teacherToken', token);
+            localStorage.setItem('teacherName', teacherName);
+            sessionStorage.removeItem('teacherPwd');
+            sessionStorage.removeItem('teacherToken');
+            sessionStorage.removeItem('teacherName');
+        } catch (e) { }
         gateCaptchaNeeded = false;
         $('gateCapRow').style.display = 'none';
         showMain();
@@ -1152,11 +1212,17 @@ $('gateBtn').onclick = async function () {
 };
 
 $('logoutBtn').onclick = function () {
-    sessionStorage.removeItem('teacherPwd');
-    sessionStorage.removeItem('teacherToken');
-    sessionStorage.removeItem('teacherName');
+    try {
+        localStorage.removeItem('teacherToken');
+        localStorage.removeItem('teacherName');
+        sessionStorage.removeItem('teacherPwd');
+        sessionStorage.removeItem('teacherToken');
+        sessionStorage.removeItem('teacherName');
+    } catch (e) { }
     token = '';
     teacherName = '';
+    $('gatePwd').value = '';
+    $('gateMsg').textContent = '';
     showGate();
 };
 
@@ -1164,7 +1230,7 @@ $('logoutBtn').onclick = function () {
 var students = [];
 
 /* ---------- 视图切换（hash 路由） ---------- */
-var VIEWS = ['overview', 'students', 'scores', 'usage', 'extend', 'pilot', 'survey', 'ethics', 'security'];
+var VIEWS = ['overview', 'students', 'scores', 'evaluation', 'usage', 'extend', 'pilot', 'survey', 'ethics', 'security'];
 var loadedView = {};
 var currentView = '';
 
@@ -1195,6 +1261,7 @@ function loadView(name, force) {
     if (name === 'overview') { loadOverview(); loadLLM(); loadTrainSettings(); }
     else if (name === 'students') loadStudents(1);
     else if (name === 'scores') loadScores(1);
+    else if (name === 'evaluation') loadEvaluation();
     else if (name === 'usage') loadUsage();
     else if (name === 'extend') loadExtend();
     else if (name === 'pilot') loadPilot();
@@ -1471,7 +1538,7 @@ async function loadClasses() {
     list.forEach(function (c) {
         opts += '<option value="' + escapeHtml(c.name) + '">' + escapeHtml(c.name) + '（' + c.count + '）</option>';
     });
-    ['stuClass', 'scoreClass', 'usageClass', 'extendClass', 'pilotClass', 'surveyClass'].forEach(function (id) {
+    ['stuClass', 'scoreClass', 'evalClass', 'usageClass', 'extendClass', 'pilotClass', 'surveyClass'].forEach(function (id) {
         var sel = $(id);
         if (!sel) return;
         var keep = sel.value;
@@ -1775,7 +1842,7 @@ function secCard(label, value) {
         '<div style="font-size:19px;font-weight:700;color:#2F4A43;margin-top:4px;word-break:break-all;">' + escapeHtml(String(value)) + '</div></div>';
 }
 
-/* ---------- 拓学迁移看板 ---------- */
+/* ---------- 拓学实战看板 ---------- */
 async function loadExtend() {
     var cls = $('extendClass') ? $('extendClass').value : '';
     var sec = $('extendSection') ? $('extendSection').value : '';
@@ -1805,8 +1872,8 @@ async function loadExtend() {
         { v: st.attempts || 0, t: '提交次数' },
         { v: st.behaviorPassed || 0, t: '页面跑对过' },
         { v: st.qualified || 0, t: '两项达标' },
-        { v: st.independent || 0, t: '独立达标（未看答案）' },
-        { v: st.avgBestTransfer || 0, t: '平均最高写法分' }
+        { v: st.independent || 0, t: '独立通过（未看答案未用提示）' },
+        { v: st.avgBestWeighted || 0, t: '平均最高加权分（100分制）' }
     ];
     $('extendStats').innerHTML = cards.map(function (c) {
         return '<div class="stat-card"><b>' + escapeHtml(String(c.v)) + '</b><span>' + escapeHtml(c.t) + '</span></div>';
@@ -1819,7 +1886,9 @@ async function loadExtend() {
         var failedLabels = checks.filter(function (c) { return !c.ok; }).map(function (c) { return c.label || ''; }).filter(Boolean);
         var checkText = (g.lastBehaviorPassed ? '页面✓' : '页面✗') + ' / 写法 ' + (g.lastTransferScore || 0);
         if (failedLabels.length) checkText += '（缺：' + failedLabels.join('、') + '）';
-        var statusText = g.everPassed ? (g.everIndependent ? '✓ 独立达标' : '✓ 参考过答案') : '未达标';
+        var modeLabel = EVAL_PASS_MODE_LABEL[g.bestPassMode] || (g.everIndependent ? '独立通过' : '');
+        var modeCell = g.everPassed ? (modeLabel || '已通过') : (g.bestAdjustedMode ? (EVAL_PASS_MODE_LABEL[g.bestAdjustedMode] || '未达标') : '未达标');
+        var statusText = g.everPassed ? '✓ 达标' : '未达标';
         return '<tr>' +
             '<td>' + escapeHtml(g.name) + '</td>' +
             '<td>' + escapeHtml(g.stuNo) + '</td>' +
@@ -1827,14 +1896,213 @@ async function loadExtend() {
             '<td>' + escapeHtml(g.sectionTitle) + '</td>' +
             '<td>' + (g.attempts || 0) + '</td>' +
             '<td>' + (g.everBehaviorPassed ? '✓' : '—') + '</td>' +
-            '<td>' + (g.bestTransferScore || 0) + '</td>' +
-            '<td>' + statusText + '</td>' +
+            '<td><b>' + (g.bestWeightedScore || 0) + '</b>' + (g.bestAdjustedScore && g.bestAdjustedScore !== g.bestWeightedScore ? '<span style="color:#93A8A3;font-size:11px;">（折算 ' + g.bestAdjustedScore + '）</span>' : '') + '</td>' +
+            '<td>' + escapeHtml(modeCell) + '</td>' +
+            '<td>' + escapeHtml(statusText) + '</td>' +
             '<td>' + (g.everViewedAnswer ? '看过' : '未看') + '</td>' +
             '<td style="max-width:360px;white-space:normal;">' + escapeHtml(checkText) + '</td>' +
             '<td>' + escapeHtml(fmtShortTime(g.lastAt)) + '</td>' +
             '</tr>';
     }).join('');
 }
+
+/* ---------- 课程评价看板（结果 70 + 过程 30） ---------- */
+var EVAL_PASS_MODE_LABEL = { independent: '独立通过', hint: '提示后通过', answer: '参考后通过' };
+var EVAL_LEVEL_COLOR = { '优秀': '#2F7D6E', '良好': '#4F86F7', '中等': '#E8A33D', '及格': '#C4844A', '待提升': '#C0504A' };
+
+function evalDimCell(d) {
+    if (!d) return '—';
+    var color = d.rate >= 0.85 ? '#2F7D6E' : (d.rate >= 0.6 ? '#C4844A' : '#C0504A');
+    return '<b style="color:' + color + '">' + d.score + '</b><span style="color:#93A8A3;font-size:11px;">/' + d.max + '</span>';
+}
+
+function evalItemsHtml(key, items) {
+    if (!items || !items.length) return '';
+    var html = '<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;">';
+    if (key === 'quiz') {
+        items.forEach(function (it) {
+            html += '<span style="font-size:11.5px;padding:3px 8px;border-radius:8px;background:' + (it.score >= 60 ? '#E7F4F1' : '#F4F6F5') + ';color:' + (it.score >= 60 ? '#2F7D6E' : '#5A6E69') + ';">' + escapeHtml(it.title) + '：' + it.score + '分 / ' + it.attempts + '次</span>';
+        });
+    } else if (key === 'train') {
+        items.forEach(function (it) {
+            html += '<div style="width:100%;font-size:11.5px;color:#5A6E69;"><b>' + escapeHtml(it.title) + '</b>（' + it.score + '分）：' +
+                (it.levels || []).map(function (lv) {
+                    var txt = '第' + lv.moduleNo + '关 ' + (lv.passed ? (lv.bestStars ? lv.bestStars + '★' : '0★') : '未过') + '(' + lv.points + ')';
+                    var bad = lv.passed && lv.bestStars === 0;
+                    return '<span style="margin-right:8px;color:' + (lv.passed ? (bad ? '#B07A2A' : '#2F7D6E') : '#93A8A3') + ';">' + txt + '</span>';
+                }).join('') + '</div>';
+        });
+    } else if (key === 'extend') {
+        items.forEach(function (it) {
+            html += '<span style="font-size:11.5px;padding:3px 8px;border-radius:8px;background:#EEF6FF;color:#3A6EA5;">' +
+                escapeHtml(it.title) + '：加权 ' + it.weightedScore + ' 分 · ' + (EVAL_PASS_MODE_LABEL[it.passMode] || '未通过') + ' → 折算 ' + it.score + ' 分 · ' + it.attempts + ' 次提交</span>';
+        });
+    } else if (key === 'ethics') {
+        items.forEach(function (it) {
+            html += '<span style="font-size:11.5px;padding:3px 8px;border-radius:8px;background:#FDEEEC;color:#A9423D;">' + escapeHtml(it.title) + ' / ' + escapeHtml(it.layer) + '：' + it.score + '分 / ' + it.attempts + '次</span>';
+        });
+    } else if (key === 'guide') {
+        items.forEach(function (it) {
+            html += '<span style="font-size:11.5px;padding:3px 8px;border-radius:8px;background:' + (it.done ? '#E7F4F1' : '#F4F6F5') + ';color:' + (it.done ? '#2F7D6E' : '#93A8A3') + ';">' + (it.done ? '✓ ' : '○ ') + escapeHtml(it.title) + ' · ' + escapeHtml(it.label) + '</span>';
+        });
+    } else if (key === 'debug') {
+        items.forEach(function (it) {
+            html += '<div style="width:100%;font-size:11.5px;color:#5A6E69;"><b>' + escapeHtml(it.title) + '</b>（' + it.score + '分）：' +
+                (it.levels || []).map(function (lv) {
+                    return '<span style="margin-right:8px;color:' + (lv.points >= 75 ? '#2F7D6E' : (lv.points > 0 ? '#C4844A' : '#93A8A3')) + ';">第' + lv.moduleNo + '关 ' + escapeHtml(lv.status) + '(' + lv.points + ')</span>';
+                }).join('') + '</div>';
+        });
+    } else if (key === 'wrong') {
+        items.forEach(function (it) {
+            html += '<span style="font-size:11.5px;padding:3px 8px;border-radius:8px;background:' + (it.score >= 80 ? '#E7F4F1' : '#F4F6F5') + ';color:#2F4F49;">' + escapeHtml(it.title) + '：' + escapeHtml(it.note) + '（' + it.score + '分）</span>';
+        });
+    } else if (key === 'conduct') {
+        items.forEach(function (it) {
+            html += '<span style="font-size:11.5px;padding:3px 8px;border-radius:8px;background:' + (it.count ? '#FDEEEC' : '#E7F4F1') + ';color:' + (it.count ? '#A9423D' : '#2F7D6E') + ';">' + escapeHtml(it.label) + ' ' + it.count + ' 次（扣 ' + it.deduct + ' 分）</span>';
+        });
+    }
+    html += '</div>';
+    return html;
+}
+
+function renderEvalDetailBlock(ev) {
+    var html = '<div style="background:#fff;border:1px solid #E3EBE7;border-radius:12px;padding:16px 18px;">';
+    html += '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:10px;">' +
+        '<b style="font-size:16px;color:#2F4F49;">' + escapeHtml(ev.name) + ' · ' + escapeHtml(ev.stuNo) + (ev.className ? ' · ' + escapeHtml(ev.className) : '') + '</b>' +
+        '<span style="font-size:13px;color:#6C847D;">总分 <b style="font-size:22px;color:' + (EVAL_LEVEL_COLOR[ev.level] || '#2F7D6E') + ';">' + ev.total + '</b> / 100 · ' + escapeHtml(ev.level) + '</span>' +
+        '<span style="font-size:12px;color:#6C847D;">结果 ' + ev.result.score + '/70 · 过程 ' + ev.process.score + '/30</span>' +
+        '</div>';
+    (ev.dims || []).forEach(function (d) {
+        var color = d.rate >= 0.85 ? '#2F7D6E' : (d.rate >= 0.6 ? '#C4844A' : '#C0504A');
+        html += '<div style="border-top:1px dashed #E3EBE7;padding:9px 0;">' +
+            '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">' +
+            '<b style="font-size:13px;color:#2F4F49;min-width:110px;">' + escapeHtml(d.name) + '</b>' +
+            '<span style="font-size:13px;color:' + color + ';font-weight:700;">' + d.score + ' / ' + d.max + '</span>' +
+            '<span style="font-size:11.5px;color:#93A8A3;">得分率 ' + Math.round(d.rate * 100) + '%</span>' +
+            '<span style="font-size:11.5px;color:#6C847D;flex:1;min-width:200px;">' + escapeHtml(d.summary || '') + '</span>' +
+            '</div>' +
+            evalItemsHtml(d.key, d.items) +
+            '<div style="font-size:11px;color:#93A8A3;margin-top:4px;">口径：' + escapeHtml(d.desc || '') + '</div>' +
+            '</div>';
+    });
+    var an = ev.anomalies || {};
+    var anHtml = '';
+    if ((an.zeroStars || []).length) {
+        anHtml += '<div style="margin-top:6px;"><b style="font-size:12.5px;color:#B07A2A;">0 星通过（仅 50 分，建议重做）：</b>' +
+            an.zeroStars.map(function (z) { return '<span style="margin-right:8px;font-size:11.5px;color:#B07A2A;">' + escapeHtml(z.title + ' ' + z.text) + '</span>'; }).join('') + '</div>';
+    }
+    if ((an.pasteBlocked || []).length) {
+        anHtml += '<div style="margin-top:6px;"><b style="font-size:12.5px;color:#A9423D;">整块粘贴被拦截：</b>' +
+            an.pasteBlocked.map(function (p) { return '<span style="margin-right:8px;font-size:11.5px;color:#A9423D;">' + escapeHtml((p.sectionId || '') + ' 第' + p.moduleNo + '关 ' + (p.reason || '') + ' ' + fmtShortTime(p.at)) + '</span>'; }).join('') + '</div>';
+    }
+    if ((an.fastSubmits || []).length) {
+        anHtml += '<div style="margin-top:6px;"><b style="font-size:12.5px;color:#A9423D;">停留不足 8 秒即通过（疑似秒交）：</b>' +
+            an.fastSubmits.map(function (p) { return '<span style="margin-right:8px;font-size:11.5px;color:#A9423D;">' + escapeHtml((p.sectionId || '') + ' 第' + p.moduleNo + '关 ' + Math.round(p.dwellMs / 1000) + '秒 ' + fmtShortTime(p.at)) + '</span>'; }).join('') + '</div>';
+    }
+    if ((an.answerViewed || []).length) {
+        anHtml += '<div style="margin-top:6px;"><b style="font-size:12.5px;color:#3A6EA5;">参考答案查看记录：</b>' +
+            an.answerViewed.map(function (p) { return '<span style="margin-right:8px;font-size:11.5px;color:#3A6EA5;">' + escapeHtml((p.sectionId || '') + ' ' + (EVAL_PASS_MODE_LABEL[p.passMode] || '') + ' ' + fmtShortTime(p.at)) + '</span>'; }).join('') + '</div>';
+    }
+    if (anHtml) {
+        html += '<div style="border-top:1px dashed #E3EBE7;padding:9px 0;"><b style="font-size:13px;color:#2F4F49;">异常与复核提示（不自动扣分，仅供教师核实）</b>' + anHtml + '</div>';
+    }
+    if ((ev.advice || []).length) {
+        html += '<div style="border-top:1px dashed #E3EBE7;padding:9px 0;"><b style="font-size:13px;color:#2F4F49;">行动建议</b><ul style="margin:6px 0 0;padding-left:18px;font-size:12px;color:#5A6E69;line-height:1.9;">' +
+            ev.advice.map(function (a) { return '<li>' + escapeHtml(a) + '</li>'; }).join('') + '</ul></div>';
+    }
+    html += '</div>';
+    return html;
+}
+
+async function loadEvaluation() {
+    var cls = $('evalClass') ? $('evalClass').value : '';
+    var msg = $('evalMsg');
+    if (msg) msg.textContent = '';
+    var r;
+    try {
+        r = await api('/api/teacher/evaluation?class=' + encodeURIComponent(cls));
+    } catch (e) {
+        r = { ok: false, message: '加载失败，请稍后重试' };
+    }
+    if (!r || !r.ok) { if (msg) msg.textContent = (r && r.message) || '加载失败'; return; }
+
+    var st = r.stats || {};
+    var levelCount = st.levelCount || {};
+    var cards = [
+        { v: r.total || 0, t: '学生数' },
+        { v: st.avgTotal || 0, t: '平均总分（满分 100）' },
+        { v: levelCount['优秀'] || 0, t: '优秀（≥90）' },
+        { v: levelCount['良好'] || 0, t: '良好（80-89）' },
+        { v: levelCount['及格'] || 0, t: '及格（60-69）' },
+        { v: levelCount['待提升'] || 0, t: '待提升（<60）' }
+    ];
+    $('evalStats').innerHTML = cards.map(function (c) {
+        return '<div class="stat-card"><b>' + escapeHtml(String(c.v)) + '</b><span>' + escapeHtml(c.t) + '</span></div>';
+    }).join('');
+    $('evalWeightNote').innerHTML = '口径：' + (r.dims || []).map(function (d) {
+        return '<b>' + escapeHtml(d.name) + ' ' + d.max + '分</b>（' + escapeHtml(d.desc) + '）';
+    }).join('　');
+
+    var list = r.list || [];
+    $('evalEmpty').style.display = list.length ? 'none' : '';
+    var dimByKey = {};
+    $('evalTbody').innerHTML = list.map(function (row) {
+        dimByKey = {};
+        (row.dims || []).forEach(function (d) { dimByKey[d.key] = d; });
+        return '<tr>' +
+            '<td>' + escapeHtml(row.name) + '</td>' +
+            '<td>' + escapeHtml(row.stuNo) + '</td>' +
+            '<td>' + escapeHtml(row.className || '—') + '</td>' +
+            '<td><b style="font-size:14px;color:' + (EVAL_LEVEL_COLOR[row.level] || '#2F7D6E') + ';">' + row.total + '</b></td>' +
+            '<td>' + escapeHtml(row.level) + '</td>' +
+            '<td>' + row.result.score + '</td>' +
+            '<td>' + row.process.score + '</td>' +
+            '<td>' + evalDimCell(dimByKey.quiz) + '</td>' +
+            '<td>' + evalDimCell(dimByKey.train) + '</td>' +
+            '<td>' + evalDimCell(dimByKey.extend) + '</td>' +
+            '<td>' + evalDimCell(dimByKey.ethics) + '</td>' +
+            '<td>' + evalDimCell(dimByKey.guide) + '</td>' +
+            '<td>' + evalDimCell(dimByKey.debug) + '</td>' +
+            '<td>' + evalDimCell(dimByKey.wrong) + '</td>' +
+            '<td>' + evalDimCell(dimByKey.conduct) + '</td>' +
+            '<td><button class="btn ghost" data-eval-id="' + row.studentId + '" style="padding:4px 10px;font-size:12px;">查看明细</button></td>' +
+            '</tr>';
+    }).join('');
+    $('evalDetail').innerHTML = '';
+}
+
+async function showEvalDetail(id) {
+    var box = $('evalDetail');
+    if (!box) return;
+    box.innerHTML = '<div class="empty">正在加载明细…</div>';
+    var r;
+    try {
+        r = await api('/api/teacher/evaluation/' + encodeURIComponent(id));
+    } catch (e) {
+        r = { ok: false, message: '加载失败' };
+    }
+    if (!r || !r.ok) { box.innerHTML = '<div class="empty">' + escapeHtml((r && r.message) || '加载失败') + '</div>'; return; }
+    box.innerHTML = renderEvalDetailBlock(r.evaluation);
+    box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+$('evalQuery').onclick = function () { loadEvaluation(); };
+$('evalTbody').addEventListener('click', function (ev) {
+    var btn = ev.target.closest('[data-eval-id]');
+    if (!btn) return;
+    showEvalDetail(btn.getAttribute('data-eval-id'));
+});
+$('evalExport').onclick = async function () {
+    var cls = $('evalClass') ? $('evalClass').value : '';
+    var res = await fetch('/api/teacher/evaluation.csv?class=' + encodeURIComponent(cls), { headers: { 'x-teacher-token': token } });
+    if (!res.ok) { askAlert('导出失败，口令可能已失效'); return; }
+    var blob = await res.blob();
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = '知行智学-课程评价.csv';
+    a.click();
+    URL.revokeObjectURL(a.href);
+};
 
 async function loadSecurityLogs(page) {
     var url = '/api/teacher/security-logs?page=' + page + '&pageSize=50';
@@ -1968,17 +2236,19 @@ function gateCell(passed, total) {
     return '<span class="gate-num"><b>' + passed + '</b> / ' + total + ' 关</span>';
 }
 
-/* 各关星级：第 N 关 + 该关最好成绩星数，未通过显示短横线 */
-function levelStarsCell(stars) {
+/* 各关星级：第 N 关 + 该关最好成绩星数；0 星通过会单独标出（记 50 分，建议重做） */
+function levelStarsCell(stars, passedArr) {
     if (!stars || !stars.length) return '<span style="color:#C6D6D2">—</span>';
     var html = '<div class="lv-stars">';
     for (var i = 0; i < stars.length; i++) {
         var n = stars[i] || 0;
+        var passed = !!(passedArr && passedArr[i]);
         var icons = '';
         for (var j = 0; j < n; j++) icons += STAR_SVG_SM;
-        html += '<span class="lv-star' + (n ? '' : ' none') + '" title="第 ' + (i + 1) + ' 关 · ' +
-            (n ? n + ' 星通关' : '尚未通过') + '">' +
-            '<em>' + (i + 1) + '</em>' + (icons || '<span class="dash">—</span>') +
+        var tip = n ? (n + ' 星通关') : (passed ? '通过但 0 星（记 50 分，建议重做）' : '尚未通过');
+        var zero = (!n && passed) ? '<span class="dash" style="font-size:10px;color:#b07a2a;">0星</span>' : '';
+        html += '<span class="lv-star' + ((n || passed) ? '' : ' none') + '" title="第 ' + (i + 1) + ' 关 · ' + tip + '">' +
+            '<em>' + (i + 1) + '</em>' + (icons || zero || '<span class="dash">—</span>') +
             '</span>';
     }
     return html + '</div>';
@@ -2068,7 +2338,7 @@ async function loadScores(page) {
             tr.innerHTML = '<td>' + head3 + '</td>' +
                 '<td>' + escapeHtml(row.sectionTitle || '—') + '</td>' +
                 '<td>' + gateCell(row.passedCount, row.levelTotal || r.levelTotal || 6) + '</td>' +
-                '<td>' + levelStarsCell(row.levelStars) + '</td>' +
+                '<td>' + levelStarsCell(row.levelStars, row.levelPassed) + '</td>' +
                 '<td>' + starCell(row.totalStars, row.passedCount) + '</td>' +
                 '<td>' + row.attemptCount + ' 次</td>' +
                 '<td>' + escapeHtml(fmtShortTime(row.lastAt)) + '</td>';
@@ -2234,7 +2504,7 @@ function renderOverviewCharts(list) {
         { v: classArr.filter(function (c) { return c.name !== '未填班级'; }).length, t: '班级数' },
         { v: doneAll, t: '六关已通关' },
         { v: avgStars.toFixed(1), t: '人均星数' },
-        { v: quizAvg + ' 分', t: '助学测评均分' },
+        { v: quizAvg + ' 分', t: '助学知识测评均分' },
         { v: ethicsRate + '%', t: '思政参与率' }
     ];
     var statHtml = '';
@@ -2247,7 +2517,7 @@ function renderOverviewCharts(list) {
     var barsHtml = '';
     for (var i = 1; i <= 6; i++) {
         var passed = 0;
-        list.forEach(function (s) { if ((s.stars[i] || 0) > 0) passed += 1; });
+        list.forEach(function (s) { if ((s.passedLevels && s.passedLevels[i]) || (s.stars[i] || 0) > 0) passed += 1; });
         var h = total ? Math.round(passed / total * 100) : 0;
         barsHtml += '<div class="bar-item"><div class="bar-num">' + passed + '</div>' +
             '<div class="bar-body"><div class="bar-fill" style="height:' + (h > 0 ? h + '%' : '3px') + '"></div></div>' +
@@ -2288,7 +2558,7 @@ function renderOverviewCharts(list) {
             '<div class="cls-head"><b>' + escapeHtml(c.name) + '</b>' +
             '<span>' + c.count + ' 人 · 已通关 ' + c.done + ' 人</span></div>' +
             '<div class="mini"><span>通关进度</span><div class="mini-track"><i style="width:' + passRate + '%;background:#3E8F83"></i></div><b>' + passRate + '%</b></div>' +
-            '<div class="mini"><span>助学测评</span><div class="mini-track"><i style="width:' + quizRate + '%;background:#C9A227"></i></div><b>' + quizRate + ' 分</b></div>' +
+            '<div class="mini"><span>助学知识测评</span><div class="mini-track"><i style="width:' + quizRate + '%;background:#C9A227"></i></div><b>' + quizRate + ' 分</b></div>' +
             '<div class="mini"><span>思政参与</span><div class="mini-track"><i style="width:' + ethicsRate2 + '%;background:#C9705B"></i></div><b>' + ethicsRate2 + '%</b></div>' +
             '</div>';
     });
@@ -3391,7 +3661,7 @@ var SURVEY_DEF = {
     q2: { title: '平台对学习 Vue 的帮助', options: ['几乎没有帮助', '帮助较小', '一般', '帮助较大', '帮助很大'] },
     q3: { title: '小智 讲解通俗易懂', options: SURVEY_AGREE },
     q4: { title: '小智 能定位问题、给思路', options: SURVEY_AGREE },
-    q5: { title: '助学测评能发现薄弱点', options: SURVEY_AGREE },
+    q5: { title: '助学知识测评能发现薄弱点', options: SURVEY_AGREE },
     q6: { title: '闯关模式更有动力', options: SURVEY_AGREE },
     q7: { title: '三级提示设计合理', options: ['很合理', '比较合理', '一般', '不太合理', '很不合理'] },
     q8: { title: '课程地图有助于规划', options: SURVEY_AGREE },
@@ -3641,7 +3911,17 @@ $('refreshBtn').onclick = loadAll;
 /* ---------- 启动 ---------- */
 if (token) {
     api('/api/teacher/llm').then(function (r) {
-        if (r.ok) showMain(); else showGate();
+        if (r.ok) {
+            showMain();
+            return;
+        }
+        // 令牌已过期或口令已变更：清掉旧登录态再回口令页
+        token = '';
+        try {
+            localStorage.removeItem('teacherToken');
+            sessionStorage.removeItem('teacherToken');
+        } catch (e) { }
+        showGate();
     });
 } else {
     showGate();

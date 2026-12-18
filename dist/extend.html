@@ -11,7 +11,7 @@
     .extend-shot { margin: 0; display: flex; flex-direction: column; gap: 6px; }
     @media (max-width: 760px) { .extend-shots { grid-template-columns: 1fr; } }
 
-    /* p4-4 拓学迁移检验：在线编辑区 + 两层检查结果 */
+    /* p4-4 拓学实战检验：在线编辑区 + 两层检查结果 */
     .ew-work {
         margin-top: 14px; padding: 14px 16px; border: 1px solid #cfe7e1;
         border-radius: 12px; background: #f7fcfa;
@@ -42,15 +42,22 @@
     .ew-editor {
         z-index: 2; resize: none; border: 0; outline: none; background: transparent;
         color: transparent; caret-color: #1f3d38;
+        font-weight: 400; letter-spacing: 0; text-rendering: optimizeSpeed;
     }
     .ew-editor::selection { background: rgba(62,143,131,.25); }
-    /* 语法高亮配色（与页面青绿主题一致） */
-    .ew-highlight .hljs-comment { color: #7a9a93; font-style: italic; }
+    /* 聚焦编辑时显示真正的输入文字、隐藏高亮层：光标与文字严格对齐，中文输入法也能正常看到候选与文字 */
+    .ew-code-wrap.editing .ew-highlight { visibility: hidden; }
+    .ew-code-wrap.editing .ew-editor {
+        color: #1f3d38; background: #fff; caret-color: #d9534f; z-index: 3;
+    }
+    .ew-code-wrap.editing .ew-editor::selection { background: #b9e2d8; color: #173a33; }
+    /* 语法高亮配色（与页面青绿主题一致；不改变字重/斜体，避免切换编辑态时宽度跳动） */
+    .ew-highlight .hljs-comment { color: #7a9a93; }
     .ew-highlight .hljs-tag { color: #2b6cb0; }
-    .ew-highlight .hljs-name { color: #1f6f8b; font-weight: 600; }
+    .ew-highlight .hljs-name { color: #1f6f8b; }
     .ew-highlight .hljs-attr { color: #b7791f; }
     .ew-highlight .hljs-string { color: #2f8f6f; }
-    .ew-highlight .hljs-keyword { color: #8e44ad; font-weight: 600; }
+    .ew-highlight .hljs-keyword { color: #8e44ad; }
     .ew-highlight .hljs-title, .ew-highlight .hljs-title.function_ { color: #c0504a; }
     .ew-highlight .hljs-number { color: #c05621; }
     .ew-highlight .hljs-literal { color: #8e44ad; }
@@ -58,7 +65,7 @@
     .ew-highlight .hljs-property { color: #1f6f8b; }
     .ew-highlight .hljs-selector-tag, .ew-highlight .hljs-selector-class { color: #b7791f; }
     .ew-highlight .hl-todo {
-        background: #fff1c9; color: #a15c00; font-weight: 700; border-radius: 3px; padding: 0 2px;
+        background: #fff1c9; color: #a15c00;
     }
     .ew-section { margin-top: 12px; }
     .ew-section h4 { margin: 0 0 6px; font-size: 12.5px; color: #3e8f83; }
@@ -74,15 +81,50 @@
         background: #eef8f5; color: #2f4a45; border: 1px solid #cfe7e1;
     }
     .ew-summary.bad { background: #fdf1ef; border-color: #f3cfca; color: #a9423d; }
-    .ew-lock-tip { font-size: 12px; color: #b07a2a; margin-top: 8px; min-height: 18px; }
+    .ew-lock-tip { font-size: 12px; color: #b07a2a; margin-top: 8px; min-height: 18px; line-height: 1.8; }
+    .ew-hint { margin: 0 0 10px; padding: 8px 12px; border: 1px solid #f0dcb4; border-radius: 9px; background: #fffaf0; }
+    .ew-hint summary { cursor: pointer; font-size: 12.5px; font-weight: 700; color: #9a6516; }
+    .ew-hint-body { margin-top: 6px; font-size: 12px; color: #7a6a45; line-height: 1.8; }
+    .ew-hint-body ul { margin: 4px 0 0; padding-left: 18px; }
+    .ew-hint-body code { background: #f6ecd4; border-radius: 4px; padding: 0 4px; }
+    .ew-lock-tip .cond { display: block; }
+    /* 代码编辑窗放大：左栏通关要点/思路提示/运行提交/检查结果，右栏大代码区 */
+    body.ew-max-open { overflow: hidden; }
+    .ew-max-mask { position: fixed; inset: 0; background: rgba(17, 34, 31, .42); z-index: 39; }
+    .ew-max-overlay {
+        position: fixed; inset: 3vh 2.5vw; width: 95vw; height: 94vh; z-index: 40;
+        display: grid; grid-template-columns: 340px minmax(0, 1fr);
+        background: #f7fcfa; border: 1px solid #cfe7e1; border-radius: 14px;
+        box-shadow: 0 24px 70px rgba(20, 50, 45, .32); overflow: hidden;
+    }
+    .ew-max-side {
+        display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow: auto;
+        padding: 12px 14px; border-right: 1px solid #d8ebe6; background: #f7fcfa;
+    }
+    .ew-max-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 10px 12px; background: #fff; }
+    .ew-max-bar {
+        flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+        padding: 0 2px 8px; font-size: 12.5px; font-weight: 700; color: #3e8f83;
+    }
+    .ew-max-bar .btn { padding: 5px 12px; font-size: 12px; }
+    .ew-max-code { flex: 1 1 auto; min-height: 0; display: flex; }
+    .ew-max-code .ew-code-wrap { flex: 1 1 auto; width: 100%; height: auto; min-height: 0; }
+    .ew-max-points { border: 1px solid #f0dcb4; background: #fffaf0; border-radius: 9px; padding: 8px 12px; }
+    .ew-max-points .ew-side-title { font-size: 12.5px; font-weight: 700; color: #9a6516; margin-bottom: 4px; }
+    .ew-max-points .extend-tasks { margin: 0; padding-left: 16px; font-size: 12px; line-height: 1.75; color: #7a6a45; }
+    .ew-max-side .ew-note, .ew-max-side .ew-hint, .ew-max-side .ew-toolbar,
+    .ew-max-side .ew-section, .ew-max-side .ew-lock-tip, .ew-max-side .extend-ans { margin-top: 0; margin-bottom: 0; }
+    @media (max-width: 900px) {
+        .ew-max-overlay { inset: 2vh 2vw; width: 96vw; height: 96vh; grid-template-columns: 280px minmax(0, 1fr); }
+    }
     .extend-ans[data-locked="1"] summary { color: #93a8a3; }
 </style>
-  <script type="module" crossorigin src="/assets/extend-CWuHuOaC.js"></script>
+  <script type="module" crossorigin src="/assets/extend-ByAqFiuh.js"></script>
   <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-B5Qt9EMX.js">
   <link rel="modulepreload" crossorigin href="/assets/fab-drag-DYyxxy4e.js">
   <link rel="modulepreload" crossorigin href="/assets/runner-CJYZP7Cj.js">
   <link rel="modulepreload" crossorigin href="/assets/track-QNYwSziz.js">
-  <link rel="stylesheet" crossorigin href="/assets/main-aUGmMkoi.css">
+  <link rel="stylesheet" crossorigin href="/assets/main-CctXnvVl.css">
 </head>
 <body class="extend-body">
 
@@ -98,7 +140,7 @@
         <div class="right">
             <a class="link-btn" href="javascript:void(0)" id="coachEntry">和教练聊聊</a>
             <a class="link-btn" href="/course.html">课程地图</a>
-            <a class="link-btn" href="/train.html">助训闯关</a>
+            <a class="link-btn" href="/train.html">助训编码闯关</a>
             <span class="who" id="who"></span>
         </div>
     </header>
@@ -444,11 +486,26 @@ const PickupCard = {
                     在下方<b>在线编辑区</b>直接补完素材代码，分两步检查：<br>
                     ① 点「运行」——真实运行页面，看格口开柜效果对不对（页面跑得对不对）；<br>
                     ② 点「提交」——再检查代码写法，是不是让子组件用 <b>emit</b> 把格口号报给父组件、由父组件改数据（写法检查）。
-                    两项都通过才算达标，参考答案要两项都通过后才解锁。
+                    两项都通过才算达标，得分按检查点加权计算（满分 100）。<br>
+                    参考答案按<b>努力门槛</b>解锁：失败提交 ≥ 2 次且进入满 3 分钟，或失败 ≥ 1 次且向小智提问 ≥ 2 次，或运行 ≥ 2 次且停留满 8 分钟；通过后也可随时展开核对。
                 </div>
+                <details class="ew-hint" id="ewHint">
+                    <summary>💡 思路提示（1 级，只指方向不给完整答案）</summary>
+                    <div class="ew-hint-body">
+                        <ul>
+                            <li><code>①</code> 在 <code>CellCard</code> 里先声明事件：<code>emits: ['open']</code>。</li>
+                            <li><code>②</code> 点击处理函数不要自己改状态，调用 <code>context.emit('open', 格口号)</code>，把格口号报给父组件。</li>
+                            <li><code>③</code> 父组件循环渲染时监听事件：<code>&lt;cell-card ... @open="onOpen"&gt;&lt;/cell-card&gt;</code>。</li>
+                            <li><code>④</code> <code>onOpen(no)</code> 里用 for 循环按格口号找到目标格口，只改它；再更新开柜次数和最近开柜记录。</li>
+                            <li><code>⑤</code> 已开柜的按钮用 <code>v-if="cell.status !== '已开柜'"</code> 隐藏。</li>
+                        </ul>
+                    </div>
+                </details>
                 <div class="ew-toolbar">
                     <button class="btn ghost" id="ewRunBtn" type="button">▶ 运行</button>
                     <button class="btn primary" id="ewSubmitBtn" type="button">提交</button>
+                    <button class="btn ghost" id="ewRedoBtn" type="button" title="恢复素材原始模板，重新补完 TODO 后再提交">↺ 重做</button>
+                    <button class="btn ghost" id="ewMaxBtn" type="button" title="把代码编辑窗放大到大半屏">⤢ 放大</button>
                     <span class="ew-status" id="ewStatus">正在载入素材...</span>
                 </div>
                 <div class="ew-code-wrap">

@@ -343,3 +343,6 @@ CREATE TABLE IF NOT EXISTS extend_attempts (
 );
 CREATE INDEX IF NOT EXISTS idx_extend_student ON extend_attempts(student_id, section_id, created_at DESC);
 ALTER TABLE extend_attempts DISABLE ROW LEVEL SECURITY;
+-- 已有表补列（可重复执行）：检查点加权得分（0~100）与通过档位（independent 独立 / hint 提示后 / answer 参考后）
+ALTER TABLE extend_attempts ADD COLUMN IF NOT EXISTS weighted_score int NOT NULL DEFAULT 0;
+ALTER TABLE extend_attempts ADD COLUMN IF NOT EXISTS pass_mode varchar(16) NOT NULL DEFAULT '';

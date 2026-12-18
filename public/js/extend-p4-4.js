@@ -1,4 +1,4 @@
-/* 拓学 p4-4 迁移检验：在线编辑 + 行为层整页直跑 + 提交服务端做迁移层源码检查 */
+/* 拓学 p4-4 实战检验：在线编辑 + 行为层整页直跑 + 提交服务端做写法源码检查 */
 import hljs from 'highlight.js/lib/core';
 import xmlLang from 'highlight.js/lib/languages/xml';
 import javascriptLang from 'highlight.js/lib/languages/javascript';
@@ -27,27 +27,46 @@ hljs.registerLanguage('css', cssLang);
     var summaryEl = document.getElementById('ewSummary');
     var lockTip = document.getElementById('ewLockTip');
     var answerEl = document.getElementById('ewAnswer');
+    var hintEl = document.getElementById('ewHint');
+    var maxBtn = document.getElementById('ewMaxBtn');
+    var redoBtn = document.getElementById('ewRedoBtn');
+    var workEl = card.querySelector('.ew-work');
+    var codeWrapEl = codeEl ? codeEl.closest('.ew-code-wrap') : null;
     if (!codeEl || !frame || !runBtn || !submitBtn) return;
 
     var student = null;
     try { student = JSON.parse(localStorage.getItem('wb_student') || 'null'); } catch (e) { }
     var sid = (student && student.id) ? String(student.id) : 'anon';
     var CODE_KEY = 'wb_extend_p44_code_' + sid;
-    var PASSED_KEY = 'wb_extend_p44_passed_' + sid;
-    var VIEWED_KEY = 'wb_extend_p44_viewed_' + sid;
+    var SUBMIT_INTERVAL_MS = 30 * 1000;
 
     var state = {
         template: '',
         codeTemplateLoaded: false,
         running: false,
         startedAt: Date.now(),
+        hintRecorded: false,
         answerUnlocked: false,
-        answerViewed: false
+        answerViewed: false,
+        status: null,
+        expanded: false,
+        editing: false
     };
-    try {
-        state.answerUnlocked = localStorage.getItem(PASSED_KEY) === '1';
-        state.answerViewed = sessionStorage.getItem(VIEWED_KEY) === '1';
-    } catch (e) { }
+
+    function esc(s) {
+        return String(s == null ? '' : s)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    async function postJSON(url, body) {
+        var resp = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+        });
+        return await resp.json().catch(function () { return { ok: false, message: '服务器返回异常' }; });
+    }
 
     /* ---------- 语法高亮：透明 textarea 叠在高亮层上，滚动同步 ---------- */
     function syncScroll() {
@@ -71,31 +90,203 @@ hljs.registerLanguage('css', cssLang);
     }
     codeEl.addEventListener('scroll', syncScroll);
 
-    /* ---------- 参考答案锁：两项检查都通过后才解锁，避免空提交直接看答案 ---------- */
+    /* ---------- 编辑窗放大 / 还原：左栏通关要点+思路提示+运行提交+检查结果，右栏大代码区 ---------- */
+    var maxOriginals = null;
+    var maxAnswerHome = null;
+    var maxOverlay = null;
+    var maxMask = null;
+
+    function setEditorExpanded(on) {
+        if (!!on === !!state.expanded) return;
+        if (!workEl) return;
+        if (on) {
+            var codeWrap = codeEl.closest('.ew-code-wrap');
+            if (!codeWrap) return;
+            var sel = {
+                s: codeEl.selectionStart, e: codeEl.selectionEnd,
+                t: codeEl.scrollTop, l: codeEl.scrollLeft
+            };
+            maxOriginals = Array.prototype.slice.call(workEl.children);
+            maxAnswerHome = answerEl ? { parent: answerEl.parentNode, next: answerEl.nextSibling } : null;
+
+            maxMask = document.createElement('div');
+            maxMask.className = 'ew-max-mask';
+            maxMask.addEventListener('click', function () { setEditorExpanded(false); });
+            document.body.appendChild(maxMask);
+
+            maxOverlay = document.createElement('div');
+            maxOverlay.className = 'ew-max-overlay';
+            maxOverlay.id = 'ewMaxOverlay';
+            maxOverlay.innerHTML =
+                '<div class="ew-max-side">' +
+                    '<div class="ew-max-points" id="ewMaxPoints"></div>' +
+                '</div>' +
+                '<div class="ew-max-main">' +
+                    '<div class="ew-max-bar"><span>拓学实战 · 代码编辑区</span>' +
+                    '<button class="btn ghost" type="button" id="ewMaxClose">⤡ 还原</button></div>' +
+                    '<div class="ew-max-code" id="ewMaxCode"></div>' +
+                '</div>';
+            document.body.appendChild(maxOverlay);
+
+            var side = maxOverlay.querySelector('.ew-max-side');
+            var pointsBox = maxOverlay.querySelector('#ewMaxPoints');
+            var tasksList = card.querySelector('.extend-tasks');
+            pointsBox.innerHTML = '<div class="ew-side-title">通关要点</div>' + (tasksList ? tasksList.outerHTML : '');
+
+            var noteEl = workEl.querySelector('.ew-note');
+            var toolbarEl = workEl.querySelector('.ew-toolbar');
+            [noteEl, hintEl, toolbarEl, lockTip, behaviorBox, transferBox, answerEl].forEach(function (el) {
+                if (el) side.appendChild(el);
+            });
+            maxOverlay.querySelector('#ewMaxCode').appendChild(codeWrap);
+            workEl.style.display = 'none';
+            document.body.classList.add('ew-max-open');
+            maxOverlay.querySelector('#ewMaxClose').addEventListener('click', function () { setEditorExpanded(false); });
+            state.expanded = true;
+            if (maxBtn) maxBtn.textContent = '⤡ 还原';
+            codeEl.selectionStart = sel.s;
+            codeEl.selectionEnd = sel.e;
+            codeEl.scrollTop = sel.t;
+            codeEl.scrollLeft = sel.l;
+            syncScroll();
+            requestAnimationFrame(syncScroll);
+        } else {
+            if (!maxOverlay) return;
+            if (maxOriginals) {
+                maxOriginals.forEach(function (el) { workEl.appendChild(el); });
+                workEl.style.display = '';
+            }
+            if (answerEl && maxAnswerHome && maxAnswerHome.parent) {
+                var p = maxAnswerHome.parent;
+                var next = maxAnswerHome.next;
+                if (next && next.parentNode === p) p.insertBefore(answerEl, next);
+                else p.appendChild(answerEl);
+            }
+            if (maxOverlay && maxOverlay.parentNode) maxOverlay.parentNode.removeChild(maxOverlay);
+            if (maxMask && maxMask.parentNode) maxMask.parentNode.removeChild(maxMask);
+            maxOverlay = null;
+            maxMask = null;
+            maxOriginals = null;
+            maxAnswerHome = null;
+            document.body.classList.remove('ew-max-open');
+            state.expanded = false;
+            if (maxBtn) maxBtn.textContent = '⤢ 放大';
+            syncScroll();
+        }
+    }
+
+    if (maxBtn) {
+        maxBtn.addEventListener('click', function () { setEditorExpanded(!state.expanded); });
+    }
+    window.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && state.expanded) setEditorExpanded(false);
+    });
+
+    /* ---------- 参考答案锁：按努力门槛解锁（两级支架） ---------- */
+    function cooldownLeft() {
+        var st = state.status;
+        if (!st || !st.lastSubmitAt) return 0;
+        var t = Date.parse(st.lastSubmitAt);
+        if (!isFinite(t)) return 0;
+        var left = SUBMIT_INTERVAL_MS - (Date.now() - t);
+        return left > 0 ? Math.ceil(left / 1000) : 0;
+    }
+
     function refreshAnswerLock() {
         if (!answerEl) return;
         answerEl.setAttribute('data-locked', state.answerUnlocked ? '0' : '1');
         var sum = answerEl.querySelector('summary');
-        if (sum) sum.textContent = state.answerUnlocked ? '查看参考答案' : '查看参考答案（两项检查都通过后解锁）';
+        if (!sum) return;
+        if (state.answerUnlocked) {
+            sum.textContent = '查看参考答案';
+        } else {
+            var tip = (state.status && state.status.nextTip) ? state.status.nextTip : '达到努力门槛后解锁';
+            sum.textContent = '查看参考答案（🔒 ' + tip + '）';
+        }
     }
-    refreshAnswerLock();
+
+    function renderLockTip() {
+        if (!lockTip) return;
+        var st = state.status || {};
+        if (!student || !student.id) {
+            lockTip.textContent = '还没登录：请先回登录页用学号登录后再提交。';
+            return;
+        }
+        var lines = [];
+        if (st.everPassed) {
+            lines.push('✔ 已通过：参考答案已解锁，可以随时展开核对细节。');
+        } else if (st.answerUnlocked) {
+            lines.push('✔ 参考答案已解锁，可以展开核对细节了。');
+        } else {
+            lines.push('🔒 参考答案解锁条件（满足任意一条即可）：');
+            (st.conditions || []).forEach(function (c) {
+                lines.push((c.ok ? '✔ ' : '○ ') + c.label + ' — ' + c.detail);
+            });
+            if (st.nextTip) lines.push('👉 ' + st.nextTip);
+        }
+        var cd = cooldownLeft();
+        if (cd > 0) lines.push('⏱ 两次提交至少间隔 30 秒，还需等待 ' + cd + ' 秒。');
+        lockTip.innerHTML = lines.map(function (l) { return '<span class="cond">' + esc(l) + '</span>'; }).join('');
+    }
+
+    function applyStatus(status) {
+        if (!status) return;
+        state.status = status;
+        state.answerUnlocked = !!status.answerUnlocked;
+        state.answerViewed = !!status.answerViewed;
+        if (status.hintViewed) state.hintRecorded = true;
+        refreshAnswerLock();
+        renderLockTip();
+    }
 
     if (answerEl) {
         var ansSummary = answerEl.querySelector('summary');
         if (ansSummary) {
-            ansSummary.addEventListener('click', function (ev) {
+            ansSummary.addEventListener('click', async function (ev) {
+                ev.preventDefault();
+                if (answerEl.open) { answerEl.open = false; return; }
                 if (!state.answerUnlocked) {
-                    ev.preventDefault();
-                    lockTip.textContent = '先把页面跑对、写法检查也通过，才能展开参考答案核对。';
+                    renderLockTip();
                     return;
                 }
-                if (!answerEl.open && !state.answerViewed) {
-                    state.answerViewed = true;
-                    try { sessionStorage.setItem(VIEWED_KEY, '1'); } catch (e) { }
-                    if (window.track) window.track.action('extend_view_answer', 'p4-4');
+                if (!state.answerViewed && student && student.id) {
+                    try {
+                        var r = await postJSON('/api/extend/view-answer', { studentId: student.id, sectionId: 'p4-4' });
+                        if (!r || !r.ok) {
+                            if (r && r.status) applyStatus(r.status);
+                            else renderLockTip();
+                            return;
+                        }
+                        if (r.status) applyStatus(r.status);
+                        else state.answerViewed = true;
+                        if (window.track) window.track.action('extend_view_answer', 'p4-4');
+                    } catch (e) {
+                        if (lockTip) lockTip.textContent = '记录查看答案失败，请稍后再试';
+                        return;
+                    }
                 }
+                answerEl.open = true;
             });
         }
+    }
+
+    /* 1 级思路提示：进入页面可用，首次失败后自动展开；展开即留痕 */
+    if (hintEl) {
+        hintEl.addEventListener('toggle', function () {
+            if (!hintEl.open || state.hintRecorded) return;
+            state.hintRecorded = true;
+            postExtendEvent('extend_hint_view');
+        });
+    }
+
+    function postExtendEvent(name) {
+        if (!student || !student.id) return Promise.resolve(null);
+        return postJSON('/api/extend/event', { studentId: student.id, sectionId: 'p4-4', name: name })
+            .then(function (r) {
+                if (r && r.ok && r.status) applyStatus(r.status);
+                return r;
+            })
+            .catch(function () { return null; });
     }
 
     /* ---------- 行为层断言：复用助训「整页直跑 + 读 DOM + 真实点击」 ---------- */
@@ -187,7 +378,8 @@ hljs.registerLanguage('css', cssLang);
             mk.textContent = c.ok ? '✓' : '✗';
             var txt = document.createElement('span');
             var label = c.label || c.name || '';
-            txt.textContent = label + (c.detail ? ' —— ' + c.detail : '');
+            var pts = (typeof c.points === 'number') ? '（' + c.points + ' 分）' : '';
+            txt.textContent = label + pts + (c.detail ? ' —— ' + c.detail : '');
             li.appendChild(mk);
             li.appendChild(txt);
             listEl.appendChild(li);
@@ -218,20 +410,45 @@ hljs.registerLanguage('css', cssLang);
         return res;
     }
 
+    function resetExtendCode() {
+        if (!state.codeTemplateLoaded) { setStatus('bad', '素材还没载入完成，稍等一下'); return; }
+        if (!window.confirm('确定重做吗？当前代码会恢复成素材原始模板，可以重新补完 TODO 后再提交。')) return;
+        codeEl.value = state.template;
+        try { localStorage.removeItem(CODE_KEY); } catch (e) { }
+        codeEl.scrollTop = 0;
+        codeEl.scrollLeft = 0;
+        renderHighlight();
+        behaviorBox.style.display = 'none';
+        behaviorList.innerHTML = '';
+        transferBox.style.display = 'none';
+        transferList.innerHTML = '';
+        summaryEl.style.display = 'none';
+        summaryEl.textContent = '';
+        state.startedAt = Date.now();
+        setStatus('', '已恢复素材原始模板：重新补完 TODO，改完点「运行」或「提交」');
+        codeEl.focus();
+    }
+    if (redoBtn) redoBtn.addEventListener('click', resetExtendCode);
+
     function renderTransfer(data) {
         transferBox.style.display = '';
         renderChecks(transferList, data.transferChecks || []);
         summaryEl.style.display = '';
         var failed = (data.transferChecks || []).filter(function (c) { return !c.ok; }).length;
+        var weighted = Number(data.weightedScore) || 0;
         summaryEl.className = 'ew-summary' + (data.passed ? '' : ' bad');
-        if (data.passed && data.independent) {
-            summaryEl.textContent = '全部通过 · 独立通过（本次没有展开参考答案）';
-        } else if (data.passed) {
-            summaryEl.textContent = '全部通过 · 本次参考过答案（已记录，独立达标以未看答案的提交为准）';
+        if (data.passed) {
+            var modeText = data.passMode === 'answer'
+                ? '参考后通过（查看过参考答案，已记录）'
+                : (data.passMode === 'hint'
+                    ? '提示后通过（用过思路提示或向小智提问，已记录）'
+                    : '独立通过（没有看参考答案、没有用提示）');
+            summaryEl.textContent = '全部通过 · ' + modeText + ' · 检查点加权得分 ' + weighted + ' / 100';
         } else if (data.behaviorPassed) {
-            summaryEl.textContent = '页面跑对了，但写法检查还有 ' + failed + ' 项没做到（写法分 ' + data.transferScore + ' / 100），按下面逐条改完再提交';
+            summaryEl.textContent = '页面跑对了，写法检查还有 ' + failed + ' 项没做到 · 检查点加权得分 ' + weighted + ' / 100；按下面逐条改完再提交还能提分';
         } else {
-            summaryEl.textContent = '写法检查 ' + data.transferScore + ' / 100；页面还没跑对，先把页面效果改对再提交';
+            summaryEl.textContent = '检查点加权得分 ' + weighted + ' / 100：页面还没跑对，先把页面效果改对再提交' +
+                (failed ? '（写法检查还有 ' + failed + ' 项没做到）' : '（写法检查已通过）');
         }
     }
 
@@ -244,6 +461,7 @@ hljs.registerLanguage('css', cssLang);
             setStatus('', '正在运行页面检查...');
             var res = await runBehavior();
             if (res) {
+                postExtendEvent('extend_run');
                 setStatus(res.passed ? 'ok' : 'bad', res.passed
                     ? '页面跑通了：点击效果都正确（还没提交到服务端）'
                     : '页面还没跑对：' + (res.failReason || '按下面提示继续改'));
@@ -260,6 +478,12 @@ hljs.registerLanguage('css', cssLang);
         if (state.running) return;
         if (!student || !student.id) {
             setStatus('bad', '还没登录：请先回登录页用学号登录后再提交');
+            return;
+        }
+        var cd = cooldownLeft();
+        if (cd > 0) {
+            setStatus('bad', '提交太快了，两次提交至少间隔 30 秒，请 ' + cd + ' 秒后再提交');
+            renderLockTip();
             return;
         }
         if (!state.codeTemplateLoaded) { setStatus('bad', '素材还没载入完成，稍等一下'); return; }
@@ -279,28 +503,30 @@ hljs.registerLanguage('css', cssLang);
                     extendNo: 1,
                     code: codeEl.value,
                     behavior: { passed: !!res.passed, checks: res.checks || [], failReason: res.failReason || '' },
-                    answerViewed: !!state.answerViewed,
                     durationMs: Date.now() - state.startedAt
                 })
             });
             var data = await resp.json().catch(function () { return { ok: false, message: '服务器返回异常' }; });
-            if (!resp.ok || !data || !data.ok) throw new Error((data && data.message) || '提交失败，请稍后再试');
+            if (!resp.ok || !data || !data.ok) {
+                if (data && data.status) applyStatus(data.status);
+                throw new Error((data && data.message) || '提交失败，请稍后再试');
+            }
 
+            // 用服务端返回的带分值检查点刷新展示
+            renderChecks(behaviorList, data.behaviorChecks || []);
             renderTransfer(data);
-            if (data.passed) {
-                state.answerUnlocked = true;
-                try { localStorage.setItem(PASSED_KEY, '1'); } catch (e) { }
-                refreshAnswerLock();
-                lockTip.textContent = '两项检查都通过了，现在可以展开参考答案核对了。';
-            } else {
-                lockTip.textContent = '还没全部通过，参考答案暂时不解锁，继续改完再提交。';
+            if (data.status) applyStatus(data.status);
+            if (!data.passed && hintEl && !hintEl.open) {
+                hintEl.open = true;   // 首次失败自动出现 1 级思路提示
             }
             if (window.track) window.track.action('extend_submit', 'p4-4');
 
             if (data.passed) {
-                setStatus('ok', data.independent
-                    ? '验证通过：页面跑对了，写法也符合事件通信，且未看参考答案（独立通过）'
-                    : '验证通过：页面跑对了，写法也符合事件通信（本次参考过答案，已记录）');
+                setStatus('ok', data.passMode === 'independent'
+                    ? '验证通过：页面跑对了，写法也符合事件通信，未看参考答案且未用提示（独立通过）'
+                    : (data.passMode === 'hint'
+                        ? '验证通过：提示后通过（用过思路提示/AI 引导，已记录）'
+                        : '验证通过：参考后通过（查看过参考答案，已记录）'));
             } else if (!data.behaviorPassed) {
                 setStatus('bad', '还没达标：先让页面跑对，再看下方的写法提示');
             } else {
@@ -313,6 +539,23 @@ hljs.registerLanguage('css', cssLang);
             setBusy(false);
         }
     });
+
+    /* ---------- 初始状态：进入页面即留痕并拉取解锁进度 ---------- */
+    function initStatus() {
+        if (!student || !student.id) {
+            refreshAnswerLock();
+            renderLockTip();
+            return;
+        }
+        postJSON('/api/extend/enter', { studentId: student.id, sectionId: 'p4-4' })
+            .then(function (r) {
+                if (r && r.ok && r.status) applyStatus(r.status);
+                else { refreshAnswerLock(); renderLockTip(); }
+            })
+            .catch(function () { refreshAnswerLock(); renderLockTip(); });
+    }
+    refreshAnswerLock();
+    initStatus();
 
     /* ---------- 载入素材模板 + 续写本地草稿 ---------- */
     fetch('/materials/extend-p4-4-locker.html', { cache: 'no-store' })
@@ -341,21 +584,79 @@ hljs.registerLanguage('css', cssLang);
             try { localStorage.setItem(CODE_KEY, codeEl.value); } catch (e) { }
         }, 400);
     }
+    /* 编辑体验：聚焦时显示真实的输入文字（光标与文字严格对齐、中文输入法可见），失焦后再显示高亮 */
+    codeEl.addEventListener('focus', function () {
+        state.editing = true;
+        if (codeWrapEl) codeWrapEl.classList.add('editing');
+    });
+    codeEl.addEventListener('blur', function () {
+        state.editing = false;
+        if (codeWrapEl) codeWrapEl.classList.remove('editing');
+        renderHighlight();
+    });
+
+    function refreshEditingView() {
+        if (!state.editing) renderHighlight();
+        scheduleSave();
+    }
+
     codeEl.addEventListener('input', function () {
         if (!state.codeTemplateLoaded) return;
-        requestAnimationFrame(renderHighlight);
+        if (!state.editing) requestAnimationFrame(renderHighlight);
         scheduleSave();
     });
-    // Tab 键插入 4 个空格，避免编辑代码时焦点跳到下一个控件
+
+    // 更好的代码输入：Enter 自动缩进、Tab 缩进 / Shift+Tab 反缩进、多行选中整体缩进
     codeEl.addEventListener('keydown', function (ev) {
+        var ta = codeEl;
+        if (ev.key === 'Enter') {
+            ev.preventDefault();
+            var start = ta.selectionStart, end = ta.selectionEnd, val = ta.value;
+            var lineStart = val.lastIndexOf('\n', start - 1) + 1;
+            var curLine = val.slice(lineStart, start);
+            var indent = (curLine.match(/^[ \t]*/) || [''])[0];
+            var extra = /[{(\[]\s*$/.test(curLine) ? '    ' : '';
+            ta.setRangeText('\n' + indent + extra, start, end, 'end');
+            refreshEditingView();
+            return;
+        }
         if (ev.key !== 'Tab') return;
         ev.preventDefault();
-        var start = codeEl.selectionStart;
-        var end = codeEl.selectionEnd;
-        var val = codeEl.value;
-        codeEl.value = val.slice(0, start) + '    ' + val.slice(end);
-        codeEl.selectionStart = codeEl.selectionEnd = start + 4;
-        renderHighlight();
-        scheduleSave();
+        var s = ta.selectionStart, e = ta.selectionEnd, text = ta.value;
+        if (ev.shiftKey) {
+            var bs = text.lastIndexOf('\n', s - 1) + 1;
+            var be = text.indexOf('\n', e);
+            if (be < 0) be = text.length;
+            var lines = text.slice(bs, be).split('\n');
+            var removedFirst = 0, removedTotal = 0;
+            var outLines = lines.map(function (line, i) {
+                var m = line.match(/^(?: {1,4}|\t)/);
+                var cut = m ? m[0].length : 0;
+                if (i === 0) removedFirst = cut;
+                removedTotal += cut;
+                return line.slice(cut);
+            });
+            ta.value = text.slice(0, bs) + outLines.join('\n') + text.slice(be);
+            var ns = Math.max(0, s - removedFirst);
+            var ne = Math.max(ns, e - removedTotal);
+            if (s === e) ne = ns;
+            ta.selectionStart = ns;
+            ta.selectionEnd = ne;
+            refreshEditingView();
+            return;
+        }
+        if (s !== e && text.slice(s, e).indexOf('\n') !== -1) {
+            var bs2 = text.lastIndexOf('\n', s - 1) + 1;
+            var be2 = text.indexOf('\n', e);
+            if (be2 < 0) be2 = text.length;
+            var ls = text.slice(bs2, be2).split('\n');
+            ta.value = text.slice(0, bs2) + ls.map(function (l) { return '    ' + l; }).join('\n') + text.slice(be2);
+            ta.selectionStart = s + 4;
+            ta.selectionEnd = Math.min(ta.value.length, e + 4 * ls.length);
+            refreshEditingView();
+            return;
+        }
+        ta.setRangeText('    ', s, e, 'end');
+        refreshEditingView();
     });
 })();

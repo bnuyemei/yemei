@@ -397,6 +397,7 @@ createApp({
             state.completed = true;
             state.replaying = false;
             localStorage.setItem(guideDoneKey(state.sectionId), 'done');
+            if (window.track) window.track.action('guide_done', state.sectionId);
             coachSay('导学完成！组件切换是什么、为什么好用，你现在心里有数了。', { fast: true });
         }
 
@@ -456,6 +457,7 @@ createApp({
             const qs = new URLSearchParams(location.search);
             state.sectionId = qs.get('section') || 'p4-2';
             state.completed = localStorage.getItem(guideDoneKey(state.sectionId)) === 'done';
+            if (state.completed && window.track) window.track.action('guide_done', state.sectionId);
             if (!state.student) return;
             localStorage.setItem('wb_last_pos', JSON.stringify({ section: state.sectionId, module: 'guide' }));
             if (qs.get('restart') === '1') {

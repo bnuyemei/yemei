@@ -235,7 +235,7 @@ window.__learnData = { metrics: null, ai: null };
 
 /* ==================== 雷达图（手绘 SVG） ==================== */
 var DIM_META = [
-    { key: 'assist', name: '助学测评', desc: '各小节理论最高分的平均', color: '#3E8F83' },
+    { key: 'assist', name: '助学知识测评', desc: '各小节理论最高分的平均', color: '#3E8F83' },
     { key: 'train', name: '助训实操', desc: '闯关累计星级 ÷ 满星', color: '#4A90D9' },
     { key: 'ethics', name: '思政素养', desc: '各思政元素最好分的平均', color: '#C0504A' },
     { key: 'review', name: '错题巩固', desc: '已移出错题 ÷ 曾入库错题', color: '#D99F1E' },
@@ -351,7 +351,7 @@ function renderLearnPage(m) {
     html += '<div class="learn-section">';
     html += '<div class="learn-section-title">📈 知识测评成绩走势<span class="badge">最近 ' + m.quiz.recent.length + ' 次</span></div>';
     if (m.quiz.recent.length < 2) {
-        html += '<div class="learn-empty">再完成 ' + (2 - m.quiz.recent.length) + ' 次助学测评，这里就会出现你的成绩走势图</div>';
+        html += '<div class="learn-empty">再完成 ' + (2 - m.quiz.recent.length) + ' 次助学知识测评，这里就会出现你的成绩走势图</div>';
     } else {
         html += trendSVG(m.quiz.recent);
     }
@@ -429,14 +429,14 @@ function renderLearnPage(m) {
                 html += '</div>';
             });
         } else {
-            html += '<div class="learn-empty" style="padding:14px 0">还没做过这节的助学测评</div>';
+            html += '<div class="learn-empty" style="padding:14px 0">还没做过这节的助学知识测评</div>';
         }
         html += '</div>';
         html += '</div>';
     });
     html += '</div>';
 
-    if (!anyTopic) html += '<div class="learn-empty">还没有做过助学测评，去课程地图「助学」模块开始吧</div>';
+    if (!anyTopic) html += '<div class="learn-empty">还没有做过助学知识测评，去课程地图「助学」模块开始吧</div>';
     html += '<div class="learn-tip">答错过的题会自动进入巩固题库，<a href="/wrong.html">去巩固题库练一练</a>，连对 2 次就可以移出。</div>';
     html += '</div>';
 
@@ -457,7 +457,7 @@ function renderLearnPage(m) {
     }
     html += '</div>';
 
-    // ===== 助训闯关表现 =====
+    // ===== 助训编码闯关表现 =====
     html += '<div class="learn-section">';
     var totalStars = trainStars(m.train);
     var maxStarsAll = 0, passedSecCount = 0;
@@ -465,7 +465,7 @@ function renderLearnPage(m) {
         maxStarsAll += t.maxStars;
         if (t.totalLevels && t.passedCount >= t.totalLevels) passedSecCount++;
     });
-    html += '<div class="learn-section-title">🎮 助训闯关表现<span class="badge">累计 ' + totalStars + ' 星</span></div>';
+    html += '<div class="learn-section-title">🎮 助训编码闯关表现<span class="badge">累计 ' + totalStars + ' 星</span></div>';
     html += '<div class="train-total">';
     html += '<span class="txt">总进度</span>';
     html += '<span class="bar"><i style="width:' + (maxStarsAll ? Math.round(totalStars / maxStarsAll * 100) : 0) + '%"></i></span>';
@@ -479,7 +479,7 @@ function renderLearnPage(m) {
     });
 
     if (!m.train.length) {
-        html += '<div class="learn-empty">还没有助训闯关记录，去课程地图「助训」模块开始吧</div>';
+        html += '<div class="learn-empty">还没有助训编码闯关记录，去课程地图「助训」模块开始吧</div>';
     } else {
         if (notPassed.length) {
             html += '<div class="train-group-title">🔴 未通关 <span class="cnt">' + notPassed.length + ' 个任务 · 重点攻克</span></div>';
@@ -775,7 +775,7 @@ window.PAGE_COACH = {
     fabSub: '点我问学情怎么读',
     greeting: '我是小智老师。这一页把你的学习过程数据画成了图：五维图看整体完成度，走势图看测评进步，知识点条看哪里薄弱，AI 学习建议卡是我的定制建议。下面是常见问题，也可以直接打字问我。',
     chips: [
-        { q: '五维图的分数是什么意思？', a: '都是「自己和自己比」的完成度，不是名次：助学测评看各小节最高分的平均，助训看闯关星级的占比，思政看元素得分的平均，巩固看错题清掉的比例，活跃看最近 14 天有几天学了。' },
+        { q: '五维图的分数是什么意思？', a: '都是「自己和自己比」的完成度，不是名次：助学知识测评看各小节最高分的平均，助训看闯关星级的占比，思政看元素得分的平均，巩固看错题清掉的比例，活跃看最近 14 天有几天学了。' },
         { q: 'AI 建议里的话可信吗？', a: 'AI 只负责解读系统统计好的数字，里面提到的每个分数和知识点都来自你真实的学习记录；行动建议告诉你去哪里做什么，照着做就行。' },
         { q: '为什么建议卡一直转圈？', a: '第一次生成需要十几秒，生成过一次之后就会秒开。如果转圈很久，可能是大模型服务波动，点「重新分析」再试一次。' },
         { q: '「常卡」的检查项是什么？', a: '闯关没通过时，系统会记录你栽在哪个检查点上，比如「数据变了，结果会跟着变」。重闯那一关时，先盯住这个点改代码。' },

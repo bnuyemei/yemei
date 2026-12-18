@@ -16,6 +16,7 @@ const crypto = require('crypto');
 const acorn = require('acorn');
 const { createLimiter } = require('./lib/rate-limit');
 const studentPwd = require('./lib/student-pwd');
+const evaluation = require('./lib/evaluation');
 
 /* ==================== 可修改的配置区 ==================== */
 
@@ -231,11 +232,20 @@ function attemptCountsFromRows(rows) {
     return map;
 }
 
-/** 已解锁到第几关：从第 1 关开始连续通过 */
-function unlockedLevelFromStars(stars, total) {
+/** 每关是否已通过（0 星也算通过：记 50 分，但可以继续解锁下一关） */
+function passedLevelsFromRows(rows) {
+    const map = {};
+    for (const r of rows) {
+        if (Number(r.passed)) map[r.module_no] = 1;
+    }
+    return map;
+}
+
+/** 已解锁到第几关：从第 1 关开始连续通过（0 星通过也算通过） */
+function unlockedLevelFromStars(stars, total, passedLevels) {
     let level = 1;
     const max = total || 6;
-    while (level < max && stars[level]) level++;
+    while (level < max && ((passedLevels && passedLevels[level]) || stars[level])) level++;
     return level;
 }
 
@@ -243,16 +253,18 @@ function unlockedLevelFromStars(stars, total) {
 function progressFromRows(attemptRows, quiz, ethics, sectionId) {
     const total = sectionModuleCount(sectionId || 'p3-1');
     const stars = bestStarsFromRows(attemptRows);
+    const passedLevels = passedLevelsFromRows(attemptRows);
     const counts = attemptCountsFromRows(attemptRows);
     let totalStars = 0;
     let passedCount = 0;
     for (let i = 1; i <= total; i++) {
         totalStars += stars[i] || 0;
-        if (stars[i]) passedCount++;
+        if (passedLevels[i]) passedCount++;
     }
     return {
-        unlocked: unlockedLevelFromStars(stars, total),
+        unlocked: unlockedLevelFromStars(stars, total, passedLevels),
         stars,
+        passedLevels,
         attempts: counts,
         passedCount,
         totalStars,
@@ -317,18 +329,19 @@ async function buildProgress(studentId) {
     const quizBySection = {};
     for (let i = 0; i < quizKeys.length; i++) quizBySection[quizKeys[i]] = quizList[i];
     progress.quizBySection = quizBySection;
-    // 各任务闯关进度：{ p3-1: {stars, attempts, passedCount, totalStars} }
+    // 各任务闯关进度：{ p3-1: {stars, passedLevels, attempts, passedCount, totalStars} }
     progress.attemptsBySection = {};
     for (const sec of Object.keys(bySection)) {
         const stars = bestStarsFromRows(bySection[sec]);
+        const passedLevels = passedLevelsFromRows(bySection[sec]);
         const counts = attemptCountsFromRows(bySection[sec]);
         const total = sectionModuleCount(sec);
         let totalStars = 0, passedCount = 0;
         for (let i = 1; i <= total; i++) {
             totalStars += stars[i] || 0;
-            if (stars[i]) passedCount++;
+            if (passedLevels[i]) passedCount++;
         }
-        progress.attemptsBySection[sec] = { stars, attempts: counts, passedCount, totalStars, totalLevels: total };
+        progress.attemptsBySection[sec] = { stars, passedLevels, attempts: counts, passedCount, totalStars, totalLevels: total };
     }
     return progress;
 }
@@ -2155,6 +2168,15 @@ app.post('/api/chat', ah(async (req, res) => {
     const message = String(b.message || '').slice(0, 500);
     if (!message.trim()) return res.status(400).json({ ok: false, message: '问题不能为空' });
 
+    // 拓学问小智的次数单独留痕（服务端写入，供参考答案解锁门槛与过程证据使用）
+    if (isExtend) {
+        try {
+            await db.insert('event_logs', {
+                student_id: stu.id, section_id: chatSectionId, kind: 'action', name: 'extend_ask', created_at: now()
+            });
+        } catch (e) { /* 留痕失败不影响答疑 */ }
+    }
+
     const cfg = await getLLMConfig();
     // 只统计当天 0 点之后的模型调用次数
     const quotaUsed = await db.count('usage_logs', {
@@ -2272,7 +2294,7 @@ app.post('/api/train/diagnose', ah(async (req, res) => {
     }
 
     const sys = [
-        '你是「小智老师」，耐心、说大白话的 Vue 教练，正在看学生助训闯关没通过的原因。',
+        '你是「小智老师」，耐心、说大白话的 Vue 教练，正在看学生助训编码闯关没通过的原因。',
         '任务：' + trainSectionTitle(sectionId) + ' · 第 ' + moduleNo + ' 关。',
         '学生代码（可能为空）：',
         '  - 挖空A：' + cut(code.a),
@@ -2553,7 +2575,7 @@ const TRACK_EVENT_NAMES = [
     // 关键动作
     'run_preview', 'submit_attempt', 'start_quiz', 'train_diagnose',
     'assist_mode_learn', 'assist_mode_quiz', 'add_to_bank',
-    'study_done', 'study_run', 'extend_submit', 'extend_view_answer'
+    'study_done', 'study_run', 'guide_done', 'extend_submit', 'extend_view_answer'
 ];
 // 技能点演示是动态动作：study_skill_<技能点 id>，按前缀放行并原样入库
 const TRACK_EVENT_PREFIX = /^study_skill_[A-Za-z0-9_-]{1,40}$/;
@@ -3264,9 +3286,35 @@ app.use('/api/teacher', (req, res, next) => {
     next();
 });
 
-// 教师会话 token（内存，重启失效；过期自动清理）
-const TEACHER_TOKENS = new Map(); // token -> expiresAt
-const TEACHER_TTL = 12 * 60 * 60 * 1000; // 12 小时有效
+// 教师会话 token：签名令牌（重启/多实例仍有效，改口令即全部失效）+ 兼容旧的内存 token
+const TEACHER_TOKENS = new Map(); // 兼容旧会话：token -> expiresAt
+const TEACHER_TTL = 7 * 24 * 60 * 60 * 1000; // 记住登录身份 7 天
+const TEACHER_TOKEN_SECRET = crypto.createHash('sha256')
+    .update('teacher-token|' + TEACHER_PWD_RAW)
+    .digest('hex');
+
+function makeTeacherToken(ttlMs) {
+    const exp = Date.now() + (ttlMs || TEACHER_TTL);
+    const payload = Buffer.from(JSON.stringify({ v: 1, exp: exp, r: randHex(16) })).toString('base64url');
+    const sig = crypto.createHmac('sha256', TEACHER_TOKEN_SECRET).update(payload).digest('base64url');
+    return 't1.' + payload + '.' + sig;
+}
+
+function verifyTeacherSignedToken(token) {
+    const parts = String(token || '').split('.');
+    if (parts.length !== 3 || parts[0] !== 't1') return false;
+    const payload = parts[1];
+    const expect = crypto.createHmac('sha256', TEACHER_TOKEN_SECRET).update(payload).digest('base64url');
+    const a = Buffer.from(parts[2]);
+    const b = Buffer.from(expect);
+    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return false;
+    try {
+        const obj = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+        return !!(obj && obj.exp && Number(obj.exp) > Date.now());
+    } catch (e) {
+        return false;
+    }
+}
 
 function teacherTokenValid(token) {
     const t = String(token || '');
@@ -3274,7 +3322,7 @@ function teacherTokenValid(token) {
     const exp = TEACHER_TOKENS.get(t);
     if (exp && exp > Date.now()) return true;
     if (exp && exp <= Date.now()) TEACHER_TOKENS.delete(t); // 过期清掉
-    return false;
+    return verifyTeacherSignedToken(t);
 }
 
 function checkTeacher(req, res, next) {
@@ -3417,8 +3465,7 @@ app.post('/api/teacher/login', (req, res) => {
         return res.status(401).json({ ok: false, message: '口令不正确', captchaRequired: rr.fails >= TEACHER_FAIL_CAPTCHA_AFTER });
     }
     TEACHER_LOGIN_GUARD.delete(ip);
-    const token = crypto.randomBytes(24).toString('hex');
-    TEACHER_TOKENS.set(token, Date.now() + TEACHER_TTL);
+    const token = makeTeacherToken(TEACHER_TTL);
     writeAudit('teacher_login_ok', [], { ua: String(req.headers['user-agent'] || '').slice(0, 120) }, req);
     writeSecurity('teacher_login_ok', req, {});
     res.json({ ok: true, token: token });
@@ -4328,7 +4375,7 @@ app.get('/api/teacher/overview', checkTeacher, ah(async (req, res) => {
     const [students, attempts, quizRows, ethicsRows] = await Promise.all([
         db.selectAll('students', stuParams),
         db.selectAll('attempts', {
-            select: 'id,student_id,module_no,passed,stars,code_a,code_b,created_at',
+            select: 'id,student_id,section_id,module_no,passed,stars,code_a,code_b,created_at',
             order: 'id.asc'
         }),
         // 全部小节（计算属性、侦听器）一起统计
@@ -4340,6 +4387,8 @@ app.get('/api/teacher/overview', checkTeacher, ah(async (req, res) => {
     // 一次取回全部记录后在内存里按学生聚合，避免每名学生多次请求数据库
     const attemptsByStudent = {};
     for (const a of attempts) {
+        // 概览的六关统计口径只对应 p3-1，不能把其它任务的尝试混进来
+        if ((a.section_id || 'p3-1') !== 'p3-1') continue;
         if (!attemptsByStudent[a.student_id]) attemptsByStudent[a.student_id] = [];
         attemptsByStudent[a.student_id].push(a);
     }
@@ -4372,6 +4421,7 @@ app.get('/api/teacher/overview', checkTeacher, ah(async (req, res) => {
             passedCount: p.passedCount,
             totalStars: p.totalStars,
             stars: p.stars,
+            passedLevels: p.passedLevels,
             attempts: p.attempts,
             quiz: p.quiz,
             ethics: ethicsByStudent[s.id] || { best: 0, count: 0 },
@@ -5123,12 +5173,14 @@ app.get('/api/teacher/export.csv', checkTeacher, ah(async (req, res) => {
     if (await hasStudentStatus()) studentParams.status = 'eq.active';
     const [students, attempts, quizRows] = await Promise.all([
         db.select('students', studentParams),
-        db.selectAll('attempts', { select: 'student_id,module_no,passed,stars,created_at', order: 'id.asc' }),
+        db.selectAll('attempts', { select: 'student_id,section_id,module_no,passed,stars,created_at', order: 'id.asc' }),
         // 全部小节一起取回，按 学生+小节 分别聚合
         db.selectAll('quiz_attempts', { select: 'student_id,score,section_id' })
     ]);
     const attemptsByStudent = {};
     for (const a of attempts) {
+        // 导出表固定列对应 p3-1 的六关，其它任务不混入
+        if ((a.section_id || 'p3-1') !== 'p3-1') continue;
         if (!attemptsByStudent[a.student_id]) attemptsByStudent[a.student_id] = [];
         attemptsByStudent[a.student_id].push(a);
     }
@@ -5216,9 +5268,12 @@ app.get('/api/student/my-progress', ah(async (req, res) => {
         const map = {};
         attemptRowsBySection[sec].forEach(function (a) {
             const no = Number(a.module_no);
-            if (!map[no]) map[no] = { moduleNo: no, bestStars: 0, attemptCount: 0, lastAt: '' };
+            if (!map[no]) map[no] = { moduleNo: no, bestStars: 0, passed: false, attemptCount: 0, lastAt: '' };
             map[no].attemptCount++;
-            if (a.passed && Number(a.stars) > map[no].bestStars) map[no].bestStars = Number(a.stars);
+            if (a.passed) {
+                map[no].passed = true;
+                if (Number(a.stars) > map[no].bestStars) map[no].bestStars = Number(a.stars);
+            }
             if (a.created_at > map[no].lastAt) map[no].lastAt = a.created_at;
         });
         const list = [];
@@ -5228,8 +5283,8 @@ app.get('/api/student/my-progress', ah(async (req, res) => {
         for (let i = 1; i <= total; i++) {
             const m = map[i];
             const st = m ? m.bestStars : 0;
-            if (st) { totalStars += st; passedCount++; }
-            list.push({ moduleNo: i, bestStars: st, attemptCount: m ? m.attemptCount : 0, lastAt: m ? m.lastAt : '' });
+            if (m && m.passed) { totalStars += st; passedCount++; }
+            list.push({ moduleNo: i, bestStars: st, passed: !!(m && m.passed), attemptCount: m ? m.attemptCount : 0, lastAt: m ? m.lastAt : '' });
         }
         return {
             sectionId: sec, sectionTitle: trainSectionTitle(sec),
@@ -5395,11 +5450,13 @@ async function buildLearningMetrics(stu) {
         const failCheck = {};
         rows.forEach(function (a) {
             const no = Number(a.module_no);
-            if (!byModule[no]) byModule[no] = { bestStars: 0, tries: 0 };
+            if (!byModule[no]) byModule[no] = { bestStars: 0, passed: false, tries: 0 };
             byModule[no].tries++;
             trySum++;
             hintLevelSum += Number(a.hints_level) || 0;
             if (a.passed) {
+                // 0 星通过也算通过，星级与通过状态分开记
+                byModule[no].passed = true;
                 if (Number(a.stars) > byModule[no].bestStars) byModule[no].bestStars = Number(a.stars);
             } else {
                 // 统计没通过时卡在哪个检查项，帮学生定位代码问题
@@ -5412,7 +5469,10 @@ async function buildLearningMetrics(stu) {
             }
         });
         for (let i = 1; i <= total; i++) {
-            if (byModule[i] && byModule[i].bestStars > 0) { stars += byModule[i].bestStars; passedCount++; }
+            if (byModule[i] && byModule[i].passed) {
+                stars += byModule[i].bestStars || 0;
+                passedCount++;
+            }
         }
         const failTop = Object.keys(failCheck)
             .sort(function (a, b) { return failCheck[b] - failCheck[a]; })
@@ -5611,11 +5671,11 @@ async function generateLearningAdvice(metrics) {
     // 给模型的摘要：去掉冗余时间戳，保留全部业务数字
     const digest = {
         五维得分: metrics.dims,
-        助学测评: metrics.quiz.sections.map(function (s) {
+        助学知识测评: metrics.quiz.sections.map(function (s) {
             return { 小节: s.title, 最高分: s.best, 平均分: s.avg, 测评次数: s.count,
                 知识点: s.topics.map(function (t) { return { 名称: t.name, 答过: t.answered, 错过: t.wrong, 掌握度: t.mastery + '%' }; }) };
         }),
-        助训闯关: metrics.train.map(function (t) {
+        助训编码闯关: metrics.train.map(function (t) {
             return { 任务: t.title, 通过: t.passedCount + '/' + t.totalLevels + '关', 星级: t.stars + '/' + t.maxStars,
                 平均每关尝试: t.avgTry, 求助提示次数: t.hintCount,
                 常卡检查项: t.failTop.map(function (f) { return f.name + '×' + f.count; }) };
@@ -5864,12 +5924,14 @@ app.get('/api/teacher/attempts', checkTeacher, ah(async (req, res) => {
                 studentId: a.student_id, name: stu.name, stuNo: stu.stu_no,
                 className: stu.class_name || '', sectionId: sec, sectionTitle: trainSectionTitle(sec),
                 attemptCount: 0,
-                lastAt: '', lastModuleNo: 0, best: {}
+                lastAt: '', lastModuleNo: 0, best: {}, passedSet: {}
             };
         }
         g.attemptCount++;
-        if (a.passed && a.stars) {
-            g.best[a.module_no] = Math.max(g.best[a.module_no] || 0, a.stars);
+        // 0 星也算通过（记 50 分），是否通过和星级分开记录
+        if (a.passed) {
+            g.passedSet[a.module_no] = 1;
+            g.best[a.module_no] = Math.max(g.best[a.module_no] || 0, Number(a.stars) || 0);
         }
         const at = String(a.created_at || '');
         if (!g.lastAt || at > g.lastAt) {
@@ -5879,15 +5941,17 @@ app.get('/api/teacher/attempts', checkTeacher, ah(async (req, res) => {
     });
     const list = Object.keys(groups).map(function (k) {
         const g = groups[k];
-        const mods = Object.keys(g.best);
+        const mods = Object.keys(g.passedSet);
         let totalStars = 0;
         for (let i = 0; i < mods.length; i++) totalStars += g.best[mods[i]] || 0;
+        const totalLv = sectionModuleCount(g.sectionId);
         return {
             studentId: g.studentId, name: g.name, stuNo: g.stuNo, className: g.className,
             sectionId: g.sectionId, sectionTitle: g.sectionTitle,
             passedCount: mods.length, totalStars: totalStars, attemptCount: g.attemptCount,
-            levelTotal: sectionModuleCount(g.sectionId),
-            levelStars: Array.from({ length: sectionModuleCount(g.sectionId) }, function (_, i) { return g.best[i + 1] || 0; }),
+            levelTotal: totalLv,
+            levelStars: Array.from({ length: totalLv }, function (_, i) { return g.best[i + 1] || 0; }),
+            levelPassed: Array.from({ length: totalLv }, function (_, i) { return g.passedSet[i + 1] ? 1 : 0; }),
             lastModuleNo: g.lastModuleNo, lastAt: g.lastAt
         };
     }).sort(function (x, y) {
@@ -5902,6 +5966,160 @@ app.get('/api/teacher/attempts', checkTeacher, ah(async (req, res) => {
             ...rows.map(r => r.section_id).filter(Boolean)
         ])).sort().map(sec => ({ sectionId: sec, title: trainSectionTitle(sec) }))
     });
+}));
+
+/* ==================== 课程评价体系 v1（结果 70 + 过程 30，8 个二级维度） ====================
+   权重按维度定、按已开放任务归一化；规则判定对错、公式计算分数、AI 只做辅助解释。 */
+
+function evaluationConfig() {
+    const titles = {};
+    Object.keys(TRAIN_SECTION_TITLES).forEach(function (sec) { titles[sec] = trainSectionTitle(sec); });
+    Object.keys(EXTEND_SECTION_TITLES).forEach(function (sec) { if (!titles[sec]) titles[sec] = EXTEND_SECTION_TITLES[sec]; });
+    const ethicsLayers = {};
+    try {
+        ethicsSectionsMeta().forEach(function (sec) {
+            ethicsLayers[sec.sectionId] = sec.layers.map(function (L) { return L.key; });
+        });
+    } catch (e) { /* 兜底：伦理库读取失败时思政维度为空 */ }
+    return {
+        quizSections: Object.keys(QUIZ_BANK),
+        trainSections: Object.keys(SECTION_MODULE_COUNTS),
+        trainLevels: SECTION_MODULE_COUNTS,
+        // 仅统计已上检查点的拓学任务（当前 p4-4）；其它拓学任务暂无可提交数据通道，不进分母
+        extendSections: Object.keys(EXTEND_TASKS || {}),
+        ethicsLayers: ethicsLayers,
+        // 与课程地图一致：已开放导学 6 个任务、已配置技能演示 5 个任务
+        guideSections: ['p3-1', 'p3-3', 'p4-1', 'p4-2', 'p4-3', 'p4-4'],
+        studySections: ['p3-1', 'p4-1', 'p4-2', 'p4-3', 'p4-4'],
+        titles: titles
+    };
+}
+
+/** 一次取回评价所需的过程与结果数据；传 singleId 只查单个学生，否则查全量后在内存按学生分组 */
+async function loadEvaluationData(studentIds, singleId) {
+    const sid = Number(singleId) || 0;
+    function q(table, fields, extra) {
+        const p = Object.assign({ select: fields }, extra || {});
+        if (sid) p.student_id = 'eq.' + sid;
+        return db.selectAll(table, p).catch(function () { return []; });
+    }
+    const [quiz, attempts, extendRows, ethics, wrong, pastes, rounds, guideEvents, studyEvents] = await Promise.all([
+        q('quiz_attempts', 'student_id,section_id,score,created_at'),
+        q('attempts', 'id,student_id,section_id,module_no,passed,stars,attempt_no,debug_ms,dwell_ms,created_at'),
+        q('extend_attempts', 'id,student_id,section_id,behavior_passed,transfer_score,weighted_score,checks,transfer_checks,passed,answer_viewed,pass_mode,created_at'),
+        q('ethics_attempts', 'student_id,section_id,layer,score,created_at'),
+        q('wrong_questions', 'student_id,section_id,status,removed_at,created_at'),
+        q('paste_logs', 'student_id,section_id,module_no,allowed,reason,created_at'),
+        q('train_rounds', 'student_id,section_id,module_no,created_at'),
+        q('event_logs', 'student_id,section_id,name,created_at', { name: 'eq.guide_done' }),
+        q('event_logs', 'student_id,section_id,name,created_at', { name: 'eq.study_done' })
+    ]);
+    const idSet = {};
+    (studentIds || []).forEach(function (id) { idSet[Number(id)] = 1; });
+    const map = {};
+    (studentIds || []).forEach(function (id) {
+        const key = Number(id);
+        map[key] = {
+            quiz: [], attempts: [], extends: [], ethics: [], wrong: [],
+            pastes: [], rounds: [], guideEvents: [], studyEvents: []
+        };
+    });
+    function put(key, rows, transform) {
+        (rows || []).forEach(function (row) {
+            const bucket = map[row.student_id];
+            if (!bucket) return;
+            bucket[key].push(transform ? transform(row) : row);
+        });
+    }
+    put('quiz', quiz);
+    put('attempts', attempts);
+    put('extends', extendRows, function (a) {
+        return Object.assign({}, a, {
+            weighted_score: extendWeightedOf(a),
+            pass_mode: extendPassModeOf(a)
+        });
+    });
+    put('ethics', ethics);
+    put('wrong', wrong);
+    put('pastes', pastes);
+    put('rounds', rounds);
+    put('guideEvents', guideEvents);
+    put('studyEvents', studyEvents);
+    return map;
+}
+
+async function buildEvaluationList(cls) {
+    const idx = await studentIndex();
+    const students = idx.rows.filter(function (s) { return !cls || classHit(s.class_name, cls); });
+    const ids = students.map(function (s) { return s.id; });
+    const dataMap = await loadEvaluationData(ids);
+    const config = evaluationConfig();
+    const list = students.map(function (s) {
+        return evaluation.evaluateStudent(s, dataMap[s.id], config, false);
+    }).sort(function (a, b) {
+        if (b.total !== a.total) return b.total - a.total;
+        return String(a.stuNo).localeCompare(String(b.stuNo));
+    });
+    return { students: students, list: list, config: config, dataMap: dataMap, idx: idx };
+}
+
+/* 教师：课程评价总表（每人一行总分 + 8 个二级维度得分） */
+app.get('/api/teacher/evaluation', checkTeacher, ah(async (req, res) => {
+    const cls = String(req.query.class || '').trim();
+    const built = await buildEvaluationList(cls);
+    const list = built.list;
+    const avgTotal = list.length
+        ? Math.round(list.reduce(function (s, x) { return s + x.total; }, 0) / list.length * 10) / 10
+        : 0;
+    const levelCount = {};
+    list.forEach(function (x) { levelCount[x.level] = (levelCount[x.level] || 0) + 1; });
+    res.json({
+        ok: true,
+        total: list.length,
+        list: list,
+        dims: evaluation.DIM_DEFS,
+        weights: evaluation.WEIGHTS,
+        stats: { avgTotal: avgTotal, levelCount: levelCount }
+    });
+}));
+
+/* 教师：导出课程评价 CSV */
+app.get('/api/teacher/evaluation.csv', checkTeacher, ah(async (req, res) => {
+    const cls = String(req.query.class || '').trim();
+    const built = await buildEvaluationList(cls);
+    const dims = evaluation.DIM_DEFS;
+    const head = ['姓名', '学号', '班级', '总分', '等级', '结果分(70)', '过程分(30)'];
+    dims.forEach(function (d) { head.push(d.name + '(' + d.max + ')'); });
+    const lines = [head.join(',')];
+    built.list.forEach(function (row) {
+        const cols = [row.name, row.stuNo, row.className || '', row.total, row.level, row.result.score, row.process.score];
+        const byKey = {};
+        (row.dims || []).forEach(function (d) { byKey[d.key] = d.score; });
+        dims.forEach(function (d) { cols.push(byKey[d.key] != null ? byKey[d.key] : 0); });
+        lines.push(cols.map(function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }).join(','));
+    });
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', 'attachment; filename="course-evaluation.csv"');
+    res.send('\uFEFF' + lines.join('\r\n'));
+}));
+
+/* 教师：单个学生评价明细（可下钻到任务、关卡、检查点证据） */
+app.get('/api/teacher/evaluation/:id', checkTeacher, ah(async (req, res) => {
+    const stu = await mustStudent(req.params.id, { allowDefaultPwd: true });
+    if (!stu) return res.status(404).json({ ok: false, message: '学生不存在' });
+    const dataMap = await loadEvaluationData([stu.id], stu.id);
+    const ev = evaluation.evaluateStudent(stu, dataMap[stu.id], evaluationConfig(), true);
+    res.json({ ok: true, evaluation: ev, dims: evaluation.DIM_DEFS });
+}));
+
+/* 学生：我的课程评价（只返回自己的等级、分项与行动建议，不排名、不对比） */
+app.get('/api/student/evaluation', ah(async (req, res) => {
+    const stu = await mustStudent(req.query.studentId);
+    if (!stu) return res.status(401).json({ ok: false, message: '学生不存在，请重新登录' });
+    const dataMap = await loadEvaluationData([stu.id], stu.id);
+    const ev = evaluation.evaluateStudent(stu, dataMap[stu.id], evaluationConfig(), true);
+    delete ev.anomalies;   // 异常提示只给教师复核，不直接展示给学生
+    res.json({ ok: true, evaluation: ev });
 }));
 
 /* ==================== 拓学 · 迁移检验 ====================
@@ -6186,6 +6404,302 @@ const EXTEND_TASKS = {
     'p4-4': { extendNo: 1, title: EXTEND_SECTION_TITLES['p4-4'], analyze: analyzeExtendP444 }
 };
 
+/* ---------- 拓学 p4-4：检查点加权计分（满分 100） ----------
+   能运行 10 分 + 页面跑对 5 项 × 8 分 = 40 分 + 写法检查 6 项共 50 分。
+   代码有语法错误跑不起来时，能解析的写法检查项仍独立计分，不直接判 0。 */
+const EXTEND_P44_RUN_NAME = '代码能正常运行';
+const EXTEND_P44_RUN_POINTS = 10;
+const EXTEND_P44_BEHAVIOR_POINTS = 8;
+const EXTEND_P44_TRANSFER_TOTAL = 50;
+const EXTEND_P44_BEHAVIOR_FALLBACK = [
+    '渲染出 3 张格口卡（A-01 / A-02 / A-03）',
+    '初始三张都是「待开柜」、开柜次数 0',
+    '三张卡上都有开柜按钮',
+    '点第 1 张（A-01）：只开这一张，次数 1，按钮消失',
+    '再点第 2 张（A-02）：第 2 张也开，计数变 2'
+];
+
+function scoreExtendP444(behaviorRaw, transferRaw) {
+    const raw = (Array.isArray(behaviorRaw) ? behaviorRaw : []).filter(function (c) { return c && typeof c === 'object'; });
+    const run = raw.find(function (c) { return String(c.name || '') === EXTEND_P44_RUN_NAME; });
+    const rest = raw.filter(function (c) { return String(c.name || '') !== EXTEND_P44_RUN_NAME; }).slice(0, 5);
+    const behaviorChecks = [{
+        name: EXTEND_P44_RUN_NAME,
+        ok: !!(run && run.ok),
+        detail: run ? String(run.detail || '').slice(0, 200) : '页面没有成功挂载（可能是语法错误）',
+        points: EXTEND_P44_RUN_POINTS
+    }];
+    for (let i = 0; i < 5; i++) {
+        const c = rest[i];
+        behaviorChecks.push({
+            name: c ? String(c.name || '').slice(0, 80) : EXTEND_P44_BEHAVIOR_FALLBACK[i],
+            ok: !!(c && c.ok),
+            detail: c ? String(c.detail || '').slice(0, 200) : '页面没跑起来，这项检查没有执行',
+            points: EXTEND_P44_BEHAVIOR_POINTS
+        });
+    }
+    const transferList = (Array.isArray(transferRaw) ? transferRaw : []).slice(0, 6);
+    const per = EXTEND_P44_TRANSFER_TOTAL / (transferList.length || 6);
+    const transferChecks = transferList.map(function (c) {
+        return {
+            key: c.key,
+            label: c.label,
+            ok: !!c.ok,
+            detail: String(c.detail || '').slice(0, 200),
+            points: Math.round(per * 100) / 100
+        };
+    });
+    let score = 0;
+    behaviorChecks.forEach(function (c) { if (c.ok) score += c.points; });
+    transferChecks.forEach(function (c) { if (c.ok) score += per; });
+    return {
+        behaviorChecks: behaviorChecks,
+        transferChecks: transferChecks,
+        weightedScore: Math.max(0, Math.min(100, Math.round(score)))
+    };
+}
+
+/* 通过档位：独立 / 提示后 / 参考后；因子用于评价体系统一三档折算 */
+const EXTEND_PASS_MODES = { independent: 1, hint: 0.8, answer: 0.6 };
+function extendPassModeOf(row) {
+    const m = row ? String(row.pass_mode || '') : '';
+    if (EXTEND_PASS_MODES[m] !== undefined) return m;
+    return (row && Number(row.answer_viewed)) ? 'answer' : 'independent';
+}
+function extendWeightedOf(row) {
+    const stored = Number(row && row.weighted_score) || 0;
+    if (stored > 0) return stored;
+    const scored = scoreExtendP444(row && row.checks, row && row.transfer_checks);
+    return scored.weightedScore;
+}
+
+/* ---------- 拓学努力门槛：1 级思路提示 + 2 级参考答案 ----------
+   参考答案解锁（任意一条）：① 失败提交 ≥ 2 次且距首次进入 ≥ 3 分钟；② 失败 ≥ 1 次且向小智提问 ≥ 2 次；
+   ③ 运行 ≥ 2 次且停留 ≥ 8 分钟；通过后也可随时展开核对。两次提交间隔不少于 30 秒。 */
+const EXTEND_SUBMIT_INTERVAL_MS = 30 * 1000;
+const EXTEND_HINT_TIME_MS1 = 3 * 60 * 1000;
+const EXTEND_HINT_TIME_MS3 = 8 * 60 * 1000;
+
+function remainTimeText(ms) {
+    const sec = Math.max(1, Math.ceil(ms / 1000));
+    return sec >= 60 ? (Math.ceil(sec / 60) + ' 分钟') : (sec + ' 秒');
+}
+
+async function extendEventRows(studentId, sectionId, name) {
+    return db.selectAll('event_logs', {
+        select: 'created_at',
+        student_id: 'eq.' + Number(studentId),
+        section_id: 'eq.' + sectionId,
+        name: 'eq.' + name,
+        order: 'created_at.asc'
+    }).catch(function () { return []; });
+}
+
+async function computeExtendStatus(studentId, sectionId) {
+    const sid = Number(studentId);
+    const [attempts, enterRows, runRows, hintRows, ansRows, askRows] = await Promise.all([
+        db.selectAll('extend_attempts', {
+            select: 'id,passed,behavior_passed,transfer_score,weighted_score,checks,transfer_checks,answer_viewed,pass_mode,created_at',
+            student_id: 'eq.' + sid,
+            section_id: 'eq.' + sectionId,
+            order: 'created_at.asc'
+        }).catch(function () { return []; }),
+        extendEventRows(sid, sectionId, 'extend_enter'),
+        extendEventRows(sid, sectionId, 'extend_run'),
+        extendEventRows(sid, sectionId, 'extend_hint_view'),
+        extendEventRows(sid, sectionId, 'extend_view_answer'),
+        extendEventRows(sid, sectionId, 'extend_ask')
+    ]);
+    const nowMs = Date.now();
+    let firstEnterAt = enterRows.length ? enterRows[0].created_at : '';
+    if (!firstEnterAt && attempts.length) firstEnterAt = attempts[0].created_at;
+    let elapsedMs = firstEnterAt ? Math.max(0, nowMs - Date.parse(firstEnterAt)) : 0;
+    if (elapsedMs > DWELL_MS_MAX) elapsedMs = DWELL_MS_MAX;
+
+    const failedCount = attempts.filter(function (a) { return !Number(a.passed); }).length;
+    const passedCount = attempts.length - failedCount;
+    const everPassed = passedCount > 0;
+    const lastAttemptAt = attempts.length ? attempts[attempts.length - 1].created_at : '';
+    const lastAtMs = lastAttemptAt ? Date.parse(lastAttemptAt) : 0;
+    const cooldownLeftSec = (lastAtMs && nowMs - lastAtMs < EXTEND_SUBMIT_INTERVAL_MS)
+        ? Math.ceil((EXTEND_SUBMIT_INTERVAL_MS - (nowMs - lastAtMs)) / 1000)
+        : 0;
+
+    const runCount = runRows.length;
+    const askCount = askRows.length;
+    const hintViewed = hintRows.length > 0;
+    const answerViewed = ansRows.length > 0 || attempts.some(function (a) { return Number(a.answer_viewed); });
+
+    const c1 = failedCount >= 2 && elapsedMs >= EXTEND_HINT_TIME_MS1;
+    const c2 = failedCount >= 1 && askCount >= 2;
+    const c3 = runCount >= 2 && elapsedMs >= EXTEND_HINT_TIME_MS3;
+    const answerUnlocked = everPassed || c1 || c2 || c3 || answerViewed;
+
+    const conditions = [
+        {
+            key: 'failed2_time3', ok: c1,
+            label: '失败提交 ≥ 2 次，且距首次进入 ≥ 3 分钟',
+            detail: '已失败提交 ' + failedCount + ' / 2 次，已进入 ' + Math.floor(elapsedMs / 60000) + ' 分钟'
+        },
+        {
+            key: 'failed1_ask2', ok: c2,
+            label: '失败提交 ≥ 1 次，且向小智提问 ≥ 2 次',
+            detail: '已失败提交 ' + failedCount + ' / 1 次，已向小智提问 ' + askCount + ' / 2 次'
+        },
+        {
+            key: 'run2_time8', ok: c3,
+            label: '运行 ≥ 2 次，且停留 ≥ 8 分钟',
+            detail: '已运行 ' + runCount + ' / 2 次，已进入 ' + Math.floor(elapsedMs / 60000) + ' 分钟'
+        }
+    ];
+
+    let nextTip = '';
+    if (answerUnlocked) {
+        nextTip = everPassed ? '已通过，参考答案可随时展开核对' : '参考答案已解锁，可以展开核对细节了';
+    } else {
+        // 三条路径里挑最容易达成的那条，给出「还差什么」的提示
+        const paths = [];
+        {
+            const items = [];
+            if (failedCount < 2) items.push('再失败提交 ' + (2 - failedCount) + ' 次');
+            if (elapsedMs < EXTEND_HINT_TIME_MS1) items.push('距首次进入满 3 分钟（还差 ' + remainTimeText(EXTEND_HINT_TIME_MS1 - elapsedMs) + '）');
+            paths.push({
+                gap: (2 - failedCount) + (elapsedMs < EXTEND_HINT_TIME_MS1 ? (EXTEND_HINT_TIME_MS1 - elapsedMs) / 60000 : 0),
+                text: items.join('，且') + '，即可查看参考答案'
+            });
+        }
+        {
+            const items = [];
+            if (failedCount < 1) items.push('失败提交 1 次');
+            if (askCount < 2) items.push('向小智提问 ' + (2 - askCount) + ' 次');
+            paths.push({ gap: (1 - failedCount) + (2 - askCount), text: items.join('，并') + '，即可查看参考答案' });
+        }
+        {
+            const items = [];
+            if (runCount < 2) items.push('再运行 ' + (2 - runCount) + ' 次');
+            if (elapsedMs < EXTEND_HINT_TIME_MS3) items.push('停留满 8 分钟（还差 ' + remainTimeText(EXTEND_HINT_TIME_MS3 - elapsedMs) + '）');
+            paths.push({
+                gap: (2 - runCount) + (elapsedMs < EXTEND_HINT_TIME_MS3 ? (EXTEND_HINT_TIME_MS3 - elapsedMs) / 240000 : 0),
+                text: items.join('，且') + '，即可查看参考答案'
+            });
+        }
+        paths.sort(function (a, b) { return a.gap - b.gap; });
+        nextTip = paths[0].text;
+    }
+
+    const currentSupport = answerViewed ? 'answer' : ((hintViewed || askCount > 0) ? 'hint' : 'independent');
+    let bestWeightedScore = 0;
+    let bestPassMode = '';
+    let bestAdjustedScore = 0;
+    attempts.forEach(function (a) {
+        const w = extendWeightedOf(a);
+        if (w > bestWeightedScore) bestWeightedScore = w;
+        if (Number(a.passed)) {
+            const m = extendPassModeOf(a);
+            const adj = w * (EXTEND_PASS_MODES[m] || 1);
+            if (!bestPassMode || adj > bestAdjustedScore) {
+                bestPassMode = m;
+                bestAdjustedScore = adj;
+            }
+        }
+    });
+    const lastAttempt = attempts.length ? attempts[attempts.length - 1] : null;
+    const lastPassMode = (lastAttempt && Number(lastAttempt.passed)) ? extendPassModeOf(lastAttempt) : '';
+
+    return {
+        sectionId: sectionId,
+        firstEnterAt: firstEnterAt,
+        elapsedMs: elapsedMs,
+        attempts: attempts.length,
+        failedCount: failedCount,
+        passedCount: passedCount,
+        everPassed: everPassed,
+        runCount: runCount,
+        askCount: askCount,
+        hintViewed: hintViewed,
+        answerViewed: answerViewed,
+        answerUnlocked: answerUnlocked,
+        conditions: conditions,
+        nextTip: nextTip,
+        cooldownLeftSec: cooldownLeftSec,
+        lastSubmitAt: lastAttemptAt,
+        currentSupport: currentSupport,
+        lastPassMode: lastPassMode,
+        bestPassMode: bestPassMode,
+        bestWeightedScore: bestWeightedScore,
+        bestAdjustedScore: Math.round(bestAdjustedScore)
+    };
+}
+
+async function insertExtendEvent(studentId, sectionId, name) {
+    try {
+        await db.insert('event_logs', {
+            student_id: Number(studentId),
+            section_id: sectionId,
+            kind: 'action',
+            name: name,
+            created_at: now()
+        });
+        return true;
+    } catch (e) {
+        console.warn('[extend/event] 写入失败：', e.message);
+        return false;
+    }
+}
+
+/* 学生：进入拓学页 / 查询解锁状态 */
+app.post('/api/extend/enter', ah(async (req, res) => {
+    const b = req.body || {};
+    const stu = await mustStudent(b.studentId);
+    if (!stu) return res.status(401).json({ ok: false, message: '学生不存在，请重新登录' });
+    const sectionId = String(b.sectionId || '');
+    if (!EXTEND_TASKS[sectionId]) return res.status(400).json({ ok: false, message: '该任务的拓学检验还没有开放' });
+    await insertExtendEvent(stu.id, sectionId, 'extend_enter');
+    res.json({ ok: true, status: await computeExtendStatus(stu.id, sectionId) });
+}));
+
+app.get('/api/extend/status', ah(async (req, res) => {
+    const stu = await mustStudent(req.query.studentId);
+    if (!stu) return res.status(401).json({ ok: false, message: '学生不存在，请重新登录' });
+    const sectionId = String(req.query.sectionId || '');
+    if (!EXTEND_TASKS[sectionId]) return res.status(400).json({ ok: false, message: '该任务的拓学检验还没有开放' });
+    res.json({ ok: true, status: await computeExtendStatus(stu.id, sectionId) });
+}));
+
+/* 记录运行 / 展开思路提示（努力门槛与过程证据用） */
+app.post('/api/extend/event', ah(async (req, res) => {
+    const b = req.body || {};
+    const stu = await mustStudent(b.studentId);
+    if (!stu) return res.status(401).json({ ok: false, message: '学生不存在，请重新登录' });
+    const sectionId = String(b.sectionId || '');
+    if (!EXTEND_TASKS[sectionId]) return res.status(400).json({ ok: false, message: '该任务的拓学检验还没有开放' });
+    const name = String(b.name || '');
+    if (name !== 'extend_run' && name !== 'extend_hint_view') {
+        return res.status(400).json({ ok: false, message: '事件类型不正确' });
+    }
+    await insertExtendEvent(stu.id, sectionId, name);
+    res.json({ ok: true, status: await computeExtendStatus(stu.id, sectionId) });
+}));
+
+/* 展开参考答案：服务端校验解锁条件并记录 answer_viewed（只记录、不封杀） */
+app.post('/api/extend/view-answer', ah(async (req, res) => {
+    const b = req.body || {};
+    const stu = await mustStudent(b.studentId);
+    if (!stu) return res.status(401).json({ ok: false, message: '学生不存在，请重新登录' });
+    const sectionId = String(b.sectionId || '');
+    if (!EXTEND_TASKS[sectionId]) return res.status(400).json({ ok: false, message: '该任务的拓学检验还没有开放' });
+    const before = await computeExtendStatus(stu.id, sectionId);
+    if (!before.answerUnlocked) {
+        return res.status(403).json({
+            ok: false,
+            message: '还没达到查看参考答案的条件：' + before.nextTip,
+            status: before
+        });
+    }
+    if (!before.answerViewed) await insertExtendEvent(stu.id, sectionId, 'extend_view_answer');
+    res.json({ ok: true, status: await computeExtendStatus(stu.id, sectionId) });
+}));
+
 /* 学生：提交拓学验证（行为层结果来自浏览器整页直跑，迁移层在服务端做源码静态检查） */
 app.post('/api/extend/submit', ah(async (req, res) => {
     const b = req.body || {};
@@ -6198,27 +6712,36 @@ app.post('/api/extend/submit', ah(async (req, res) => {
     if (code.trim().length < 50) {
         return res.status(400).json({ ok: false, message: '代码内容太短，先把素材页代码补完再提交' });
     }
+    // 防连点：两次提交至少间隔 30 秒（以服务端记录的上次提交时间为准）
+    const statusBefore = await computeExtendStatus(stu.id, sectionId);
+    if (statusBefore.cooldownLeftSec > 0) {
+        return res.status(429).json({
+            ok: false,
+            message: '提交太快了，两次提交至少间隔 30 秒，请 ' + statusBefore.cooldownLeftSec + ' 秒后再提交',
+            retryAfterSec: statusBefore.cooldownLeftSec,
+            status: statusBefore
+        });
+    }
     const behaviorRaw = (b.behavior && typeof b.behavior === 'object') ? b.behavior : {};
     const behaviorPassed = !!behaviorRaw.passed;
-    const behaviorChecks = Array.isArray(behaviorRaw.checks) ? behaviorRaw.checks.slice(0, 30).map(function (c) {
-        return {
-            name: String((c && c.name) || '').slice(0, 80),
-            ok: !!(c && c.ok),
-            detail: String((c && c.detail) || '').slice(0, 200)
-        };
-    }) : [];
-    const answerViewed = !!b.answerViewed;
+    const behaviorChecksRaw = Array.isArray(behaviorRaw.checks) ? behaviorRaw.checks.slice(0, 30) : [];
+    // 是否看过答案、是否用过提示以服务端记录为准，不信任前端传值
+    const answerViewed = statusBefore.answerViewed;
+    const passMode = answerViewed ? 'answer' : ((statusBefore.hintViewed || statusBefore.askCount > 0) ? 'hint' : 'independent');
     let durationMs = Math.round(Number(b.durationMs) || 0);
     durationMs = Math.max(0, Math.min(durationMs, DWELL_MS_MAX));
 
-    let transferChecks = [];
+    let transferRaw = [];
     try {
-        transferChecks = task.analyze(code) || [];
+        transferRaw = task.analyze(code) || [];
     } catch (e) {
-        transferChecks = Object.keys(EXTEND_TRANSFER_LABELS).map(function (k) {
+        transferRaw = Object.keys(EXTEND_TRANSFER_LABELS).map(function (k) {
             return { key: k, label: EXTEND_TRANSFER_LABELS[k], ok: false, detail: '源码检查出错：' + String(e && e.message || e).slice(0, 100) };
         });
     }
+    const scored = scoreExtendP444(behaviorChecksRaw, transferRaw);
+    const behaviorChecks = scored.behaviorChecks;
+    const transferChecks = scored.transferChecks;
     const okCount = transferChecks.filter(function (c) { return c.ok; }).length;
     const transferScore = transferChecks.length ? Math.round(okCount / transferChecks.length * 100) : 0;
     const transferPassed = okCount === transferChecks.length;
@@ -6230,6 +6753,8 @@ app.post('/api/extend/submit', ah(async (req, res) => {
         extend_no: task.extendNo,
         behavior_passed: behaviorPassed ? 1 : 0,
         transfer_score: transferScore,
+        weighted_score: scored.weightedScore,
+        pass_mode: passMode,
         passed: passed ? 1 : 0,
         checks: behaviorChecks,
         transfer_checks: transferChecks,
@@ -6241,20 +6766,32 @@ app.post('/api/extend/submit', ah(async (req, res) => {
     try {
         await db.insert('extend_attempts', row);
     } catch (e) {
-        console.warn('[extend/submit] 写入失败：' + e.message);
-        return res.status(503).json({ ok: false, message: '拓学提交表还没建，请先执行 db/schema.sql 里的 extend_attempts 建表语句' });
+        // 旧库还没补 weighted_score / pass_mode 列时退化写入，保证成绩照常记录
+        try {
+            const legacy = Object.assign({}, row);
+            delete legacy.weighted_score;
+            delete legacy.pass_mode;
+            await db.insert('extend_attempts', legacy);
+        } catch (e2) {
+            console.warn('[extend/submit] 写入失败：' + e.message);
+            return res.status(503).json({ ok: false, message: '拓学提交表还没建，请先执行 db/schema.sql 里的 extend_attempts 建表语句' });
+        }
     }
+    const fresh = await computeExtendStatus(stu.id, sectionId);
     res.json({
         ok: true,
         behaviorPassed: behaviorPassed,
         transferScore: transferScore,
         transferPassed: transferPassed,
+        weightedScore: scored.weightedScore,
+        passMode: passMode,
         passed: passed,
-        independent: passed && !answerViewed,
+        independent: passed && passMode === 'independent',
         answerViewed: answerViewed,
         behaviorChecks: behaviorChecks,
         transferChecks: transferChecks,
-        failReason: behaviorRaw.failReason ? String(behaviorRaw.failReason).slice(0, 200) : ''
+        failReason: behaviorRaw.failReason ? String(behaviorRaw.failReason).slice(0, 200) : '',
+        status: fresh
     });
 }));
 
@@ -6292,14 +6829,23 @@ app.get('/api/teacher/extend', checkTeacher, ah(async (req, res) => {
                 lastAt: '',
                 lastBehaviorPassed: 0,
                 lastTransferScore: 0,
+                lastWeightedScore: 0,
                 lastPassed: 0,
                 lastAnswerViewed: 0,
+                lastPassMode: '',
+                lastSupportMode: '',
                 lastBehaviorChecks: [],
                 lastTransferChecks: [],
                 bestTransferScore: 0,
+                bestWeightedScore: 0,
+                bestAdjustedScore: 0,
+                bestAdjustedMode: '',
+                bestPassMode: '',
+                bestPassedAdjusted: 0,
                 everBehaviorPassed: false,
                 everPassed: false,
                 everIndependent: false,
+                everHinted: false,
                 everViewedAnswer: false
             };
         }
@@ -6307,17 +6853,35 @@ app.get('/api/teacher/extend', checkTeacher, ah(async (req, res) => {
         attemptsTotal++;
         const isLatest = g.attempts === 0;
         g.attempts++;
+        const weighted = extendWeightedOf(a);
+        const mode = extendPassModeOf(a);
+        const adjusted = Math.round(weighted * (EXTEND_PASS_MODES[mode] || 1));
         if (Number(a.behavior_passed)) g.everBehaviorPassed = true;
-        if (Number(a.passed)) g.everPassed = true;
-        if (Number(a.passed) && !Number(a.answer_viewed)) g.everIndependent = true;
-        if (Number(a.answer_viewed)) g.everViewedAnswer = true;
+        if (Number(a.passed)) {
+            g.everPassed = true;
+            if (mode === 'independent') g.everIndependent = true;
+            if (mode === 'hint') g.everHinted = true;
+            if (!g.bestPassMode || adjusted > g.bestPassedAdjusted) {
+                g.bestPassMode = mode;
+                g.bestPassedAdjusted = adjusted;
+            }
+        }
+        if (Number(a.answer_viewed) || mode === 'answer') g.everViewedAnswer = true;
         g.bestTransferScore = Math.max(g.bestTransferScore, Number(a.transfer_score) || 0);
+        g.bestWeightedScore = Math.max(g.bestWeightedScore, weighted);
+        if (adjusted > g.bestAdjustedScore) {
+            g.bestAdjustedScore = adjusted;
+            g.bestAdjustedMode = mode;
+        }
         if (isLatest) {
             g.lastAt = a.created_at;
             g.lastBehaviorPassed = Number(a.behavior_passed) ? 1 : 0;
             g.lastTransferScore = Number(a.transfer_score) || 0;
+            g.lastWeightedScore = weighted;
             g.lastPassed = Number(a.passed) ? 1 : 0;
             g.lastAnswerViewed = Number(a.answer_viewed) ? 1 : 0;
+            g.lastPassMode = Number(a.passed) ? mode : '';
+            g.lastSupportMode = mode;
             g.lastBehaviorChecks = Array.isArray(a.checks) ? a.checks : [];
             g.lastTransferChecks = Array.isArray(a.transfer_checks) ? a.transfer_checks : [];
         }
@@ -6330,13 +6894,17 @@ app.get('/api/teacher/extend', checkTeacher, ah(async (req, res) => {
         });
 
     const allGroups = Object.keys(groups).length;
-    let qualified = 0, independent = 0, behaviorPassed = 0, viewed = 0, transferSum = 0;
+    let qualified = 0, independent = 0, hinted = 0, behaviorPassed = 0, viewed = 0, transferSum = 0, weightedSum = 0, adjustedSum = 0;
     list.forEach(function (g) {
+        delete g.bestPassedAdjusted;
         if (g.everBehaviorPassed) behaviorPassed++;
         if (g.everPassed) qualified++;
         if (g.everIndependent) independent++;
+        if (g.everHinted) hinted++;
         if (g.everViewedAnswer) viewed++;
         transferSum += g.bestTransferScore;
+        weightedSum += g.bestWeightedScore;
+        adjustedSum += g.bestAdjustedScore;
     });
     const totalStudents = idx.rows.filter(function (s) { return !cls || classHit(s.class_name, cls); }).length;
     res.json({
@@ -6351,8 +6919,11 @@ app.get('/api/teacher/extend', checkTeacher, ah(async (req, res) => {
             behaviorPassed: behaviorPassed,
             qualified: qualified,
             independent: independent,
+            hinted: hinted,
             viewedAnswer: viewed,
-            avgBestTransfer: allGroups ? Math.round(transferSum / allGroups) : 0
+            avgBestTransfer: allGroups ? Math.round(transferSum / allGroups) : 0,
+            avgBestWeighted: allGroups ? Math.round(weightedSum / allGroups) : 0,
+            avgBestAdjusted: allGroups ? Math.round(adjustedSum / allGroups) : 0
         },
         sections: Object.keys(EXTEND_SECTION_TITLES).map(function (sid) {
             return { sectionId: sid, title: EXTEND_SECTION_TITLES[sid] };

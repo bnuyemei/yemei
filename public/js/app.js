@@ -338,7 +338,7 @@
             }
 
             /* ---------- 进度与关卡 ---------- */
-            const progress = ref({ passedCount: 0, totalStars: 0, unlocked: 1, stars: {}, attempts: {} });
+            const progress = ref({ passedCount: 0, totalStars: 0, unlocked: 1, stars: {}, passedLevels: {}, attempts: {} });
             const currentNo = ref(1);
 
             /* ---------- 单关停留时长 ----------
@@ -368,17 +368,22 @@
                 if (trainMode.value === 'free') return true;
                 return no <= progress.value.unlocked;
             }
+            /* 是否已通过：0 星也算通过（记 50 分），只是提醒重做刷星 */
+            function isPassed(no) {
+                return !!(progress.value.passedLevels && progress.value.passedLevels[no]) || !!progress.value.stars[no];
+            }
             function levelIcon(no) {
-                if (progress.value.stars[no]) return '✅';
+                if (isPassed(no)) return '✅';
                 if (no === currentNo.value) return '▶️';
                 return isUnlocked(no) ? '📘' : '🔒';
             }
             function starText(no) {
                 const s = progress.value.stars[no] || 0;
-                return s ? '⭐'.repeat(s) : '';
+                if (s) return '⭐'.repeat(s);
+                return isPassed(no) ? '0星' : '';
             }
             const totalLevels = computed(() => allLevels.length);
-            const canNext = computed(() => currentNo.value < totalLevels.value && !!progress.value.stars[currentNo.value]);
+            const canNext = computed(() => currentNo.value < totalLevels.value && isPassed(currentNo.value));
 
             /* ---------- 助训模式：闯关 / 自由通关（按任务独立记忆，切换不动成绩） ---------- */
             const trainMode = ref('challenge');
@@ -396,11 +401,10 @@
 
             /* 是否存在跳关成果：后面的关过了、前面的关没过（切回闯关时这些关要重新上锁） */
             function hasSkipPass() {
-                const stars = progress.value.stars || {};
                 for (let i = 1; i <= allLevels.length; i++) {
-                    if (!stars[i]) continue;
+                    if (!isPassed(i)) continue;
                     for (let j = 1; j < i; j++) {
-                        if (!stars[j]) return true;
+                        if (!isPassed(j)) return true;
                     }
                 }
                 return false;
@@ -440,22 +444,24 @@
             }
 
             /* 服务端返回的是全部小节的汇总进度；助训页只认当前小节的星级与解锁 */
-            function unlockedFromStars(stars, total) {
+            function unlockedFromStars(stars, total, passedLevels) {
                 let level = 1;
-                while (level < total && stars[level]) level++;
+                const pm = passedLevels || {};
+                while (level < total && (pm[level] || stars[level])) level++;
                 return level;
             }
             function applyProgress(p) {
                 const sec = p && p.attemptsBySection ? p.attemptsBySection[SECTION_ID] : null;
                 if (!sec) {
-                    progress.value = { unlocked: 1, stars: {}, attempts: {}, passedCount: 0, totalStars: 0, totalLevels: allLevels.length };
+                    progress.value = { unlocked: 1, stars: {}, passedLevels: {}, attempts: {}, passedCount: 0, totalStars: 0, totalLevels: allLevels.length };
                     return;
                 }
                 /* 关卡数以前端 levels.js 为准，避免服务端未重启时把 3 关显示成 6 关 */
                 const total = allLevels.length || sec.totalLevels || 0;
                 progress.value = {
-                    unlocked: unlockedFromStars(sec.stars || {}, total),
+                    unlocked: unlockedFromStars(sec.stars || {}, total, sec.passedLevels || {}),
                     stars: sec.stars || {},
+                    passedLevels: sec.passedLevels || {},
                     attempts: sec.attempts || {},
                     passedCount: sec.passedCount || 0,
                     totalStars: sec.totalStars || 0,
@@ -926,6 +932,7 @@
                 thinking.value = false;
                 lastResultText = '';
                 hintOpen.value = false;
+                maxHint.value = null;
                 talked[currentNo.value] = true;
                 enterLevel(currentNo.value);
                 postJSON('/api/train/round', {
@@ -1014,6 +1021,7 @@
                 const prevNo = currentNo.value;
                 flushDwell(currentNo.value);
                 currentNo.value = no;
+                maxHint.value = null;
                 if (!dwellEnter[no]) dwellEnter[no] = Date.now();
                 // 记录学习位置，供课程地图的「继续学习」使用
                 localStorage.setItem('wb_last_pos', JSON.stringify({ section: SECTION_ID, module: 'train', level: no }));
@@ -1061,6 +1069,7 @@
 
             /* ---------- 提示 ---------- */
             const hintOpen = ref(false);
+            const maxHint = ref(null);   // 放大编辑窗时左栏当前展示的提示
             // 每关本会话内用过的最高提示级别：只用于界面提示"本关最高几星"，
             // 真正的星级封顶由后端按本轮 hint_logs 计算
             const hintMax = ref(0);
@@ -1102,7 +1111,10 @@
                     title: lv + ' 级提示 · ' + hintName(lv),
                     text: level.value.hints[lv]
                 });
-                if (lv >= 2) toast('用了 ' + lv + ' 级提示，本关最高 ' + (lv === 2 ? 2 : 1) + ' 星');
+                maxHint.value = { level: lv, name: hintName(lv), text: level.value.hints[lv] };
+                // 本轮星级封顶看用过的最高提示级别，避免先看 3 级再点 2 级时提示成"最高 2 星"
+                const usedMaxLv = hintMaxByLevel[currentNo.value] || 0;
+                if (usedMaxLv >= 2) toast('本轮已用最高 ' + usedMaxLv + ' 级提示，本关最高 ' + (usedMaxLv === 2 ? 2 : 1) + ' 星');
                 scrollBottom();
             }
 
@@ -1281,9 +1293,19 @@
             const failCount = {};
             const tab = ref('code');
             const taskCardOpen = ref(true);   // 任务描述卡展开/收起，收起后给代码区让出空间
+            const editorMax = ref(false);     // 代码编辑窗放大（左栏提示/补全/错误，右栏大代码区）
+
+            function toggleEditorMax() {
+                editorMax.value = !editorMax.value;
+                if (editorMax.value) {
+                    tab.value = 'code';
+                    taskCardOpen.value = true;
+                }
+            }
 
             function switchTab(t) {
                 tab.value = t;
+                if (t !== 'code' && editorMax.value) editorMax.value = false;
                 if (t === 'preview') {
                     previewDot.value = false;
                     renderPreview();
@@ -1321,7 +1343,8 @@
                     type: 'result',
                     title: result.passed ? '📮 成绩单 · 第 ' + lv.no + ' 关通过' : '📮 成绩单 · 第 ' + lv.no + ' 关还没过',
                     passed: result.passed,
-                    stars: 0,
+                    stars: null,
+                    attemptStars: null,
                     checks: result.checks || [],
                     cases: result.cases || [],
                     failReason: result.failReason || '',
@@ -1359,8 +1382,12 @@
                 resetDwell(lv.no);
 
                 if (resp.ok) {
-                    msg.stars = resp.stars;
+                    msg.attemptStars = Number(resp.stars) || 0;
                     applyProgress(resp.progress);
+                    // 关卡星级按历史最高记录：重做时本次星级较低，不能把成绩单显示成降星
+                    const best = (progress.value.stars && progress.value.stars[lv.no] != null)
+                        ? Number(progress.value.stars[lv.no]) : msg.attemptStars;
+                    msg.stars = Math.max(msg.attemptStars, best);
                 } else if (resp.message) {
                     // 闯关模式下提交了还没解锁的关卡等后端拦截，提示原因
                     toast(resp.message);
@@ -1371,13 +1398,21 @@
                 if (result.passed) {
                     lastResultText = '已通过';
                     failCount[lv.no] = 0;
+                    const zeroStarTip = (msg.stars === 0)
+                        ? '注意：这次是 0 星，0 星只有 50 分，建议点右上角「重新来过」重做一次，把星级刷上去。'
+                        : '';
+                    const lowerNote = (msg.attemptStars != null && msg.stars != null && msg.attemptStars < msg.stars)
+                        ? '本次提交是 ' + msg.attemptStars + ' 星，本关按历史最高 ' + msg.stars + ' 星记录。'
+                        : '';
                     coachSay('漂亮！这一关过了，' + (lv.no < totalLevels.value
                         ? '第 ' + (lv.no + 1) + ' 关已经解锁，点"下一关"继续。'
                         : SECTION_ID === 'p3-3'
                             ? '恭喜！生命周期三个钩子你都用明白了，onMounted 做事、onUpdated 记变化、onUnmounted 清尾巴！'
                             : SECTION_ID === 'p3-2'
                                 ? '全部通关，侦听器的变化追踪已经掌握了！'
-                                : '全部通关！「' + SECTION_UI_CUR.name + '」这几关你都掌握了。'));
+                                : '全部通关！「' + SECTION_UI_CUR.name + '」这几关你都掌握了。')
+                        + (lowerNote ? '\n' + lowerNote : '')
+                        + (zeroStarTip ? '\n' + zeroStarTip : ''));
                 } else {
                     lastResultText = result.failReason || '未通过';
                     failCount[lv.no] = (failCount[lv.no] || 0) + 1;
@@ -1470,8 +1505,11 @@
                 }
                 const r = await postJSON('/api/teacher/login', body);
                 if (r.ok) {
-                    sessionStorage.removeItem('teacherPwd');
-                    sessionStorage.setItem('teacherToken', r.token || '');
+                    try {
+                        localStorage.setItem('teacherToken', r.token || '');
+                        sessionStorage.removeItem('teacherPwd');
+                        sessionStorage.setItem('teacherToken', r.token || '');
+                    } catch (e) { }
                     location.href = '/teacher';
                 } else {
                     teacherErr.value = r.message || '口令不正确';
@@ -1696,6 +1734,9 @@
             window.addEventListener('resize', function () {
                 if (window.innerWidth < 980) chatCollapsed.value = true;
             });
+            window.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && editorMax.value) editorMax.value = false;
+            });
             // 教师端随时可能切换「答案可复制」，学生页重新获得焦点时同步一次，不用刷新整页
             window.addEventListener('focus', function () {
                 if (!student.value || !student.value.id) return;
@@ -1717,8 +1758,9 @@
                 codeHtml, syncCodeScroll, codeKeydown, codePaste,
                 diagList, diagOpen, jumpToLine, aiBusy, aiCompleteOne,
                 messages, question, chatBody, thinking, ask,
-                hintOpen, takeHint, hintName, answerCopyAllowed, hintCopyGuard, hintContext,
+                hintOpen, takeHint, hintName, maxHint, answerCopyAllowed, hintCopyGuard, hintContext,
                 tab, submit, diagnose, nextLevel, switchTab, taskCardOpen,
+                editorMax, toggleEditorMax,
                 teacherOpen, teacherPwd, teacherErr, teacherLogin,
                 teacherCaptchaNeeded, teacherCaptchaSvg, teacherCaptchaCode, loadTeacherCaptcha,
                 menuCollapsed, chatCollapsed, chatWidth, toggleMenu,

@@ -466,6 +466,7 @@ createApp({
         function finish() {
             state.completed = true;
             localStorage.setItem(guideDoneKey(state.sectionId), 'done');
+            if (window.track) window.track.action('guide_done', state.sectionId);
             coachSay('导学完成！你已经亲手把一行代码从 setup 搬到了 onMounted，体会到「放的位置不对就不灵」。接下来去助学看看生命周期的完整规则。', { fast: true });
         }
 
@@ -514,6 +515,7 @@ createApp({
             const qs = new URLSearchParams(location.search);
             state.sectionId = qs.get('section') || 'p3-3';
             state.completed = localStorage.getItem(guideDoneKey(state.sectionId)) === 'done';
+            if (state.completed && window.track) window.track.action('guide_done', state.sectionId);
             /* 预览一开始就渲染出和代码区一致的搜索页框架，而不是空白 */
             state.previewHtml = buildPreview(state.holes[0], state.holes[1], state.showMounted);
             if (!state.student) return;

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大模型算力消耗说明</title>
+<style>
+    * { box-sizing: border-box; }
+    body {
+        margin: 0; padding: 32px 16px 60px;
+        background: #F3F8F6; color: #2F4A43;
+        font-family: "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+        font-size: 14px; line-height: 1.75;
+    }
+    .page {
+        max-width: 880px; margin: 0 auto; background: #fff;
+        border: 1px solid #E3EBE7; border-radius: 14px; padding: 30px 34px 36px;
+        box-shadow: 0 4px 18px rgba(16, 34, 31, .06);
+    }
+    h1 { font-size: 24px; color: #2F4F49; margin: 0 0 6px; }
+    h2 {
+        font-size: 17px; color: #2F7D6E; margin: 28px 0 10px;
+        padding-bottom: 6px; border-bottom: 2px solid #E3F0EC;
+    }
+    p { margin: 8px 0; }
+    table { width: 100%; border-collapse: collapse; margin: 10px 0 4px; }
+    th, td { border: 1px solid #DCE8E4; padding: 8px 12px; text-align: left; vertical-align: top; }
+    th { background: #EEF7F5; color: #245A52; font-weight: 700; white-space: nowrap; }
+    tr:nth-child(even) td { background: #FAFDFC; }
+    ol { margin: 8px 0; padding-left: 24px; }
+    li { margin: 4px 0; }
+    .tip {
+        margin-top: 14px; padding: 10px 14px; border-radius: 8px;
+        background: #FFF9F0; border: 1px solid #F0DCB4; color: #7A5A1E;
+    }
+    @media (max-width: 640px) {
+        .page { padding: 20px 16px 26px; }
+        th, td { padding: 7px 8px; font-size: 13px; }
+        th { white-space: normal; }
+    }
+</style>
+</head>
+<body>
+<div class="page">
+    <h1>大模型算力消耗说明</h1>
+    <p>只在需要小智生成文字时消耗算力；关闭大模型或调用失败时自动退回本地规则。</p>
+
+    <h2>学生端</h2>
+    <table>
+        <thead><tr><th>功能</th><th>消耗与限制</th></tr></thead>
+        <tbody>
+            <tr><td>小智答疑</td><td>每次约 600 字；每模块每天 30 次</td></tr>
+            <tr><td>助训“帮我定位”</td><td>每次约 400 字；每天 10 次</td></tr>
+            <tr><td>助训“AI 补全”</td><td>约 500 字，最多 2 次；每天 10 次</td></tr>
+            <tr><td>页面悬浮球提问</td><td>约 600 字；学生每天 40 次，教师不限</td></tr>
+            <tr><td>错题“生成同类题”</td><td>约 800 字，最多 2 次；目前无每日限制</td></tr>
+            <tr><td>思政主观题评分</td><td>每次提交 1 次，约 800 字；无单独限制</td></tr>
+            <tr><td>AI 学习报告</td><td>约 1500 字，最多 2 次；数据没变用缓存</td></tr>
+        </tbody>
+    </table>
+
+    <h2>教师端</h2>
+    <table>
+        <thead><tr><th>功能</th><th>消耗与限制</th></tr></thead>
+        <tbody>
+            <tr><td>思政素材整理</td><td>约 4000 字，最多 3 次</td></tr>
+            <tr><td>思政素材 AI 联网生成</td><td>约 4000 字，最多 3 次，另加联网搜索</td></tr>
+            <tr><td>测试模型连接</td><td>每次 1 次，消耗很小</td></tr>
+        </tbody>
+    </table>
+
+    <h2>最费算力</h2>
+    <ol>
+        <li>思政素材生成/整理</li>
+        <li>AI 学习报告</li>
+        <li>错题生成同类题</li>
+        <li>思政主观题评分</li>
+        <li>助训 AI 补全/定位</li>
+        <li>小智答疑/悬浮球</li>
+    </ol>
+
+    <h2>不耗算力</h2>
+    <p>题库判分、错题本、助训判分与星级、拓学得分与解锁、课程评价、思政客观题、导学与技能演示、预设讲解、学习报告的统计数字。</p>
+
+    <h2>提醒</h2>
+    <p class="tip">用量记录目前只统计了：小智答疑、助训定位、助训补全、学生悬浮球；其它消耗还没有计入。</p>
+</div>
+</body>
+</html>

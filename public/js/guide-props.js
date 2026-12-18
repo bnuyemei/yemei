@@ -437,6 +437,7 @@ createApp({
             state.completed = true;
             state.replaying = false;
             localStorage.setItem(guideDoneKey(state.sectionId), 'done');
+            if (window.track) window.track.action('guide_done', state.sectionId);
             coachSay('导学完成！你刚才亲手证明了一件事：数据写死在组件里，模板就省不下来，甚至比不用组件还麻烦。接下来要学的，就是怎么把数据从外面递进去。', { fast: true });
         }
 
@@ -488,6 +489,7 @@ createApp({
             const qs = new URLSearchParams(location.search);
             state.sectionId = qs.get('section') || 'p4-3';
             state.completed = localStorage.getItem(guideDoneKey(state.sectionId)) === 'done';
+            if (state.completed && window.track) window.track.action('guide_done', state.sectionId);
             if (!state.student) return;
             localStorage.setItem('wb_last_pos', JSON.stringify({ section: state.sectionId, module: 'guide' }));
             if (qs.get('restart') === '1') {

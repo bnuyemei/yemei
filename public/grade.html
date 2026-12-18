@@ -121,15 +121,95 @@ function showGradeTab(tab) {
     var q = document.getElementById('panel-quiz');
     var a = document.getElementById('panel-attempt');
     var e = document.getElementById('panel-ethics');
+    var v = document.getElementById('panel-eval');
     if (q) q.style.display = (tab === 'quiz') ? '' : 'none';
     if (a) a.style.display = (tab === 'attempt') ? '' : 'none';
     if (e) e.style.display = (tab === 'ethics') ? '' : 'none';
+    if (v) v.style.display = (tab === 'eval') ? '' : 'none';
+}
+
+/* 8 维雷达图（纯 SVG，不依赖外部库） */
+function evalRadarSvg(dims) {
+    var n = dims.length;
+    if (!n) return '';
+    var cx = 150, cy = 145, R = 95;
+    function pt(i, r) {
+        var ang = -Math.PI / 2 + i * 2 * Math.PI / n;
+        return [cx + Math.cos(ang) * r, cy + Math.sin(ang) * r];
+    }
+    var grid = '';
+    for (var g = 1; g <= 4; g++) {
+        var pts = [];
+        for (var i = 0; i < n; i++) {
+            var p = pt(i, R * g / 4);
+            pts.push(p[0].toFixed(1) + ',' + p[1].toFixed(1));
+        }
+        grid += '<polygon points="' + pts.join(' ') + '" fill="none" stroke="#E3EEE9" stroke-width="1"/>';
+    }
+    var axes = '', labels = '';
+    for (var j = 0; j < n; j++) {
+        var p2 = pt(j, R);
+        axes += '<line x1="' + cx + '" y1="' + cy + '" x2="' + p2[0].toFixed(1) + '" y2="' + p2[1].toFixed(1) + '" stroke="#E3EEE9" stroke-width="1"/>';
+        var lp = pt(j, R + 22);
+        var anchor = Math.abs(lp[0] - cx) < 6 ? 'middle' : (lp[0] > cx ? 'start' : 'end');
+        labels += '<text x="' + lp[0].toFixed(1) + '" y="' + (lp[1] + 4).toFixed(1) + '" text-anchor="' + anchor + '" font-size="10.5" fill="#5A6E69">' + escapeHtml(dims[j].name) + '</text>';
+    }
+    var poly = [];
+    for (var k = 0; k < n; k++) {
+        var p3 = pt(k, R * Math.max(0, Math.min(1, Number(dims[k].rate) || 0)));
+        poly.push(p3[0].toFixed(1) + ',' + p3[1].toFixed(1));
+    }
+    return '<svg viewBox="0 0 300 290" width="100%" style="max-width:340px;display:block;margin:0 auto;">' +
+        grid + axes +
+        '<polygon points="' + poly.join(' ') + '" fill="rgba(62,143,131,.22)" stroke="#3E8F83" stroke-width="2"/>' +
+        labels + '</svg>';
+}
+
+function escapeHtml(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function evalPanelHtml(ev) {
+    if (!ev) return '<div class="grade-section"><div class="grade-empty">综合评价还在计算中，稍后再来看</div></div>';
+    var levelColor = { '优秀': '#2F7D6E', '良好': '#4F86F7', '中等': '#E8A33D', '及格': '#C4844A', '待提升': '#C0504A' }[ev.level] || '#3E8F83';
+    var html = '<div class="grade-section">';
+    html += '<div class="grade-section-title">📊 综合评价 · 结果 70 + 过程 30<span class="badge">只和自己比，不排名</span></div>';
+    html += '<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:10px;">' +
+        '<div style="font-size:34px;font-weight:800;color:' + levelColor + ';">' + ev.total + '<span style="font-size:14px;color:#93A8A3;font-weight:400;"> / 100</span></div>' +
+        '<div><div style="font-size:15px;font-weight:700;color:' + levelColor + ';">' + escapeHtml(ev.level) + '</div>' +
+        '<div style="font-size:12px;color:#93A8A3;">结果性 ' + ev.result.score + '/70 · 过程性 ' + ev.process.score + '/30</div></div></div>';
+    html += '<div style="display:flex;gap:18px;flex-wrap:wrap;align-items:center;">' +
+        '<div style="flex:1;min-width:240px;">' + evalRadarSvg(ev.dims || []) + '</div>' +
+        '<div style="flex:1.4;min-width:260px;">' +
+        (ev.dims || []).map(function (d) {
+            var pctv = Math.round(Math.max(0, Math.min(1, d.rate)) * 100);
+            var color = d.rate >= 0.85 ? '#2F7D6E' : (d.rate >= 0.6 ? '#C4844A' : '#C0504A');
+            return '<div style="margin-bottom:9px;">' +
+                '<div style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:#2F4F49;">' +
+                '<span style="flex:none;min-width:104px;font-weight:600;">' + escapeHtml(d.name) + '</span>' +
+                '<div style="flex:1;height:8px;background:#EEF4F2;border-radius:4px;overflow:hidden;"><i style="display:block;height:100%;width:' + pctv + '%;background:' + color + ';border-radius:4px;"></i></div>' +
+                '<span style="flex:none;font-size:12px;color:' + color + ';font-weight:700;min-width:56px;text-align:right;">' + d.score + '/' + d.max + '</span>' +
+                '</div>' +
+                '<div style="font-size:11px;color:#93A8A3;margin:2px 0 0 112px;">' + escapeHtml(d.summary || '') + '</div>' +
+                '</div>';
+        }).join('') +
+        '</div></div>';
+    if ((ev.advice || []).length) {
+        html += '<div style="margin-top:12px;padding:12px 14px;border-radius:10px;background:#F6FAF8;border:1px solid #E3EEE9;">' +
+            '<div style="font-size:13px;font-weight:700;color:#2F4F49;margin-bottom:6px;">下一步行动建议</div>' +
+            '<ul style="margin:0;padding-left:18px;font-size:12.5px;color:#5A6E69;line-height:1.9;">' +
+            ev.advice.map(function (a) { return '<li>' + escapeHtml(a) + '</li>'; }).join('') + '</ul></div>';
+    }
+    html += '<div style="font-size:11.5px;color:#93A8A3;margin-top:10px;line-height:1.7;">口径说明：规则判定对错、公式计算分数，分数都能追溯到具体提交记录；AI 只做辅助解释，不做代码对错裁判。助训 0 星记 50 分并建议重做，拓学按检查点加权并计独立性系数。</div>';
+    html += '</div>';
+    return html;
 }
 
 /* ==================== 渲染 ==================== */
-function renderGradePage(r) {
+function renderGradePage(r, ev) {
     var main = document.getElementById('gradeMain');
     var stu = r.student || {};
+    r.evaluation = ev || null;
     window.__gradeData = r;   // 悬浮球上下文读取用
 
     var quizDone = (r.quiz || []).filter(function (q) { return q.bestScore > 0; }).length;
@@ -155,18 +235,19 @@ function renderGradePage(r) {
 
     // ===== Tab 按钮 =====
     html += '<div class="grade-tabs">';
-    html += '<button class="grade-tab active" data-tab="quiz">📝 助学测评<span class="count">' + (r.quiz ? r.quiz.length : 0) + '</span></button>';
-    html += '<button class="grade-tab" data-tab="attempt">🎮 闯关进度<span class="count">' + passCnt + '/' + totalLv + '</span></button>';
+    html += '<button class="grade-tab active" data-tab="quiz">📝 助学知识测评<span class="count">' + (r.quiz ? r.quiz.length : 0) + '</span></button>';
+    html += '<button class="grade-tab" data-tab="attempt">🎮 助训编码闯关<span class="count">' + passCnt + '/' + totalLv + '</span></button>';
     html += '<button class="grade-tab" data-tab="ethics">💡 思政测评<span class="count">' + ethDone + '</span></button>';
+    html += '<button class="grade-tab" data-tab="eval">📊 综合评价<span class="count">' + (ev ? ev.total : '—') + '</span></button>';
     html += '</div>';
 
     // ===== Panel 容器 =====
-    // --- 📝 助学测评 ---
+    // --- 📝 助学知识测评 ---
     html += '<div id="panel-quiz" class="grade-panel">';
     html += '<div class="grade-section">';
-    html += '<div class="grade-section-title">📝 助学测评 · 小节理论得分<span class="badge">最高分 / 尝试次数</span></div>';
+    html += '<div class="grade-section-title">📝 助学知识测评 · 小节理论得分<span class="badge">最高分 / 尝试次数</span></div>';
     if (!r.quiz || !r.quiz.length) {
-        html += '<div class="grade-empty">还没有做过助学测评，去课程地图「助学」模块试试吧</div>';
+        html += '<div class="grade-empty">还没有做过助学知识测评，去课程地图「助学」模块试试吧</div>';
     } else {
         r.quiz.forEach(function (q) {
             html += '<div class="grade-card">';
@@ -183,11 +264,11 @@ function renderGradePage(r) {
     }
     html += '</div></div>';
 
-    // --- 🎮 闯关进度（任务选择器 + 单任务展示） ---
+    // --- 🎮 助训编码闯关（任务选择器 + 单任务展示） ---
     html += '<div id="panel-attempt" class="grade-panel" style="display:none;">';
     if (!r.attempts || !r.attempts.length) {
         html += '<div class="grade-section">';
-        html += '<div class="grade-section-title">🎮 闯关进度</div>';
+        html += '<div class="grade-section-title">🎮 助训编码闯关</div>';
         html += '<div class="grade-empty">还没有闯过关，去课程地图「助训」模块开始吧</div>';
         html += '</div>';
     } else {
@@ -204,10 +285,10 @@ function renderGradePage(r) {
             // 6关星级网格
             html += '<div class="grade-levels-grid">';
             t.list.forEach(function (a) {
-                var passed = a.bestStars > 0;
-                html += '<span class="grade-level-item' + (passed ? ' passed' : '') + '">';
+                var passed = a.bestStars > 0 || !!a.passed;
+                html += '<span class="grade-level-item' + (passed ? ' passed' : '') + '" title="' + (passed ? (a.bestStars ? a.bestStars + ' 星通关' : '0 星通过（记 50 分，建议重做）') : '尚未通过') + '">';
                 html += '<span class="n">第' + a.moduleNo + '关</span>';
-                html += renderStarRow(a.bestStars, 3);
+                html += a.bestStars ? renderStarRow(a.bestStars, 3) : (passed ? '<span style="font-size:11px;color:#B07A2A;">0星</span>' : renderStarRow(0, 3));
                 html += '</span>';
             });
             html += '</div>';
@@ -221,7 +302,7 @@ function renderGradePage(r) {
                     html += '<div class="grade-card">';
                     html += '<div class="grade-card-row">';
                     html += '<span class="grade-card-name">第 ' + a.moduleNo + ' 关</span>';
-                    html += renderStarRow(a.bestStars, 3);
+                    html += a.bestStars ? renderStarRow(a.bestStars, 3) : (a.passed ? '<span style="font-size:12px;font-weight:700;color:#B07A2A;">0 星 · 仅 50 分，建议重做</span>' : renderStarRow(0, 3));
                     html += '</div>';
                     html += '<div class="grade-card-meta">';
                     html += '<span>尝试 ' + a.attemptCount + ' 次</span>';
@@ -256,6 +337,11 @@ function renderGradePage(r) {
         });
     }
     html += '</div></div>';
+
+    // --- 📊 综合评价 ---
+    html += '<div id="panel-eval" class="grade-panel" style="display:none;">';
+    html += evalPanelHtml(ev);
+    html += '</div>';
 
     main.innerHTML = html;
 
@@ -293,14 +379,18 @@ async function boot() {
         return;
     }
     try {
-        var res = await fetch('/api/student/my-progress?studentId=' + stu.id);
-        var r = await res.json();
+        var arr = await Promise.all([
+            fetch('/api/student/my-progress?studentId=' + stu.id).then(function (x) { return x.json(); }),
+            fetch('/api/student/evaluation?studentId=' + stu.id).then(function (x) { return x.json(); }).catch(function () { return { ok: false }; })
+        ]);
+        var r = arr[0];
+        var ev = (arr[1] && arr[1].ok) ? arr[1].evaluation : null;
         if (!r.ok) {
             document.getElementById('gradeMain').innerHTML =
                 '<div class="grade-empty">' + (r.message || '加载失败') + ' <a href="/course.html">返回课程地图</a></div>';
             return;
         }
-        renderGradePage(r);
+        renderGradePage(r, ev);
     } catch (e) {
         document.getElementById('gradeMain').innerHTML =
             '<div class="grade-empty">网络异常，请稍后重试 · <a href="/course.html">返回课程地图</a></div>';
@@ -330,12 +420,13 @@ window.PAGE_COACH = {
         };
     },
     hintTitle: '小智老师提示',
-    hint: '三个 Tab 分别是助学测评、闯关进度、思政测评；看不懂某个数字的含义，直接打字问我。',
+    hint: '四个 Tab 分别是助学知识测评、助训编码闯关、思政测评和综合评价；综合评价只展示你自己的等级、分项和建议，不排名。',
     fabSub: '点我问成绩怎么读',
-    greeting: '我是小智老师。这一页汇总你的三类成绩：📝 助学测评看每节理论最高分，🎮 闯关进度看每关星级，💡 思政测评看元素得分。下面是常见问题，也可以直接打字问我。',
+    greeting: '我是小智老师。这一页汇总你的学习情况：📝 助学知识测评、🎮 助训编码闯关、💡 思政测评，以及 📊 综合评价（等级、分项与行动建议）。下面是常见问题，也可以直接打字问我。',
     chips: [
-        { q: '这一页都有什么成绩？', a: '三类：助学测评（每小节理论题的最高分和尝试次数）、闯关进度（按任务分组看每关的星级）、思政测评（每个思政元素的得分）。顶部汇总条是整体学习进度。' },
-        { q: '闯关的星星怎么算？', a: '每一关按表现给 1~3 颗星，通过的关卡会亮起来。想刷星级就回课程地图进「助训」重闯，成绩取你历史最好的那一次。' },
+        { q: '这一页都有什么成绩？', a: '四类：助学知识测评（每小节理论题最高分）、助训编码闯关（每关星级）、思政测评（元素得分）、综合评价（结果 70 + 过程 30 的总等级与分项）。' },
+        { q: '综合评价怎么算？', a: '结果 70 分（助学 20、助训 30、拓学 15、思政 5）+ 过程 30 分（导学与技能 8、调试与坚持 7、错题巩固 8、学习规范 7）。规则判分，分数能追溯到每次提交；只和自己比，不排名。' },
+        { q: '闯关的星星怎么算？', a: '每一关按表现给 1~3 颗星，成绩取你历史最好的那一次；如果是 0 星通过，记 50 分，建议回「助训」点「重新来过」重做刷星。' },
         { q: '为什么显示「未完成」或 0 分？', a: '说明这门测评还没做，或者做了但还没有得分记录。去课程地图点对应任务的「助学」或「思政」模块完成一次就会显示。' },
         { q: '「最高分」是什么意思？', a: '同一小节可以反复测评，这一栏永远显示你历史最好的一次，所以多测几次只会更好看，不用担心越测越低。' },
         { q: '答错的题去哪里练？', a: '点右上角「巩固题库」。测评答错的题会自动收进去，也支持把没把握的题自己加进去，连对 2 次可以申请移出。' }

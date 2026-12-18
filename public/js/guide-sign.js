@@ -463,6 +463,7 @@ createApp({
             state.completed = true;
             state.replaying = false;
             localStorage.setItem(guideDoneKey(state.sectionId), 'done');
+            if (window.track) window.track.action('guide_done', state.sectionId);
             coachSay('导学完成！你亲手证明了：签收总数是所有运单的合计，只能由父组件来记，子组件的函数够不着。具体写法，下一节见。', { fast: true });
         }
 
@@ -504,6 +505,7 @@ createApp({
             const qs = new URLSearchParams(location.search);
             state.sectionId = qs.get('section') || 'p4-4';
             state.completed = localStorage.getItem(guideDoneKey(state.sectionId)) === 'done';
+            if (state.completed && window.track) window.track.action('guide_done', state.sectionId);
             if (!state.student) return;
             localStorage.setItem('wb_last_pos', JSON.stringify({ section: state.sectionId, module: 'guide' }));
             if (qs.get('restart') === '1') {
