@@ -318,7 +318,7 @@ createApp({
             state.previewHtml = buildPreview('', '');
             coachSay('同学你好，我是小智老师。今天我们看寄件单上的「面单备注」：面单要打印备注，输入框在另一个备注栏里。')
                 .then(function () {
-                    return showImage('images/guide-remark-before.svg?v=2', '页面分两层：上方「面单备注」预览属于父组件；下方带输入框的备注栏是子组件；旁边的「套用：放快递柜」按钮改的是父组件的 remark。');
+                    return showImage('images/guide-remark-before.svg?v=3', '页面分两层：上方「面单备注」预览属于父组件；下方带输入框的备注栏是子组件；旁边的「套用：放快递柜」按钮改的是父组件的 remark。');
                 })
                 .then(function () {
                     return coachSay('换句话说：上面这一层就是**父组件**，它持有 `remark`；输入框是**子组件**，只拿到父组件递下来的 `text`。');
@@ -467,7 +467,7 @@ createApp({
         function startStage2() {
             state.stage = 2;
             state.step = 2;
-            showImage('images/guide-remark-after.svg?v=2', '双向同步好的效果：点「套用：放快递柜」，面单预览和输入框同时变成「放快递柜」。')
+            showImage('images/guide-remark-after.svg?v=3', '双向同步好的效果：点「套用：放快递柜」，面单预览和输入框同时变成「放快递柜」。')
                 .then(function () {
                     return coachSay('再看一眼数据流：父组件持有 `remark`。往下传给子组件，子组件用它来显示（父→子）；子组件里改了值，再用事件把新值报回父组件（子→父）。');
                 })
