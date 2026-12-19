@@ -585,46 +585,47 @@ function onInput(event) {
             </details>
         </article>
 
-        <!-- ============ 拓学 · 快递柜取件卡（组件插槽） ============ -->
+        <!-- ============ 拓学 · 课程通知弹窗（组件插槽） ============ -->
         <article class="extend-card" data-section="p4-6">
-            <img class="extend-preview" src="images/extend-p4-6-locker.svg?v=1" alt="快递柜取件卡效果预览">
+            <img class="extend-preview" src="images/extend-p4-6-dialog.svg?v=1" alt="课程通知弹窗效果预览">
 
-            <h3>拓学 · 快递柜取件卡<span class="lv">⭐⭐⭐</span></h3>
+            <h3>拓学 · 课程通知弹窗<span class="lv">⭐⭐⭐</span></h3>
             <p class="scene">
-                同一个快递柜取件卡外壳：头部显示格口号，中间显示取件码和收件人，底部放操作按钮。
-                素材里外壳组件、数据、按钮要调用的函数都写好了，你要做的就是把三个空位（插槽）留出来，
+                在线学习平台的通知弹窗：标题栏显示通知标题和「未读」标记，中间显示通知内容，底部放操作按钮。
+                素材里弹窗外壳组件、按钮要调用的函数都写好了，你要给外壳留出三个空位（插槽），
                 再由父组件把内容送进对应位置。
             </p>
             <ul class="extend-tasks">
-                <li data-n="①"><code>留出空位</code>：外壳头部写 <code>&lt;slot name="header"&gt;快递柜取件卡&lt;/slot&gt;</code>，中间写默认插槽 <code>&lt;slot&gt;暂无取件信息&lt;/slot&gt;</code>，底部写 <code>&lt;slot name="footer"&gt;暂无操作&lt;/slot&gt;</code></li>
-                <li data-n="②"><code>填头部</code>：父组件用 <code>&lt;template #header&gt;</code> 放 <code>&lt;span class="cell"&gt;格口 A-12&lt;/span&gt;</code></li>
-                <li data-n="③"><code>填中间</code>：直接写在 <code>&lt;locker-card&gt;</code> 标签中间，放取件码和收件人两段</li>
-                <li data-n="④"><code>填底部</code>：用 <code>&lt;template #footer&gt;</code> 放按钮 <code>&lt;button class="act-btn" @click="openLocker"&gt;开柜取件&lt;/button&gt;</code></li>
+                <li data-n="①"><code>留出空位</code>：外壳头部写 <code>&lt;slot name="header"&gt;通知&lt;/slot&gt;</code>，中间写默认插槽 <code>&lt;slot&gt;暂无内容&lt;/slot&gt;</code>，底部写 <code>&lt;slot name="footer"&gt;暂无操作&lt;/slot&gt;</code></li>
+                <li data-n="②"><code>填头部</code>：父组件用 <code>&lt;template #header&gt;</code> 放 <code>&lt;span class="title"&gt;📢 学习提醒&lt;/span&gt;</code> 和 <code>&lt;span class="badge"&gt;未读&lt;/span&gt;</code></li>
+                <li data-n="③"><code>填中间</code>：直接写在 <code>&lt;notice-dialog&gt;</code> 标签中间，放通知正文和截止时间</li>
+                <li data-n="④"><code>填底部</code>：用 <code>&lt;template #footer&gt;</code> 放「稍后再说」「去完成」两个按钮，分别 <code>@click="later"</code> / <code>@click="go"</code></li>
             </ul>
             <div class="extend-acts">
-                <a class="btn primary" href="materials/extend-p4-6-locker.html" download>下载素材</a>
+                <a class="btn primary" href="materials/extend-p4-6-dialog.html" download>下载素材</a>
             </div>
             <details class="extend-ans">
                 <summary>查看参考答案</summary>
-<pre>// ① 外壳组件模板里的三个空位
-&lt;div class="locker-head"&gt;&lt;slot name="header"&gt;快递柜取件卡&lt;/slot&gt;&lt;/div&gt;
-&lt;div class="locker-body"&gt;&lt;slot&gt;暂无取件信息&lt;/slot&gt;&lt;/div&gt;
-&lt;div class="locker-foot"&gt;&lt;slot name="footer"&gt;暂无操作&lt;/slot&gt;&lt;/div&gt;
+<pre>// ① 弹窗外壳模板里的三个空位
+&lt;div class="dialog-head"&gt;&lt;slot name="header"&gt;通知&lt;/slot&gt;&lt;/div&gt;
+&lt;div class="dialog-body"&gt;&lt;slot&gt;暂无内容&lt;/slot&gt;&lt;/div&gt;
+&lt;div class="dialog-foot"&gt;&lt;slot name="footer"&gt;暂无操作&lt;/slot&gt;&lt;/div&gt;
 
 // ②③④ 父组件往三个位置填内容
-&lt;locker-card&gt;
+&lt;notice-dialog&gt;
     &lt;template #header&gt;
-        &lt;span class="cell"&gt;格口 A-12&lt;/span&gt;
+        &lt;span class="title"&gt;📢 学习提醒&lt;/span&gt;
+        &lt;span class="badge"&gt;未读&lt;/span&gt;
     &lt;/template&gt;
-    &lt;p class="code"&gt;取件码：8842&lt;/p&gt;
-    &lt;p class="name"&gt;收件人：张明&lt;/p&gt;
+    &lt;p class="msg"&gt;你的《Vue 组件》练习还没提交，今天是截止日期。&lt;/p&gt;
+    &lt;p class="time"&gt;截止时间：今天 23:59&lt;/p&gt;
     &lt;template #footer&gt;
-        &lt;button class="act-btn" @click="openLocker"&gt;开柜取件&lt;/button&gt;
+        &lt;button class="btn ghost" @click="later"&gt;稍后再说&lt;/button&gt;
+        &lt;button class="btn primary" @click="go"&gt;去完成&lt;/button&gt;
     &lt;/template&gt;
-&lt;/locker-card&gt;</pre>
+&lt;/notice-dialog&gt;</pre>
             </details>
         </article>
-
     </div>
 
     <div class="extend-foot" id="extendFoot">
@@ -798,21 +799,21 @@ function onInput(event) {
                 if (draft45) draft45.placeholder = '有疑问随时问，例如：v-model 背后做了什么？';
             } else if (SECTION_ID === 'p4-6') {
                 pageTitle.textContent = '拓学 · 组件插槽 · 课后拓展任务';
-                brandTitle.innerHTML = '组件插槽 · 课后拓展任务<small>一个进阶任务，做快递柜取件卡</small>';
+                brandTitle.innerHTML = '组件插槽 · 课后拓展任务<small>一个进阶任务，做课程通知弹窗</small>';
                 lead.innerHTML =
-                    '本模块是<b>课后拓展</b>。任务建立在助训的运单卡片插槽上，' +
-                    '素材里取件卡外壳组件、数据、按钮函数都已经写好并可以运行。' +
+                    '本模块是<b>课后拓展</b>。任务建立在助训的弹窗插槽上，' +
+                    '素材里通知弹窗外壳组件、按钮函数都已经写好并可以运行。' +
                     '你要做四件事：给外壳留出头部具名插槽、默认插槽、底部具名插槽；' +
                     '父组件用 <code>#header</code> / 默认内容 / <code>#footer</code> 把内容送到对应位置。' +
-                    '三处内容都出现在正确位置、点「开柜取件」提示行有反馈，就算通关。';
+                    '标题栏、正文、底部按钮都出现在正确位置，点「去完成」提示行有反馈，就算通关。';
                 var foot46 = document.getElementById('extendFoot');
                 if (foot46) foot46.innerHTML =
                     '<b>提交前自查三件事：</b>' +
-                    '① 卡片头部显示「格口 A-12」，不是默认的「快递柜取件卡」；' +
-                    '② 中间显示取件码 8842 和收件人张明；' +
-                    '③ 底部只有「开柜取件」按钮，点了提示行显示「A-12 格口已打开」。';
+                    '① 头部显示「📢 学习提醒」和红色「未读」标记，不是默认的「通知」；' +
+                    '② 中间显示通知正文和截止时间；' +
+                    '③ 底部「稍后再说」「去完成」两个按钮，点了提示行分别显示「已设置稍后提醒」「正在前往作业页面」。';
                 var draft46 = document.getElementById('coachDraft');
-                if (draft46) draft46.placeholder = '有疑问随时问，例如：默认插槽和具名插槽区别是什么？';
+                if (draft46) draft46.placeholder = '有疑问随时问，例如：弹窗标题栏的插槽怎么填？';
             } else {
                 /* p3-1 默认文案 */
                 pageTitle.textContent = '拓学 · 计算属性 · 课后拓展任务';
@@ -1007,27 +1008,27 @@ function onInput(event) {
             },
             'p4-6': {
                 1: {
-                    tag: '拓学 · 快递柜取件卡',
+                    tag: '拓学 · 课程通知弹窗',
                     steps: [
                         {
                             title: '看清目标',
-                            text: '打开素材：取件卡外壳（头部、中间、底部）已经由 locker-card 组件搭好，但页面里空空的，父组件写的内容也没有显示——因为外壳里还没留插槽，父组件也还没把内容送到对应位置。这一题和助训的运单卡片外壳是同一条路：子组件留空位，父组件填内容。',
-                            pit: '先分清三个位置：头部（格口号）、中间（取件码、收件人）、底部（开柜按钮）。'
+                            text: '打开素材：通知弹窗外壳（头部、正文区、底部按钮区）已经由 notice-dialog 组件搭好，但页面里空空的，父组件写的内容也没显示——因为外壳里还没留插槽，父组件也还没把内容送到对应位置。这一题和助训的弹窗外壳是同一条路：子组件留空位，父组件填内容。',
+                            pit: '先分清三个位置：头部（标题 + 未读标记）、中间（通知正文、截止时间）、底部（稍后再说 / 去完成）。'
                         },
                         {
                             title: '外壳里留出三个空位',
-                            text: 'TODO ① 头部写 <slot name="header">快递柜取件卡</slot>；TODO ② 中间写默认插槽 <slot>暂无取件信息</slot>；TODO ③ 底部写 <slot name="footer">暂无操作</slot>。slot 标签中间的文字是没人填时的后备内容。',
+                            text: 'TODO ① 头部写 <slot name="header">通知</slot>；TODO ② 中间写默认插槽 <slot>暂无内容</slot>；TODO ③ 底部写 <slot name="footer">暂无操作</slot>。slot 标签中间的文字是没人填时的后备内容。',
                             pit: '具名插槽的 name 要一字不差写成 header / footer；中间那个不给名字，它才是默认插槽。'
                         },
                         {
                             title: '父组件把内容送进对应位置',
-                            text: 'TODO ④ 用 <template #header> 放 <span class="cell">格口 A-12</span>；取件码和收件人两段直接写在 <locker-card> 标签中间，会进默认插槽；再用 <template #footer> 放按钮 <button class="act-btn" @click="openLocker">开柜取件</button>。',
-                            pit: '直接写在组件标签中间的内容只进默认插槽，不会自动跑到 header 或 footer；别忘了按钮上的 @click="openLocker"。'
+                            text: 'TODO ④ 用 <template #header> 放标题「📢 学习提醒」和「未读」标记；通知正文和截止时间直接写在 <notice-dialog> 标签中间，会进默认插槽；再用 <template #footer> 放「稍后再说」「去完成」两个按钮，@click 分别调用 later / go。',
+                            pit: '直接写在组件标签中间的内容只进默认插槽，不会自动跑到 header 或 footer；按钮上的 @click 别忘写。'
                         },
                         {
                             title: '刷新自测',
-                            text: '保存刷新：头部应该显示格口 A-12（不是默认的快递柜取件卡），中间显示取件码 8842 和收件人张明，底部是「开柜取件」按钮；点按钮，提示行变成「A-12 格口已打开，请取走包裹」。',
-                            pit: '如果看到「快递柜取件卡」「暂无取件信息」「暂无操作」这些后备文字，说明对应的父组件内容没送到正确的插槽。'
+                            text: '保存刷新：头部应该显示「📢 学习提醒」和红色「未读」标记，中间显示通知正文和截止时间，底部是「稍后再说」「去完成」两个按钮；点「去完成」提示行变成「正在前往作业页面」，点「稍后再说」变成「已设置稍后提醒」。',
+                            pit: '如果看到「通知」「暂无内容」「暂无操作」这些后备文字，说明对应的父组件内容没送到正确的插槽。'
                         }
                     ]
                 }
@@ -1169,7 +1170,7 @@ function onInput(event) {
                 'p4-3': { max: 1, names: { 1: '拓学 · 驿站取件码看板' } },
                 'p4-4': { max: 1, names: { 1: '拓学 · 快递柜格口开柜' } },
                 'p4-5': { max: 1, names: { 1: '拓学 · 驿站投递备注卡' } },
-                'p4-6': { max: 1, names: { 1: '拓学 · 快递柜取件卡' } }
+                'p4-6': { max: 1, names: { 1: '拓学 · 课程通知弹窗' } }
             }[SECTION_ID] || { max: 2, names: { 1: '拓学一 · 体积重', 2: '拓学二 · 智能识别' } };
             var names = conf.names;
             var max = conf.max;

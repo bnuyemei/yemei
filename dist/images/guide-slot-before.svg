@@ -9,21 +9,24 @@
     </filter>
   </defs>
   <rect width="560" height="340" rx="16" fill="url(#bg)"/>
-  <rect x="40" y="18" width="480" height="130" rx="12" fill="#FFFFFF" stroke="#CFE2DA" filter="url(#sh)"/>
-  <rect x="40" y="18" width="480" height="34" rx="12" fill="#F1F9F6"/>
-  <text x="58" y="41" font-size="13.5" font-weight="700" fill="#2F8578">运单卡片</text>
-  <text x="58" y="78" font-size="12.5" fill="#8A9AA6">运单号 WX20261201001</text>
-  <text x="58" y="101" font-size="14" font-weight="700" fill="#2F3F3B">收件人：张明</text>
-  <text x="58" y="124" font-size="13" fill="#2F8578">状态：待派送</text>
-  <rect x="388" y="90" width="112" height="32" rx="8" fill="#EEF6F4" stroke="#C4E1D9"/>
-  <text x="414" y="111" font-size="12.5" fill="#2F8578">打印面单</text>
-  <rect x="40" y="164" width="480" height="130" rx="12" fill="#FFFFFF" stroke="#CFE2DA" filter="url(#sh)"/>
-  <rect x="40" y="164" width="480" height="34" rx="12" fill="#F1F9F6"/>
-  <text x="58" y="187" font-size="13.5" font-weight="700" fill="#2F8578">运单卡片</text>
-  <text x="58" y="224" font-size="12.5" fill="#8A9AA6">运单号 WX20261201002</text>
-  <text x="58" y="247" font-size="14" font-weight="700" fill="#2F3F3B">收件人：李娜</text>
-  <text x="58" y="270" font-size="13" fill="#2F8578">状态：已签收</text>
-  <rect x="388" y="232" width="112" height="32" rx="16" fill="#E3F6ED" stroke="#9FDCC4"/>
-  <text x="424" y="253" font-size="12.5" font-weight="700" fill="#1F6E60">已完成</text>
-  <text x="280" y="324" text-anchor="middle" font-size="13" fill="#7D8F9B">同一个 waybill-card 组件，运单数据用 props 传——但每张卡的操作区不一样</text>
+  <rect x="40" y="16" width="480" height="140" rx="12" fill="#FFFFFF" stroke="#CFE2DA" filter="url(#sh)"/>
+  <rect x="40" y="16" width="480" height="34" rx="12" fill="#F1F9F6"/>
+  <text x="58" y="39" font-size="13.5" font-weight="700" fill="#2F8578">确认删除</text>
+  <text x="502" y="39" text-anchor="end" font-size="16" fill="#93A8A3">×</text>
+  <text x="58" y="78" font-size="13" fill="#3F4A4A">确定要删除这条记录吗？删除后无法恢复。</text>
+  <rect x="342" y="100" width="66" height="30" rx="8" fill="#FFFFFF" stroke="#CFE3DD"/>
+  <text x="360" y="120" font-size="12.5" fill="#6B807B">取消</text>
+  <rect x="420" y="100" width="82" height="30" rx="8" fill="#FDEDEC" stroke="#F3C4C0"/>
+  <text x="444" y="120" font-size="12.5" fill="#C0504A">删除</text>
+  <rect x="40" y="172" width="480" height="140" rx="12" fill="#FFFFFF" stroke="#CFE2DA" filter="url(#sh)"/>
+  <rect x="40" y="172" width="480" height="34" rx="12" fill="#F1F9F6"/>
+  <text x="58" y="195" font-size="13.5" font-weight="700" fill="#2F8578">账号登录</text>
+  <text x="502" y="195" text-anchor="end" font-size="16" fill="#93A8A3">×</text>
+  <text x="58" y="234" font-size="12.5" fill="#6B807B">账号</text>
+  <rect x="102" y="216" width="400" height="28" rx="7" fill="#FAFCFE" stroke="#C4D6DD"/>
+  <text x="114" y="234" font-size="12" fill="#9FB2BD">请输入账号</text>
+  <text x="58" y="276" font-size="12.5" fill="#6B807B">密码</text>
+  <rect x="102" y="258" width="400" height="28" rx="7" fill="#FAFCFE" stroke="#C4D6DD"/>
+  <text x="114" y="276" font-size="12" fill="#9FB2BD">请输入密码</text>
+  <text x="280" y="332" text-anchor="middle" font-size="13" fill="#7D8F9B">同一个 base-modal 组件，标题用 props 传——但每个弹窗里装的内容各不相同</text>
 </svg>

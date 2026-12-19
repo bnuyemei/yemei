@@ -1,8 +1,9 @@
-/* ==================== 导学 · 组件插槽 · 运单卡片操作区定制 ====================
- * 幕1：卡片已经用组件 + props 做好了（外壳只写一次，运单号/收件人/状态用 props 传）。
- *      但每张卡片的操作区不一样：学生按直觉把按钮/标签写进 waybill-card 标签中间，
- *      运行后发现一个都没显示——组件模板里没有位置放这些内容。
- * 幕2：引出思路——给组件在变化的位置留一个空位（插槽），父组件把内容写进空位。
+/* ==================== 导学 · 组件插槽 · 弹窗内容定制 ====================
+ * 幕1：弹窗外壳已经用 base-modal 组件 + props（标题）做好了。
+ *      不同弹窗要装不同内容：确认删除的提示+按钮、账号登录的表单。
+ *      学生按直觉把内容写进两个 base-modal 标签中间，运行后发现一个都没显示——
+ *      组件模板里只有标题栏和关闭按钮，没有位置放内容。
+ * 幕2：引出思路——给弹窗在内容区留一个空位（插槽），父组件把内容写进空位。
  *      具体写法留到助学。
  */
 const { createApp, reactive, ref, computed, nextTick } = window.Vue;
@@ -33,7 +34,6 @@ function fmt(s) {
     return t.replace(/\n/g, '<br>');
 }
 
-/* 学生写的片段只当普通 HTML 塞进预览，避免把 </script> 之类的标签带进 iframe 脚本 */
 function safeFragment(s) {
     return String(s == null ? '' : s).replace(/<\/?script[^>]*>/gi, '');
 }
@@ -42,20 +42,21 @@ function previewStyle() {
     return [
         '*{margin:0;padding:0;box-sizing:border-box}',
         'body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:#F7FCFA;padding:14px 10px;color:#3F4A4A}',
-        '#app{width:100%;max-width:360px;margin:0 auto}',
-        '.panel{background:#fff;border:1px solid #DFEDE8;border-radius:12px;padding:12px 14px}',
-        '.panel h3{font-size:12px;color:#3E8F83;letter-spacing:1px;margin-bottom:10px}',
-        '.cards{display:flex;flex-direction:column;gap:10px}',
-        '.card{background:#fff;border:1px solid #DFEDE8;border-radius:12px;overflow:hidden}',
-        '.card-head{padding:9px 13px;background:#F3FAF7;border-bottom:1px solid #DFEDE8;font-size:12px;color:#3E8F83;font-weight:700}',
-        '.card-body{padding:10px 13px}',
-        '.card-body p{margin:3px 0;font-size:12.5px;color:#6B807B}',
-        '.card-body .no{font-size:11.5px;color:#93A8A3}',
-        '.card-body .name{font-size:14px;font-weight:700;color:#2F3F3B}',
-        '.card-body .show{color:#3E8F83}',
-        '.card-foot{padding:9px 13px;border-top:1px solid #EEF5F2;display:flex;justify-content:flex-end;gap:8px}',
-        '.act-btn{padding:5px 12px;border:1px solid #CFE3DD;background:#F5FAF8;color:#3E8F83;border-radius:8px;font:inherit;font-size:12px}',
-        '.done-tag{padding:4px 10px;border-radius:999px;background:#E4F4EF;color:#2F7D6E;font-size:11.5px;font-weight:700}'
+        '#app{width:100%;max-width:360px;margin:0 auto;display:flex;flex-direction:column;gap:10px}',
+        '.modal-card{background:#fff;border:1px solid #DFEDE8;border-radius:12px;overflow:hidden;box-shadow:0 4px 14px rgba(63,120,110,.08)}',
+        '.modal-head{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#F3FAF7;border-bottom:1px solid #DFEDE8}',
+        '.modal-head .title{font-size:13px;font-weight:700;color:#3E8F83}',
+        '.modal-head .close{font-size:15px;color:#93A8A3;line-height:1}',
+        '.modal-body{padding:14px 16px}',
+        '.msg{margin:3px 0;font-size:13px;color:#3F4A4A;line-height:1.7}',
+        '.field{display:flex;align-items:center;gap:8px;margin:8px 0}',
+        '.field label{font-size:12px;color:#6B807B;width:38px;flex:0 0 auto}',
+        '.input{flex:1;padding:7px 9px;border:1px solid #CFE3DD;border-radius:8px;font:inherit;font-size:12px;outline:none}',
+        '.actions{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}',
+        '.btn{padding:5px 13px;border:1px solid #CFE3DD;border-radius:8px;font:inherit;font-size:12px;background:#F5FAF8;color:#3E8F83}',
+        '.btn.primary{background:#3E8F83;border-color:#3E8F83;color:#fff}',
+        '.btn.ghost{background:#fff;color:#6B807B}',
+        '.btn.danger{background:#FDEDEC;border-color:#F3C4C0;color:#C0504A}'
     ].join('\n');
 }
 
@@ -63,29 +64,23 @@ function monitorScript() {
     return [
         '<script>',
         'setTimeout(function () {',
-        '  var cards = document.querySelectorAll("#app .card");',
+        '  var modals = document.querySelectorAll("#app .modal-card");',
         '  var info = [];',
-        '  for (var i = 0; i < cards.length; i++) {',
-        '    var c = cards[i];',
-        '    info.push({',
-        '      text: String(c.textContent || "").replace(/\\s+/g, " ").trim(),',
-        '      hasBtn: !!c.querySelector(".act-btn"),',
-        '      hasTag: !!c.querySelector(".done-tag")',
-        '    });',
+        '  for (var i = 0; i < modals.length; i++) {',
+        '    var c = modals[i];',
+        '    var title = c.querySelector(".modal-head .title");',
+        '    info.push({ title: title ? String(title.textContent || "").trim() : "" });',
         '  }',
-        '  var ops = document.querySelectorAll("#app .act-btn, #app .done-tag");',
-        '  var opsInside = 0;',
-        '  for (var j = 0; j < ops.length; j++) {',
-        '    var p = ops[j].parentNode;',
-        '    while (p && p !== document) {',
-        '      if (p.classList && p.classList.contains("card")) { opsInside = opsInside + 1; break; }',
-        '      p = p.parentNode;',
-        '    }',
+        '  var content = document.querySelectorAll("#app .msg, #app .field, #app .actions, #app .btn, #app .input");',
+        '  var extraText = 0;',
+        '  var bodyEls = document.querySelectorAll("#app .modal-body");',
+        '  for (var k = 0; k < bodyEls.length; k++) {',
+        '    if (String(bodyEls[k].textContent || "").replace(/\\s+/g, "") !== "") extraText = extraText + 1;',
         '  }',
         '  window.parent.postMessage({',
         '    type: "slot-demo-result", ok: true,',
-        '    count: cards.length, cards: info,',
-        '    opCount: ops.length, opsInside: opsInside',
+        '    count: modals.length, modals: info,',
+        '    contentCount: content.length, extraBody: extraText',
         '  }, "*");',
         '}, 110);',
         '<\/script>'
@@ -93,52 +88,40 @@ function monitorScript() {
 }
 
 function buildPreview(hole1, hole2) {
-    const op1 = safeFragment(hole1);
-    const op2 = safeFragment(hole2);
+    const c1 = safeFragment(hole1);
+    const c2 = safeFragment(hole2);
     return [
         '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">',
-        '<title>运单卡片预览</title>',
+        '<title>弹窗预览</title>',
         '<style>' + previewStyle() + '</style></head><body>',
         '<div id="app">',
-        '  <div class="panel">',
-        '    <h3>今日运单</h3>',
-        '    <div class="cards">',
-        '      <waybill-card :waybill="cards[0]">',
-        op1,
-        '      </waybill-card>',
-        '      <waybill-card :waybill="cards[1]">',
-        op2,
-        '      </waybill-card>',
-        '    </div>',
-        '  </div>',
+        '  <base-modal title="确认删除">',
+        c1,
+        '  </base-modal>',
+        '  <base-modal title="账号登录">',
+        c2,
+        '  </base-modal>',
         '</div>',
-        '<template id="card-tpl">',
-        '  <div class="card">',
-        '    <div class="card-head">运单卡片</div>',
-        '    <div class="card-body">',
-        '      <p class="no">运单号 {{ waybill.no }}</p>',
-        '      <p class="name">收件人：{{ waybill.name }}</p>',
-        '      <p class="show">状态：{{ waybill.status }}</p>',
-        '    </div>',
-        '  </div>',
-        '</template>',
         '<script src="vue.global.js"><\/script>',
         '<script>',
         'const { createApp, ref } = Vue;',
-        'const WaybillCard = {',
-        "  template: '#card-tpl',",
-        "  props: ['waybill']",
+        'const BaseModal = {',
+        "  props: ['title'],",
+        '  template: `',
+        '    <div class="modal-card">',
+        '      <div class="modal-head">',
+        '        <span class="title">{{ title }}</span>',
+        '        <span class="close">×</span>',
+        '      </div>',
+        '    </div>',
+        '  `',
         '};',
         'const app = createApp({',
         '  setup() {',
-        '    const cards = ref([',
-        "      { no: 'WX20261201001', name: '张明', status: '待派送' },",
-        "      { no: 'WX20261201002', name: '李娜', status: '已签收' }",
-        '    ]);',
-        '    return { cards: cards };',
+        '    return {};',
         '  }',
         '});',
-        "app.component('waybill-card', WaybillCard);",
+        "app.component('base-modal', BaseModal);",
         'app.mount("#app");',
         '<\/script>',
         monitorScript(),
@@ -169,7 +152,7 @@ createApp({
         const workTip = computed(function () {
             if (state.completed) return '导学已完成';
             if (state.stage === 2 || state.discovered) return '看结论';
-            if (state.ran) return '看预览里操作区有没有出现';
+            if (state.ran) return '看预览里内容有没有出现';
             if (String(state.holes[0] || '').trim() && String(state.holes[1] || '').trim()) return '点「提交并运行」';
             return '补完空①和空②';
         });
@@ -264,43 +247,43 @@ createApp({
             state.discovered = false;
             state.completed = false;
             state.previewHtml = buildPreview('', '');
-            coachSay('同学你好，我是小智老师。上一节我们已经把运单卡片做成了组件：传一个 `waybill` prop，卡片外壳只写一次，运单号、收件人、状态都会显示出来。')
+            coachSay('同学你好，我是小智老师。前面我们已经把弹窗的外壳做成了组件：传一个 `title` prop，标题栏和关闭按钮都会显示，外壳只写一次。')
                 .then(function () {
-                    return showImage('images/guide-slot-before.svg?v=2', '今天要做的效果：同一个运单卡片组件，第一张卡的操作区放「打印面单」按钮，第二张卡的操作区放「已完成」标签。');
+                    return showImage('images/guide-slot-before.svg?v=3', '今天要做的效果：同一个弹窗外壳，第一张是「确认删除」弹窗（提示文字 + 取消/删除按钮），第二张是「账号登录」弹窗（账号、密码输入框 + 登录按钮）。');
                 })
                 .then(function () {
-                    return coachSay('问题来了：`props` 能传运单号、收件人这种数据，但每张卡片的操作区不一样——有的是按钮，有的是标签。你先按直觉试试：把按钮和标签分别写进两个 `waybill-card` 标签中间（空①和空②）。');
+                    return coachSay('问题来了：`props` 能传标题文字，但两个弹窗里面要装的内容完全不一样——一个是提示和按钮，一个是输入框表单。你先按直觉试试：把这两块内容分别写进两个 `base-modal` 标签中间（空①和空②）。');
                 })
                 .then(function () {
-                    return coachSay('写完点「提交并运行」，看看写在标签中间的内容能不能显示出来。');
+                    return coachSay('空①写提示段落和「取消 / 删除」按钮；空②写账号、密码两个输入框和「登录」按钮。写完点「提交并运行」，看看写在标签中间的内容能不能显示出来。');
                 });
         }
 
         function runCode() {
             if (!canRun.value) {
-                coachSay('空①和空②都写上再运行：空①写第一张卡的按钮，空②写第二张卡的标签。');
+                coachSay('空①和空②都写上再运行：空①是确认删除弹窗的提示和按钮，空②是账号登录弹窗的表单和登录按钮。');
                 return;
             }
             state.ran = true;
             state.previewHtml = buildPreview(state.holes[0], state.holes[1]);
-            coachSay('运行好了。看预览里两张卡片的操作区：按钮和标签出现了吗？');
+            coachSay('运行好了。看预览里两个弹窗：标题和关闭按钮在不在？你写的内容显示出来了吗？');
         }
 
         function hitWall() {
             if (state.discovered) return;
             state.discovered = true;
-            coachSay('两张卡的运单信息都出来了：运单号、收件人、状态用 `props` 传进了 `waybill-card`，外壳只写了一次。')
+            coachSay('两个弹窗的外壳都出来了：白底卡片、标题「确认删除」和「账号登录」、右上角关闭按钮——标题是用 `props` 传进去的，外壳只写了一次。')
                 .then(function () {
-                    return coachSay('但是你看预览：你写在 `waybill-card` 标签中间的「打印面单」按钮和「已完成」标签，一个都没显示出来。');
+                    return coachSay('但是你看预览：你写在两个 `base-modal` 标签中间的提示文字、输入框、按钮，一个都没显示出来。');
                 })
                 .then(function () {
-                    return coachSay('组件标签不像 `div`。`props` 能传运单号这种数据，但按钮、标签这种结构不同的内容，组件模板里没有位置放它，写了也进不去。');
+                    return coachSay('组件标签不像 `div`。`props` 能传标题这种文字，但登录表单、按钮区这种结构不同的内容，组件模板里没有位置放它，写了也进不去。');
                 })
                 .then(function () {
-                    pushAsk('怎样让同一个卡片组件，在不同卡片里显示不同的操作区？', [
-                        '给卡片组件加很多 props，把按钮文字、标签文字都传进去，让子组件里写一堆 v-if',
-                        '让卡片组件在操作区的位置留一个空位，父组件把要显示的内容写进这个空位',
-                        '不用组件了，每张卡都重新写一遍 HTML'
+                    pushAsk('怎样让同一个弹窗外壳，在不同弹窗里装进不同的内容？', [
+                        '给弹窗组件加很多 props，把提示文字、输入框、按钮都传进去，让子组件里写一堆 v-if',
+                        '让弹窗组件在内容区的位置留一个空位，父组件把要显示的内容写进这个空位',
+                        '不用弹窗组件了，每个弹窗都重新写一遍 HTML'
                     ], function (i) {
                         if (i === 1) {
                             coachSay('对，这个空位就是**插槽**：组件模板里留出一个位置，父组件写在组件标签中间的内容，就会填进这个空位。')
@@ -314,7 +297,7 @@ createApp({
                         } else {
                             const last = state.messages[state.messages.length - 1];
                             if (last && last.kind === 'ask') { last.answered = false; last.picked = -1; }
-                            coachSay('再想想：按钮和标签在预览里根本没出现，说明组件模板里缺的是一个「能放内容的位置」，而不是再多传几个数据。');
+                            coachSay('再想想：提示文字、表单、按钮在预览里根本没出现，说明组件模板里缺的是一个「能放内容的位置」，而不是再多传几个数据。');
                         }
                     });
                 });
@@ -322,24 +305,15 @@ createApp({
 
         function onDemoResult(d) {
             if (state.stage !== 1 || !state.ran || state.discovered) return;
-            const cards = Array.isArray(d.cards) ? d.cards : [];
-            if (cards.length < 2) {
-                coachSay('预览里卡片没有正常渲染：检查空①和空②里的写法，标签要成对闭合，别把卡片信息弄坏。');
+            const modals = Array.isArray(d.modals) ? d.modals : [];
+            if (Number(d.count) < 2) {
+                coachSay('预览里弹窗外壳没有正常渲染：检查空①和空②里的标签有没有成对闭合。');
                 return;
             }
-            const t0 = String((cards[0] || {}).text || '');
-            const t1 = String((cards[1] || {}).text || '');
-            if (t0.indexOf('张明') === -1 || t0.indexOf('待派送') === -1 || t1.indexOf('李娜') === -1 || t1.indexOf('已签收') === -1) {
-                coachSay('两张卡的运单信息没显示全：卡片组件用 `props` 接收 `waybill`，这部分已经写好了，检查空里不要误删标签。');
-                return;
-            }
-            if (Number(d.opsInside) > 0) {
-                hitWall();
-                return;
-            }
-            if (Number(d.opCount) > 0) {
-                coachSay('按钮或标签虽然出现了，但没在卡片里：它们要放进卡片组件内部的操作区位置，下一节我们学具体写法。');
-                hitWall();
+            const t0 = String((modals[0] || {}).title || '');
+            const t1 = String((modals[1] || {}).title || '');
+            if (t0.indexOf('确认删除') === -1 || t1.indexOf('账号登录') === -1) {
+                coachSay('弹窗标题没显示出来：标题是通过 props 传进 base-modal 的，这部分已经写好了，检查空里不要误删标签。');
                 return;
             }
             hitWall();
@@ -348,15 +322,15 @@ createApp({
         function startStage2() {
             state.stage = 2;
             state.step = 2;
-            showImage('images/guide-slot-after.svg?v=2', '思路图：卡片组件里固定的部分照常显示（运单号、收件人、状态由 props 传进来）；需要变化的操作区留一个空位，父组件放什么，空位里就显示什么。')
+            showImage('images/guide-slot-after.svg?v=3', '思路图：弹窗组件把标题栏和关闭按钮固定好，在内容区留一个空位；父组件把提示和按钮、或者登录表单写进这个空位。')
                 .then(function () {
-                    return coachSay('看这张图：卡片组件在操作区的位置留一个空位，父组件把「打印面单」按钮或「已完成」标签写进这个空位，它就会显示在卡片底部。');
+                    return coachSay('看这张图：弹窗组件在内容区的位置留一个空位，父组件把「确认删除」的提示和按钮，或「账号登录」的表单写进这个空位，它就会显示在弹窗里。');
                 })
                 .then(function () {
-                    return coachSay('这个空位就叫**插槽**。`props` 负责传数据（运单号、收件人、状态），插槽负责传内容（按钮、标签、一整段 HTML）；外壳只写一次，变化的位置留给使用组件的人来填。');
+                    return coachSay('这个空位就叫**插槽**。`props` 负责传数据（标题），插槽负责传内容（表单、提示、按钮）；外壳只写一次，变化的内容留给使用弹窗的人来填。');
                 })
                 .then(function () {
-                    return coachSay('插槽还能给空位起名字，或者在空位里把子组件的数据交给父组件决定怎么显示——这些具体写法，下一节助学一步一步讲。导学到这里完成。');
+                    return coachSay('插槽还能给空位起名字，把标题栏、底部按钮区分开；也可以把子组件的数据从插槽传出来交给父组件决定怎么显示——这些写法下一节助学一步一步讲。导学到这里完成。');
                 })
                 .then(finish);
         }
@@ -372,7 +346,7 @@ createApp({
             state.replaying = false;
             localStorage.setItem(guideDoneKey(state.sectionId), 'done');
             if (window.track) window.track.action('guide_done', state.sectionId);
-            coachSay('导学完成！记住一句话：props 传数据，插槽传内容；外壳只写一次，变化的位置留给父组件填。', { fast: true });
+            coachSay('导学完成！记住一句话：props 传数据，插槽传内容；外壳只写一次，内容区留给父组件填。', { fast: true });
         }
 
         async function ask() {

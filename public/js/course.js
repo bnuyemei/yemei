@@ -63,7 +63,7 @@ const COURSE = [
                 modules: {}
             },
             {
-                key: 'p4-6', title: '用插槽定制运单卡片操作区', ready: true,
+                key: 'p4-6', title: '用插槽定制弹窗内容与列表操作区', ready: true,
                 modules: { guide: true, assist: true, train: true, extend: true }
             }
         ]

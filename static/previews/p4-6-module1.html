@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>目标效果 · 第1关：把内容塞进卡片外壳</title>
+    <title>目标效果 · 第1关：弹窗里装进不同内容</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -22,39 +22,45 @@
             display: inline-block; font-size: 11px; color: #2ea86a; background: #eaf8f0;
             border: 1px solid #c9ecda; border-radius: 10px; padding: 1px 8px; margin-bottom: 8px;
         }
-        .cards { display: flex; flex-direction: column; gap: 10px; }
-        .shell { background: #fff; border: 1px solid #DFEDE8; border-radius: 12px; overflow: hidden; }
-        .shell-head { padding: 10px 14px; background: #F3FAF7; border-bottom: 1px solid #DFEDE8; font-size: 12.5px; color: #3E8F83; font-weight: 700; }
-        .shell-body { padding: 12px 14px; min-height: 56px; }
-        .shell-body p { margin: 3px 0; font-size: 12.5px; color: #6B807B; }
-        .shell-body .no { color: #93A8A3; font-size: 12px; }
-        .shell-body .name { font-size: 14px; font-weight: 700; color: #2F3F3B; }
-        .shell-body .show { color: #3E8F83; }
-        .tip { font-size: 12.5px; color: #8a95a5; line-height: 1.8; margin-top: 10px; }
+        .modal-card { background: #fff; border: 1px solid #DFEDE8; border-radius: 12px; overflow: hidden; margin-bottom: 10px; box-shadow: 0 4px 14px rgba(63,120,110,.08); }
+        .modal-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: #F3FAF7; border-bottom: 1px solid #DFEDE8; }
+        .modal-title { font-size: 13px; font-weight: 700; color: #3E8F83; }
+        .modal-close { font-size: 15px; color: #93A8A3; line-height: 1; }
+        .modal-body { padding: 14px 16px; min-height: 46px; }
+        .modal-body p { margin: 3px 0; font-size: 12.5px; color: #6B807B; }
+        .modal-body .msg { font-size: 13px; color: #3F4A4A; line-height: 1.7; }
+        .actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
+        .btn { padding: 5px 13px; border: 1px solid #CFE3DD; border-radius: 8px; font: inherit; font-size: 12px; cursor: pointer; background: #F5FAF8; color: #3E8F83; }
+        .btn.ghost { background: #fff; color: #6B807B; }
+        .btn.danger { background: #FDEDEC; border-color: #F3C4C0; color: #C0504A; }
+        .tip { font-size: 12.5px; color: #8a95a5; line-height: 1.8; margin-top: 4px; }
     </style>
 </head>
 <body>
 <div id="app">
     <div class="panel">
         <span class="badge">目标效果</span>
-        <h3>第1关 · 把内容塞进卡片外壳</h3>
-        <div class="cards">
-            <waybill-shell>
-                <p class="no">运单号 WX20261201001</p>
-                <p class="name">收件人：张明</p>
-                <p class="show">状态：待派送</p>
-            </waybill-shell>
-            <waybill-shell></waybill-shell>
-        </div>
-        <p class="tip">同一个卡片外壳，父组件往标签中间写什么就显示什么；没写内容的卡片显示后备文字「暂无运单内容」。</p>
+        <h3>第1关 · 弹窗里装进不同内容</h3>
+        <base-modal title="确认删除">
+            <p class="msg">确定要删除这条记录吗？删除后无法恢复。</p>
+            <div class="actions">
+                <button class="btn ghost">取消</button>
+                <button class="btn danger">删除</button>
+            </div>
+        </base-modal>
+        <base-modal title="空弹窗"></base-modal>
+        <p class="tip">弹窗外壳和标题用组件 + props 复用；内容写在 base-modal 标签中间，会填进默认插槽；没写内容的弹窗显示后备文字。</p>
     </div>
 </div>
 
-<template id="shell-tpl">
-    <div class="shell">
-        <div class="shell-head">运单卡片</div>
-        <div class="shell-body">
-            <slot>暂无运单内容</slot>
+<template id="modal-tpl">
+    <div class="modal-card">
+        <div class="modal-head">
+            <span class="modal-title">{{ title }}</span>
+            <span class="modal-close">×</span>
+        </div>
+        <div class="modal-body">
+            <slot>暂无内容</slot>
         </div>
     </div>
 </template>
@@ -63,17 +69,18 @@
 <script>
 const { createApp, ref } = Vue;
 
-const WaybillShell = {
-    template: '#shell-tpl'
+const BaseModal = {
+    template: '#modal-tpl',
+    props: ['title']
 };
 
 const app = createApp({
     setup() {
-        const cardCount = ref(2);
-        return { cardCount: cardCount };
+        const pageName = ref('弹窗示例');
+        return { pageName: pageName };
     }
 });
-app.component('waybill-shell', WaybillShell);
+app.component('base-modal', BaseModal);
 app.mount("#app");
 </script>
 </body>

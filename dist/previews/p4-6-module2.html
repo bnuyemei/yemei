@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>目标效果 · 第2关：头部和底部各归各位</title>
+    <title>目标效果 · 第2关：标题栏和按钮区各归各位</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -22,16 +22,18 @@
             display: inline-block; font-size: 11px; color: #2ea86a; background: #eaf8f0;
             border: 1px solid #c9ecda; border-radius: 10px; padding: 1px 8px; margin-bottom: 8px;
         }
-        .shell { background: #fff; border: 1px solid #DFEDE8; border-radius: 12px; overflow: hidden; }
-        .shell-head { padding: 10px 14px; background: #F3FAF7; border-bottom: 1px solid #DFEDE8; font-size: 12.5px; color: #3E8F83; font-weight: 700; }
-        .shell-head .no { font-weight: 400; color: #6B807B; }
-        .shell-body { padding: 12px 14px; }
-        .shell-body p { margin: 3px 0; font-size: 12.5px; color: #6B807B; }
-        .shell-body .name { font-size: 14px; font-weight: 700; color: #2F3F3B; }
-        .shell-body .show { color: #3E8F83; }
-        .shell-foot { padding: 10px 14px; border-top: 1px solid #EEF5F2; display: flex; gap: 8px; justify-content: flex-end; }
-        .act-btn { padding: 5px 12px; border: 1px solid #CFE3DD; background: #F5FAF8; color: #3E8F83; border-radius: 8px; font: inherit; font-size: 12px; cursor: pointer; }
-        .act-btn.ghost { background: #fff; color: #6B807B; }
+        .modal-card { background: #fff; border: 1px solid #DFEDE8; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 14px rgba(63,120,110,.08); }
+        .modal-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: #F3FAF7; border-bottom: 1px solid #DFEDE8; min-height: 42px; }
+        .modal-head .title { font-size: 13px; font-weight: 700; color: #3E8F83; }
+        .modal-head .default-title { font-size: 13px; font-weight: 700; color: #3E8F83; }
+        .modal-close { font-size: 15px; color: #93A8A3; line-height: 1; }
+        .modal-body { padding: 14px 16px; }
+        .modal-body p { margin: 3px 0; font-size: 12.5px; color: #6B807B; }
+        .modal-body .msg { font-size: 13px; color: #3F4A4A; line-height: 1.7; }
+        .modal-foot { padding: 10px 14px; border-top: 1px solid #EEF5F2; display: flex; gap: 8px; justify-content: flex-end; }
+        .btn { padding: 5px 13px; border: 1px solid #CFE3DD; border-radius: 8px; font: inherit; font-size: 12px; cursor: pointer; background: #F5FAF8; color: #3E8F83; }
+        .btn.primary { background: #3E8F83; border-color: #3E8F83; color: #fff; }
+        .btn.ghost { background: #fff; color: #6B807B; }
         .notice { margin-top: 10px; padding: 8px 11px; background: #FBFEFD; border: 1px solid #DFEDE8; border-radius: 8px; font-size: 12px; color: #6B807B; }
         .tip { font-size: 12.5px; color: #8a95a5; line-height: 1.8; margin-top: 8px; }
     </style>
@@ -40,32 +42,32 @@
 <div id="app">
     <div class="panel">
         <span class="badge">目标效果</span>
-        <h3>第2关 · 头部和底部各归各位</h3>
-        <waybill-shell>
+        <h3>第2关 · 标题栏和按钮区各归各位</h3>
+        <base-modal>
             <template #header>
-                <span class="no">运单号 WX20261201001</span>
+                <span class="title">账号登录</span>
             </template>
-            <p class="name">收件人：张明</p>
-            <p class="show">状态：待派送</p>
+            <p class="msg">请输入账号和密码后登录。</p>
             <template #footer>
-                <button class="act-btn" @click="printIt">打印面单</button>
-                <button class="act-btn ghost" @click="notifyIt">通知取件</button>
+                <button class="btn primary" @click="doLogin">登录</button>
+                <button class="btn ghost" @click="cancel">取消</button>
             </template>
-        </waybill-shell>
+        </base-modal>
         <p class="notice">{{ notice }}</p>
-        <p class="tip">头部用 #header、底部用 #footer 分别送到外壳里的具名插槽。</p>
+        <p class="tip">标题栏用 #header、底部按钮区用 #footer 分别送到弹窗里的具名插槽。</p>
     </div>
 </div>
 
-<template id="shell-tpl">
-    <div class="shell">
-        <div class="shell-head">
-            <slot name="header">运单卡片</slot>
+<template id="modal-tpl">
+    <div class="modal-card">
+        <div class="modal-head">
+            <slot name="header"><span class="default-title">提示</span></slot>
+            <span class="modal-close">×</span>
         </div>
-        <div class="shell-body">
-            <slot>暂无运单内容</slot>
+        <div class="modal-body">
+            <slot>暂无内容</slot>
         </div>
-        <div class="shell-foot">
+        <div class="modal-foot">
             <slot name="footer">暂无操作</slot>
         </div>
     </div>
@@ -75,23 +77,23 @@
 <script>
 const { createApp, ref } = Vue;
 
-const WaybillShell = {
-    template: '#shell-tpl'
+const BaseModal = {
+    template: '#modal-tpl'
 };
 
 const app = createApp({
     setup() {
         const notice = ref('还没有操作');
-        function printIt() {
-            notice.value = '面单已发送到打印机';
+        function doLogin() {
+            notice.value = '登录成功，欢迎回来';
         }
-        function notifyIt() {
-            notice.value = '已给收件人发送取件通知';
+        function cancel() {
+            notice.value = '已取消登录';
         }
-        return { notice: notice, printIt: printIt, notifyIt: notifyIt };
+        return { notice: notice, doLogin: doLogin, cancel: cancel };
     }
 });
-app.component('waybill-shell', WaybillShell);
+app.component('base-modal', BaseModal);
 app.mount("#app");
 </script>
 </body>

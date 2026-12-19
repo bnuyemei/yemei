@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>导学 · 组件插槽 · 运单卡片操作区定制</title>
+<title>导学 · 组件插槽 · 弹窗内容定制</title>
 <link rel="stylesheet" href="css/main.css">
 <script src="/vue.global.js"></script>
 <style>
@@ -29,8 +29,8 @@
         <div class="brand">
             <span class="mark">导学</span>
             <div class="title">
-                组件插槽 · 运单卡片操作区定制
-                <small>先体会：运单卡片已经是组件了，但操作区内容不一样——props 不够用怎么办</small>
+                组件插槽 · 弹窗内容定制
+                <small>先体会：弹窗已经是组件了，但每个弹窗的内容不一样——props 不够用怎么办</small>
             </div>
         </div>
         <div class="right">
@@ -99,31 +99,29 @@
 
             <div class="code-card">
                 <div class="code-bar">
-                    <span class="code-name">index.html · 运单卡片（属性传数据，操作区还没地方放）</span>
+                    <span class="code-name">index.html · 弹窗（props 传标题，内容还没地方放）</span>
                 </div>
                 <div class="code-lines">
                     <div class="cl" v-pre>&lt;div id="app"&gt;</div>
-                    <div class="cl cmt">—— 父组件：两张卡都用同一个 waybill-card 组件，数据用 props 传进去 ——</div>
-                    <div class="cl i1" v-pre>&lt;waybill-card :waybill="cards[0]"&gt;</div>
-                    <div class="cl i2 cmt">空①：第一张卡（待派送）的操作区——把按钮写进 waybill-card 标签中间</div>
-                    <div class="cl i2"><textarea class="hole hole-block" rows="2" v-model="holes[0]" :disabled="discovered" placeholder="写第一张卡的操作按钮"></textarea></div>
-                    <div class="cl i1" v-pre>&lt;/waybill-card&gt;</div>
-                    <div class="cl i1" v-pre>&lt;waybill-card :waybill="cards[1]"&gt;</div>
-                    <div class="cl i2 cmt">空②：第二张卡（已签收）的操作区——把标签写进 waybill-card 标签中间</div>
-                    <div class="cl i2"><textarea class="hole hole-block" rows="2" v-model="holes[1]" :disabled="discovered" placeholder="写第二张卡的操作标签"></textarea></div>
-                    <div class="cl i1" v-pre>&lt;/waybill-card&gt;</div>
+                    <div class="cl cmt">—— 父组件：两个弹窗都用同一个 base-modal 组件，标题用 props 传进去 ——</div>
+                    <div class="cl i1" v-pre>&lt;base-modal title="确认删除"&gt;</div>
+                    <div class="cl i2 cmt">空①：「确认删除」弹窗的内容——把提示段落和「取消 / 删除」按钮写进 base-modal 标签中间</div>
+                    <div class="cl i2"><textarea class="hole hole-block" rows="4" v-model="holes[0]" :disabled="discovered" placeholder="提示段落 + 取消/删除两个按钮"></textarea></div>
+                    <div class="cl i1" v-pre>&lt;/base-modal&gt;</div>
+                    <div class="cl i1" v-pre>&lt;base-modal title="账号登录"&gt;</div>
+                    <div class="cl i2 cmt">空②：「账号登录」弹窗的内容——把账号、密码输入框和「登录」按钮写进 base-modal 标签中间</div>
+                    <div class="cl i2"><textarea class="hole hole-block" rows="5" v-model="holes[1]" :disabled="discovered" placeholder="账号、密码两个输入框 + 登录按钮"></textarea></div>
+                    <div class="cl i1" v-pre>&lt;/base-modal&gt;</div>
                     <div class="cl" v-pre>&lt;/div&gt;</div>
                     <div class="cl">&nbsp;</div>
-                    <div class="cl cmt">—— 卡片组件已经写好：props 接 waybill，模板只有外壳和运单信息，没有操作区的位置 ——</div>
-                    <div class="cl" v-pre>const WaybillCard = {</div>
-                    <div class="cl i1" v-pre>props: ['waybill'],</div>
+                    <div class="cl cmt">—— 弹窗组件已经写好：props 接 title，模板只有标题栏和关闭按钮，没有放内容的位置 ——</div>
+                    <div class="cl" v-pre>const BaseModal = {</div>
+                    <div class="cl i1" v-pre>props: ['title'],</div>
                     <div class="cl i1" v-pre>template: `</div>
-                    <div class="cl i2" v-pre>&lt;div class="card"&gt;</div>
-                    <div class="cl i3" v-pre>&lt;div class="card-head"&gt;运单卡片&lt;/div&gt;</div>
-                    <div class="cl i3" v-pre>&lt;div class="card-body"&gt;</div>
-                    <div class="cl i4" v-pre>&lt;p class="no"&gt;运单号 {{ waybill.no }}&lt;/p&gt;</div>
-                    <div class="cl i4" v-pre>&lt;p class="name"&gt;收件人：{{ waybill.name }}&lt;/p&gt;</div>
-                    <div class="cl i4" v-pre>&lt;p class="show"&gt;状态：{{ waybill.status }}&lt;/p&gt;</div>
+                    <div class="cl i2" v-pre>&lt;div class="modal-card"&gt;</div>
+                    <div class="cl i3" v-pre>&lt;div class="modal-head"&gt;</div>
+                    <div class="cl i4" v-pre>&lt;span class="title"&gt;{{ title }}&lt;/span&gt;</div>
+                    <div class="cl i4" v-pre>&lt;span class="close"&gt;×&lt;/span&gt;</div>
                     <div class="cl i3" v-pre>&lt;/div&gt;</div>
                     <div class="cl i2" v-pre>&lt;/div&gt;</div>
                     <div class="cl i1" v-pre>`</div>
@@ -132,7 +130,7 @@
             </div>
 
             <div class="picks" v-if="stage === 1">
-                <p class="picks-title">空①写第一张卡的操作按钮（如 <code>&lt;button class="act-btn"&gt;打印面单&lt;/button&gt;</code>）；空②写第二张卡的标签（如 <code>&lt;span class="done-tag"&gt;已完成&lt;/span&gt;</code>）。写完点下面按钮。</p>
+                <p class="picks-title">空①写确认删除弹窗内容（如 <code>&lt;p class="msg"&gt;确定要删除这条记录吗？&lt;/p&gt;</code> 加 <code>&lt;div class="actions"&gt;</code> 里放「取消」「删除」两个按钮）；空②写账号登录弹窗内容（账号、密码输入框和「登录」按钮）。写完点下面按钮。</p>
                 <div class="picks-submit">
                     <button class="btn-primary" :disabled="!canRun || discovered" @click="runCode">提交并运行</button>
                 </div>
@@ -140,7 +138,7 @@
 
             <div class="preview-head">
                 <span class="work-title">案例预览</span>
-                <span class="work-tip">运行后看操作区有没有出现</span>
+                <span class="work-tip">运行后看弹窗里内容有没有出现</span>
             </div>
 
             <div class="preview-wrap">
@@ -148,7 +146,7 @@
                 <div v-if="!previewHtml" class="preview-empty">正在准备预览…</div>
             </div>
 
-            <p class="no-code-note">卡片外壳已经用组件复用好了，数据靠 props 传。现在要试的是：操作区这种「内容」，直接写在组件标签中间能不能显示出来？</p>
+            <p class="no-code-note">弹窗外壳已经用组件复用好了，标题靠 props 传。现在要试的是：弹窗里这些不同的内容，直接写在 base-modal 标签中间能不能显示出来？</p>
         </section>
     </div>
 
@@ -167,7 +165,7 @@
 </div>
 
 <script type="module" src="js/track.js"></script>
-<script type="module" src="js/guide-slot.js?v=2"></script>
+<script type="module" src="js/guide-slot.js?v=3"></script>
 <script type="module">
 window.PAGE_COACH = {
     key: 'guide-p4-6',
@@ -179,13 +177,13 @@ window.PAGE_COACH = {
         try { return window.__guideCoachContext ? window.__guideCoachContext() : null; } catch (e) { return null; }
     },
     hintTitle: '小智老师提示',
-    hint: '卡片已经由组件 + props 完成复用；这一页的痛点不是重复写外壳，而是 props 只能传数据、没法传不同结构的操作区内容。学生把按钮/标签写在 waybill-card 标签中间，运行后发现不显示，从而引出「组件要留空位（插槽）让父组件填内容」。',
+    hint: '弹窗外壳已经由组件 + props（标题）完成复用；这一页的痛点是 props 只能传标题文字，传不了不同结构的弹窗内容。学生把确认删除的提示/按钮、登录表单写在 base-modal 标签中间，运行后发现不显示，从而引出「组件要留空位（插槽）让父组件填内容」。',
     fabSub: '点我问导学怎么用',
-    greeting: '我是小智老师。卡片外壳已经用 waybill-card 组件复用好了，数据靠 props 传。请在空①、空②里把操作按钮和标签写进组件标签中间，运行看看它们会不会显示出来。',
+    greeting: '我是小智老师。弹窗外壳已经用 base-modal 组件复用好了，标题靠 props 传。请在空①、空②里把两个弹窗的内容写进组件标签中间，运行看看它们会不会显示出来。',
     chips: [
         { q: '导学、助学、助训是什么关系？', a: '导学先看懂（这一页）：亲手写、亲手试、认识方向；助学的技能学习里，小智一行一行讲正确写法；助训编码闯关才需要你自己独立写完整页面。' },
-        { q: '空①和空②应该怎么写？', a: '空①写第一张卡的操作按钮，例如 <button class="act-btn">打印面单</button>；空②写第二张卡的操作标签，例如 <span class="done-tag">已完成</span>。直接写在 waybill-card 开始标签和结束标签之间，不用加别的属性。' },
-        { q: '为什么写在标签中间的内容没显示？', a: '因为 waybill-card 的模板里只有卡片外壳和运单信息，没有留出放这些内容的位置。props 能传运单号、收件人这类数据，但按钮、标签这种结构不同的内容，需要组件模板里有一个位置来接收。' },
+        { q: '空①和空②应该怎么写？', a: '空①写确认删除弹窗的内容，例如 <p class="msg">确定要删除这条记录吗？</p> 加一个 <div class="actions"> 放「取消」「删除」按钮；空②写账号、密码输入框和「登录」按钮。直接写在 base-modal 开始标签和结束标签之间，不用加别的属性。' },
+        { q: '为什么写在标签中间的内容没显示？', a: '因为 base-modal 的模板里只有标题栏和关闭按钮，没有留出放这些内容的位置。props 能传标题这种文字，但表单、提示、按钮这种结构不同的内容，需要组件模板里有一个位置来接收。' },
         { q: '为什么不能加 props 解决？', a: '如果靠 props，每多一种操作区就要加一个属性并在子组件里写一堆 v-if，组件会越写越臃肿、还和具体业务绑死。更好的办法是：组件在变化的位置留一个空位，把「放什么」交给使用组件的人决定。' },
         { q: '什么叫插槽？', a: '插槽就是组件模板里留的「空位」。外壳组件负责固定的框架和样式，父组件在组件标签中间写的内容会填进这个空位；空位还可以起名字（头部、底部），这就是具名插槽。' },
         { q: '作用域插槽又是什么？', a: '如果数据在子组件里，父组件想让空位里按数据决定显示什么，子组件可以把数据通过插槽属性传出来，父组件接住后自己决定怎么渲染——下一节助学里会讲。' },

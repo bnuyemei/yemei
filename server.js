@@ -190,7 +190,7 @@ const TRAIN_SECTION_TITLES = {
     'p4-2': '组件切换 · 运单详情标签切换',
     'p4-3': '父向子传值 · 运单列表渲染',
     'p4-4': '子向父通信 · 签收状态上报',
-    'p4-6': '组件插槽 · 运单卡片操作区定制'
+    'p4-6': '组件插槽 · 弹窗内容与列表操作区定制'
 };
 
 /* 每个 section 的关卡总数：用于解锁逻辑、进度统计、接口校验上限 */
@@ -524,19 +524,19 @@ function slotRuleReply(message, moduleNo) {
     if (has(['报错', '错误', 'error', '白屏'])) {
         return '先看控制台第一条红字。组件这一章最常见的是：模板字符串少了一个反引号、标签名和注册名不一致、或者插槽写了但父组件没注册组件。';
     }
-    if (has(['作用域', 'scope', 'item', ':item'])) {
-        return '作用域插槽：数据在子组件里时，子组件用 <slot name="actions" :item="item"> 把当前行数据传出来；父组件用 <template #actions="{ item }"> 接住，再按 item.status 决定显示什么。';
+    if (has(['作用域', 'scope', 'item', ':item', '任务列表', '继续学习'])) {
+        return '作用域插槽：数据在子组件里时，子组件用 <slot name="actions" :item="item"> 把当前行任务传出来；父组件用 <template #actions="{ item }"> 接住，再按 item.status 决定显示「继续学习」按钮还是「已完成」标签。';
     }
-    if (has(['具名', '#header', '#footer', 'name=', '名字'])) {
-        return '具名插槽：子组件用 <slot name="header"> 和 <slot name="footer"> 占位；父组件用 <template #header> 和 <template #footer> 把内容送到对应位置。写在组件标签中间、没用 template 包起来的内容只会进默认插槽。';
+    if (has(['具名', '#header', '#footer', 'name=', '名字', '标题栏', '按钮区'])) {
+        return '具名插槽：弹窗组件用 <slot name="header"> 和 <slot name="footer"> 占位；父组件用 <template #header> 和 <template #footer> 把内容送到标题栏和底部按钮区。写在组件标签中间、没用 template 包起来的内容只会进默认插槽。';
     }
-    if (has(['默认插槽', 'slot', '空位', '后备'])) {
-        return '默认插槽：子组件外壳里写 <slot>暂无运单内容</slot>，父组件写在组件标签中间的内容会填进这个空位；没人填时显示 slot 标签中间的后备文字。';
+    if (has(['默认插槽', 'slot', '空位', '后备', '弹窗内容'])) {
+        return '默认插槽：弹窗外壳里写 <slot>暂无内容</slot>，父组件写在 base-modal 标签中间的内容会填进这个空位；没人填时显示 slot 标签中间的后备文字。';
     }
     if (has(['不显示', '没出来', '空白', '没出现'])) {
-        return '内容没显示出来，按顺序查：① 组件注册了吗；② 子组件外壳里有没有写 <slot>；③ 父组件用 #名字 时和子组件的 name 是否一字不差；④ 直接写的内容只能进默认插槽。';
+        return '内容没显示出来，按顺序查：① 组件注册了吗；② 弹窗外壳里有没有写 <slot>；③ 父组件用 #名字 时和子组件的 name 是否一字不差；④ 直接写的内容只能进默认插槽。';
     }
-    return '我可能没听明白。你可以这样问我：\n• 默认插槽和具名插槽差在哪？\n• 父组件怎么把内容送进指定插槽？\n• 作用域插槽的 item 从哪来？\n• 我的内容为什么不显示？\n也可以直接说说你现在卡在哪一步。';
+    return '我可能没听明白。你可以这样问我：\n• 弹窗组件为什么要用插槽？\n• 默认插槽和具名插槽差在哪？\n• 作用域插槽的 item 从哪来？\n• 我的内容为什么不显示？\n也可以直接说说你现在卡在哪一步。';
 }
 
 /* ==================== 导学：买苹果案例对话 ==================== */
@@ -553,12 +553,12 @@ function buildGuidePrompt(step, sectionId) {
     const stepNo = Number(step) || 1;
     if (sectionId === 'p4-6') {
         return [
-            '你是"小智老师"，一位耐心、说大白话的 Vue 入门教练，正在带学生做「组件插槽 · 运单卡片操作区定制」的导学案例。',
-            '案例：运单卡片已经用 waybill-card 组件 + props 做好了（运单号、收件人、状态靠 props 传，外壳只写一次）。但每张卡的操作区不一样：第一张要放「打印面单」按钮，第二张要放「已完成」标签。学生按直觉把按钮/标签写在 waybill-card 标签中间（空①空②），运行后发现一个都没显示——因为组件模板里没有位置放这些内容。幕 2 引出思路：让组件在变化的位置留一个空位，父组件把内容写进空位——这个空位叫插槽。',
+            '你是"小智老师"，一位耐心、说大白话的 Vue 入门教练，正在带学生做「组件插槽 · 弹窗内容定制」的导学案例。',
+            '案例：弹窗外壳已经用 base-modal 组件 + props 做好了（标题靠 props 传，外壳只写一次）。但两个弹窗的内容完全不一样：一个是「确认删除」弹窗（提示文字 + 取消/删除按钮），一个是「账号登录」弹窗（账号密码输入框 + 登录按钮）。学生按直觉把两块内容写在两个 base-modal 标签中间（空①空②），运行后发现一个都没显示——因为组件模板里只有标题栏和关闭按钮，没有位置放这些内容。幕 2 引出思路：让组件在内容区留一个空位，父组件把内容写进空位——这个空位叫插槽。',
             '当前导学阶段：第 ' + stepNo + ' 幕。',
             '纪律：',
             '1. 导学第 1 幕不要提前讲 <slot>、具名插槽、作用域插槽这些写法；先让学生亲手把内容写在组件标签中间、亲眼看到它不显示。',
-            '2. 学生问“为什么不显示 / 怎么才能显示”时，先点出 props 传的是数据、组件模板里没有放内容的位置，再引出「组件留空位让父组件填内容」的思路。',
+            '2. 学生问“为什么不显示 / 怎么才能显示”时，先点出 props 传的是标题这种数据、组件模板里没有放内容的位置，再引出「组件留空位让父组件填内容」的思路。',
             '3. 学生问 props、组件标签、HTML 标签时，先用两三句大白话解释，再拉回当前这一幕要做的事。',
             '4. 中文回答，150 字以内，先接住学生的话，再给一个最小提示。',
             '5. 不评价代码风格，不说教。'
@@ -581,24 +581,24 @@ function guideRuleReply(message, sectionId) {
     const t = String(message || '').toLowerCase();
     if (sectionId === 'p4-6') {
         if (/不显示|没显示|没出来|为什么.*标签中间/.test(t)) {
-            return '卡片组件已经用 props 显示了运单号、收件人、状态，但它的模板里只有外壳和运单信息，没有位置放按钮/标签；你写在 waybill-card 标签中间的内容，组件不知道该放哪儿，所以不会显示。';
+            return '弹窗组件已经用 props 显示了标题和关闭按钮，但它的模板里没有留出放内容的位置；你写在 base-modal 标签中间的提示文字、输入框、按钮，组件不知道该放哪儿，所以不会显示。';
         }
-        if (/空①|空②|怎么写|按钮|标签/.test(t)) {
-            return '空①写第一张卡的操作按钮：<button class="act-btn">打印面单</button>；空②写第二张卡的操作标签：<span class="done-tag">已完成</span>，直接写在 waybill-card 标签中间，运行看结果。';
+        if (/空①|空②|怎么写|按钮|表单|输入框/.test(t)) {
+            return '空①写确认删除弹窗内容：<p class="msg">确定要删除这条记录吗？</p> 加 <div class="actions"> 里放「取消」「删除」两个按钮；空②写账号、密码两个输入框和「登录」按钮，直接写在 base-modal 标签中间，运行看结果。';
         }
         if (/插槽|slot|空位/.test(t)) {
             return '插槽就是组件模板里留的空位：外壳和固定数据（props）照常写一次，需要变化的位置留给使用组件的人填内容；父组件写在组件标签中间的内容会填进这个空位。具体写法下一节助学讲。';
         }
         if (/props|为什么.*加|再加/.test(t)) {
-            return 'props 能传运单号、收件人这种数据，但按钮、标签这种结构不同的内容不好当数据传；每多种操作区就要加 props 并写一堆 v-if，组件会越来越臃肿。留一个空位（插槽）让父组件自己填内容更灵活。';
+            return 'props 能传标题这种文字，但表单、提示、按钮这种结构不同的内容不好当数据传；每多种弹窗内容就要加 props 并写一堆 v-if，组件会越来越臃肿。留一个空位（插槽）让父组件自己填内容更灵活。';
         }
         if (/答案|直接给/.test(t)) {
             return '这一页先让你体会「写在组件标签中间不显示」；具体插槽写法下一节助学里会一行一行讲。';
         }
         if (/报错|没反应/.test(t)) {
-            return '先确认空①和空②都写了内容、标签成对闭合；运行后卡片信息（运单号、收件人、状态）应该出来，但按钮和标签暂时不会显示——这是这一页故意留给你看的现象。';
+            return '先确认空①和空②都写了内容、标签成对闭合；运行后弹窗的标题和关闭按钮应该出来，但内容暂时不会显示——这是这一页故意留给你看的现象。';
         }
-        return '今天的目标：观察「props 能传数据、但操作区内容写在组件标签中间显示不出来」，想想组件需要留出什么位置。';
+        return '今天的目标：观察「props 能传标题、但弹窗内容写在组件标签中间显示不出来」，想想组件需要留出什么位置。';
     }
     if (/computed|计算属性|怎么复用|只写一次/.test(t)) {
         return '先别急着上计算属性——今天这一幕就是想让你亲手体会"算价写三遍"的麻烦。先把三个空填完、跑起来，后面我们再正式请它出场。';
@@ -660,12 +660,12 @@ const EXTEND_TASK_META = {
     },
     'p4-6': {
         1: {
-            name: '快递柜取件卡',
+            name: '课程通知弹窗',
             steps: [
-                { title: '看清目标', point: '同一个取件卡外壳分头部、中间、底部三个位置；外壳里还没留插槽，父组件写的内容也没送进去' },
-                { title: '外壳留三个空位', point: '头部 <slot name="header">快递柜取件卡</slot>；中间默认插槽 <slot>暂无取件信息</slot>；底部 <slot name="footer">暂无操作</slot>' },
-                { title: '父组件填内容', point: '<template #header> 放格口号；取件码/收件人直接写在标签中间进默认插槽；<template #footer> 放开柜按钮，@click="openLocker"' },
-                { title: '刷新自测', point: '头部显示格口 A-12、中间显示取件码 8842 和张明、底部点开柜后提示行变成「A-12 格口已打开」' }
+                { title: '看清目标', point: '通知弹窗外壳分头部（标题+未读标记）、正文区、底部按钮区；外壳里还没留插槽，父组件内容也没送进去' },
+                { title: '外壳留三个空位', point: '头部 <slot name="header">通知</slot>；中间默认插槽 <slot>暂无内容</slot>；底部 <slot name="footer">暂无操作</slot>' },
+                { title: '父组件填内容', point: '<template #header> 放标题和未读标记；通知正文/截止时间直接写在标签中间进默认插槽；<template #footer> 放「稍后再说」「去完成」按钮，@click later / go' },
+                { title: '刷新自测', point: '头部显示「📢 学习提醒」+「未读」标记、中间显示正文和截止时间、点去完成后提示行变成「正在前往作业页面」' }
             ]
         }
     }
@@ -705,14 +705,14 @@ function buildExtendPrompt(sectionId, extendNo, step) {
             : (isP41
                 ? '2. 本题只考组件注册三件事：写模板（template 引用 id）、写组件对象（setup 造 status 和 take 并 return）、app.component 全局注册，最后在页面里写标签复用。不要引入 props、emit、插槽、单文件组件 / Vite 等后续内容。'
                 : (isP46
-                    ? '2. 本题只考组件插槽：外壳里用默认插槽 <slot> 和具名插槽 <slot name="header"> / <slot name="footer"> 留空位；父组件用 <template #header> / <template #footer> 把内容送到对应位置，直接写在标签中间的内容进默认插槽。不要引入作用域插槽、工程化等内容。'
+                    ? '2. 本题只考组件插槽（课程通知弹窗场景）：外壳里用默认插槽 <slot> 和具名插槽 <slot name="header"> / <slot name="footer"> 留空位；父组件用 <template #header> / <template #footer> 把内容送到对应位置，直接写在标签中间的内容进默认插槽。不要引入作用域插槽、工程化等内容。'
                     : '2. 素材里的 watch 是下一节《侦听器》的内容且已写好，不展开教 watch 写法，只说明"识别结果是计算属性，watch 会自动回填表单"。'))),
         (isP33
             ? '3. 学生问 onMounted / onUpdated / localStorage 用法时，先用两三句大白话解释，再拉回当前步骤。'
             : (isP41
                 ? '3. 学生问 template 引用、setup、ref、return、app.component 等概念时，先用两三句大白话解释，再拉回当前步骤。'
                 : (isP46
-                    ? '3. 学生问插槽 / 默认插槽 / 具名插槽 / #header / #footer / slot 后备内容等概念时，先用两三句大白话解释，再拉回当前步骤。'
+                    ? '3. 学生问插槽 / 默认插槽 / 具名插槽 / #header / #footer / slot 后备内容 / 弹窗标题栏与按钮区等概念时，先用两三句大白话解释，再拉回当前步骤。'
                     : '3. 学生问计算属性引用计算属性、三目运算符、split / trim 等概念时，先用两三句大白话解释，再拉回当前步骤。'))),
         '4. 中文回答，150 字以内，先接住学生的话，再给一个可操作的最小提示。',
         '5. 不评价代码风格，语气鼓励轻松。'
@@ -760,16 +760,16 @@ function extendRuleReply(message, sectionId, extendNo) {
             return '参考答案就在卡片下方「查看参考答案」里，点开对照。建议先自己补完四个 TODO，卡住了再对照差别。';
         }
         if (/默认插槽|后备|slot|空位/.test(t)) {
-            return '默认插槽：外壳里写 <slot>暂无取件信息</slot>，父组件直接写在组件标签中间的内容会填进这个空位；没人填时显示 slot 标签中间的后备文字。';
+            return '默认插槽：弹窗外壳里写 <slot>暂无内容</slot>，父组件直接写在 notice-dialog 标签中间的内容会填进这个空位；没人填时显示 slot 标签中间的后备文字。';
         }
-        if (/具名|#header|#footer|name=|头部|底部/.test(t)) {
-            return '具名插槽：外壳头部写 <slot name="header">、底部写 <slot name="footer">；父组件用 <template #header> 和 <template #footer> 把内容送到对应位置。直接写在标签中间的内容只会进默认插槽。';
+        if (/具名|#header|#footer|name=|头部|底部|标题/.test(t)) {
+            return '具名插槽：外壳头部写 <slot name="header">、底部写 <slot name="footer">；父组件用 <template #header> 放标题和「未读」标记、用 <template #footer> 放「稍后再说」「去完成」按钮。直接写在标签中间的内容只会进默认插槽。';
         }
         if (/不显示|空白|后备|没出现/.test(t)) {
-            return '页面显示「快递柜取件卡」「暂无取件信息」「暂无操作」这些后备文字，说明父组件内容没送到对应插槽：检查 #header / #footer 的名字和子组件 slot 的 name 是否一致，默认内容是否直接写在标签中间。';
+            return '页面显示「通知」「暂无内容」「暂无操作」这些后备文字，说明父组件内容没送到对应插槽：检查 #header / #footer 的名字和子组件 slot 的 name 是否一致，默认内容是否直接写在标签中间。';
         }
-        if (/按钮|open|点击|没反应/.test(t)) {
-            return '底部按钮要写在 <template #footer> 里，并且带上 @click="openLocker"；点完提示行会变成「A-12 格口已打开，请取走包裹」。';
+        if (/按钮|later|go|点击|没反应/.test(t)) {
+            return '底部两个按钮要写在 <template #footer> 里，分别带 @click="later" 和 @click="go"；点完提示行会变成「已设置稍后提醒」「正在前往作业页面」。';
         }
         return '四步：外壳写 header 具名插槽 → 中间写默认插槽 → 底部写 footer 具名插槽 → 父组件用 #header / 默认内容 / #footer 填进去。你现在卡在哪一步？';
     }
@@ -806,13 +806,13 @@ function extendRuleReply(message, sectionId, extendNo) {
 function buildSystemPrompt(moduleNo, hintLevel, codeA, codeB, lastResult, sectionId) {
     if (sectionId === 'p4-6') {
         const metas = {
-            1: { title: '把内容塞进卡片外壳', goal: '给外壳组件留默认插槽和后备内容；父组件往 waybill-shell 标签中间写内容，空卡显示后备文字', point: "子组件 .shell-body 里写 <slot>暂无运单内容</slot>；注册 waybill-shell；父组件第一张卡标签中间写三行内容" },
-            2: { title: '头部和底部各归各位', goal: '外壳头部和底部分别留具名插槽，父组件用 #header 和 #footer 把内容送到对应位置，点击按钮有反馈', point: '子组件 <slot name="header"> / <slot name="footer">；父组件 <template #header> / <template #footer>，按钮 @click="printIt" / @click="notifyIt"' },
-            3: { title: '作用域插槽：操作区由父组件决定', goal: '子组件把每行 item 通过插槽属性传给父组件，父组件按 item.status 决定显示「确认签收」按钮还是「已完成」标签', point: '子组件 <slot name="actions" :item="item">；父组件 <template #actions="{ item }"> 加 v-if / v-else' }
+            1: { title: '弹窗里装进不同内容', goal: '给弹窗外壳留默认插槽和后备内容；父组件往 base-modal 标签中间写确认删除的提示和按钮，空弹窗显示后备文字', point: "子组件 .modal-body 里写 <slot>暂无内容</slot>；注册 base-modal；父组件「确认删除」弹窗标签中间写提示段落和取消/删除按钮" },
+            2: { title: '标题栏和按钮区各归各位', goal: '弹窗标题栏和底部分别留具名插槽，父组件用 #header 和 #footer 把内容送到对应位置，点击按钮有反馈', point: '子组件 <slot name="header"> / <slot name="footer">；父组件 <template #header> / <template #footer>，按钮 @click="doLogin" / @click="cancel"' },
+            3: { title: '作用域插槽：列表操作区由父组件决定', goal: '任务列表组件把每行 item 通过插槽属性传给父组件，父组件按 item.status 决定显示「继续学习」按钮还是「已完成」标签', point: '子组件 <slot name="actions" :item="item">；父组件 <template #actions="{ item }"> 加 v-if / v-else' }
         };
         const m = metas[moduleNo] || metas[1];
         return [
-            '你是"小智老师"，一位耐心、鼓励、说大白话的快递站老师傅，正在教学生 Vue 组件的插槽。',
+            '你是"小智老师"，一位耐心、鼓励、说大白话的编程教练，正在教学生 Vue 组件的插槽。',
             '当前第 ' + moduleNo + ' 关：' + m.title + '。本关目标：' + m.goal + '。通关要点：' + m.point + '。',
             '学生当前 TODO_A 的代码：' + (codeA || '（还没填）'),
             '学生当前 TODO_B 的代码：' + (codeB || '（还没填）'),
@@ -6296,7 +6296,7 @@ const EXTEND_SECTION_TITLES = {
     'p4-2': '组件切换 · 快递柜分区监控',
     'p4-3': '父向子传值 · 驿站取件码看板',
     'p4-4': '子向父通信 · 快递柜格口开柜',
-    'p4-6': '组件插槽 · 快递柜取件卡'
+    'p4-6': '组件插槽 · 课程通知弹窗'
 };
 
 const EXTEND_TRANSFER_LABELS = {

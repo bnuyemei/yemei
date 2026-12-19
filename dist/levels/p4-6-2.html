@@ -2,23 +2,24 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8" />
-    <title>第 2 关 · 头部和底部各归各位</title>
+    <title>第 2 关 · 标题栏和按钮区各归各位</title>
     <style>
         body { font-family: "Microsoft YaHei", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 14px; }
         .wrap { max-width: 480px; margin: 0 auto; }
         .panel { background: #fff; border: 1px solid #DFEDE8; border-radius: 10px; padding: 14px 16px; }
         .panel h3 { font-size: 12.5px; color: #3E8F83; letter-spacing: 1px; margin-bottom: 10px; }
-        .shell { background: #fff; border: 1px solid #DFEDE8; border-radius: 12px; overflow: hidden; }
-        .shell-head { padding: 10px 14px; background: #F3FAF7; border-bottom: 1px solid #DFEDE8; font-size: 12.5px; color: #3E8F83; font-weight: 700; }
-        .shell-head .no { font-weight: 400; color: #6B807B; }
-        .shell-body { padding: 12px 14px; }
-        .shell-body p { margin: 3px 0; font-size: 12.5px; color: #6B807B; }
-        .shell-body .name { font-size: 14px; font-weight: 700; color: #2F3F3B; }
-        .shell-body .show { color: #3E8F83; }
-        .shell-foot { padding: 10px 14px; border-top: 1px solid #EEF5F2; display: flex; gap: 8px; justify-content: flex-end; }
-        .act-btn { padding: 5px 12px; border: 1px solid #CFE3DD; background: #F5FAF8; color: #3E8F83; border-radius: 8px; font: inherit; font-size: 12px; cursor: pointer; }
-        .act-btn:hover { background: #E4F4EF; }
-        .act-btn.ghost { background: #fff; color: #6B807B; }
+        .modal-card { background: #fff; border: 1px solid #DFEDE8; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 14px rgba(63,120,110,.08); }
+        .modal-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: #F3FAF7; border-bottom: 1px solid #DFEDE8; min-height: 42px; }
+        .modal-head .title { font-size: 13px; font-weight: 700; color: #3E8F83; }
+        .modal-head .default-title { font-size: 13px; font-weight: 700; color: #3E8F83; }
+        .modal-close { font-size: 15px; color: #93A8A3; line-height: 1; }
+        .modal-body { padding: 14px 16px; }
+        .modal-body p { margin: 3px 0; font-size: 12.5px; color: #6B807B; }
+        .modal-body .msg { font-size: 13px; color: #3F4A4A; line-height: 1.7; }
+        .modal-foot { padding: 10px 14px; border-top: 1px solid #EEF5F2; display: flex; gap: 8px; justify-content: flex-end; }
+        .btn { padding: 5px 13px; border: 1px solid #CFE3DD; border-radius: 8px; font: inherit; font-size: 12px; cursor: pointer; background: #F5FAF8; color: #3E8F83; }
+        .btn.primary { background: #3E8F83; border-color: #3E8F83; color: #fff; }
+        .btn.ghost { background: #fff; color: #6B807B; }
         .notice { margin-top: 10px; padding: 8px 11px; background: #FBFEFD; border: 1px solid #DFEDE8; border-radius: 8px; font-size: 12px; color: #6B807B; }
         .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 8px; }
     </style>
@@ -26,30 +27,30 @@
 <body>
     <div class="wrap" id="app">
         <div class="panel">
-            <h3>寄件单 · 待派送</h3>
-            <waybill-shell>
-                <!-- TODO_C 用 <template #header> 定制头部：写 <span class="no">运单号 WX20261201001</span> -->
+            <h3>登录弹窗 · 标题和按钮都能换</h3>
+            <base-modal>
+                <!-- TODO_C 用 <template #header> 定制标题栏：写 <span class="title">账号登录</span>（保留右侧关闭按钮） -->
                 <!-- TODO_C_END -->
-                <p class="name">收件人：张明</p>
-                <p class="show">状态：待派送</p>
-                <!-- TODO_D 用 <template #footer> 定制底部操作区：放两个按钮 button.act-btn「打印面单」和 button.act-btn.ghost「通知取件」，点击分别调用 printIt 和 notifyIt -->
+                <p class="msg">请输入账号和密码后登录。</p>
+                <!-- TODO_D 用 <template #footer> 放两个按钮：<button class="btn primary" @click="doLogin">登录</button> 和 <button class="btn ghost" @click="cancel">取消</button> -->
                 <!-- TODO_D_END -->
-            </waybill-shell>
+            </base-modal>
             <p class="notice">{{ notice }}</p>
-            <p class="tip">头部和底部的位置由子组件的具名插槽决定，父组件用 #名字 往对应位置放内容。</p>
+            <p class="tip">标题栏和底部按钮区的位置由弹窗组件的具名插槽决定，父组件用 #名字 往对应位置放内容。</p>
         </div>
     </div>
 
-    <template id="shell-tpl">
-        <div class="shell">
-            <div class="shell-head">
-                <!-- TODO_A 写具名插槽占位：<slot name="header">运单卡片</slot> -->
+    <template id="modal-tpl">
+        <div class="modal-card">
+            <div class="modal-head">
+                <!-- TODO_A 写具名插槽占位：<slot name="header"><span class="default-title">提示</span></slot> -->
                 <!-- TODO_A_END -->
+                <span class="modal-close">×</span>
             </div>
-            <div class="shell-body">
-                <slot>暂无运单内容</slot>
+            <div class="modal-body">
+                <slot>暂无内容</slot>
             </div>
-            <div class="shell-foot">
+            <div class="modal-foot">
                 <!-- TODO_B 写具名插槽占位：<slot name="footer">暂无操作</slot> -->
                 <!-- TODO_B_END -->
             </div>
@@ -61,23 +62,23 @@
     <script>
         const { createApp, ref } = Vue;
 
-        const WaybillShell = {
-            template: '#shell-tpl'
+        const BaseModal = {
+            template: '#modal-tpl'
         };
 
         const app = createApp({
             setup() {
                 const notice = ref('还没有操作');
-                function printIt() {
-                    notice.value = '面单已发送到打印机';
+                function doLogin() {
+                    notice.value = '登录成功，欢迎回来';
                 }
-                function notifyIt() {
-                    notice.value = '已给收件人发送取件通知';
+                function cancel() {
+                    notice.value = '已取消登录';
                 }
-                return { notice: notice, printIt: printIt, notifyIt: notifyIt };
+                return { notice: notice, doLogin: doLogin, cancel: cancel };
             }
         });
-        app.component('waybill-shell', WaybillShell);
+        app.component('base-modal', BaseModal);
         app.mount("#app");
     </script>
 </body>

@@ -119,7 +119,7 @@
     }
     .extend-ans[data-locked="1"] summary { color: #93a8a3; }
 </style>
-  <script type="module" crossorigin src="/assets/extend-CkOIdeYa.js"></script>
+  <script type="module" crossorigin src="/assets/extend-qrbN1yuL.js"></script>
   <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-B5Qt9EMX.js">
   <link rel="modulepreload" crossorigin href="/assets/fab-drag-DYyxxy4e.js">
   <link rel="modulepreload" crossorigin href="/assets/runner-CJYZP7Cj.js">
@@ -589,46 +589,47 @@ function onInput(event) {
             </details>
         </article>
 
-        <!-- ============ 拓学 · 快递柜取件卡（组件插槽） ============ -->
+        <!-- ============ 拓学 · 课程通知弹窗（组件插槽） ============ -->
         <article class="extend-card" data-section="p4-6">
-            <img class="extend-preview" src="images/extend-p4-6-locker.svg?v=1" alt="快递柜取件卡效果预览">
+            <img class="extend-preview" src="images/extend-p4-6-dialog.svg?v=1" alt="课程通知弹窗效果预览">
 
-            <h3>拓学 · 快递柜取件卡<span class="lv">⭐⭐⭐</span></h3>
+            <h3>拓学 · 课程通知弹窗<span class="lv">⭐⭐⭐</span></h3>
             <p class="scene">
-                同一个快递柜取件卡外壳：头部显示格口号，中间显示取件码和收件人，底部放操作按钮。
-                素材里外壳组件、数据、按钮要调用的函数都写好了，你要做的就是把三个空位（插槽）留出来，
+                在线学习平台的通知弹窗：标题栏显示通知标题和「未读」标记，中间显示通知内容，底部放操作按钮。
+                素材里弹窗外壳组件、按钮要调用的函数都写好了，你要给外壳留出三个空位（插槽），
                 再由父组件把内容送进对应位置。
             </p>
             <ul class="extend-tasks">
-                <li data-n="①"><code>留出空位</code>：外壳头部写 <code>&lt;slot name="header"&gt;快递柜取件卡&lt;/slot&gt;</code>，中间写默认插槽 <code>&lt;slot&gt;暂无取件信息&lt;/slot&gt;</code>，底部写 <code>&lt;slot name="footer"&gt;暂无操作&lt;/slot&gt;</code></li>
-                <li data-n="②"><code>填头部</code>：父组件用 <code>&lt;template #header&gt;</code> 放 <code>&lt;span class="cell"&gt;格口 A-12&lt;/span&gt;</code></li>
-                <li data-n="③"><code>填中间</code>：直接写在 <code>&lt;locker-card&gt;</code> 标签中间，放取件码和收件人两段</li>
-                <li data-n="④"><code>填底部</code>：用 <code>&lt;template #footer&gt;</code> 放按钮 <code>&lt;button class="act-btn" @click="openLocker"&gt;开柜取件&lt;/button&gt;</code></li>
+                <li data-n="①"><code>留出空位</code>：外壳头部写 <code>&lt;slot name="header"&gt;通知&lt;/slot&gt;</code>，中间写默认插槽 <code>&lt;slot&gt;暂无内容&lt;/slot&gt;</code>，底部写 <code>&lt;slot name="footer"&gt;暂无操作&lt;/slot&gt;</code></li>
+                <li data-n="②"><code>填头部</code>：父组件用 <code>&lt;template #header&gt;</code> 放 <code>&lt;span class="title"&gt;📢 学习提醒&lt;/span&gt;</code> 和 <code>&lt;span class="badge"&gt;未读&lt;/span&gt;</code></li>
+                <li data-n="③"><code>填中间</code>：直接写在 <code>&lt;notice-dialog&gt;</code> 标签中间，放通知正文和截止时间</li>
+                <li data-n="④"><code>填底部</code>：用 <code>&lt;template #footer&gt;</code> 放「稍后再说」「去完成」两个按钮，分别 <code>@click="later"</code> / <code>@click="go"</code></li>
             </ul>
             <div class="extend-acts">
-                <a class="btn primary" href="materials/extend-p4-6-locker.html" download>下载素材</a>
+                <a class="btn primary" href="materials/extend-p4-6-dialog.html" download>下载素材</a>
             </div>
             <details class="extend-ans">
                 <summary>查看参考答案</summary>
-<pre>// ① 外壳组件模板里的三个空位
-&lt;div class="locker-head"&gt;&lt;slot name="header"&gt;快递柜取件卡&lt;/slot&gt;&lt;/div&gt;
-&lt;div class="locker-body"&gt;&lt;slot&gt;暂无取件信息&lt;/slot&gt;&lt;/div&gt;
-&lt;div class="locker-foot"&gt;&lt;slot name="footer"&gt;暂无操作&lt;/slot&gt;&lt;/div&gt;
+<pre>// ① 弹窗外壳模板里的三个空位
+&lt;div class="dialog-head"&gt;&lt;slot name="header"&gt;通知&lt;/slot&gt;&lt;/div&gt;
+&lt;div class="dialog-body"&gt;&lt;slot&gt;暂无内容&lt;/slot&gt;&lt;/div&gt;
+&lt;div class="dialog-foot"&gt;&lt;slot name="footer"&gt;暂无操作&lt;/slot&gt;&lt;/div&gt;
 
 // ②③④ 父组件往三个位置填内容
-&lt;locker-card&gt;
+&lt;notice-dialog&gt;
     &lt;template #header&gt;
-        &lt;span class="cell"&gt;格口 A-12&lt;/span&gt;
+        &lt;span class="title"&gt;📢 学习提醒&lt;/span&gt;
+        &lt;span class="badge"&gt;未读&lt;/span&gt;
     &lt;/template&gt;
-    &lt;p class="code"&gt;取件码：8842&lt;/p&gt;
-    &lt;p class="name"&gt;收件人：张明&lt;/p&gt;
+    &lt;p class="msg"&gt;你的《Vue 组件》练习还没提交，今天是截止日期。&lt;/p&gt;
+    &lt;p class="time"&gt;截止时间：今天 23:59&lt;/p&gt;
     &lt;template #footer&gt;
-        &lt;button class="act-btn" @click="openLocker"&gt;开柜取件&lt;/button&gt;
+        &lt;button class="btn ghost" @click="later"&gt;稍后再说&lt;/button&gt;
+        &lt;button class="btn primary" @click="go"&gt;去完成&lt;/button&gt;
     &lt;/template&gt;
-&lt;/locker-card&gt;</pre>
+&lt;/notice-dialog&gt;</pre>
             </details>
         </article>
-
     </div>
 
     <div class="extend-foot" id="extendFoot">

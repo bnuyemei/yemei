@@ -2,43 +2,47 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8" />
-    <title>第 1 关 · 把内容塞进卡片外壳</title>
+    <title>第 1 关 · 弹窗里装进不同内容</title>
     <style>
         body { font-family: "Microsoft YaHei", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 14px; }
         .wrap { max-width: 480px; margin: 0 auto; }
         .panel { background: #fff; border: 1px solid #DFEDE8; border-radius: 10px; padding: 14px 16px; }
         .panel h3 { font-size: 12.5px; color: #3E8F83; letter-spacing: 1px; margin-bottom: 10px; }
-        .cards { display: flex; flex-direction: column; gap: 10px; }
-        .shell { background: #fff; border: 1px solid #DFEDE8; border-radius: 12px; overflow: hidden; }
-        .shell-head { padding: 10px 14px; background: #F3FAF7; border-bottom: 1px solid #DFEDE8; font-size: 12.5px; color: #3E8F83; font-weight: 700; }
-        .shell-body { padding: 12px 14px; min-height: 56px; }
-        .shell-body p { margin: 3px 0; font-size: 12.5px; color: #6B807B; }
-        .shell-body .no { color: #93A8A3; font-size: 12px; }
-        .shell-body .name { font-size: 14px; font-weight: 700; color: #2F3F3B; }
-        .shell-body .show { color: #3E8F83; }
-        .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 10px; }
+        .modal-card { background: #fff; border: 1px solid #DFEDE8; border-radius: 12px; overflow: hidden; margin-bottom: 10px; box-shadow: 0 4px 14px rgba(63,120,110,.08); }
+        .modal-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: #F3FAF7; border-bottom: 1px solid #DFEDE8; }
+        .modal-title { font-size: 13px; font-weight: 700; color: #3E8F83; }
+        .modal-close { font-size: 15px; color: #93A8A3; line-height: 1; }
+        .modal-body { padding: 14px 16px; min-height: 46px; }
+        .modal-body p { margin: 3px 0; font-size: 12.5px; color: #6B807B; }
+        .modal-body .msg { font-size: 13px; color: #3F4A4A; line-height: 1.7; }
+        .actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
+        .btn { padding: 5px 13px; border: 1px solid #CFE3DD; border-radius: 8px; font: inherit; font-size: 12px; cursor: pointer; background: #F5FAF8; color: #3E8F83; }
+        .btn.ghost { background: #fff; color: #6B807B; }
+        .btn.danger { background: #FDEDEC; border-color: #F3C4C0; color: #C0504A; }
+        .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 4px; }
     </style>
 </head>
 <body>
     <div class="wrap" id="app">
         <div class="panel">
-            <h3>今日运单 · 同一个卡片外壳</h3>
-            <div class="cards">
-                <waybill-shell>
-                    <!-- TODO_B 在标签中间写三行内容：<p class="no">运单号 WX20261201001</p>、<p class="name">收件人：张明</p>、<p class="show">状态：待派送</p> -->
-                    <!-- TODO_B_END -->
-                </waybill-shell>
-                <waybill-shell></waybill-shell>
-            </div>
-            <p class="tip">第二张卡什么都没写：子组件里插槽的后备内容应该显示「暂无运单内容」。</p>
+            <h3>同一个弹窗外壳，装不同内容</h3>
+            <base-modal title="确认删除">
+                <!-- TODO_B 在标签中间写确认内容：<p class="msg">确定要删除这条记录吗？删除后无法恢复。</p>，下面 <div class="actions"> 里放两个按钮 <button class="btn ghost">取消</button> 和 <button class="btn danger">删除</button> -->
+                <!-- TODO_B_END -->
+            </base-modal>
+            <base-modal title="空弹窗"></base-modal>
+            <p class="tip">第二个弹窗什么都没写：组件里插槽的后备内容应该显示「暂无内容」。</p>
         </div>
     </div>
 
-    <template id="shell-tpl">
-        <div class="shell">
-            <div class="shell-head">运单卡片</div>
-            <div class="shell-body">
-                <!-- TODO_A 写默认插槽，并带后备内容「暂无运单内容」：<slot>暂无运单内容</slot> -->
+    <template id="modal-tpl">
+        <div class="modal-card">
+            <div class="modal-head">
+                <span class="modal-title">{{ title }}</span>
+                <span class="modal-close">×</span>
+            </div>
+            <div class="modal-body">
+                <!-- TODO_A 写默认插槽，并带后备内容「暂无内容」：<slot>暂无内容</slot> -->
                 <!-- TODO_A_END -->
             </div>
         </div>
@@ -49,17 +53,18 @@
     <script>
         const { createApp, ref } = Vue;
 
-        const WaybillShell = {
-            template: '#shell-tpl'
+        const BaseModal = {
+            template: '#modal-tpl',
+            props: ['title']
         };
 
         const app = createApp({
             setup() {
-                const cardCount = ref(2);
-                return { cardCount: cardCount };
+                const pageName = ref('弹窗示例');
+                return { pageName: pageName };
             }
         });
-        // TODO_C 全局注册组件 waybill-shell：app.component('waybill-shell', WaybillShell);
+        // TODO_C 全局注册组件 base-modal：app.component('base-modal', BaseModal);
         // TODO_C_END
         app.mount("#app");
     </script>
