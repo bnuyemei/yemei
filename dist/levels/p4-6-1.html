@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <title>第 1 关 · 把内容塞进卡片外壳</title>
+    <style>
+        body { font-family: "Microsoft YaHei", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 14px; }
+        .wrap { max-width: 480px; margin: 0 auto; }
+        .panel { background: #fff; border: 1px solid #DFEDE8; border-radius: 10px; padding: 14px 16px; }
+        .panel h3 { font-size: 12.5px; color: #3E8F83; letter-spacing: 1px; margin-bottom: 10px; }
+        .cards { display: flex; flex-direction: column; gap: 10px; }
+        .shell { background: #fff; border: 1px solid #DFEDE8; border-radius: 12px; overflow: hidden; }
+        .shell-head { padding: 10px 14px; background: #F3FAF7; border-bottom: 1px solid #DFEDE8; font-size: 12.5px; color: #3E8F83; font-weight: 700; }
+        .shell-body { padding: 12px 14px; min-height: 56px; }
+        .shell-body p { margin: 3px 0; font-size: 12.5px; color: #6B807B; }
+        .shell-body .no { color: #93A8A3; font-size: 12px; }
+        .shell-body .name { font-size: 14px; font-weight: 700; color: #2F3F3B; }
+        .shell-body .show { color: #3E8F83; }
+        .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <div class="wrap" id="app">
+        <div class="panel">
+            <h3>今日运单 · 同一个卡片外壳</h3>
+            <div class="cards">
+                <waybill-shell>
+                    <!-- TODO_B 在标签中间写三行内容：<p class="no">运单号 WX20261201001</p>、<p class="name">收件人：张明</p>、<p class="show">状态：待派送</p> -->
+                    <!-- TODO_B_END -->
+                </waybill-shell>
+                <waybill-shell></waybill-shell>
+            </div>
+            <p class="tip">第二张卡什么都没写：子组件里插槽的后备内容应该显示「暂无运单内容」。</p>
+        </div>
+    </div>
+
+    <template id="shell-tpl">
+        <div class="shell">
+            <div class="shell-head">运单卡片</div>
+            <div class="shell-body">
+                <!-- TODO_A 写默认插槽，并带后备内容「暂无运单内容」：<slot>暂无运单内容</slot> -->
+                <!-- TODO_A_END -->
+            </div>
+        </div>
+    </template>
+
+    <!-- vue.global.js 与本文件放在同一目录时，把路径改成 ./vue.global.js -->
+    <script src="../vue.global.js"></script>
+    <script>
+        const { createApp, ref } = Vue;
+
+        const WaybillShell = {
+            template: '#shell-tpl'
+        };
+
+        const app = createApp({
+            setup() {
+                const cardCount = ref(2);
+                return { cardCount: cardCount };
+            }
+        });
+        // TODO_C 全局注册组件 waybill-shell：app.component('waybill-shell', WaybillShell);
+        // TODO_C_END
+        app.mount("#app");
+    </script>
+</body>
+</html>

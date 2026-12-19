@@ -2719,5 +2719,128 @@ module.exports = {
                 explain: 'props 只读，属于父组件；子组件应该用 emit 把新值报给父组件（update:modelValue），让父组件自己改 remark。'
             }
         ]
+    },
+    'p4-6': {
+        title: '组件插槽',
+        topics: {
+            A: '插槽是什么与默认插槽',
+            B: '具名插槽',
+            C: '作用域插槽'
+        },
+        questions: [
+            /* ---------- A 插槽是什么与默认插槽 ---------- */
+            {
+                id: 'A1', topic: 'A',
+                stem: '同一个运单卡片外壳组件，要在里面放不同的运单内容，最合适的写法是？',
+                options: [
+                    '给外壳组件加很多 props，把每一行内容都当字符串传进去',
+                    '在外壳组件里放 <slot> 留出空位，父组件把内容写在组件标签中间送进空位',
+                    '把外壳的 HTML 样式在每个页面里复制一遍',
+                    '外壳组件里写死一张运单，别的地方不能改'
+                ],
+                answer: 1,
+                explain: '插槽解决的就是「外壳固定、内容变化」的问题：子组件负责框架和样式并留出 <slot> 空位，父组件把具体内容写在组件标签中间填进去。'
+            },
+            {
+                id: 'A2', topic: 'A',
+                stem: '子组件模板里写 <slot>暂无运单内容</slot>，父组件没有往这个组件里写任何内容，页面会显示什么？',
+                options: [
+                    '什么都不显示',
+                    '显示「暂无运单内容」——slot 标签中间的文字是后备内容',
+                    '显示「<slot>」这几个字符',
+                    '页面报错'
+                ],
+                answer: 1,
+                explain: 'slot 标签中间可以写后备内容：父组件没有提供内容时显示它；父组件提供了内容，后备内容会被替换掉。'
+            },
+            {
+                id: 'A3', topic: 'A',
+                stem: '父组件要给卡片外壳的默认插槽传内容，下面哪种写法正确？',
+                options: [
+                    '<waybill-shell :content="运单号" ></waybill-shell>',
+                    '<waybill-shell>这里写要显示的内容</waybill-shell>',
+                    '<waybill-shell slot="默认插槽"></waybill-shell>',
+                    '在子组件的 setup 里写 props.slot'
+                ],
+                answer: 1,
+                explain: '默认插槽的内容直接写在开始标签和结束标签之间；写在标签中间的内容会被渲染到子组件的 <slot> 位置。'
+            },
+
+            /* ---------- B 具名插槽 ---------- */
+            {
+                id: 'B1', topic: 'B',
+                stem: '子组件模板里写 <slot name="header">运单卡片</slot>，父组件要把内容送到这个位置，应该写？',
+                options: [
+                    '<template #header>...</template>',
+                    '<template name="header">...</template>',
+                    '<template slot-header>...</template>',
+                    '<template v-for="header">...</template>'
+                ],
+                answer: 0,
+                explain: '父组件用 <template #header>（# 是 v-slot: 的简写）把内容送到子组件 name="header" 的具名插槽里。'
+            },
+            {
+                id: 'B2', topic: 'B',
+                stem: '子组件外壳里只有两个插槽：<slot name="header"> 和 <slot name="footer">。父组件把一段内容直接写在组件标签中间，没有用 template 包起来，会出现什么情况？',
+                options: [
+                    '内容会自动出现在 header 插槽里',
+                    '内容会替换 footer 插槽里的默认文字',
+                    '没有默认插槽可接收，这段内容不会显示在任何位置',
+                    '页面会报语法错误打不开'
+                ],
+                answer: 2,
+                explain: '具名插槽要配 <template #名字> 才会送到对应位置；直接写在组件标签中间的内容只会去默认插槽，外壳里没有默认插槽就不会显示。'
+            },
+            {
+                id: 'B3', topic: 'B',
+                stem: '一张运单卡片的头部要放运单号，中间放收件人和状态，底部放操作按钮。外壳组件里合理的插槽安排是？',
+                options: [
+                    '只在中间放一个默认插槽，头部底部都写死',
+                    '头部放 <slot name="header">，中间放默认插槽，底部放 <slot name="footer">',
+                    '三个位置都叫 <slot name="item">',
+                    '头部和底部用 props，中间用插槽'
+                ],
+                answer: 1,
+                explain: '具名插槽就是给不同位置起名字：头部 name="header"、底部 name="footer"，中间没起名字的默认插槽放正文内容；父组件用 #header / #footer 分别送到对应位置。'
+            },
+
+            /* ---------- C 作用域插槽 ---------- */
+            {
+                id: 'C1', topic: 'C',
+                stem: '两张运单的数据在子组件里，父组件想让操作区按每张运单的 status 显示不同内容。子组件插槽应该怎么写？',
+                options: [
+                    '<slot name="actions"></slot>',
+                    '<slot name="actions" :item="item">未配置操作</slot>',
+                    '<slot name="item" v-if="item.status"></slot>',
+                    '<slot name="actions">{{ item.status }}</slot>'
+                ],
+                answer: 1,
+                explain: '数据在子组件里时，子组件把当前行数据用插槽属性传出去：<slot name="actions" :item="item">；父组件通过这个属性拿到 item，才能按 item.status 决定怎么显示。'
+            },
+            {
+                id: 'C2', topic: 'C',
+                stem: '子组件写 <slot name="actions" :item="item">，父组件要使用这个插槽并拿到 item，正确写法是？',
+                options: [
+                    '<template #actions="item">...</template>，然后在里面用 item',
+                    '<template #actions="{ item }">...</template>，然后在里面用 item',
+                    '<template #item="{ actions }">...</template>',
+                    '<template v-slot:actions :item>...</template>'
+                ],
+                answer: 1,
+                explain: '父组件用 #actions="{ item }" 解构插槽属性（也可以写成 #actions="slotProps" 再用 slotProps.item）；:item="item" 传出的名字是 item，父组件要用同名接住。'
+            },
+            {
+                id: 'C3', topic: 'C',
+                stem: '页面里两张运单，第一张待签收、第二张已签收。父组件用 <template #actions="{ item }"> 按 item.status 显示：待签收显示「确认签收」按钮，已签收显示「已完成」标签。渲染结果应该是？',
+                options: [
+                    '两张都显示「确认签收」按钮',
+                    '第一张显示「已完成」标签，第二张显示「确认签收」按钮',
+                    '第一张显示「确认签收」按钮，第二张显示「已完成」标签',
+                    '两张都不显示，因为父组件拿不到 status'
+                ],
+                answer: 2,
+                explain: '父组件通过插槽接住每一行的 item，用 v-if / v-else 按 item.status 判断：待签收显示按钮，已签收显示标签，所以两张行显示不同内容。'
+            }
+        ]
     }
 };

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>目标效果 · 第2关：头部和底部各归各位</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            background: linear-gradient(135deg, #eef3fb 0%, #f7f9fc 100%);
+            padding: 20px 14px;
+            color: #2c3e50;
+        }
+        #app { max-width: 460px; margin: 0 auto; }
+        .panel {
+            background: #fff; border: 1px solid #e2e9f0; border-radius: 12px;
+            padding: 16px 18px; box-shadow: 0 2px 8px rgba(79, 134, 247, .06);
+        }
+        .panel h3 { font-size: 13px; color: #4f86f7; letter-spacing: 1px; margin-bottom: 10px; font-weight: 700; }
+        .badge {
+            display: inline-block; font-size: 11px; color: #2ea86a; background: #eaf8f0;
+            border: 1px solid #c9ecda; border-radius: 10px; padding: 1px 8px; margin-bottom: 8px;
+        }
+        .shell { background: #fff; border: 1px solid #DFEDE8; border-radius: 12px; overflow: hidden; }
+        .shell-head { padding: 10px 14px; background: #F3FAF7; border-bottom: 1px solid #DFEDE8; font-size: 12.5px; color: #3E8F83; font-weight: 700; }
+        .shell-head .no { font-weight: 400; color: #6B807B; }
+        .shell-body { padding: 12px 14px; }
+        .shell-body p { margin: 3px 0; font-size: 12.5px; color: #6B807B; }
+        .shell-body .name { font-size: 14px; font-weight: 700; color: #2F3F3B; }
+        .shell-body .show { color: #3E8F83; }
+        .shell-foot { padding: 10px 14px; border-top: 1px solid #EEF5F2; display: flex; gap: 8px; justify-content: flex-end; }
+        .act-btn { padding: 5px 12px; border: 1px solid #CFE3DD; background: #F5FAF8; color: #3E8F83; border-radius: 8px; font: inherit; font-size: 12px; cursor: pointer; }
+        .act-btn.ghost { background: #fff; color: #6B807B; }
+        .notice { margin-top: 10px; padding: 8px 11px; background: #FBFEFD; border: 1px solid #DFEDE8; border-radius: 8px; font-size: 12px; color: #6B807B; }
+        .tip { font-size: 12.5px; color: #8a95a5; line-height: 1.8; margin-top: 8px; }
+    </style>
+</head>
+<body>
+<div id="app">
+    <div class="panel">
+        <span class="badge">目标效果</span>
+        <h3>第2关 · 头部和底部各归各位</h3>
+        <waybill-shell>
+            <template #header>
+                <span class="no">运单号 WX20261201001</span>
+            </template>
+            <p class="name">收件人：张明</p>
+            <p class="show">状态：待派送</p>
+            <template #footer>
+                <button class="act-btn" @click="printIt">打印面单</button>
+                <button class="act-btn ghost" @click="notifyIt">通知取件</button>
+            </template>
+        </waybill-shell>
+        <p class="notice">{{ notice }}</p>
+        <p class="tip">头部用 #header、底部用 #footer 分别送到外壳里的具名插槽。</p>
+    </div>
+</div>
+
+<template id="shell-tpl">
+    <div class="shell">
+        <div class="shell-head">
+            <slot name="header">运单卡片</slot>
+        </div>
+        <div class="shell-body">
+            <slot>暂无运单内容</slot>
+        </div>
+        <div class="shell-foot">
+            <slot name="footer">暂无操作</slot>
+        </div>
+    </div>
+</template>
+
+<script src="../vue.global.js"></script>
+<script>
+const { createApp, ref } = Vue;
+
+const WaybillShell = {
+    template: '#shell-tpl'
+};
+
+const app = createApp({
+    setup() {
+        const notice = ref('还没有操作');
+        function printIt() {
+            notice.value = '面单已发送到打印机';
+        }
+        function notifyIt() {
+            notice.value = '已给收件人发送取件通知';
+        }
+        return { notice: notice, printIt: printIt, notifyIt: notifyIt };
+    }
+});
+app.component('waybill-shell', WaybillShell);
+app.mount("#app");
+</script>
+</body>
+</html>

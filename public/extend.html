@@ -585,6 +585,46 @@ function onInput(event) {
             </details>
         </article>
 
+        <!-- ============ 拓学 · 快递柜取件卡（组件插槽） ============ -->
+        <article class="extend-card" data-section="p4-6">
+            <img class="extend-preview" src="images/extend-p4-6-locker.svg?v=1" alt="快递柜取件卡效果预览">
+
+            <h3>拓学 · 快递柜取件卡<span class="lv">⭐⭐⭐</span></h3>
+            <p class="scene">
+                同一个快递柜取件卡外壳：头部显示格口号，中间显示取件码和收件人，底部放操作按钮。
+                素材里外壳组件、数据、按钮要调用的函数都写好了，你要做的就是把三个空位（插槽）留出来，
+                再由父组件把内容送进对应位置。
+            </p>
+            <ul class="extend-tasks">
+                <li data-n="①"><code>留出空位</code>：外壳头部写 <code>&lt;slot name="header"&gt;快递柜取件卡&lt;/slot&gt;</code>，中间写默认插槽 <code>&lt;slot&gt;暂无取件信息&lt;/slot&gt;</code>，底部写 <code>&lt;slot name="footer"&gt;暂无操作&lt;/slot&gt;</code></li>
+                <li data-n="②"><code>填头部</code>：父组件用 <code>&lt;template #header&gt;</code> 放 <code>&lt;span class="cell"&gt;格口 A-12&lt;/span&gt;</code></li>
+                <li data-n="③"><code>填中间</code>：直接写在 <code>&lt;locker-card&gt;</code> 标签中间，放取件码和收件人两段</li>
+                <li data-n="④"><code>填底部</code>：用 <code>&lt;template #footer&gt;</code> 放按钮 <code>&lt;button class="act-btn" @click="openLocker"&gt;开柜取件&lt;/button&gt;</code></li>
+            </ul>
+            <div class="extend-acts">
+                <a class="btn primary" href="materials/extend-p4-6-locker.html" download>下载素材</a>
+            </div>
+            <details class="extend-ans">
+                <summary>查看参考答案</summary>
+<pre>// ① 外壳组件模板里的三个空位
+&lt;div class="locker-head"&gt;&lt;slot name="header"&gt;快递柜取件卡&lt;/slot&gt;&lt;/div&gt;
+&lt;div class="locker-body"&gt;&lt;slot&gt;暂无取件信息&lt;/slot&gt;&lt;/div&gt;
+&lt;div class="locker-foot"&gt;&lt;slot name="footer"&gt;暂无操作&lt;/slot&gt;&lt;/div&gt;
+
+// ②③④ 父组件往三个位置填内容
+&lt;locker-card&gt;
+    &lt;template #header&gt;
+        &lt;span class="cell"&gt;格口 A-12&lt;/span&gt;
+    &lt;/template&gt;
+    &lt;p class="code"&gt;取件码：8842&lt;/p&gt;
+    &lt;p class="name"&gt;收件人：张明&lt;/p&gt;
+    &lt;template #footer&gt;
+        &lt;button class="act-btn" @click="openLocker"&gt;开柜取件&lt;/button&gt;
+    &lt;/template&gt;
+&lt;/locker-card&gt;</pre>
+            </details>
+        </article>
+
     </div>
 
     <div class="extend-foot" id="extendFoot">
@@ -756,13 +796,30 @@ function onInput(event) {
                     '③ 清空第一件，第二件仍保留、计数变回 1。';
                 var draft45 = document.getElementById('coachDraft');
                 if (draft45) draft45.placeholder = '有疑问随时问，例如：v-model 背后做了什么？';
+            } else if (SECTION_ID === 'p4-6') {
+                pageTitle.textContent = '拓学 · 组件插槽 · 课后拓展任务';
+                brandTitle.innerHTML = '组件插槽 · 课后拓展任务<small>一个进阶任务，做快递柜取件卡</small>';
+                lead.innerHTML =
+                    '本模块是<b>课后拓展</b>。任务建立在助训的运单卡片插槽上，' +
+                    '素材里取件卡外壳组件、数据、按钮函数都已经写好并可以运行。' +
+                    '你要做四件事：给外壳留出头部具名插槽、默认插槽、底部具名插槽；' +
+                    '父组件用 <code>#header</code> / 默认内容 / <code>#footer</code> 把内容送到对应位置。' +
+                    '三处内容都出现在正确位置、点「开柜取件」提示行有反馈，就算通关。';
+                var foot46 = document.getElementById('extendFoot');
+                if (foot46) foot46.innerHTML =
+                    '<b>提交前自查三件事：</b>' +
+                    '① 卡片头部显示「格口 A-12」，不是默认的「快递柜取件卡」；' +
+                    '② 中间显示取件码 8842 和收件人张明；' +
+                    '③ 底部只有「开柜取件」按钮，点了提示行显示「A-12 格口已打开」。';
+                var draft46 = document.getElementById('coachDraft');
+                if (draft46) draft46.placeholder = '有疑问随时问，例如：默认插槽和具名插槽区别是什么？';
             } else {
                 /* p3-1 默认文案 */
                 pageTitle.textContent = '拓学 · 计算属性 · 课后拓展任务';
             }
 
             /* 单个任务的 section：提示语里不要再说"两个任务" */
-            if (SECTION_ID === 'p3-3' || SECTION_ID === 'p4-1' || SECTION_ID === 'p4-2' || SECTION_ID === 'p4-3' || SECTION_ID === 'p4-4' || SECTION_ID === 'p4-5') {
+            if (SECTION_ID === 'p3-3' || SECTION_ID === 'p4-1' || SECTION_ID === 'p4-2' || SECTION_ID === 'p4-3' || SECTION_ID === 'p4-4' || SECTION_ID === 'p4-5' || SECTION_ID === 'p4-6') {
                 var hintText = document.querySelector('.hint-text');
                 if (hintText) hintText.textContent = '拓学任务不知道从哪下手？点右下角问我，我带你一步一步改。';
             }
@@ -948,6 +1005,33 @@ function onInput(event) {
                     ]
                 }
             },
+            'p4-6': {
+                1: {
+                    tag: '拓学 · 快递柜取件卡',
+                    steps: [
+                        {
+                            title: '看清目标',
+                            text: '打开素材：取件卡外壳（头部、中间、底部）已经由 locker-card 组件搭好，但页面里空空的，父组件写的内容也没有显示——因为外壳里还没留插槽，父组件也还没把内容送到对应位置。这一题和助训的运单卡片外壳是同一条路：子组件留空位，父组件填内容。',
+                            pit: '先分清三个位置：头部（格口号）、中间（取件码、收件人）、底部（开柜按钮）。'
+                        },
+                        {
+                            title: '外壳里留出三个空位',
+                            text: 'TODO ① 头部写 <slot name="header">快递柜取件卡</slot>；TODO ② 中间写默认插槽 <slot>暂无取件信息</slot>；TODO ③ 底部写 <slot name="footer">暂无操作</slot>。slot 标签中间的文字是没人填时的后备内容。',
+                            pit: '具名插槽的 name 要一字不差写成 header / footer；中间那个不给名字，它才是默认插槽。'
+                        },
+                        {
+                            title: '父组件把内容送进对应位置',
+                            text: 'TODO ④ 用 <template #header> 放 <span class="cell">格口 A-12</span>；取件码和收件人两段直接写在 <locker-card> 标签中间，会进默认插槽；再用 <template #footer> 放按钮 <button class="act-btn" @click="openLocker">开柜取件</button>。',
+                            pit: '直接写在组件标签中间的内容只进默认插槽，不会自动跑到 header 或 footer；别忘了按钮上的 @click="openLocker"。'
+                        },
+                        {
+                            title: '刷新自测',
+                            text: '保存刷新：头部应该显示格口 A-12（不是默认的快递柜取件卡），中间显示取件码 8842 和收件人张明，底部是「开柜取件」按钮；点按钮，提示行变成「A-12 格口已打开，请取走包裹」。',
+                            pit: '如果看到「快递柜取件卡」「暂无取件信息」「暂无操作」这些后备文字，说明对应的父组件内容没送到正确的插槽。'
+                        }
+                    ]
+                }
+            },
             'p4-5': {
                 1: {
                     tag: '拓学 · 驿站投递备注卡',
@@ -1084,7 +1168,8 @@ function onInput(event) {
                 'p4-2': { max: 1, names: { 1: '拓学 · 快递柜分区监控' } },
                 'p4-3': { max: 1, names: { 1: '拓学 · 驿站取件码看板' } },
                 'p4-4': { max: 1, names: { 1: '拓学 · 快递柜格口开柜' } },
-                'p4-5': { max: 1, names: { 1: '拓学 · 驿站投递备注卡' } }
+                'p4-5': { max: 1, names: { 1: '拓学 · 驿站投递备注卡' } },
+                'p4-6': { max: 1, names: { 1: '拓学 · 快递柜取件卡' } }
             }[SECTION_ID] || { max: 2, names: { 1: '拓学一 · 体积重', 2: '拓学二 · 智能识别' } };
             var names = conf.names;
             var max = conf.max;
@@ -1181,7 +1266,7 @@ function onInput(event) {
         function greet() {
             if (state.booted) return;
             state.booted = true;
-            var bizMap = { 'p3-3': '生命周期', 'p4-1': '组件注册', 'p4-2': '组件切换', 'p4-3': '父向子传值', 'p4-4': '子向父通信', 'p4-5': '双向通信' };
+            var bizMap = { 'p3-3': '生命周期', 'p4-1': '组件注册', 'p4-2': '组件切换', 'p4-3': '父向子传值', 'p4-4': '子向父通信', 'p4-5': '双向通信', 'p4-6': '组件插槽' };
             var biz = bizMap[SECTION_ID] || '计算属性';
             coachSay('同学你好，我是小智老师。这里是「' + biz + '」的答疑间：点下面的序号听单步讲解，或点「演示 4 步」连播；想问什么直接打字。');
         }

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="340" viewBox="0 0 560 340" font-family="Microsoft YaHei, PingFang SC, sans-serif">
+  <defs>
+    <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E6F7F0"/>
+      <stop offset="100%" stop-color="#F5FCF9"/>
+    </linearGradient>
+    <filter id="sh2" x="-8%" y="-8%" width="116%" height="126%">
+      <feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#2F8578" flood-opacity="0.14"/>
+    </filter>
+  </defs>
+  <rect width="560" height="340" rx="16" fill="url(#bg2)"/>
+  <rect x="50" y="36" width="460" height="244" rx="14" fill="#FFFFFF" stroke="#BFE6D6" filter="url(#sh2)"/>
+  <text x="72" y="66" font-size="15" font-weight="700" fill="#2F8578">通用运单卡片外壳（只写一次）</text>
+  <rect x="72" y="82" width="416" height="44" rx="9" fill="#F2FBF7" stroke="#62CBA4" stroke-dasharray="6 4"/>
+  <text x="88" y="109" font-size="12.5" fill="#1F6E60">具名插槽 name="header"　←　父组件用 #header 送进来的内容</text>
+  <rect x="72" y="136" width="416" height="72" rx="9" fill="#FBFEFD" stroke="#62CBA4" stroke-dasharray="6 4"/>
+  <text x="88" y="166" font-size="12.5" fill="#1F6E60">默认插槽 &lt;slot&gt;　←　父组件直接写在组件标签中间的内容</text>
+  <text x="88" y="191" font-size="12.5" fill="#8A9AA6">运单号 / 收件人 / 状态……不同运单填不同的内容</text>
+  <rect x="72" y="218" width="416" height="44" rx="9" fill="#F2FBF7" stroke="#62CBA4" stroke-dasharray="6 4"/>
+  <text x="88" y="245" font-size="12.5" fill="#1F6E60">具名插槽 name="footer"　←　父组件用 #footer 送进来的操作按钮</text>
+  <text x="280" y="316" text-anchor="middle" font-size="13" fill="#3F9585">空位叫「插槽」：外壳组件留空，父组件放什么，空位里就显示什么</text>
+</svg>

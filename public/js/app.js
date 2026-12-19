@@ -71,6 +71,16 @@
             component: true,
             forceChallenge: true,
             forceChallengeNote: '必须使用闯关模式：先打通子→父回传，再补父→子刷新，最后做到列表各自绑定。'
+        },
+        'p4-6': {
+            name: '组件插槽',
+            biz: '运单卡片操作区定制',
+            propLabel: '本关要写的代码',
+            propTip: '（默认插槽 / 具名插槽 #header #footer / 作用域插槽 #actions="{ item }"）',
+            todoLabel: '插槽代码',
+            component: true,
+            forceChallenge: true,
+            forceChallengeNote: '必须使用闯关模式：先学默认插槽留空位，再学具名插槽各归各位，最后用作用域插槽把数据交给父组件决定显示。'
         }
     };
     const SECTION_UI_CUR = SECTION_UI[SECTION_ID] || SECTION_UI['p3-1'];

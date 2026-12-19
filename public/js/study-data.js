@@ -2272,3 +2272,309 @@ window.STUDY_SECTIONS['p4-5'] = {
         }
     ]
 };
+
+/* ==================== p4-6 组件插槽 · 技能学习 ====================
+ * 案例：运单卡片外壳组件 + 父组件往插槽里填内容。
+ * 技能1：默认插槽与具名插槽；技能2：作用域插槽。
+ */
+function studyP46Style() {
+    return [
+        '*{margin:0;padding:0;box-sizing:border-box}',
+        'body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:linear-gradient(135deg,#eaf7f2 0%,#f7fcfa 100%);display:flex;justify-content:center;padding:24px 12px;color:#3f4a4a}',
+        '#app{width:100%;max-width:400px;display:flex;flex-direction:column;gap:10px}',
+        'h1{font-size:19px;text-align:center}',
+        '.sub{font-size:12px;text-align:center;color:#93a8a3;margin:-4px 0 4px}',
+        '.shell{background:#fff;border:1px solid #DFEDE8;border-radius:12px;overflow:hidden}',
+        '.shell-head{padding:10px 14px;background:#F3FAF7;border-bottom:1px solid #DFEDE8;font-size:12.5px;color:#3E8F83;font-weight:700}',
+        '.shell-head .no{font-weight:400;color:#6b807b}',
+        '.shell-body{padding:12px 14px}',
+        '.shell-body p{margin:3px 0;font-size:12.5px;color:#6b807b}',
+        '.shell-body .name{font-size:14px;font-weight:700;color:#2F3F3B}',
+        '.shell-body .show{color:#3E8F83}',
+        '.shell-foot{padding:10px 14px;border-top:1px solid #EEF5F2;display:flex;gap:8px;justify-content:flex-end}',
+        '.act-btn{padding:5px 12px;border:1px solid #CFE3DD;background:#F5FAF8;color:#3E8F83;border-radius:8px;font:inherit;font-size:12px;cursor:pointer}',
+        '.act-btn.ghost{background:#fff;color:#6b807b}',
+        '.notice{margin-top:2px;padding:8px 11px;background:#fff;border:1px solid #DFEDE8;border-radius:8px;font-size:12px;color:#6b807b}',
+        '.list{display:flex;flex-direction:column;gap:10px}',
+        '.row{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:1px solid #DFEDE8;border-radius:10px;padding:11px 13px}',
+        '.row-main p{margin:2px 0}',
+        '.row-main .no{font-size:12px;color:#93a8a3}',
+        '.row-main .name{font-size:13.5px;font-weight:700;color:#2F3F3B}',
+        '.row-actions{flex:0 0 auto;display:flex;align-items:center;gap:6px}',
+        '.done-tag{padding:4px 10px;border-radius:999px;background:#E4F4EF;color:#2F7D6E;font-size:11.5px;font-weight:700}'
+    ].join('\n');
+}
+
+function p46Page(title, body, script, extra) {
+    return [
+        '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">',
+        '<title>' + title + '</title>',
+        '<style>' + studyP46Style() + '</style></head><body>',
+        '<div id="app">',
+        body,
+        '</div>',
+        extra || '',
+        '<script src="vue.global.js"></script>',
+        '<script>',
+        script,
+        '</script>',
+        '</body></html>'
+    ].join('\n');
+}
+
+function buildP46Demo() {
+    const body = [
+        '  <h1>寄件单 · 待派送</h1>',
+        '  <p class="sub">外壳组件只写一次，头部/中间/底部由父组件填进插槽</p>',
+        '  <waybill-shell>',
+        '    <template #header>',
+        '      <span class="no">运单号 WX20261201001</span>',
+        '    </template>',
+        '    <p class="name">收件人：张明</p>',
+        '    <p class="show">状态：待派送</p>',
+        '    <template #footer>',
+        '      <button class="act-btn" @click="printIt">打印面单</button>',
+        '      <button class="act-btn ghost" @click="notifyIt">通知取件</button>',
+        '    </template>',
+        '  </waybill-shell>',
+        '  <p class="notice">{{ notice }}</p>'
+    ].join('\n');
+    const extra = [
+        '<template id="p46-shell-tpl">',
+        '  <div class="shell">',
+        '    <div class="shell-head"><slot name="header">运单卡片</slot></div>',
+        '    <div class="shell-body"><slot>暂无运单内容</slot></div>',
+        '    <div class="shell-foot"><slot name="footer">暂无操作</slot></div>',
+        '  </div>',
+        '</template>'
+    ].join('\n');
+    const script = [
+        'const { createApp, ref } = Vue;',
+        'const app = createApp({',
+        '  setup() {',
+        "    const notice = ref('还没有操作');",
+        '    function printIt() {',
+        "      notice.value = '面单已发送到打印机';",
+        '    }',
+        '    function notifyIt() {',
+        "      notice.value = '已给收件人发送取件通知';",
+        '    }',
+        '    return { notice: notice, printIt: printIt, notifyIt: notifyIt };',
+        '  }',
+        '});',
+        'const WaybillShell = {',
+        "  template: '#p46-shell-tpl'",
+        '};',
+        "app.component('waybill-shell', WaybillShell);",
+        'app.mount("#app");'
+    ].join('\n');
+    return p46Page('运单卡片插槽', body, script, extra);
+}
+
+function buildP46ListDemo() {
+    const body = [
+        '  <h1>签收工作台</h1>',
+        '  <p class="sub">子组件把 item 从插槽传出来，父组件决定操作区怎么显示</p>',
+        '  <waybill-list>',
+        '    <template #actions="{ item }">',
+        '      <button class="act-btn" v-if="item.status === \'待签收\'">确认签收</button>',
+        '      <span class="done-tag" v-else>已完成</span>',
+        '    </template>',
+        '  </waybill-list>'
+    ].join('\n');
+    const extra = [
+        '<template id="p46-list-tpl">',
+        '  <div class="list">',
+        '    <div class="row" v-for="item in waybills" :key="item.no">',
+        '      <div class="row-main">',
+        '        <p class="no">运单号 {{ item.no }}</p>',
+        '        <p class="name">收件人 {{ item.name }}</p>',
+        '      </div>',
+        '      <div class="row-actions">',
+        '        <slot name="actions" :item="item">未配置操作</slot>',
+        '      </div>',
+        '    </div>',
+        '  </div>',
+        '</template>'
+    ].join('\n');
+    const script = [
+        'const { createApp, ref } = Vue;',
+        'const WaybillList = {',
+        "  template: '#p46-list-tpl',",
+        '  setup() {',
+        '    const waybills = ref([',
+        "      { no: 'WX20261201001', name: '张明', status: '待签收' },",
+        "      { no: 'WX20261201002', name: '李娜', status: '已签收' }",
+        '    ]);',
+        '    return { waybills: waybills };',
+        '  }',
+        '};',
+        'const app = createApp({',
+        '  setup() {',
+        '    return {};',
+        '  }',
+        '});',
+        "app.component('waybill-list', WaybillList);",
+        'app.mount("#app");'
+    ].join('\n');
+    return p46Page('作用域插槽', body, script, extra);
+}
+
+window.STUDY_SECTIONS['p4-6'] = {
+    skills: [
+        {
+            id: 'p46-slot-basic',
+            name: '默认插槽与具名插槽',
+            desc: '把运单卡片外壳抽成组件，中间内容、头部、底部操作区由父组件填进插槽',
+            level: '重点',
+            script: {
+                fileTitle: 'index.html',
+                welcome: '这一节看插槽怎么用：把不变的外壳写进子组件，在需要变化的位置放 <slot> 占位；父组件把内容写在组件标签中间，就会填进插槽。给 slot 起名字（name="header" / name="footer"），父组件就能用 #名字 把内容送到指定位置。',
+                skeleton: {
+                    htmlTop: ['<div id="app">', '  <h1>寄件单 · 待派送</h1>', '  <p class="sub">外壳组件只写一次，头部/中间/底部由父组件填进插槽</p>'],
+                    htmlBottom: '  <p class="notice">{{ notice }}</p>\n</div>',
+                    jsTop: ['<script src="vue.global.js"></script>', '<script>', 'const { createApp, ref } = Vue;'],
+                    jsBottom: '</script>'
+                },
+                buildDemo: function () { return buildP46Demo(); },
+                runAfterStep: 3,
+                steps: [
+                    {
+                        title: '父组件：反馈提示和两个操作函数',
+                        intro: '头部和底部放什么由父组件决定；先把父组件的反馈状态和按钮要调用的函数写好。',
+                        lines: [
+                            { region: 'js', code: 'const app = createApp({', say: '从父组件开始。' },
+                            { region: 'js', code: '  setup() {', cls: 'i1', say: '' },
+                            { region: 'js', code: "    const notice = ref('还没有操作');", cls: 'i2', say: '准备一行提示，告诉用户刚才点了什么。' },
+                            { region: 'js', code: '    function printIt() {', cls: 'i2', say: '点「打印面单」要调用的函数。' },
+                            { region: 'js', code: "      notice.value = '面单已发送到打印机';", cls: 'i3', say: '' },
+                            { region: 'js', code: '    }', cls: 'i2', say: '' },
+                            { region: 'js', code: '    function notifyIt() {', cls: 'i2', say: '点「通知取件」要调用的函数。' },
+                            { region: 'js', code: "      notice.value = '已给收件人发送取件通知';", cls: 'i3', say: '' },
+                            { region: 'js', code: '    }', cls: 'i2', say: '' },
+                            { region: 'js', code: '    return { notice: notice, printIt: printIt, notifyIt: notifyIt };', cls: 'i2', say: '把状态和函数交给模板使用。' },
+                            { region: 'js', code: '  }', cls: 'i1', say: '' },
+                            { region: 'js', code: '});', say: '' }
+                        ],
+                        recap: ['notice 记录操作反馈', 'printIt / notifyIt 给底部按钮调用', '接下来把外壳抽成子组件'],
+                        outro: '父组件的函数好了。接下来写卡片外壳组件：固定框架 + 三个插槽。'
+                    },
+                    {
+                        title: '子组件：外壳框架 + 默认插槽 + 具名插槽',
+                        intro: '<slot> 是空位；<slot name="header"> 和 <slot name="footer"> 是起了名字的空位；slot 标签中间的文字是没人填时的后备内容。',
+                        lines: [
+                            { region: 'tpl', lang: 'html', code: '<template id="p46-shell-tpl">', say: '先写外壳模板。' },
+                            { region: 'tpl', lang: 'html', code: '  <div class="shell">', cls: 'i1', say: '' },
+                            { region: 'tpl', lang: 'html', code: '    <div class="shell-head"><slot name="header">运单卡片</slot></div>', cls: 'i2', ann: '具名插槽 header：头部内容由父组件决定，没填时显示「运单卡片」', say: '头部留一个具名插槽 name="header"，没人填时显示「运单卡片」。' },
+                            { region: 'tpl', lang: 'html', code: '    <div class="shell-body"><slot>暂无运单内容</slot></div>', cls: 'i2', ann: '默认插槽：父组件写在标签中间的内容会进这里，没填时显示后备文字', say: '中间留默认插槽，没人填时显示「暂无运单内容」。' },
+                            { region: 'tpl', lang: 'html', code: '    <div class="shell-foot"><slot name="footer">暂无操作</slot></div>', cls: 'i2', ann: '具名插槽 footer：底部操作区由父组件决定', say: '底部留具名插槽 name="footer"，没人填时显示「暂无操作」。' },
+                            { region: 'tpl', lang: 'html', code: '  </div>', cls: 'i1', say: '' },
+                            { region: 'tpl', lang: 'html', code: '</template>', say: '' },
+                            { region: 'js', code: 'const WaybillShell = {', say: '再写组件对象。' },
+                            { region: 'js', code: "  template: '#p46-shell-tpl'", cls: 'i1', say: '引用上面的外壳模板。' },
+                            { region: 'js', code: '};', say: '' },
+                            { region: 'js', code: "app.component('waybill-shell', WaybillShell);", cls: 'i1', say: '全局注册外壳组件。' }
+                        ],
+                        recap: ['外壳只写一次', '默认插槽放中间内容', '具名插槽 name="header" / name="footer" 放在对应位置', 'slot 中间文字是后备内容'],
+                        outro: '外壳组件好了。最后在父组件模板里，把内容用 #header、#footer 送进对应插槽。'
+                    },
+                    {
+                        title: '父组件模板：往三个插槽里填内容',
+                        intro: '<template #header> 里的内容会进 name="header" 的插槽；直接写在组件标签中间的内容会进默认插槽；<template #footer> 里的内容会进底部插槽。',
+                        lines: [
+                            { region: 'tags', lang: 'html', code: '  <waybill-shell>', say: '在父组件模板写外壳组件标签。' },
+                            { region: 'tags', lang: 'html', code: '    <template #header>', cls: 'i1', ann: '#header 对应子组件 name="header" 的插槽', say: '#header 把头部内容送到 header 插槽。' },
+                            { region: 'tags', lang: 'html', code: '      <span class="no">运单号 WX20261201001</span>', cls: 'i2', say: '头部放运单号。' },
+                            { region: 'tags', lang: 'html', code: '    </template>', cls: 'i1', say: '' },
+                            { region: 'tags', lang: 'html', code: '    <p class="name">收件人：张明</p>', cls: 'i1', ann: '直接写在标签中间：进默认插槽', say: '中间直接写收件人和状态，这些内容会进默认插槽。' },
+                            { region: 'tags', lang: 'html', code: '    <p class="show">状态：待派送</p>', cls: 'i1', say: '' },
+                            { region: 'tags', lang: 'html', code: '    <template #footer>', cls: 'i1', ann: '#footer 对应子组件 name="footer" 的插槽', say: '#footer 把底部按钮送到 footer 插槽。' },
+                            { region: 'tags', lang: 'html', code: '      <button class="act-btn" @click="printIt">打印面单</button>', cls: 'i2', say: '第一个按钮调用 printIt。' },
+                            { region: 'tags', lang: 'html', code: '      <button class="act-btn ghost" @click="notifyIt">通知取件</button>', cls: 'i2', say: '第二个按钮调用 notifyIt。' },
+                            { region: 'tags', lang: 'html', code: '    </template>', cls: 'i1', say: '' },
+                            { region: 'tags', lang: 'html', code: '  </waybill-shell>', say: '' },
+                            { region: 'js', code: 'app.mount("#app");', say: '挂载到页面上。' }
+                        ],
+                        recap: ['写在标签中间 → 默认插槽', '<template #header> → name="header" 插槽', '<template #footer> → name="footer" 插槽', '外壳只写一次，内容由使用外壳的父组件决定'],
+                        outro: '点「运行看看」：头部显示运单号，中间显示收件人和状态，底部两个按钮点了会更新提示行。整个卡片外壳只在子组件里写了一次。'
+                    }
+                ]
+            }
+        },
+        {
+            id: 'p46-slot-scoped',
+            name: '作用域插槽 · 操作区由父组件决定',
+            desc: '子组件把每一行的 item 用 :item 从插槽传出来，父组件按 status 决定显示按钮还是标签',
+            level: '难点',
+            script: {
+                fileTitle: 'index.html',
+                welcome: '上一节父组件往插槽里填固定的内容。这一节数据在子组件里（两张运单），但每行操作区长什么样由父组件决定：子组件用 <slot name="actions" :item="item"> 把当前运单从插槽传出来，父组件用 #actions="{ item }" 接住，再按 status 判断。',
+                skeleton: {
+                    htmlTop: ['<div id="app">', '  <h1>签收工作台</h1>', '  <p class="sub">子组件把 item 从插槽传出来，父组件决定操作区怎么显示</p>'],
+                    htmlBottom: '</div>',
+                    jsTop: ['<script src="vue.global.js"></script>', '<script>', 'const { createApp, ref } = Vue;'],
+                    jsBottom: '</script>'
+                },
+                buildDemo: function () { return buildP46ListDemo(); },
+                runAfterStep: 3,
+                steps: [
+                    {
+                        title: '子组件模板：v-for 列表 + 作用域插槽',
+                        intro: '每一行的操作区放一个具名插槽 actions，并用 :item="item" 把当前这一行的运单数据传给使用插槽的父组件。',
+                        lines: [
+                            { region: 'tpl', lang: 'html', code: '<template id="p46-list-tpl">', say: '先写列表组件的模板。' },
+                            { region: 'tpl', lang: 'html', code: '  <div class="list">', cls: 'i1', say: '' },
+                            { region: 'tpl', lang: 'html', code: '    <div class="row" v-for="item in waybills" :key="item.no">', cls: 'i2', say: '两张运单用 v-for 渲染成两行。' },
+                            { region: 'tpl', lang: 'html', code: '      <div class="row-main">', cls: 'i3', say: '' },
+                            { region: 'tpl', lang: 'html', code: '        <p class="no">运单号 {{ item.no }}</p>', cls: 'i4', say: '左边显示运单号和收件人。' },
+                            { region: 'tpl', lang: 'html', code: '        <p class="name">收件人 {{ item.name }}</p>', cls: 'i4', say: '' },
+                            { region: 'tpl', lang: 'html', code: '      </div>', cls: 'i3', say: '' },
+                            { region: 'tpl', lang: 'html', code: '      <div class="row-actions">', cls: 'i3', say: '右边是操作区，留一个具名作用域插槽。' },
+                            { region: 'tpl', lang: 'html', code: '        <slot name="actions" :item="item">未配置操作</slot>', cls: 'i4', ann: 'name="actions" 给插槽起名；:item="item" 把当前运单传给父组件', say: 'name="actions" 给插槽起名字；:item="item" 把当前这一行的运单传出去，父组件才拿得到 item；没人填时显示「未配置操作」。' },
+                            { region: 'tpl', lang: 'html', code: '      </div>', cls: 'i3', say: '' },
+                            { region: 'tpl', lang: 'html', code: '    </div>', cls: 'i2', say: '' },
+                            { region: 'tpl', lang: 'html', code: '  </div>', cls: 'i1', say: '' },
+                            { region: 'tpl', lang: 'html', code: '</template>', say: '' }
+                        ],
+                        recap: ['具名插槽 name="actions"', '通过 :item="item" 把当前行数据作为插槽属性传给父组件', 'slot 中间文字是后备内容'],
+                        outro: '模板写好了。接下来把两张运单的数据和组件对象补上，并注册组件。'
+                    },
+                    {
+                        title: '子组件对象：两张运单数据 + 注册',
+                        intro: '两张运单各有自己的状态：张明待签收，李娜已签收。子组件负责数据和列表，操作区长什么样交给父组件。',
+                        lines: [
+                            { region: 'js', code: 'const WaybillList = {', say: '写列表组件对象。' },
+                            { region: 'js', code: "  template: '#p46-list-tpl',", cls: 'i1', say: '引用上面的列表模板。' },
+                            { region: 'js', code: '  setup() {', cls: 'i1', say: '' },
+                            { region: 'js', code: '    const waybills = ref([', cls: 'i2', ann: '两张运单数据放在子组件里', say: '两张运单数据放在子组件里。' },
+                            { region: 'js', code: "      { no: 'WX20261201001', name: '张明', status: '待签收' },", cls: 'i3', say: '张明这一单待签收。' },
+                            { region: 'js', code: "      { no: 'WX20261201002', name: '李娜', status: '已签收' }", cls: 'i3', say: '李娜这一单已经签收了。' },
+                            { region: 'js', code: '    ]);', cls: 'i2', say: '' },
+                            { region: 'js', code: '    return { waybills: waybills };', cls: 'i2', say: '把数据交给模板的 v-for。' },
+                            { region: 'js', code: '  }', cls: 'i1', say: '' },
+                            { region: 'js', code: '};', say: '' },
+                            { region: 'js', code: "app.component('waybill-list', WaybillList);", cls: 'i1', say: '全局注册组件。' }
+                        ],
+                        recap: ['数据在子组件里', 'v-for 渲染每一行', '当前行数据通过插槽的 :item 属性交给父组件'],
+                        outro: '子组件准备好了。最后看父组件怎么接住 item，并决定操作区显示什么。'
+                    },
+                    {
+                        title: '父组件模板：接住 item，按状态显示不同内容',
+                        intro: '#actions="{ item }" 表示使用 actions 插槽，并把子组件传出来的 item 解构出来；然后就能用 item.status 判断了。',
+                        lines: [
+                            { region: 'tags', lang: 'html', code: '  <waybill-list>', say: '父组件模板写列表组件标签。' },
+                            { region: 'tags', lang: 'html', code: '    <template #actions="{ item }">', cls: 'i1', ann: '#actions 用 actions 插槽，{ item } 接住子组件传出来的 item', say: '#actions 指定使用 actions 插槽，{ item } 接住子组件传出来的当前运单。' },
+                            { region: 'tags', lang: 'html', code: '      <button class="act-btn" v-if="item.status === \'待签收\'">确认签收</button>', cls: 'i2', ann: '待签收显示按钮', say: '待签收的显示「确认签收」按钮。' },
+                            { region: 'tags', lang: 'html', code: '      <span class="done-tag" v-else>已完成</span>', cls: 'i2', ann: '已签收显示已完成标签', say: '已签收的用 v-else 显示「已完成」标签。' },
+                            { region: 'tags', lang: 'html', code: '    </template>', cls: 'i1', say: '' },
+                            { region: 'tags', lang: 'html', code: '  </waybill-list>', say: '' },
+                            { region: 'js', code: 'app.mount("#app");', say: '挂载到页面上。' }
+                        ],
+                        recap: ['#actions="{ item }" 使用具名作用域插槽并接住 item', 'v-if / v-else 按 item.status 显示不同内容', '数据在子组件，显示方式由父组件决定'],
+                        outro: '点「运行看看」：张明待签收显示「确认签收」按钮，李娜已签收显示「已完成」标签。同一套插槽，父组件按数据决定每一行显示什么。'
+                    }
+                ]
+            }
+        }
+    ]
+};

@@ -190,7 +190,7 @@ const TRAIN_SECTION_TITLES = {
     'p4-2': '组件切换 · 运单详情标签切换',
     'p4-3': '父向子传值 · 运单列表渲染',
     'p4-4': '子向父通信 · 签收状态上报',
-    'p4-5': '双向通信 · 面单备注实时同步'
+    'p4-6': '组件插槽 · 运单卡片操作区定制'
 };
 
 /* 每个 section 的关卡总数：用于解锁逻辑、进度统计、接口校验上限 */
@@ -202,10 +202,10 @@ const SECTION_MODULE_COUNTS = {
     'p4-2': 3,
     'p4-3': 2,
     'p4-4': 3,
-    'p4-5': 3
+    'p4-6': 3
 };
 /* 强制闯关的任务：关卡有严格前后时序，不开放自由通关，后端也按顺序校验防绕过 */
-const FORCE_CHALLENGE_SECTIONS = { 'p4-1': 1, 'p4-2': 1, 'p4-3': 1, 'p4-4': 1, 'p4-5': 1 };
+const FORCE_CHALLENGE_SECTIONS = { 'p4-1': 1, 'p4-2': 1, 'p4-3': 1, 'p4-4': 1, 'p4-6': 1 };
 /* 报错后调试时长：只统计「上次失败提交 → 本次提交」间隔在 60 分钟内的，避免隔夜挂机污染均值 */
 const DEBUG_MS_MAX = 60 * 60 * 1000;
 /* 单关停留时长上限 4 小时：只防异常脏值，不做业务截断 */
@@ -515,31 +515,28 @@ function componentRuleReply(message, moduleNo) {
     return '我可能没听明白。你可以这样问我：\n• 组件对象怎么写？\n• app.component 怎么注册？\n• 全局注册和局部注册差在哪？\n• 我的代码报错了怎么办？\n也可以直接说说你现在卡在哪一步。';
 }
 
-/* 双向通信助训（p4-5）的规则库问答 */
-function remarkRuleReply(message, moduleNo) {
+/* 组件插槽助训（p4-6）的规则库问答 */
+function slotRuleReply(message, moduleNo) {
     const text = String(message || '').toLowerCase();
     const has = function (arr) {
         return arr.some(function (k) { return text.indexOf(k) >= 0; });
     };
     if (has(['报错', '错误', 'error', '白屏'])) {
-        return '先看控制台第一条红字。组件这一章最常见的是：模板字符串少了一个反引号、标签名和注册名不一致、或者忘了在 setup 里 return 数据。';
+        return '先看控制台第一条红字。组件这一章最常见的是：模板字符串少了一个反引号、标签名和注册名不一致、或者插槽写了但父组件没注册组件。';
     }
-    if (has(['v-model', 'modelvalue', 'update:modelvalue', '简写'])) {
-        return '组件上的 v-model="remark" 是简写：等价于 :model-value="remark" 加上 @update:model-value 监听。约定 props 叫 modelValue、事件叫 update:modelValue；子组件输入时 context.emit("update:modelValue", event.target.value)。';
+    if (has(['作用域', 'scope', 'item', ':item'])) {
+        return '作用域插槽：数据在子组件里时，子组件用 <slot name="actions" :item="item"> 把当前行数据传出来；父组件用 <template #actions="{ item }"> 接住，再按 item.status 决定显示什么。';
     }
-    if (has(['输入框', '没变', '不跟着', '已有', '刷新'])) {
-        return '父组件改 remark 后输入框没跟着变，通常少了子组件输入框的 :value="modelValue"：props 传下来只用来显示，没有这个绑定，父组件改值时输入框不会刷新。';
+    if (has(['具名', '#header', '#footer', 'name=', '名字'])) {
+        return '具名插槽：子组件用 <slot name="header"> 和 <slot name="footer"> 占位；父组件用 <template #header> 和 <template #footer> 把内容送到对应位置。写在组件标签中间、没用 template 包起来的内容只会进默认插槽。';
     }
-    if (has(['串', '另一张', '各自', '列表', '两张'])) {
-        return '每张卡要绑定到自己这一条运单：v-model="item.remark"。绑到父组件同一个共享变量，两张就会串值；改一张只影响这一张才对。';
+    if (has(['默认插槽', 'slot', '空位', '后备'])) {
+        return '默认插槽：子组件外壳里写 <slot>暂无运单内容</slot>，父组件写在组件标签中间的内容会填进这个空位；没人填时显示 slot 标签中间的后备文字。';
     }
-    if (has(['props', '只读', '直接改'])) {
-        return 'props 属于父组件，子组件不能直接改。子组件要做的是用 emit 把新值通过 update:modelValue 报给父组件，由父组件自己更新 remark。';
+    if (has(['不显示', '没出来', '空白', '没出现'])) {
+        return '内容没显示出来，按顺序查：① 组件注册了吗；② 子组件外壳里有没有写 <slot>；③ 父组件用 #名字 时和子组件的 name 是否一字不差；④ 直接写的内容只能进默认插槽。';
     }
-    if (has(['emits', '声明', '事件名'])) {
-        return "子组件里声明 emits: ['update:modelValue']；这是组件 v-model 的默认约定，名字对不上父组件的 v-model 就收不到。";
-    }
-    return '我可能没听明白。你可以这样问我：\n• v-model 背后做了什么？\n• 输入框为什么没跟着变？\n• 为什么两张运单不能共用一个 remark？\n• 我的代码报错了怎么办？\n也可以直接说说你现在卡在哪一步。';
+    return '我可能没听明白。你可以这样问我：\n• 默认插槽和具名插槽差在哪？\n• 父组件怎么把内容送进指定插槽？\n• 作用域插槽的 item 从哪来？\n• 我的内容为什么不显示？\n也可以直接说说你现在卡在哪一步。';
 }
 
 /* ==================== 导学：买苹果案例对话 ==================== */
@@ -554,15 +551,15 @@ const GUIDE_STAGE_NAMES = {
 
 function buildGuidePrompt(step, sectionId) {
     const stepNo = Number(step) || 1;
-    if (sectionId === 'p4-5') {
+    if (sectionId === 'p4-6') {
         return [
-            '你是"小智老师"，一位耐心、说大白话的 Vue 入门教练，正在带学生做「双向通信 · 面单备注同步」的导学案例。',
-            '案例：寄件单上方是父组件的「面单备注」预览和 remark；下方带输入框的备注栏是子组件。学生补完空①和空②后，在输入框打字能让面单预览同步（子→父通了）；但点父组件的「套用：放快递柜」按钮时，面单预览变了、输入框没变——因为父组件改 remark 后，子组件输入框没有把传下来的值接回来显示，缺「父→子」这一半。',
+            '你是"小智老师"，一位耐心、说大白话的 Vue 入门教练，正在带学生做「组件插槽 · 运单卡片操作区定制」的导学案例。',
+            '案例：两张运单卡外壳完全一样，第一张待派送配「打印面单」按钮，第二张已签收配「已完成」标签。学生先照着第 1 张卡，把第 2 张卡抄进空①，体会「外壳被抄了两遍」的麻烦；幕 2 引出思路：把不变的外壳抽成组件，在外壳里留一个空位，父组件往空位里填内容——这个空位叫插槽。',
             '当前导学阶段：第 ' + stepNo + ' 幕。',
             '纪律：',
-            '1. 导学阶段不要提前讲 v-model 简写，也不要直接说 modelValue / update:modelValue 约定；只围绕「子→父」和「父→子」两条线为什么缺一不可来引导。',
-            '2. 学生问“怎么写才对”时，先让他想输入框里的值从哪里来、父组件改值后子组件怎么知道；具体 v-model 写法留到助学讲。',
-            '3. 学生问 emit / props / 报错时，先用两三句大白话解释，再拉回当前这一幕要做的事。',
+            '1. 导学第 1 幕不要提前讲 <slot>、具名插槽、作用域插槽这些写法；先让学生亲手抄第二张卡、体会外壳重复的麻烦。',
+            '2. 学生问“为什么要抄两遍 / 怎么不重复”时，先引导他想「哪些是不变的、哪些是变化的」，再点出「外壳组件留空位让父组件填内容」的思路。',
+            '3. 学生问 HTML 标签、操作区为什么换标签时，先用两三句大白话解释，再拉回当前这一幕要做的事。',
             '4. 中文回答，150 字以内，先接住学生的话，再给一个最小提示。',
             '5. 不评价代码风格，不说教。'
         ].join('\n');
@@ -582,26 +579,26 @@ function buildGuidePrompt(step, sectionId) {
 
 function guideRuleReply(message, sectionId) {
     const t = String(message || '').toLowerCase();
-    if (sectionId === 'p4-5') {
-        if (/为什么.*不变|输入框.*没变|按钮.*不变|缺/.test(t)) {
-            return '因为你只接通了「子→父」：打字时子组件把新值报给父组件，面单预览会变；但父组件自己改 remark 后，子组件输入框没有把父组件传下来的值接回来显示，缺的是「父→子」这一半。';
+    if (sectionId === 'p4-6') {
+        if (/外壳|重复|抄了两遍|为什么.*写.*遍/.test(t)) {
+            return '两张卡的框架样式一模一样，只是内容不同。如果直接照抄 HTML，外壳就写了两遍；有 10 张卡就要改 10 处。办法是把不变的外壳抽成组件，在变化的位置留一个空位，让父组件往里填内容——这就是插槽。';
         }
-        if (/双向|两条线|什么叫双向/.test(t)) {
-            return '一个值、两条线：父组件把值传下来给子组件显示（父→子），子组件改值时再把新值报回去（子→父）。两条线都接上，父变子也变、子变父也变，才叫双向同步。';
+        if (/空①|怎么写|不会写|照抄/.test(t)) {
+            return '把第 1 张卡的整段 <div class="card">...</div> 抄下来，外壳结构不变，只改内容：运单号换 WX20261201002、收件人换李娜、状态换「已签收」，底部按钮换成 <span class="done-tag">已完成</span>。';
         }
-        if (/空①|emit|回传|报给父组件/.test(t)) {
-            return '空①要做的：子组件拿到输入框的新值后，用 context.emit 把新值通过 change 事件报给父组件。上一节学过事件名要和父组件的 @change 对上。';
+        if (/插槽|slot|空位/.test(t)) {
+            return '插槽就是组件外壳里留的空位：外壳组件负责固定框架和样式，父组件写在组件标签中间的内容会填进这个空位；空位还可以起名字（头部、底部），用来放到指定位置。具体写法下一节助学讲。';
         }
-        if (/空②|remark|写回|父组件/.test(t)) {
-            return '空②要做的：父组件的 onRemarkChange(value) 收到了子组件报来的新值，把它写回 remark。script 里改 ref 要写 .value。';
+        if (/为什么.*done-tag|标签|按钮/.test(t)) {
+            return '第一张待派送才需要操作按钮；第二张已经签收，不需要再操作，用「已完成」小标签展示状态更合适。外壳一样、操作区不同，正是后面插槽要支持的。';
         }
-        if (/怎么写才对|v-model|答案|直接给/.test(t)) {
-            return '这一页先感受「只接通一头会怎样」；完整写法下一节助学里会一行一行讲，包括 Vue 提供的简写。';
+        if (/答案|直接给/.test(t)) {
+            return '这一页先让你体会外壳重复的麻烦；具体插槽写法下一节助学里会一行一行讲。';
         }
-        if (/报错|错误|undefined|没反应/.test(t)) {
-            return '先查三点：① 空①和空②是不是都填了；② 事件名、监听名是不是都叫 change；③ 父组件写 remark 时有没有带 .value。改完再点「提交并运行」。';
+        if (/报错|没反应|没出来/.test(t)) {
+            return '先看预览里是不是只有一张卡：空①要写完整一整张卡，从 <div class="card"> 到结束标签都要闭合，内容换成第二张的。';
         }
-        return '今天的目标：把子组件的新值报给父组件，让面单预览同步；再去点「套用：放快递柜」，想想为什么输入框没跟着变。';
+        return '今天的目标：先照抄第 1 张卡写出第 2 张卡，然后想想怎么才能只写一次外壳、又让每张卡内容不同。';
     }
     if (/computed|计算属性|怎么复用|只写一次/.test(t)) {
         return '先别急着上计算属性——今天这一幕就是想让你亲手体会"算价写三遍"的麻烦。先把三个空填完、跑起来，后面我们再正式请它出场。';
@@ -661,14 +658,14 @@ const EXTEND_TASK_META = {
             ]
         }
     },
-    'p4-5': {
+    'p4-6': {
         1: {
-            name: '驿站投递备注卡',
+            name: '快递柜取件卡',
             steps: [
-                { title: '看清目标', point: '两件包裹各有自己的 remark；输入框是子组件，要同时做到「显示已有备注」和「把新值报回去」' },
-                { title: '声明并回传', point: "子组件写 emits: ['update:modelValue']；onInput 里写 context.emit('update:modelValue', event.target.value)" },
-                { title: '显示已有备注', point: '子组件输入框写 :value="modelValue"；不写它，第一件原本的「已放 3 号货架」显示不进输入框' },
-                { title: '各自绑定并自测', point: '每张卡里写 <remark-input v-model="item.remark"></remark-input>；改一件不影响另一件，已填计数同步' }
+                { title: '看清目标', point: '同一个取件卡外壳分头部、中间、底部三个位置；外壳里还没留插槽，父组件写的内容也没送进去' },
+                { title: '外壳留三个空位', point: '头部 <slot name="header">快递柜取件卡</slot>；中间默认插槽 <slot>暂无取件信息</slot>；底部 <slot name="footer">暂无操作</slot>' },
+                { title: '父组件填内容', point: '<template #header> 放格口号；取件码/收件人直接写在标签中间进默认插槽；<template #footer> 放开柜按钮，@click="openLocker"' },
+                { title: '刷新自测', point: '头部显示格口 A-12、中间显示取件码 8842 和张明、底部点开柜后提示行变成「A-12 格口已打开」' }
             ]
         }
     }
@@ -692,9 +689,9 @@ function buildExtendPrompt(sectionId, extendNo, step) {
     const titles = meta.steps.map(function (s) { return s.title; }).join('、');
     const isP33 = (sectionId === 'p3-3');
     const isP41 = (sectionId === 'p4-1');
-    const isP45 = (sectionId === 'p4-5');
-    const taskLabel = (isP33 || isP41 || isP45)
-        ? '拓学 · ' + meta.name + '（' + (isP33 ? '生命周期' : (isP41 ? '组件注册' : '双向通信')) + '）'
+    const isP46 = (sectionId === 'p4-6');
+    const taskLabel = (isP33 || isP41 || isP46)
+        ? '拓学 · ' + meta.name + '（' + (isP33 ? '生命周期' : (isP41 ? '组件注册' : '组件插槽')) + '）'
         : ('拓学' + (no === 1 ? '一' : '二') + ' · ' + meta.name + '（计算属性）');
     return [
         '你是"小智老师"，一位耐心、说大白话的 Vue 入门教练，正在答疑学生的课后拓展任务。',
@@ -707,15 +704,15 @@ function buildExtendPrompt(sectionId, extendNo, step) {
             ? '2. 本题只用 onMounted / onUpdated 两个生命周期钩子。不要引 watch、computed 来做这件事；localStorage 三个 key 是 draftName / draftPhone / draftAddress，取值后要先 if 判断再赋值，否则 null 会当字符串显示。'
             : (isP41
                 ? '2. 本题只考组件注册三件事：写模板（template 引用 id）、写组件对象（setup 造 status 和 take 并 return）、app.component 全局注册，最后在页面里写标签复用。不要引入 props、emit、插槽、单文件组件 / Vite 等后续内容。'
-                : (isP45
-                    ? '2. 本题只考组件 v-model 双向通信：v-model 默认约定 props 叫 modelValue、事件叫 update:modelValue；子组件用 emits 声明、输入时 emit 新值、输入框 :value="modelValue"；父组件每张卡里 v-model="item.remark"。不要引入插槽、工程化等内容。'
+                : (isP46
+                    ? '2. 本题只考组件插槽：外壳里用默认插槽 <slot> 和具名插槽 <slot name="header"> / <slot name="footer"> 留空位；父组件用 <template #header> / <template #footer> 把内容送到对应位置，直接写在标签中间的内容进默认插槽。不要引入作用域插槽、工程化等内容。'
                     : '2. 素材里的 watch 是下一节《侦听器》的内容且已写好，不展开教 watch 写法，只说明"识别结果是计算属性，watch 会自动回填表单"。'))),
         (isP33
             ? '3. 学生问 onMounted / onUpdated / localStorage 用法时，先用两三句大白话解释，再拉回当前步骤。'
             : (isP41
                 ? '3. 学生问 template 引用、setup、ref、return、app.component 等概念时，先用两三句大白话解释，再拉回当前步骤。'
-                : (isP45
-                    ? '3. 学生问 v-model / modelValue / update:modelValue / props 只读等概念时，先用两三句大白话解释，再拉回当前步骤。'
+                : (isP46
+                    ? '3. 学生问插槽 / 默认插槽 / 具名插槽 / #header / #footer / slot 后备内容等概念时，先用两三句大白话解释，再拉回当前步骤。'
                     : '3. 学生问计算属性引用计算属性、三目运算符、split / trim 等概念时，先用两三句大白话解释，再拉回当前步骤。'))),
         '4. 中文回答，150 字以内，先接住学生的话，再给一个可操作的最小提示。',
         '5. 不评价代码风格，语气鼓励轻松。'
@@ -758,20 +755,23 @@ function extendRuleReply(message, sectionId, extendNo) {
         }
         return '把素材里 onMounted 和 onUpdated 两个 TODO 补完就行：onMounted 读、onUpdated 存。刷新看恢复、清空后再刷看消失。';
     }
-    if (sectionId === 'p4-5') {
+    if (sectionId === 'p4-6') {
         if (/直接给|给代码|给答案|参考答案/.test(t)) {
             return '参考答案就在卡片下方「查看参考答案」里，点开对照。建议先自己补完四个 TODO，卡住了再对照差别。';
         }
-        if (/v-model|双向|modelvalue|update/.test(t)) {
-            return '组件上的 v-model="remark" 是简写：它等于 :model-value="remark" 加上 @update:model-value 监听；默认约定 props 叫 modelValue、事件叫 update:modelValue。子组件 props 接 modelValue，输入时 context.emit("update:modelValue", event.target.value)。';
+        if (/默认插槽|后备|slot|空位/.test(t)) {
+            return '默认插槽：外壳里写 <slot>暂无取件信息</slot>，父组件直接写在组件标签中间的内容会填进这个空位；没人填时显示 slot 标签中间的后备文字。';
         }
-        if (/输入框|已有|不显示|空|value/.test(t)) {
-            return '输入框要绑 :value="modelValue"：父组件把 remark 传下来后，输入框才会显示已有备注，父组件改值时也会跟着刷新。只写 @input 只能往外报值，显示不了已有备注。';
+        if (/具名|#header|#footer|name=|头部|底部/.test(t)) {
+            return '具名插槽：外壳头部写 <slot name="header">、底部写 <slot name="footer">；父组件用 <template #header> 和 <template #footer> 把内容送到对应位置。直接写在标签中间的内容只会进默认插槽。';
         }
-        if (/串|一起变|另一张|列表|每张/.test(t)) {
-            return '每张卡里的组件要绑定到自己这一条数据：v-model="item.remark"，不要绑到父组件同一个共享变量，否则两张卡会串值。';
+        if (/不显示|空白|后备|没出现/.test(t)) {
+            return '页面显示「快递柜取件卡」「暂无取件信息」「暂无操作」这些后备文字，说明父组件内容没送到对应插槽：检查 #header / #footer 的名字和子组件 slot 的 name 是否一致，默认内容是否直接写在标签中间。';
         }
-        return '四步：声明事件并 emit 新值 → 输入框绑 :value="modelValue" → 每张卡里 v-model="item.remark" → 自测两件互不影响。你现在卡在哪一步？';
+        if (/按钮|open|点击|没反应/.test(t)) {
+            return '底部按钮要写在 <template #footer> 里，并且带上 @click="openLocker"；点完提示行会变成「A-12 格口已打开，请取走包裹」。';
+        }
+        return '四步：外壳写 header 具名插槽 → 中间写默认插槽 → 底部写 footer 具名插槽 → 父组件用 #header / 默认内容 / #footer 填进去。你现在卡在哪一步？';
     }
     /* --- 原 p3-1 规则库，保持不变 --- */
     if (/直接给|给代码|给答案|看答案|参考答案/.test(t)) {
@@ -804,15 +804,15 @@ function extendRuleReply(message, sectionId, extendNo) {
 }
 
 function buildSystemPrompt(moduleNo, hintLevel, codeA, codeB, lastResult, sectionId) {
-    if (sectionId === 'p4-5') {
+    if (sectionId === 'p4-6') {
         const metas = {
-            1: { title: '把备注写回寄件单', goal: '子组件输入时用 update:modelValue 事件把新值报给父组件，父组件更新 remark', point: "子组件 emits: ['update:modelValue'] + context.emit 回传新值；父组件 :model-value + @update:model-value 接住" },
-            2: { title: '常用备注一键套用', goal: '父组件点快捷按钮改 remark 时，子组件输入框要同步；同时打字仍能更新面单预览', point: '父组件模板用 v-model="remark"；子组件输入框绑 :value="modelValue"' },
-            3: { title: '两张运单各自备注', goal: '在 v-for 的每张卡里，把 item.remark 双向绑定到备注组件，互不串值', point: '每张卡里写 <waybill-remark v-model="item.remark"></waybill-remark>；子组件输入框绑 :value="modelValue"' }
+            1: { title: '把内容塞进卡片外壳', goal: '给外壳组件留默认插槽和后备内容；父组件往 waybill-shell 标签中间写内容，空卡显示后备文字', point: "子组件 .shell-body 里写 <slot>暂无运单内容</slot>；注册 waybill-shell；父组件第一张卡标签中间写三行内容" },
+            2: { title: '头部和底部各归各位', goal: '外壳头部和底部分别留具名插槽，父组件用 #header 和 #footer 把内容送到对应位置，点击按钮有反馈', point: '子组件 <slot name="header"> / <slot name="footer">；父组件 <template #header> / <template #footer>，按钮 @click="printIt" / @click="notifyIt"' },
+            3: { title: '作用域插槽：操作区由父组件决定', goal: '子组件把每行 item 通过插槽属性传给父组件，父组件按 item.status 决定显示「确认签收」按钮还是「已完成」标签', point: '子组件 <slot name="actions" :item="item">；父组件 <template #actions="{ item }"> 加 v-if / v-else' }
         };
         const m = metas[moduleNo] || metas[1];
         return [
-            '你是"小智老师"，一位耐心、鼓励、说大白话的快递站老师傅，正在教学生 Vue 组件的双向通信。',
+            '你是"小智老师"，一位耐心、鼓励、说大白话的快递站老师傅，正在教学生 Vue 组件的插槽。',
             '当前第 ' + moduleNo + ' 关：' + m.title + '。本关目标：' + m.goal + '。通关要点：' + m.point + '。',
             '学生当前 TODO_A 的代码：' + (codeA || '（还没填）'),
             '学生当前 TODO_B 的代码：' + (codeB || '（还没填）'),
@@ -822,8 +822,8 @@ function buildSystemPrompt(moduleNo, hintLevel, codeA, codeB, lastResult, sectio
             '2. 不评价代码风格，for / forEach 都可以。',
             '3. 不改变过关判定结论，判定以系统评测为准。',
             '4. 中文回答，200 字以内，先讲思路再给最小提示。',
-            '5. 学生问 props 只读、emits、v-model 等概念时，先用两三句大白话讲清，再拉回当前这一关。',
-            '6. 本关是组件双向通信专题：记住 v-model 默认约定是 modelValue 属性 + update:modelValue 事件；父组件改值要同步到子组件输入框靠 :value="modelValue"。'
+            '5. 学生问 slot / 默认插槽 / 具名插槽 / 作用域插槽等概念时，先用两三句大白话讲清，再拉回当前这一关。',
+            '6. 本关是组件插槽专题：外壳留空位，父组件填内容；空位可以起名字（name="header" / name="footer"），作用域插槽用 :item 把数据从子组件传给父组件。'
         ].join('\n');
     }
     const isLifecycle = sectionId === 'p3-3';
@@ -847,7 +847,7 @@ function buildSystemPrompt(moduleNo, hintLevel, codeA, codeB, lastResult, sectio
 }
 
 /* ==================== 测评答疑（助学 quiz 悬浮球） ==================== */
-const QUIZ_SECTION_TITLE = { 'p3-1': '计算属性', 'p3-2': '侦听器', 'p3-3': '生命周期函数', 'p4-5': '双向通信' };
+const QUIZ_SECTION_TITLE = { 'p3-1': '计算属性', 'p3-2': '侦听器', 'p3-3': '生命周期函数', 'p4-6': '组件插槽' };
 const QUIZ_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
 
 function buildQuizPrompt(sectionId, ctx) {
@@ -2344,7 +2344,7 @@ app.post('/api/chat', ah(async (req, res) => {
                         ? lifecycleRuleReply(message, moduleNo)
                         : (chatSectionId === 'p4-1'
                             ? componentRuleReply(message, moduleNo)
-                            : (chatSectionId === 'p4-5' ? remarkRuleReply(message, moduleNo) : ruleReply(message, moduleNo))))));
+                            : (chatSectionId === 'p4-6' ? slotRuleReply(message, moduleNo) : ruleReply(message, moduleNo))))));
         await db.insert('usage_logs', {
             student_id: stu.id, module_no: moduleNo, source: 'rule',
             tokens: 0, latency_ms: 0, created_at: now()
@@ -6151,8 +6151,8 @@ function evaluationConfig() {
         extendSections: Object.keys(EXTEND_TASKS || {}),
         ethicsLayers: ethicsLayers,
         // 与课程地图一致：已开放导学 6 个任务、已配置技能演示 5 个任务
-        guideSections: ['p3-1', 'p3-3', 'p4-1', 'p4-2', 'p4-3', 'p4-4', 'p4-5'],
-        studySections: ['p3-1', 'p4-1', 'p4-2', 'p4-3', 'p4-4', 'p4-5'],
+        guideSections: ['p3-1', 'p3-3', 'p4-1', 'p4-2', 'p4-3', 'p4-4', 'p4-6'],
+        studySections: ['p3-1', 'p4-1', 'p4-2', 'p4-3', 'p4-4', 'p4-6'],
         titles: titles
     };
 }
@@ -6296,7 +6296,7 @@ const EXTEND_SECTION_TITLES = {
     'p4-2': '组件切换 · 快递柜分区监控',
     'p4-3': '父向子传值 · 驿站取件码看板',
     'p4-4': '子向父通信 · 快递柜格口开柜',
-    'p4-5': '双向通信 · 驿站投递备注卡'
+    'p4-6': '组件插槽 · 快递柜取件卡'
 };
 
 const EXTEND_TRANSFER_LABELS = {

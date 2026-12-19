@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>导学 · 组件插槽 · 运单卡片操作区定制</title>
+<script src="/vue.global.js"></script>
+<style>
+    .guide-chat .case-img { max-width: 560px; width: 100%; }
+    .work-panel > .code-card { flex-shrink: 0; }
+    .preview { height: 300px; }
+    .next-card { padding: 8px 10px; }
+    .next-card .btn-primary { width: 100%; }
+    .picks { margin-top: 10px; }
+    .picks-submit { display: flex; }
+    .picks-submit .btn-primary { width: 100%; }
+    .no-code-note {
+        font-size: 11.5px; color: #93A8A3; line-height: 1.7; margin-top: 12px;
+        padding: 9px 11px; background: #F5FAF8; border-left: 3px solid #3E8F83;
+        border-radius: 0 6px 6px 0;
+    }
+</style>
+  <script type="module" crossorigin src="/assets/guide-slot-DM4xR10k.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-B5Qt9EMX.js">
+  <link rel="modulepreload" crossorigin href="/assets/track-QNYwSziz.js">
+  <link rel="modulepreload" crossorigin href="/assets/fab-drag-DYyxxy4e.js">
+  <link rel="modulepreload" crossorigin href="/assets/page-coach-Cc2vcB9O.js">
+  <link rel="stylesheet" crossorigin href="/assets/main-BNhjWhkl.css">
+</head>
+<body class="guide-body">
+
+<div id="app" class="guide-shell" v-cloak>
+    <header class="topbar">
+        <div class="brand">
+            <span class="mark">导学</span>
+            <div class="title">
+                组件插槽 · 运单卡片操作区定制
+                <small>先体会：同一个卡片外壳，内容不一样；外壳被抄了两遍怎么办</small>
+            </div>
+        </div>
+        <div class="right">
+            <a class="link-btn" href="/course.html">课程地图</a>
+            <a class="link-btn" href="/teacher.html">教师入口</a>
+            <span class="who" v-if="student">{{ student.name }}<small>{{ student.stuNo }}</small></span>
+        </div>
+    </header>
+
+    <div class="guide-main">
+        <!-- 左：对话 -->
+        <section class="panel chat guide-chat">
+            <div class="chat-head">
+                <div class="coach-avatar"><img src="images/coach-bot.png" alt="小智老师"></div>
+                <div class="who">
+                    <div class="name">小智老师</div>
+                    <div class="status"><span class="dot"></span>在线 · 入门教练</div>
+                </div>
+                <span class="step-badge">第 {{ step }} / 2 幕</span>
+            </div>
+
+            <div class="chat-body" ref="chatBody">
+                <div v-for="m in messages" :key="m.id" class="msg" :class="{ mine: m.role === 'student' }">
+                    <div v-if="m.role !== 'student'" class="coach-avatar small"><img src="images/coach-bot.png" alt=""></div>
+
+                    <div v-if="m.kind === 'text'" class="bubble">
+                        <div v-if="m.html" class="msg-text" v-html="m.html"></div>
+                        <div v-else class="msg-text typing-text">{{ m.shown }}</div>
+                    </div>
+
+                    <div v-else-if="m.kind === 'image'" class="bubble img-card">
+                        <img class="case-img" :src="m.src" alt="案例效果图">
+                        <div v-if="m.caption" class="img-caption" v-html="m.caption"></div>
+                    </div>
+
+                    <div v-else-if="m.kind === 'next'" class="bubble next-card">
+                        <button class="btn-primary" :disabled="m.used" @click="next(m)">{{ m.used ? '已进入下一步' : '下一步' }}</button>
+                    </div>
+
+                    <div v-else-if="m.kind === 'ask'" class="bubble ask-card">
+                        <div class="ask-q">{{ m.q }}</div>
+                        <div class="ask-options">
+                            <button v-for="(op, i) in m.options" :key="i"
+                                class="ask-opt"
+                                :class="{ picked: m.picked === i, dim: m.answered && m.picked !== i }"
+                                :disabled="m.answered" @click="pick(m, i)">{{ op }}</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-input">
+                <input v-model="draft" :disabled="!student || sending"
+                    placeholder="有疑问随时问，例如：外壳重复了怎么办？"
+                    @keyup.enter="ask">
+                <button class="send-btn" :disabled="!student || sending || !draft.trim()" @click="ask">发送</button>
+            </div>
+        </section>
+
+        <!-- 右：动手区 -->
+        <section class="panel work-panel">
+            <div class="work-head">
+                <span class="work-title">动手区</span>
+                <span class="work-tip">{{ workTip }}</span>
+            </div>
+
+            <div class="code-card">
+                <div class="code-bar">
+                    <span class="code-name">index.html · 运单卡片（第 1 张是样板）</span>
+                </div>
+                <div class="code-lines">
+                    <div class="cl" v-pre>&lt;div id="app"&gt;</div>
+                    <div class="cl cmt">—— 第 1 张卡：外壳 + 内容 + 操作区 ——</div>
+                    <div class="cl i1" v-pre>&lt;div class="card"&gt;</div>
+                    <div class="cl i2" v-pre>&lt;div class="card-head"&gt;运单卡片&lt;/div&gt;</div>
+                    <div class="cl i2" v-pre>&lt;div class="card-body"&gt;</div>
+                    <div class="cl i3" v-pre>&lt;p class="no"&gt;运单号 WX20261201001&lt;/p&gt;</div>
+                    <div class="cl i3" v-pre>&lt;p class="name"&gt;收件人：张明&lt;/p&gt;</div>
+                    <div class="cl i3" v-pre>&lt;p class="show"&gt;状态：待派送&lt;/p&gt;</div>
+                    <div class="cl i2" v-pre>&lt;/div&gt;</div>
+                    <div class="cl i2" v-pre>&lt;div class="card-foot"&gt;</div>
+                    <div class="cl i3" v-pre>&lt;button class="act-btn"&gt;打印面单&lt;/button&gt;</div>
+                    <div class="cl i2" v-pre>&lt;/div&gt;</div>
+                    <div class="cl i1" v-pre>&lt;/div&gt;</div>
+                    <div class="cl cmt">—— 下面照抄第 1 张卡，写第 2 张卡：外壳不变，内容换成李娜、已签收，按钮换成「已完成」标签 ——</div>
+                    <div class="cl i1"><textarea class="hole hole-block" rows="11" v-model="hole" :disabled="discovered" placeholder="照着上面第 1 张卡，把第 2 张卡写在这里"></textarea></div>
+                    <div class="cl" v-pre>&lt;/div&gt;</div>
+                </div>
+            </div>
+
+            <div class="picks" v-if="stage === 1">
+                <p class="picks-title">空①：照抄第 1 张卡的整段结构，把运单号和收件人、状态、操作区换成第 2 张卡的内容。写完点下面按钮。</p>
+                <div class="picks-submit">
+                    <button class="btn-primary" :disabled="!canRun || discovered" @click="runCode">提交并运行</button>
+                </div>
+            </div>
+
+            <div class="preview-head">
+                <span class="work-title">案例预览</span>
+                <span class="work-tip">运行后看两张卡片的样式和内容</span>
+            </div>
+
+            <div class="preview-wrap">
+                <iframe class="preview" :srcdoc="previewHtml" sandbox="allow-scripts"></iframe>
+                <div v-if="!previewHtml" class="preview-empty">正在准备预览…</div>
+            </div>
+
+            <p class="no-code-note">两张卡的「外壳」一模一样，只有里面的内容不同。先照着抄一遍，体会一下：如果运单有 10 张，外壳想改一处要改几处？</p>
+        </section>
+    </div>
+
+    <div class="guide-foot" v-if="completed && !replaying">
+        <span class="done-tag">导学已完成</span>
+        <button class="btn-ghost" @click="goCourse">返回课程地图</button>
+    </div>
+
+    <div v-if="!student" class="gate-mask">
+        <div class="login-card">
+            <h1>还没有登录</h1>
+            <p class="desc">请先在入口页输入姓名和学号，再进入导学</p>
+            <button class="go" @click="goLogin">去登录</button>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

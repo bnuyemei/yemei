@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="340" viewBox="0 0 560 340" font-family="Microsoft YaHei, PingFang SC, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EAF1FB"/>
+      <stop offset="100%" stop-color="#F5F9FC"/>
+    </linearGradient>
+    <filter id="sh" x="-8%" y="-8%" width="116%" height="126%">
+      <feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#4F86F7" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+  <rect width="560" height="340" rx="16" fill="url(#bg)"/>
+  <rect x="40" y="18" width="480" height="128" rx="12" fill="#FFFFFF" stroke="#CFE2DA" filter="url(#sh)"/>
+  <rect x="40" y="18" width="480" height="34" rx="12" fill="#F1F9F6"/>
+  <text x="58" y="41" font-size="13.5" font-weight="700" fill="#2F8578">运单卡片</text>
+  <text x="58" y="78" font-size="12.5" fill="#8A9AA6">运单号 WX20261201001</text>
+  <text x="58" y="101" font-size="14" font-weight="700" fill="#2F3F3B">收件人：张明</text>
+  <text x="58" y="124" font-size="13" fill="#2F8578">状态：待派送</text>
+  <rect x="388" y="88" width="112" height="32" rx="8" fill="#EEF6F4" stroke="#C4E1D9"/>
+  <text x="414" y="109" font-size="12.5" fill="#2F8578">打印面单</text>
+  <rect x="40" y="158" width="480" height="128" rx="12" fill="#FFFFFF" stroke="#CFE2DA" filter="url(#sh)"/>
+  <rect x="40" y="158" width="480" height="34" rx="12" fill="#F1F9F6"/>
+  <text x="58" y="181" font-size="13.5" font-weight="700" fill="#2F8578">运单卡片</text>
+  <text x="58" y="218" font-size="12.5" fill="#8A9AA6">运单号 WX20261201002</text>
+  <text x="58" y="241" font-size="14" font-weight="700" fill="#2F3F3B">收件人：李娜</text>
+  <text x="58" y="264" font-size="13" fill="#2F8578">状态：已签收</text>
+  <rect x="388" y="228" width="112" height="32" rx="16" fill="#E3F6ED" stroke="#9FDCC4"/>
+  <text x="424" y="249" font-size="12.5" font-weight="700" fill="#1F6E60">已完成</text>
+  <rect x="34" y="12" width="492" height="286" rx="16" fill="none" stroke="#E8574F" stroke-width="1.4" stroke-dasharray="7 5" opacity="0.55"/>
+  <text x="280" y="324" text-anchor="middle" font-size="13" fill="#7D8F9B">同一个卡片外壳抄了两遍——外壳想改一处，就要改两处</text>
+</svg>

@@ -3584,6 +3584,461 @@ const P4_5_LEVELS = [
     }
 ];
 
+/* ==================== p4-6：组件插槽（运单卡片操作区定制） ====================
+ * 认知链：默认插槽（外壳留空位，父组件往标签中间写内容）
+ *        → 具名插槽（#header / #footer 各归各位）
+ *        → 作用域插槽（子组件把 item 通过插槽属性交给父组件，父组件决定怎么显示）
+ * 判分只读真实渲染 DOM 与点击结果，不比对源码写法。
+ */
+const P4_6_LEVELS = [
+    {
+        no: 1,
+        title: '把内容塞进卡片外壳',
+        kind: 'component',
+        file: 'p4-6-1.html',
+        targetSrc: '/previews/p4-6-module1.html',
+        prop: 'slot',
+        holeTip: '子组件外壳里写默认插槽和后备内容（TODO_A）、父组件第一张卡标签中间填三行运单内容（TODO_B）、全局注册 waybill-shell 组件（TODO_C）',
+        codeTemplate: `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <title>第 1 关 · 把内容塞进卡片外壳</title>
+    <style>
+        body { font-family: "Microsoft YaHei", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 14px; }
+        .wrap { max-width: 480px; margin: 0 auto; }
+        .panel { background: #fff; border: 1px solid #DFEDE8; border-radius: 10px; padding: 14px 16px; }
+        .panel h3 { font-size: 12.5px; color: #3E8F83; letter-spacing: 1px; margin-bottom: 10px; }
+        .cards { display: flex; flex-direction: column; gap: 10px; }
+        .shell { background: #fff; border: 1px solid #DFEDE8; border-radius: 12px; overflow: hidden; }
+        .shell-head { padding: 10px 14px; background: #F3FAF7; border-bottom: 1px solid #DFEDE8; font-size: 12.5px; color: #3E8F83; font-weight: 700; }
+        .shell-body { padding: 12px 14px; min-height: 56px; }
+        .shell-body p { margin: 3px 0; font-size: 12.5px; color: #6B807B; }
+        .shell-body .no { color: #93A8A3; font-size: 12px; }
+        .shell-body .name { font-size: 14px; font-weight: 700; color: #2F3F3B; }
+        .shell-body .show { color: #3E8F83; }
+        .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <div class="wrap" id="app">
+        <div class="panel">
+            <h3>今日运单 · 同一个卡片外壳</h3>
+            <div class="cards">
+                <waybill-shell>
+                    <!-- TODO_B 在标签中间写三行内容：<p class="no">运单号 WX20261201001</p>、<p class="name">收件人：张明</p>、<p class="show">状态：待派送</p> -->
+                    <!-- TODO_B_END -->
+                </waybill-shell>
+                <waybill-shell></waybill-shell>
+            </div>
+            <p class="tip">第二张卡什么都没写：子组件里插槽的后备内容应该显示「暂无运单内容」。</p>
+        </div>
+    </div>
+
+    <template id="shell-tpl">
+        <div class="shell">
+            <div class="shell-head">运单卡片</div>
+            <div class="shell-body">
+                <!-- TODO_A 写默认插槽，并带后备内容「暂无运单内容」：<slot>暂无运单内容</slot> -->
+                <!-- TODO_A_END -->
+            </div>
+        </div>
+    </template>
+
+    <!-- vue.global.js 与本文件放在同一目录时，把路径改成 ./vue.global.js -->
+    <script src="../vue.global.js"><\/script>
+    <script>
+        const { createApp, ref } = Vue;
+
+        const WaybillShell = {
+            template: '#shell-tpl'
+        };
+
+        const app = createApp({
+            setup() {
+                const cardCount = ref(2);
+                return { cardCount: cardCount };
+            }
+        });
+        // TODO_C 全局注册组件 waybill-shell：app.component('waybill-shell', WaybillShell);
+        // TODO_C_END
+        app.mount("#app");
+    <\/script>
+</body>
+</html>`,
+        goal: '给卡片外壳留一个默认插槽：父组件往 waybill-shell 标签中间写内容，就显示在卡片里；没写内容的卡片显示后备文字「暂无运单内容」',
+        points: [
+            'TODO_A：子组件模板的 .shell-body 里写 <slot>暂无运单内容</slot>，给外壳留出默认插槽和后备内容',
+            "TODO_C：注册组件 app.component('waybill-shell', WaybillShell);",
+            'TODO_B：父组件第一张卡标签中间写三行内容：<p class="no">运单号 WX20261201001</p>、<p class="name">收件人：张明</p>、<p class="show">状态：待派送</p>',
+            '不用改：卡片外壳的 .shell-head 和两张 waybill-shell 标签已经写好了'
+        ],
+        hints: {
+            1: '这一关开始学插槽：把卡片外壳抽成 waybill-shell 组件，外壳里用 <slot> 留一个空位；父组件往组件标签中间写 HTML，就会显示进这个空位。先写 TODO_A 的 <slot>暂无运单内容</slot>，再注册组件，最后在第一张卡里填内容。',
+            2: '外壳模板：\n<div class="shell-body">\n  <slot>暂无运单内容</slot>\n</div>\n\n注册组件：\napp.component("waybill-shell", WaybillShell);\n\n第一张卡：\n<waybill-shell>\n  <p class="no">运单号 WX20261201001</p>\n  <p class="name">收件人：张明</p>\n  <p class="show">状态：待派送</p>\n</waybill-shell>',
+            3: '完整写法：\n\nconst WaybillShell = {\n    template: "#shell-tpl"\n};\napp.component("waybill-shell", WaybillShell);\n\n外壳模板里：\n<div class="shell-body">\n  <slot>暂无运单内容</slot>\n</div>\n\n父组件第一张卡：\n<waybill-shell>\n  <p class="no">运单号 WX20261201001</p>\n  <p class="name">收件人：张明</p>\n  <p class="show">状态：待派送</p>\n</waybill-shell>'
+        },
+        check: async function (win, doc, tick) {
+            const checks = [];
+            const shells = doc.querySelectorAll('.shell');
+            checks.push({
+                name: '渲染出两张卡片外壳',
+                ok: shells.length === 2,
+                detail: shells.length === 2 ? 'waybill-shell 组件挂载成功' : '现在有 ' + shells.length + ' 个 .shell：检查 TODO_C 组件有没有注册，或外壳模板有没有被改坏'
+            });
+            if (shells.length >= 1) {
+                const b0 = shells[0].querySelector('.shell-body');
+                const t0 = b0 ? String(b0.textContent) : '';
+                checks.push({
+                    name: '第一张卡显示运单号、收件人、状态',
+                    ok: t0.indexOf('WX20261201001') !== -1 && t0.indexOf('张明') !== -1 && t0.indexOf('待派送') !== -1,
+                    detail: (t0.indexOf('WX20261201001') !== -1 && t0.indexOf('张明') !== -1 && t0.indexOf('待派送') !== -1)
+                        ? '内容成功塞进默认插槽'
+                        : '第一张卡里现在是：「' + t0.trim() + '」：检查 TODO_B 三行内容有没有写进 waybill-shell 标签中间'
+                });
+            }
+            if (shells.length >= 2) {
+                const b1 = shells[1].querySelector('.shell-body');
+                const t1 = b1 ? String(b1.textContent) : '';
+                checks.push({
+                    name: '第二张空卡显示后备内容「暂无运单内容」',
+                    ok: t1.indexOf('暂无运单内容') !== -1,
+                    detail: t1.indexOf('暂无运单内容') !== -1 ? '默认插槽后备内容生效' : '第二张卡现在显示「' + t1.trim() + '」：检查 TODO_A 是否写了 <slot>暂无运单内容</slot>'
+                });
+            }
+            if (shells.length >= 1) {
+                const t0 = String(shells[0].querySelector('.shell-body').textContent);
+                checks.push({
+                    name: '有内容的卡片不显示后备文字',
+                    ok: t0.indexOf('暂无运单内容') === -1,
+                    detail: t0.indexOf('暂无运单内容') === -1 ? '父组件内容覆盖了后备文字' : '第一张卡同时出现了后备文字：检查 <slot> 标签的位置，内容应该放在 <slot> 里面作为后备'
+                });
+            }
+            return { checks: checks };
+        }
+    },
+    {
+        no: 2,
+        title: '头部和底部各归各位',
+        kind: 'component',
+        file: 'p4-6-2.html',
+        targetSrc: '/previews/p4-6-module2.html',
+        prop: 'slot',
+        holeTip: '子组件外壳里写具名插槽 header 和 footer（TODO_A、TODO_B）、父组件用 <template #header> 定制头部（TODO_C）、用 <template #footer> 放两个操作按钮（TODO_D）',
+        codeTemplate: `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <title>第 2 关 · 头部和底部各归各位</title>
+    <style>
+        body { font-family: "Microsoft YaHei", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 14px; }
+        .wrap { max-width: 480px; margin: 0 auto; }
+        .panel { background: #fff; border: 1px solid #DFEDE8; border-radius: 10px; padding: 14px 16px; }
+        .panel h3 { font-size: 12.5px; color: #3E8F83; letter-spacing: 1px; margin-bottom: 10px; }
+        .shell { background: #fff; border: 1px solid #DFEDE8; border-radius: 12px; overflow: hidden; }
+        .shell-head { padding: 10px 14px; background: #F3FAF7; border-bottom: 1px solid #DFEDE8; font-size: 12.5px; color: #3E8F83; font-weight: 700; }
+        .shell-head .no { font-weight: 400; color: #6B807B; }
+        .shell-body { padding: 12px 14px; }
+        .shell-body p { margin: 3px 0; font-size: 12.5px; color: #6B807B; }
+        .shell-body .name { font-size: 14px; font-weight: 700; color: #2F3F3B; }
+        .shell-body .show { color: #3E8F83; }
+        .shell-foot { padding: 10px 14px; border-top: 1px solid #EEF5F2; display: flex; gap: 8px; justify-content: flex-end; }
+        .act-btn { padding: 5px 12px; border: 1px solid #CFE3DD; background: #F5FAF8; color: #3E8F83; border-radius: 8px; font: inherit; font-size: 12px; cursor: pointer; }
+        .act-btn:hover { background: #E4F4EF; }
+        .act-btn.ghost { background: #fff; color: #6B807B; }
+        .notice { margin-top: 10px; padding: 8px 11px; background: #FBFEFD; border: 1px solid #DFEDE8; border-radius: 8px; font-size: 12px; color: #6B807B; }
+        .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 8px; }
+    </style>
+</head>
+<body>
+    <div class="wrap" id="app">
+        <div class="panel">
+            <h3>寄件单 · 待派送</h3>
+            <waybill-shell>
+                <!-- TODO_C 用 <template #header> 定制头部：写 <span class="no">运单号 WX20261201001</span> -->
+                <!-- TODO_C_END -->
+                <p class="name">收件人：张明</p>
+                <p class="show">状态：待派送</p>
+                <!-- TODO_D 用 <template #footer> 定制底部操作区：放两个按钮 button.act-btn「打印面单」和 button.act-btn.ghost「通知取件」，点击分别调用 printIt 和 notifyIt -->
+                <!-- TODO_D_END -->
+            </waybill-shell>
+            <p class="notice">{{ notice }}</p>
+            <p class="tip">头部和底部的位置由子组件的具名插槽决定，父组件用 #名字 往对应位置放内容。</p>
+        </div>
+    </div>
+
+    <template id="shell-tpl">
+        <div class="shell">
+            <div class="shell-head">
+                <!-- TODO_A 写具名插槽占位：<slot name="header">运单卡片</slot> -->
+                <!-- TODO_A_END -->
+            </div>
+            <div class="shell-body">
+                <slot>暂无运单内容</slot>
+            </div>
+            <div class="shell-foot">
+                <!-- TODO_B 写具名插槽占位：<slot name="footer">暂无操作</slot> -->
+                <!-- TODO_B_END -->
+            </div>
+        </div>
+    </template>
+
+    <!-- vue.global.js 与本文件放在同一目录时，把路径改成 ./vue.global.js -->
+    <script src="../vue.global.js"><\/script>
+    <script>
+        const { createApp, ref } = Vue;
+
+        const WaybillShell = {
+            template: '#shell-tpl'
+        };
+
+        const app = createApp({
+            setup() {
+                const notice = ref('还没有操作');
+                function printIt() {
+                    notice.value = '面单已发送到打印机';
+                }
+                function notifyIt() {
+                    notice.value = '已给收件人发送取件通知';
+                }
+                return { notice: notice, printIt: printIt, notifyIt: notifyIt };
+            }
+        });
+        app.component('waybill-shell', WaybillShell);
+        app.mount("#app");
+    <\/script>
+</body>
+</html>`,
+        goal: '在卡片外壳的头部和底部分别留出具名插槽：父组件用 #header 定制头部、用 #footer 定制底部操作区，点击按钮后页面给出反馈',
+        points: [
+            'TODO_A：.shell-head 里写 <slot name="header">运单卡片</slot>，后备内容「运单卡片」',
+            'TODO_B：.shell-foot 里写 <slot name="footer">暂无操作</slot>，后备内容「暂无操作」',
+            'TODO_C：父组件用 <template #header><span class="no">运单号 WX20261201001</span></template> 定制头部',
+            'TODO_D：父组件用 <template #footer> 放两个按钮：<button class="act-btn" @click="printIt">打印面单</button> 和 <button class="act-btn ghost" @click="notifyIt">通知取件</button>',
+            '不用改：中间的内容、notice 提示行和 printIt / notifyIt 函数已经写好了'
+        ],
+        hints: {
+            1: '具名插槽就是给外壳里的空位起名字：子组件用 <slot name="header"> 和 <slot name="footer"> 占位，父组件用 <template #header>、<template #footer> 把内容送到对应位置。模板里的 #header 就是 v-slot:header 的简写。',
+            2: '子组件外壳：\n<div class="shell-head"><slot name="header">运单卡片</slot></div>\n<div class="shell-foot"><slot name="footer">暂无操作</slot></div>\n\n父组件：\n<waybill-shell>\n  <template #header><span class="no">运单号 WX20261201001</span></template>\n  ...中间内容...\n  <template #footer>\n    <button class="act-btn" @click="printIt">打印面单</button>\n    <button class="act-btn ghost" @click="notifyIt">通知取件</button>\n  </template>\n</waybill-shell>',
+            3: '完整写法：\n\n外壳模板：\n<div class="shell-head"><slot name="header">运单卡片</slot></div>\n<div class="shell-body"><slot>暂无运单内容</slot></div>\n<div class="shell-foot"><slot name="footer">暂无操作</slot></div>\n\n父组件：\n<waybill-shell>\n  <template #header><span class="no">运单号 WX20261201001</span></template>\n  <p class="name">收件人：张明</p>\n  <p class="show">状态：待派送</p>\n  <template #footer>\n    <button class="act-btn" @click="printIt">打印面单</button>\n    <button class="act-btn ghost" @click="notifyIt">通知取件</button>\n  </template>\n</waybill-shell>'
+        },
+        check: async function (win, doc, tick) {
+            const checks = [];
+            const shell = doc.querySelector('.shell');
+            const head = doc.querySelector('.shell-head');
+            const body = doc.querySelector('.shell-body');
+            const foot = doc.querySelector('.shell-foot');
+            const noticeEl = doc.querySelector('.notice');
+            const buttons = doc.querySelectorAll('.shell-foot .act-btn');
+            const findBtn = function (label) {
+                for (let i = 0; i < buttons.length; i++) {
+                    if (String(buttons[i].textContent).indexOf(label) !== -1) return buttons[i];
+                }
+                return null;
+            };
+            checks.push({
+                name: '渲染出运单卡片外壳',
+                ok: !!shell && !!head && !!body && !!foot,
+                detail: (!!shell && !!head && !!body && !!foot) ? '外壳结构完整' : '没找到 .shell 或头部/底部区域：检查组件是否正常注册、外壳模板有没有改坏'
+            });
+            checks.push({
+                name: '头部显示运单号（覆盖默认标题）',
+                ok: !!head && String(head.textContent).indexOf('WX20261201001') !== -1 && String(head.textContent).indexOf('运单卡片') === -1,
+                detail: (!!head && String(head.textContent).indexOf('WX20261201001') !== -1 && String(head.textContent).indexOf('运单卡片') === -1)
+                    ? '头部具名插槽生效'
+                    : '头部现在是「' + (head ? head.textContent.trim() : '') + '」：检查 TODO_A 的 name="header" 和 TODO_C 的 #header'
+            });
+            checks.push({
+                name: '中间区域保留收件人和状态',
+                ok: !!body && String(body.textContent).indexOf('张明') !== -1 && String(body.textContent).indexOf('待派送') !== -1,
+                detail: (!!body && String(body.textContent).indexOf('张明') !== -1 && String(body.textContent).indexOf('待派送') !== -1) ? '默认插槽内容正常' : '中间内容不对：不要把原有的收件人、状态删掉了'
+            });
+            checks.push({
+                name: '底部出现「打印面单」和「通知取件」两个按钮',
+                ok: !!foot && !!findBtn('打印面单') && !!findBtn('通知取件'),
+                detail: (!!foot && !!findBtn('打印面单') && !!findBtn('通知取件'))
+                    ? '底部具名插槽生效'
+                    : '底部按钮没找全：检查 TODO_B 的 name="footer" 和 TODO_D 的 <template #footer>'
+            });
+
+            const bNotify = findBtn('通知取件');
+            if (bNotify) {
+                bNotify.click();
+                await tick();
+            }
+            checks.push({
+                name: '点「通知取件」给出取件通知反馈',
+                ok: !!noticeEl && String(noticeEl.textContent).indexOf('取件通知') !== -1,
+                detail: (!!noticeEl && String(noticeEl.textContent).indexOf('取件通知') !== -1)
+                    ? '按钮点击调用到了 notifyIt'
+                    : '提示行现在是「' + (noticeEl ? noticeEl.textContent.trim() : '') + '」：检查「通知取件」按钮有没有写 @click="notifyIt"'
+            });
+
+            const bPrint = findBtn('打印面单');
+            if (bPrint) {
+                bPrint.click();
+                await tick();
+            }
+            checks.push({
+                name: '点「打印面单」给出打印反馈',
+                ok: !!noticeEl && String(noticeEl.textContent).indexOf('打印') !== -1,
+                detail: (!!noticeEl && String(noticeEl.textContent).indexOf('打印') !== -1)
+                    ? '按钮点击调用到了 printIt'
+                    : '提示行现在是「' + (noticeEl ? noticeEl.textContent.trim() : '') + '」：检查「打印面单」按钮有没有写 @click="printIt"'
+            });
+            return { checks: checks };
+        }
+    },
+    {
+        no: 3,
+        title: '作用域插槽：操作区由父组件决定',
+        kind: 'component',
+        file: 'p4-6-3.html',
+        targetSrc: '/previews/p4-6-module3.html',
+        prop: 'slot',
+        holeTip: '子组件里写具名作用域插槽 name="actions" 并用 :item="item" 把当前运单传给父组件（TODO_A）、父组件用 #actions="{ item }" 按 item.status 决定显示「确认签收」按钮或「已完成」标签（TODO_B）、全局注册 waybill-list 组件（TODO_C）',
+        codeTemplate: `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <title>第 3 关 · 作用域插槽：操作区由父组件决定</title>
+    <style>
+        body { font-family: "Microsoft YaHei", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 14px; }
+        .wrap { max-width: 480px; margin: 0 auto; }
+        .panel { background: #fff; border: 1px solid #DFEDE8; border-radius: 10px; padding: 14px 16px; }
+        .panel h3 { font-size: 12.5px; color: #3E8F83; letter-spacing: 1px; margin-bottom: 10px; }
+        .list { display: flex; flex-direction: column; gap: 10px; }
+        .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #FBFEFD; border: 1px solid #DFEDE8; border-radius: 10px; padding: 11px 13px; }
+        .row-main p { margin: 2px 0; }
+        .row-main .no { font-size: 12px; color: #93A8A3; }
+        .row-main .name { font-size: 13.5px; font-weight: 700; color: #2F3F3B; }
+        .row-actions { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; }
+        .act-btn { padding: 5px 12px; border: 1px solid #CFE3DD; background: #F5FAF8; color: #3E8F83; border-radius: 8px; font: inherit; font-size: 12px; cursor: pointer; }
+        .done-tag { padding: 4px 10px; border-radius: 999px; background: #E4F4EF; color: #2F7D6E; font-size: 11.5px; font-weight: 700; }
+        .empty-tip { font-size: 12px; color: #B0C2BD; }
+        .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <div class="wrap" id="app">
+        <div class="panel">
+            <h3>签收工作台 · 操作区由父组件决定</h3>
+            <waybill-list>
+                <!-- TODO_B 用作用域插槽接收子组件传出来的 item：写 <template #actions="{ item }">，里面按 item.status 判断：待签收显示 <button class="act-btn">确认签收</button>，已签收显示 <span class="done-tag">已完成</span> -->
+                <!-- TODO_B_END -->
+            </waybill-list>
+            <p class="tip">两张运单的数据在子组件里；父组件通过插槽拿到 item，决定操作区显示什么。</p>
+        </div>
+    </div>
+
+    <template id="waybill-list-tpl">
+        <div class="list">
+            <div class="row" v-for="item in waybills" :key="item.no">
+                <div class="row-main">
+                    <p class="no">运单号 {{ item.no }}</p>
+                    <p class="name">收件人 {{ item.name }}</p>
+                </div>
+                <div class="row-actions">
+                    <!-- TODO_A 写具名作用域插槽：<slot name="actions" :item="item">未配置操作</slot> -->
+                    <!-- TODO_A_END -->
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- vue.global.js 与本文件放在同一目录时，把路径改成 ./vue.global.js -->
+    <script src="../vue.global.js"><\/script>
+    <script>
+        const { createApp, ref } = Vue;
+
+        const WaybillList = {
+            template: '#waybill-list-tpl',
+            setup() {
+                const waybills = ref([
+                    { no: 'WX20261201001', name: '张明', status: '待签收' },
+                    { no: 'WX20261201002', name: '李娜', status: '已签收' }
+                ]);
+                return { waybills: waybills };
+            }
+        };
+
+        const app = createApp({
+            setup() {
+                return {};
+            }
+        });
+        // TODO_C 全局注册组件 waybill-list：app.component('waybill-list', WaybillList);
+        // TODO_C_END
+        app.mount("#app");
+    <\/script>
+</body>
+</html>`,
+        goal: '子组件把每一行的 item 通过作用域插槽交给父组件；父组件拿到 item 后按状态决定操作区显示「确认签收」按钮还是「已完成」标签',
+        points: [
+            'TODO_A：子组件 .row-actions 里写 <slot name="actions" :item="item">未配置操作</slot>，把当前这一行的 item 传出去',
+            'TODO_C：全局注册组件 app.component("waybill-list", WaybillList);',
+            'TODO_B：父组件写 <template #actions="{ item }">，里面用 v-if / v-else 判断 item.status：待签收显示 <button class="act-btn">确认签收</button>，已签收显示 <span class="done-tag">已完成</span>',
+            '不用改：两张运单数据和子组件里的 v-for 渲染已经写好了'
+        ],
+        hints: {
+            1: '作用域插槽：数据在子组件里，但显示成什么样由父组件决定。子组件用 <slot name="actions" :item="item"> 把当前行的 item 传出去；父组件用 <template #actions="{ item }"> 接住，再用 v-if / v-else 按 item.status 显示不同内容。',
+            2: '子组件插槽：\n<slot name="actions" :item="item">未配置操作</slot>\n\n父组件：\n<waybill-list>\n  <template #actions="{ item }">\n    <button class="act-btn" v-if="item.status === \'待签收\'">确认签收</button>\n    <span class="done-tag" v-else>已完成</span>\n  </template>\n</waybill-list>\n\n注册：\napp.component("waybill-list", WaybillList);',
+            3: '完整写法：\n\n<slot name="actions" :item="item">未配置操作</slot>\n\n<waybill-list>\n  <template #actions="{ item }">\n    <button class="act-btn" v-if="item.status === \'待签收\'">确认签收</button>\n    <span class="done-tag" v-else>已完成</span>\n  </template>\n</waybill-list>\n\napp.component("waybill-list", WaybillList);\napp.mount("#app");'
+        },
+        check: async function (win, doc, tick) {
+            const checks = [];
+            const rows = doc.querySelectorAll('.row');
+            checks.push({
+                name: '渲染出两张运单行',
+                ok: rows.length === 2,
+                detail: rows.length === 2 ? 'waybill-list 组件挂载成功' : '现在有 ' + rows.length + ' 行：检查 TODO_C 组件有没有注册'
+            });
+            if (rows.length >= 2) {
+                const main0 = rows[0].querySelector('.row-main');
+                const act0 = rows[0].querySelector('.row-actions');
+                const main1 = rows[1].querySelector('.row-main');
+                const act1 = rows[1].querySelector('.row-actions');
+                const txt0 = act0 ? String(act0.textContent) : '';
+                const txt1 = act1 ? String(act1.textContent) : '';
+                checks.push({
+                    name: '两张运单都显示运单号和收件人',
+                    ok: String(main0 ? main0.textContent : '').indexOf('WX20261201001') !== -1 &&
+                        String(main0 ? main0.textContent : '').indexOf('张明') !== -1 &&
+                        String(main1 ? main1.textContent : '').indexOf('WX20261201002') !== -1 &&
+                        String(main1 ? main1.textContent : '').indexOf('李娜') !== -1,
+                    detail: '运单信息由子组件的 v-for 渲染，不应被改动'
+                });
+                checks.push({
+                    name: '第一张（待签收）显示「确认签收」按钮',
+                    ok: !!act0 && !!act0.querySelector('.act-btn') &&
+                        String(act0.querySelector('.act-btn').textContent).indexOf('确认签收') !== -1 &&
+                        !act0.querySelector('.done-tag'),
+                    detail: (!!act0 && !!act0.querySelector('.act-btn') && !act0.querySelector('.done-tag'))
+                        ? '按 item.status 正确显示了按钮'
+                        : '第一张操作区现在是「' + txt0.trim() + '」：检查 TODO_B 的 v-if 判断和按钮文字'
+                });
+                checks.push({
+                    name: '第二张（已签收）显示「已完成」标签且没有按钮',
+                    ok: !!act1 && !!act1.querySelector('.done-tag') &&
+                        String(act1.querySelector('.done-tag').textContent).indexOf('已完成') !== -1 &&
+                        !act1.querySelector('.act-btn'),
+                    detail: (!!act1 && !!act1.querySelector('.done-tag') && !act1.querySelector('.act-btn'))
+                        ? '按 item.status 正确显示了标签'
+                        : '第二张操作区现在是「' + txt1.trim() + '」：检查 TODO_B 里 v-else 的标签和文字，以及 TODO_A 有没有 :item="item"'
+                });
+                checks.push({
+                    name: '操作区没有露出后备文字',
+                    ok: txt0.indexOf('未配置操作') === -1 && txt1.indexOf('未配置操作') === -1,
+                    detail: (txt0.indexOf('未配置操作') === -1 && txt1.indexOf('未配置操作') === -1)
+                        ? '父组件插槽内容生效'
+                        : '操作区显示「未配置操作」：检查 TODO_B 的模板名是否叫 #actions'
+                });
+            }
+            return { checks: checks };
+        }
+    }
+];
+
 window.LEVELS_BY_SECTION = {
     'p3-1': P3_1_LEVELS,
     'p3-2': P3_2_LEVELS,
@@ -3592,7 +4047,8 @@ window.LEVELS_BY_SECTION = {
     'p4-2': P4_2_LEVELS,
     'p4-3': P4_3_LEVELS,
     'p4-4': P4_4_LEVELS,
-    'p4-5': P4_5_LEVELS
+    'p4-5': P4_5_LEVELS,
+    'p4-6': P4_6_LEVELS
 };
 
 /* 向后兼容：默认指向 p3-1 */
@@ -3643,5 +4099,10 @@ window.LEVEL_TALK = {
         '第 1 关：面单上的备注写在子组件的输入框里。用 update:modelValue 事件把新值报给父组件，面单预览才会跟着变。',
         '第 2 关：点「常用备注」按钮是父组件在改 remark。子组件的输入框要绑上 :value="modelValue" 才能跟着刷新，父组件模板也可以用 v-model="remark" 简写。',
         '第 3 关：两张运单各有自己的 remark。在 v-for 的每张卡里把 item.remark 双向绑定到备注组件，改一张不能影响另一张。'
+    ],
+    'p4-6': [
+        '第 1 关：把卡片外壳抽成子组件，外壳里用 <slot> 留一个默认插槽；父组件把内容写在 waybill-shell 标签中间，就会出现在卡片里；没写内容的卡片显示后备文字。',
+        '第 2 关：给外壳里的空位起名字：头部用 name="header"、底部用 name="footer"；父组件用 <template #header>、<template #footer> 把内容送到对应的位置。',
+        '第 3 关：这一关是难点。数据在子组件里，子组件用 <slot name="actions" :item="item"> 把当前运单传出来；父组件用 #actions="{ item }" 接住，再按 item.status 决定显示「确认签收」按钮还是「已完成」标签。'
     ]
 };
