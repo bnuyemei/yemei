@@ -1,8 +1,9 @@
 /* ==================== 导学 · 组件插槽 · 运单卡片操作区定制 ====================
- * 幕1：按已学的普通 HTML「照抄」第 1 张运单卡，写出第 2 张（内容/操作区不同），
- *      亲手体验「外壳重复写两遍」的麻烦；
- * 幕2：引出解决办法的念头——把不变的外壳抽成组件，在外壳里留一个空位，
- *      父组件往空位里填内容；这个空位叫「插槽」，具体写法留到助学。
+ * 幕1：卡片已经用组件 + props 做好了（外壳只写一次，运单号/收件人/状态用 props 传）。
+ *      但每张卡片的操作区不一样：学生按直觉把按钮/标签写进 waybill-card 标签中间，
+ *      运行后发现一个都没显示——组件模板里没有位置放这些内容。
+ * 幕2：引出思路——给组件在变化的位置留一个空位（插槽），父组件把内容写进空位。
+ *      具体写法留到助学。
  */
 const { createApp, reactive, ref, computed, nextTick } = window.Vue;
 
@@ -32,11 +33,19 @@ function fmt(s) {
     return t.replace(/\n/g, '<br>');
 }
 
+/* 学生写的片段只当普通 HTML 塞进预览，避免把 </script> 之类的标签带进 iframe 脚本 */
+function safeFragment(s) {
+    return String(s == null ? '' : s).replace(/<\/?script[^>]*>/gi, '');
+}
+
 function previewStyle() {
     return [
         '*{margin:0;padding:0;box-sizing:border-box}',
         'body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:#F7FCFA;padding:14px 10px;color:#3F4A4A}',
-        '#app{width:100%;max-width:360px;margin:0 auto;display:flex;flex-direction:column;gap:10px}',
+        '#app{width:100%;max-width:360px;margin:0 auto}',
+        '.panel{background:#fff;border:1px solid #DFEDE8;border-radius:12px;padding:12px 14px}',
+        '.panel h3{font-size:12px;color:#3E8F83;letter-spacing:1px;margin-bottom:10px}',
+        '.cards{display:flex;flex-direction:column;gap:10px}',
         '.card{background:#fff;border:1px solid #DFEDE8;border-radius:12px;overflow:hidden}',
         '.card-head{padding:9px 13px;background:#F3FAF7;border-bottom:1px solid #DFEDE8;font-size:12px;color:#3E8F83;font-weight:700}',
         '.card-body{padding:10px 13px}',
@@ -58,46 +67,80 @@ function monitorScript() {
         '  var info = [];',
         '  for (var i = 0; i < cards.length; i++) {',
         '    var c = cards[i];',
-        '    var tag = c.querySelector(".done-tag");',
-        '    var btn = c.querySelector(".act-btn");',
         '    info.push({',
         '      text: String(c.textContent || "").replace(/\\s+/g, " ").trim(),',
-        '      hasTag: !!tag, tagText: tag ? String(tag.textContent || "").trim() : "",',
-        '      hasBtn: !!btn, btnText: btn ? String(btn.textContent || "").trim() : ""',
+        '      hasBtn: !!c.querySelector(".act-btn"),',
+        '      hasTag: !!c.querySelector(".done-tag")',
         '    });',
         '  }',
-        '  window.parent.postMessage({ type: "slot-result", ok: true, count: cards.length, cards: info }, "*");',
-        '}, 90);',
+        '  var ops = document.querySelectorAll("#app .act-btn, #app .done-tag");',
+        '  var opsInside = 0;',
+        '  for (var j = 0; j < ops.length; j++) {',
+        '    var p = ops[j].parentNode;',
+        '    while (p && p !== document) {',
+        '      if (p.classList && p.classList.contains("card")) { opsInside = opsInside + 1; break; }',
+        '      p = p.parentNode;',
+        '    }',
+        '  }',
+        '  window.parent.postMessage({',
+        '    type: "slot-demo-result", ok: true,',
+        '    count: cards.length, cards: info,',
+        '    opCount: ops.length, opsInside: opsInside',
+        '  }, "*");',
+        '}, 110);',
         '<\/script>'
     ].join('\n');
 }
 
-function firstCardHtml() {
-    return [
-        '<div class="card">',
-        '  <div class="card-head">运单卡片</div>',
-        '  <div class="card-body">',
-        '    <p class="no">运单号 WX20261201001</p>',
-        '    <p class="name">收件人：张明</p>',
-        '    <p class="show">状态：待派送</p>',
-        '  </div>',
-        '  <div class="card-foot">',
-        '    <button class="act-btn">打印面单</button>',
-        '  </div>',
-        '</div>'
-    ].join('\n');
-}
-
-function buildPreview(hole) {
-    const extra = String(hole || '').replace(/<template/gi, '&lt;template').replace(/<\/template>/gi, '&lt;/template&gt;');
+function buildPreview(hole1, hole2) {
+    const op1 = safeFragment(hole1);
+    const op2 = safeFragment(hole2);
     return [
         '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">',
         '<title>运单卡片预览</title>',
         '<style>' + previewStyle() + '</style></head><body>',
         '<div id="app">',
-        firstCardHtml(),
-        extra,
+        '  <div class="panel">',
+        '    <h3>今日运单</h3>',
+        '    <div class="cards">',
+        '      <waybill-card :waybill="cards[0]">',
+        op1,
+        '      </waybill-card>',
+        '      <waybill-card :waybill="cards[1]">',
+        op2,
+        '      </waybill-card>',
+        '    </div>',
+        '  </div>',
         '</div>',
+        '<template id="card-tpl">',
+        '  <div class="card">',
+        '    <div class="card-head">运单卡片</div>',
+        '    <div class="card-body">',
+        '      <p class="no">运单号 {{ waybill.no }}</p>',
+        '      <p class="name">收件人：{{ waybill.name }}</p>',
+        '      <p class="show">状态：{{ waybill.status }}</p>',
+        '    </div>',
+        '  </div>',
+        '</template>',
+        '<script src="vue.global.js"><\/script>',
+        '<script>',
+        'const { createApp, ref } = Vue;',
+        'const WaybillCard = {',
+        "  template: '#card-tpl',",
+        "  props: ['waybill']",
+        '};',
+        'const app = createApp({',
+        '  setup() {',
+        '    const cards = ref([',
+        "      { no: 'WX20261201001', name: '张明', status: '待派送' },",
+        "      { no: 'WX20261201002', name: '李娜', status: '已签收' }",
+        '    ]);',
+        '    return { cards: cards };',
+        '  }',
+        '});',
+        "app.component('waybill-card', WaybillCard);",
+        'app.mount("#app");',
+        '<\/script>',
         monitorScript(),
         '</body></html>'
     ].join('\n');
@@ -111,7 +154,7 @@ createApp({
             sectionId: 'p4-6',
             step: 1,
             stage: 1,
-            hole: '',
+            holes: ['', ''],
             ran: false,
             discovered: false,
             messages: [],
@@ -126,13 +169,15 @@ createApp({
         const workTip = computed(function () {
             if (state.completed) return '导学已完成';
             if (state.stage === 2 || state.discovered) return '看结论';
-            if (state.ran) return '看预览里第二张卡';
-            if (String(state.hole || '').trim()) return '点「提交并运行」';
-            return '把第 2 张卡写进空①';
+            if (state.ran) return '看预览里操作区有没有出现';
+            if (String(state.holes[0] || '').trim() && String(state.holes[1] || '').trim()) return '点「提交并运行」';
+            return '补完空①和空②';
         });
 
         const canRun = computed(function () {
-            return !!state.student && String(state.hole || '').trim() !== '';
+            return !!state.student &&
+                String(state.holes[0] || '').trim() !== '' &&
+                String(state.holes[1] || '').trim() !== '';
         });
 
         window.__guideCoachContext = function () {
@@ -214,48 +259,51 @@ createApp({
         function startStage1() {
             state.stage = 1;
             state.step = 1;
-            state.hole = '';
+            state.holes = ['', ''];
             state.ran = false;
             state.discovered = false;
             state.completed = false;
-            state.previewHtml = buildPreview('');
-            coachSay('同学你好，我是小智老师。今天我们看「运单卡片」：两张卡的框架长得一模一样，但内容不一样。')
+            state.previewHtml = buildPreview('', '');
+            coachSay('同学你好，我是小智老师。上一节我们已经把运单卡片做成了组件：传一个 `waybill` prop，卡片外壳只写一次，运单号、收件人、状态都会显示出来。')
                 .then(function () {
-                    return showImage('images/guide-slot-before.svg?v=1', '两张运单卡共用同一种外壳：卡片标题、运单信息区、底部操作区。第一张待派送配「打印面单」按钮，第二张已签收配「已完成」标签。');
+                    return showImage('images/guide-slot-before.svg?v=2', '今天要做的效果：同一个运单卡片组件，第一张卡的操作区放「打印面单」按钮，第二张卡的操作区放「已完成」标签。');
                 })
                 .then(function () {
-                    return coachSay('右边代码卡里，第 1 张卡已经写好了。请你照着它，把第 2 张卡写进空①：外壳结构不变，只改运单号、收件人、状态，底部按钮换成 `<span class="done-tag">已完成</span>`。');
+                    return coachSay('问题来了：`props` 能传运单号、收件人这种数据，但每张卡片的操作区不一样——有的是按钮，有的是标签。你先按直觉试试：把按钮和标签分别写进两个 `waybill-card` 标签中间（空①和空②）。');
                 })
                 .then(function () {
-                    return coachSay('写完点「提交并运行」，看看预览里两张卡有没有都出来。');
+                    return coachSay('写完点「提交并运行」，看看写在标签中间的内容能不能显示出来。');
                 });
         }
 
         function runCode() {
             if (!canRun.value) {
-                coachSay('空①还没写：照着第 1 张卡抄整段 `<div class="card">...</div>`，把内容换成第二张的。');
+                coachSay('空①和空②都写上再运行：空①写第一张卡的按钮，空②写第二张卡的标签。');
                 return;
             }
             state.ran = true;
-            state.previewHtml = buildPreview(state.hole);
-            coachSay('运行好了。看预览里第二张卡出来没有，内容是不是李娜、已签收、已完成。');
+            state.previewHtml = buildPreview(state.holes[0], state.holes[1]);
+            coachSay('运行好了。看预览里两张卡片的操作区：按钮和标签出现了吗？');
         }
 
-        function hitWallSuccess() {
+        function hitWall() {
             if (state.discovered) return;
             state.discovered = true;
-            coachSay('两张卡都出来了：第一张待派送配「打印面单」按钮，第二张已签收配「已完成」标签，内容确实不一样。')
+            coachSay('两张卡的运单信息都出来了：运单号、收件人、状态用 `props` 传进了 `waybill-card`，外壳只写了一次。')
                 .then(function () {
-                    return coachSay('但你有没有发现：外层的卡片外壳一模一样，你刚才把它抄了两遍。如果有 10 张运单，外壳样式想改一处就要改 10 处——这正是组件插槽要解决的问题。');
+                    return coachSay('但是你看预览：你写在 `waybill-card` 标签中间的「打印面单」按钮和「已完成」标签，一个都没显示出来。');
                 })
                 .then(function () {
-                    pushAsk('怎样既能只写一次外壳，又能让每张卡放不同内容？', [
-                        '把卡片的样式删掉，每张卡自己写一套样式',
-                        '把不变的外壳抽成子组件，在外壳里留一个空位，让父组件往里填内容',
-                        '把两张卡的内容都放到同一个变量里，用 if 判断显示哪张'
+                    return coachSay('组件标签不像 `div`。`props` 能传运单号这种数据，但按钮、标签这种结构不同的内容，组件模板里没有位置放它，写了也进不去。');
+                })
+                .then(function () {
+                    pushAsk('怎样让同一个卡片组件，在不同卡片里显示不同的操作区？', [
+                        '给卡片组件加很多 props，把按钮文字、标签文字都传进去，让子组件里写一堆 v-if',
+                        '让卡片组件在操作区的位置留一个空位，父组件把要显示的内容写进这个空位',
+                        '不用组件了，每张卡都重新写一遍 HTML'
                     ], function (i) {
                         if (i === 1) {
-                            coachSay('对，这个思路就是**插槽**：外壳交给子组件只写一次，外壳里留出空位；父组件想放什么，就写在组件标签里送到空位里。')
+                            coachSay('对，这个空位就是**插槽**：组件模板里留出一个位置，父组件写在组件标签中间的内容，就会填进这个空位。')
                                 .then(function () {
                                     return coachSay('点对话里的「下一步」，看看这个空位长什么样。');
                                 })
@@ -266,52 +314,49 @@ createApp({
                         } else {
                             const last = state.messages[state.messages.length - 1];
                             if (last && last.kind === 'ask') { last.answered = false; last.picked = -1; }
-                            coachSay('再想想：问题的根子是「外壳写了两遍」。如果外壳只写一次，而每张卡不同的部分由使用外壳的人来填，是不是就不会重复了？');
+                            coachSay('再想想：按钮和标签在预览里根本没出现，说明组件模板里缺的是一个「能放内容的位置」，而不是再多传几个数据。');
                         }
                     });
                 });
         }
 
-        function onSlotResult(d) {
+        function onDemoResult(d) {
             if (state.stage !== 1 || !state.ran || state.discovered) return;
             const cards = Array.isArray(d.cards) ? d.cards : [];
             if (cards.length < 2) {
-                coachSay('预览里还是只有一张卡：空①里要写完整的一整张卡，从 `<div class="card">` 到它的结束标签都要有，不能只写里面几行。');
+                coachSay('预览里卡片没有正常渲染：检查空①和空②里的写法，标签要成对闭合，别把卡片信息弄坏。');
                 return;
             }
-            const c1 = cards[1] || {};
-            const text = String(c1.text || '');
-            const missing = [];
-            if (text.indexOf('WX20261201002') === -1) missing.push('运单号 WX20261201002');
-            if (text.indexOf('李娜') === -1) missing.push('收件人：李娜');
-            if (text.indexOf('已签收') === -1) missing.push('状态：已签收');
-            if (missing.length) {
-                coachSay('第二张卡还缺：' + missing.join('、') + '。照第 1 张卡把内容换成第二张的就行。');
+            const t0 = String((cards[0] || {}).text || '');
+            const t1 = String((cards[1] || {}).text || '');
+            if (t0.indexOf('张明') === -1 || t0.indexOf('待派送') === -1 || t1.indexOf('李娜') === -1 || t1.indexOf('已签收') === -1) {
+                coachSay('两张卡的运单信息没显示全：卡片组件用 `props` 接收 `waybill`，这部分已经写好了，检查空里不要误删标签。');
                 return;
             }
-            if (!c1.hasTag || String(c1.tagText || '').indexOf('已完成') === -1) {
-                coachSay('第二张卡底部操作区还不对：已签收的卡不放按钮，换成 `<span class="done-tag">已完成</span>` 标签。');
+            if (Number(d.opsInside) > 0) {
+                hitWall();
                 return;
             }
-            if (c1.hasBtn) {
-                coachSay('第二张卡底部还留着按钮：第 2 张是已签收，操作区只保留「已完成」标签，不要再放「打印面单」按钮。');
+            if (Number(d.opCount) > 0) {
+                coachSay('按钮或标签虽然出现了，但没在卡片里：它们要放进卡片组件内部的操作区位置，下一节我们学具体写法。');
+                hitWall();
                 return;
             }
-            hitWallSuccess();
+            hitWall();
         }
 
         function startStage2() {
             state.stage = 2;
             state.step = 2;
-            showImage('images/guide-slot-after.svg?v=1', '思路图：把不变的外壳交给通用组件，外壳里留出空位；父组件在组件标签中间写什么，空位里就显示什么。')
+            showImage('images/guide-slot-after.svg?v=2', '思路图：卡片组件里固定的部分照常显示（运单号、收件人、状态由 props 传进来）；需要变化的操作区留一个空位，父组件放什么，空位里就显示什么。')
                 .then(function () {
-                    return coachSay('看这张图：外壳组件只写一次，留出头部、中间、底部几个空位；父组件用内容把空位填上，每张卡就能长得不一样。');
+                    return coachSay('看这张图：卡片组件在操作区的位置留一个空位，父组件把「打印面单」按钮或「已完成」标签写进这个空位，它就会显示在卡片底部。');
                 })
                 .then(function () {
-                    return coachSay('这些空位就叫**插槽**：默认插槽放中间内容；给空位起名字（头部、底部、操作区）叫**具名插槽**；子组件还能把数据从插槽传出来，让父组件决定怎么显示，叫**作用域插槽**。');
+                    return coachSay('这个空位就叫**插槽**。`props` 负责传数据（运单号、收件人、状态），插槽负责传内容（按钮、标签、一整段 HTML）；外壳只写一次，变化的位置留给使用组件的人来填。');
                 })
                 .then(function () {
-                    return coachSay('具体怎么写，下一节助学一步一步讲。导学到这里完成，你已经知道插槽是为了解决什么问题了。');
+                    return coachSay('插槽还能给空位起名字，或者在空位里把子组件的数据交给父组件决定怎么显示——这些具体写法，下一节助学一步一步讲。导学到这里完成。');
                 })
                 .then(finish);
         }
@@ -327,7 +372,7 @@ createApp({
             state.replaying = false;
             localStorage.setItem(guideDoneKey(state.sectionId), 'done');
             if (window.track) window.track.action('guide_done', state.sectionId);
-            coachSay('导学完成！记住一句话：外壳只写一次，变化的内容填进空位——这就是插槽要干的事。', { fast: true });
+            coachSay('导学完成！记住一句话：props 传数据，插槽传内容；外壳只写一次，变化的位置留给父组件填。', { fast: true });
         }
 
         async function ask() {
@@ -378,7 +423,7 @@ createApp({
 
         window.addEventListener('message', function (e) {
             const d = e.data || {};
-            if (d.type === 'slot-result') onSlotResult(d);
+            if (d.type === 'slot-demo-result') onDemoResult(d);
         });
 
         boot();
