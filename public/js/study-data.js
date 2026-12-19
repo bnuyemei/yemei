@@ -1946,3 +1946,329 @@ window.STUDY_SECTIONS['p4-4'] = {
         }
     ]
 };
+
+/* ==================== p4-5 双向通信 · 技能学习 ====================
+ * 案例：寄件单的面单备注；子组件用 modelValue + update:modelValue，
+ * 父组件用 v-model 双向绑定，父组件改 remark 时输入框也跟着变。
+ * 顺序：先父组件数据 -> 子组件模板与 props/emits -> 父组件模板用 v-model 挂上。
+ */
+function studyP45Style() {
+    return [
+        '*{margin:0;padding:0;box-sizing:border-box}',
+        'body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:linear-gradient(135deg,#eaf7f2 0%,#f7fcfa 100%);display:flex;justify-content:center;padding:24px 12px;color:#3f4a4a}',
+        '#app{width:100%;max-width:380px;display:flex;flex-direction:column;gap:10px}',
+        'h1{font-size:19px;text-align:center}',
+        '.sub{font-size:12px;text-align:center;color:#93a8a3;margin:-4px 0 4px}',
+        '.kpi{padding:10px 12px;background:#fff;border:1px solid #DFEDE8;border-radius:9px;font-size:12px;color:#6b807b}',
+        '.kpi b{font-size:15px;color:#3E8F83;margin:0 2px}',
+        '.quick-row{display:flex;gap:8px;flex-wrap:wrap}',
+        '.quick-btn{padding:5px 11px;border:1px solid #CFE3DD;background:#F5FAF8;color:#3E8F83;border-radius:8px;font:inherit;font-size:12px;cursor:pointer}',
+        '.quick-btn:hover{background:#E4F4EF}',
+        '.remark-box{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #DFEDE8;border-radius:10px;padding:10px 12px}',
+        '.rb-label{font-size:12px;color:#6b807b;white-space:nowrap}',
+        '.remark-input{flex:1;padding:8px 10px;border:1px solid #CFE3DD;border-radius:8px;font:inherit;font-size:12.5px;color:#3F4A4A;outline:none}',
+        '.cards{display:flex;flex-direction:column;gap:10px}',
+        '.waybill-card{background:#fff;border:1px solid #DFEDE8;border-radius:10px;padding:12px 14px}',
+        '.waybill-card .no{font-size:12px;color:#93a8a3;margin-bottom:4px}',
+        '.waybill-card .name{font-size:13.5px;font-weight:700;margin-bottom:8px}',
+        '.waybill-card .show{font-size:12px;color:#6b807b;margin-top:8px}',
+        '.waybill-card .show b{color:#3E8F83}'
+    ].join('\n');
+}
+
+function p45Page(title, body, script, extra) {
+    return [
+        '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">',
+        '<title>' + title + '</title>',
+        '<style>' + studyP45Style() + '</style></head><body>',
+        '<div id="app">',
+        body,
+        '</div>',
+        extra || '',
+        '<script src="vue.global.js"></script>',
+        '<script>',
+        script,
+        '</script>',
+        '</body></html>'
+    ].join('\n');
+}
+
+function buildP45Demo() {
+    const body = [
+        '  <h1>寄件单 · 面单备注</h1>',
+        '  <p class="sub">父组件用 v-model 和备注子组件双向同步</p>',
+        "  <p class=\"kpi\">面单备注：<b class=\"remark-text\">{{ remark || '无' }}</b></p>",
+        '  <div class="quick-row">',
+        "    <button class=\"quick-btn\" @click=\"applyRemark('放快递柜')\">放快递柜</button>",
+        "    <button class=\"quick-btn\" @click=\"applyRemark('轻拿轻放')\">轻拿轻放</button>",
+        "    <button class=\"quick-btn\" @click=\"applyRemark('')\">清空</button>",
+        '  </div>',
+        '  <waybill-remark v-model="remark"></waybill-remark>'
+    ].join('\n');
+    const extra = [
+        '<template id="p45-remark-tpl">',
+        '  <div class="remark-box">',
+        '    <span class="rb-label">备注</span>',
+        '    <input class="remark-input" :value="modelValue" @input="onInput" placeholder="如：放快递柜、轻拿轻放">',
+        '  </div>',
+        '</template>'
+    ].join('\n');
+    const script = [
+        'const { createApp, ref } = Vue;',
+        'const app = createApp({',
+        '  setup() {',
+        "    const remark = ref('');",
+        '    function applyRemark(text) {',
+        '      remark.value = text;',
+        '    }',
+        '    return { remark: remark, applyRemark: applyRemark };',
+        '  }',
+        '});',
+        'const WaybillRemark = {',
+        "  template: '#p45-remark-tpl',",
+        "  props: ['modelValue'],",
+        "  emits: ['update:modelValue'],",
+        '  setup(props, context) {',
+        '    function onInput(event) {',
+        "      context.emit('update:modelValue', event.target.value);",
+        '    }',
+        '    return { onInput: onInput };',
+        '  }',
+        '};',
+        "app.component('waybill-remark', WaybillRemark);",
+        'app.mount("#app");'
+    ].join('\n');
+    return p45Page('面单备注同步', body, script, extra);
+}
+
+function buildP45ListDemo() {
+    const body = [
+        '  <h1>今日寄件 · 每张运单一条备注</h1>',
+        '  <p class="sub">在 v-for 里各自 v-model 绑定</p>',
+        '  <p class="kpi">已填备注：<b class="filled-count">{{ filledCount }}</b> / 2 张</p>',
+        '  <div class="cards">',
+        '    <div class="waybill-card" v-for="item in waybills" :key="item.no">',
+        '      <div class="no">运单号 {{ item.no }}</div>',
+        '      <div class="name">收件人 {{ item.name }}</div>',
+        '      <waybill-remark v-model="item.remark"></waybill-remark>',
+        "      <p class=\"show\">备注：<b class=\"show-remark\">{{ item.remark || '无' }}</b></p>",
+        '    </div>',
+        '  </div>'
+    ].join('\n');
+    const extra = [
+        '<template id="p45-card-remark-tpl">',
+        '  <div class="remark-box">',
+        '    <span class="rb-label">备注</span>',
+        '    <input class="remark-input" :value="modelValue" @input="onInput" placeholder="填写这一单的备注">',
+        '  </div>',
+        '</template>'
+    ].join('\n');
+    const script = [
+        'const { createApp, ref, computed } = Vue;',
+        'const app = createApp({',
+        '  setup() {',
+        '    const waybills = ref([',
+        "      { no: 'WX20261201001', name: '张明', remark: '放快递柜' },",
+        "      { no: 'WX20261201002', name: '李娜', remark: '' }",
+        '    ]);',
+        '    const filledCount = computed(function () {',
+        '      let n = 0;',
+        '      for (let i = 0; i < waybills.value.length; i++) {',
+        "        if (String(waybills.value[i].remark || '').trim() !== '') {",
+        '          n = n + 1;',
+        '        }',
+        '      }',
+        '      return n;',
+        '    });',
+        '    return { waybills: waybills, filledCount: filledCount };',
+        '  }',
+        '});',
+        'const WaybillRemark = {',
+        "  template: '#p45-card-remark-tpl',",
+        "  props: ['modelValue'],",
+        "  emits: ['update:modelValue'],",
+        '  setup(props, context) {',
+        '    function onInput(event) {',
+        "      context.emit('update:modelValue', event.target.value);",
+        '    }',
+        '    return { onInput: onInput };',
+        '  }',
+        '};',
+        "app.component('waybill-remark', WaybillRemark);",
+        'app.mount("#app");'
+    ].join('\n');
+    return p45Page('每张运单各自备注', body, script, extra);
+}
+
+window.STUDY_SECTIONS['p4-5'] = {
+    skills: [
+        {
+            id: 'p45-vmodel-basic',
+            name: '组件 v-model · 一个属性 + 一个事件',
+            desc: '父组件用 v-model 双向同步 remark，子组件用 modelValue + update:modelValue',
+            level: '重点',
+            script: {
+                fileTitle: 'index.html',
+                welcome: '这一节看组件上的 v-model 到底做了什么：父组件写一行 v-model="remark"，背后其实是「父组件把 remark 传给子组件（modelValue 属性）+ 子组件把新值报回来（update:modelValue 事件）」。两件事都做了，父变子也变、子变父也变。',
+                skeleton: {
+                    htmlTop: ['<div id="app">', '  <h1>寄件单 · 面单备注</h1>', '  <p class="sub">父组件用 v-model 和备注子组件双向同步</p>', "  <p class=\"kpi\">面单备注：<b class=\"remark-text\">{{ remark || '无' }}</b></p>", '  <div class="quick-row">', "    <button class=\"quick-btn\" @click=\"applyRemark('放快递柜')\">放快递柜</button>", "    <button class=\"quick-btn\" @click=\"applyRemark('轻拿轻放')\">轻拿轻放</button>", "    <button class=\"quick-btn\" @click=\"applyRemark('')\">清空</button>", '  </div>'],
+                    htmlBottom: '</div>',
+                    jsTop: ['<script src="vue.global.js"></script>', '<script>', 'const { createApp, ref } = Vue;'],
+                    jsBottom: '</script>'
+                },
+                buildDemo: function () { return buildP45Demo(); },
+                runAfterStep: 4,
+                steps: [
+                    {
+                        title: '先写父组件：remark 和快捷按钮',
+                        intro: '面单备注这个值住在父组件里；快捷按钮只是父组件在改自己的 remark。',
+                        lines: [
+                            { region: 'js', code: 'const app = createApp({', say: '还是先从父组件开始。' },
+                            { region: 'js', code: '  setup() {', cls: 'i1', say: '' },
+                            { region: 'js', code: "    const remark = ref('');", cls: 'i2', ann: '面单备注：归父组件持有', say: '面单备注这个值放在父组件里，初始为空。' },
+                            { region: 'js', code: '    function applyRemark(text) {', cls: 'i2', say: '再写一个快捷改备注的函数，给按钮用。' },
+                            { region: 'js', code: '      remark.value = text;', cls: 'i3', ann: '按钮改的是父组件自己的 remark', say: '点快捷按钮，改的是父组件的 remark。' },
+                            { region: 'js', code: '    }', cls: 'i2', say: '' },
+                            { region: 'js', code: '    return { remark: remark, applyRemark: applyRemark };', cls: 'i2', say: '把数据和函数一起交出去，模板里才用得到。' },
+                            { region: 'js', code: '  }', cls: 'i1', say: '' },
+                            { region: 'js', code: '});', say: '' }
+                        ],
+                        recap: ['remark 归父组件持有', '快捷按钮改的是父组件自己的数据', '后续再把组件标签用 v-model 挂进来'],
+                        outro: '父组件的数据和按钮好了。接下来写子组件：它要把父组件传来的值显示在输入框里，输入时再把新值报回去。'
+                    },
+                    {
+                        title: '子组件模板：输入框显示 modelValue',
+                        intro: '子组件模板里，输入框的 value 绑到 modelValue；值从父组件传下来，输入框才会跟着刷新。',
+                        lines: [
+                            { region: 'tpl', lang: 'html', code: '<template id="p45-remark-tpl">', say: '写备注子组件的模板。' },
+                            { region: 'tpl', lang: 'html', code: '  <div class="remark-box">', cls: 'i1', say: '' },
+                            { region: 'tpl', lang: 'html', code: '    <span class="rb-label">备注</span>', cls: 'i2', say: '左边是标签“备注”。' },
+                            { region: 'tpl', lang: 'html', code: '    <input class="remark-input" :value="modelValue" @input="onInput" placeholder="如：放快递柜、轻拿轻放">', cls: 'i2', ann: ':value="modelValue"：父组件改值时，输入框跟着刷新', say: '输入框的 value 绑到 modelValue，输入时触发 onInput。后面父组件用快捷按钮改 remark 时，输入框会跟着变，靠的就是这个 :value。' },
+                            { region: 'tpl', lang: 'html', code: '  </div>', cls: 'i1', say: '' },
+                            { region: 'tpl', lang: 'html', code: '</template>', say: '' }
+                        ],
+                        recap: ['子组件模板用 :value="modelValue" 显示父组件的值', '输入框用 @input="onInput" 接住输入动作'],
+                        outro: '模板写好了。下一步写子组件的 props 和事件：接住 modelValue，输入时把新值用 update:modelValue 报回去。'
+                    },
+                    {
+                        title: '子组件对象：props 接值 + emits 回传',
+                        intro: '组件上的 v-model 默认约定：属性叫 modelValue，事件叫 update:modelValue。子组件照着这两个名字接和发就行。',
+                        lines: [
+                            { region: 'js', code: 'const WaybillRemark = {', say: '写备注子组件对象。' },
+                            { region: 'js', code: "  template: '#p45-remark-tpl',", cls: 'i1', say: '模板引用上面写好的备注结构。' },
+                            { region: 'js', code: "  props: ['modelValue'],", cls: 'i1', ann: 'v-model 默认传下来的属性叫 modelValue', say: '先用 props 接住父组件传下来的 modelValue。' },
+                            { region: 'js', code: "  emits: ['update:modelValue'],", cls: 'i1', ann: 'v-model 默认监听的事件叫 update:modelValue', say: '再声明它会把新值通过 update:modelValue 事件报回去。名字必须一字不差，父组件的 v-model 就认这两个名字。' },
+                            { region: 'js', code: '  setup(props, context) {', cls: 'i1', say: '' },
+                            { region: 'js', code: '    function onInput(event) {', cls: 'i2', say: '这个 onInput 就是模板里输入框 @input 调的函数。' },
+                            { region: 'js', code: "      context.emit('update:modelValue', event.target.value);", cls: 'i3', ann: '输入时把新值报给父组件', say: '输入时把输入框里的新值通过 update:modelValue 报出去，父组件的 remark 就跟着更新。' },
+                            { region: 'js', code: '    }', cls: 'i2', say: '' },
+                            { region: 'js', code: '    return { onInput: onInput };', cls: 'i2', say: '把它交出去，模板里的 @input="onInput" 才找得到。' },
+                            { region: 'js', code: '  }', cls: 'i1', say: '' },
+                            { region: 'js', code: '};', say: '' }
+                        ],
+                        recap: ['props 接 modelValue', "emits 声明 update:modelValue", '输入时 emit 新值，子组件不直接改父组件数据'],
+                        outro: '子组件会接值、也会回传了。最后回父组件模板，用 v-model 一行把两头都接上。'
+                    },
+                    {
+                        title: '父组件模板：用 v-model 一行接上两头',
+                        intro: 'v-model="remark" 就是 :model-value="remark" + @update:model-value="remark = $event" 的简写。',
+                        lines: [
+                            { region: 'tags', lang: 'html', code: '  <waybill-remark v-model="remark"></waybill-remark>', ann: 'v-model = 属性传下去 + 事件报上来 + 赋值', say: '父组件模板用 v-model="remark" 把备注组件挂上：它等价于 :model-value="remark" 加 @update:model-value="remark = $event"。一行就把父→子和子→父两头都接上了。' },
+                            { region: 'js', code: "app.component('waybill-remark', WaybillRemark);", say: '注册组件。' },
+                            { region: 'js', code: 'app.mount("#app");', say: '挂载到页面上。' }
+                        ],
+                        recap: ['v-model 是 :model-value + @update:model-value 的简写', '父组件改 remark：面单预览和输入框一起变', '输入框打字：子组件回传新值，面单预览跟着变'],
+                        outro: '点「运行看看」：在输入框里打字，面单备注跟着变；点「放快递柜」快捷按钮，输入框也会同步成「放快递柜」。这就是组件 v-model 的双向同步。'
+                    }
+                ]
+            }
+        },
+        {
+            id: 'p45-vmodel-list',
+            name: 'v-model 放进列表 · 每张运单各绑各的',
+            desc: '在 v-for 里把 item.remark 双向绑定到备注组件，改一张不影响另一张',
+            level: '难点',
+            script: {
+                fileTitle: 'index.html',
+                welcome: '上一节只有一条备注。这一节页面有两张运单，每张卡里放一个备注组件：要把它各自绑定到这一条数据的 remark 上，而不是大家共用一个变量。',
+                skeleton: {
+                    htmlTop: ['<div id="app">', '  <h1>今日寄件 · 每张运单一条备注</h1>', '  <p class="sub">在 v-for 里各自 v-model 绑定</p>', '  <p class="kpi">已填备注：<b class="filled-count">{{ filledCount }}</b> / 2 张</p>', '  <div class="cards">'],
+                    htmlBottom: '  </div>\n</div>',
+                    jsTop: ['<script src="vue.global.js"></script>', '<script>', 'const { createApp, ref, computed } = Vue;'],
+                    jsBottom: '</script>'
+                },
+                buildDemo: function () { return buildP45ListDemo(); },
+                runAfterStep: 3,
+                steps: [
+                    {
+                        title: '父组件：两张运单 + 已填备注计数',
+                        intro: '两张运单各有自己的 remark；已填备注数用计算属性统计。',
+                        lines: [
+                            { region: 'js', code: 'const app = createApp({', say: '从父组件开始。' },
+                            { region: 'js', code: '  setup() {', cls: 'i1', say: '' },
+                            { region: 'js', code: '    const waybills = ref([', cls: 'i2', ann: '两张运单，每张自带一个 remark', say: '两张运单放进数组，每张有自己的 remark。' },
+                            { region: 'js', code: "      { no: 'WX20261201001', name: '张明', remark: '放快递柜' },", cls: 'i3', say: '张明这一单，原本就填了“放快递柜”。' },
+                            { region: 'js', code: "      { no: 'WX20261201002', name: '李娜', remark: '' }", cls: 'i3', say: '李娜这一单备注还是空的。' },
+                            { region: 'js', code: '    ]);', cls: 'i2', say: '' },
+                            { region: 'js', code: '    const filledCount = computed(function () {', cls: 'i2', ann: '已填备注数：统计几条 remark 有内容', say: '再写一个计算属性，统计有几张运单填了备注。' },
+                            { region: 'js', code: '      let n = 0;', cls: 'i3', say: '' },
+                            { region: 'js', code: '      for (let i = 0; i < waybills.value.length; i++) {', cls: 'i3', say: '用普通 for 循环一条一条看。' },
+                            { region: 'js', code: "        if (String(waybills.value[i].remark || '').trim() !== '') {", cls: 'i3', say: '这一条 remark 去掉首尾空格后不是空串，就算已填。' },
+                            { region: 'js', code: '          n = n + 1;', cls: 'i3', say: '计数加一。' },
+                            { region: 'js', code: '        }', cls: 'i3', say: '' },
+                            { region: 'js', code: '      }', cls: 'i3', say: '' },
+                            { region: 'js', code: '      return n;', cls: 'i3', say: '' },
+                            { region: 'js', code: '    });', cls: 'i2', say: '' },
+                            { region: 'js', code: '    return { waybills: waybills, filledCount: filledCount };', cls: 'i2', say: '把两张运单和计数交出去。' },
+                            { region: 'js', code: '  }', cls: 'i1', say: '' },
+                            { region: 'js', code: '});', say: '' }
+                        ],
+                        recap: ['两张运单各有自己的 remark', '已填计数用计算属性自动统计', '下一步给每张卡里的备注组件做双向绑定'],
+                        outro: '父组件的数据好了。接下来把上一节的备注子组件搬过来，换个模板 id 就能用。'
+                    },
+                    {
+                        title: '备注子组件：modelValue + update:modelValue',
+                        intro: '和上一节完全一样：props 接 modelValue、emits 声明 update:modelValue、输入时 emit 新值。',
+                        lines: [
+                            { region: 'tpl', lang: 'html', code: '<template id="p45-card-remark-tpl">', say: '写这一页用的备注模板。' },
+                            { region: 'tpl', lang: 'html', code: '  <div class="remark-box">', cls: 'i1', say: '' },
+                            { region: 'tpl', lang: 'html', code: '    <span class="rb-label">备注</span>', cls: 'i2', say: '' },
+                            { region: 'tpl', lang: 'html', code: '    <input class="remark-input" :value="modelValue" @input="onInput" placeholder="填写这一单的备注">', cls: 'i2', ann: ':value="modelValue"：把每张运单原本的 remark 显示进输入框', say: '输入框 :value 绑 modelValue，@input 绑 onInput。' },
+                            { region: 'tpl', lang: 'html', code: '  </div>', cls: 'i1', say: '' },
+                            { region: 'tpl', lang: 'html', code: '</template>', say: '' },
+                            { region: 'js', code: 'const WaybillRemark = {', say: '再写组件对象。' },
+                            { region: 'js', code: "  template: '#p45-card-remark-tpl',", cls: 'i1', say: '模板引用上面这个 id。' },
+                            { region: 'js', code: "  props: ['modelValue'],", cls: 'i1', say: '接住父组件传下来的 modelValue。' },
+                            { region: 'js', code: "  emits: ['update:modelValue'],", cls: 'i1', say: '声明会把新值通过 update:modelValue 报回去。' },
+                            { region: 'js', code: '  setup(props, context) {', cls: 'i1', say: '' },
+                            { region: 'js', code: '    function onInput(event) {', cls: 'i2', say: '' },
+                            { region: 'js', code: "      context.emit('update:modelValue', event.target.value);", cls: 'i3', say: '输入时把新值报出去。' },
+                            { region: 'js', code: '    }', cls: 'i2', say: '' },
+                            { region: 'js', code: '    return { onInput: onInput };', cls: 'i2', say: '' },
+                            { region: 'js', code: '  }', cls: 'i1', say: '' },
+                            { region: 'js', code: '};', say: '' },
+                            { region: 'js', code: "app.component('waybill-remark', WaybillRemark);", cls: 'i1', say: '注册组件。' }
+                        ],
+                        recap: ['子组件用 modelValue 接受值', '子组件用 update:modelValue 回传新值', '输入框 :value 跟 modelValue 同步'],
+                        outro: '子组件准备好了。最后在每张运单卡里放一个备注组件，用 v-model 绑到这一条运单自己的 remark 上。'
+                    },
+                    {
+                        title: '父组件模板：每张卡里 v-model="item.remark"',
+                        intro: '卡片外层已用 v-for 渲染；每张卡里的备注组件绑定到自己这个 item.remark，不共用同一个变量。',
+                        lines: [
+                            { region: 'tags', lang: 'html', code: '    <div class="waybill-card" v-for="item in waybills" :key="item.no">', say: '每张运单卡用 v-for 渲染，:key 用运单号。' },
+                            { region: 'tags', lang: 'html', code: '      <div class="no">运单号 {{ item.no }}</div>', cls: 'i1', say: '' },
+                            { region: 'tags', lang: 'html', code: '      <div class="name">收件人 {{ item.name }}</div>', cls: 'i1', say: '' },
+                            { region: 'tags', lang: 'html', code: '      <waybill-remark v-model="item.remark"></waybill-remark>', cls: 'i1', ann: '绑定到这一条运单自己的 item.remark', say: '关键这一行：v-model 绑的是当前这一条运单的 item.remark，不是共享变量。改第一张只改第一张的 remark。' },
+                            { region: 'tags', lang: 'html', code: "      <p class=\"show\">备注：<b class=\"show-remark\">{{ item.remark || '无' }}</b></p>", cls: 'i1', say: '卡片底部同步显示这条备注。' },
+                            { region: 'tags', lang: 'html', code: '    </div>', cls: 'i1', say: '' },
+                            { region: 'js', code: 'app.mount("#app");', say: '挂载到页面上。' }
+                        ],
+                        recap: ['在 v-for 的每张卡里放一个备注组件', 'v-model 绑定到各自的 item.remark', '父组件改一条 / 子组件改一条，互不影响'],
+                        outro: '点「运行看看」：第一张卡输入框里已经显示着「放快递柜」；给第二张填「轻拿轻放」，第一张不受影响，已填备注数变成 2；清空第一张又变回 1。'
+                    }
+                ]
+            }
+        }
+    ]
+};

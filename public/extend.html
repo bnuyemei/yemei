@@ -550,6 +550,41 @@ function onOpen(no) {
             </details>
         </article>
 
+        <!-- ============ 拓学 · 驿站投递备注卡（双向通信） ============ -->
+        <article class="extend-card" data-section="p4-5">
+            <img class="extend-preview" src="images/extend-p4-5-remark.svg?v=1" alt="驿站投递备注卡效果预览">
+
+            <h3>拓学 · 驿站投递备注卡<span class="lv">⭐⭐⭐</span></h3>
+            <p class="scene">
+                驿站有两件待派件，工作人员要给每件写一条「投递备注」（如“已放 3 号货架”“电话不通，暂存驿站”），
+                下方自动生成给收件人的投递通知。素材里两件包裹的数据、卡片样式和通知区都写好了，你要让备注输入子组件
+                双向同步起来，并把每张卡里的备注各自绑定起来。
+            </p>
+            <ul class="extend-tasks">
+                <li data-n="①"><code>声明并回传</code>：在 <code>RemarkInput</code> 里写 <code>emits: ['update:modelValue']</code>，输入时写 <code>context.emit('update:modelValue', event.target.value)</code></li>
+                <li data-n="②"><code>显示已有备注</code>：给输入框加 <code>:value="modelValue"</code>，第一件原有的「已放 3 号货架」才会显示进输入框</li>
+                <li data-n="③"><code>各自绑定</code>：每张卡里写 <code>&lt;remark-input v-model="item.remark"&gt;&lt;/remark-input&gt;</code></li>
+            </ul>
+            <div class="extend-acts">
+                <a class="btn primary" href="materials/extend-p4-5-remark.html" download>下载素材</a>
+            </div>
+            <details class="extend-ans">
+                <summary>查看参考答案</summary>
+<pre>// ① 子组件声明事件并回传新值
+emits: ['update:modelValue']
+
+function onInput(event) {
+    context.emit('update:modelValue', event.target.value);
+}
+
+// ② 子组件输入框显示父组件传下来的值
+&lt;input class="remark-input" :value="modelValue" @input="onInput" placeholder="如：已放 3 号货架"&gt;
+
+// ③ 父组件每张卡里把 item.remark 双向绑定给备注组件
+&lt;remark-input v-model="item.remark"&gt;&lt;/remark-input&gt;</pre>
+            </details>
+        </article>
+
     </div>
 
     <div class="extend-foot" id="extendFoot">
@@ -705,13 +740,29 @@ function onOpen(no) {
                     '④ 提交时两项检查都显示 ✓：页面跑对，并且是用 emits / emit 带格口号 / @open 监听写的，而不是直接改 props。';
                 var draft44 = document.getElementById('coachDraft');
                 if (draft44) draft44.placeholder = '有疑问随时问，例如：emit 的第二个参数是什么？';
+            } else if (SECTION_ID === 'p4-5') {
+                pageTitle.textContent = '拓学 · 双向通信 · 课后拓展任务';
+                brandTitle.innerHTML = '双向通信 · 课后拓展任务<small>一个进阶任务，做驿站投递备注卡</small>';
+                lead.innerHTML =
+                    '本模块是<b>课后拓展</b>。任务建立在助训的面单备注同步上，' +
+                    '素材里两件包裹的数据、样式和投递通知区都已经写好并可以运行。' +
+                    '你要做三件事：子组件用 <code>emits</code> / <code>emit</code> 把新值报回去、输入框用 <code>:value="modelValue"</code> 显示已有备注、' +
+                    '父组件在每张卡里用 <code>v-model="item.remark"</code> 各自绑定。两件包裹互不影响、已填计数正确，就算通关。';
+                var foot45 = document.getElementById('extendFoot');
+                if (foot45) foot45.innerHTML =
+                    '<b>提交前自查三件事：</b>' +
+                    '① 第一件的输入框里已经显示「已放 3 号货架」；' +
+                    '② 给第二件填「电话不通，暂存驿站」，第一件不变、已填计数变 2；' +
+                    '③ 清空第一件，第二件仍保留、计数变回 1。';
+                var draft45 = document.getElementById('coachDraft');
+                if (draft45) draft45.placeholder = '有疑问随时问，例如：v-model 背后做了什么？';
             } else {
                 /* p3-1 默认文案 */
                 pageTitle.textContent = '拓学 · 计算属性 · 课后拓展任务';
             }
 
             /* 单个任务的 section：提示语里不要再说"两个任务" */
-            if (SECTION_ID === 'p3-3' || SECTION_ID === 'p4-1' || SECTION_ID === 'p4-2' || SECTION_ID === 'p4-3' || SECTION_ID === 'p4-4') {
+            if (SECTION_ID === 'p3-3' || SECTION_ID === 'p4-1' || SECTION_ID === 'p4-2' || SECTION_ID === 'p4-3' || SECTION_ID === 'p4-4' || SECTION_ID === 'p4-5') {
                 var hintText = document.querySelector('.hint-text');
                 if (hintText) hintText.textContent = '拓学任务不知道从哪下手？点右下角问我，我带你一步一步改。';
             }
@@ -897,6 +948,33 @@ function onOpen(no) {
                     ]
                 }
             },
+            'p4-5': {
+                1: {
+                    tag: '拓学 · 驿站投递备注卡',
+                    steps: [
+                        {
+                            title: '看清目标',
+                            text: '打开素材，两件包裹的卡片和投递通知都已经写出来了，但输入框打字没反应，第一件原本的「已放 3 号货架」也没显示在输入框里——因为备注子组件还没接上 v-model 的两头。这一题和助训的面单备注是同一条路：子组件用 modelValue 接值、用 update:modelValue 回传，父组件用 v-model 双向绑定。区别是场景换成了驿站投递备注。',
+                            pit: '先想清楚：一个输入框要同时做到「把已有备注显示出来」和「把新输入报回去」。'
+                        },
+                        {
+                            title: '声明并回传',
+                            text: "TODO ① 在 RemarkInput 里写 emits: ['update:modelValue']，登记要回传的事件名。TODO ② 在 onInput 里写 context.emit('update:modelValue', event.target.value)，把输入框里的新值报给父组件。",
+                            pit: "事件名必须一字不差写成 update:modelValue——这是组件 v-model 的默认约定，写成 change / update 父组件的 v-model 都收不到。"
+                        },
+                        {
+                            title: '输入框显示已有备注',
+                            text: 'TODO ③ 给输入框加 :value="modelValue"。父组件把 remark 传下来之后，输入框先显示已有备注；父组件改值时输入框也会跟着刷新。',
+                            pit: '只写 @input 不写 :value，打字能报上去，但第一件原本的「已放 3 号货架」不会出现在输入框里。'
+                        },
+                        {
+                            title: '每张卡各自绑定并自测',
+                            text: 'TODO ④ 在每张卡的 TODO_C 处写 <remark-input v-model="item.remark"></remark-input>。v-model 会同时把 item.remark 递给子组件、并监听 update:modelValue 写回 item.remark。自测：给李娜填「电话不通，暂存驿站」，张明那条不变、已填计数变 2；清空张明，李娜仍保留、计数变 1。',
+                            pit: '别把 v-model 绑到同一个共享变量（比如父组件单独一个 remark），那样两张卡会串值；每张卡要绑自己的 item.remark。'
+                        }
+                    ]
+                }
+            },
             'p4-4': {
                 1: {
                     tag: '拓学 · 快递柜格口开柜',
@@ -1005,7 +1083,8 @@ function onOpen(no) {
                 'p4-1': { max: 1, names: { 1: '拓学 · 驿站包裹寄存架' } },
                 'p4-2': { max: 1, names: { 1: '拓学 · 快递柜分区监控' } },
                 'p4-3': { max: 1, names: { 1: '拓学 · 驿站取件码看板' } },
-                'p4-4': { max: 1, names: { 1: '拓学 · 快递柜格口开柜' } }
+                'p4-4': { max: 1, names: { 1: '拓学 · 快递柜格口开柜' } },
+                'p4-5': { max: 1, names: { 1: '拓学 · 驿站投递备注卡' } }
             }[SECTION_ID] || { max: 2, names: { 1: '拓学一 · 体积重', 2: '拓学二 · 智能识别' } };
             var names = conf.names;
             var max = conf.max;
@@ -1102,7 +1181,7 @@ function onOpen(no) {
         function greet() {
             if (state.booted) return;
             state.booted = true;
-            var bizMap = { 'p3-3': '生命周期', 'p4-1': '组件注册', 'p4-2': '组件切换', 'p4-3': '父向子传值', 'p4-4': '子向父通信' };
+            var bizMap = { 'p3-3': '生命周期', 'p4-1': '组件注册', 'p4-2': '组件切换', 'p4-3': '父向子传值', 'p4-4': '子向父通信', 'p4-5': '双向通信' };
             var biz = bizMap[SECTION_ID] || '计算属性';
             coachSay('同学你好，我是小智老师。这里是「' + biz + '」的答疑间：点下面的序号听单步讲解，或点「演示 4 步」连播；想问什么直接打字。');
         }

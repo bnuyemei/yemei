@@ -61,6 +61,16 @@
             component: true,
             forceChallenge: true,
             forceChallengeNote: '必须使用闯关模式：先会发事件，再让事件带上运单号，最后补齐业务账。'
+        },
+        'p4-5': {
+            name: '双向通信',
+            biz: '面单备注实时同步',
+            propLabel: '本关要写的代码',
+            propTip: '（modelValue 属性 / update:modelValue 事件 / v-model）',
+            todoLabel: '双向通信代码',
+            component: true,
+            forceChallenge: true,
+            forceChallengeNote: '必须使用闯关模式：先打通子→父回传，再补父→子刷新，最后做到列表各自绑定。'
         }
     };
     const SECTION_UI_CUR = SECTION_UI[SECTION_ID] || SECTION_UI['p3-1'];

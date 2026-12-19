@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <title>第 1 关 · 把备注写回寄件单</title>
+    <style>
+        body { font-family: "Microsoft YaHei", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 14px; }
+        .wrap { max-width: 480px; margin: 0 auto; }
+        .panel { background: #fff; border: 1px solid #DFEDE8; border-radius: 10px; padding: 14px 16px; }
+        .panel h3 { font-size: 12.5px; color: #3E8F83; letter-spacing: 1px; margin-bottom: 10px; }
+        .kpi { padding: 9px 12px; background: #FBFEFD; border: 1px solid #DFEDE8; border-radius: 9px; font-size: 12px; color: #6B807B; margin-bottom: 10px; }
+        .kpi b { font-size: 15px; color: #3E8F83; margin: 0 2px; }
+        .remark-box { display: flex; align-items: center; gap: 8px; }
+        .remark-box .rb-label { font-size: 12px; color: #6B807B; white-space: nowrap; }
+        .remark-input { flex: 1; padding: 8px 10px; border: 1px solid #CFE3DD; border-radius: 8px; font: inherit; font-size: 12.5px; color: #3F4A4A; outline: none; }
+        .remark-input:focus { border-color: #3E8F83; }
+        .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 8px; }
+    </style>
+</head>
+<body>
+    <div class="wrap" id="app">
+        <div class="panel">
+            <h3>寄件单 · 面单备注</h3>
+            <p class="kpi">面单备注：<b class="remark-text">{{ remark || '无' }}</b></p>
+            <!-- TODO_D 用 :model-value 把 remark 递给备注组件，并用 @update:model-value 接住子组件回传的新值 -->
+            <!-- TODO_D_END -->
+            <p class="tip">输入框是备注子组件，面单预览在父组件；子组件只回传新值，remark 由父组件改。</p>
+        </div>
+    </div>
+
+    <template id="remark-input-tpl">
+        <div class="remark-box">
+            <span class="rb-label">备注</span>
+            <input class="remark-input" :value="modelValue" @input="onInput" placeholder="如：放快递柜、轻拿轻放">
+        </div>
+    </template>
+
+    <!-- vue.global.js 与本文件放在同一目录时，把路径改成 ./vue.global.js -->
+    <script src="../vue.global.js"></script>
+    <script>
+        const { createApp, ref } = Vue;
+
+        const WaybillRemark = {
+            template: '#remark-input-tpl',
+            props: ['modelValue'],
+            // TODO_A 声明这个组件会发出 update:modelValue 事件
+            // TODO_A_END
+            setup(props, context) {
+                function onInput(event) {
+                    // TODO_B 把输入框里的值通过 update:modelValue 回传给父组件
+                    // TODO_B_END
+                }
+                return { onInput: onInput };
+            }
+        };
+
+        const app = createApp({
+            setup() {
+                const remark = ref('');
+                function onRemarkUpdate(value) {
+                    // TODO_C 把父组件的 remark 更新为子组件回传的新值
+                    // TODO_C_END
+                }
+                return { remark: remark, onRemarkUpdate: onRemarkUpdate };
+            }
+        });
+        app.component('waybill-remark', WaybillRemark);
+        app.mount("#app");
+    </script>
+</body>
+</html>

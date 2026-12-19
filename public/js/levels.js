@@ -3072,6 +3072,518 @@ const P4_4_LEVELS = [
     }
 ];
 
+/* ==================== p4-5：双向通信（面单备注同步） ====================
+ * 认知链：子组件用 props modelValue 接值 → 输入时 emit('update:modelValue', 新值)
+ *        → 父组件用 :model-value + @update:model-value 接住（v-model 就是这两步的简写）
+ *        → 父组件改 remark 时，子组件输入框靠 :value="modelValue" 跟着变
+ *        → 列表里每张运单各自 v-model 绑定自己的 remark，互不串值。
+ * 组件关卡判分只看真实挂载后输入/点击产生的 DOM 变化，不比对源码写法。
+ */
+const P4_5_LEVELS = [
+    {
+        no: 1,
+        title: '把备注写回寄件单',
+        kind: 'component',
+        file: 'p4-5-1.html',
+        targetSrc: '/previews/p4-5-module1.html',
+        prop: 'remark',
+        holeTip: '子组件声明 update:modelValue 事件（TODO_A）、输入时 emit 回传新值（TODO_B）、父组件 onRemarkUpdate 里更新 remark（TODO_C）、父组件模板用 :model-value + @update:model-value 绑定（TODO_D）',
+        codeTemplate: `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <title>第 1 关 · 把备注写回寄件单</title>
+    <style>
+        body { font-family: "Microsoft YaHei", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 14px; }
+        .wrap { max-width: 480px; margin: 0 auto; }
+        .panel { background: #fff; border: 1px solid #DFEDE8; border-radius: 10px; padding: 14px 16px; }
+        .panel h3 { font-size: 12.5px; color: #3E8F83; letter-spacing: 1px; margin-bottom: 10px; }
+        .kpi { padding: 9px 12px; background: #FBFEFD; border: 1px solid #DFEDE8; border-radius: 9px; font-size: 12px; color: #6B807B; margin-bottom: 10px; }
+        .kpi b { font-size: 15px; color: #3E8F83; margin: 0 2px; }
+        .remark-box { display: flex; align-items: center; gap: 8px; }
+        .remark-box .rb-label { font-size: 12px; color: #6B807B; white-space: nowrap; }
+        .remark-input { flex: 1; padding: 8px 10px; border: 1px solid #CFE3DD; border-radius: 8px; font: inherit; font-size: 12.5px; color: #3F4A4A; outline: none; }
+        .remark-input:focus { border-color: #3E8F83; }
+        .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 8px; }
+    </style>
+</head>
+<body>
+    <div class="wrap" id="app">
+        <div class="panel">
+            <h3>寄件单 · 面单备注</h3>
+            <p class="kpi">面单备注：<b class="remark-text">{{ remark || '无' }}</b></p>
+            <!-- TODO_D 用 :model-value 把 remark 递给备注组件，并用 @update:model-value 接住子组件回传的新值 -->
+            <!-- TODO_D_END -->
+            <p class="tip">输入框是备注子组件，面单预览在父组件；子组件只回传新值，remark 由父组件改。</p>
+        </div>
+    </div>
+
+    <template id="remark-input-tpl">
+        <div class="remark-box">
+            <span class="rb-label">备注</span>
+            <input class="remark-input" :value="modelValue" @input="onInput" placeholder="如：放快递柜、轻拿轻放">
+        </div>
+    </template>
+
+    <!-- vue.global.js 与本文件放在同一目录时，把路径改成 ./vue.global.js -->
+    <script src="../vue.global.js"><\/script>
+    <script>
+        const { createApp, ref } = Vue;
+
+        const WaybillRemark = {
+            template: '#remark-input-tpl',
+            props: ['modelValue'],
+            // TODO_A 声明这个组件会发出 update:modelValue 事件
+            // TODO_A_END
+            setup(props, context) {
+                function onInput(event) {
+                    // TODO_B 把输入框里的值通过 update:modelValue 回传给父组件
+                    // TODO_B_END
+                }
+                return { onInput: onInput };
+            }
+        };
+
+        const app = createApp({
+            setup() {
+                const remark = ref('');
+                function onRemarkUpdate(value) {
+                    // TODO_C 把父组件的 remark 更新为子组件回传的新值
+                    // TODO_C_END
+                }
+                return { remark: remark, onRemarkUpdate: onRemarkUpdate };
+            }
+        });
+        app.component('waybill-remark', WaybillRemark);
+        app.mount("#app");
+    <\/script>
+</body>
+</html>`,
+        goal: '在备注子组件里输入文字，通过 update:modelValue 事件把新值报给父组件，让面单预览跟着变',
+        points: [
+            "TODO_A：子组件里写 emits: ['update:modelValue']，先登记回传事件",
+            "TODO_B：onInput 里写 context.emit('update:modelValue', event.target.value)",
+            'TODO_C：父组件 onRemarkUpdate(value) 里写 remark.value = value',
+            'TODO_D：父组件模板写 <waybill-remark :model-value="remark" @update:model-value="onRemarkUpdate"></waybill-remark>',
+            '不用改：输入框的 :value="modelValue" 和面单预览已经写好了'
+        ],
+        hints: {
+            1: "这一关打通「子组件回传 → 父组件接住」：① 子组件 emits 里登记 update:modelValue；② 输入函数里用 context.emit 把 event.target.value 发出去；③ 父组件模板用 :model-value 把 remark 递下去、@update:model-value 监听；④ onRemarkUpdate 里把 remark 改成新值。四处缺一处，面单预览都不会变。",
+            2: "子组件：\nemits: ['update:modelValue']\n\nfunction onInput(event) {\n    context.emit('update:modelValue', event.target.value);\n}\n\n父组件模板：\n<waybill-remark :model-value=\"remark\" @update:model-value=\"onRemarkUpdate\"></waybill-remark>\n\n父组件函数：\nfunction onRemarkUpdate(value) {\n    remark.value = value;\n}",
+            3: "完整写法：\n\nconst WaybillRemark = {\n    template: '#remark-input-tpl',\n    props: ['modelValue'],\n    emits: ['update:modelValue'],\n    setup(props, context) {\n        function onInput(event) {\n            context.emit('update:modelValue', event.target.value);\n        }\n        return { onInput: onInput };\n    }\n};\n\n父组件模板：\n<waybill-remark :model-value=\"remark\" @update:model-value=\"onRemarkUpdate\"></waybill-remark>\n\n父组件函数：\nfunction onRemarkUpdate(value) {\n    remark.value = value;\n}"
+        },
+        check: async function (win, doc, tick) {
+            const checks = [];
+            const input = doc.querySelector('.remark-input');
+            const preview = function () {
+                const el = doc.querySelector('.remark-text');
+                return el ? el.textContent.trim() : '';
+            };
+            const fire = function (value) {
+                if (!input) return;
+                input.value = value;
+                input.dispatchEvent(new win.Event('input', { bubbles: true }));
+            };
+
+            checks.push({
+                name: '渲染出备注输入框',
+                ok: !!input,
+                detail: input ? '找到备注输入框' : '没找到 .remark-input：先看 TODO_D 有没有把备注组件标签挂到父组件模板里'
+            });
+            checks.push({
+                name: '初始面单备注显示「无」',
+                ok: preview() === '无',
+                detail: preview() === '无' ? '初始状态正确' : '初始应显示「无」；现在显示：' + (preview() || '空')
+            });
+
+            fire('轻拿轻放');
+            await tick();
+            checks.push({
+                name: '输入「轻拿轻放」后面单预览同步更新',
+                ok: preview().indexOf('轻拿轻放') !== -1,
+                detail: preview().indexOf('轻拿轻放') !== -1
+                    ? '面单预览已更新'
+                    : '预览还是「' + (preview() || '空') + '」：检查 TODO_B 的 emit 事件名和 TODO_C 的赋值、TODO_D 的监听名是否都写成 update:modelValue'
+            });
+
+            fire('放快递柜');
+            await tick();
+            checks.push({
+                name: '改成另一条备注也能同步',
+                ok: preview().indexOf('放快递柜') !== -1,
+                detail: preview().indexOf('放快递柜') !== -1
+                    ? '再次输入也正确'
+                    : '预览是「' + (preview() || '空') + '」：检查 onInput 每次有没有把最新输入值发出去'
+            });
+            return { checks: checks };
+        }
+    },
+    {
+        no: 2,
+        title: '常用备注一键套用',
+        kind: 'component',
+        file: 'p4-5-2.html',
+        targetSrc: '/previews/p4-5-module2.html',
+        prop: 'remark',
+        holeTip: '子组件声明 update:modelValue 事件（TODO_A）、输入时 emit 回传（TODO_B）、父组件模板用 v-model 绑定（TODO_C）、子组件输入框绑上 :value="modelValue" 让父组件改值时输入框跟着变（TODO_D）',
+        codeTemplate: `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <title>第 2 关 · 常用备注一键套用</title>
+    <style>
+        body { font-family: "Microsoft YaHei", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 14px; }
+        .wrap { max-width: 480px; margin: 0 auto; }
+        .panel { background: #fff; border: 1px solid #DFEDE8; border-radius: 10px; padding: 14px 16px; }
+        .panel h3 { font-size: 12.5px; color: #3E8F83; letter-spacing: 1px; margin-bottom: 10px; }
+        .kpi { padding: 9px 12px; background: #FBFEFD; border: 1px solid #DFEDE8; border-radius: 9px; font-size: 12px; color: #6B807B; margin-bottom: 10px; }
+        .kpi b { font-size: 15px; color: #3E8F83; margin: 0 2px; }
+        .quick-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 10px; }
+        .quick-btn { padding: 4px 10px; border: 1px solid #CFE3DD; background: #F5FAF8; color: #3E8F83; border-radius: 7px; font: inherit; font-size: 11.5px; cursor: pointer; }
+        .quick-btn:hover { background: #E4F4EF; }
+        .remark-box { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+        .remark-box .rb-label { font-size: 12px; color: #6B807B; white-space: nowrap; }
+        .remark-input { flex: 1; padding: 8px 10px; border: 1px solid #CFE3DD; border-radius: 8px; font: inherit; font-size: 12.5px; color: #3F4A4A; outline: none; }
+        .remark-input:focus { border-color: #3E8F83; }
+        .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 8px; }
+    </style>
+</head>
+<body>
+    <div class="wrap" id="app">
+        <div class="panel">
+            <h3>寄件单 · 常用备注</h3>
+            <p class="kpi">面单备注：<b class="remark-text">{{ remark || '无' }}</b></p>
+            <div class="quick-row">
+                <button class="quick-btn" @click="applyRemark('放快递柜')">放快递柜</button>
+                <button class="quick-btn" @click="applyRemark('轻拿轻放')">轻拿轻放</button>
+                <button class="quick-btn" @click="applyRemark('')">清空</button>
+            </div>
+            <!-- TODO_C 用 v-model 把 remark 双向绑定到备注组件上（它是 :model-value + @update:model-value 的简写） -->
+            <!-- TODO_C_END -->
+            <p class="tip">按钮在父组件里改 remark，备注子组件的输入框也要跟着同步。</p>
+        </div>
+    </div>
+
+    <template id="remark-input-tpl">
+        <div class="remark-box">
+            <span class="rb-label">备注</span>
+            <!-- TODO_D 给输入框加 :value="modelValue"：父组件改 remark 时输入框才会跟着变 -->
+            <input class="remark-input" @input="onInput" placeholder="如：放快递柜、轻拿轻放">
+            <!-- TODO_D_END -->
+        </div>
+    </template>
+
+    <!-- vue.global.js 与本文件放在同一目录时，把路径改成 ./vue.global.js -->
+    <script src="../vue.global.js"><\/script>
+    <script>
+        const { createApp, ref } = Vue;
+
+        const WaybillRemark = {
+            template: '#remark-input-tpl',
+            props: ['modelValue'],
+            // TODO_A 声明这个组件会发出 update:modelValue 事件
+            // TODO_A_END
+            setup(props, context) {
+                function onInput(event) {
+                    // TODO_B 把输入框里的值通过 update:modelValue 回传给父组件
+                    // TODO_B_END
+                }
+                return { onInput: onInput };
+            }
+        };
+
+        const app = createApp({
+            setup() {
+                const remark = ref('');
+                function applyRemark(text) {
+                    remark.value = text;
+                }
+                return { remark: remark, applyRemark: applyRemark };
+            }
+        });
+        app.component('waybill-remark', WaybillRemark);
+        app.mount("#app");
+    <\/script>
+</body>
+</html>`,
+        goal: '父组件点「常用备注」按钮改 remark 时，备注子组件的输入框也要同步显示新备注；同时输入框打字仍能更新面单预览',
+        points: [
+            "TODO_A：子组件里写 emits: ['update:modelValue']",
+            "TODO_B：onInput 里写 context.emit('update:modelValue', event.target.value)",
+            'TODO_C：父组件模板直接写 <waybill-remark v-model="remark"></waybill-remark>',
+            'TODO_D：子组件输入框加 :value="modelValue"，父组件改 remark 时输入框才会跟着变',
+            '不用改：三个快捷按钮和 applyRemark 函数已经写好了'
+        ],
+        hints: {
+            1: "这一关验证「双向」的另一个方向：父组件改 remark 时，子组件输入框得跟着变。① 父组件模板可以直接用 v-model=\"remark\"，它就是 :model-value + @update:model-value 的简写；② 子组件输入框要绑 :value=\"modelValue\"，值从父组件传下来才会刷新到输入框里。",
+            2: "父组件模板：\n<waybill-remark v-model=\"remark\"></waybill-remark>\n\n子组件模板：\n<input class=\"remark-input\" :value=\"modelValue\" @input=\"onInput\" placeholder=\"如：放快递柜、轻拿轻放\">\n\n子组件 setup：\nemits: ['update:modelValue']\nfunction onInput(event) {\n    context.emit('update:modelValue', event.target.value);\n}",
+            3: "完整写法：\n\nconst WaybillRemark = {\n    template: '#remark-input-tpl',\n    props: ['modelValue'],\n    emits: ['update:modelValue'],\n    setup(props, context) {\n        function onInput(event) {\n            context.emit('update:modelValue', event.target.value);\n        }\n        return { onInput: onInput };\n    }\n};\n\n父组件模板：\n<waybill-remark v-model=\"remark\"></waybill-remark>\n\n子组件模板里的输入框：\n<input class=\"remark-input\" :value=\"modelValue\" @input=\"onInput\" placeholder=\"如：放快递柜、轻拿轻放\">\n\n提示：写成 :model-value=\"remark\" @update:model-value=\"remark = $event\" 也一样能过。"
+        },
+        check: async function (win, doc, tick) {
+            const checks = [];
+            const input = doc.querySelector('.remark-input');
+            const preview = function () {
+                const el = doc.querySelector('.remark-text');
+                return el ? el.textContent.trim() : '';
+            };
+            const buttons = doc.querySelectorAll('.quick-btn');
+            const findBtn = function (label) {
+                for (let i = 0; i < buttons.length; i++) {
+                    if (String(buttons[i].textContent).indexOf(label) !== -1) return buttons[i];
+                }
+                return null;
+            };
+            const fire = function (value) {
+                if (!input) return;
+                input.value = value;
+                input.dispatchEvent(new win.Event('input', { bubbles: true }));
+            };
+
+            checks.push({
+                name: '渲染出备注输入框和快捷按钮',
+                ok: !!input && !!findBtn('放快递柜'),
+                detail: (!!input && !!findBtn('放快递柜')) ? '控件齐全' : '没找到输入框或快捷按钮：检查 TODO_C 有没有把备注组件挂到父组件模板里'
+            });
+            checks.push({
+                name: '初始面单备注「无」、输入框为空',
+                ok: preview() === '无' && !!input && input.value === '',
+                detail: (preview() === '无' && !!input && input.value === '') ? '初始状态正确' : '初始应是面单显示「无」且输入框为空'
+            });
+
+            const bQuick = findBtn('放快递柜');
+            if (bQuick) {
+                bQuick.click();
+                await tick();
+            }
+            checks.push({
+                name: '点「放快递柜」：面单和输入框同步显示',
+                ok: preview().indexOf('放快递柜') !== -1 && !!input && input.value === '放快递柜',
+                detail: (preview().indexOf('放快递柜') !== -1 && !!input && input.value === '放快递柜')
+                    ? '父组件改 remark 后两边都同步了'
+                    : '预览是「' + (preview() || '空') + '」，输入框是「' + (input ? input.value : '') + '」：检查 TODO_C 的 v-model 和 TODO_D 的 :value="modelValue"'
+            });
+
+            const bClear = findBtn('清空');
+            if (bClear) {
+                bClear.click();
+                await tick();
+            }
+            checks.push({
+                name: '点「清空」：面单回到「无」、输入框清空',
+                ok: preview() === '无' && !!input && input.value === '',
+                detail: (preview() === '无' && !!input && input.value === '')
+                    ? '清空同步正确'
+                    : '预览是「' + (preview() || '空') + '」，输入框是「' + (input ? input.value : '') + '」：检查输入框的 :value 有没有绑上'
+            });
+
+            fire('电话联系');
+            await tick();
+            checks.push({
+                name: '在输入框打字仍能同步到面单预览',
+                ok: preview().indexOf('电话联系') !== -1,
+                detail: preview().indexOf('电话联系') !== -1
+                    ? '子组件回传父组件正常'
+                    : '预览还是「' + (preview() || '空') + '」：检查 TODO_A / TODO_B 的 emits 与 emit 写法'
+            });
+
+            const bLight = findBtn('轻拿轻放');
+            if (bLight) {
+                bLight.click();
+                await tick();
+            }
+            checks.push({
+                name: '再点「轻拿轻放」：输入框同步成新备注',
+                ok: preview().indexOf('轻拿轻放') !== -1 && !!input && input.value === '轻拿轻放',
+                detail: (preview().indexOf('轻拿轻放') !== -1 && !!input && input.value === '轻拿轻放')
+                    ? '双向同步都通过'
+                    : '预览是「' + (preview() || '空') + '」，输入框是「' + (input ? input.value : '') + '」：父组件改值时子组件输入框没有跟着变'
+            });
+            return { checks: checks };
+        }
+    },
+    {
+        no: 3,
+        title: '两张运单各自备注',
+        kind: 'component',
+        file: 'p4-5-3.html',
+        targetSrc: '/previews/p4-5-module3.html',
+        prop: 'waybills',
+        holeTip: '子组件声明 update:modelValue 事件（TODO_A）、输入时 emit 回传（TODO_B）、父组件在 v-for 里把 item.remark 双向绑定到备注组件（TODO_C）、子组件输入框绑上 :value="modelValue"（TODO_D）',
+        codeTemplate: `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <title>第 3 关 · 两张运单各自备注</title>
+    <style>
+        body { font-family: "Microsoft YaHei", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 14px; }
+        .wrap { max-width: 480px; margin: 0 auto; }
+        .panel { background: #fff; border: 1px solid #DFEDE8; border-radius: 10px; padding: 14px 16px; }
+        .panel h3 { font-size: 12.5px; color: #3E8F83; letter-spacing: 1px; margin-bottom: 10px; }
+        .kpi { padding: 9px 12px; background: #FBFEFD; border: 1px solid #DFEDE8; border-radius: 9px; font-size: 12px; color: #6B807B; margin-bottom: 10px; }
+        .kpi b { font-size: 15px; color: #3E8F83; margin: 0 2px; }
+        .cards { display: flex; flex-direction: column; gap: 10px; }
+        .waybill-card { border: 1px solid #DFEDE8; border-radius: 9px; padding: 12px 14px; background: #FBFEFD; }
+        .waybill-card .no { font-size: 12px; color: #93A8A3; margin-bottom: 4px; }
+        .waybill-card .name { font-size: 13.5px; font-weight: 700; margin-bottom: 8px; }
+        .waybill-card .show { font-size: 12px; color: #6B807B; margin-top: 8px; }
+        .waybill-card .show b { color: #3E8F83; }
+        .remark-box { display: flex; align-items: center; gap: 8px; }
+        .remark-box .rb-label { font-size: 12px; color: #6B807B; white-space: nowrap; }
+        .remark-input { flex: 1; padding: 8px 10px; border: 1px solid #CFE3DD; border-radius: 8px; font: inherit; font-size: 12.5px; color: #3F4A4A; outline: none; }
+        .remark-input:focus { border-color: #3E8F83; }
+        .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 8px; }
+    </style>
+</head>
+<body>
+    <div class="wrap" id="app">
+        <div class="panel">
+            <h3>今日寄件 · 每张运单一条备注</h3>
+            <p class="kpi">已填备注：<b class="filled-count">{{ filledCount }}</b> / 2 张</p>
+            <div class="cards">
+                <div class="waybill-card" v-for="item in waybills" :key="item.no">
+                    <div class="no">运单号 {{ item.no }}</div>
+                    <div class="name">收件人 {{ item.name }}</div>
+                    <!-- TODO_C 把这一条运单的 remark 双向绑定到备注组件上 -->
+                    <!-- TODO_C_END -->
+                    <p class="show">备注：<b class="show-remark">{{ item.remark || '无' }}</b></p>
+                </div>
+            </div>
+            <p class="tip">每张运单有自己的 remark，改一张不该影响另一张。</p>
+        </div>
+    </div>
+
+    <template id="remark-input-tpl">
+        <div class="remark-box">
+            <span class="rb-label">备注</span>
+            <!-- TODO_D 给输入框加 :value="modelValue"：已有的备注才显示得进输入框 -->
+            <input class="remark-input" @input="onInput" placeholder="填写这一单的备注">
+            <!-- TODO_D_END -->
+        </div>
+    </template>
+
+    <!-- vue.global.js 与本文件放在同一目录时，把路径改成 ./vue.global.js -->
+    <script src="../vue.global.js"><\/script>
+    <script>
+        const { createApp, ref, computed } = Vue;
+
+        const WaybillRemark = {
+            template: '#remark-input-tpl',
+            props: ['modelValue'],
+            // TODO_A 声明这个组件会发出 update:modelValue 事件
+            // TODO_A_END
+            setup(props, context) {
+                function onInput(event) {
+                    // TODO_B 把输入框里的值通过 update:modelValue 回传给父组件
+                    // TODO_B_END
+                }
+                return { onInput: onInput };
+            }
+        };
+
+        const app = createApp({
+            setup() {
+                const waybills = ref([
+                    { no: 'WX20261201001', name: '张明', remark: '放快递柜' },
+                    { no: 'WX20261201002', name: '李娜', remark: '' }
+                ]);
+                const filledCount = computed(function () {
+                    let n = 0;
+                    for (let i = 0; i < waybills.value.length; i++) {
+                        if (String(waybills.value[i].remark || '').trim() !== '') {
+                            n = n + 1;
+                        }
+                    }
+                    return n;
+                });
+                return { waybills: waybills, filledCount: filledCount };
+            }
+        });
+        app.component('waybill-remark', WaybillRemark);
+        app.mount("#app");
+    <\/script>
+</body>
+</html>`,
+        goal: '两张运单各自带一个备注组件，每张把自己的 item.remark 双向绑定到组件上：改一张只影响这一张，已填备注数同步更新',
+        points: [
+            "TODO_A：子组件里写 emits: ['update:modelValue']",
+            "TODO_B：onInput 里写 context.emit('update:modelValue', event.target.value)",
+            'TODO_C：在卡片的 TODO_C 处写 <waybill-remark v-model="item.remark"></waybill-remark>',
+            'TODO_D：子组件输入框加 :value="modelValue"，第一张运单原本的备注「放快递柜」才会显示进输入框',
+            '不用改：两张运单数据、已填备注计数和卡片外层结构已经写好了'
+        ],
+        hints: {
+            1: "这一关把双向绑定放进列表：卡片外层已经用 v-for 渲染好了，你只需在每张卡里放一个备注组件，并把它绑定到这一条数据的 remark 上。注意不是共享同一个 remark，而是各用各的 item.remark。",
+            2: "每张卡里的 TODO_C 写：\n<waybill-remark v-model=\"item.remark\"></waybill-remark>\n\n子组件输入框补上：\n<input class=\"remark-input\" :value=\"modelValue\" @input=\"onInput\" placeholder=\"填写这一单的备注\">\n\n子组件 emits: ['update:modelValue']，onInput 里 context.emit('update:modelValue', event.target.value)。",
+            3: "完整写法：\n\n<!-- 卡片里的 TODO_C -->\n<waybill-remark v-model=\"item.remark\"></waybill-remark>\n\n<!-- 子组件模板里的输入框 -->\n<input class=\"remark-input\" :value=\"modelValue\" @input=\"onInput\" placeholder=\"填写这一单的备注\">\n\n<!-- 子组件对象 -->\nemits: ['update:modelValue']\nfunction onInput(event) {\n    context.emit('update:modelValue', event.target.value);\n}\n\n提示：不用 v-model 简写也可以，写成 :model-value=\"item.remark\" @update:model-value=\"item.remark = $event\" 同样能过。"
+        },
+        check: async function (win, doc, tick) {
+            const checks = [];
+            const cards = function () { return doc.querySelectorAll('.waybill-card'); };
+            const inputs = function () { return doc.querySelectorAll('.remark-input'); };
+            const showOf = function (i) {
+                const c = cards()[i];
+                const el = c ? c.querySelector('.show-remark') : null;
+                return el ? el.textContent.trim() : '';
+            };
+            const filledNow = function () {
+                const el = doc.querySelector('.filled-count');
+                const m = el ? String(el.textContent).match(/(\d+)/) : null;
+                return m ? Number(m[1]) : -1;
+            };
+            const fire = function (i, value) {
+                const el = inputs()[i];
+                if (!el) return;
+                el.value = value;
+                el.dispatchEvent(new win.Event('input', { bubbles: true }));
+            };
+
+            const n = cards().length;
+            checks.push({
+                name: '渲染出 2 张运单和 2 个备注输入框',
+                ok: n === 2 && inputs().length === 2,
+                detail: (n === 2 && inputs().length === 2)
+                    ? '两张卡的备注组件都出现了'
+                    : '现在有 ' + n + ' 张卡、' + inputs().length + ' 个输入框：检查 TODO_C 有没有给每张卡放备注组件'
+            });
+            checks.push({
+                name: '第一张初始备注「放快递柜」、第二张「无」',
+                ok: n === 2 && showOf(0).indexOf('放快递柜') !== -1 && showOf(1).indexOf('无') !== -1,
+                detail: (n === 2 && showOf(0).indexOf('放快递柜') !== -1 && showOf(1).indexOf('无') !== -1)
+                    ? '初始数据正确'
+                    : '第 1 张显示「' + showOf(0) + '」，第 2 张显示「' + showOf(1) + '」：检查卡片里的 show-remark 和运单数据有没有被动过'
+            });
+            checks.push({
+                name: '第一张输入框能显示原有备注「放快递柜」',
+                ok: inputs().length === 2 && inputs()[0].value === '放快递柜' && inputs()[1].value === '',
+                detail: (inputs().length === 2 && inputs()[0].value === '放快递柜' && inputs()[1].value === '')
+                    ? '输入框与原有备注同步'
+                    : '第 1 个输入框是「' + (inputs()[0] ? inputs()[0].value : '') + '」：检查 TODO_D 有没有给输入框加 :value="modelValue"'
+            });
+
+            fire(1, '轻拿轻放');
+            await tick();
+            checks.push({
+                name: '给第二张填备注：只改第二张',
+                ok: showOf(1).indexOf('轻拿轻放') !== -1 && showOf(0).indexOf('放快递柜') !== -1 && filledNow() === 2,
+                detail: (showOf(1).indexOf('轻拿轻放') !== -1 && showOf(0).indexOf('放快递柜') !== -1 && filledNow() === 2)
+                    ? '第二张更新、第一张不受影响，计数变 2'
+                    : '第 1 张「' + showOf(0) + '」，第 2 张「' + showOf(1) + '」，已填计数 ' + filledNow() + '：检查 v-model 是否绑定到 item.remark'
+            });
+
+            fire(0, '');
+            await tick();
+            checks.push({
+                name: '清空第一张备注：第二张保持不变、计数变 1',
+                ok: showOf(0).indexOf('无') !== -1 && showOf(1).indexOf('轻拿轻放') !== -1 && filledNow() === 1,
+                detail: (showOf(0).indexOf('无') !== -1 && showOf(1).indexOf('轻拿轻放') !== -1 && filledNow() === 1)
+                    ? '两张运单各自备注互不干扰'
+                    : '第 1 张「' + showOf(0) + '」，第 2 张「' + showOf(1) + '」，已填计数 ' + filledNow()
+            });
+            return { checks: checks };
+        }
+    }
+];
+
 window.LEVELS_BY_SECTION = {
     'p3-1': P3_1_LEVELS,
     'p3-2': P3_2_LEVELS,
@@ -3079,7 +3591,8 @@ window.LEVELS_BY_SECTION = {
     'p4-1': P4_1_LEVELS,
     'p4-2': P4_2_LEVELS,
     'p4-3': P4_3_LEVELS,
-    'p4-4': P4_4_LEVELS
+    'p4-4': P4_4_LEVELS,
+    'p4-5': P4_5_LEVELS
 };
 
 /* 向后兼容：默认指向 p3-1 */
@@ -3125,5 +3638,10 @@ window.LEVEL_TALK = {
         '第 1 关：子组件点签收，得先把「有人签收了」这个事件报给父组件。子组件声明 emits、点击时 emit 发出去、父组件用 @sign 接住，收到后改状态、加计数。',
         '第 2 关：这是难点。两张卡，光报「有人签收了」不够——得把运单号一起发出去，父组件用 for 循环按运单号找到那一单再改。判分会点两张卡，改错卡就过不了。',
         '第 3 关：把业务账补齐：签收总数、操作记录都要更新；已经签收的卡按钮要消失，防止重复点。'
+    ],
+    'p4-5': [
+        '第 1 关：面单上的备注写在子组件的输入框里。用 update:modelValue 事件把新值报给父组件，面单预览才会跟着变。',
+        '第 2 关：点「常用备注」按钮是父组件在改 remark。子组件的输入框要绑上 :value="modelValue" 才能跟着刷新，父组件模板也可以用 v-model="remark" 简写。',
+        '第 3 关：两张运单各有自己的 remark。在 v-for 的每张卡里把 item.remark 双向绑定到备注组件，改一张不能影响另一张。'
     ]
 };

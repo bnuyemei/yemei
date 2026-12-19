@@ -119,7 +119,7 @@
     }
     .extend-ans[data-locked="1"] summary { color: #93a8a3; }
 </style>
-  <script type="module" crossorigin src="/assets/extend-DZsbVa6q.js"></script>
+  <script type="module" crossorigin src="/assets/extend-CFNZr1mm.js"></script>
   <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-B5Qt9EMX.js">
   <link rel="modulepreload" crossorigin href="/assets/fab-drag-DYyxxy4e.js">
   <link rel="modulepreload" crossorigin href="/assets/runner-CJYZP7Cj.js">
@@ -551,6 +551,41 @@ function onOpen(no) {
 
 // ⑤ 已开柜的格口不再显示按钮
 &lt;button class="open-btn" v-if="cell.status !== '已开柜'" @click="onOpenClick"&gt;开柜&lt;/button&gt;</pre>
+            </details>
+        </article>
+
+        <!-- ============ 拓学 · 驿站投递备注卡（双向通信） ============ -->
+        <article class="extend-card" data-section="p4-5">
+            <img class="extend-preview" src="images/extend-p4-5-remark.svg?v=1" alt="驿站投递备注卡效果预览">
+
+            <h3>拓学 · 驿站投递备注卡<span class="lv">⭐⭐⭐</span></h3>
+            <p class="scene">
+                驿站有两件待派件，工作人员要给每件写一条「投递备注」（如“已放 3 号货架”“电话不通，暂存驿站”），
+                下方自动生成给收件人的投递通知。素材里两件包裹的数据、卡片样式和通知区都写好了，你要让备注输入子组件
+                双向同步起来，并把每张卡里的备注各自绑定起来。
+            </p>
+            <ul class="extend-tasks">
+                <li data-n="①"><code>声明并回传</code>：在 <code>RemarkInput</code> 里写 <code>emits: ['update:modelValue']</code>，输入时写 <code>context.emit('update:modelValue', event.target.value)</code></li>
+                <li data-n="②"><code>显示已有备注</code>：给输入框加 <code>:value="modelValue"</code>，第一件原有的「已放 3 号货架」才会显示进输入框</li>
+                <li data-n="③"><code>各自绑定</code>：每张卡里写 <code>&lt;remark-input v-model="item.remark"&gt;&lt;/remark-input&gt;</code></li>
+            </ul>
+            <div class="extend-acts">
+                <a class="btn primary" href="materials/extend-p4-5-remark.html" download>下载素材</a>
+            </div>
+            <details class="extend-ans">
+                <summary>查看参考答案</summary>
+<pre>// ① 子组件声明事件并回传新值
+emits: ['update:modelValue']
+
+function onInput(event) {
+    context.emit('update:modelValue', event.target.value);
+}
+
+// ② 子组件输入框显示父组件传下来的值
+&lt;input class="remark-input" :value="modelValue" @input="onInput" placeholder="如：已放 3 号货架"&gt;
+
+// ③ 父组件每张卡里把 item.remark 双向绑定给备注组件
+&lt;remark-input v-model="item.remark"&gt;&lt;/remark-input&gt;</pre>
             </details>
         </article>
 

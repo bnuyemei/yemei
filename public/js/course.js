@@ -59,8 +59,8 @@ const COURSE = [
                 modules: { guide: true, assist: true, train: true, extend: true }
             },
             {
-                key: 'p4-5', title: '用双向通信控制弹窗显隐', ready: true,
-                modules: {}
+                key: 'p4-5', title: '用双向通信实现面单备注同步', ready: true,
+                modules: { guide: true, assist: true, train: true, extend: true }
             },
             {
                 key: 'p4-6', title: '用插槽定制购物车商品卡', ready: true,
@@ -103,7 +103,8 @@ const SECTION_LEVEL_TOTALS = {
     'p4-1': 3,
     'p4-2': 3,
     'p4-3': 2,
-    'p4-4': 3
+    'p4-4': 3,
+    'p4-5': 3
 };
 
 let student = null;
@@ -129,6 +130,7 @@ function moduleUrl(taskKey, moduleKey) {
         if (taskKey === 'p4-2') return 'guide-switch.html?section=' + taskKey;
         if (taskKey === 'p4-3') return 'guide-props.html?section=' + taskKey;
         if (taskKey === 'p4-4') return 'guide-sign.html?section=' + taskKey;
+        if (taskKey === 'p4-5') return 'guide-remark.html?section=' + taskKey;
         return 'guide.html?section=' + taskKey;
     }
     if (moduleKey === 'train') return 'train.html?section=' + taskKey + '&module=train';

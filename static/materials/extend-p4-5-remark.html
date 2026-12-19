@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>拓学素材 · 驿站投递备注卡</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            background: linear-gradient(135deg, #eaf7f2 0%, #f7fcfa 100%);
+            padding: 24px 16px 40px;
+            color: #3f4a4a;
+        }
+        .wrap { max-width: 440px; margin: 0 auto; }
+        .page-title { text-align: center; margin-bottom: 16px; }
+        .page-title h1 { font-size: 21px; letter-spacing: 1px; }
+        .page-title p { margin-top: 8px; font-size: 13px; color: #6b807b; line-height: 1.8; }
+        .page-title .warn { display: block; margin-top: 8px; font-size: 12px; color: #c0504a; }
+
+        .board {
+            background: #fff; border: 1px solid #dfede8; border-radius: 12px;
+            padding: 12px 16px; margin-bottom: 12px;
+            box-shadow: 0 6px 20px rgba(63, 120, 110, .08);
+        }
+        .board-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #6b807b; }
+        .board-row b { color: #3e8f83; font-size: 15px; }
+
+        .cards { display: flex; flex-direction: column; gap: 12px; }
+        .remark-card {
+            background: #fff; border: 1px solid #dfede8; border-radius: 12px;
+            padding: 14px 16px; box-shadow: 0 6px 20px rgba(63, 120, 110, .10);
+        }
+        .remark-card .no { font-size: 12px; color: #93a8a3; margin-bottom: 4px; }
+        .remark-card .name { font-size: 14.5px; font-weight: 700; margin-bottom: 2px; }
+        .remark-card .shelf { font-size: 12px; color: #6b807b; margin-bottom: 10px; }
+        .reply-box { display: flex; align-items: center; gap: 8px; }
+        .reply-label { font-size: 12px; color: #6b807b; white-space: nowrap; }
+        .remark-input {
+            flex: 1; padding: 8px 10px; border: 1px solid #cfe3dd; border-radius: 8px;
+            font: inherit; font-size: 12.5px; color: #3f4a4a; outline: none;
+        }
+        .remark-input:focus { border-color: #3e8f83; }
+        .notice { margin-top: 10px; padding: 8px 10px; border-radius: 8px; background: #F5FAF8; font-size: 12px; color: #6b807b; line-height: 1.7; }
+        .notice b { color: #3e8f83; }
+        .tip { margin-top: 14px; font-size: 12px; color: #93a8a3; line-height: 1.8; }
+    </style>
+</head>
+<body>
+    <div class="wrap" id="app">
+        <div class="page-title">
+            <h1>📦 驿站投递备注卡</h1>
+            <p>驿站有两件待派件，工作人员要给每件写一条<b>投递备注</b>（如“已放 3 号货架”“电话不通，暂存驿站”），
+            下方自动生成给收件人的投递通知。</p>
+            <p class="warn">本文件共 4 处 TODO：子组件声明事件、输入时回传新值、子组件输入框绑定 modelValue、父组件每张卡里 v-model 绑定。补完保存刷新即可看到效果。</p>
+        </div>
+
+        <div class="board">
+            <div class="board-row">
+                <span>已填写投递备注</span>
+                <span><b class="filled-count">{{ filledCount }}</b> / {{ packages.length }} 件</span>
+            </div>
+        </div>
+
+        <div class="cards">
+            <div class="remark-card" v-for="item in packages" :key="item.no">
+                <div class="no">运单号 {{ item.no }}</div>
+                <div class="name">收件人 {{ item.name }}</div>
+                <div class="shelf">存放位置：{{ item.shelf }}</div>
+                <!-- TODO_C 在每张卡里放一个投递备注组件，把当前这一条的 remark 双向绑定给它（v-model="item.remark"） -->
+                <!-- 把 remark-input 标签写在这里 -->
+                <p class="notice">投递通知：{{ item.name }} 的包裹<template v-if="item.remark">备注「<b class="show-remark">{{ item.remark }}</b>」</template><template v-else>暂无备注</template></p>
+            </div>
+        </div>
+
+        <p class="tip">提示：组件 v-model 默认约定 props 叫 modelValue、事件叫 update:modelValue；每个输入框要能显示已有的备注。</p>
+    </div>
+
+    <template id="remark-input-tpl">
+        <div class="reply-box">
+            <span class="reply-label">投递备注</span>
+            <!-- TODO_D 给输入框加 :value="modelValue"，已有的备注才能显示进输入框 -->
+            <input class="remark-input" @input="onInput" placeholder="如：已放 3 号货架">
+        </div>
+    </template>
+
+    <script src="./vue.global.js"></script>
+    <script>
+        if (!window.Vue) {
+            document.write('<script src="../vue.global.js"><\/script>');
+        }
+    </script>
+    <script>
+        const { createApp, ref, computed } = Vue;
+
+        const RemarkInput = {
+            template: '#remark-input-tpl',
+            props: ['modelValue'],
+            // TODO_A1 声明这个组件会发出 update:modelValue 事件（emits 数组）
+            setup(props, context) {
+                function onInput(event) {
+                    // TODO_A2 把输入框里的新值通过 update:modelValue 事件回传给父组件
+                }
+                return { onInput: onInput };
+            }
+        };
+
+        const app = createApp({
+            setup() {
+                const packages = ref([
+                    { no: 'PK20261218001', name: '张明', shelf: '3 号货架', remark: '已放 3 号货架' },
+                    { no: 'PK20261218002', name: '李娜', shelf: '5 号货架', remark: '' }
+                ]);
+                const filledCount = computed(function () {
+                    let n = 0;
+                    for (let i = 0; i < packages.value.length; i++) {
+                        if (String(packages.value[i].remark || '').trim() !== '') {
+                            n = n + 1;
+                        }
+                    }
+                    return n;
+                });
+                return { packages: packages, filledCount: filledCount };
+            }
+        });
+        app.component('remark-input', RemarkInput);
+        app.mount("#app");
+    </script>
+</body>
+</html>

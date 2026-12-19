@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>导学 · 双向通信 · 面单备注同步</title>
+<link rel="stylesheet" href="css/main.css">
+<script src="/vue.global.js"></script>
+<style>
+    .work-panel > .code-card { flex-shrink: 0; }
+    .preview { height: 300px; }
+    .next-card { padding: 8px 10px; }
+    .next-card .btn-primary { width: 100%; }
+    .code-foot { padding: 9px 12px; border-top: 1px solid #EEF5F2; display: flex; justify-content: flex-end; background: #fff; }
+    .picks { margin-top: 10px; }
+    .picks-title { font-size: 12px; color: #93A8A3; margin-bottom: 8px; }
+    .picks button {
+        display: block; width: 100%; text-align: left; margin-bottom: 6px;
+        padding: 8px 11px; border: 1px solid #DFEDE8; background: #fff; border-radius: 8px;
+        font: inherit; font-size: 12px; color: #6B807B; cursor: pointer;
+    }
+    .picks button.active { border-color: #3E8F83; background: #E4F4EF; color: #3E8F83; font-weight: 700; }
+    .picks button:disabled { opacity: .55; cursor: not-allowed; }
+    .picks .tick { margin-right: 6px; font-size: 13px; }
+    .picks-submit { margin-top: 4px; display: flex; }
+    .picks-submit .btn-primary { width: 100%; }
+    .no-code-note {
+        font-size: 11.5px; color: #93A8A3; line-height: 1.7; margin-top: 12px;
+        padding: 9px 11px; background: #F5FAF8; border-left: 3px solid #3E8F83;
+        border-radius: 0 6px 6px 0;
+    }
+</style>
+</head>
+<body class="guide-body">
+
+<div id="app" class="guide-shell" v-cloak>
+    <header class="topbar">
+        <div class="brand">
+            <span class="mark">导学</span>
+            <div class="title">
+                双向通信 · 面单备注同步
+                <small>先体会：输入框在子组件、面单预览在父组件，只接通一半会怎样</small>
+            </div>
+        </div>
+        <div class="right">
+            <a class="link-btn" href="/course.html">课程地图</a>
+            <a class="link-btn" href="/teacher.html">教师入口</a>
+            <span class="who" v-if="student">{{ student.name }}<small>{{ student.stuNo }}</small></span>
+        </div>
+    </header>
+
+    <div class="guide-main">
+        <!-- 左：对话 -->
+        <section class="panel chat guide-chat">
+            <div class="chat-head">
+                <div class="coach-avatar"><img src="images/coach-bot.png" alt="小智老师"></div>
+                <div class="who">
+                    <div class="name">小智老师</div>
+                    <div class="status"><span class="dot"></span>在线 · 入门教练</div>
+                </div>
+                <span class="step-badge">第 {{ step }} / 2 幕</span>
+            </div>
+
+            <div class="chat-body" ref="chatBody">
+                <div v-for="m in messages" :key="m.id" class="msg" :class="{ mine: m.role === 'student' }">
+                    <div v-if="m.role !== 'student'" class="coach-avatar small"><img src="images/coach-bot.png" alt=""></div>
+
+                    <div v-if="m.kind === 'text'" class="bubble">
+                        <div v-if="m.html" class="msg-text" v-html="m.html"></div>
+                        <div v-else class="msg-text typing-text">{{ m.shown }}</div>
+                    </div>
+
+                    <div v-else-if="m.kind === 'image'" class="bubble img-card">
+                        <img class="case-img" :src="m.src" alt="案例效果图">
+                        <div v-if="m.caption" class="img-caption" v-html="m.caption"></div>
+                    </div>
+
+                    <div v-else-if="m.kind === 'next'" class="bubble next-card">
+                        <button class="btn-primary" :disabled="m.used" @click="next(m)">{{ m.used ? '已进入下一步' : '下一步' }}</button>
+                    </div>
+
+                    <div v-else-if="m.kind === 'ask'" class="bubble ask-card">
+                        <div class="ask-q">{{ m.q }}</div>
+                        <div class="ask-options">
+                            <button v-for="(op, i) in m.options" :key="i"
+                                class="ask-opt"
+                                :class="{ picked: m.picked === i, dim: m.answered && m.picked !== i }"
+                                :disabled="m.answered" @click="pick(m, i)">{{ op }}</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-input">
+                <input v-model="draft" :disabled="!student || sending"
+                    placeholder="有疑问随时问，例如：为什么点了按钮输入框不变？"
+                    @keyup.enter="ask">
+                <button class="send-btn" :disabled="!student || sending || !draft.trim()" @click="ask">发送</button>
+            </div>
+        </section>
+
+        <!-- 右：动手区 -->
+        <section class="panel work-panel">
+            <div class="work-head">
+                <span class="work-title">动手区</span>
+                <span class="work-tip">{{ workTip }}</span>
+            </div>
+
+            <div class="code-card">
+                <div class="code-bar">
+                    <span class="code-name">index.html · 面单备注同步</span>
+                </div>
+                <div class="code-lines">
+                    <div class="cl" v-pre>&lt;div id="app"&gt;</div>
+                    <div class="cl i1" v-pre>&lt;p class="kpi"&gt;面单备注：&lt;b&gt;{{ remark || '无' }}&lt;/b&gt;&lt;/p&gt;</div>
+                    <div class="cl i1" v-pre>&lt;button class="quick-btn" @click="useQuick"&gt;套用：放快递柜&lt;/button&gt;</div>
+                    <div class="cl i1" v-pre>&lt;waybill-remark :text="remark" @change="onRemarkChange"&gt;&lt;/waybill-remark&gt;</div>
+                    <div class="cl" v-pre>&lt;/div&gt;</div>
+                    <div class="cl cmt">—— 上面是父组件：面单预览在这里，remark 也在这里 ——</div>
+                    <div class="cl">&nbsp;</div>
+                    <div class="cl" v-pre>&lt;script src="/vue.global.js"&gt;&lt;/script&gt;</div>
+                    <div class="cl" v-pre>&lt;script&gt;</div>
+                    <div class="cl" v-pre>const { createApp, ref } = Vue;</div>
+                    <div class="cl cmt">—— 下面是你负责的子组件：备注输入框 ——</div>
+                    <div class="cl" v-pre>const WaybillRemark = {</div>
+                    <div class="cl i1" v-pre>props: ['text'],</div>
+                    <div class="cl i1" v-pre>emits: ['change'],</div>
+                    <div class="cl i1" v-pre>template: `</div>
+                    <div class="cl i2" v-pre>&lt;div class="remark-box"&gt;</div>
+                    <div class="cl i3" v-pre>&lt;span&gt;备注&lt;/span&gt;</div>
+                    <div class="cl i3" v-pre>&lt;input class="remark-input" @input="onInput" placeholder="在这里输入备注"&gt;</div>
+                    <div class="cl i2" v-pre>&lt;/div&gt;</div>
+                    <div class="cl i1" v-pre>`,</div>
+                    <div class="cl i1" v-pre>setup(props, context) {</div>
+                    <div class="cl i2" v-pre>function onInput(event) {</div>
+                    <div class="cl i3 cmt">空①：输入时，把输入框里的新值报给父组件</div>
+                    <div class="cl i3"><textarea class="hole hole-block" rows="2" v-model="holes[0]" :disabled="discovered" @input="clearPick" placeholder="自己写，或从下面候选里选"></textarea></div>
+                    <div class="cl i2" v-pre>}</div>
+                    <div class="cl i2" v-pre>return { onInput };</div>
+                    <div class="cl i1" v-pre>}</div>
+                    <div class="cl" v-pre>};</div>
+                    <div class="cl">&nbsp;</div>
+                    <div class="cl cmt">—— 父组件不用改结构，只补收到新值后的处理 ——</div>
+                    <div class="cl" v-pre>const app = createApp({</div>
+                    <div class="cl i1" v-pre>setup() {</div>
+                    <div class="cl i2" v-pre>const remark = ref('');</div>
+                    <div class="cl i2" v-pre>function onRemarkChange(value) {</div>
+                    <div class="cl i3 cmt">空②：把父组件的 remark 改成子组件报来的新值</div>
+                    <div class="cl i3"><textarea class="hole hole-block" rows="2" v-model="holes[1]" :disabled="discovered" placeholder="script 里给 ref 赋值要带 .value"></textarea></div>
+                    <div class="cl i2" v-pre>}</div>
+                    <div class="cl i2" v-pre>function useQuick() {</div>
+                    <div class="cl i3" v-pre>remark.value = '放快递柜';</div>
+                    <div class="cl i2" v-pre>}</div>
+                    <div class="cl i2" v-pre>return { remark, onRemarkChange, useQuick };</div>
+                    <div class="cl i1" v-pre>}</div>
+                    <div class="cl" v-pre>});</div>
+                    <div class="cl" v-pre>app.component('waybill-remark', WaybillRemark);</div>
+                    <div class="cl" v-pre>app.mount("#app");</div>
+                    <div class="cl" v-pre>&lt;/script&gt;</div>
+                </div>
+            </div>
+
+            <div class="picks" v-if="stage === 1">
+                <p class="picks-title">空①选一个写法（也可以直接在空里自己写）；空②写完再点下面「提交并运行」。</p>
+                <button v-for="(c, i) in candidates" :key="i"
+                    :class="{ active: picked === i }"
+                    :disabled="discovered"
+                    @click="choose(i)">
+                    <span class="tick">{{ picked === i ? '☑' : '☐' }}</span>{{ c.label }}
+                </button>
+                <div class="picks-submit">
+                    <button class="btn-primary" :disabled="!canRun || discovered" @click="runCode">提交并运行</button>
+                </div>
+            </div>
+
+            <div class="preview-head">
+                <span class="work-title">案例预览</span>
+                <span class="work-tip">运行后，在上面输入框打几个字，再点「套用：放快递柜」</span>
+            </div>
+
+            <div class="preview-wrap">
+                <iframe class="preview" :srcdoc="previewHtml" sandbox="allow-scripts"></iframe>
+                <div v-if="!previewHtml" class="preview-empty">正在准备预览…</div>
+            </div>
+
+            <p class="no-code-note">先凭直觉补完空①和空②，点「提交并运行」；先打字看面单预览能不能同步，再点「套用：放快递柜」按钮看输入框变不变。</p>
+        </section>
+    </div>
+
+    <div class="guide-foot" v-if="completed && !replaying">
+        <span class="done-tag">导学已完成</span>
+        <button class="btn-ghost" @click="goCourse">返回课程地图</button>
+    </div>
+
+    <div v-if="!student" class="gate-mask">
+        <div class="login-card">
+            <h1>还没有登录</h1>
+            <p class="desc">请先在入口页输入姓名和学号，再进入导学</p>
+            <button class="go" @click="goLogin">去登录</button>
+        </div>
+    </div>
+</div>
+
+<script type="module" src="js/track.js"></script>
+<script type="module" src="js/guide-remark.js?v=1"></script>
+<script type="module">
+window.PAGE_COACH = {
+    key: 'guide-p4-5',
+    freeChat: true,
+    trackScene: 'guide',
+    placeholder: '问这一页怎么学，按回车发送',
+    footNote: '自由提问 · 每天 40 次 · 小智能看到你进行到哪一步',
+    getContext: function () {
+        try { return window.__guideCoachContext ? window.__guideCoachContext() : null; } catch (e) { return null; }
+    },
+    hintTitle: '小智老师提示',
+    hint: '这一页让学生先补完「子组件回传新值 → 父组件写回 remark」两处空，打字发现面单预览能同步；再点「套用：放快递柜」发现输入框不跟着变，引出「双向要两条线都接上」。',
+    fabSub: '点我问导学怎么用',
+    greeting: '我是小智老师。先在右边补完空①和空②，点「提交并运行」，然后在预览的输入框里打字，再看看点「套用：放快递柜」时输入框会不会跟着变。',
+    chips: [
+        { q: '导学、助学、助训是什么关系？', a: '导学先看懂（这一页）：亲手写、亲手试、认识方向；助学的技能学习里，小智一行一行讲正确写法；助训编码闯关才需要你自己独立写完整页面。' },
+        { q: '空①应该写什么？', a: '子组件拿到输入框的新值后，要把新值报给父组件。上一节学过：用 context.emit 发事件。事件名要和父组件 @change 对得上。' },
+        { q: '空②应该写什么？', a: '父组件的 onRemarkChange(value) 收到了子组件报来的新值，把它写回 remark。script 里改 ref 要写 .value。' },
+        { q: '为什么点了「套用：放快递柜」，输入框没变？', a: '因为现在只接通了「子→父」：输入框打字能把新值报给父组件。父组件自己改 remark 时，子组件的输入框没有把传下来的 text 接回来显示，缺了「父→子」这一半。' },
+        { q: '什么叫双向同步？', a: '一个值、两条线：父组件把值传下来给子组件显示（父→子），子组件改值时再把新值报回去（子→父）。两条都接上，父变子也变、子变父也变。' },
+        { q: '怎么写才对？', a: '下一节助学里，小智会一行一行讲：子组件怎么回传新值、输入框怎么跟着父组件的值刷新，以及 Vue 提供的 v-model 简写。' },
+        { q: '为什么先凭直觉写？', a: '不先给答案，是让你自己先撞一次墙。写错、没效果都没关系，小智再按真实结果点出问题在哪里。' }
+    ]
+};
+</script>
+<script type="module" src="js/fab-drag.js"></script>
+<script type="module" src="js/page-coach.js"></script>
+</body>
+</html>

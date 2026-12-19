@@ -32,6 +32,12 @@
             'app.component 的两个参数是什么？',
             '组件标签为什么能直接写？',
             '全局注册和局部注册怎么选？'
+        ],
+        'p4-5': [
+            'v-model 在组件上到底是什么？',
+            'modelValue 和 update:modelValue 怎么用？',
+            '为什么点了快捷按钮输入框不变？',
+            '列表里怎么各自绑定备注？'
         ]
     };
 
@@ -39,7 +45,8 @@
         'p3-1': 'computed 没看懂？直接问，例如：为什么要 return？',
         'p3-2': 'watch 没看懂？直接问，例如：immediate 是干嘛的？',
         'p3-3': '生命周期没看懂？直接问，例如：onMounted 什么时候执行？',
-        'p4-1': '组件注册没看懂？直接问，例如：app.component 怎么用？'
+        'p4-1': '组件注册没看懂？直接问，例如：app.component 怎么用？',
+        'p4-5': '双向通信没看懂？直接问，例如：v-model 到底是什么？'
     };
 
     var state = { sending: false, booted: false, greetMode: '' };

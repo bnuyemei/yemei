@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <title>第 2 关 · 常用备注一键套用</title>
+    <style>
+        body { font-family: "Microsoft YaHei", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 14px; }
+        .wrap { max-width: 480px; margin: 0 auto; }
+        .panel { background: #fff; border: 1px solid #DFEDE8; border-radius: 10px; padding: 14px 16px; }
+        .panel h3 { font-size: 12.5px; color: #3E8F83; letter-spacing: 1px; margin-bottom: 10px; }
+        .kpi { padding: 9px 12px; background: #FBFEFD; border: 1px solid #DFEDE8; border-radius: 9px; font-size: 12px; color: #6B807B; margin-bottom: 10px; }
+        .kpi b { font-size: 15px; color: #3E8F83; margin: 0 2px; }
+        .quick-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 10px; }
+        .quick-btn { padding: 4px 10px; border: 1px solid #CFE3DD; background: #F5FAF8; color: #3E8F83; border-radius: 7px; font: inherit; font-size: 11.5px; cursor: pointer; }
+        .quick-btn:hover { background: #E4F4EF; }
+        .remark-box { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+        .remark-box .rb-label { font-size: 12px; color: #6B807B; white-space: nowrap; }
+        .remark-input { flex: 1; padding: 8px 10px; border: 1px solid #CFE3DD; border-radius: 8px; font: inherit; font-size: 12.5px; color: #3F4A4A; outline: none; }
+        .remark-input:focus { border-color: #3E8F83; }
+        .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 8px; }
+    </style>
+</head>
+<body>
+    <div class="wrap" id="app">
+        <div class="panel">
+            <h3>寄件单 · 常用备注</h3>
+            <p class="kpi">面单备注：<b class="remark-text">{{ remark || '无' }}</b></p>
+            <div class="quick-row">
+                <button class="quick-btn" @click="applyRemark('放快递柜')">放快递柜</button>
+                <button class="quick-btn" @click="applyRemark('轻拿轻放')">轻拿轻放</button>
+                <button class="quick-btn" @click="applyRemark('')">清空</button>
+            </div>
+            <!-- TODO_C 用 v-model 把 remark 双向绑定到备注组件上（它是 :model-value + @update:model-value 的简写） -->
+            <!-- TODO_C_END -->
+            <p class="tip">按钮在父组件里改 remark，备注子组件的输入框也要跟着同步。</p>
+        </div>
+    </div>
+
+    <template id="remark-input-tpl">
+        <div class="remark-box">
+            <span class="rb-label">备注</span>
+            <!-- TODO_D 给输入框加 :value="modelValue"：父组件改 remark 时输入框才会跟着变 -->
+            <input class="remark-input" @input="onInput" placeholder="如：放快递柜、轻拿轻放">
+            <!-- TODO_D_END -->
+        </div>
+    </template>
+
+    <!-- vue.global.js 与本文件放在同一目录时，把路径改成 ./vue.global.js -->
+    <script src="../vue.global.js"></script>
+    <script>
+        const { createApp, ref } = Vue;
+
+        const WaybillRemark = {
+            template: '#remark-input-tpl',
+            props: ['modelValue'],
+            // TODO_A 声明这个组件会发出 update:modelValue 事件
+            // TODO_A_END
+            setup(props, context) {
+                function onInput(event) {
+                    // TODO_B 把输入框里的值通过 update:modelValue 回传给父组件
+                    // TODO_B_END
+                }
+                return { onInput: onInput };
+            }
+        };
+
+        const app = createApp({
+            setup() {
+                const remark = ref('');
+                function applyRemark(text) {
+                    remark.value = text;
+                }
+                return { remark: remark, applyRemark: applyRemark };
+            }
+        });
+        app.component('waybill-remark', WaybillRemark);
+        app.mount("#app");
+    </script>
+</body>
+</html>

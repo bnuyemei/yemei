@@ -2557,5 +2557,167 @@ module.exports = {
                 explain: '事件链四环：声明、发出、监听、处理函数可用；按这个顺序查，能最快定位断在哪一环。'
             }
         ]
+    },
+    'p4-5': {
+        title: '双向通信',
+        topics: {
+            A: '组件 v-model 的本质',
+            B: '子组件里怎么接和回传',
+            C: '父组件 v-model 绑定与双向同步',
+            D: '列表里各自绑定与常见错误'
+        },
+        questions: [
+            /* ---------- A 组件 v-model 的本质 ---------- */
+            {
+                id: 'A1', topic: 'A',
+                stem: '父组件在备注组件上写 <waybill-remark v-model="remark"></waybill-remark>，它相当于下面哪两件事？',
+                options: [
+                    '把 remark 传给子组件的 modelValue 属性，并监听子组件的 update:modelValue 事件来更新 remark',
+                    '把 remark 直接复制一份给子组件，子组件可以随便改',
+                    '只把 remark 传进去，子组件不需要把新值报回来',
+                    '让子组件和父组件共用同一个变量，不需要事件'
+                ],
+                answer: 0,
+                explain: 'v-model 在组件上是语法糖：:model-value="remark" 负责往下传值，@update:model-value 负责接住子组件报回来的新值并写回 remark。'
+            },
+            {
+                id: 'A2', topic: 'A',
+                stem: '组件上的 v-model 默认约定了哪两个名字？',
+                options: [
+                    '属性 value、事件 change',
+                    '属性 modelValue、事件 update:modelValue',
+                    '属性 text、事件 input',
+                    '属性 data、事件 update'
+                ],
+                answer: 1,
+                explain: 'Vue 3 组件 v-model 的默认约定是 props 叫 modelValue、事件叫 update:modelValue；不按这两个名字写，v-model 就对不上。'
+            },
+            {
+                id: 'A3', topic: 'A',
+                stem: '下面哪句话最能说明“双向同步”？',
+                options: [
+                    '父组件把值传给子组件显示（父→子）就够了',
+                    '子组件把新值报给父组件（子→父）就够了',
+                    '父传子的值 + 子报父的新值，两条线都接上：父变子也变、子变父也变',
+                    '父组件和子组件各自维护一份数据，互不相干'
+                ],
+                answer: 2,
+                explain: '只接通一头都只是单向通信；两条线都接上，父组件改值时子组件跟着变、子组件改值时父组件也更新，才叫双向同步。'
+            },
+
+            /* ---------- B 子组件里怎么接和回传 ---------- */
+            {
+                id: 'B1', topic: 'B',
+                stem: '备注子组件要配合父组件的 v-model 使用，下面声明正确的是？',
+                options: [
+                    "props: ['text'], emits: ['change']",
+                    "props: ['modelValue'], emits: ['update:modelValue']",
+                    "props: ['value'], emits: ['input']",
+                    "props: ['remark'], emits: ['update:remark']"
+                ],
+                answer: 1,
+                explain: '组件 v-model 默认约定：props 声明 modelValue 接住父组件的值，emits 声明 update:modelValue 用来把新值报回去。'
+            },
+            {
+                id: 'B2', topic: 'B',
+                stem: '子组件输入框里写 <input :value="modelValue" @input="onInput">，onInput 里正确写法是？',
+                options: [
+                    'props.modelValue = event.target.value;',
+                    "context.emit('update:modelValue', event.target.value);",
+                    "context.emit('modelValue', event.target.value);",
+                    'modelValue = event.target.value;'
+                ],
+                answer: 1,
+                explain: '子组件不能直接改 props；输入时要用 context.emit 把新值通过 update:modelValue 事件报给父组件，父组件收到后自己更新 remark。'
+            },
+            {
+                id: 'B3', topic: 'B',
+                stem: '为什么子组件输入框要写 :value="modelValue"，只写 @input 不行吗？',
+                options: [
+                    '不行也必须写，因为 :value 用来把父组件传下来的值显示进输入框；父组件改值时输入框才会跟着刷新',
+                    '只写 @input 就够了，输入框本来就能显示文字',
+                    '写不写都一样，Vue 会自动同步',
+                    ':value 是用来发事件的，不是用来显示值的'
+                ],
+                answer: 0,
+                explain: '只写 @input 能把新值报上去，但父组件后来改了值，输入框不会跟着刷新；:value="modelValue" 把父组件的值持续显示在输入框里，才是父→子这条线。'
+            },
+
+            /* ---------- C 父组件 v-model 绑定与双向同步 ---------- */
+            {
+                id: 'C1', topic: 'C',
+                stem: '父组件要把某个组件的备注做成双向绑定，模板里最简洁的正确写法是？',
+                options: [
+                    '<waybill-remark v-model="remark"></waybill-remark>',
+                    '<waybill-remark v-model:remark></waybill-remark>',
+                    '<waybill-remark @model-value="remark"></waybill-remark>',
+                    '<waybill-remark :update:model-value="remark"></waybill-remark>'
+                ],
+                answer: 0,
+                explain: 'v-model="remark" 就是 :model-value="remark" + @update:model-value="remark = $event" 的简写。'
+            },
+            {
+                id: 'C2', topic: 'C',
+                stem: '父组件不用 v-model 简写，手动写完整绑定，下面哪个是对的？',
+                options: [
+                    '<waybill-remark :model-value="remark" @update:model-value="onRemarkChange"></waybill-remark>',
+                    '<waybill-remark :model-value="remark" @update:remark="onRemarkChange"></waybill-remark>',
+                    '<waybill-remark model-value="remark" update:model-value="onRemarkChange"></waybill-remark>',
+                    '<waybill-remark v-model="modelValue"></waybill-remark>'
+                ],
+                answer: 0,
+                explain: '完整写法是 :model-value 把值传下去，@update:model-value 监听子组件报回来的事件；属性前要有冒号，事件前要有 @。'
+            },
+            {
+                id: 'C3', topic: 'C',
+                stem: '在输入框里打字时面单预览能同步，但点父组件的「常用备注」按钮后，面单预览变了、输入框没变。最可能是缺了什么？',
+                options: [
+                    '子组件忘了写 emits: [\'update:modelValue\']',
+                    '子组件输入框没绑 :value="modelValue"，父组件改值时输入框无法跟着刷新',
+                    '父组件模板忘了写 @update:model-value 监听',
+                    '快捷按钮的 @click 没写'
+                ],
+                answer: 1,
+                explain: '打字能同步说明子→父那条线通了；父组件改值后面单变了，但输入框没变，说明子组件的输入框没有把 modelValue 显示出来，缺 :value="modelValue"。'
+            },
+
+            /* ---------- D 列表里各自绑定与常见错误 ---------- */
+            {
+                id: 'D1', topic: 'D',
+                stem: '两张运单各有一条备注，下面哪种绑定方式能让它们互不影响？',
+                options: [
+                    '两张卡共用父组件的同一个 remark，用同一个变量',
+                    '在 v-for 的每张卡里写 <waybill-remark v-model="item.remark"></waybill-remark>，各自绑自己那一条',
+                    '只在第一张卡里绑 v-model，第二张卡显示第一张的备注',
+                    '把两张卡的备注都交给子组件内部自己存'
+                ],
+                answer: 1,
+                explain: '每张卡绑定到当前运单自己的 item.remark，改第一张只改第一张的数据，第二张不受影响；共用同一变量才会串值。'
+            },
+            {
+                id: 'D2', topic: 'D',
+                stem: '两张运单里，第一张原本就有备注「放快递柜」，但页面加载后第一个输入框是空的。最可能的原因是？',
+                options: [
+                    'v-model 简写不能用在列表里',
+                    '子组件输入框没写 :value="modelValue"，原来的 remark 显示不进输入框',
+                    '父组件忘了给第一张运单写 remark',
+                    '计算属性 filledCount 写错了'
+                ],
+                answer: 1,
+                explain: '数据里有 remark，但输入框只往外报值、没有把 modelValue 显示进来，所以初始是空的；补上 :value="modelValue" 就会显示「放快递柜」。'
+            },
+            {
+                id: 'D3', topic: 'D',
+                stem: '子组件里直接写 props.modelValue = event.target.value，会怎样？',
+                options: [
+                    '很正常，父组件的 remark 也会跟着变',
+                    '改的是父组件传下来的数据，违反单向数据流，Vue 会警告，而且父组件数据不会按规范更新',
+                    '页面会直接报错打不开',
+                    '只会改子组件里的副本，父子完全同步'
+                ],
+                answer: 1,
+                explain: 'props 只读，属于父组件；子组件应该用 emit 把新值报给父组件（update:modelValue），让父组件自己改 remark。'
+            }
+        ]
     }
 };
