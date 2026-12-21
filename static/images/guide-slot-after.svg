@@ -9,16 +9,21 @@
     </filter>
   </defs>
   <rect width="560" height="340" rx="16" fill="url(#bg2)"/>
-  <rect x="46" y="22" width="468" height="256" rx="14" fill="#FFFFFF" stroke="#BFE6D6" filter="url(#sh2)"/>
+  <rect x="46" y="22" width="468" height="258" rx="14" fill="#FFFFFF" stroke="#BFE6D6" filter="url(#sh2)"/>
   <text x="68" y="52" font-size="15" font-weight="700" fill="#2F8578">base-modal 组件（外壳只写一次）</text>
-  <rect x="68" y="66" width="424" height="44" rx="10" fill="#F6FBF9" stroke="#D5EDE4"/>
-  <text x="86" y="93" font-size="13" fill="#5E6B75">标题栏：{{ title }}（props 传进来）＋ 右上角关闭按钮</text>
-  <rect x="68" y="126" width="424" height="114" rx="10" fill="#F2FBF7" stroke="#62CBA4" stroke-dasharray="7 5"/>
-  <text x="86" y="152" font-size="13.5" font-weight="700" fill="#1F6E60">内容区插槽（空位）</text>
-  <text x="86" y="174" font-size="12.5" fill="#1F6E60">父组件放什么，弹窗里就显示什么：</text>
-  <rect x="86" y="188" width="188" height="34" rx="8" fill="#FFFFFF" stroke="#C4E1D9"/>
-  <text x="100" y="210" font-size="12.5" fill="#2F8578">确认删除：提示 + 取消/删除</text>
-  <rect x="286" y="188" width="190" height="34" rx="8" fill="#FFFFFF" stroke="#C4E1D9"/>
-  <text x="300" y="210" font-size="12.5" fill="#2F8578">账号登录：表单 + 登录按钮</text>
-  <text x="280" y="306" text-anchor="middle" font-size="13" fill="#3F9585">props 传标题，插槽传内容：外壳固定，内容区留给父组件填</text>
+  <rect x="68" y="66" width="424" height="42" rx="10" fill="#F6FBF9" stroke="#D5EDE4"/>
+  <text x="86" y="92" font-size="13" fill="#5E6B75">标题栏：{{ title }}（props 传进来）＋ 右上角关闭按钮</text>
+  <rect x="68" y="124" width="424" height="126" rx="10" fill="#F2FBF7" stroke="#62CBA4" stroke-dasharray="7 5"/>
+  <text x="86" y="150" font-size="13.5" font-weight="700" fill="#1F6E60">内容区插槽（空位）</text>
+  <text x="86" y="172" font-size="12.5" fill="#1F6E60">父组件放什么，弹窗里就显示什么：</text>
+  <rect x="86" y="186" width="122" height="46" rx="8" fill="#FFFFFF" stroke="#C4E1D9"/>
+  <text x="147" y="205" text-anchor="middle" font-size="12" font-weight="700" fill="#2F8578">确认删除</text>
+  <text x="147" y="221" text-anchor="middle" font-size="10.5" fill="#6B807B">提示 + 取消/删除</text>
+  <rect x="219" y="186" width="122" height="46" rx="8" fill="#FFFFFF" stroke="#C4E1D9"/>
+  <text x="280" y="205" text-anchor="middle" font-size="12" font-weight="700" fill="#2F8578">账号登录</text>
+  <text x="280" y="221" text-anchor="middle" font-size="10.5" fill="#6B807B">表单 + 登录</text>
+  <rect x="352" y="186" width="122" height="46" rx="8" fill="#FFFFFF" stroke="#C4E1D9"/>
+  <text x="413" y="205" text-anchor="middle" font-size="12" font-weight="700" fill="#2F8578">课程通知</text>
+  <text x="413" y="221" text-anchor="middle" font-size="10.5" fill="#6B807B">正文 + 知道了</text>
+  <text x="280" y="302" text-anchor="middle" font-size="13" fill="#3F9585">props 只能传数据，插槽传整块标签内容：内容区留给使用方填</text>
 </svg>

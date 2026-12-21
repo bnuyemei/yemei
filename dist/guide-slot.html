@@ -7,20 +7,27 @@
 <script src="/vue.global.js"></script>
 <style>
     .guide-chat .case-img { max-width: 560px; width: 100%; }
-    .work-panel > .code-card { flex-shrink: 0; }
+    .entry-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .entry-btn { position: relative; display: flex; flex-direction: column; gap: 3px; text-align: left; padding: 9px 10px; border: 1px solid #DFEDE8; border-radius: 10px; background: #FBFEFD; color: #3F4A4A; font: inherit; cursor: pointer; }
+    .entry-btn:hover:not(:disabled) { border-color: #3E8F83; }
+    .entry-btn:disabled { opacity: .55; cursor: not-allowed; }
+    .entry-btn.on { border-color: #3E8F83; background: #F3FAF7; box-shadow: 0 0 0 2px rgba(62,143,131,.12); }
+    .entry-name { font-size: 12.5px; font-weight: 700; color: #2F4A45; }
+    .entry-desc { font-size: 11px; color: #93A8A3; line-height: 1.45; }
+    .entry-tag { position: absolute; top: 6px; right: 7px; font-size: 10px; line-height: 1; color: #3E8F83; background: #E4F4EF; padding: 2px 5px; border-radius: 8px; }
+    .try-card { border: 1px dashed #BFDCD4; border-radius: 10px; padding: 10px; background: #FBFEFD; display: flex; flex-direction: column; gap: 8px; }
+    .try-title { font-size: 12.5px; font-weight: 700; color: #2F4A45; }
+    .try-sub { font-size: 11px; color: #93A8A3; line-height: 1.6; }
     .preview { height: 300px; }
     .next-card { padding: 8px 10px; }
     .next-card .btn-primary { width: 100%; }
-    .picks { margin-top: 10px; }
-    .picks-submit { display: flex; }
-    .picks-submit .btn-primary { width: 100%; }
     .no-code-note {
         font-size: 11.5px; color: #93A8A3; line-height: 1.7; margin-top: 12px;
         padding: 9px 11px; background: #F5FAF8; border-left: 3px solid #3E8F83;
         border-radius: 0 6px 6px 0;
     }
 </style>
-  <script type="module" crossorigin src="/assets/guide-slot-BGAp8H-s.js"></script>
+  <script type="module" crossorigin src="/assets/guide-slot-BQRTixVD.js"></script>
   <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-B5Qt9EMX.js">
   <link rel="modulepreload" crossorigin href="/assets/track-QNYwSziz.js">
   <link rel="modulepreload" crossorigin href="/assets/fab-drag-DYyxxy4e.js">
@@ -35,7 +42,7 @@
             <span class="mark">导学</span>
             <div class="title">
                 组件插槽 · 弹窗内容定制
-                <small>先体会：弹窗已经是组件了，但每个弹窗的内容不一样——props 不够用怎么办</small>
+                <small>先体验：同一个外壳装着三种内容，再用 props 试试能不能都装进去——发现不够用再引出插槽</small>
             </div>
         </div>
         <div class="right">
@@ -89,61 +96,50 @@
 
             <div class="chat-input">
                 <input v-model="draft" :disabled="!student || sending"
-                    placeholder="有疑问随时问，例如：为什么写在标签中间不显示？"
+                    placeholder="有疑问随时问，例如：为什么三个弹窗的外壳能完全一样？"
                     @keyup.enter="ask">
                 <button class="send-btn" :disabled="!student || sending || !draft.trim()" @click="ask">发送</button>
             </div>
         </section>
 
-        <!-- 右：动手区 -->
+        <!-- 右：体验区 -->
         <section class="panel work-panel">
             <div class="work-head">
-                <span class="work-title">动手区</span>
+                <span class="work-title">体验区</span>
                 <span class="work-tip">{{ workTip }}</span>
             </div>
 
-            <div class="code-card">
-                <div class="code-bar">
-                    <span class="code-name">index.html · 弹窗（props 传标题，内容还没地方放）</span>
-                </div>
-                <div class="code-lines">
-                    <div class="cl" v-pre>&lt;div id="app"&gt;</div>
-                    <div class="cl cmt">—— 父组件：两个弹窗都用同一个 base-modal 组件，标题用 props 传进去 ——</div>
-                    <div class="cl i1" v-pre>&lt;base-modal title="确认删除"&gt;</div>
-                    <div class="cl i2 cmt">空①：「确认删除」弹窗的内容——把提示段落和「取消 / 删除」按钮写进 base-modal 标签中间</div>
-                    <div class="cl i2"><textarea class="hole hole-block" rows="4" v-model="holes[0]" :disabled="discovered" placeholder="提示段落 + 取消/删除两个按钮"></textarea></div>
-                    <div class="cl i1" v-pre>&lt;/base-modal&gt;</div>
-                    <div class="cl i1" v-pre>&lt;base-modal title="账号登录"&gt;</div>
-                    <div class="cl i2 cmt">空②：「账号登录」弹窗的内容——把账号、密码输入框和「登录」按钮写进 base-modal 标签中间</div>
-                    <div class="cl i2"><textarea class="hole hole-block" rows="5" v-model="holes[1]" :disabled="discovered" placeholder="账号、密码两个输入框 + 登录按钮"></textarea></div>
-                    <div class="cl i1" v-pre>&lt;/base-modal&gt;</div>
-                    <div class="cl" v-pre>&lt;/div&gt;</div>
-                    <div class="cl">&nbsp;</div>
-                    <div class="cl cmt">—— 弹窗组件已经写好：props 接 title，模板只有标题栏和关闭按钮，没有放内容的位置 ——</div>
-                    <div class="cl" v-pre>const BaseModal = {</div>
-                    <div class="cl i1" v-pre>props: ['title'],</div>
-                    <div class="cl i1" v-pre>template: `</div>
-                    <div class="cl i2" v-pre>&lt;div class="modal-card"&gt;</div>
-                    <div class="cl i3" v-pre>&lt;div class="modal-head"&gt;</div>
-                    <div class="cl i4" v-pre>&lt;span class="title"&gt;{{ title }}&lt;/span&gt;</div>
-                    <div class="cl i4" v-pre>&lt;span class="close"&gt;×&lt;/span&gt;</div>
-                    <div class="cl i3" v-pre>&lt;/div&gt;</div>
-                    <div class="cl i2" v-pre>&lt;/div&gt;</div>
-                    <div class="cl i1" v-pre>`</div>
-                    <div class="cl" v-pre>};</div>
-                </div>
+            <div class="entry-list">
+                <button v-for="e in entries" :key="e.key"
+                    class="entry-btn"
+                    :class="{ on: active === e.key, seen: viewed.indexOf(e.key) >= 0 }"
+                    :disabled="!student || stage !== 1 || !exploreReady"
+                    @click="openModal(e.key)">
+                    <span class="entry-name">{{ e.label }}</span>
+                    <span class="entry-desc">{{ e.desc }}</span>
+                    <span v-if="viewed.indexOf(e.key) >= 0" class="entry-tag">看过</span>
+                </button>
             </div>
 
-            <div class="picks" v-if="stage === 1">
-                <p class="picks-title">空①写确认删除弹窗内容（如 <code>&lt;p class="msg"&gt;确定要删除这条记录吗？&lt;/p&gt;</code> 加 <code>&lt;div class="actions"&gt;</code> 里放「取消」「删除」两个按钮）；空②写账号登录弹窗内容（账号、密码输入框和「登录」按钮）。写完点下面按钮。</p>
-                <div class="picks-submit">
-                    <button class="btn-primary" :disabled="!canRun || discovered" @click="runCode">提交并运行</button>
+            <div class="try-card" v-if="stage === 1 && tryReady">
+                <div class="try-title">你来试：只用 props 传数据，能把三种内容都装进同一个外壳吗？</div>
+                <div class="try-sub">点一种内容，预览会用「props + 固定模板」的弹窗外壳去装它，看看能不能装出来。</div>
+                <div class="entry-list">
+                    <button v-for="t in propsTries" :key="t.key"
+                        class="entry-btn"
+                        :class="{ on: trying === t.key, seen: tried.indexOf(t.key) >= 0 }"
+                        :disabled="!student || stage !== 1"
+                        @click="tryProps(t.key)">
+                        <span class="entry-name">{{ t.label }}</span>
+                        <span class="entry-desc">{{ t.desc }}</span>
+                        <span v-if="tried.indexOf(t.key) >= 0" class="entry-tag">试过</span>
+                    </button>
                 </div>
             </div>
 
             <div class="preview-head">
                 <span class="work-title">案例预览</span>
-                <span class="work-tip">运行后看弹窗里内容有没有出现</span>
+                <span class="work-tip">点上面不同入口，看同一个外壳里的内容怎么变</span>
             </div>
 
             <div class="preview-wrap">
@@ -151,7 +147,7 @@
                 <div v-if="!previewHtml" class="preview-empty">正在准备预览…</div>
             </div>
 
-            <p class="no-code-note">弹窗外壳已经用组件复用好了，标题靠 props 传。现在要试的是：弹窗里这些不同的内容，直接写在 base-modal 标签中间能不能显示出来？</p>
+            <p class="no-code-note">这一页不用写代码：先点三个业务入口，对比同一个外壳里装的内容哪里不一样；再用下面「你来试」里的 props 做一遍——你会发现账号登录弹窗的输入框用 props 做不出来，因为 props 只能传数据，传不了一整块标签元素。插槽的具体写法在助学的技能学习里学。</p>
         </section>
     </div>
 
