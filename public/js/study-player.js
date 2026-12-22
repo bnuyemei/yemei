@@ -734,6 +734,35 @@
             if (window.track) window.track.action('study_demo_preview', sectionId);
         }
 
+        /* 下载当前步骤的源码：生成完整 HTML，并把 Vue 运行时内联进去，离线双击也能直接打开 */
+        function download() {
+            if (!skill || !skill.script.buildDemo) return;
+            const name = ('技能点' + (study.skillIndex + 1) + '-' + study.skillName)
+                .replace(/[\\/:*?"<>|·\s]+/g, '-')
+                .replace(/-+/g, '-')
+                .replace(/^-+|-+$/g, '') || 'index';
+            const html = skill.script.buildDemo(study.stepIdx);
+            if (window.track) window.track.action('study_download', sectionId);
+            fetch('/vue.global.js').then(function (res) {
+                return res.ok ? res.text() : '';
+            }).catch(function () { return ''; }).then(function (vueCode) {
+                let out = html;
+                if (vueCode && vueCode.indexOf('createApp') >= 0) {
+                    const inline = '<script>' + vueCode.replace(/<\/script>/gi, '<\\/script>') + '<\/script>';
+                    out = out.replace(/<script\s+src=["']vue\.global\.js["']\s*><\/script>/i, inline);
+                }
+                const blob = new Blob([out], { type: 'text/html;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = name + '.html';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+            });
+        }
+
         /* 载入某个技能点：清掉上一个技能点的播放状态，重新铺骨架和剧本 */
         function initSkill(idx) {
             if (!skillList[idx]) return;
@@ -796,6 +825,7 @@
             begin: begin,
             run: run,
             toggleDemo: toggleDemo,
+            download: download,
             switchSkill: switchSkill,
             toggleMenu: toggleMenu
         };

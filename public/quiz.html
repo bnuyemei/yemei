@@ -283,6 +283,7 @@
                     <div class="study-run-row" v-if="!study.busy && (study.runUnlocked || study.demoEnabled)">
                         <button class="btn-primary" v-if="study.runUnlocked" @click="studyRun">运行看看</button>
                         <button class="btn-ghost" v-if="study.demoEnabled" @click="studyToggleDemo">{{ study.demoHtml ? '收起效果预览' : '先看效果' }}</button>
+                        <button class="btn-ghost" v-if="study.demoEnabled" @click="studyDownload" title="下载当前步骤的完整源码，课后双击即可打开复习">下载源码</button>
                         <span class="study-run-tip" v-if="study.runUnlocked">下面就是真实运行结果，自己点点打卡按钮试试</span>
                         <span class="study-run-tip" v-else>先看看这一节最终做出来长什么样，再跟着小智一步步写</span>
                     </div>

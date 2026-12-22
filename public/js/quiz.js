@@ -579,6 +579,7 @@ createApp({
             studyReset: studyMod ? studyMod.reset : function () {},
             studyRun: studyMod ? studyMod.run : function () {},
             studyToggleDemo: studyMod ? studyMod.toggleDemo : function () {},
+            studyDownload: studyMod ? studyMod.download : function () {},
             studyToggleMenu: studyMod ? studyMod.toggleMenu : function () {},
             studySwitchSkill: studyMod ? studyMod.switchSkill : function () {},
             fmtSay: function (s) { return sayHl(s, (state.study && state.study.hlWords) || []); },
