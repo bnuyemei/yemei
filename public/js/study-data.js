@@ -2766,7 +2766,7 @@ window.STUDY_SECTIONS['p4-6'] = {
             level: '难点',
             script: {
                 fileTitle: 'index.html',
-                welcome: '导学里的快递工作台有两条运单：一条待揽收、一条运输中。这一节把运单列表做成子组件 waybill-list：运单数据在子组件里，但每行右边操作区显示「取消寄件」按钮还是「运输中」标签，由父组件决定。子组件用 <slot name="actions" :item="item"> 把当前这条运单从插槽传出来，父组件用 #actions="{ item }" 接住。',
+                welcome: '导学里的快递工作台有两条运单：一条待揽收、一条运输中。这一节把运单列表做成子组件 waybill-list：列表结构和运单数据都在子组件里，但每行右边操作区显示「取消寄件」按钮还是「运输中」标签，要由使用方按这条运单的状态决定，子组件不能替使用方写死。子组件用 <slot name="actions" :item="item"> 把当前这条运单从插槽传出来，父组件用 #actions="{ item }" 接住，再按 item.status 决定显示什么。数据在子组件、长什么样由父组件定，这就是作用域插槽的作用。',
                 skeleton: {
                     htmlTop: ['<div id="app">', '  <h1>快递工作台 · 作用域插槽</h1>', '  <p class="sub">运单数据在子组件里，操作区显示什么由父组件按状态决定</p>'],
                     htmlBottom: '  <p class="notice">{{ notice }}</p>\n</div>',
