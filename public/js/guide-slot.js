@@ -234,6 +234,7 @@ createApp({
             narrated: [],
             exploreReady: false,
             activeChecked: false,
+            nudged: false,
             played: 0,
             messages: [],
             draft: '',
@@ -302,6 +303,14 @@ createApp({
 
         function playNext() {
             if (!state.student || state.played >= total) return;
+            if (state.exploreReady && state.viewed.length === 0) {
+                if (!state.nudged) {
+                    state.nudged = true;
+                    pushLine('先别急着往下看：点一下右边任意一个业务入口（取消寄件 / 修改收件信息 / 超重提醒），看看弹窗弹出来长什么样，再点播放继续。');
+                    if (window.track) window.track.action('guide_nudge_click', state.sectionId);
+                }
+                return;
+            }
             const i = state.played;
             state.played = i + 1;
             renderStep(i);
@@ -316,6 +325,7 @@ createApp({
             state.narrated = [];
             state.exploreReady = false;
             state.activeChecked = false;
+            state.nudged = false;
             state.completed = false;
             state.played = 0;
             state.messages = [];
