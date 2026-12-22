@@ -2334,8 +2334,8 @@ function p46Page(title, body, script, extra) {
 function buildP46DefaultDemo() {
     const body = [
         '  <h1>快递弹窗 · 默认插槽</h1>',
-        '  <p class="sub">同一个弹窗外壳，中间内容区由父组件填进默认插槽</p>',
-        '  <base-modal title="取消寄件">',
+        '  <p class="sub">子组件在内容区留 &lt;slot&gt;，父组件把内容写在 base-modal 标签中间</p>',
+        '  <base-modal>',
         '    <p class="msg">确定要取消这个寄件订单吗？取消后需要重新下单。</p>',
         '    <div class="actions">',
         '      <button class="btn ghost" @click="cancel">再想想</button>',
@@ -2348,7 +2348,7 @@ function buildP46DefaultDemo() {
         '<template id="p46-default-tpl">',
         '  <div class="modal-card">',
         '    <div class="modal-head">',
-        '      <span class="title">{{ title }}</span>',
+        '      <span class="title">提示</span>',
         '      <span class="modal-close">×</span>',
         '    </div>',
         '    <div class="modal-body"><slot>暂无内容</slot></div>',
@@ -2357,6 +2357,9 @@ function buildP46DefaultDemo() {
     ].join('\n');
     const script = [
         'const { createApp, ref } = Vue;',
+        'const BaseModal = {',
+        "  template: '#p46-default-tpl'",
+        '};',
         'const app = createApp({',
         '  setup() {',
         "    const notice = ref('还没有操作');",
@@ -2369,10 +2372,6 @@ function buildP46DefaultDemo() {
         '    return { notice: notice, cancel: cancel, confirmCancel: confirmCancel };',
         '  }',
         '});',
-        'const BaseModal = {',
-        "  template: '#p46-default-tpl',",
-        "  props: ['title']",
-        '};',
         "app.component('base-modal', BaseModal);",
         'app.mount("#app");'
     ].join('\n');
@@ -2507,25 +2506,53 @@ window.STUDY_SECTIONS['p4-6'] = {
         {
             id: 'p46-slot-default',
             name: '默认插槽 · 快递弹窗内容区',
-            desc: '同一个弹窗外壳在内容区留 <slot>，取消寄件弹窗把提示文字和两个按钮写在 base-modal 标签中间',
+            desc: '先从子组件弹窗外壳写起：内容区留一个 <slot> 空位；父组件把提示文字和按钮写在 base-modal 标签中间，就会填进这个空位（本节不涉及 props）',
             level: '重点',
             script: {
                 fileTitle: 'index.html',
-                welcome: '导学里看过：同一个快递弹窗外壳，能装取消寄件、修改收件信息、超重提醒三种内容。这一节先做「取消寄件」弹窗，认识默认插槽：弹窗外壳只写一次，内容区留一个 <slot> 空位；父组件把提示文字和按钮直接写在 base-modal 标签中间，它们就会填进这个空位。',
+                welcome: '导学里看过：同一个快递弹窗外壳，能装取消寄件、修改收件信息、超重提醒三种内容。这一节只学一件事——默认插槽。我们从子组件开始写：先做一个弹窗外壳，中间内容区留一个 <slot> 空位；再写父组件，把提示文字和按钮写在 base-modal 标签中间，看看它们会不会填进这个空位。这一节不涉及 props，先专心看 slot。',
                 skeleton: {
-                    htmlTop: ['<div id="app">', '  <h1>快递弹窗 · 默认插槽</h1>', '  <p class="sub">同一个弹窗外壳，中间内容区由父组件填进默认插槽</p>'],
+                    htmlTop: ['<div id="app">', '  <h1>快递弹窗 · 默认插槽</h1>', '  <p class="sub">子组件在内容区留 &lt;slot&gt;，父组件把内容写在 base-modal 标签中间</p>'],
                     htmlBottom: '  <p class="notice">{{ notice }}</p>\n</div>',
                     jsTop: ['<script src="vue.global.js"></script>', '<script>', 'const { createApp, ref } = Vue;'],
                     jsBottom: '</script>'
                 },
                 buildDemo: function () { return buildP46DefaultDemo(); },
-                runAfterStep: 2,
+                runAfterStep: 3,
                 steps: [
                     {
-                        title: '父组件：操作提示和两个按钮函数',
-                        intro: '弹窗里的提示行和按钮动作归父组件管；先把状态和函数写好。',
+                        title: '子组件模板：弹窗外壳 + 内容区的 <slot>',
+                        intro: '先写子组件：白色卡片、标题栏、关闭按钮都固定；中间内容区放一个 <slot> 空位，这节先不管 props。',
                         lines: [
-                            { region: 'js', code: 'const app = createApp({', say: '还是先从父组件开始。' },
+                            { region: 'tpl', lang: 'html', code: '<template id="p46-default-tpl">', say: '先从子组件开始，写弹窗外壳模板。' },
+                            { region: 'tpl', lang: 'html', code: '  <div class="modal-card">', cls: 'i1', say: '' },
+                            { region: 'tpl', lang: 'html', code: '    <div class="modal-head">', cls: 'i2', say: '' },
+                            { region: 'tpl', lang: 'html', code: '      <span class="title">提示</span>', cls: 'i3', say: '标题栏先写固定文字「提示」。' },
+                            { region: 'tpl', lang: 'html', code: '      <span class="modal-close">×</span>', cls: 'i3', say: '关闭按钮也固定在外壳里。' },
+                            { region: 'tpl', lang: 'html', code: '    </div>', cls: 'i2', say: '' },
+                            { region: 'tpl', lang: 'html', code: '    <div class="modal-body"><slot>暂无内容</slot></div>', cls: 'i2', ann: '默认插槽：父组件写在标签中间的内容会进这里；没人填时显示「暂无内容」', say: '中间内容区只放一个 <slot>，先记住：这里就是留给使用方填内容的空位；没人填时显示后备文字「暂无内容」。' },
+                            { region: 'tpl', lang: 'html', code: '  </div>', cls: 'i1', say: '' },
+                            { region: 'tpl', lang: 'html', code: '</template>', say: '' }
+                        ],
+                        recap: ['子组件先写固定外壳：白色卡片 + 标题栏 + 关闭按钮', '内容区留一个 <slot> 空位', 'slot 中间的文字是没人填时的后备内容'],
+                        outro: '子组件的模板写好了。下一步把它包装成组件对象并注册。'
+                    },
+                    {
+                        title: '子组件对象：包装成 BaseModal 组件',
+                        intro: '把上面的模板包装成组件对象；这一节不涉及 props，组件对象里只写 template。',
+                        lines: [
+                            { region: 'js', code: 'const BaseModal = {', say: '写弹窗组件对象。' },
+                            { region: 'js', code: "  template: '#p46-default-tpl'", cls: 'i1', say: '引用上面写好的弹窗外壳模板。' },
+                            { region: 'js', code: '};', say: '' }
+                        ],
+                        recap: ['子组件只做两件事：固定外壳 + 留 <slot> 空位', '本节不涉及 props', '下一步写父组件'],
+                        outro: '子组件定义好了。接下来写父组件：先准备提示行和两个按钮函数。'
+                    },
+                    {
+                        title: '父组件：提示行和两个按钮函数',
+                        intro: '子组件写完再写父组件。父组件先准备提示行和两个按钮要调用的函数。',
+                        lines: [
+                            { region: 'js', code: 'const app = createApp({', say: '现在写父组件。' },
                             { region: 'js', code: '  setup() {', cls: 'i1', say: '' },
                             { region: 'js', code: "    const notice = ref('还没有操作');", cls: 'i2', ann: '提示行：告诉用户刚才点了哪个按钮', say: '准备一行提示，记录用户点了什么。' },
                             { region: 'js', code: '    function cancel() {', cls: 'i2', say: '点「再想想」调用的函数。' },
@@ -2538,46 +2565,25 @@ window.STUDY_SECTIONS['p4-6'] = {
                             { region: 'js', code: '  }', cls: 'i1', say: '' },
                             { region: 'js', code: '});', say: '' }
                         ],
-                        recap: ['notice 记录按钮点击后的反馈', 'cancel / confirmCancel 给弹窗里的两个按钮调用', '接下来写弹窗外壳，在内容区留一个空位'],
-                        outro: '父组件的函数好了。下面写弹窗外壳 base-modal：标题栏、关闭按钮固定，内容区留一个默认插槽。'
+                        recap: ['notice 记录按钮点击后的反馈', 'cancel / confirmCancel 给弹窗里的两个按钮调用', '最后把内容写进 base-modal 标签中间'],
+                        outro: '父组件的函数好了。最后在父组件模板里使用 base-modal，把内容写在标签中间。'
                     },
                     {
-                        title: '弹窗外壳：内容区放一个默认插槽 <slot>',
-                        intro: '<slot> 是组件模板里留的空位；slot 标签中间写的文字是没人填时的后备内容。标题仍然用 props 传进来。',
-                        lines: [
-                            { region: 'tpl', lang: 'html', code: '<template id="p46-default-tpl">', say: '先写弹窗外壳模板。' },
-                            { region: 'tpl', lang: 'html', code: '  <div class="modal-card">', cls: 'i1', say: '' },
-                            { region: 'tpl', lang: 'html', code: '    <div class="modal-head">', cls: 'i2', say: '' },
-                            { region: 'tpl', lang: 'html', code: '      <span class="title">{{ title }}</span>', cls: 'i3', say: '标题栏文案还是用 props 传进来。' },
-                            { region: 'tpl', lang: 'html', code: '      <span class="modal-close">×</span>', cls: 'i3', say: '关闭按钮固定在外壳里，每种弹窗都有。' },
-                            { region: 'tpl', lang: 'html', code: '    </div>', cls: 'i2', say: '' },
-                            { region: 'tpl', lang: 'html', code: '    <div class="modal-body"><slot>暂无内容</slot></div>', cls: 'i2', ann: '默认插槽：父组件写在标签中间的内容会进这里；没人填时显示「暂无内容」', say: '中间内容区放一个 <slot>，这就是默认插槽；没人填时显示后备文字「暂无内容」。' },
-                            { region: 'tpl', lang: 'html', code: '  </div>', cls: 'i1', say: '' },
-                            { region: 'tpl', lang: 'html', code: '</template>', say: '' },
-                            { region: 'js', code: 'const BaseModal = {', say: '再写弹窗组件对象。' },
-                            { region: 'js', code: "  template: '#p46-default-tpl',", cls: 'i1', say: '引用上面的弹窗外壳模板。' },
-                            { region: 'js', code: "  props: ['title']", cls: 'i1', say: '标题是数据，用 props 接住。' },
-                            { region: 'js', code: '};', say: '' },
-                            { region: 'js', code: "app.component('base-modal', BaseModal);", cls: 'i1', say: '全局注册弹窗组件。' }
-                        ],
-                        recap: ['弹窗标题用 props 传', '内容区放 <slot> 默认插槽', 'slot 中间文字是没人填时的后备内容'],
-                        outro: '外壳写好了。最后在父组件模板里用 <base-modal> 标签，把「取消寄件」的内容写在标签中间。'
-                    },
-                    {
-                        title: '父组件模板：把内容写在 base-modal 标签中间',
+                        title: '父组件模板：把内容写进 base-modal 标签中间',
                         intro: '直接写在组件标签中间、没有被 template 包起来的内容，都会填进子组件的默认插槽。',
                         lines: [
-                            { region: 'tags', lang: 'html', code: '  <base-modal title="取消寄件">', say: '父组件写 base-modal 标签，标题用 props 传「取消寄件」。' },
-                            { region: 'tags', lang: 'html', code: '    <p class="msg">确定要取消这个寄件订单吗？取消后需要重新下单。</p>', cls: 'i1', ann: '直接写在标签中间：进默认插槽', say: '提示段落直接写在标签中间，它会掉进默认插槽。' },
+                            { region: 'tags', lang: 'html', code: '  <base-modal>', say: '父组件模板写 base-modal 标签，这里不需要传 props。' },
+                            { region: 'tags', lang: 'html', code: '    <p class="msg">确定要取消这个寄件订单吗？取消后需要重新下单。</p>', cls: 'i1', ann: '直接写在标签中间：进默认插槽', say: '提示段落直接写在标签中间，它会填进子组件的 <slot> 空位。' },
                             { region: 'tags', lang: 'html', code: '    <div class="actions">', cls: 'i1', say: '下面放两个按钮。' },
                             { region: 'tags', lang: 'html', code: '      <button class="btn ghost" @click="cancel">再想想</button>', cls: 'i2', say: '「再想想」按钮调用 cancel。' },
                             { region: 'tags', lang: 'html', code: '      <button class="btn danger" @click="confirmCancel">取消寄件</button>', cls: 'i2', say: '「取消寄件」按钮调用 confirmCancel。' },
                             { region: 'tags', lang: 'html', code: '    </div>', cls: 'i1', say: '' },
                             { region: 'tags', lang: 'html', code: '  </base-modal>', say: '' },
+                            { region: 'js', code: "app.component('base-modal', BaseModal);", say: '注册弹窗组件，父组件模板才认识 base-modal 标签。' },
                             { region: 'js', code: 'app.mount("#app");', say: '挂载到页面上。' }
                         ],
-                        recap: ['写在标签中间的内容 → 默认插槽', '标题用 props 传，内容用插槽填', '没填内容时显示 slot 里的后备文字「暂无内容」'],
-                        outro: '点「运行看看」：标题栏显示「取消寄件」，内容区显示提示文字和两个按钮；点「再想想」或「取消寄件」，下面提示行会跟着变。'
+                        recap: ['直接写在组件标签中间的内容 → 默认插槽', '这一节只用 <slot>，不涉及 props', '没填内容时显示 slot 里的后备文字「暂无内容」'],
+                        outro: '点「运行看看」：子组件外壳里的 <slot> 位置，被父组件写的提示文字和两个按钮填上了；点按钮，下面提示行会跟着变。'
                     }
                 ]
             }
