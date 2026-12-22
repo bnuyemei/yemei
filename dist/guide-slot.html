@@ -15,9 +15,6 @@
     .entry-name { font-size: 12.5px; font-weight: 700; color: #2F4A45; }
     .entry-desc { font-size: 11px; color: #93A8A3; line-height: 1.45; }
     .entry-tag { position: absolute; top: 6px; right: 7px; font-size: 10px; line-height: 1; color: #3E8F83; background: #E4F4EF; padding: 2px 5px; border-radius: 8px; }
-    .try-card { border: 1px dashed #BFDCD4; border-radius: 10px; padding: 10px; background: #FBFEFD; display: flex; flex-direction: column; gap: 8px; }
-    .try-title { font-size: 12.5px; font-weight: 700; color: #2F4A45; }
-    .try-sub { font-size: 11px; color: #93A8A3; line-height: 1.6; }
     .preview { height: 300px; }
     .next-card { padding: 8px 10px; }
     .next-card .btn-primary { width: 100%; }
@@ -27,7 +24,7 @@
         border-radius: 0 6px 6px 0;
     }
 </style>
-  <script type="module" crossorigin src="/assets/guide-slot-BQRTixVD.js"></script>
+  <script type="module" crossorigin src="/assets/guide-slot-Br2X33ET.js"></script>
   <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-B5Qt9EMX.js">
   <link rel="modulepreload" crossorigin href="/assets/track-QNYwSziz.js">
   <link rel="modulepreload" crossorigin href="/assets/fab-drag-DYyxxy4e.js">
@@ -42,7 +39,7 @@
             <span class="mark">导学</span>
             <div class="title">
                 组件插槽 · 弹窗内容定制
-                <small>先体验：同一个外壳装着三种内容，再用 props 试试能不能都装进去——发现不够用再引出插槽</small>
+                <small>先体验：右边点开弹窗看看它长什么样，再听小智讲弹窗外壳哪里一样、内容区为什么需要插槽</small>
             </div>
         </div>
         <div class="right">
@@ -81,16 +78,6 @@
                     <div v-else-if="m.kind === 'next'" class="bubble next-card">
                         <button class="btn-primary" :disabled="m.used" @click="next(m)">{{ m.used ? '已进入下一步' : '下一步' }}</button>
                     </div>
-
-                    <div v-else-if="m.kind === 'ask'" class="bubble ask-card">
-                        <div class="ask-q">{{ m.q }}</div>
-                        <div class="ask-options">
-                            <button v-for="(op, i) in m.options" :key="i"
-                                class="ask-opt"
-                                :class="{ picked: m.picked === i, dim: m.answered && m.picked !== i }"
-                                :disabled="m.answered" @click="pick(m, i)">{{ op }}</button>
-                        </div>
-                    </div>
                 </div>
             </div>
 
@@ -121,25 +108,9 @@
                 </button>
             </div>
 
-            <div class="try-card" v-if="stage === 1 && tryReady">
-                <div class="try-title">你来试：只用 props 传数据，能把三种内容都装进同一个外壳吗？</div>
-                <div class="try-sub">点一种内容，预览会用「props + 固定模板」的弹窗外壳去装它，看看能不能装出来。</div>
-                <div class="entry-list">
-                    <button v-for="t in propsTries" :key="t.key"
-                        class="entry-btn"
-                        :class="{ on: trying === t.key, seen: tried.indexOf(t.key) >= 0 }"
-                        :disabled="!student || stage !== 1"
-                        @click="tryProps(t.key)">
-                        <span class="entry-name">{{ t.label }}</span>
-                        <span class="entry-desc">{{ t.desc }}</span>
-                        <span v-if="tried.indexOf(t.key) >= 0" class="entry-tag">试过</span>
-                    </button>
-                </div>
-            </div>
-
             <div class="preview-head">
-                <span class="work-title">案例预览</span>
-                <span class="work-tip">点上面不同入口，看同一个外壳里的内容怎么变</span>
+                <span class="work-title">弹窗示例</span>
+                <span class="work-tip">点上面不同入口，会弹出对应的弹窗；点 × 或底部按钮可以关掉</span>
             </div>
 
             <div class="preview-wrap">
@@ -147,7 +118,7 @@
                 <div v-if="!previewHtml" class="preview-empty">正在准备预览…</div>
             </div>
 
-            <p class="no-code-note">这一页不用写代码：先点三个业务入口，对比同一个外壳里装的内容哪里不一样；再用下面「你来试」里的 props 做一遍——你会发现账号登录弹窗的输入框用 props 做不出来，因为 props 只能传数据，传不了一整块标签元素。插槽的具体写法在助学的技能学习里学。</p>
+            <p class="no-code-note">这一页不用写代码：先点三个业务入口，看看真实的弹窗长什么样、外壳哪里一样；再听小智讲弹窗的外壳组成，以及为什么内容区要留给使用方来填。插槽的具体写法在助学的技能学习里学。</p>
         </section>
     </div>
 
