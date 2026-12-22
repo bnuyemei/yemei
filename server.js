@@ -298,13 +298,15 @@ const QUIZ_TABS = {
     'p4-6': [
         { key: 'default', label: '默认插槽', topic: 'A' },
         { key: 'named', label: '具名插槽', topic: 'B' },
-        { key: 'scoped', label: '作用域插槽', topic: 'C' }
+        /* 作用域插槽暂时隐藏（技能学习与知识测评同步下线），放开时去掉 hidden 即可 */
+        { key: 'scoped', label: '作用域插槽', topic: 'C', hidden: true }
     ]
 };
 const QUIZ_TAB_PICK = 5;
 
 function quizTabDefs(sectionId) {
-    return QUIZ_TABS[sectionId] || null;
+    const defs = QUIZ_TABS[sectionId];
+    return defs ? defs.filter(function (d) { return !d.hidden; }) : null;
 }
 function quizTabDef(sectionId, key) {
     const defs = quizTabDefs(sectionId);

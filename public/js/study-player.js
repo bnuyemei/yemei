@@ -150,6 +150,7 @@
         if (sec) {
             if (sec.skills && sec.skills.length) {
                 sec.skills.forEach(function (s, i) {
+                    if (s.hidden) return;
                     skillList.push({
                         id: s.id || ('skill-' + i),
                         name: s.name || ('技能点 ' + (i + 1)),
