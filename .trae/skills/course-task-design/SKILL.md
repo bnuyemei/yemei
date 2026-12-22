@@ -107,3 +107,13 @@ description: 以「组件注册 p4-1」为样板的整套任务设计与平台�
 
 同目录 `ACADEMIC.md`：本范式的理论依据、概念界定、方法论、具体做法、实证研究设计与论文创新点。
 申报教改项目或写论文时直接取用；改了范式记得同步该文件。
+
+## 十、技能学习剧本（`study-data.js`）编写规范
+
+- **生成顺序按真实写代码的逻辑走**：子组件（数据/对象、模板）→ 父组件骨架（`createApp` + 占位，注册子组件，`mount`）→ 父组件模板 → 最后回到父组件把占位补齐（提示行、按钮函数、`return`）。模板里 `v-for` 用到的数据，必须先在 `setup` 里定义并 `return`，再写模板渲染——否则数据没有来源。
+- **先定义 app、再注册、再挂载**：`const app = createApp(...)` → `app.component(...)` → `app.mount(...)`，顺序不能反。
+- **`return` 用对象简写**：写 `return { waybills }`、`return { notice, askCancel }`，不要写 `return { waybills: waybills }`、`return { notice: notice, askCancel: askCancel }`。
+- **名字先有出处**：台词里提到组件标签前先给组件起名（如先 `BaseModal` 再 `base-modal` 标签）；讲插槽分发内容先说明「父组件向插槽分发内容」这个动作。
+- **重点内容高亮**：技能点声明 `highlights` 关键词数组，或在台词正文用 `**重点**` 标注；代码类词用等宽底色、概念词用暖橙色加粗（不用绿色）。
+- **每个技能点都配「先看效果」**：有 `buildDemo` 的技能点默认开启最终效果预览，预览取最后一步的成品。
+- **代码风格**：教学代码统一常规 `function` 写法，不用箭头函数、`reduce` 等简写语法；`for` 循环用常规写法。

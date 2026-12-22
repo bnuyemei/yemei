@@ -2456,7 +2456,7 @@ function buildP46NamedDemo() {
         '    function say(text) {',
         '      notice.value = text;',
         '    }',
-        '    return { notice: notice, say: say };',
+        '    return { notice, say };',
         '  }',
         '});',
         'const BaseModal = {',
@@ -2505,7 +2505,7 @@ function buildP46ScopedDemo() {
         "      { no: 'SF20260612001', status: '待揽收' },",
         "      { no: 'SF20260612002', status: '运输中' }",
         '    ]);',
-        '    return { waybills: waybills };',
+        '    return { waybills };',
         '  }',
         '};',
         'const app = createApp({',
@@ -2514,7 +2514,7 @@ function buildP46ScopedDemo() {
         '    function askCancel(no) {',
         "      notice.value = '已申请取消 ' + no;",
         '    }',
-        '    return { notice: notice, askCancel: askCancel };',
+        '    return { notice, askCancel };',
         '  }',
         '});',
         "app.component('waybill-list', WaybillList);",
@@ -2751,7 +2751,7 @@ window.STUDY_SECTIONS['p4-6'] = {
                         lines: [
                             { revise: 'p46n-notice', code: "    const notice = ref('还没有操作');", ann: '提示行：记录点了哪个弹窗按钮', say: '回到第一行占位：准备一行提示，记录用户点了哪个按钮。' },
                             { revise: 'p46n-say-body', code: '      notice.value = text;', ann: '把提示行改成传进来的文字', say: '补上 say 的函数体：把按钮传进来的那句提示文字写进提示行。' },
-                            { revise: 'p46n-return', code: '    return { notice: notice, say: say };', ann: 'return 出去，模板里的 {{ notice }} 和三个弹窗的 @click 才找得到', say: '最后补上 return：把提示行和 say 函数交给模板，模板里的 {{ notice }} 和 @click 才找得到。' }
+                            { revise: 'p46n-return', code: '    return { notice, say };', ann: 'return 出去，模板里的 {{ notice }} 和三个弹窗的 @click 才找得到', say: '最后补上 return：把提示行和 say 函数交给模板，模板里的 {{ notice }} 和 @click 才找得到。' }
                         ],
                         recap: ['先写模板：按钮调 say、提示行显示 notice', '再回父组件：补上提示行、say 函数体和 return', '三个弹窗共用一个外壳，内容各自由插槽填'],
                         outro: '点「运行看看」：取消寄件、修改收件信息、超重提醒三个弹窗同时出现，外壳一模一样，只有插槽里填的内容不同；点各处按钮，下面提示行会跟着变。'
@@ -2778,12 +2778,30 @@ window.STUDY_SECTIONS['p4-6'] = {
                 runAfterStep: 3,
                 steps: [
                     {
-                        title: '子组件模板：运单列表 + 作用域插槽',
-                        intro: '每一行的操作区放一个具名插槽 actions，并用 :item="item" 把当前这一行的运单数据传给使用插槽的父组件。',
+                        title: '子组件对象：先写组件对象和两条运单数据',
+                        intro: '子组件负责数据和列表。先写组件对象，把两条运单数据放进 setup 并 return 出去——先有数据，模板里的 v-for 才有来源。',
                         lines: [
-                            { region: 'tpl', lang: 'html', code: '<template id="p46-list-tpl">', say: '先写运单列表组件的模板。' },
+                            { region: 'js', code: 'const WaybillList = {', say: '写运单列表组件对象。' },
+                            { region: 'js', code: "  template: '#p46-list-tpl',", cls: 'i1', say: '模板先引用 #p46-list-tpl，模板内容下一步写。' },
+                            { region: 'js', code: '  setup() {', cls: 'i1', say: '在 setup 里准备数据。' },
+                            { region: 'js', code: '    const waybills = ref([', cls: 'i2', ann: '两条运单数据放在子组件里', say: '两条运单数据放在子组件里。' },
+                            { region: 'js', code: "      { no: 'SF20260612001', status: '待揽收' },", cls: 'i3', say: '第一条运单待揽收。' },
+                            { region: 'js', code: "      { no: 'SF20260612002', status: '运输中' }", cls: 'i3', say: '第二条运单运输中。' },
+                            { region: 'js', code: '    ]);', cls: 'i2', say: '' },
+                            { region: 'js', code: '    return { waybills };', cls: 'i2', say: 'return 出去，模板的 v-for 才拿得到 waybills。这里用简写 { waybills }，等价于 { waybills: waybills }。' },
+                            { region: 'js', code: '  }', cls: 'i1', say: '' },
+                            { region: 'js', code: '};', say: '' }
+                        ],
+                        recap: ['数据在子组件里：waybills 存两条运单', 'return { waybills } 简写交出去，模板才有数据来源', '下一步写模板，用 v-for 渲染这两条运单'],
+                        outro: '数据写好了。接下来写子组件模板：用 v-for 把 waybills 渲染成两行，并留出作用域插槽。'
+                    },
+                    {
+                        title: '子组件模板：v-for 渲染运单 + 作用域插槽',
+                        intro: '数据有了，模板就能用 v-for="item in waybills" 渲染每一行；操作区放一个具名插槽 actions，并用 :item="item" 把当前这一行的运单数据传给使用插槽的父组件。',
+                        lines: [
+                            { region: 'tpl', lang: 'html', code: '<template id="p46-list-tpl">', say: '数据有了，现在写运单列表组件的模板。' },
                             { region: 'tpl', lang: 'html', code: '  <div class="list">', cls: 'i1', say: '' },
-                            { region: 'tpl', lang: 'html', code: '    <div class="row" v-for="item in waybills" :key="item.no">', cls: 'i2', say: '两条运单用 v-for 渲染成两行，:key 用运单号。' },
+                            { region: 'tpl', lang: 'html', code: '    <div class="row" v-for="item in waybills" :key="item.no">', cls: 'i2', say: '用 v-for 把 waybills 里的两条运单渲染成两行，:key 用运单号。' },
                             { region: 'tpl', lang: 'html', code: '      <div class="row-main">', cls: 'i3', say: '' },
                             { region: 'tpl', lang: 'html', code: '        <p class="name">{{ item.no }}</p>', cls: 'i4', say: '左边显示运单号和状态。' },
                             { region: 'tpl', lang: 'html', code: '        <p class="status">状态：{{ item.status }}</p>', cls: 'i4', say: '' },
@@ -2795,26 +2813,8 @@ window.STUDY_SECTIONS['p4-6'] = {
                             { region: 'tpl', lang: 'html', code: '  </div>', cls: 'i1', say: '' },
                             { region: 'tpl', lang: 'html', code: '</template>', say: '' }
                         ],
-                        recap: ['具名插槽 name="actions"', '用 :item="item" 把当前行数据作为插槽属性传出去', 'slot 中间文字是默认内容'],
-                        outro: '模板写好了。下一步把两条运单数据和组件对象补上，并注册组件。'
-                    },
-                    {
-                        title: '子组件对象：两条运单的数据和列表',
-                        intro: '两条运单各有自己的状态：SF20260612001 待揽收，SF20260612002 运输中。子组件负责数据和列表，操作区长什么样交给父组件。',
-                        lines: [
-                            { region: 'js', code: 'const WaybillList = {', say: '写运单列表组件对象。' },
-                            { region: 'js', code: "  template: '#p46-list-tpl',", cls: 'i1', say: '引用上面的列表模板。' },
-                            { region: 'js', code: '  setup() {', cls: 'i1', say: '' },
-                            { region: 'js', code: '    const waybills = ref([', cls: 'i2', ann: '两条运单数据放在子组件里', say: '两条运单数据放在子组件里。' },
-                            { region: 'js', code: "      { no: 'SF20260612001', status: '待揽收' },", cls: 'i3', say: '第一条运单待揽收。' },
-                            { region: 'js', code: "      { no: 'SF20260612002', status: '运输中' }", cls: 'i3', say: '第二条运单运输中。' },
-                            { region: 'js', code: '    ]);', cls: 'i2', say: '' },
-                            { region: 'js', code: '    return { waybills: waybills };', cls: 'i2', say: '把运单数据交给模板的 v-for。' },
-                            { region: 'js', code: '  }', cls: 'i1', say: '' },
-                            { region: 'js', code: '};', say: '' }
-                        ],
-                        recap: ['数据在子组件里', 'v-for 渲染每一行', '当前行数据通过插槽的 :item 属性交给父组件'],
-                        outro: '子组件准备好了。接下来写父组件：先定义 app、把 WaybillList 注册成 waybill-list 标签。'
+                        recap: ['v-for 渲染 waybills 的每一行', '具名插槽 name="actions"', '用 :item="item" 把当前行数据作为插槽属性传出去', 'slot 中间文字是默认内容'],
+                        outro: '模板写好了。下一步写父组件：先定义 app、准备提示行和取消寄件函数，再把 WaybillList 注册成 waybill-list 标签。'
                     },
                     {
                         title: '父组件：提示行 + 取消寄件函数，并注册子组件',
@@ -2826,7 +2826,7 @@ window.STUDY_SECTIONS['p4-6'] = {
                             { region: 'js', code: '    function askCancel(no) {', cls: 'i2', ann: '接收父组件模板传进来的运单号', say: '写申请取消寄件的函数，参数是运单号。' },
                             { region: 'js', code: "      notice.value = '已申请取消 ' + no;", cls: 'i3', say: '把提示改成「已申请取消 + 运单号」。' },
                             { region: 'js', code: '    }', cls: 'i2', say: '' },
-                            { region: 'js', code: '    return { notice: notice, askCancel: askCancel };', cls: 'i2', say: '把提示和函数交给模板使用。' },
+                            { region: 'js', code: '    return { notice, askCancel };', cls: 'i2', say: '把提示和函数交给模板使用，用对象简写。' },
                             { region: 'js', code: '  }', cls: 'i1', say: '' },
                             { region: 'js', code: '});', say: '' },
                             { region: 'js', code: "app.component('waybill-list', WaybillList);", cls: 'i1', say: 'app 定义好了，再注册子组件：把 WaybillList 注册成 waybill-list 标签。顺序不能反——先有 app，才能用 app.component 注册。' }
