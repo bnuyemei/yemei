@@ -2549,8 +2549,8 @@ window.STUDY_SECTIONS['p4-6'] = {
                         outro: '子组件定义好了。接下来写父组件：先准备提示行和两个按钮函数。'
                     },
                     {
-                        title: '父组件：提示行、按钮函数并注册子组件',
-                        intro: '子组件写完再写父组件。先创建父组件应用并准备提示行和按钮函数，接着把子组件全局注册——注册完，父组件模板才能使用 <base-modal> 标签。',
+                        title: '父组件：提示行、按钮函数、注册子组件并挂载',
+                        intro: '子组件写完再写父组件。先创建父组件应用并准备提示行和按钮函数，接着把子组件全局注册——注册完，父组件模板才能使用 <base-modal> 标签；最后把应用挂载到 #app 容器上，脚本这边就写完了。',
                         lines: [
                             { region: 'js', code: 'const app = createApp({', say: '现在写父组件。' },
                             { region: 'js', code: '  setup() {', cls: 'i1', say: '' },
@@ -2564,14 +2564,15 @@ window.STUDY_SECTIONS['p4-6'] = {
                             { region: 'js', code: '    return { notice, cancel, confirmCancel };', cls: 'i2', say: '把提示和两个函数交给模板使用。' },
                             { region: 'js', code: '  }', cls: 'i1', say: '' },
                             { region: 'js', code: '});', say: '' },
-                            { region: 'js', code: "app.component('base-modal', BaseModal);", say: '先注册子组件：父组件模板才认识 <base-modal> 标签。' }
+                            { region: 'js', code: "app.component('base-modal', BaseModal);", say: '先注册子组件：父组件模板才认识 <base-modal> 标签。' },
+                            { region: 'js', code: 'app.mount("#app");', say: '最后挂载到页面上，脚本部分就写完了。' }
                         ],
-                        recap: ['notice 记录按钮点击后的反馈', 'cancel / confirmCancel 给弹窗里的两个按钮调用', '先注册 base-modal，下一步再在父组件模板里使用它'],
-                        outro: '父组件的函数好了，弹窗组件也注册好了。最后在父组件模板里使用 base-modal，把内容写在标签中间。'
+                        recap: ['notice 记录按钮点击后的反馈', 'cancel / confirmCancel 给弹窗里的两个按钮调用', '先注册 base-modal，再 mount 挂载到 #app 容器'],
+                        outro: '父组件的函数、注册、挂载都写好了。接下来回到父组件模板，在页面里使用已经注册好的 base-modal 标签，把内容写在标签中间。'
                     },
                     {
                         title: '父组件模板：使用 base-modal 标签写内容',
-                        intro: '子组件已经注册，现在在父组件模板里使用 <base-modal> 标签；直接写在标签中间、没有被 template 包起来的内容，都会填进子组件的默认插槽。',
+                        intro: '脚本已经注册并挂载完成，现在回到父组件模板，在 <div id="app"> 里使用 <base-modal> 标签；直接写在标签中间、没有被 template 包起来的内容，都会填进子组件的默认插槽。',
                         lines: [
                             { region: 'tags', lang: 'html', code: '  <base-modal>', say: '父组件模板使用已经注册好的 base-modal 标签。' },
                             { region: 'tags', lang: 'html', code: '    <p class="msg">确定要取消这个寄件订单吗？取消后需要重新下单。</p>', cls: 'i1', ann: '直接写在标签中间：进默认插槽', say: '提示段落直接写在标签中间，它会填进子组件的 <slot> 空位。' },
@@ -2579,8 +2580,7 @@ window.STUDY_SECTIONS['p4-6'] = {
                             { region: 'tags', lang: 'html', code: '      <button class="btn ghost" @click="cancel">再想想</button>', cls: 'i2', say: '「再想想」按钮调用 cancel。' },
                             { region: 'tags', lang: 'html', code: '      <button class="btn danger" @click="confirmCancel">取消寄件</button>', cls: 'i2', say: '「取消寄件」按钮调用 confirmCancel。' },
                             { region: 'tags', lang: 'html', code: '    </div>', cls: 'i1', say: '' },
-                            { region: 'tags', lang: 'html', code: '  </base-modal>', say: '' },
-                            { region: 'js', code: 'app.mount("#app");', say: '挂载到页面上。' }
+                            { region: 'tags', lang: 'html', code: '  </base-modal>', say: '' }
                         ],
                         recap: ['直接写在组件标签中间的内容 → 默认插槽', '子组件的 <slot> 空位会接住这些内容', '没填内容时显示 slot 里的默认文字「暂无内容」'],
                         outro: '点「运行看看」：子组件外壳里的 <slot> 位置，被父组件写的提示文字和两个按钮填上了；点按钮，下面提示行会跟着变。'
