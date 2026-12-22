@@ -385,4 +385,6 @@ CREATE TABLE IF NOT EXISTS extend_attempts (
   created_at          timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS idx_extend_student ON extend_attempts(student_id, section_id, created_at DESC);
+ALTER TABLE extend_attempts ADD COLUMN IF NOT EXISTS weighted_score int NOT NULL DEFAULT 0;
+ALTER TABLE extend_attempts ADD COLUMN IF NOT EXISTS pass_mode varchar(16) NOT NULL DEFAULT '';
 ALTER TABLE extend_attempts DISABLE ROW LEVEL SECURITY;
