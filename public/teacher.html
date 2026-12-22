@@ -2381,18 +2381,24 @@ async function loadScores(page) {
                 for (var ai = 0; ai < attempts.length; ai++) {
                     var at = attempts[ai];
                     detailRows += '<tr>' +
-                        '<td>第 ' + (attempts.length - ai) + ' 次</td>' +
+                        '<td>' + (at.tabLabel ? escapeHtml(at.tabLabel) + ' · ' : '') + '第 ' + (attempts.length - ai) + ' 次</td>' +
                         '<td><b style="color:#3E8F83">' + at.score + '</b></td>' +
                         '<td>' + at.correctCount + ' / ' + at.totalCount + '</td>' +
                         '<td>' + at.durationSec + ' 秒</td>' +
                         '<td>' + escapeHtml(fmtShortTime(at.createdAt)) + '</td>' +
                         '</tr>';
                 }
+                var tabInfo = '';
+                if (row.tabs && row.tabs.length) {
+                    tabInfo = '<div class="score-detail-tip">分项最高：' + row.tabs.map(function (t) {
+                        return escapeHtml(t.label) + ' ' + (t.count ? t.best + ' 分' : '未测');
+                    }).join(' · ') + '</div>';
+                }
                 var detail = document.createElement('tr');
                 detail.className = 'score-detail-row';
                 detail.innerHTML = '<td colspan="9"><div class="score-detail">' +
                     '<div class="score-detail-tip">共 ' + row.attemptCount + ' 次提交（最新在上）· 最好 ' +
-                    row.bestScore + ' 分 / 最近 ' + row.lastScore + ' 分</div>' +
+                    row.bestScore + ' 分 / 最近 ' + row.lastScore + ' 分</div>' + tabInfo +
                     '<table class="score-detail-table"><thead><tr><th>次序</th><th>得分</th><th>答对</th><th>用时</th><th>提交时间</th></tr></thead>' +
                     '<tbody>' + detailRows + '</tbody></table></div></td>';
                 detail.onclick = function (ev) { ev.stopPropagation(); };

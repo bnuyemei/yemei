@@ -141,6 +141,8 @@ CREATE TABLE IF NOT EXISTS quiz_attempts (
   created_at    timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS idx_quiz_student ON quiz_attempts(student_id, section_id);
+-- 分选项卡测评（p4-6 默认/具名/作用域插槽三个 tab）：记录本次测的是哪个 tab；旧记录为空串
+ALTER TABLE quiz_attempts ADD COLUMN IF NOT EXISTS tab varchar(20) NOT NULL DEFAULT '';
 
 -- 思政小课堂：AI 生成的故事（全班共享最新一条，带 student_id 用于每日生成配额）
 CREATE TABLE IF NOT EXISTS ethics_stories (

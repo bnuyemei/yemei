@@ -276,20 +276,103 @@ function progressFromRows(attemptRows, quiz, ethics, sectionId) {
     };
 }
 
-/** 助学测评：某小节的历史最高分与测评次数 */
-async function quizBest(studentId, sectionId) {
+/** 读 quiz_attempts（自动兼容 tab 列尚未迁移的旧库） */
+async function loadQuizRows(where, fields) {
+    const w = Object.assign({}, where || {});
+    const sel = fields || w.select || 'score';
+    delete w.select;
+    try {
+        return await db.selectAll('quiz_attempts', Object.assign({ select: sel + ',tab' }, w));
+    } catch (e) {
+        try {
+            const rows = await db.selectAll('quiz_attempts', Object.assign({ select: sel }, w));
+            return rows.map(function (r) { return Object.assign({ tab: '' }, r); });
+        } catch (e2) {
+            return [];
+        }
+    }
+}
+
+/* 分选项卡测评（p4-6）：每个插槽考点一个 tab，各自 5 题、各自记成绩，小节成绩取各 tab 最高分的平均 */
+const QUIZ_TABS = {
+    'p4-6': [
+        { key: 'default', label: '默认插槽', topic: 'A' },
+        { key: 'named', label: '具名插槽', topic: 'B' },
+        { key: 'scoped', label: '作用域插槽', topic: 'C' }
+    ]
+};
+const QUIZ_TAB_PICK = 5;
+
+function quizTabDefs(sectionId) {
+    return QUIZ_TABS[sectionId] || null;
+}
+function quizTabDef(sectionId, key) {
+    const defs = quizTabDefs(sectionId);
+    if (!defs) return null;
+    return defs.find(function (d) { return d.key === String(key || ''); }) || null;
+}
+function quizTabLabel(sectionId, key) {
+    const d = quizTabDef(sectionId, key);
+    return d ? d.label : '';
+}
+/** 小节测评成绩：分 tab 的小节取各 tab 最高分平均（只算做过的 tab），无 tab 旧记录兜底取最高分 */
+function quizScoreAgg(sectionId, rows) {
+    const defs = quizTabDefs(sectionId);
+    let best = 0;
+    if (!defs) {
+        for (const r of rows) {
+            const sc = Number(r.score) || 0;
+            if (sc > best) best = sc;
+        }
+        return { best: best, count: rows.length };
+    }
+    const perTab = {};
+    let legacyBest = 0;
+    for (const r of rows) {
+        const sc = Number(r.score) || 0;
+        const t = String(r.tab || '');
+        if (defs.some(function (d) { return d.key === t; })) {
+            if (!(t in perTab) || sc > perTab[t]) perTab[t] = sc;
+        } else if (sc > legacyBest) {
+            legacyBest = sc;
+        }
+    }
+    const keys = Object.keys(perTab);
+    best = keys.length
+        ? Math.round(keys.reduce(function (a, k) { return a + perTab[k]; }, 0) / keys.length)
+        : legacyBest;
+    return { best: best, count: rows.length };
+}
+/** 每个 tab 的最高分与次数（没有记录记 0） */
+function quizTabSummary(sectionId, rows) {
+    const defs = quizTabDefs(sectionId) || [];
+    return defs.map(function (d) {
+        let best = 0, count = 0;
+        rows.forEach(function (r) {
+            if (String(r.tab || '') !== d.key) return;
+            count++;
+            const sc = Number(r.score) || 0;
+            if (sc > best) best = sc;
+        });
+        return { key: d.key, label: d.label, topic: d.topic, best: best, count: count };
+    });
+}
+
+/** 助学测评：某小节的历史最高分与测评次数；传 tab 只看该选项卡，否则按小节口径汇总 */
+async function quizBest(studentId, sectionId, tab) {
     const sid = Number(studentId);
-    const [bestRows, cnt] = await Promise.all([
-        db.select('quiz_attempts', {
-            student_id: 'eq.' + sid,
-            section_id: 'eq.' + sectionId,
-            select: 'score',
-            order: 'score.desc',
-            limit: 1
-        }),
-        db.count('quiz_attempts', { student_id: 'eq.' + sid, section_id: 'eq.' + sectionId })
-    ]);
-    return { best: (bestRows[0] && bestRows[0].score) || 0, count: cnt };
+    const rows = await loadQuizRows({ student_id: 'eq.' + sid, section_id: 'eq.' + sectionId }, 'score');
+    if (tab) {
+        let best = 0, count = 0;
+        rows.forEach(function (r) {
+            if (String(r.tab || '') !== String(tab)) return;
+            count++;
+            if (Number(r.score) > best) best = Number(r.score);
+        });
+        return { best: best, count: count };
+    }
+    const agg = quizScoreAgg(sectionId, rows);
+    return { best: agg.best, count: agg.count };
 }
 
 /** 思政小课堂：各层最好成绩与测评次数 */
@@ -1605,9 +1688,18 @@ app.post('/api/quiz/start', ah(async (req, res) => {
     const expire = Date.now() - 2 * 60 * 60 * 1000;
     for (const [k, v] of quizSessions) if (v.startedAt < expire) quizSessions.delete(k);
 
-    const weak = await weakTopics(stu.id, sectionId);
-    const best = await quizBest(stu.id, sectionId);
-    const questions = pickQuestions(bank, weak).map(q => {
+    // 分选项卡测评：p4-6 按默认/具名/作用域插槽三个 tab 分别出题（每个 tab 只抽该考点题目）
+    const tabDefs = quizTabDefs(sectionId);
+    const tabDef = tabDefs ? (quizTabDef(sectionId, (req.body || {}).tab) || tabDefs[0]) : null;
+    const tab = tabDef ? tabDef.key : '';
+
+    const weakRaw = await weakTopics(stu.id, sectionId);
+    const weak = tabDef ? weakRaw.filter(w => w.topic === tabDef.topic) : weakRaw;
+    const best = await quizBest(stu.id, sectionId, tab || undefined);
+    const picked = tabDef
+        ? shuffle(bank.questions.filter(q => q.topic === tabDef.topic).slice()).slice(0, QUIZ_TAB_PICK)
+        : pickQuestions(bank, weakRaw);
+    const questions = picked.map(q => {
         const opts = q.options.map((text, i) => ({ text, correct: i === q.answer }));
         shuffle(opts);
         return {
@@ -1622,13 +1714,13 @@ app.post('/api/quiz/start', ah(async (req, res) => {
 
     const quizId = 'qz' + (++quizSeq) + '-' + Date.now().toString(36);
     quizSessions.set(quizId, {
-        studentId: stu.id, sectionId, questions,
+        studentId: stu.id, sectionId, tab, questions,
         answers: [], startedAt: Date.now(), finalized: false,
         bankQids: await sectionBankQids(stu.id, sectionId)
     });
 
     res.json({
-        ok: true, quizId, sectionId, total: questions.length,
+        ok: true, quizId, sectionId, tab, tabLabel: tabDef ? tabDef.label : '', total: questions.length,
         profile: {
             best: best.best, attemptCount: best.count,
             weak: weak.map(w => ({
@@ -1675,7 +1767,8 @@ app.post('/api/quiz/answer', ah(async (req, res) => {
     }
 
     const correctCount = session.answers.filter(a => a.correct).length;
-    const score = correctCount * 10;
+    // 百分制折算：答对题数 ÷ 总题数 × 100（5 题对应每题 20 分）
+    const score = Math.round(correctCount / session.questions.length * 100);
     const durationSec = Math.max(1, Math.round((Date.now() - session.startedAt) / 1000));
     const detail = session.questions.map((q2, i) => {
         const a = session.answers.find(x => x.qid === q2.qid);
@@ -1685,16 +1778,28 @@ app.post('/api/quiz/answer', ah(async (req, res) => {
             correct: !!(a && a.correct)
         };
     });
-    await db.insert('quiz_attempts', {
+    const attemptRow = {
         student_id: session.studentId,
         section_id: session.sectionId,
+        tab: session.tab || '',
         score: score,
         correct_count: correctCount,
         total_count: session.questions.length,
         duration_sec: durationSec,
         detail: JSON.stringify(detail),
         created_at: now()
-    });
+    };
+    try {
+        await db.insert('quiz_attempts', attemptRow);
+    } catch (e) {
+        // tab 字段还没迁移时降级写入，保证本次成绩不丢
+        if (/tab/i.test(String((e && (e.body || e.message)) || ''))) {
+            delete attemptRow.tab;
+            await db.insert('quiz_attempts', attemptRow);
+        } else {
+            throw e;
+        }
+    }
 
     // 错题自动沉淀到个人错题库（按小节标记，后续可定向巩固）
     // 错题库属于辅助功能，写入失败不阻断本次测评成绩入库
@@ -1715,7 +1820,7 @@ app.post('/api/quiz/answer', ah(async (req, res) => {
 
     session.finalized = true;
 
-    const best = await quizBest(session.studentId, session.sectionId);
+    const best = await quizBest(session.studentId, session.sectionId, session.tab || undefined);
     const mistakes = session.questions
         .map((q2, i) => {
             const a = session.answers.find(x => x.qid === q2.qid);
@@ -1746,6 +1851,7 @@ app.post('/api/quiz/answer', ah(async (req, res) => {
         finished: true,
         summary: {
             score, correctCount, total: session.questions.length,
+            tab: session.tab || '', tabLabel: quizTabLabel(session.sectionId, session.tab),
             durationSec, best: best.best, attemptCount: best.count, mistakes,
             diagnosis
         }
@@ -1756,22 +1862,32 @@ app.get('/api/quiz/history', ah(async (req, res) => {
     const stu = await mustStudent(req.query.studentId);
     if (!stu) return res.status(401).json({ ok: false, message: '学生不存在，请重新登录' });
     const sectionId = String(req.query.sectionId || 'p3-1');
-    const best = await quizBest(stu.id, sectionId);
-    const rows = await db.select('quiz_attempts', {
-        student_id: 'eq.' + stu.id,
-        section_id: 'eq.' + sectionId,
-        select: 'score,correct_count,total_count,duration_sec,created_at',
-        order: 'id.desc',
-        limit: 10
-    });
-    const recent = rows.map((r) => ({
+    const tabKey = quizTabDef(sectionId, req.query.tab) ? String(req.query.tab) : '';
+    const rows = await loadQuizRows(
+        { student_id: 'eq.' + stu.id, section_id: 'eq.' + sectionId, order: 'id.desc' },
+        'score,correct_count,total_count,duration_sec,created_at'
+    );
+    const tabs = quizTabSummary(sectionId, rows);
+    let best = 0, count = 0, viewRows = rows;
+    if (tabKey) {
+        viewRows = rows.filter(function (r) { return String(r.tab || '') === tabKey; });
+        best = viewRows.reduce(function (m, r) { return Math.max(m, Number(r.score) || 0); }, 0);
+        count = viewRows.length;
+    } else {
+        const agg = quizScoreAgg(sectionId, rows);
+        best = agg.best;
+        count = agg.count;
+    }
+    const recent = viewRows.slice(0, 10).map((r) => ({
         score: r.score,
         correct_count: r.correct_count,
         total_count: r.total_count,
         duration_sec: r.duration_sec,
+        tab: r.tab || '',
+        tabLabel: quizTabLabel(sectionId, r.tab),
         created_at: fmtTime(r.created_at)
     }));
-    res.json({ ok: true, sectionId, best: best.best, count: best.count, recent });
+    res.json({ ok: true, sectionId, tab: tabKey, best: best, count: count, tabs: tabs, recent });
 }));
 
 /* ---------- 助学 · 个人巩固题库（答错自动沉淀 + 答对可自主加入 + 连对出库 + 再错回流） ---------- */
@@ -4634,6 +4750,8 @@ app.get('/api/teacher/student/:id', checkTeacher, ah(async (req, res) => {
             id: q.id,
             sectionId: q.section_id,
             sectionTitle: bank.title || q.section_id,
+            tab: q.tab || '',
+            tabLabel: quizTabLabel(q.section_id, q.tab),
             score: q.score,
             correctCount: q.correct_count,
             totalCount: q.total_count,
@@ -5348,7 +5466,8 @@ app.get('/api/teacher/export.csv', checkTeacher, ah(async (req, res) => {
         db.select('students', studentParams),
         db.selectAll('attempts', { select: 'student_id,section_id,module_no,passed,stars,created_at', order: 'id.asc' }),
         // 全部小节一起取回，按 学生+小节 分别聚合
-        db.selectAll('quiz_attempts', { select: 'student_id,score,section_id' })
+        db.selectAll('quiz_attempts', { select: 'student_id,score,section_id,tab' }).catch(() =>
+            db.selectAll('quiz_attempts', { select: 'student_id,score,section_id' }).catch(() => []))
     ]);
     const attemptsByStudent = {};
     for (const a of attempts) {
@@ -5360,10 +5479,16 @@ app.get('/api/teacher/export.csv', checkTeacher, ah(async (req, res) => {
     const quizSecByStudent = {};
     for (const q of quizRows) {
         const bySec = quizSecByStudent[q.student_id] || (quizSecByStudent[q.student_id] = {});
-        const cur = bySec[q.section_id] || (bySec[q.section_id] = { best: 0, count: 0 });
-        cur.best = Math.max(cur.best, q.score || 0);
-        cur.count += 1;
+        const rows = bySec[q.section_id] || (bySec[q.section_id] = []);
+        rows.push({ score: q.score, tab: q.tab || '' });
     }
+    // 小节成绩：分 tab 的小节取各 tab 最高分平均，其余小节取最高分
+    Object.keys(quizSecByStudent).forEach(function (sid) {
+        Object.keys(quizSecByStudent[sid]).forEach(function (sec) {
+            const agg = quizScoreAgg(sec, quizSecByStudent[sid][sec]);
+            quizSecByStudent[sid][sec] = { best: agg.best, count: agg.count };
+        });
+    });
 
     const head = ['姓名', '学号', '已解锁关卡', '累计星数',
         '第1关星', '第1关次数', '第2关星', '第2关次数', '第3关星', '第3关次数',
@@ -5397,7 +5522,7 @@ app.get('/api/student/my-progress', ah(async (req, res) => {
     const sid = stu.id;
 
     const [quizRows, attemptRows, ethicsRows] = await Promise.all([
-        db.selectAll('quiz_attempts', {
+        loadQuizRows({
             select: 'section_id,score,correct_count,total_count,created_at',
             student_id: 'eq.' + sid,
             order: 'id.desc'
@@ -5414,20 +5539,24 @@ app.get('/api/student/my-progress', ah(async (req, res) => {
         }).catch(() => [])
     ]);
 
-    // 助学测评：按小节聚合，取最高分、尝试次数、最后时间
-    const quizMap = {};
+    // 助学测评：按小节聚合（分 tab 的小节取各 tab 最高分平均），保留最好分、次数、最后时间与各 tab 明细
+    const quizRowsBySection = {};
     for (let i = 0; i < quizRows.length; i++) {
         const q = quizRows[i];
-        const sid = q.section_id;
-        if (!quizMap[sid]) quizMap[sid] = { sectionId: sid, bestScore: 0, attemptCount: 0, lastAt: '' };
-        quizMap[sid].attemptCount++;
-        if (Number(q.score) > quizMap[sid].bestScore) quizMap[sid].bestScore = Number(q.score);
-        if (q.created_at > quizMap[sid].lastAt) quizMap[sid].lastAt = q.created_at;
+        const sec = q.section_id;
+        (quizRowsBySection[sec] = quizRowsBySection[sec] || []).push(q);
     }
-    const quiz = Object.keys(quizMap).map(function (sid) {
-        const m = quizMap[sid];
-        const bank = QUIZ_BANK[sid] || {};
-        return { sectionId: sid, sectionTitle: bank.title || sid, bestScore: m.bestScore, attemptCount: m.attemptCount, lastAt: m.lastAt };
+    const quiz = Object.keys(quizRowsBySection).map(function (secId) {
+        const rows = quizRowsBySection[secId];
+        const agg = quizScoreAgg(secId, rows);
+        let lastAt = '';
+        rows.forEach(function (q) { if (q.created_at > lastAt) lastAt = q.created_at; });
+        const bank = QUIZ_BANK[secId] || {};
+        return {
+            sectionId: secId, sectionTitle: bank.title || secId,
+            bestScore: agg.best, attemptCount: agg.count, lastAt: lastAt,
+            tabs: quizTabSummary(secId, rows)
+        };
     }).sort(function (a, b) { return a.sectionId.localeCompare(b.sectionId); });
 
     // 闯关测评：按任务小节分组，组内每关取最好星级 + 尝试次数
@@ -5536,7 +5665,7 @@ async function buildLearningMetrics(stu) {
     const since14 = new Date(Date.now() - 14 * 24 * 3600 * 1000).toISOString();
 
     const [quizRows, attemptRows, ethicsRows, wrongRows, eventRows, coachRows, hintRows] = await Promise.all([
-        db.selectAll('quiz_attempts', {
+        loadQuizRows({
             select: 'id,section_id,score,correct_count,total_count,duration_sec,detail,created_at',
             student_id: 'eq.' + sid, order: 'id.desc'
         }).catch(() => []),
@@ -5570,11 +5699,11 @@ async function buildLearningMetrics(stu) {
     const quizSections = Object.keys(QUIZ_BANK).sort().map(function (secId) {
         const bank = QUIZ_BANK[secId];
         const rows = quizRows.filter(function (q) { return q.section_id === secId; });
-        let best = 0, sum = 0, durSum = 0;
+        const agg = quizScoreAgg(secId, rows);
+        let best = agg.best, sum = 0, durSum = 0;
         const topicStat = {};
         rows.forEach(function (q) {
             const sc = Number(q.score) || 0;
-            if (sc > best) best = sc;
             sum += sc;
             durSum += Number(q.duration_sec) || 0;
             let detail = [];
@@ -5599,7 +5728,8 @@ async function buildLearningMetrics(stu) {
         return {
             id: secId, title: bank.title || secId,
             best: best, avg: rows.length ? Math.round(sum / rows.length) : 0,
-            count: rows.length, lastAt: lastAt, topics: topics
+            count: rows.length, lastAt: lastAt, topics: topics,
+            tabs: quizTabSummary(secId, rows)
         };
     });
 
@@ -5995,9 +6125,13 @@ app.get('/api/teacher/quiz/results', checkTeacher, ah(async (req, res) => {
     const [idx, rows] = await Promise.all([
         studentIndex(),
         db.selectAll('quiz_attempts', {
-            select: 'id,student_id,section_id,score,correct_count,total_count,duration_sec,created_at',
+            select: 'id,student_id,section_id,score,correct_count,total_count,duration_sec,created_at,tab',
             order: 'id.desc'
-        })
+        }).catch(() =>
+            db.selectAll('quiz_attempts', {
+                select: 'id,student_id,section_id,score,correct_count,total_count,duration_sec,created_at',
+                order: 'id.desc'
+            }).catch(() => []))
     ]);
     // 按「学生 + 小节」聚合：一人一小节一行，保留最好分/最近分/次数，明细随行返回供前端展开
     const groups = {};
@@ -6035,10 +6169,16 @@ app.get('/api/teacher/quiz/results', checkTeacher, ah(async (req, res) => {
         g.attempts.push({
             id: q.id, score: q.score,
             correctCount: q.correct_count, totalCount: q.total_count,
-            durationSec: q.duration_sec, createdAt: q.created_at
+            durationSec: q.duration_sec, createdAt: q.created_at,
+            tab: q.tab || '', tabLabel: quizTabLabel(q.section_id, q.tab)
         });
     });
     const grouped = Object.keys(groups).map((k) => groups[k]);
+    // 小节最好分按口径重算：分 tab 的小节取各 tab 最高分平均
+    grouped.forEach(function (g) {
+        g.bestScore = quizScoreAgg(g.sectionId, g.attempts).best;
+        g.tabs = quizTabSummary(g.sectionId, g.attempts);
+    });
     // 最近提交的排在最前，便于查看最新学情
     grouped.sort((a, b) => String(b.lastAt).localeCompare(String(a.lastAt)));
     // 小节下拉选项
@@ -6052,6 +6192,7 @@ app.get('/api/teacher/quiz/results', checkTeacher, ah(async (req, res) => {
             sectionId: g.sectionId, sectionTitle: bank.title || g.sectionId,
             bestScore: g.bestScore, lastScore: g.lastScore,
             attemptCount: g.attemptCount, lastAt: g.lastAt,
+            tabs: g.tabs || [],
             attempts: g.attempts
         };
     });

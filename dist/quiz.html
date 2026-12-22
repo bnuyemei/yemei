@@ -111,6 +111,14 @@
     .cl.bad { background: #FDECEC; border-radius: 4px; }
     .study-run-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .study-run-tip { font-size: 12.5px; color: #93A8A3; }
+    /* 知识测评：分选项卡（如 p4-6 默认/具名/作用域插槽） */
+    .quiz-tabs { display: flex; gap: 10px; }
+    .quiz-tab { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 9px 8px; border: 1px solid #DFEDE8; background: #fff; color: #5C6B68; border-radius: 11px; font: inherit; cursor: pointer; transition: border-color .15s, background .15s; }
+    .quiz-tab .qt-name { font-size: 13px; font-weight: 700; }
+    .quiz-tab .qt-meta { font-size: 11px; color: #93A8A3; }
+    .quiz-tab.on { background: #3E8F83; border-color: #3E8F83; color: #fff; }
+    .quiz-tab.on .qt-meta { color: rgba(255,255,255,.86); }
+    .quiz-tab:disabled { opacity: .6; cursor: default; }
     .preview-demo .preview-tag { padding: 8px 12px; background: #EAF7F3; border-bottom: 1px solid #CFE7E0; font-size: 12px; font-weight: 700; color: #2F7D6E; }
     /* 小智台词重点高亮：关键词与 **重点** 片段（暖橙色，和青色页面互补又不抢眼） */
     .study-chat .msg-text .say-hl, .study-chat .study-recap .say-hl { font-weight: 700; color: #C05621; }
@@ -128,7 +136,7 @@
         .study-chat { height: 420px; }
     }
 </style>
-  <script type="module" crossorigin src="/assets/quiz-DERIG_ue.js"></script>
+  <script type="module" crossorigin src="/assets/quiz-D-6jzlzO.js"></script>
   <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-B5Qt9EMX.js">
   <link rel="modulepreload" crossorigin href="/assets/track-QNYwSziz.js">
   <link rel="modulepreload" crossorigin href="/assets/fab-drag-DYyxxy4e.js">
@@ -306,6 +314,13 @@
 
         <!-- ② 知识测评（原有聊天式测评） -->
         <div v-else class="chat-flow" ref="flow">
+            <div class="quiz-tabs" v-if="tabs.length">
+                <button v-for="t in tabs" :key="t.key" type="button" class="quiz-tab"
+                        :class="{ on: tab === t.key }" :disabled="busy" @click="switchTab(t.key)">
+                    <span class="qt-name">{{ t.label }}</span>
+                    <span class="qt-meta">{{ t.count ? ('最高 ' + t.best + ' 分 · ' + t.count + ' 次') : '未测评' }}</span>
+                </button>
+            </div>
             <div class="coach-bar">
                 <div class="coach-avatar"><img src="images/coach-bot.png" alt="小智老师"></div>
                 <div class="coach-meta">
@@ -372,6 +387,7 @@
                         <div class="score-top">
                             <div class="score-num">{{ m.summary.score }}<small>分</small></div>
                             <div class="score-meta">
+                                <div v-if="m.summary.tabLabel">本次项目：{{ m.summary.tabLabel }}</div>
                                 <div>答对 {{ m.summary.correctCount }} / {{ m.summary.total }} 题</div>
                                 <div>用时 {{ m.summary.durationSec }} 秒</div>
                                 <div>历史最高 {{ m.summary.best }} 分 · 第 {{ m.summary.attemptCount }} 次测评</div>

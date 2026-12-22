@@ -259,6 +259,13 @@ function renderGradePage(r, ev) {
             html += '<span>尝试 ' + q.attemptCount + ' 次</span>';
             if (q.lastAt) html += '<span>最近 ' + fmtDate(q.lastAt) + '</span>';
             html += '</div>';
+            if (q.tabs && q.tabs.length) {
+                html += '<div class="grade-card-meta" style="flex-wrap:wrap;">';
+                q.tabs.forEach(function (t) {
+                    html += '<span>' + t.label + '：' + (t.count ? t.best + ' 分' : '未测') + '</span>';
+                });
+                html += '</div>';
+            }
             html += '</div>';
         });
     }

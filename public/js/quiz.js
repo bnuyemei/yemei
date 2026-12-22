@@ -239,8 +239,26 @@ createApp({
             questions: [],
             errorText: '',
             letters: LETTERS,
-            wrongCount: 0
+            wrongCount: 0,
+            tab: '',
+            tabs: []
         });
+
+        /* 分选项卡测评（如 p4-6 默认/具名/作用域插槽）：拉取各 tab 最高分与次数 */
+        async function loadQuizHistory() {
+            if (!state.student) return;
+            try {
+                const res = await fetch('/api/quiz/history?studentId=' + state.student.id + '&sectionId=' + sectionId);
+                const data = await res.json();
+                if (!data.ok) return;
+                state.tabs = data.tabs || [];
+                if (state.tabs.length && !state.tabs.some(function (t) { return t.key === state.tab; })) {
+                    state.tab = state.tabs[0].key;
+                }
+            } catch (e) {
+                /* 历史成绩加载失败不影响答题 */
+            }
+        }
 
         async function loadWrongCount() {
             if (!state.student) return;
@@ -403,7 +421,8 @@ createApp({
             const tipId = pushTyping('正在为你抽题…');
             const res = await postJSON('/api/quiz/start', {
                 studentId: state.student.id,
-                sectionId: sectionId
+                sectionId: sectionId,
+                tab: state.tab || undefined
             });
             removeMsg(tipId);
             if (rid !== runId) return;
@@ -417,17 +436,23 @@ createApp({
             state.quizId = res.quizId;
             state.total = res.total;
             state.questions = res.questions;
+            if (res.tab) state.tab = res.tab;
 
+            const tabLabel = res.tabLabel || '';
+            const per = 100 / res.total;
+            const perTxt = Math.round(per) === per ? ('每题 ' + per + ' 分，') : '';
             const profile = res.profile || { best: 0, attemptCount: 0, weak: [] };
             let welcome = '';
             if (!profile.attemptCount) {
                 welcome = '同学你好，我是**小智老师**，你的理论教练。这是你第一次做' + state.sectionMeta.title +
-                    '的测评，一共 **' + res.total + ' 题**，每题 10 分。\n点选项我就判对错、讲清为什么；每题答完点「下一题 →」我们再继续。';
+                    '的测评' + (tabLabel ? '（**' + tabLabel + '**）' : '') + '，一共 **' + res.total +
+                    ' 题**，' + perTxt + '满分 **100 分**。\n点选项我就判对错、讲清为什么；每题答完点「下一题 →」我们再继续。';
             } else {
-                welcome = '又见面啦，我是**小智老师**。你之前最高拿过 **' + profile.best + ' 分**，一共做过 **' +
-                    profile.attemptCount + ' 次**。这次还是 ' + res.total + ' 题，题目会重新抽一遍。';
+                welcome = '又见面啦，我是**小智老师**。' + (tabLabel ? '「**' + tabLabel + '**」这一项：' : '') +
+                    '你之前最高拿过 **' + profile.best + ' 分**，一共做过 **' + profile.attemptCount + ' 次**。这次还是 ' +
+                    res.total + ' 题，' + perTxt + '满分 **100 分**，题目会重新抽一遍。';
                 if (profile.weak && profile.weak.length) {
-                    welcome += '\n上次在「' + profile.weak[0].name + '」这类题上错得比较多，这次我多抽了 1 道，帮你重点练一下。';
+                    welcome += '\n上次在「' + profile.weak[0].name + '」这类题上错得比较多，这次帮你重点练一下。';
                 } else if (profile.best >= 100) {
                     welcome += '\n上次全对，这次我换个组合再考考你。';
                 }
@@ -481,7 +506,7 @@ createApp({
             m.inBank = !!res.inBank;
             if (!m.correct) loadWrongCount();
             state.answeredCount++;
-            if (m.correct) state.score += 10;
+            if (m.correct) state.score += Math.round(100 / state.total);
             scrollBottom();
             syncQuizContext();
 
@@ -500,6 +525,15 @@ createApp({
             state.busy = false;
             scrollBottom();
             syncQuizContext();
+            loadQuizHistory();
+        }
+
+        /* 切换知识测评选项卡（默认插槽 / 具名插槽 / 作用域插槽）：切过去就开始该 tab 的测评 */
+        function switchTab(key) {
+            if (state.busy || !state.student || key === state.tab) return;
+            state.tab = key;
+            if (window.track) window.track.action('quiz_tab_' + key, sectionId);
+            start();
         }
 
         /* 学生自主把「答对但没把握」的题加入巩固题库 */
@@ -553,6 +587,7 @@ createApp({
 
         if (state.student) {
             loadWrongCount();
+            loadQuizHistory();
         }
         syncQuizContext();
 
@@ -583,6 +618,7 @@ createApp({
             studyToggleMenu: studyMod ? studyMod.toggleMenu : function () {},
             studySwitchSkill: studyMod ? studyMod.switchSkill : function () {},
             fmtSay: function (s) { return sayHl(s, (state.study && state.study.hlWords) || []); },
+            switchTab: switchTab,
             answer: answer,
             addToBank: addToBank,
             nextQuestion: nextQuestion,
