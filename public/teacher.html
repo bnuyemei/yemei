@@ -25,6 +25,10 @@
     .field input { padding: 8px 10px; font: inherit; font-size: 12.5px; border: 1px solid #D9E9E3; border-radius: 8px; background: #F7FCFA; outline: none; }
     .field select { padding: 8px 10px; font: inherit; font-size: 12.5px; border: 1px solid #D9E9E3; border-radius: 8px; background: #F7FCFA; outline: none; }
     .field input:focus { border-color: var(--brand); background: #fff; }
+    .pwd-wrap { position: relative; display: flex; align-items: center; }
+    .pwd-wrap input { flex: 1; padding-right: 52px; }
+    .pwd-eye { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); border: none; background: transparent; color: var(--ink3); font-size: 12px; padding: 4px 6px; border-radius: 6px; cursor: pointer; }
+    .pwd-eye:hover { background: #F4EFEC; color: var(--brand); }
     .field.url input { width: 300px; }
     .field.model input { width: 150px; }
     .field.key input { width: 220px; }
@@ -447,7 +451,12 @@
 <div class="login-gate" id="gate" style="display:none;">
     <div class="block">
         <h2>知行智学 · Vue 前端开发 · 教师工作台</h2>
-        <div class="field"><label>教师口令</label><input type="password" id="gatePwd" /></div>
+        <div class="field"><label>教师口令</label>
+            <div class="pwd-wrap">
+                <input type="password" id="gatePwd" autocomplete="current-password" />
+                <button type="button" class="pwd-eye" id="gatePwdEye">显示</button>
+            </div>
+        </div>
         <div class="field" id="gateCapRow" style="margin-top:8px; display:none;">
             <label>图形验证码</label>
             <div style="display:flex; align-items:center; gap:8px;">
@@ -1148,6 +1157,8 @@ async function api(url, opt) {
 function showGate() {
     $('gate').style.display = 'block';
     $('main').style.display = 'none';
+    $('gatePwd').type = 'password';
+    $('gatePwdEye').textContent = '显示';
     if (teacherName && $('gateName') && !$('gateName').value) $('gateName').value = teacherName;
     if (window.PageCoach) PageCoach.show(false);
 }
@@ -1172,6 +1183,14 @@ async function loadGateCaptcha() {
     }
 }
 $('gateCapImg').addEventListener('click', loadGateCaptcha);
+
+$('gatePwdEye').addEventListener('click', function () {
+    var inp = $('gatePwd');
+    var show = inp.type === 'password';
+    inp.type = show ? 'text' : 'password';
+    $('gatePwdEye').textContent = show ? '隐藏' : '显示';
+    inp.focus();
+});
 
 $('gateBtn').onclick = async function () {
     var p = $('gatePwd').value.trim();

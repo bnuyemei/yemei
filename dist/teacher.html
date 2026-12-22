@@ -24,6 +24,10 @@
     .field input { padding: 8px 10px; font: inherit; font-size: 12.5px; border: 1px solid #D9E9E3; border-radius: 8px; background: #F7FCFA; outline: none; }
     .field select { padding: 8px 10px; font: inherit; font-size: 12.5px; border: 1px solid #D9E9E3; border-radius: 8px; background: #F7FCFA; outline: none; }
     .field input:focus { border-color: var(--brand); background: #fff; }
+    .pwd-wrap { position: relative; display: flex; align-items: center; }
+    .pwd-wrap input { flex: 1; padding-right: 52px; }
+    .pwd-eye { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); border: none; background: transparent; color: var(--ink3); font-size: 12px; padding: 4px 6px; border-radius: 6px; cursor: pointer; }
+    .pwd-eye:hover { background: #F4EFEC; color: var(--brand); }
     .field.url input { width: 300px; }
     .field.model input { width: 150px; }
     .field.key input { width: 220px; }
@@ -440,7 +444,7 @@
 @keyframes askFade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes askIn { from { opacity: 0; transform: translateY(8px) scale(.97); } to { opacity: 1; transform: none; } }
 </style>
-  <script type="module" crossorigin src="/assets/teacher-B2cfXyLJ.js"></script>
+  <script type="module" crossorigin src="/assets/teacher-BlFk3f67.js"></script>
   <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-B5Qt9EMX.js">
   <link rel="modulepreload" crossorigin href="/assets/survey-schema-CEQnzD_z.js">
   <link rel="modulepreload" crossorigin href="/assets/fab-drag-DYyxxy4e.js">
@@ -452,7 +456,12 @@
 <div class="login-gate" id="gate" style="display:none;">
     <div class="block">
         <h2>知行智学 · Vue 前端开发 · 教师工作台</h2>
-        <div class="field"><label>教师口令</label><input type="password" id="gatePwd" /></div>
+        <div class="field"><label>教师口令</label>
+            <div class="pwd-wrap">
+                <input type="password" id="gatePwd" autocomplete="current-password" />
+                <button type="button" class="pwd-eye" id="gatePwdEye">显示</button>
+            </div>
+        </div>
         <div class="field" id="gateCapRow" style="margin-top:8px; display:none;">
             <label>图形验证码</label>
             <div style="display:flex; align-items:center; gap:8px;">
