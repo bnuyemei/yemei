@@ -2649,23 +2649,22 @@ window.STUDY_SECTIONS['p4-6'] = {
                             { region: 'tpl', lang: 'html', code: '</template>', say: '' },
                         ],
                         recap: ['name="header" 具名插槽放标题栏', '默认插槽放中间内容区', 'name="footer" 具名插槽放底部按钮', 'slot 中间文字是默认内容'],
-                        outro: '子组件弹窗外壳的模板写好了。下一步把 BaseModal 包装成组件对象并注册。'
+                        outro: '子组件弹窗外壳的模板写好了。下一步把 BaseModal 包装成组件对象。'
                     },
                     {
-                        title: '子组件对象：包装成 BaseModal 并注册',
-                        intro: '把上面带三个空位的弹窗外壳模板包装成组件对象，组件对象里只写 template，再注册成 base-modal 标签。',
+                        title: '子组件对象：包装成 BaseModal 组件',
+                        intro: '把上面带三个空位的弹窗外壳模板包装成组件对象，组件对象里只写 template。',
                         lines: [
                             { region: 'js', code: 'const BaseModal = {', say: '写 BaseModal 弹窗组件对象。' },
                             { region: 'js', code: "  template: '#p46-named-tpl'", cls: 'i1', say: '引用上面写好的弹窗外壳模板。' },
-                            { region: 'js', code: '};', say: '' },
-                            { region: 'js', code: "app.component('base-modal', BaseModal);", cls: 'i1', say: '把 BaseModal 注册成 base-modal 标签，父组件模板才认识 <base-modal> 标签。' }
+                            { region: 'js', code: '};', say: '' }
                         ],
-                        recap: ['组件对象只写 template', '注册成 base-modal 标签，父组件模板才认识这个标签', '下一步写父组件骨架'],
-                        outro: 'BaseModal 定义并注册好了。接下来写父组件：先把架子搭好并挂载，提示行和 say 函数等模板写完再回来补。'
+                        recap: ['组件对象只写 template', '外壳的固定结构和三个空位都在模板里', '下一步写父组件骨架，再把 BaseModal 注册成标签'],
+                        outro: 'BaseModal 定义好了。接下来写父组件：先把架子搭好，再把 BaseModal 注册成 base-modal 标签并挂载；提示行和 say 函数等模板写完再回来补。'
                     },
                     {
-                        title: '父组件骨架：先搭架子并挂载',
-                        intro: '父组件的提示行和 say 函数，等模板写出来、知道按钮要调谁之后再回来补。这一步先把父组件的架子搭好：占位留好，最后挂载应用。',
+                        title: '父组件骨架：先搭架子、注册并挂载',
+                        intro: '父组件的提示行和 say 函数，等模板写出来、知道按钮要调谁之后再回来补。这一步先把父组件的架子搭好：占位留好，再注册子组件，最后挂载应用。',
                         lines: [
                             { region: 'js', code: 'const app = createApp({', say: '现在写父组件。' },
                             { region: 'js', code: '  setup() {', cls: 'i1', say: '先把 setup 的架子搭起来。' },
@@ -2676,9 +2675,10 @@ window.STUDY_SECTIONS['p4-6'] = {
                             { region: 'js', id: 'p46n-return', code: '    // 交给模板的 return：稍后补', cls: 'i2', say: '最后一行也先占位：要把提示行和 say 函数 return 出去，模板才用得到，稍后补。' },
                             { region: 'js', code: '  }', cls: 'i1', say: '' },
                             { region: 'js', code: '});', say: '' },
+                            { region: 'js', code: "app.component('base-modal', BaseModal);", cls: 'i1', say: 'app 定义好了，再注册子组件：把 BaseModal 注册成 base-modal 标签，父组件模板才认识 <base-modal> 标签。顺序不能反——先有 app，才能用 app.component 注册。' },
                             { region: 'js', code: 'app.mount("#app");', say: '最后挂载到页面上，脚本这边先写到这里。' }
                         ],
-                        recap: ['setup 里先留占位：提示行、say 函数体、return 稍后补', 'BaseModal 已经注册成 base-modal 标签', 'mount 挂载到 #app 容器'],
+                        recap: ['setup 里先留占位：提示行、say 函数体、return 稍后补', '先定义 app，再把 BaseModal 注册成 base-modal 标签（顺序不能反）', 'mount 挂载到 #app 容器'],
                         outro: '父组件的架子搭好并挂载完成。接下来回到父组件模板，用三个弹窗把内容分别送进对应名字的插槽。'
                     },
                     {
@@ -2788,7 +2788,7 @@ window.STUDY_SECTIONS['p4-6'] = {
                         outro: '模板写好了。下一步把两条运单数据和组件对象补上，并注册组件。'
                     },
                     {
-                        title: '子组件对象：两条运单 + 注册',
+                        title: '子组件对象：两条运单的数据和列表',
                         intro: '两条运单各有自己的状态：SF20260612001 待揽收，SF20260612002 运输中。子组件负责数据和列表，操作区长什么样交给父组件。',
                         lines: [
                             { region: 'js', code: 'const WaybillList = {', say: '写运单列表组件对象。' },
@@ -2800,15 +2800,14 @@ window.STUDY_SECTIONS['p4-6'] = {
                             { region: 'js', code: '    ]);', cls: 'i2', say: '' },
                             { region: 'js', code: '    return { waybills: waybills };', cls: 'i2', say: '把运单数据交给模板的 v-for。' },
                             { region: 'js', code: '  }', cls: 'i1', say: '' },
-                            { region: 'js', code: '};', say: '' },
-                            { region: 'js', code: "app.component('waybill-list', WaybillList);", cls: 'i1', say: '全局注册运单列表组件。' }
+                            { region: 'js', code: '};', say: '' }
                         ],
                         recap: ['数据在子组件里', 'v-for 渲染每一行', '当前行数据通过插槽的 :item 属性交给父组件'],
-                        outro: '子组件准备好了。接下来写父组件的提示行和取消寄件函数。'
+                        outro: '子组件准备好了。接下来写父组件：先定义 app、把 WaybillList 注册成 waybill-list 标签。'
                     },
                     {
-                        title: '父组件：提示行 + 取消寄件函数',
-                        intro: '父组件不存运单数据，只准备提示行和点击「取消寄件」后要做的事。',
+                        title: '父组件：提示行 + 取消寄件函数，并注册子组件',
+                        intro: '父组件不存运单数据，只准备提示行和点击「取消寄件」后要做的事；app 定义好之后，再把子组件注册成 waybill-list 标签。',
                         lines: [
                             { region: 'js', code: 'const app = createApp({', say: '写父组件。' },
                             { region: 'js', code: '  setup() {', cls: 'i1', say: '' },
@@ -2818,9 +2817,10 @@ window.STUDY_SECTIONS['p4-6'] = {
                             { region: 'js', code: '    }', cls: 'i2', say: '' },
                             { region: 'js', code: '    return { notice: notice, askCancel: askCancel };', cls: 'i2', say: '把提示和函数交给模板使用。' },
                             { region: 'js', code: '  }', cls: 'i1', say: '' },
-                            { region: 'js', code: '});', say: '' }
+                            { region: 'js', code: '});', say: '' },
+                            { region: 'js', code: "app.component('waybill-list', WaybillList);", cls: 'i1', say: 'app 定义好了，再注册子组件：把 WaybillList 注册成 waybill-list 标签。顺序不能反——先有 app，才能用 app.component 注册。' }
                         ],
-                        recap: ['父组件持有提示行', 'askCancel 接收运单号并更新提示', '接下来在模板里决定每行操作区显示什么'],
+                        recap: ['父组件持有提示行', 'askCancel 接收运单号并更新提示', '先定义 app，再注册 waybill-list 标签（顺序不能反）'],
                         outro: '父组件的数据好了。最后写父组件模板：接住子组件传出来的 item，再按状态显示按钮或标签。'
                     },
                     {
