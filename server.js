@@ -2612,11 +2612,14 @@ app.post('/api/train/diagnose', ah(async (req, res) => {
 /* ---------- AI 补全：只补光标所在的那一处挖空 ---------- */
 const COMPLETE_DAILY_LIMIT = 10;    // 每生每天 AI 补全上限
 const COMPLETE_MODULE_NO = 97;      // 独立配额池，不和聊天/提示/定位抢
-const PAGE_BANNED_RE = /<!DOCTYPE|<html|<head|<body|<template|<style|<script/i;
+const PAGE_BANNED_RE = /<!DOCTYPE|<html|<head|<body|<style|<script|<template\s+id\s*=/i;
 
 function stripFence(text) {
     const s = String(text || '').trim();
-    const m = /^```[a-zA-Z]*\s*\n([\s\S]*?)\n?```$/.exec(s);
+    // 模型有时会在代码块前后带一句说明，统一优先取出代码块内容
+    const anywhere = /```[a-zA-Z0-9_-]*\s*\n([\s\S]*?)\n?```/.exec(s);
+    if (anywhere) return anywhere[1].trim();
+    const m = /^```[a-zA-Z0-9_-]*\s*\n([\s\S]*?)\n?```$/.exec(s);
     return (m ? m[1] : s).trim();
 }
 
@@ -2690,10 +2693,14 @@ app.post('/api/train/complete', ah(async (req, res) => {
             timeoutMs: 20000
         });
         if (!r) break;
-        // 清掉模型可能照抄的 TODO 标记行（只留挖空内部的代码，前端再按缩进/换行写回标记中间）
-        const text = stripFence(r.reply).split('\n').filter(function (ln) {
+        // 清掉模型可能照抄的 TODO 标记（整行或行尾的 _END 标记），只留挖空内部的代码
+        const text = stripFence(r.reply).split('\n').map(function (ln) {
+            return ln
+                .replace(/\s*\/\/\s*TODO_[A-Z](?:_END)?\s*$/, '')
+                .replace(/\s*<!--\s*TODO_[A-Z](?:_END)?\s*-->\s*$/, '');
+        }).filter(function (ln) {
             return !/^\s*(\/\/|<!--)\s*TODO_[A-Z][^\n]*$/.test(ln);
-        }).join('\n').trim();
+        }).join('\n').replace(/^\n+|\n+$/g, '');
         if (text && !PAGE_BANNED_RE.test(text)) {
             out = text;
             await db.insert('usage_logs', {

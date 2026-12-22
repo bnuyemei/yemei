@@ -1267,26 +1267,39 @@
                 const re1 = /\/\/\s*TODO_([A-Z])[^\n]*\n([\s\S]*?)([^\S\n]*\/\/\s*TODO_\1_END)/g;
                 while ((m = re1.exec(code)) !== null) {
                     const bodyStart = m.index + m[0].indexOf('\n') + 1;
+                    const endInMatch = m[0].lastIndexOf('//');
+                    const endStart = m.index + endInMatch;
+                    const lineStartInMatch = m[0].lastIndexOf('\n') + 1;
                     out.push({
                         key: m[1], kind: 'js',
                         start: m.index, end: m.index + m[0].length,
                         bodyStart: bodyStart, bodyEnd: bodyStart + m[2].length,
+                        endStart: endStart,
+                        endIndent: m[0].slice(lineStartInMatch, endInMatch),
                         indent: lineIndentAt(code, m.index)
                     });
                 }
                 const re2 = /(<!--\s*TODO_([A-Z])(?:\s*_START)?[\s\S]*?-->)([\s\S]*?)([^\S\n]*<!--\s*TODO_\2_END\s*-->)/g;
                 while ((m = re2.exec(code)) !== null) {
                     const bodyStart = m.index + m[1].length;
+                    const endInMatch = m[0].lastIndexOf('<!--');
+                    const endStart = m.index + endInMatch;
+                    const lineStartInMatch = m[0].lastIndexOf('\n') + 1;
                     out.push({
                         key: m[2], kind: 'html',
                         start: m.index, end: m.index + m[0].length,
                         bodyStart: bodyStart, bodyEnd: bodyStart + m[3].length,
+                        endStart: endStart,
+                        endIndent: m[0].slice(lineStartInMatch, endInMatch),
                         indent: lineIndentAt(code, m.index)
                     });
                 }
                 const re3 = /\{\{\s*TODO_([A-Z])\s*\}\}/g;
                 while ((m = re3.exec(code)) !== null) {
-                    out.push({ key: m[1], kind: 'bind', start: m.index, end: m.index + m[0].length, bodyStart: m.index, bodyEnd: m.index, indent: '' });
+                    /* 只替换花括号里的 TODO_X 占位符，保留外面的 {{ }} */
+                    const tkStart = m.index + m[0].indexOf('TODO_');
+                    const tkEnd = tkStart + ('TODO_' + m[1]).length;
+                    out.push({ key: m[1], kind: 'bind', start: m.index, end: m.index + m[0].length, bodyStart: tkStart, bodyEnd: tkEnd, endStart: tkEnd, endIndent: '', indent: '' });
                 }
                 return out.sort(function (a, b) { return a.start - b.start; });
             }
@@ -1294,8 +1307,15 @@
             /** 把 AI 返回的代码片段规整后写进挖空标记内部：去围栏/去标记行/按 TODO 行缩进对齐/补足换行 */
             function applyAiFill(code, hit, raw) {
                 let text = String(raw == null ? '' : raw).replace(/\r\n?/g, '\n');
-                text = text.replace(/^\s*```[a-zA-Z]*\s*\n/, '').replace(/\n?```\s*$/, '');
-                text = text.split('\n').filter(function (ln) {
+                // 模型前后若带说明文字，优先只取代码块里的内容
+                const fenced = /```[a-zA-Z0-9_-]*\s*\n([\s\S]*?)\n?```/.exec(text);
+                if (fenced) text = fenced[1];
+                // 去掉模型照抄的 TODO 标记（整行，或粘在代码行尾的 _END 标记）
+                text = text.split('\n').map(function (ln) {
+                    return ln
+                        .replace(/\s*\/\/\s*TODO_[A-Z](?:_END)?\s*$/, '')
+                        .replace(/\s*<!--\s*TODO_[A-Z](?:_END)?\s*-->\s*$/, '');
+                }).filter(function (ln) {
                     return !/^\s*(\/\/|<!--)\s*TODO_[A-Z][^\n]*$/.test(ln);
                 }).join('\n');
                 text = text.replace(/^\n+|\n+$/g, '');
@@ -1322,8 +1342,14 @@
                 }
                 const base = hit.indent || '';
                 const body = rows.map(function (row) { return row.trim() ? base + row : ''; }).join('\n');
-                const wrapped = hit.kind === 'js' ? (body + '\n') : ('\n' + body + '\n');
-                return code.slice(0, hit.bodyStart) + wrapped + code.slice(hit.bodyEnd);
+                // 直接把「开始标记行之后」到「END 标记本身之前」的整段区域重写，
+                // 保证多行代码全部落在标记中间，END 标记单独一行、缩进与原标记一致
+                const cutEnd = (hit.endStart != null ? hit.endStart : hit.bodyEnd);
+                const endIndent = hit.endIndent || '';
+                const wrapped = hit.kind === 'js'
+                    ? (body + '\n' + endIndent)
+                    : ('\n' + body + '\n' + endIndent);
+                return code.slice(0, hit.bodyStart) + wrapped + code.slice(cutEnd);
             }
 
             /** 本关一共有几处挖空（按原始模板里的 TODO 字母去重统计） */
