@@ -37,13 +37,13 @@ function safeHole(s) {
 function previewStyle() {
     return [
         '*{margin:0;padding:0;box-sizing:border-box}',
-        'body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:#F5FBF8;display:flex;justify-content:center;padding:14px 10px;color:#243847}',
+        'body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:#F7FCFA;display:flex;justify-content:center;padding:14px 10px;color:#3F4A4A}',
         '#app{width:100%;max-width:320px;display:flex;flex-direction:column;gap:10px}',
-        '#app h1{font-size:18px;text-align:center;letter-spacing:2px;color:#2B4050}',
-        '#app .sub{font-size:11px;text-align:center;color:#7E92A0;margin:-4px 0 2px}',
-        '.wb{background:#FBFEFC;border:1px solid #DCEEE6;border-radius:9px;padding:10px 12px}',
-        '.wb-no{font-size:11.5px;color:#7E92A0;margin-bottom:5px}',
-        '.wb-name{font-size:13.5px;font-weight:700;color:#243847}'
+        '#app h1{font-size:18px;text-align:center;letter-spacing:2px;color:#2F4F49}',
+        '#app .sub{font-size:11px;text-align:center;color:#93A8A3;margin:-4px 0 2px}',
+        '.wb{background:#FBFEFD;border:1px solid #DFEDE8;border-radius:9px;padding:10px 12px}',
+        '.wb-no{font-size:11.5px;color:#93A8A3;margin-bottom:5px}',
+        '.wb-name{font-size:13.5px;font-weight:700;color:#3F4A4A}'
     ].join('\n');
 }
 
