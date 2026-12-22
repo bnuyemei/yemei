@@ -57,29 +57,29 @@ function previewStyle() {
     return [
         '*{margin:0;padding:0;box-sizing:border-box}',
         'html,body{height:100%}',
-        'body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:#F7F8FF;color:#1E2347}',
+        'body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:#F5FBF8;color:#243847}',
         '#app{position:relative;width:100%;height:100%;overflow:hidden}',
         '.page{padding:14px 16px}',
         '.page-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}',
-        '.page-title{font-size:13px;font-weight:700;color:#232A55}',
-        '.page-sub{font-size:10.5px;color:#7A84A8}',
-        '.row{display:flex;justify-content:space-between;align-items:center;padding:7px 9px;border:1px solid #E4F0EC;border-radius:8px;background:#fff;margin-bottom:6px;font-size:11.5px;color:#4E567E}',
-        '.row b{font-size:11.5px;color:#4B46D4;font-weight:700}',
-        '.open-btn{display:block;margin:12px auto 0;padding:7px 16px;border:1px solid #4B46D4;border-radius:8px;background:#4B46D4;color:#fff;font:inherit;font-size:12px;cursor:pointer}',
-        '.mask{position:absolute;inset:0;background:rgba(23,28,66,.45);display:flex;align-items:center;justify-content:center;padding:14px}',
-        '.modal-card{width:100%;max-width:300px;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 10px 26px rgba(23,28,66,.25)}',
-        '.modal-head{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#F3F4FF;border-bottom:1px solid #E4E8F8}',
-        '.modal-head .title{font-size:13px;font-weight:700;color:#4B46D4}',
-        '.modal-head .close{border:none;background:transparent;font:inherit;font-size:16px;color:#7A84A8;line-height:1;cursor:pointer;padding:0 2px}',
+        '.page-title{font-size:13px;font-weight:700;color:#2B4050}',
+        '.page-sub{font-size:10.5px;color:#7E92A0}',
+        '.row{display:flex;justify-content:space-between;align-items:center;padding:7px 9px;border:1px solid #E4F0EC;border-radius:8px;background:#fff;margin-bottom:6px;font-size:11.5px;color:#4A6170}',
+        '.row b{font-size:11.5px;color:#2E8C63;font-weight:700}',
+        '.open-btn{display:block;margin:12px auto 0;padding:7px 16px;border:1px solid #2E8C63;border-radius:8px;background:#2E8C63;color:#fff;font:inherit;font-size:12px;cursor:pointer}',
+        '.mask{position:absolute;inset:0;background:rgba(23,40,46,.45);display:flex;align-items:center;justify-content:center;padding:14px}',
+        '.modal-card{width:100%;max-width:300px;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 10px 26px rgba(23,40,46,.25)}',
+        '.modal-head{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#F0FAF5;border-bottom:1px solid #DCEEE6}',
+        '.modal-head .title{font-size:13px;font-weight:700;color:#2E8C63}',
+        '.modal-head .close{border:none;background:transparent;font:inherit;font-size:16px;color:#7E92A0;line-height:1;cursor:pointer;padding:0 2px}',
         '.modal-body{padding:14px 16px}',
-        '.msg{margin:3px 0;font-size:13px;color:#1E2347;line-height:1.7}',
+        '.msg{margin:3px 0;font-size:13px;color:#243847;line-height:1.7}',
         '.field{display:flex;align-items:center;gap:8px;margin:8px 0}',
-        '.field label{font-size:12px;color:#5B6488;width:48px;flex:0 0 auto}',
-        '.input{flex:1;padding:7px 9px;border:1px solid #D6DAF8;border-radius:8px;font:inherit;font-size:12px;outline:none}',
+        '.field label{font-size:12px;color:#5C7282;width:48px;flex:0 0 auto}',
+        '.input{flex:1;padding:7px 9px;border:1px solid #CDEDE0;border-radius:8px;font:inherit;font-size:12px;outline:none}',
         '.actions{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}',
-        '.btn{padding:5px 13px;border:1px solid #D6DAF8;border-radius:8px;font:inherit;font-size:12px;background:#F6F7FF;color:#4B46D4;cursor:pointer}',
-        '.btn.primary{background:#4B46D4;border-color:#4B46D4;color:#fff}',
-        '.btn.ghost{background:#fff;color:#5B6488}',
+        '.btn{padding:5px 13px;border:1px solid #CDEDE0;border-radius:8px;font:inherit;font-size:12px;background:#F3FAF6;color:#2E8C63;cursor:pointer}',
+        '.btn.primary{background:#2E8C63;border-color:#2E8C63;color:#fff}',
+        '.btn.ghost{background:#fff;color:#5C7282}',
         '.btn.danger{background:#FDEDEC;border-color:#F3C4C0;color:#C0504A}'
     ].join('\n');
 }
@@ -104,7 +104,7 @@ function monitorScript(key) {
 }
 
 function buildPlaceholder() {
-    return '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><title>弹窗预览</title><style>body{margin:0;padding:46px 18px;font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:#F7F8FF}.tip{padding:36px 14px;text-align:center;border:1px dashed #BFDCD4;border-radius:12px;color:#7A84A8;font-size:12.5px;line-height:1.9;background:#fff}</style></head><body><div class="tip">点上面任意一个业务入口<br>这里会弹出一个真实的弹窗</div></body></html>';
+    return '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><title>弹窗预览</title><style>body{margin:0;padding:46px 18px;font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:#F5FBF8}.tip{padding:36px 14px;text-align:center;border:1px dashed #BFDCD4;border-radius:12px;color:#7E92A0;font-size:12.5px;line-height:1.9;background:#fff}</style></head><body><div class="tip">点上面任意一个业务入口<br>这里会弹出一个真实的弹窗</div></body></html>';
 }
 
 function buildPreview(key) {

@@ -14,28 +14,28 @@
     /* 小智提示卡：默认禁止选中/复制答案，教师开启后才出现复制按钮 */
     .hint-card .hint-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .hint-card.no-copy .code { user-select: none; -webkit-user-select: none; }
-    .hint-nocopy-tip { font-size: 11px; color: #7A84A8; white-space: nowrap; }
+    .hint-nocopy-tip { font-size: 11px; color: #7E92A0; white-space: nowrap; }
 
     /* 错因诊断按钮：只在本页用，独立于抽屉里的 mini-btn */
-    .diag-cta { margin-top: 13px; padding-top: 12px; border-top: 1px dashed #E4E8FB; }
+    .diag-cta { margin-top: 13px; padding-top: 12px; border-top: 1px dashed #DDF0E9; }
     .diag-btn {
         width: 100%; display: flex; align-items: center; justify-content: center; gap: 7px;
         padding: 10px 16px; border: none; border-radius: 10px; cursor: pointer;
         font: inherit; font-size: 13px; font-weight: 700; color: #fff;
-        background: linear-gradient(135deg, #55A99B 0%, #4B46D4 100%);
-        box-shadow: 0 4px 12px rgba(75,70,212, .22);
+        background: linear-gradient(135deg, #55A99B 0%, #2E8C63 100%);
+        box-shadow: 0 4px 12px rgba(46,140,99, .22);
         transition: transform .16s ease, box-shadow .16s ease, background .16s ease;
     }
-    .diag-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 7px 16px rgba(75,70,212, .28); }
-    .diag-btn:active:not(:disabled) { transform: translateY(0); box-shadow: 0 3px 8px rgba(75,70,212, .2); }
-    .diag-btn:disabled { cursor: default; background: #ECEEFF; color: #6F938C; box-shadow: none; }
+    .diag-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 7px 16px rgba(46,140,99, .28); }
+    .diag-btn:active:not(:disabled) { transform: translateY(0); box-shadow: 0 3px 8px rgba(46,140,99, .2); }
+    .diag-btn:disabled { cursor: default; background: #EAF8F1; color: #6F938C; box-shadow: none; }
     .diag-btn .spin {
         width: 13px; height: 13px; border-radius: 50%;
         border: 2px solid rgba(255, 255, 255, .45); border-top-color: #fff;
         animation: diagSpin .7s linear infinite;
     }
     @keyframes diagSpin { to { transform: rotate(360deg); } }
-    .diag-note { margin: 7px 0 0; text-align: center; font-size: 11px; color: #7A84A8; letter-spacing: .3px; }
+    .diag-note { margin: 7px 0 0; text-align: center; font-size: 11px; color: #7E92A0; letter-spacing: .3px; }
 
     /* 代码编辑窗放大：左栏要点/三级提示/AI补全/错误提示，右栏大代码区 */
     .code-body > .editor-side,
@@ -46,11 +46,11 @@
     .code-body .code-tools { order: 4; }
     .code-body .code-diag-list { order: 5; }
     .code-body .max-only { display: none; }
-    .editor-mask { position: fixed; inset: 0; background: rgba(17,20,58, .42); z-index: 30; }
+    .editor-mask { position: fixed; inset: 0; background: rgba(22,38,48, .42); z-index: 30; }
     .work.editor-max {
         position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
         width: 94vw; max-width: 1600px; height: 90vh; max-height: 90vh;
-        z-index: 31; border-radius: 14px; box-shadow: 0 24px 80px rgba(17,20,58, .35);
+        z-index: 31; border-radius: 14px; box-shadow: 0 24px 80px rgba(22,38,48, .35);
         display: flex; flex-direction: column; overflow: hidden;
     }
     .work.editor-max .work-head { flex: 0 0 auto; background: #fff; }
@@ -60,7 +60,7 @@
     }
     .work.editor-max .editor-side {
         display: flex; flex-direction: column; gap: 10px; min-height: 0;
-        padding: 12px 14px; overflow: auto; border-right: 1px solid var(--line, #E4E8FB);
+        padding: 12px 14px; overflow: auto; border-right: 1px solid var(--line, #DDF0E9);
         background: #FAFDFC;
     }
     .work.editor-max .editor-main {
@@ -75,11 +75,11 @@
     .work.editor-max .code-tools .code-tool-btn { flex: 1 1 0; text-align: center; }
     .work.editor-max .code-diag-list { margin: 0; max-height: 200px; }
     .work.editor-max .code-box { order: initial; flex: 1 1 auto; min-height: 0; margin: 0; height: auto; }
-    .editor-side-title { font-size: 12px; font-weight: 700; color: #3730A3; margin-bottom: 6px; }
+    .editor-side-title { font-size: 12px; font-weight: 700; color: #235C4A; margin-bottom: 6px; }
     .editor-hint-btns { display: flex; flex-wrap: wrap; gap: 6px; }
     .editor-hint-btns .code-tool-btn { flex: 1 1 30%; padding: 6px 6px; font-size: 11.5px; white-space: nowrap; }
-    .editor-hint-rule { font-size: 11px; color: #7A84A8; margin-top: 5px; line-height: 1.5; }
-    .editor-max-hint { margin-top: 8px; padding: 8px 10px; border: 1px solid #D4D9F7; border-radius: 8px; background: #fff; }
+    .editor-hint-rule { font-size: 11px; color: #7E92A0; margin-top: 5px; line-height: 1.5; }
+    .editor-max-hint { margin-top: 8px; padding: 8px 10px; border: 1px solid #D0EEE2; border-radius: 8px; background: #fff; }
     .editor-max-hint .code { font-size: 12px; line-height: 1.75; white-space: pre-wrap; word-break: break-word; margin: 0; }
     .editor-max-hint .code.no-copy { user-select: none; -webkit-user-select: none; }
 </style>

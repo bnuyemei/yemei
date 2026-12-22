@@ -15,7 +15,7 @@
         </div>
         <div class="wrong-head-actions">
             <a class="link-btn" v-if="fromSection" :href="'quiz.html?section=' + fromSection" style="background:#EEF3F8;color:#4A7DBF;">← 返回测评</a>
-            <a class="link-btn" href="/grade.html" style="background:#EEF0FF;color:#4B46D4;">📊 我的成绩</a>
+            <a class="link-btn" href="/grade.html" style="background:#E9F8F1;color:#2E8C63;">📊 我的成绩</a>
             <a class="link-btn" href="/course.html">课程地图</a>
             <span class="who" v-if="student">{{ student.name }}<small>{{ student.stuNo }}</small></span>
         </div>
@@ -83,7 +83,7 @@
                         <span class="wq-topic" v-if="it.topicName">{{ it.topicName }}</span>
                         <span class="wq-flag" v-if="it.source === 'manual'">自主加入</span>
                         <span class="wq-wrong" v-if="tab === 'active' && it.wrongCount">{{ it.source === 'manual' ? '又答错 ' + it.wrongCount + ' 次' : '错 ' + it.wrongCount + ' 次' }}</span>
-                        <span class="wq-wrong" v-else-if="tab === 'removed'" style="color:#4B46D4;background:#EEF0FF;">已移出</span>
+                        <span class="wq-wrong" v-else-if="tab === 'removed'" style="color:#2E8C63;background:#E9F8F1;">已移出</span>
                     </div>
                     <div class="wq-stem">{{ it.stem }}</div>
                     <div class="wq-foot" v-if="tab === 'active'">

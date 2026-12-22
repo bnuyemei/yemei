@@ -1,27 +1,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="560" height="340" viewBox="0 0 560 340" font-family="Microsoft YaHei, PingFang SC, sans-serif">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#EEF0FF"/>
+      <stop offset="0%" stop-color="#E9F8F1"/>
       <stop offset="100%" stop-color="#F5F9FC"/>
     </linearGradient>
     <filter id="sh" x="-8%" y="-8%" width="116%" height="126%">
-      <feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#4F86F7" flood-opacity="0.12"/>
+      <feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#3CAE84" flood-opacity="0.12"/>
     </filter>
   </defs>
   <rect width="560" height="340" rx="16" fill="url(#bg)"/>
   <rect x="24" y="18" width="512" height="132" rx="14" fill="#FFFFFF" stroke="#D6E4F5" filter="url(#sh)"/>
   <text x="48" y="52" font-size="16" font-weight="700" fill="#3D7BF0">父组件 · 寄件页面</text>
-  <text x="48" y="96" font-size="14.5" fill="#4E567E">面单备注：</text>
-  <rect x="152" y="72" width="110" height="36" rx="8" fill="#F7FBFD" stroke="#CFD3F8"/>
-  <text x="170" y="96" font-size="16" font-weight="700" fill="#4338CA">无</text>
-  <rect x="282" y="72" width="220" height="36" rx="8" fill="#EEF6F4" stroke="#CBD0F5"/>
-  <text x="298" y="96" font-size="14" fill="#4338CA">套用：放快递柜</text>
-  <text x="48" y="126" font-size="12.5" fill="#7A84A8">remark 这个数据，住在父组件里</text>
-  <rect x="24" y="162" width="512" height="136" rx="14" fill="#FFFFFF" stroke="#CFD3F8" filter="url(#sh)"/>
+  <text x="48" y="96" font-size="14.5" fill="#4A6170">面单备注：</text>
+  <rect x="152" y="72" width="110" height="36" rx="8" fill="#F7FBFD" stroke="#C8EBDD"/>
+  <text x="170" y="96" font-size="16" font-weight="700" fill="#2A7F5A">无</text>
+  <rect x="282" y="72" width="220" height="36" rx="8" fill="#EEF6F4" stroke="#C4E8DA"/>
+  <text x="298" y="96" font-size="14" fill="#2A7F5A">套用：放快递柜</text>
+  <text x="48" y="126" font-size="12.5" fill="#7E92A0">remark 这个数据，住在父组件里</text>
+  <rect x="24" y="162" width="512" height="136" rx="14" fill="#FFFFFF" stroke="#C8EBDD" filter="url(#sh)"/>
   <text x="48" y="196" font-size="16" font-weight="700" fill="#3D7BF0">子组件 · 备注输入框</text>
-  <text x="48" y="242" font-size="14.5" fill="#4E567E">备注</text>
+  <text x="48" y="242" font-size="14.5" fill="#4A6170">备注</text>
   <rect x="106" y="214" width="410" height="40" rx="8" fill="#FAFCFE" stroke="#C4D6DD"/>
   <text x="122" y="240" font-size="14" fill="#9FB2BD">在这里输入备注…</text>
-  <text x="48" y="278" font-size="12.5" fill="#7A84A8">props 接到的值是 text；输入时要把新值报回父组件</text>
-  <text x="280" y="324" text-anchor="middle" font-size="12.5" fill="#7A84A8">点输入框打字，再看面单备注有没有跟着变</text>
+  <text x="48" y="278" font-size="12.5" fill="#7E92A0">props 接到的值是 text；输入时要把新值报回父组件</text>
+  <text x="280" y="324" text-anchor="middle" font-size="12.5" fill="#7E92A0">点输入框打字，再看面单备注有没有跟着变</text>
 </svg>

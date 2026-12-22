@@ -11,19 +11,19 @@
     .page { max-width: 1180px; margin: 0 auto; padding: 18px 18px 40px; }
     .head {
         background: #fff; border-radius: 12px; padding: 14px 18px; margin-bottom: 14px;
-        box-shadow: 0 6px 20px rgba(43,52,120,.10); display: flex; align-items: center; gap: 12px;
+        box-shadow: 0 6px 20px rgba(30,60,48,.10); display: flex; align-items: center; gap: 12px;
     }
     .head .mark { background: var(--brand-deep); color: #fff; font-size: 13px; font-weight: 700; padding: 5px 10px; border-radius: 6px; }
     .head h1 { font-size: 16px; }
     .head .right { margin-left: auto; display: flex; gap: 8px; }
-    .block { background: #fff; border-radius: 12px; padding: 16px 18px; margin-bottom: 14px; box-shadow: 0 6px 20px rgba(43,52,120,.10); }
+    .block { background: #fff; border-radius: 12px; padding: 16px 18px; margin-bottom: 14px; box-shadow: 0 6px 20px rgba(30,60,48,.10); }
     .block h2 { font-size: 14px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
     .block h2 .sub { font-size: 11.5px; font-weight: 400; color: var(--ink3); }
     .llm-grid { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
     .field { display: flex; flex-direction: column; gap: 5px; }
     .field label { font-size: 11.5px; color: var(--ink3); }
-    .field input { padding: 8px 10px; font: inherit; font-size: 12.5px; border: 1px solid #D9DDF6; border-radius: 8px; background: #F7F8FF; outline: none; }
-    .field select { padding: 8px 10px; font: inherit; font-size: 12.5px; border: 1px solid #D9DDF6; border-radius: 8px; background: #F7F8FF; outline: none; }
+    .field input { padding: 8px 10px; font: inherit; font-size: 12.5px; border: 1px solid #D5EFE4; border-radius: 8px; background: #F5FBF8; outline: none; }
+    .field select { padding: 8px 10px; font: inherit; font-size: 12.5px; border: 1px solid #D5EFE4; border-radius: 8px; background: #F5FBF8; outline: none; }
     .field input:focus { border-color: var(--brand); background: #fff; }
     .field.url input { width: 300px; }
     .field.model input { width: 150px; }
@@ -40,7 +40,7 @@
     .switch.on .track { background: var(--brand); }
     .switch.on .track i { left: 23px; }
     .state { font-size: 11.5px; padding: 3px 9px; border-radius: 10px; background: var(--brand-soft); color: var(--brand-deep); }
-    .state.off { background: #F1F3FB; color: var(--ink3); }
+    .state.off { background: #EFF7F3; color: var(--ink3); }
     .msg-line { font-size: 12px; color: var(--ink3); margin-top: 10px; min-height: 16px; }
     .usage { display: flex; gap: 26px; margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--line); }
     .usage div { font-size: 12px; color: var(--ink3); }
@@ -151,7 +151,7 @@
     body.ethics-page-bg .drawer { background: #FFFBF9; }
     body.ethics-page-bg .drawer-mask { background: rgba(80, 45, 45, .24); }
     .ethics-theme tbody tr:hover { background: #FFF6F4; }
-    tbody tr:hover { background: #F7F8FF; cursor: pointer; }
+    tbody tr:hover { background: #F5FBF8; cursor: pointer; }
     td .st { color: var(--accent); letter-spacing: 1px; font-size: 11px; }
     /* 闯关成绩：每人一行，各关星级用图标星星；内容超宽时横向滚动 */
     .gate-num { font-size: 12px; color: var(--ink3); }
@@ -160,20 +160,20 @@
     .lv-star { display: inline-flex; align-items: center; gap: 1px; }
     .lv-star em { font-style: normal; font-size: 11px; color: var(--ink3); margin-right: 1px; }
     .lv-star.none { opacity: .5; }
-    .lv-star .dash { color: #B9C0E0; font-size: 11px; }
+    .lv-star .dash { color: #B7D2C7; font-size: 11px; }
     .star-icons { display: inline-flex; align-items: center; gap: 2px; vertical-align: middle; }
     .star-icons svg, .lv-star svg { display: block; }
     .score-table-wrap { overflow-x: auto; overflow-y: hidden; padding-bottom: 6px; scrollbar-width: thin; }
     .score-table-wrap::-webkit-scrollbar { height: 8px; }
-    .score-table-wrap::-webkit-scrollbar-thumb { background: #D6DAF8; border-radius: 4px; }
+    .score-table-wrap::-webkit-scrollbar-thumb { background: #CDEDE0; border-radius: 4px; }
     .score-table-wrap::-webkit-scrollbar-track { background: #F3F9F7; border-radius: 4px; }
     /* 助学知识测评：聚合行 + 展开的逐次明细 */
     .score-toggle {
-        padding: 3px 10px; border: 1px solid #D6DAF8; border-radius: 12px; background: #fff;
+        padding: 3px 10px; border: 1px solid #CDEDE0; border-radius: 12px; background: #fff;
         color: var(--brand-deep); font-size: 12px; cursor: pointer; white-space: nowrap;
     }
     .score-toggle:hover { background: var(--brand-soft); border-color: var(--brand); }
-    .score-detail-row > td { background: #F7F8FF; padding: 0 !important; }
+    .score-detail-row > td { background: #F5FBF8; padding: 0 !important; }
     .score-detail-row { cursor: default; }
     tbody tr.score-detail-row:hover { background: transparent; cursor: default; }
     .score-detail { padding: 10px 14px 12px; }
@@ -187,8 +187,8 @@
     .score-detail-table tbody tr:last-child td { border-bottom: none; }
     tbody .score-detail-table tr:hover { background: transparent; }
     .empty { color: var(--ink3); font-size: 12.5px; padding: 14px 0; }
-    .drawer-mask { position: fixed; inset: 0; background: rgba(30,36,100,.26); z-index: 40; display: flex; justify-content: flex-end; }
-    .drawer { width: 620px; max-width: 92vw; background: #F7F8FF; height: 100%; overflow-y: auto; padding: 18px; }
+    .drawer-mask { position: fixed; inset: 0; background: rgba(24,50,44,.26); z-index: 40; display: flex; justify-content: flex-end; }
+    .drawer { width: 620px; max-width: 92vw; background: #F5FBF8; height: 100%; overflow-y: auto; padding: 18px; }
     .drawer .d-head { display: flex; align-items: center; margin-bottom: 12px; }
     .drawer h3 { font-size: 15px; }
     .drawer .d-head .btn { margin-left: auto; }
@@ -198,7 +198,7 @@
     .attempt .tag.ok { background: var(--brand-soft); color: var(--brand-deep); }
     .attempt .tag.no { background: var(--accent-soft); color: var(--accent); }
     .attempt pre {
-        font-family: Consolas, Monaco, monospace; font-size: 12px; line-height: 1.7; background: #F7F8FF;
+        font-family: Consolas, Monaco, monospace; font-size: 12px; line-height: 1.7; background: #F5FBF8;
         border: 1px solid var(--line); border-radius: 6px; padding: 8px; white-space: pre-wrap; word-break: break-all;
         color: var(--ink2); margin: 5px 0;
     }
@@ -212,13 +212,13 @@
     /* 思政素材库 */
     .eth-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
     .eth-tools select {
-        padding: 8px 10px; font: inherit; font-size: 12.5px; border: 1px solid #D9DDF6;
-        border-radius: 8px; background: #F7F8FF; outline: none;
+        padding: 8px 10px; font: inherit; font-size: 12.5px; border: 1px solid #D5EFE4;
+        border-radius: 8px; background: #F5FBF8; outline: none;
     }
     .eth-tools select:focus { border-color: var(--brand); background: #fff; }
     .eth-badge { display: inline-block; padding: 2px 9px; border-radius: 9px; font-size: 11px; }
     .eth-badge.on { background: var(--brand-soft); color: var(--brand-deep); }
-    .eth-badge.off { background: #F1F3FB; color: var(--ink3); }
+    .eth-badge.off { background: #EFF7F3; color: var(--ink3); }
     .eth-link {
         background: none; border: none; padding: 0; margin-right: 10px; font: inherit;
         font-size: 12px; color: var(--brand-deep); cursor: pointer; text-decoration: underline;
@@ -227,7 +227,7 @@
     .eth-grade-row { margin-top: 4px; font-size: 12px; color: var(--ink3); }
     .eth-grade-input {
         width: 56px; padding: 2px 6px; font: inherit; font-size: 12px;
-        border: 1px solid #D9DDF6; border-radius: 6px; background: #F7F8FF; color: var(--ink);
+        border: 1px solid #D5EFE4; border-radius: 6px; background: #F5FBF8; color: var(--ink);
     }
     .drawer.wide { width: 780px; }
     .field.full { flex: 1 1 100%; }
@@ -236,7 +236,7 @@
     .field textarea {
         display: block; width: 80%; margin: 0 auto;
         padding: 8px 10px; font: inherit; font-size: 12.5px; line-height: 1.8;
-        border: 1px solid #D9DDF6; border-radius: 8px; background: #F7F8FF;
+        border: 1px solid #D5EFE4; border-radius: 8px; background: #F5FBF8;
         outline: none; resize: vertical; min-height: 110px;
         box-sizing: border-box;
     }
@@ -244,8 +244,8 @@
     /* 粘贴报道原文的输入框：占父容器 80% 并居中 */
     #efRaw { width: 80%; margin: 0 auto; display: block; box-sizing: border-box; }
     .field select {
-        padding: 8px 10px; font: inherit; font-size: 12.5px; border: 1px solid #D9DDF6;
-        border-radius: 8px; background: #F7F8FF; outline: none;
+        padding: 8px 10px; font: inherit; font-size: 12.5px; border: 1px solid #D5EFE4;
+        border-radius: 8px; background: #F5FBF8; outline: none;
     }
     .field select:disabled { opacity: .6; }
     .btn:disabled { opacity: .5; cursor: default; }
@@ -256,7 +256,7 @@
     .ai-head { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
     .ai-avatar {
         width: 38px; height: 38px; border-radius: 50%; object-fit: cover; flex: none;
-        background: #EEF1FF; box-shadow: 0 2px 8px rgba(43,52,120,.18);
+        background: #ECF9F3; box-shadow: 0 2px 8px rgba(30,60,48,.18);
     }
     .ai-head h3, .ai-head h4 { margin: 0; }
     .mt-soft h4 { font-size: 12.5px; margin-bottom: 10px; }
@@ -274,14 +274,14 @@
     .nav { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
     .nav a {
         padding: 8px 15px; border-radius: 9px; background: #fff; color: var(--ink2);
-        font-size: 12.5px; text-decoration: none; box-shadow: 0 4px 14px rgba(43,52,120,.08);
+        font-size: 12.5px; text-decoration: none; box-shadow: 0 4px 14px rgba(30,60,48,.08);
     }
-    .nav a:hover { background: #F3F4FF; }
+    .nav a:hover { background: #F0FAF5; }
     .nav a.on { background: var(--brand); color: #fff; font-weight: 700; }
     .tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
     .tools select, .tools input {
         padding: 7px 10px; font: inherit; font-size: 12.5px;
-        border: 1px solid #D9DDF6; border-radius: 8px; background: #F7F8FF; outline: none;
+        border: 1px solid #D5EFE4; border-radius: 8px; background: #F5FBF8; outline: none;
     }
     .tools input { width: 180px; }
     .tabs { display: flex; gap: 6px; }
@@ -301,14 +301,14 @@
     .pager button:disabled { opacity: .45; cursor: default; }
     .cls-input {
         width: 140px; padding: 5px 8px; font: inherit; font-size: 12px;
-        border: 1px solid #D9DDF6; border-radius: 7px; background: #fff;
+        border: 1px solid #D5EFE4; border-radius: 7px; background: #fff;
     }
     .txt-cell { white-space: normal; min-width: 260px; line-height: 1.6; color: var(--ink2); }
     /* ===== 思政素材库两个入口 ===== */
     .entry-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
     .entry-card { display: flex; gap: 12px; align-items: center; padding: 14px 16px; border-radius: 11px;
-        border: 1px dashed #D9DDF6; background: #FAFBFF; cursor: pointer; transition: .15s; }
-    .entry-card:hover { border-color: var(--brand); background: #F3F4FF; }
+        border: 1px dashed #D5EFE4; background: #FBFEFC; cursor: pointer; transition: .15s; }
+    .entry-card:hover { border-color: var(--brand); background: #F0FAF5; }
     .entry-card.ai { border-color: #F0D9D6; background: #FFFCFB; }
     .entry-card.ai:hover { border-color: #C9705B; background: #FFF6F3; }
     .entry-card .ec-icon { width: 38px; height: 38px; border-radius: 10px; display: flex; flex-shrink: 0;
@@ -318,15 +318,15 @@
     .entry-card p { font-size: 11.5px; color: var(--ink3); line-height: 1.5; }
     .entry-card .ec-go { margin-left: auto; font-size: 12px; color: var(--brand-deep); white-space: nowrap; }
     .entry-card.ai .ec-go { color: #B85E4A; }
-    .src-tag { font-size: 11px; padding: 2px 7px; border-radius: 8px; background: #EEF1FB; color: var(--ink2); }
+    .src-tag { font-size: 11px; padding: 2px 7px; border-radius: 8px; background: #ECF7F2; color: var(--ink2); }
     .src-tag.ai { background: #FBE9E5; color: #A9523F; }
     /* ===== 概览图表 ===== */
     .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); gap: 10px; margin-bottom: 16px; }
-    .stat-card { background: #F7F8FF; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+    .stat-card { background: #F5FBF8; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
     .stat-card b { display: block; font-size: 22px; color: var(--brand-deep); line-height: 1.2; }
     .stat-card span { font-size: 11.5px; color: var(--ink3); }
     .chart-row { display: flex; gap: 14px; flex-wrap: wrap; }
-    .chart-card { flex: 1 1 320px; background: #F7F8FF; border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px 12px; }
+    .chart-card { flex: 1 1 320px; background: #F5FBF8; border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px 12px; }
     .chart-card h4 { font-size: 12.5px; color: var(--ink2); margin-bottom: 14px; }
     .bar-chart { display: flex; align-items: flex-end; gap: 12px; height: 170px; padding-top: 8px; }
     .bar-item { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; }
@@ -338,27 +338,27 @@
         transition: height .3s;
     }
     .bar-label { font-size: 11px; color: var(--ink3); margin-top: 6px; }
-    .stack-bar { display: flex; height: 26px; border-radius: 13px; overflow: hidden; background: #EEF1FB; }
+    .stack-bar { display: flex; height: 26px; border-radius: 13px; overflow: hidden; background: #ECF7F2; }
     .stack-bar i { display: block; height: 100%; transition: width .3s; }
     .stack-legend { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; font-size: 12px; }
     .stack-legend div { display: flex; align-items: center; gap: 8px; color: var(--ink2); }
     .stack-legend em { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
     .stack-legend u { margin-left: auto; text-decoration: none; color: var(--ink3); }
     .cls-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
-    .cls-card { background: #F7F8FF; border: 1px solid var(--line); border-radius: 10px; padding: 13px 15px; }
+    .cls-card { background: #F5FBF8; border: 1px solid var(--line); border-radius: 10px; padding: 13px 15px; }
     .cls-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 11px; }
     .cls-head b { font-size: 13px; color: var(--ink); }
     .cls-head span { margin-left: auto; font-size: 11.5px; color: var(--ink3); }
     .mini { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 11.5px; color: var(--ink3); }
     .mini > span { width: 68px; flex: none; }
-    .mini-track { flex: 1; height: 8px; background: #E7EAF9; border-radius: 4px; overflow: hidden; }
+    .mini-track { flex: 1; height: 8px; background: #E4F4EC; border-radius: 4px; overflow: hidden; }
     .mini-track i { display: block; height: 100%; border-radius: 4px; transition: width .3s; }
     .mini > b { width: 52px; text-align: right; color: var(--ink2); font-weight: 600; }
     /* 使用数据页：功能热度条形 */
     .feat-row { display: flex; align-items: center; gap: 10px; padding: 7px 0; }
-    .feat-row + .feat-row { border-top: 1px solid #EEF1FB; }
+    .feat-row + .feat-row { border-top: 1px solid #ECF7F2; }
     .feat-name { flex: none; width: 88px; font-size: 12.5px; color: var(--ink2); }
-    .feat-track { flex: 1; height: 14px; background: #E7EAF9; border-radius: 7px; overflow: hidden; }
+    .feat-track { flex: 1; height: 14px; background: #E4F4EC; border-radius: 7px; overflow: hidden; }
     .feat-fill { display: block; height: 100%; border-radius: 7px; background: linear-gradient(90deg, #57A99A, var(--brand)); transition: width .3s; }
     .feat-num { flex: none; width: 56px; text-align: right; font-size: 13px; color: var(--brand-deep); }
     .feat-sub { flex: none; width: 64px; font-size: 11px; color: var(--ink3); text-align: right; }
@@ -642,7 +642,7 @@
             <tbody id="usageSceneTbody"></tbody>
         </table>
         <div class="empty" id="usageSceneEmpty" style="display:none">筛选范围内还没有对话数据</div>
-        <div id="usageSectionAgg" style="margin:8px 2px 0;color:#7A84A8;font-size:12px;"></div>
+        <div id="usageSectionAgg" style="margin:8px 2px 0;color:#7E92A0;font-size:12px;"></div>
     </div>
 
     <div class="block" data-view="usage" style="display:none;">
@@ -669,7 +669,7 @@
             <button class="btn ghost" id="pilotQuery">查询</button>
             <span class="msg-line" id="pilotMsg" style="margin:0;"></span>
         </div>
-        <div id="pilotMeta" style="font-size:12px;color:#7A84A8;margin:2px 2px 4px;"></div>
+        <div id="pilotMeta" style="font-size:12px;color:#7E92A0;margin:2px 2px 4px;"></div>
         <div style="font-size:11.5px;color:#9BAAA6;margin:0 2px 12px;">图例说明：W1–W4 = 试点第 1–4 周；横轴每周同时标注公历日期区间。</div>
         <div class="chart-row">
             <div class="chart-card" style="flex:1 1 480px;">
@@ -749,12 +749,12 @@
             <input id="stuQ" placeholder="搜索姓名或学号" />
             <button class="btn ghost" id="stuSearch">查询</button>
             <button class="btn" id="stuDelBtn" style="display:none;background:#C9705B;border-color:#B85E4A;color:#fff;">移出选中</button>
-            <button class="btn" id="stuRestoreBtn" style="display:none;background:#554FE0;border-color:#3F6A5E;color:#fff;">恢复选中</button>
+            <button class="btn" id="stuRestoreBtn" style="display:none;background:#3AAE81;border-color:#3F6A5E;color:#fff;">恢复选中</button>
             <button class="btn" id="stuResetPwdBtn" title="把所有尚未重置密码的在读学生改为随机密码（库里只存哈希），并导出新密码文件" style="background:#B8863B;border-color:#A6762F;color:#fff;">一键重置密码</button>
             <span class="msg-line" id="stuMsg" style="margin:0;"></span>
         </div>
         <div class="tools" style="align-items:flex-start;">
-            <textarea id="stuAddText" placeholder="名单制登录：只有名单里的学生才能登录，登录用学号+密码。每行一个，格式：学号,姓名,班级（班级可省略）。新加入的学生需点「一键重置密码」生成随机密码后分发" style="flex:1;min-width:320px;height:62px;padding:8px 10px;border:1px solid #DCE0F5;border-radius:6px;font-size:13px;font-family:inherit;"></textarea>
+            <textarea id="stuAddText" placeholder="名单制登录：只有名单里的学生才能登录，登录用学号+密码。每行一个，格式：学号,姓名,班级（班级可省略）。新加入的学生需点「一键重置密码」生成随机密码后分发" style="flex:1;min-width:320px;height:62px;padding:8px 10px;border:1px solid #D6ECE3;border-radius:6px;font-size:13px;font-family:inherit;"></textarea>
             <button class="btn" id="stuAddBtn">添加名单</button>
         </div>
         <div id="stuResetPanel" style="display:none;margin:10px 0 14px;padding:12px 14px;border:1px solid #EADFC4;background:#FFFBF0;border-radius:8px;">
@@ -763,7 +763,7 @@
                 <button class="btn ghost" id="stuResetExport" style="font-size:12px;">导出 CSV</button>
                 <button class="btn ghost" id="stuResetClose" style="font-size:12px;">关闭</button>
             </div>
-            <p style="font-size:12px;color:#7A84A8;margin:0 0 8px;">新密码只在本次显示，请先导出保存再分发给学生。</p>
+            <p style="font-size:12px;color:#7E92A0;margin:0 0 8px;">新密码只在本次显示，请先导出保存再分发给学生。</p>
             <div style="max-height:300px;overflow:auto;">
                 <table>
                     <thead><tr><th style="width:130px">学号</th><th style="width:100px">姓名</th><th>班级</th><th style="width:110px">新密码</th></tr></thead>
@@ -811,10 +811,10 @@
         <h2>安全日志 <span class="sub">学生登录/注册、教师端登录、问卷提交等关键请求的 IP、设备与来源页；按 IP 聚合追溯异常访问</span></h2>
         <div class="tools" style="flex-wrap:wrap;gap:8px;">
             <select id="secEvent"><option value="">全部事件</option></select>
-            <input id="secIp" placeholder="按 IP 筛选（支持片段）" style="padding:6px 10px;border:1px solid #DCE0F5;border-radius:6px;font-size:13px;width:180px;" />
-            <input type="date" id="secFrom" style="padding:6px 8px;border:1px solid #DCE0F5;border-radius:6px;font-size:13px;" />
-            <span style="color:#7A84A8;font-size:13px;">至</span>
-            <input type="date" id="secTo" style="padding:6px 8px;border:1px solid #DCE0F5;border-radius:6px;font-size:13px;" />
+            <input id="secIp" placeholder="按 IP 筛选（支持片段）" style="padding:6px 10px;border:1px solid #D6ECE3;border-radius:6px;font-size:13px;width:180px;" />
+            <input type="date" id="secFrom" style="padding:6px 8px;border:1px solid #D6ECE3;border-radius:6px;font-size:13px;" />
+            <span style="color:#7E92A0;font-size:13px;">至</span>
+            <input type="date" id="secTo" style="padding:6px 8px;border:1px solid #D6ECE3;border-radius:6px;font-size:13px;" />
             <button class="btn ghost" id="secSearch">查询</button>
             <button class="btn ghost" id="secClear">清除筛选</button>
             <span class="msg-line" id="secMsg" style="margin:0;"></span>
@@ -850,12 +850,12 @@
             <!-- 思政测评：思政元素下拉 -->
             <select id="scoreSection" style="display:none;"><option value="">全部思政元素</option></select>
             <!-- 通用：学号/姓名搜索 -->
-            <input type="text" id="scoreStuKeyword" placeholder="学号/姓名搜索" style="padding:6px 10px;border:1px solid #DCE0F5;border-radius:6px;font-size:13px;width:140px;" />
+            <input type="text" id="scoreStuKeyword" placeholder="学号/姓名搜索" style="padding:6px 10px;border:1px solid #D6ECE3;border-radius:6px;font-size:13px;width:140px;" />
             <!-- 通用：时间范围 -->
-            <input type="date" id="scoreFrom" title="起始日期" style="padding:6px 8px;border:1px solid #DCE0F5;border-radius:6px;font-size:13px;" />
-            <span style="color:#7A84A8;font-size:13px;">至</span>
-            <input type="date" id="scoreTo" title="结束日期" style="padding:6px 8px;border:1px solid #DCE0F5;border-radius:6px;font-size:13px;" />
-            <button id="scoreFilterClear" style="padding:6px 12px;border:1px solid #DCE0F5;border-radius:6px;background:#fff;cursor:pointer;font-size:13px;color:#4A527B;">清除筛选</button>
+            <input type="date" id="scoreFrom" title="起始日期" style="padding:6px 8px;border:1px solid #D6ECE3;border-radius:6px;font-size:13px;" />
+            <span style="color:#7E92A0;font-size:13px;">至</span>
+            <input type="date" id="scoreTo" title="结束日期" style="padding:6px 8px;border:1px solid #D6ECE3;border-radius:6px;font-size:13px;" />
+            <button id="scoreFilterClear" style="padding:6px 12px;border:1px solid #D6ECE3;border-radius:6px;background:#fff;cursor:pointer;font-size:13px;color:#48606F;">清除筛选</button>
             <div class="tabs" style="margin-left:auto;">
                 <button data-tab="quiz" class="on">助学知识测评</button>
                 <button data-tab="attempt">助训编码闯关测评</button>
@@ -879,7 +879,7 @@
             <span class="msg-line" id="evalMsg" style="margin:0;"></span>
         </div>
         <div class="stat-grid" id="evalStats"></div>
-        <div id="evalWeightNote" style="font-size:12px;color:#5D6690;line-height:1.9;margin:8px 0 12px;"></div>
+        <div id="evalWeightNote" style="font-size:12px;color:#5E7484;line-height:1.9;margin:8px 0 12px;"></div>
         <div class="score-table-wrap">
             <table>
                 <thead>
@@ -1321,7 +1321,7 @@ async function loadUsage() {
 /* ---------- 试点效果页：按周聚合的真实数据 ---------- */
 var pilotCharts = {};
 var pilotUserPicked = false;
-var PILOT_COLORS = ['#413BC2', '#4F86F7', '#E8A33D', '#C9D6D2'];
+var PILOT_COLORS = ['#2B825C', '#3CAE84', '#E8A33D', '#C9D6D2'];
 
 /* 2026-11-09 → 11.09，用于横轴第二行 */
 function shortDate(s) {
@@ -1366,7 +1366,7 @@ async function loadPilot() {    var cls = $('pilotClass').value;
             legend: { top: 0, right: 0, textStyle: { fontSize: 11 } },
             grid: { left: 36, right: 18, top: 36, bottom: 48 },
             xAxis: { type: 'category', data: labels, axisLabel: { fontSize: 11, interval: 0, lineHeight: 15 } },
-            yAxis: { type: 'value', max: 100, axisLabel: { formatter: '{value}%', fontSize: 11 }, splitLine: { lineStyle: { type: 'dashed', color: '#EEF1FB' } } },
+            yAxis: { type: 'value', max: 100, axisLabel: { formatter: '{value}%', fontSize: 11 }, splitLine: { lineStyle: { type: 'dashed', color: '#ECF7F2' } } },
             series: [
                 { name: '1 级 · 思路', type: 'bar', stack: 'h', barWidth: 18, data: r.hints.map(function (x) { return x.l1; }), itemStyle: { color: PILOT_COLORS[0] } },
                 { name: '2 级 · 框架', type: 'bar', stack: 'h', barWidth: 18, data: r.hints.map(function (x) { return x.l2; }), itemStyle: { color: PILOT_COLORS[1] } },
@@ -1382,7 +1382,7 @@ async function loadPilot() {    var cls = $('pilotClass').value;
             legend: { top: 0, right: 0, textStyle: { fontSize: 11 } },
             grid: { left: 36, right: 44, top: 36, bottom: 48 },
             xAxis: { type: 'category', boundaryGap: false, data: labels, axisLabel: { fontSize: 11, interval: 0, lineHeight: 15 } },
-            yAxis: { type: 'value', max: 100, axisLabel: { formatter: '{value}%', fontSize: 11 }, splitLine: { lineStyle: { type: 'dashed', color: '#EEF1FB' } } },
+            yAxis: { type: 'value', max: 100, axisLabel: { formatter: '{value}%', fontSize: 11 }, splitLine: { lineStyle: { type: 'dashed', color: '#ECF7F2' } } },
             series: [
                 { name: '运行跑通', type: 'line', stack: 's', smooth: true, symbol: 'none', data: r.submit.map(function (x) { return x.passed; }), areaStyle: { opacity: 0.85 }, itemStyle: { color: PILOT_COLORS[0] }, lineStyle: { width: 0 } },
                 { name: '报错后自行修复', type: 'line', stack: 's', smooth: true, symbol: 'none', data: r.submit.map(function (x) { return x.fixed; }), areaStyle: { opacity: 0.8 }, itemStyle: { color: PILOT_COLORS[1] }, lineStyle: { width: 0 } },
@@ -1413,7 +1413,7 @@ async function loadPilot() {    var cls = $('pilotClass').value;
             legend: { top: 0, right: 0, textStyle: { fontSize: 11 } },
             grid: { left: 36, right: 44, top: 44, bottom: 48 },
             xAxis: { type: 'category', boundaryGap: false, data: labels, axisLabel: { fontSize: 11, interval: 0, lineHeight: 15 } },
-            yAxis: { type: 'value', max: 100, axisLabel: { formatter: '{value}%', fontSize: 11 }, splitLine: { lineStyle: { type: 'dashed', color: '#EEF1FB' } } },
+            yAxis: { type: 'value', max: 100, axisLabel: { formatter: '{value}%', fontSize: 11 }, splitLine: { lineStyle: { type: 'dashed', color: '#ECF7F2' } } },
             series: [
                 { name: '任务完成率', type: 'line', smooth: true, symbolSize: 4, data: r.growth.map(function (x) { return x.taskRate; }), lineStyle: { width: 2.5 }, itemStyle: { color: PILOT_COLORS[0] } },
                 { name: '满星任务占比', type: 'line', smooth: true, symbolSize: 4, data: r.growth.map(function (x) { return x.starRate; }), lineStyle: { width: 2.5 }, itemStyle: { color: PILOT_COLORS[1] } },
@@ -1450,7 +1450,7 @@ function renderDailyChart(daily) {
     for (var g = 0; g <= 4; g++) {
         var gy = padT + innerH - innerH * g / 4;
         svg += '<line x1="' + padL + '" y1="' + gy.toFixed(1) + '" x2="' + (padL + innerW) + '" y2="' + gy.toFixed(1) + '" stroke="#E4ECEA" stroke-width="1"/>' +
-            '<text x="' + (padL - 6) + '" y="' + (gy + 4).toFixed(1) + '" text-anchor="end" font-size="11" fill="#7A84A8">' + (step * g) + '</text>';
+            '<text x="' + (padL - 6) + '" y="' + (gy + 4).toFixed(1) + '" text-anchor="end" font-size="11" fill="#7E92A0">' + (step * g) + '</text>';
     }
     // 日期标签：稀疏化（最多约 7 个）+ 去前导零短格式（M/D）+ 奇偶行错位，避免相邻日期挤在一起
     function fmtDay(s) { var p = String(s).split('-'); return parseInt(p[1], 10) + '/' + parseInt(p[2], 10); }
@@ -1462,7 +1462,7 @@ function renderDailyChart(daily) {
     pts.forEach(function (p, i) {
         if (i % labelEvery === 0 || i === n - 1) {
             var ly = (labelIdx % 2 === 1) ? yBot : yTop;
-            svg += '<text x="' + p[0].toFixed(1) + '" y="' + ly + '" text-anchor="middle" font-size="11" fill="#7A84A8">' + fmtDay(p[2].day) + '</text>';
+            svg += '<text x="' + p[0].toFixed(1) + '" y="' + ly + '" text-anchor="middle" font-size="11" fill="#7E92A0">' + fmtDay(p[2].day) + '</text>';
             labelIdx += 1;
         }
         svg += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + (p[2].count ? 3 : 1.5) + '" fill="' + (p[2].count ? '#2F7D6D' : '#C7D6D2') + '"><title>' + p[2].day + '：' + p[2].count + ' 人</title></circle>';
@@ -1601,7 +1601,7 @@ async function loadStudents(page) {
             '<td><input class="cls-input" data-id="' + s.id + '" /></td>' +
             '<td>' + (archived
                 ? '<span style="color:#9AA9A4;">已移除</span>'
-                : '<span style="color:#554FE0;">在读</span>') + '</td>' +
+                : '<span style="color:#3AAE81;">在读</span>') + '</td>' +
             '<td>' + (archived
                 ? '<button class="eth-link" data-restore="' + s.id + '">恢复</button>'
                 : '<button class="eth-link" data-save="' + s.id + '">保存</button>') + '</td>';
@@ -1823,10 +1823,10 @@ var SEC_EVENT_COLOR = {
     honeypot_triggered: '#B03030',
     login_miss: '#B8863B',
     login_format_error: '#B8863B',
-    register: '#554FE0',
-    login_ok: '#554FE0',
-    teacher_login_ok: '#554FE0',
-    survey_submit: '#4A527B'
+    register: '#3AAE81',
+    login_ok: '#3AAE81',
+    teacher_login_ok: '#3AAE81',
+    survey_submit: '#48606F'
 };
 function secEventLabel(e) { return SEC_EVENT_LABEL[e] || e; }
 function secFmt(t) {
@@ -1837,7 +1837,7 @@ function secFmt(t) {
     return (d.getMonth() + 1) + '-' + p2(d.getDate()) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds());
 }
 function secCard(label, value) {
-    return '<div style="flex:1;min-width:150px;background:#fff;border:1px solid #E2E6F7;border-radius:10px;padding:12px 14px;">' +
+    return '<div style="flex:1;min-width:150px;background:#fff;border:1px solid #DCEFE7;border-radius:10px;padding:12px 14px;">' +
         '<div style="font-size:12px;color:#7B8F89;">' + label + '</div>' +
         '<div style="font-size:19px;font-weight:700;color:#2F4A43;margin-top:4px;word-break:break-all;">' + escapeHtml(String(value)) + '</div></div>';
 }
@@ -1896,7 +1896,7 @@ async function loadExtend() {
             '<td>' + escapeHtml(g.sectionTitle) + '</td>' +
             '<td>' + (g.attempts || 0) + '</td>' +
             '<td>' + (g.everBehaviorPassed ? '✓' : '—') + '</td>' +
-            '<td><b>' + (g.bestWeightedScore || 0) + '</b>' + (g.bestAdjustedScore && g.bestAdjustedScore !== g.bestWeightedScore ? '<span style="color:#7A84A8;font-size:11px;">（折算 ' + g.bestAdjustedScore + '）</span>' : '') + '</td>' +
+            '<td><b>' + (g.bestWeightedScore || 0) + '</b>' + (g.bestAdjustedScore && g.bestAdjustedScore !== g.bestWeightedScore ? '<span style="color:#7E92A0;font-size:11px;">（折算 ' + g.bestAdjustedScore + '）</span>' : '') + '</td>' +
             '<td>' + escapeHtml(modeCell) + '</td>' +
             '<td>' + escapeHtml(statusText) + '</td>' +
             '<td>' + (g.everViewedAnswer ? '看过' : '未看') + '</td>' +
@@ -1908,12 +1908,12 @@ async function loadExtend() {
 
 /* ---------- 课程评价看板（结果 70 + 过程 30） ---------- */
 var EVAL_PASS_MODE_LABEL = { independent: '独立通过', hint: '提示后通过', answer: '参考后通过' };
-var EVAL_LEVEL_COLOR = { '优秀': '#413BC2', '良好': '#4F86F7', '中等': '#E8A33D', '及格': '#C4844A', '待提升': '#C0504A' };
+var EVAL_LEVEL_COLOR = { '优秀': '#2B825C', '良好': '#3CAE84', '中等': '#E8A33D', '及格': '#C4844A', '待提升': '#C0504A' };
 
 function evalDimCell(d) {
     if (!d) return '—';
-    var color = d.rate >= 0.85 ? '#413BC2' : (d.rate >= 0.6 ? '#C4844A' : '#C0504A');
-    return '<b style="color:' + color + '">' + d.score + '</b><span style="color:#7A84A8;font-size:11px;">/' + d.max + '</span>';
+    var color = d.rate >= 0.85 ? '#2B825C' : (d.rate >= 0.6 ? '#C4844A' : '#C0504A');
+    return '<b style="color:' + color + '">' + d.score + '</b><span style="color:#7E92A0;font-size:11px;">/' + d.max + '</span>';
 }
 
 function evalItemsHtml(key, items) {
@@ -1921,15 +1921,15 @@ function evalItemsHtml(key, items) {
     var html = '<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;">';
     if (key === 'quiz') {
         items.forEach(function (it) {
-            html += '<span style="font-size:11.5px;padding:3px 8px;border-radius:8px;background:' + (it.score >= 60 ? '#EEF0FF' : '#F5F6FF') + ';color:' + (it.score >= 60 ? '#413BC2' : '#4A527B') + ';">' + escapeHtml(it.title) + '：' + it.score + '分 / ' + it.attempts + '次</span>';
+            html += '<span style="font-size:11.5px;padding:3px 8px;border-radius:8px;background:' + (it.score >= 60 ? '#E9F8F1' : '#F3FBF7') + ';color:' + (it.score >= 60 ? '#2B825C' : '#48606F') + ';">' + escapeHtml(it.title) + '：' + it.score + '分 / ' + it.attempts + '次</span>';
         });
     } else if (key === 'train') {
         items.forEach(function (it) {
-            html += '<div style="width:100%;font-size:11.5px;color:#4A527B;"><b>' + escapeHtml(it.title) + '</b>（' + it.score + '分）：' +
+            html += '<div style="width:100%;font-size:11.5px;color:#48606F;"><b>' + escapeHtml(it.title) + '</b>（' + it.score + '分）：' +
                 (it.levels || []).map(function (lv) {
                     var txt = '第' + lv.moduleNo + '关 ' + (lv.passed ? (lv.bestStars ? lv.bestStars + '★' : '0★') : '未过') + '(' + lv.points + ')';
                     var bad = lv.passed && lv.bestStars === 0;
-                    return '<span style="margin-right:8px;color:' + (lv.passed ? (bad ? '#B07A2A' : '#413BC2') : '#7A84A8') + ';">' + txt + '</span>';
+                    return '<span style="margin-right:8px;color:' + (lv.passed ? (bad ? '#B07A2A' : '#2B825C') : '#7E92A0') + ';">' + txt + '</span>';
                 }).join('') + '</div>';
         });
     } else if (key === 'extend') {
@@ -1943,22 +1943,22 @@ function evalItemsHtml(key, items) {
         });
     } else if (key === 'guide') {
         items.forEach(function (it) {
-            html += '<span style="font-size:11.5px;padding:3px 8px;border-radius:8px;background:' + (it.done ? '#EEF0FF' : '#F5F6FF') + ';color:' + (it.done ? '#413BC2' : '#7A84A8') + ';">' + (it.done ? '✓ ' : '○ ') + escapeHtml(it.title) + ' · ' + escapeHtml(it.label) + '</span>';
+            html += '<span style="font-size:11.5px;padding:3px 8px;border-radius:8px;background:' + (it.done ? '#E9F8F1' : '#F3FBF7') + ';color:' + (it.done ? '#2B825C' : '#7E92A0') + ';">' + (it.done ? '✓ ' : '○ ') + escapeHtml(it.title) + ' · ' + escapeHtml(it.label) + '</span>';
         });
     } else if (key === 'debug') {
         items.forEach(function (it) {
-            html += '<div style="width:100%;font-size:11.5px;color:#4A527B;"><b>' + escapeHtml(it.title) + '</b>（' + it.score + '分）：' +
+            html += '<div style="width:100%;font-size:11.5px;color:#48606F;"><b>' + escapeHtml(it.title) + '</b>（' + it.score + '分）：' +
                 (it.levels || []).map(function (lv) {
-                    return '<span style="margin-right:8px;color:' + (lv.points >= 75 ? '#413BC2' : (lv.points > 0 ? '#C4844A' : '#7A84A8')) + ';">第' + lv.moduleNo + '关 ' + escapeHtml(lv.status) + '(' + lv.points + ')</span>';
+                    return '<span style="margin-right:8px;color:' + (lv.points >= 75 ? '#2B825C' : (lv.points > 0 ? '#C4844A' : '#7E92A0')) + ';">第' + lv.moduleNo + '关 ' + escapeHtml(lv.status) + '(' + lv.points + ')</span>';
                 }).join('') + '</div>';
         });
     } else if (key === 'wrong') {
         items.forEach(function (it) {
-            html += '<span style="font-size:11.5px;padding:3px 8px;border-radius:8px;background:' + (it.score >= 80 ? '#EEF0FF' : '#F5F6FF') + ';color:#232A55;">' + escapeHtml(it.title) + '：' + escapeHtml(it.note) + '（' + it.score + '分）</span>';
+            html += '<span style="font-size:11.5px;padding:3px 8px;border-radius:8px;background:' + (it.score >= 80 ? '#E9F8F1' : '#F3FBF7') + ';color:#2B4050;">' + escapeHtml(it.title) + '：' + escapeHtml(it.note) + '（' + it.score + '分）</span>';
         });
     } else if (key === 'conduct') {
         items.forEach(function (it) {
-            html += '<span style="font-size:11.5px;padding:3px 8px;border-radius:8px;background:' + (it.count ? '#FDEEEC' : '#EEF0FF') + ';color:' + (it.count ? '#A9423D' : '#413BC2') + ';">' + escapeHtml(it.label) + ' ' + it.count + ' 次（扣 ' + it.deduct + ' 分）</span>';
+            html += '<span style="font-size:11.5px;padding:3px 8px;border-radius:8px;background:' + (it.count ? '#FDEEEC' : '#E9F8F1') + ';color:' + (it.count ? '#A9423D' : '#2B825C') + ';">' + escapeHtml(it.label) + ' ' + it.count + ' 次（扣 ' + it.deduct + ' 分）</span>';
         });
     }
     html += '</div>';
@@ -1966,23 +1966,23 @@ function evalItemsHtml(key, items) {
 }
 
 function renderEvalDetailBlock(ev) {
-    var html = '<div style="background:#fff;border:1px solid #E2E6F7;border-radius:12px;padding:16px 18px;">';
+    var html = '<div style="background:#fff;border:1px solid #DCEFE7;border-radius:12px;padding:16px 18px;">';
     html += '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:10px;">' +
-        '<b style="font-size:16px;color:#232A55;">' + escapeHtml(ev.name) + ' · ' + escapeHtml(ev.stuNo) + (ev.className ? ' · ' + escapeHtml(ev.className) : '') + '</b>' +
-        '<span style="font-size:13px;color:#5D6690;">总分 <b style="font-size:22px;color:' + (EVAL_LEVEL_COLOR[ev.level] || '#413BC2') + ';">' + ev.total + '</b> / 100 · ' + escapeHtml(ev.level) + '</span>' +
-        '<span style="font-size:12px;color:#5D6690;">结果 ' + ev.result.score + '/70 · 过程 ' + ev.process.score + '/30</span>' +
+        '<b style="font-size:16px;color:#2B4050;">' + escapeHtml(ev.name) + ' · ' + escapeHtml(ev.stuNo) + (ev.className ? ' · ' + escapeHtml(ev.className) : '') + '</b>' +
+        '<span style="font-size:13px;color:#5E7484;">总分 <b style="font-size:22px;color:' + (EVAL_LEVEL_COLOR[ev.level] || '#2B825C') + ';">' + ev.total + '</b> / 100 · ' + escapeHtml(ev.level) + '</span>' +
+        '<span style="font-size:12px;color:#5E7484;">结果 ' + ev.result.score + '/70 · 过程 ' + ev.process.score + '/30</span>' +
         '</div>';
     (ev.dims || []).forEach(function (d) {
-        var color = d.rate >= 0.85 ? '#413BC2' : (d.rate >= 0.6 ? '#C4844A' : '#C0504A');
-        html += '<div style="border-top:1px dashed #E2E6F7;padding:9px 0;">' +
+        var color = d.rate >= 0.85 ? '#2B825C' : (d.rate >= 0.6 ? '#C4844A' : '#C0504A');
+        html += '<div style="border-top:1px dashed #DCEFE7;padding:9px 0;">' +
             '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">' +
-            '<b style="font-size:13px;color:#232A55;min-width:110px;">' + escapeHtml(d.name) + '</b>' +
+            '<b style="font-size:13px;color:#2B4050;min-width:110px;">' + escapeHtml(d.name) + '</b>' +
             '<span style="font-size:13px;color:' + color + ';font-weight:700;">' + d.score + ' / ' + d.max + '</span>' +
-            '<span style="font-size:11.5px;color:#7A84A8;">得分率 ' + Math.round(d.rate * 100) + '%</span>' +
-            '<span style="font-size:11.5px;color:#5D6690;flex:1;min-width:200px;">' + escapeHtml(d.summary || '') + '</span>' +
+            '<span style="font-size:11.5px;color:#7E92A0;">得分率 ' + Math.round(d.rate * 100) + '%</span>' +
+            '<span style="font-size:11.5px;color:#5E7484;flex:1;min-width:200px;">' + escapeHtml(d.summary || '') + '</span>' +
             '</div>' +
             evalItemsHtml(d.key, d.items) +
-            '<div style="font-size:11px;color:#7A84A8;margin-top:4px;">口径：' + escapeHtml(d.desc || '') + '</div>' +
+            '<div style="font-size:11px;color:#7E92A0;margin-top:4px;">口径：' + escapeHtml(d.desc || '') + '</div>' +
             '</div>';
     });
     var an = ev.anomalies || {};
@@ -2004,10 +2004,10 @@ function renderEvalDetailBlock(ev) {
             an.answerViewed.map(function (p) { return '<span style="margin-right:8px;font-size:11.5px;color:#3A6EA5;">' + escapeHtml((p.sectionId || '') + ' ' + (EVAL_PASS_MODE_LABEL[p.passMode] || '') + ' ' + fmtShortTime(p.at)) + '</span>'; }).join('') + '</div>';
     }
     if (anHtml) {
-        html += '<div style="border-top:1px dashed #E2E6F7;padding:9px 0;"><b style="font-size:13px;color:#232A55;">异常与复核提示（不自动扣分，仅供教师核实）</b>' + anHtml + '</div>';
+        html += '<div style="border-top:1px dashed #DCEFE7;padding:9px 0;"><b style="font-size:13px;color:#2B4050;">异常与复核提示（不自动扣分，仅供教师核实）</b>' + anHtml + '</div>';
     }
     if ((ev.advice || []).length) {
-        html += '<div style="border-top:1px dashed #E2E6F7;padding:9px 0;"><b style="font-size:13px;color:#232A55;">行动建议</b><ul style="margin:6px 0 0;padding-left:18px;font-size:12px;color:#4A527B;line-height:1.9;">' +
+        html += '<div style="border-top:1px dashed #DCEFE7;padding:9px 0;"><b style="font-size:13px;color:#2B4050;">行动建议</b><ul style="margin:6px 0 0;padding-left:18px;font-size:12px;color:#48606F;line-height:1.9;">' +
             ev.advice.map(function (a) { return '<li>' + escapeHtml(a) + '</li>'; }).join('') + '</ul></div>';
     }
     html += '</div>';
@@ -2053,7 +2053,7 @@ async function loadEvaluation() {
             '<td>' + escapeHtml(row.name) + '</td>' +
             '<td>' + escapeHtml(row.stuNo) + '</td>' +
             '<td>' + escapeHtml(row.className || '—') + '</td>' +
-            '<td><b style="font-size:14px;color:' + (EVAL_LEVEL_COLOR[row.level] || '#413BC2') + ';">' + row.total + '</b></td>' +
+            '<td><b style="font-size:14px;color:' + (EVAL_LEVEL_COLOR[row.level] || '#2B825C') + ';">' + row.total + '</b></td>' +
             '<td>' + escapeHtml(row.level) + '</td>' +
             '<td>' + row.result.score + '</td>' +
             '<td>' + row.process.score + '</td>' +
@@ -2148,7 +2148,7 @@ async function loadSecurityLogs(page) {
             '<td>' + escapeHtml(s.events) + '</td>' +
             '<td>' + secFmt(s.firstAt) + '</td>' +
             '<td>' + secFmt(s.lastAt) + '</td>' +
-            '<td style="max-width:320px;word-break:break-all;color:#4A527B;">' + escapeHtml(s.ua || '') + '</td>';
+            '<td style="max-width:320px;word-break:break-all;color:#48606F;">' + escapeHtml(s.ua || '') + '</td>';
         ipBody.appendChild(tr);
     });
     // 事件明细
@@ -2156,15 +2156,15 @@ async function loadSecurityLogs(page) {
     tb.innerHTML = '';
     $('secEmpty').style.display = r.list.length ? 'none' : 'block';
     r.list.forEach(function (x) {
-        var color = SEC_EVENT_COLOR[x.event] || '#4A527B';
+        var color = SEC_EVENT_COLOR[x.event] || '#48606F';
         var tr = document.createElement('tr');
         tr.innerHTML = '<td>' + secFmt(x.createdAt) + '</td>' +
             '<td><span style="color:' + color + ';font-weight:600;">' + escapeHtml(secEventLabel(x.event)) + '</span></td>' +
             '<td>' + escapeHtml(x.ip) + '</td>' +
             '<td>' + escapeHtml(x.method + ' ' + x.path) + '</td>' +
-            '<td style="max-width:300px;word-break:break-all;color:#4A527B;">' + escapeHtml(x.ua || '') +
-            (x.referer ? '<br><span style="color:#7A84A8;">来源：' + escapeHtml(x.referer) + '</span>' : '') + '</td>' +
-            '<td style="max-width:260px;word-break:break-all;color:#4A527B;">' + escapeHtml(x.detail || '') + '</td>';
+            '<td style="max-width:300px;word-break:break-all;color:#48606F;">' + escapeHtml(x.ua || '') +
+            (x.referer ? '<br><span style="color:#7E92A0;">来源：' + escapeHtml(x.referer) + '</span>' : '') + '</td>' +
+            '<td style="max-width:260px;word-break:break-all;color:#48606F;">' + escapeHtml(x.detail || '') + '</td>';
         tb.appendChild(tr);
     });
     renderPager('secPager', page, r.total, 50, loadSecurityLogs);
@@ -2238,7 +2238,7 @@ function gateCell(passed, total) {
 
 /* 各关星级：第 N 关 + 该关最好成绩星数；0 星通过会单独标出（记 50 分，建议重做） */
 function levelStarsCell(stars, passedArr) {
-    if (!stars || !stars.length) return '<span style="color:#B9C0E0">—</span>';
+    if (!stars || !stars.length) return '<span style="color:#B7D2C7">—</span>';
     var html = '<div class="lv-stars">';
     for (var i = 0; i < stars.length; i++) {
         var n = stars[i] || 0;
@@ -2257,7 +2257,7 @@ function levelStarsCell(stars, passedArr) {
 
 /* 星级用星星图标表示，数量 = 各关最好成绩累计 */
 function starCell(total, passedCount) {
-    if (!passedCount || !total) return '<span style="color:#B9C0E0">—</span>';
+    if (!passedCount || !total) return '<span style="color:#B7D2C7">—</span>';
     var icons = '';
     for (var i = 0; i < total; i++) icons += STAR_SVG;
     return '<span class="star-icons" title="累计 ' + total + ' 星（每关取最好成绩）">' + icons + '</span>';
@@ -2329,7 +2329,7 @@ async function loadScores(page) {
         if (scoreTab === 'quiz') {
             tr.innerHTML = '<td>' + head3 + '</td>' +
                 '<td>' + escapeHtml(row.sectionTitle) + '</td>' +
-                '<td><b style="color:#4B46D4;font-size:14px">' + row.bestScore + '</b></td>' +
+                '<td><b style="color:#2E8C63;font-size:14px">' + row.bestScore + '</b></td>' +
                 '<td>' + row.lastScore + '</td>' +
                 '<td>' + row.attemptCount + ' 次</td>' +
                 '<td>' + escapeHtml(fmtShortTime(row.lastAt)) + '</td>' +
@@ -2350,18 +2350,18 @@ async function loadScores(page) {
                         grade = '<div class="eth-grade-row">' +
                             '评分 <input type="number" class="eth-grade-input" data-qid="' + escapeHtml(t.qid) + '"' +
                             ' min="0" max="' + t.maxPoints + '" value="' + t.score + '" /> / ' + t.maxPoints + ' 分' +
-                            (t.comment ? ' <span style="color:#7A84A8">' + escapeHtml(t.comment) + '</span>' : '') +
+                            (t.comment ? ' <span style="color:#7E92A0">' + escapeHtml(t.comment) + '</span>' : '') +
                             '</div>';
                     }
-                    return '<div><span style="color:#7A84A8">' + escapeHtml(t.stem) + '</span><br>' +
-                        (t.answered ? escapeHtml(t.text) : '<span style="color:#B9C0E0">未作答</span>') + grade + '</div>';
+                    return '<div><span style="color:#7E92A0">' + escapeHtml(t.stem) + '</span><br>' +
+                        (t.answered ? escapeHtml(t.text) : '<span style="color:#B7D2C7">未作答</span>') + grade + '</div>';
                 }).join('')
-                : '<span style="color:#B9C0E0">—</span>';
+                : '<span style="color:#B7D2C7">—</span>';
             var canGrade = (row.texts || []).some(function (t) { return t.maxPoints; });
             if (canGrade) texts += '<button type="button" class="eth-link eth-grade-save">保存评分</button>';
             tr.innerHTML = '<td>' + head3 + '</td>' +
                 '<td>' + escapeHtml(row.sectionTitle + ' · ' + row.layerName) + '</td>' +
-                '<td><b style="color:#4B46D4">' + row.score + '</b> <span style="color:#7A84A8">(' + row.correctCount + '/' + row.totalCount + ')</span></td>' +
+                '<td><b style="color:#2E8C63">' + row.score + '</b> <span style="color:#7E92A0">(' + row.correctCount + '/' + row.totalCount + ')</span></td>' +
                 '<td class="txt-cell">' + texts + '</td>' +
                 '<td>' + escapeHtml(fmtShortTime(row.createdAt)) + '</td>';
         }
@@ -2382,7 +2382,7 @@ async function loadScores(page) {
                     var at = attempts[ai];
                     detailRows += '<tr>' +
                         '<td>第 ' + (attempts.length - ai) + ' 次</td>' +
-                        '<td><b style="color:#4B46D4">' + at.score + '</b></td>' +
+                        '<td><b style="color:#2E8C63">' + at.score + '</b></td>' +
                         '<td>' + at.correctCount + ' / ' + at.totalCount + '</td>' +
                         '<td>' + at.durationSec + ' 秒</td>' +
                         '<td>' + escapeHtml(fmtShortTime(at.createdAt)) + '</td>' +
@@ -2535,7 +2535,7 @@ function renderOverviewCharts(list) {
     });
     var groups = [
         { v: none, color: '#D8E7E2', t: '未开始' },
-        { v: doing, color: '#4B46D4', t: '学习中' },
+        { v: doing, color: '#2E8C63', t: '学习中' },
         { v: done, color: '#2C5F57', t: '已通关' }
     ];
     var stackHtml = '', legendHtml = '';
@@ -2557,7 +2557,7 @@ function renderOverviewCharts(list) {
         clsHtml += '<div class="cls-card">' +
             '<div class="cls-head"><b>' + escapeHtml(c.name) + '</b>' +
             '<span>' + c.count + ' 人 · 已通关 ' + c.done + ' 人</span></div>' +
-            '<div class="mini"><span>通关进度</span><div class="mini-track"><i style="width:' + passRate + '%;background:#4B46D4"></i></div><b>' + passRate + '%</b></div>' +
+            '<div class="mini"><span>通关进度</span><div class="mini-track"><i style="width:' + passRate + '%;background:#2E8C63"></i></div><b>' + passRate + '%</b></div>' +
             '<div class="mini"><span>助学知识测评</span><div class="mini-track"><i style="width:' + quizRate + '%;background:#C9A227"></i></div><b>' + quizRate + ' 分</b></div>' +
             '<div class="mini"><span>思政参与</span><div class="mini-track"><i style="width:' + ethicsRate2 + '%;background:#C9705B"></i></div><b>' + ethicsRate2 + '%</b></div>' +
             '</div>';
@@ -2574,8 +2574,8 @@ async function openStudent(id) {
         '<button class="btn line" id="closeDrawer">关闭</button></div>';
     // AI 学情报告：默认读缓存（秒开），点按钮才现场生成
     html += '<div class="attempt" style="border:1.5px solid #D8CFF5;background:#FBFAFF;">' +
-        '<div class="a-head"><span style="font-weight:700;color:#4A3E9E">🧠 AI 学情报告</span>' +
-        '<span style="margin-left:auto"><button id="tLearnRefresh" style="border:1px solid #6B5BD2;background:#fff;color:#6B5BD2;font-size:12px;border-radius:14px;padding:4px 12px;cursor:pointer;">生成 / 刷新报告</button></span></div>' +
+        '<div class="a-head"><span style="font-weight:700;color:#2E7D63">🧠 AI 学情报告</span>' +
+        '<span style="margin-left:auto"><button id="tLearnRefresh" style="border:1px solid #3B9B7A;background:#fff;color:#3B9B7A;font-size:12px;border-radius:14px;padding:4px 12px;cursor:pointer;">生成 / 刷新报告</button></span></div>' +
         '<div id="tLearnBody" style="font-size:13px;color:#4A4660;line-height:1.8;">正在加载…</div></div>';
     if (!r.attempts.length && !(r.quizAttempts || []).length) {
         html += '<div class="empty">还没有提交记录</div>';
@@ -2663,10 +2663,10 @@ async function loadTeacherLearn(id, refresh) {
                 });
                 h += '</ul></div>';
             }
-            if (r.ai.outlook) h += '<div style="margin-top:6px;color:#6B5BD2;">' + escapeHtml(r.ai.outlook) + '</div>';
+            if (r.ai.outlook) h += '<div style="margin-top:6px;color:#3B9B7A;">' + escapeHtml(r.ai.outlook) + '</div>';
             body.innerHTML = h;
         } else {
-            body.innerHTML = '<div style="color:#7A84A8;">还没有生成过报告。点右上角「生成 / 刷新报告」让 AI 分析该生的过程数据。</div>';
+            body.innerHTML = '<div style="color:#7E92A0;">还没有生成过报告。点右上角「生成 / 刷新报告」让 AI 分析该生的过程数据。</div>';
         }
     } catch (e) {
         body.innerHTML = '<div class="fail">网络异常，请稍后重试</div>';
@@ -3716,9 +3716,9 @@ function renderSurveyRadar(dims) {
             data: [{
                 value: dims.map(function (d) { return d.avg; }),
                 name: '维度均分',
-                areaStyle: { color: 'rgba(91,91,246,.25)' },
-                lineStyle: { color: '#5B5BF6', width: 2 },
-                itemStyle: { color: '#5B5BF6' }
+                areaStyle: { color: 'rgba(66,184,131,.25)' },
+                lineStyle: { color: '#42B883', width: 2 },
+                itemStyle: { color: '#42B883' }
             }]
         }]
     });
@@ -3812,7 +3812,7 @@ async function loadSurvey() {
     $('surveyOpensEmpty').style.display = opens.length ? 'none' : 'block';
     var oh = '';
     opens.forEach(function (o) {
-        oh += '<div style="border-left:3px solid var(--brand);background:#F7F8FF;border-radius:8px;padding:10px 12px;margin-bottom:10px;">' +
+        oh += '<div style="border-left:3px solid var(--brand);background:#F5FBF8;border-radius:8px;padding:10px 12px;margin-bottom:10px;">' +
             '<div style="font-size:11.5px;color:var(--ink3);margin-bottom:4px;">' +
             escapeHtml(o.className || '未填班级') + ' · ' +
             (o.stuNo ? '学号 ' + escapeHtml(o.stuNo) + (o.studentName ? ' ' + escapeHtml(o.studentName) : '') + ' · ' : '') +

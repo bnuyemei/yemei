@@ -63,17 +63,17 @@ function safeHole(s) {
 function previewStyle() {
     return [
         '*{margin:0;padding:0;box-sizing:border-box}',
-        'body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:#F7F8FF;display:flex;justify-content:center;padding:14px 10px;color:#1E2347}',
+        'body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:#F5FBF8;display:flex;justify-content:center;padding:14px 10px;color:#243847}',
         '#app{width:100%;max-width:320px;display:flex;flex-direction:column;gap:10px}',
-        '.kpi{padding:10px 12px;background:#fff;border:1px solid #E4E8F8;border-radius:8px;font-size:12px;color:#5B6488}',
-        '.kpi b{font-size:16px;color:#4B46D4;margin:0 2px}',
-        '.log{padding:10px 12px;background:#fff;border:1px dashed #E4E8F8;border-radius:8px;font-size:12px;color:#7A84A8;line-height:1.6}',
-        '.wb{background:#FAFBFF;border:1px solid #E4E8F8;border-radius:10px;padding:12px 14px}',
-        '.wb-no{font-size:11.5px;color:#7A84A8;margin-bottom:6px}',
-        '.wb-name{font-size:13.5px;font-weight:700;color:#1E2347}',
+        '.kpi{padding:10px 12px;background:#fff;border:1px solid #DCEEE6;border-radius:8px;font-size:12px;color:#5C7282}',
+        '.kpi b{font-size:16px;color:#2E8C63;margin:0 2px}',
+        '.log{padding:10px 12px;background:#fff;border:1px dashed #DCEEE6;border-radius:8px;font-size:12px;color:#7E92A0;line-height:1.6}',
+        '.wb{background:#FBFEFC;border:1px solid #DCEEE6;border-radius:10px;padding:12px 14px}',
+        '.wb-no{font-size:11.5px;color:#7E92A0;margin-bottom:6px}',
+        '.wb-name{font-size:13.5px;font-weight:700;color:#243847}',
         '.status{display:inline-block;margin-top:8px;font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;background:#FDEDEB;color:#E8574F}',
-        '.status.done{background:#EEF0FF;color:#4B46D4}',
-        '.sign-btn{margin-top:10px;padding:5px 14px;border:none;border-radius:7px;background:#4B46D4;color:#fff;font:inherit;font-size:12px;font-weight:700;cursor:pointer}'
+        '.status.done{background:#E9F8F1;color:#2E8C63}',
+        '.sign-btn{margin-top:10px;padding:5px 14px;border:none;border-radius:7px;background:#2E8C63;color:#fff;font:inherit;font-size:12px;font-weight:700;cursor:pointer}'
     ].join('\n');
 }
 

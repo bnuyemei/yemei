@@ -6,9 +6,9 @@
 <title>课程满意度看板 · AI协同前端框架开发实战</title>
 <style>
     :root {
-        --brand: #5B5BF6; --brand-deep: #4B46D4; --brand-soft: #EEF0FF;
-        --ink: #1E2347; --ink2: #3B4166; --ink3: #7A84A8;
-        --line: #E4E8FB; --line2: #D8DCF6; --bg: #F1F8F6; --accent: #E8574F;
+        --brand: #42B883; --brand-deep: #2E8C63; --brand-soft: #E9F8F1;
+        --ink: #243847; --ink2: #3C5262; --ink3: #7E92A0;
+        --line: #DDF0E9; --line2: #D3EEE2; --bg: #F1F8F6; --accent: #E8574F;
     }
     * { box-sizing: border-box; }
     body {
@@ -55,7 +55,7 @@
     }
     .stat-card {
         background: #fff; border: 1px solid var(--line); border-radius: 14px;
-        padding: 16px 18px; box-shadow: 0 2px 10px rgba(43,52,120, .05);
+        padding: 16px 18px; box-shadow: 0 2px 10px rgba(30,60,48, .05);
     }
     .stat-card b {
         display: block; font-size: 30px; line-height: 1.2; color: var(--brand-deep);
@@ -65,7 +65,7 @@
     .stat-card em { display: block; margin-top: 6px; font-size: 11.5px; font-style: normal; color: var(--ink3); }
     .chart-card {
         background: #fff; border: 1px solid var(--line); border-radius: 16px;
-        padding: 18px 20px 10px; box-shadow: 0 2px 10px rgba(43,52,120, .05);
+        padding: 18px 20px 10px; box-shadow: 0 2px 10px rgba(30,60,48, .05);
     }
     .chart-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
     .chart-title h2 { margin: 0; font-size: 16px; color: var(--ink); }
@@ -79,7 +79,7 @@
     .foot { margin-top: 14px; font-size: 11.5px; line-height: 1.7; color: var(--ink3); }
     .detail-card {
         margin-top: 16px; background: #fff; border: 1px solid var(--line);
-        border-radius: 16px; padding: 18px 20px; box-shadow: 0 2px 10px rgba(43,52,120, .05);
+        border-radius: 16px; padding: 18px 20px; box-shadow: 0 2px 10px rgba(30,60,48, .05);
     }
     .detail-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
     .detail-head h2 { margin: 0; font-size: 16px; color: var(--ink); }
@@ -89,7 +89,7 @@
     th { font-size: 11.5px; font-weight: 600; color: var(--ink3); }
     td b { color: var(--brand-deep); font-size: 15px; }
     tr:last-child td { border-bottom: none; }
-    tr.total td { background: #F7F8FF; }
+    tr.total td { background: #F5FBF8; }
     @media (max-width: 860px) {
         .stat-row { grid-template-columns: repeat(2, 1fr); }
         .chart-grid { grid-template-columns: 1fr; }
@@ -158,9 +158,9 @@
 <script src="/js/echarts.min.js"></script>
 <script type="module">
 (function () {
-    var BRAND = '#5B5BF6', DEEP = '#4B46D4', LIGHT = '#8C8CF9';
-    var INK = '#1E2347', INK2 = '#3B4166', INK3 = '#7A84A8';
-    var LINE = '#E4E8FB', LINE2 = '#D8DCF6';
+    var BRAND = '#42B883', DEEP = '#2E8C63', LIGHT = '#8CDEBB';
+    var INK = '#243847', INK2 = '#3C5262', INK3 = '#7E92A0';
+    var LINE = '#DDF0E9', LINE2 = '#D3EEE2';
 
     var $ = function (id) { return document.getElementById(id); };
     var barChart = null, ringChart = null, ready = false;
@@ -262,7 +262,7 @@
                 startAngle: 90, endAngle: -270, min: 0, max: 100,
                 radius: '84%',
                 progress: { show: true, width: 16, roundCap: true, itemStyle: { color: DEEP } },
-                axisLine: { lineStyle: { width: 16, color: [[1, '#EEF0FF']] } },
+                axisLine: { lineStyle: { width: 16, color: [[1, '#E9F8F1']] } },
                 pointer: { show: false },
                 axisTick: { show: false },
                 splitLine: { show: false },

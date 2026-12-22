@@ -6,7 +6,7 @@ const g=[{no:1,title:"查出选中的快递类型",prop:"typeLabel",file:"level1
     <style>
         body { font-family: "Microsoft YaHei", sans-serif; max-width: 520px; margin: 32px auto; padding: 0 16px; color: #2c3e50; line-height: 1.8; }
         h1 { font-size: 20px; }
-        .card { border: 1px solid #dfe6ec; border-radius: 10px; padding: 14px 16px; margin: 12px 0; }
+        .card { border: 1px solid #DEEBE4; border-radius: 10px; padding: 14px 16px; margin: 12px 0; }
         label { display: block; margin: 6px 0; cursor: pointer; }
         .result { font-size: 17px; font-weight: bold; color: #2ea86a; }
         .tip { font-size: 13px; color: #8a94a0; }
@@ -89,7 +89,7 @@ return { expressType, expressTypes, typeLabel };`,tplPre:'<span class="result" d
     <style>
         body { font-family: "Microsoft YaHei", sans-serif; max-width: 520px; margin: 32px auto; padding: 0 16px; color: #2c3e50; line-height: 1.8; }
         h1 { font-size: 20px; }
-        .card { border: 1px solid #dfe6ec; border-radius: 10px; padding: 14px 16px; margin: 12px 0; }
+        .card { border: 1px solid #DEEBE4; border-radius: 10px; padding: 14px 16px; margin: 12px 0; }
         label { display: block; margin: 6px 0; cursor: pointer; }
         .result { font-size: 17px; font-weight: bold; color: #2ea86a; }
         .tip { font-size: 13px; color: #8a94a0; }
@@ -167,7 +167,7 @@ return { province, address, provinces, destAddress };`,tplPre:'<span class="resu
     <style>
         body { font-family: "Microsoft YaHei", sans-serif; max-width: 520px; margin: 32px auto; padding: 0 16px; color: #2c3e50; line-height: 1.8; }
         h1 { font-size: 20px; }
-        .card { border: 1px solid #dfe6ec; border-radius: 10px; padding: 14px 16px; margin: 12px 0; }
+        .card { border: 1px solid #DEEBE4; border-radius: 10px; padding: 14px 16px; margin: 12px 0; }
         label { display: block; margin: 6px 0; cursor: pointer; }
         .result { font-size: 17px; font-weight: bold; color: #2ea86a; }
         .tip { font-size: 13px; color: #8a94a0; }
@@ -264,7 +264,7 @@ return { expressType, expressTypes, weight, postage };`,tplPre:"¥{{ ",tplPost:"
     <style>
         body { font-family: "Microsoft YaHei", sans-serif; max-width: 520px; margin: 32px auto; padding: 0 16px; color: #2c3e50; line-height: 1.8; }
         h1 { font-size: 20px; }
-        .card { border: 1px solid #dfe6ec; border-radius: 10px; padding: 14px 16px; margin: 12px 0; }
+        .card { border: 1px solid #DEEBE4; border-radius: 10px; padding: 14px 16px; margin: 12px 0; }
         label { display: block; margin: 6px 0; cursor: pointer; }
         .result { font-size: 17px; font-weight: bold; color: #2ea86a; }
         .tip { font-size: 13px; color: #8a94a0; }
@@ -365,7 +365,7 @@ return { expressType, expressTypes, weight, postageDetail };`,tplPre:"{{ ",tplPo
     <style>
         body { font-family: "Microsoft YaHei", sans-serif; max-width: 520px; margin: 32px auto; padding: 0 16px; color: #2c3e50; line-height: 1.8; }
         h1 { font-size: 20px; }
-        .card { border: 1px solid #dfe6ec; border-radius: 10px; padding: 14px 16px; margin: 12px 0; }
+        .card { border: 1px solid #DEEBE4; border-radius: 10px; padding: 14px 16px; margin: 12px 0; }
         label { display: block; margin: 6px 0; cursor: pointer; }
         .result { font-size: 17px; font-weight: bold; color: #2ea86a; }
         .tip { font-size: 13px; color: #8a94a0; }
@@ -457,7 +457,7 @@ return { extraServices, serviceOptions, serviceFee };`,tplPre:"¥{{ ",tplPost:" 
     <style>
         body { font-family: "Microsoft YaHei", sans-serif; max-width: 520px; margin: 32px auto; padding: 0 16px; color: #2c3e50; line-height: 1.8; }
         h1 { font-size: 20px; }
-        .card { border: 1px solid #dfe6ec; border-radius: 10px; padding: 14px 16px; margin: 12px 0; }
+        .card { border: 1px solid #DEEBE4; border-radius: 10px; padding: 14px 16px; margin: 12px 0; }
         label { display: block; margin: 6px 0; cursor: pointer; }
         .result { font-size: 17px; font-weight: bold; color: #2ea86a; }
         .tip { font-size: 13px; color: #8a94a0; }
@@ -593,14 +593,14 @@ return { expressType, expressTypes, extraServices, serviceOptions, postage, serv
     <title>第 1 关 · 挂载时自动带出上次寄件人</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #F7F8FF; color: #1E2347; padding: 14px; }
+        body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #F5FBF8; color: #243847; padding: 14px; }
         .wrap { max-width: 480px; margin: 0 auto; }
-        .panel { background: #fff; border: 1px solid #E4E8F8; border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; }
-        .panel h3 { font-size: 12.5px; color: #4B46D4; letter-spacing: 1px; margin-bottom: 10px; font-weight: 700; }
+        .panel { background: #fff; border: 1px solid #DCEEE6; border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; }
+        .panel h3 { font-size: 12.5px; color: #2E8C63; letter-spacing: 1px; margin-bottom: 10px; font-weight: 700; }
         .row { display: flex; padding: 5px 0; font-size: 13px; }
-        .row .k { width: 78px; color: #7A84A8; flex: 0 0 auto; }
+        .row .k { width: 78px; color: #7E92A0; flex: 0 0 auto; }
         .result { color: #E8574F; font-weight: 700; }
-        .tip { font-size: 12px; color: #7A84A8; line-height: 1.7; margin-top: 6px; }
+        .tip { font-size: 12px; color: #7E92A0; line-height: 1.7; margin-top: 6px; }
     </style>
 </head>
 <body>
@@ -659,15 +659,15 @@ onMounted(function () {
     <title>第 2 关 · 数据改了就记一次重绘</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #F7F8FF; color: #1E2347; padding: 14px; }
+        body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #F5FBF8; color: #243847; padding: 14px; }
         .wrap { max-width: 480px; margin: 0 auto; }
-        .panel { background: #fff; border: 1px solid #E4E8F8; border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; }
-        .panel h3 { font-size: 12.5px; color: #4B46D4; letter-spacing: 1px; margin-bottom: 10px; font-weight: 700; }
+        .panel { background: #fff; border: 1px solid #DCEEE6; border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; }
+        .panel h3 { font-size: 12.5px; color: #2E8C63; letter-spacing: 1px; margin-bottom: 10px; font-weight: 700; }
         .row { display: flex; align-items: center; padding: 5px 0; font-size: 13px; }
-        .row .k { width: 78px; color: #7A84A8; flex: 0 0 auto; }
-        input[type="number"] { width: 80px; padding: 3px 6px; border: 1px solid #E4E8F8; border-radius: 4px; }
+        .row .k { width: 78px; color: #7E92A0; flex: 0 0 auto; }
+        input[type="number"] { width: 80px; padding: 3px 6px; border: 1px solid #DCEEE6; border-radius: 4px; }
         .result { color: #E8574F; font-weight: 700; }
-        .tip { font-size: 12px; color: #7A84A8; line-height: 1.7; margin-top: 6px; }
+        .tip { font-size: 12px; color: #7E92A0; line-height: 1.7; margin-top: 6px; }
     </style>
 </head>
 <body>
@@ -729,14 +729,14 @@ onUpdated(function () {
     <title>第 3 关 · 挂载时启动时钟 + 写清理钩子</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #F7F8FF; color: #1E2347; padding: 14px; }
+        body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #F5FBF8; color: #243847; padding: 14px; }
         .wrap { max-width: 480px; margin: 0 auto; }
-        .panel { background: #fff; border: 1px solid #E4E8F8; border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; }
-        .panel h3 { font-size: 12.5px; color: #4B46D4; letter-spacing: 1px; margin-bottom: 10px; font-weight: 700; }
+        .panel { background: #fff; border: 1px solid #DCEEE6; border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; }
+        .panel h3 { font-size: 12.5px; color: #2E8C63; letter-spacing: 1px; margin-bottom: 10px; font-weight: 700; }
         .row { display: flex; padding: 5px 0; font-size: 13px; }
-        .row .k { width: 90px; color: #7A84A8; flex: 0 0 auto; }
+        .row .k { width: 90px; color: #7E92A0; flex: 0 0 auto; }
         .result { color: #E8574F; font-weight: 700; font-size: 15px; }
-        .tip { font-size: 12px; color: #7A84A8; line-height: 1.7; margin-top: 6px; }
+        .tip { font-size: 12px; color: #7E92A0; line-height: 1.7; margin-top: 6px; }
     </style>
 </head>
 <body>
@@ -795,17 +795,17 @@ onUnmounted(function () {
     <meta charset="UTF-8" />
     <title>第 1 关 · 定义运单卡组件</title>
     <style>
-        body { font-family: "Microsoft YaHei", sans-serif; background: #F7F8FF; color: #1E2347; padding: 14px; }
+        body { font-family: "Microsoft YaHei", sans-serif; background: #F5FBF8; color: #243847; padding: 14px; }
         .wrap { max-width: 480px; margin: 0 auto; }
-        .panel { background: #fff; border: 1px solid #E4E8F8; border-radius: 10px; padding: 14px 16px; }
-        .panel h3 { font-size: 12.5px; color: #4B46D4; letter-spacing: 1px; margin-bottom: 10px; }
+        .panel { background: #fff; border: 1px solid #DCEEE6; border-radius: 10px; padding: 14px 16px; }
+        .panel h3 { font-size: 12.5px; color: #2E8C63; letter-spacing: 1px; margin-bottom: 10px; }
         .cards { display: flex; flex-direction: column; gap: 10px; }
-        .waybill-card { border: 1px solid #E4E8F8; border-radius: 9px; padding: 12px 14px; background: #FAFBFF; }
-        .waybill-card .no { font-size: 12px; color: #7A84A8; margin-bottom: 6px; }
+        .waybill-card { border: 1px solid #DCEEE6; border-radius: 9px; padding: 12px 14px; background: #FBFEFC; }
+        .waybill-card .no { font-size: 12px; color: #7E92A0; margin-bottom: 6px; }
         .waybill-card .name { font-size: 14px; font-weight: 700; }
         .waybill-card .status { display: inline-block; font-size: 12px; color: #E8574F; background: #FDEDEB; border-radius: 4px; padding: 1px 8px; margin: 8px 0; }
-        .waybill-card .sign-btn { margin-top: 8px; padding: 6px 13px; border: none; border-radius: 6px; background: #4B46D4; color: #fff; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
-        .tip { font-size: 12px; color: #7A84A8; line-height: 1.7; margin-top: 8px; }
+        .waybill-card .sign-btn { margin-top: 8px; padding: 6px 13px; border: none; border-radius: 6px; background: #2E8C63; color: #fff; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+        .tip { font-size: 12px; color: #7E92A0; line-height: 1.7; margin-top: 8px; }
     </style>
 </head>
 <body>
@@ -895,17 +895,17 @@ app.mount("#app");
     <meta charset="UTF-8" />
     <title>第 2 关 · 运单卡组件复用</title>
     <style>
-        body { font-family: "Microsoft YaHei", sans-serif; background: #F7F8FF; color: #1E2347; padding: 14px; }
+        body { font-family: "Microsoft YaHei", sans-serif; background: #F5FBF8; color: #243847; padding: 14px; }
         .wrap { max-width: 480px; margin: 0 auto; }
-        .panel { background: #fff; border: 1px solid #E4E8F8; border-radius: 10px; padding: 14px 16px; }
-        .panel h3 { font-size: 12.5px; color: #4B46D4; letter-spacing: 1px; margin-bottom: 10px; }
+        .panel { background: #fff; border: 1px solid #DCEEE6; border-radius: 10px; padding: 14px 16px; }
+        .panel h3 { font-size: 12.5px; color: #2E8C63; letter-spacing: 1px; margin-bottom: 10px; }
         .cards { display: flex; flex-direction: column; gap: 10px; }
-        .waybill-card { border: 1px solid #E4E8F8; border-radius: 9px; padding: 12px 14px; background: #FAFBFF; }
-        .waybill-card .no { font-size: 12px; color: #7A84A8; margin-bottom: 6px; }
+        .waybill-card { border: 1px solid #DCEEE6; border-radius: 9px; padding: 12px 14px; background: #FBFEFC; }
+        .waybill-card .no { font-size: 12px; color: #7E92A0; margin-bottom: 6px; }
         .waybill-card .name { font-size: 14px; font-weight: 700; }
         .waybill-card .status { display: inline-block; font-size: 12px; color: #E8574F; background: #FDEDEB; border-radius: 4px; padding: 1px 8px; margin: 8px 0; }
-        .waybill-card .sign-btn { margin-top: 8px; padding: 6px 13px; border: none; border-radius: 6px; background: #4B46D4; color: #fff; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
-        .tip { font-size: 12px; color: #7A84A8; line-height: 1.7; margin-top: 8px; }
+        .waybill-card .sign-btn { margin-top: 8px; padding: 6px 13px; border: none; border-radius: 6px; background: #2E8C63; color: #fff; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+        .tip { font-size: 12px; color: #7E92A0; line-height: 1.7; margin-top: 8px; }
     </style>
 </head>
 <body>
@@ -969,20 +969,20 @@ app.mount("#app");
     <meta charset="UTF-8" />
     <title>第 3 关 · 组件的注册范围</title>
     <style>
-        body { font-family: "Microsoft YaHei", sans-serif; background: #F7F8FF; color: #1E2347; padding: 14px; }
+        body { font-family: "Microsoft YaHei", sans-serif; background: #F5FBF8; color: #243847; padding: 14px; }
         .wrap { max-width: 480px; margin: 0 auto; }
-        .panel { background: #fff; border: 1px solid #E4E8F8; border-radius: 10px; padding: 14px 16px; }
-        .panel h3 { font-size: 12.5px; color: #4B46D4; letter-spacing: 1px; margin-bottom: 10px; }
+        .panel { background: #fff; border: 1px solid #DCEEE6; border-radius: 10px; padding: 14px 16px; }
+        .panel h3 { font-size: 12.5px; color: #2E8C63; letter-spacing: 1px; margin-bottom: 10px; }
         .waybill-list { display: flex; flex-direction: column; gap: 10px; }
-        .waybill-card { border: 1px solid #E4E8F8; border-radius: 9px; padding: 12px 14px; background: #FAFBFF; }
-        .waybill-card .no { font-size: 12px; color: #7A84A8; margin-bottom: 6px; }
+        .waybill-card { border: 1px solid #DCEEE6; border-radius: 9px; padding: 12px 14px; background: #FBFEFC; }
+        .waybill-card .no { font-size: 12px; color: #7E92A0; margin-bottom: 6px; }
         .waybill-card .name { font-size: 14px; font-weight: 700; }
         .waybill-card .status { display: inline-block; font-size: 12px; color: #E8574F; background: #FDEDEB; border-radius: 4px; padding: 1px 8px; margin: 8px 0; }
-        .waybill-card .sign-btn { margin-top: 8px; padding: 6px 13px; border: none; border-radius: 6px; background: #4B46D4; color: #fff; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+        .waybill-card .sign-btn { margin-top: 8px; padding: 6px 13px; border: none; border-radius: 6px; background: #2E8C63; color: #fff; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
         .stray { border: 2px dashed #E8574F; border-radius: 9px; padding: 10px; margin-top: 12px; min-height: 62px; background: #FDF3F2; }
         .stray-badge { display: inline-block; font-size: 11px; font-weight: 700; color: #fff; background: #E8574F; border-radius: 4px; padding: 1px 7px; margin-bottom: 6px; }
         .stray-cap { font-size: 12px; color: #B4574F; line-height: 1.7; }
-        .tip { font-size: 12px; color: #7A84A8; line-height: 1.7; margin-top: 8px; }
+        .tip { font-size: 12px; color: #7E92A0; line-height: 1.7; margin-top: 8px; }
     </style>
 </head>
 <body>
@@ -1081,7 +1081,7 @@ app.mount("#app");
     <style>
         body { font-family: "Microsoft YaHei", sans-serif; max-width: 520px; margin: 32px auto; padding: 0 16px; color: #2c3e50; line-height: 1.8; }
         h1 { font-size: 20px; }
-        .card { border: 1px solid #dfe6ec; border-radius: 10px; padding: 14px 16px; margin: 12px 0; }
+        .card { border: 1px solid #DEEBE4; border-radius: 10px; padding: 14px 16px; margin: 12px 0; }
         input { padding: 6px 8px; border: 1px solid #d9e2ec; border-radius: 6px; font: inherit; font-size: 14px; width: 110px; }
         .result { font-size: 17px; font-weight: bold; color: #e8574f; }
         .tip { font-size: 13px; color: #8a94a0; }
@@ -1150,7 +1150,7 @@ return { weight, overTip };`,tplPre:'<span class="result" data-check="overTip">{
     <style>
         body { font-family: "Microsoft YaHei", sans-serif; max-width: 520px; margin: 32px auto; padding: 0 16px; color: #2c3e50; line-height: 1.8; }
         h1 { font-size: 20px; }
-        .card { border: 1px solid #dfe6ec; border-radius: 10px; padding: 14px 16px; margin: 12px 0; }
+        .card { border: 1px solid #DEEBE4; border-radius: 10px; padding: 14px 16px; margin: 12px 0; }
         input { padding: 6px 8px; border: 1px solid #d9e2ec; border-radius: 6px; font: inherit; font-size: 14px; width: 110px; }
         .result { font-size: 17px; font-weight: bold; color: #e8574f; }
         .tip { font-size: 13px; color: #8a94a0; }
@@ -1211,7 +1211,7 @@ return { weight, submitCount };`,tplPre:'<span class="result" data-check="submit
     <style>
         body { font-family: "Microsoft YaHei", sans-serif; max-width: 520px; margin: 32px auto; padding: 0 16px; color: #2c3e50; line-height: 1.8; }
         h1 { font-size: 20px; }
-        .card { border: 1px solid #dfe6ec; border-radius: 10px; padding: 14px 16px; margin: 12px 0; }
+        .card { border: 1px solid #DEEBE4; border-radius: 10px; padding: 14px 16px; margin: 12px 0; }
         input { padding: 6px 8px; border: 1px solid #d9e2ec; border-radius: 6px; font: inherit; font-size: 14px; width: 180px; }
         .result { font-size: 17px; font-weight: bold; color: #2ea86a; }
         .tip { font-size: 13px; color: #8a94a0; }
@@ -1281,7 +1281,7 @@ return { sender, completeTip };`,tplPre:'<span class="result" data-check="comple
     <style>
         body { font-family: "Microsoft YaHei", sans-serif; max-width: 520px; margin: 32px auto; padding: 0 16px; color: #2c3e50; line-height: 1.8; }
         h1 { font-size: 20px; }
-        .card { border: 1px solid #dfe6ec; border-radius: 10px; padding: 14px 16px; margin: 12px 0; }
+        .card { border: 1px solid #DEEBE4; border-radius: 10px; padding: 14px 16px; margin: 12px 0; }
         input { padding: 6px 8px; border: 1px solid #d9e2ec; border-radius: 6px; font: inherit; font-size: 14px; width: 110px; }
         .result { font-size: 17px; font-weight: bold; color: #e8574f; }
         .tip { font-size: 13px; color: #8a94a0; }
@@ -1351,7 +1351,7 @@ return { weight, overTip };`,tplPre:'<span class="result" data-check="overTip">{
     <style>
         body { font-family: "Microsoft YaHei", sans-serif; max-width: 520px; margin: 32px auto; padding: 0 16px; color: #2c3e50; line-height: 1.8; }
         h1 { font-size: 20px; }
-        .card { border: 1px solid #dfe6ec; border-radius: 10px; padding: 14px 16px; margin: 12px 0; }
+        .card { border: 1px solid #DEEBE4; border-radius: 10px; padding: 14px 16px; margin: 12px 0; }
         input { padding: 6px 8px; border: 1px solid #d9e2ec; border-radius: 6px; font: inherit; font-size: 14px; width: 110px; }
         .result { font-size: 17px; font-weight: bold; color: #2f6fbf; }
         .tip { font-size: 13px; color: #8a94a0; }
@@ -1411,21 +1411,21 @@ return { weight, lastChange };`,tplPre:'<span class="result" data-check="lastCha
 <title>第 1 关 · 加一个「费用明细」选项卡</title>
 <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: linear-gradient(135deg,#eef3fb 0%,#f7f9fc 100%); padding: 16px; color: #2c3e50; }
+    body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: linear-gradient(135deg,#EEF7F3 0%,#f7f9fc 100%); padding: 16px; color: #2c3e50; }
     .wrap { max-width: 420px; margin: 0 auto; }
     h1 { font-size: 17px; text-align: center; margin-bottom: 12px; }
     .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
     .tabs button { flex: 1; padding: 8px 0; border: none; border-radius: 8px; background: #f2f5fa; color: #7c8798; font: inherit; font-size: 13px; cursor: pointer; }
-    .tabs button.on { background: #4f86f7; color: #fff; font-weight: 700; }
+    .tabs button.on { background: #3CAE84; color: #fff; font-weight: 700; }
     .panel { background: #fff; border-radius: 12px; box-shadow: 0 8px 24px rgba(64,92,140,.10); padding: 18px 20px; min-height: 160px; }
-    .info p { font-size: 13px; padding: 8px 0; border-bottom: 1px dashed #eef1f6; }
+    .info p { font-size: 13px; padding: 8px 0; border-bottom: 1px dashed #EEF6F2; }
     .info p:last-child { border-bottom: none; }
     .track { list-style: none; }
     .track li { position: relative; padding: 0 0 12px 16px; font-size: 13px; }
     .track li:last-child { padding-bottom: 0; }
-    .track li::before { content: ""; position: absolute; left: 2px; top: 5px; width: 8px; height: 8px; border-radius: 50%; background: #4f86f7; }
-    .fee p { display: flex; justify-content: space-between; font-size: 13px; padding: 8px 0; border-bottom: 1px dashed #eef1f6; }
-    .fee p:last-child { font-weight: 700; color: #4f86f7; border-bottom: none; }
+    .track li::before { content: ""; position: absolute; left: 2px; top: 5px; width: 8px; height: 8px; border-radius: 50%; background: #3CAE84; }
+    .fee p { display: flex; justify-content: space-between; font-size: 13px; padding: 8px 0; border-bottom: 1px dashed #EEF6F2; }
+    .fee p:last-child { font-weight: 700; color: #3CAE84; border-bottom: none; }
 </style>
 </head>
 <body>
@@ -1509,22 +1509,22 @@ app.component('fee-detail', FeeDetail);`},check:async function(e,d,u){const n=[]
 <title>第 2 关 · 再加一个「电子回单」选项卡</title>
 <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: linear-gradient(135deg,#eef3fb 0%,#f7f9fc 100%); padding: 16px; color: #2c3e50; }
+    body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: linear-gradient(135deg,#EEF7F3 0%,#f7f9fc 100%); padding: 16px; color: #2c3e50; }
     .wrap { max-width: 420px; margin: 0 auto; }
     h1 { font-size: 17px; text-align: center; margin-bottom: 12px; }
     .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
     .tabs button { flex: 1; padding: 8px 0; border: none; border-radius: 8px; background: #f2f5fa; color: #7c8798; font: inherit; font-size: 13px; cursor: pointer; }
-    .tabs button.on { background: #4f86f7; color: #fff; font-weight: 700; }
+    .tabs button.on { background: #3CAE84; color: #fff; font-weight: 700; }
     .panel { background: #fff; border-radius: 12px; box-shadow: 0 8px 24px rgba(64,92,140,.10); padding: 18px 20px; min-height: 160px; }
-    .info p { font-size: 13px; padding: 8px 0; border-bottom: 1px dashed #eef1f6; }
+    .info p { font-size: 13px; padding: 8px 0; border-bottom: 1px dashed #EEF6F2; }
     .info p:last-child { border-bottom: none; }
     .track { list-style: none; }
     .track li { position: relative; padding: 0 0 12px 16px; font-size: 13px; }
     .track li:last-child { padding-bottom: 0; }
-    .track li::before { content: ""; position: absolute; left: 2px; top: 5px; width: 8px; height: 8px; border-radius: 50%; background: #4f86f7; }
-    .fee p { display: flex; justify-content: space-between; font-size: 13px; padding: 8px 0; border-bottom: 1px dashed #eef1f6; }
-    .fee p:last-child { font-weight: 700; color: #4f86f7; border-bottom: none; }
-    .receipt p { font-size: 13px; padding: 8px 0; border-bottom: 1px dashed #eef1f6; }
+    .track li::before { content: ""; position: absolute; left: 2px; top: 5px; width: 8px; height: 8px; border-radius: 50%; background: #3CAE84; }
+    .fee p { display: flex; justify-content: space-between; font-size: 13px; padding: 8px 0; border-bottom: 1px dashed #EEF6F2; }
+    .fee p:last-child { font-weight: 700; color: #3CAE84; border-bottom: none; }
+    .receipt p { font-size: 13px; padding: 8px 0; border-bottom: 1px dashed #EEF6F2; }
     .receipt p:last-child { border-bottom: none; }
 </style>
 </head>
@@ -1593,23 +1593,23 @@ app.component('e-receipt', EReceipt);`},check:async function(e,d,u){const n=[],i
 <title>第 3 关 · 切走再切回，备注还在</title>
 <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: linear-gradient(135deg,#eef3fb 0%,#f7f9fc 100%); padding: 16px; color: #2c3e50; }
+    body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: linear-gradient(135deg,#EEF7F3 0%,#f7f9fc 100%); padding: 16px; color: #2c3e50; }
     .wrap { max-width: 420px; margin: 0 auto; }
     h1 { font-size: 17px; text-align: center; margin-bottom: 12px; }
     .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
     .tabs button { flex: 1; padding: 8px 0; border: none; border-radius: 8px; background: #f2f5fa; color: #7c8798; font: inherit; font-size: 13px; cursor: pointer; }
-    .tabs button.on { background: #4f86f7; color: #fff; font-weight: 700; }
+    .tabs button.on { background: #3CAE84; color: #fff; font-weight: 700; }
     .panel { background: #fff; border-radius: 12px; box-shadow: 0 8px 24px rgba(64,92,140,.10); padding: 18px 20px; min-height: 170px; }
-    .info p { font-size: 13px; padding: 8px 0; border-bottom: 1px dashed #eef1f6; }
+    .info p { font-size: 13px; padding: 8px 0; border-bottom: 1px dashed #EEF6F2; }
     .info p:last-child { border-bottom: none; }
     .info input { width: 100%; margin-top: 8px; padding: 8px 10px; border: 1px solid #dbe3ef; border-radius: 8px; font: inherit; font-size: 12px; outline: none; box-sizing: border-box; }
     .track { list-style: none; }
     .track li { position: relative; padding: 0 0 12px 16px; font-size: 13px; }
     .track li:last-child { padding-bottom: 0; }
-    .track li::before { content: ""; position: absolute; left: 2px; top: 5px; width: 8px; height: 8px; border-radius: 50%; background: #4f86f7; }
-    .fee p { display: flex; justify-content: space-between; font-size: 13px; padding: 8px 0; border-bottom: 1px dashed #eef1f6; }
-    .fee p:last-child { font-weight: 700; color: #4f86f7; border-bottom: none; }
-    .receipt p { font-size: 13px; padding: 8px 0; border-bottom: 1px dashed #eef1f6; }
+    .track li::before { content: ""; position: absolute; left: 2px; top: 5px; width: 8px; height: 8px; border-radius: 50%; background: #3CAE84; }
+    .fee p { display: flex; justify-content: space-between; font-size: 13px; padding: 8px 0; border-bottom: 1px dashed #EEF6F2; }
+    .fee p:last-child { font-weight: 700; color: #3CAE84; border-bottom: none; }
+    .receipt p { font-size: 13px; padding: 8px 0; border-bottom: 1px dashed #EEF6F2; }
     .receipt p:last-child { border-bottom: none; }
 </style>
 </head>
@@ -1700,16 +1700,16 @@ return { remark };
     <meta charset="UTF-8" />
     <title>第 1 关 · 把运单数据传给卡片</title>
     <style>
-        body { font-family: "Microsoft YaHei", sans-serif; background: #F7F8FF; color: #1E2347; padding: 14px; }
+        body { font-family: "Microsoft YaHei", sans-serif; background: #F5FBF8; color: #243847; padding: 14px; }
         .wrap { max-width: 480px; margin: 0 auto; }
-        .panel { background: #fff; border: 1px solid #E4E8F8; border-radius: 10px; padding: 14px 16px; }
-        .panel h3 { font-size: 12.5px; color: #4B46D4; letter-spacing: 1px; margin-bottom: 10px; }
+        .panel { background: #fff; border: 1px solid #DCEEE6; border-radius: 10px; padding: 14px 16px; }
+        .panel h3 { font-size: 12.5px; color: #2E8C63; letter-spacing: 1px; margin-bottom: 10px; }
         .cards { display: flex; flex-direction: column; gap: 10px; }
-        .waybill-card { border: 1px solid #E4E8F8; border-radius: 9px; padding: 12px 14px; background: #FAFBFF; }
-        .waybill-card .no { font-size: 12px; color: #7A84A8; margin-bottom: 6px; }
+        .waybill-card { border: 1px solid #DCEEE6; border-radius: 9px; padding: 12px 14px; background: #FBFEFC; }
+        .waybill-card .no { font-size: 12px; color: #7E92A0; margin-bottom: 6px; }
         .waybill-card .name { font-size: 14px; font-weight: 700; }
         .waybill-card .status { display: inline-block; font-size: 12px; color: #E8574F; background: #FDEDEB; border-radius: 4px; padding: 1px 8px; margin-top: 8px; }
-        .tip { font-size: 12px; color: #7A84A8; line-height: 1.7; margin-top: 8px; }
+        .tip { font-size: 12px; color: #7E92A0; line-height: 1.7; margin-top: 8px; }
     </style>
 </head>
 <body>
@@ -1794,16 +1794,16 @@ const WaybillCard = {
     <meta charset="UTF-8" />
     <title>第 2 关 · 用 v-for 渲染运单列表</title>
     <style>
-        body { font-family: "Microsoft YaHei", sans-serif; background: #F7F8FF; color: #1E2347; padding: 14px; }
+        body { font-family: "Microsoft YaHei", sans-serif; background: #F5FBF8; color: #243847; padding: 14px; }
         .wrap { max-width: 480px; margin: 0 auto; }
-        .panel { background: #fff; border: 1px solid #E4E8F8; border-radius: 10px; padding: 14px 16px; }
-        .panel h3 { font-size: 12.5px; color: #4B46D4; letter-spacing: 1px; margin-bottom: 10px; }
+        .panel { background: #fff; border: 1px solid #DCEEE6; border-radius: 10px; padding: 14px 16px; }
+        .panel h3 { font-size: 12.5px; color: #2E8C63; letter-spacing: 1px; margin-bottom: 10px; }
         .cards { display: flex; flex-direction: column; gap: 10px; }
-        .waybill-card { border: 1px solid #E4E8F8; border-radius: 9px; padding: 12px 14px; background: #FAFBFF; }
-        .waybill-card .no { font-size: 12px; color: #7A84A8; margin-bottom: 6px; }
+        .waybill-card { border: 1px solid #DCEEE6; border-radius: 9px; padding: 12px 14px; background: #FBFEFC; }
+        .waybill-card .no { font-size: 12px; color: #7E92A0; margin-bottom: 6px; }
         .waybill-card .name { font-size: 14px; font-weight: 700; }
         .waybill-card .status { display: inline-block; font-size: 12px; color: #E8574F; background: #FDEDEB; border-radius: 4px; padding: 1px 8px; margin-top: 8px; }
-        .tip { font-size: 12px; color: #7A84A8; line-height: 1.7; margin-top: 8px; }
+        .tip { font-size: 12px; color: #7E92A0; line-height: 1.7; margin-top: 8px; }
     </style>
 </head>
 <body>
@@ -1872,20 +1872,20 @@ const WaybillCard = {
     <meta charset="UTF-8" />
     <title>第 1 关 · 把签收事件发出来</title>
     <style>
-        body { font-family: "Microsoft YaHei", sans-serif; background: #F7F8FF; color: #1E2347; padding: 14px; }
+        body { font-family: "Microsoft YaHei", sans-serif; background: #F5FBF8; color: #243847; padding: 14px; }
         .wrap { max-width: 480px; margin: 0 auto; }
-        .panel { background: #fff; border: 1px solid #E4E8F8; border-radius: 10px; padding: 14px 16px; }
-        .panel h3 { font-size: 12.5px; color: #4B46D4; letter-spacing: 1px; margin-bottom: 10px; }
-        .kpi { padding: 9px 12px; background: #FAFBFF; border: 1px solid #E4E8F8; border-radius: 9px; font-size: 12px; color: #5B6488; margin-bottom: 10px; }
-        .kpi b { font-size: 16px; color: #4B46D4; margin: 0 2px; }
+        .panel { background: #fff; border: 1px solid #DCEEE6; border-radius: 10px; padding: 14px 16px; }
+        .panel h3 { font-size: 12.5px; color: #2E8C63; letter-spacing: 1px; margin-bottom: 10px; }
+        .kpi { padding: 9px 12px; background: #FBFEFC; border: 1px solid #DCEEE6; border-radius: 9px; font-size: 12px; color: #5C7282; margin-bottom: 10px; }
+        .kpi b { font-size: 16px; color: #2E8C63; margin: 0 2px; }
         .cards { display: flex; flex-direction: column; gap: 10px; }
-        .waybill-card { border: 1px solid #E4E8F8; border-radius: 9px; padding: 12px 14px; background: #FAFBFF; }
-        .waybill-card .no { font-size: 12px; color: #7A84A8; margin-bottom: 6px; }
+        .waybill-card { border: 1px solid #DCEEE6; border-radius: 9px; padding: 12px 14px; background: #FBFEFC; }
+        .waybill-card .no { font-size: 12px; color: #7E92A0; margin-bottom: 6px; }
         .waybill-card .name { font-size: 14px; font-weight: 700; }
         .waybill-card .status { display: inline-block; font-size: 11px; font-weight: 700; color: #E8574F; background: #FDEDEB; border-radius: 20px; padding: 3px 10px; margin-top: 8px; }
-        .waybill-card .status.done { color: #4B46D4; background: #EEF0FF; }
-        .sign-btn { margin-left: 10px; padding: 4px 11px; border: none; border-radius: 7px; background: #4B46D4; color: #fff; font: inherit; font-size: 11.5px; cursor: pointer; }
-        .tip { font-size: 12px; color: #7A84A8; line-height: 1.7; margin-top: 8px; }
+        .waybill-card .status.done { color: #2E8C63; background: #E9F8F1; }
+        .sign-btn { margin-left: 10px; padding: 4px 11px; border: none; border-radius: 7px; background: #2E8C63; color: #fff; font: inherit; font-size: 11.5px; cursor: pointer; }
+        .tip { font-size: 12px; color: #7E92A0; line-height: 1.7; margin-top: 8px; }
     </style>
 </head>
 <body>
@@ -1982,20 +1982,20 @@ function onSign() {
     <meta charset="UTF-8" />
     <title>第 2 关 · 告诉父组件是哪一单</title>
     <style>
-        body { font-family: "Microsoft YaHei", sans-serif; background: #F7F8FF; color: #1E2347; padding: 14px; }
+        body { font-family: "Microsoft YaHei", sans-serif; background: #F5FBF8; color: #243847; padding: 14px; }
         .wrap { max-width: 480px; margin: 0 auto; }
-        .panel { background: #fff; border: 1px solid #E4E8F8; border-radius: 10px; padding: 14px 16px; }
-        .panel h3 { font-size: 12.5px; color: #4B46D4; letter-spacing: 1px; margin-bottom: 10px; }
-        .kpi { padding: 9px 12px; background: #FAFBFF; border: 1px solid #E4E8F8; border-radius: 9px; font-size: 12px; color: #5B6488; margin-bottom: 10px; }
-        .kpi b { font-size: 16px; color: #4B46D4; margin: 0 2px; }
+        .panel { background: #fff; border: 1px solid #DCEEE6; border-radius: 10px; padding: 14px 16px; }
+        .panel h3 { font-size: 12.5px; color: #2E8C63; letter-spacing: 1px; margin-bottom: 10px; }
+        .kpi { padding: 9px 12px; background: #FBFEFC; border: 1px solid #DCEEE6; border-radius: 9px; font-size: 12px; color: #5C7282; margin-bottom: 10px; }
+        .kpi b { font-size: 16px; color: #2E8C63; margin: 0 2px; }
         .cards { display: flex; flex-direction: column; gap: 10px; }
-        .waybill-card { border: 1px solid #E4E8F8; border-radius: 9px; padding: 12px 14px; background: #FAFBFF; }
-        .waybill-card .no { font-size: 12px; color: #7A84A8; margin-bottom: 6px; }
+        .waybill-card { border: 1px solid #DCEEE6; border-radius: 9px; padding: 12px 14px; background: #FBFEFC; }
+        .waybill-card .no { font-size: 12px; color: #7E92A0; margin-bottom: 6px; }
         .waybill-card .name { font-size: 14px; font-weight: 700; }
         .waybill-card .status { display: inline-block; font-size: 11px; font-weight: 700; color: #E8574F; background: #FDEDEB; border-radius: 20px; padding: 3px 10px; margin-top: 8px; }
-        .waybill-card .status.done { color: #4B46D4; background: #EEF0FF; }
-        .sign-btn { margin-left: 10px; padding: 4px 11px; border: none; border-radius: 7px; background: #4B46D4; color: #fff; font: inherit; font-size: 11.5px; cursor: pointer; }
-        .tip { font-size: 12px; color: #7A84A8; line-height: 1.7; margin-top: 8px; }
+        .waybill-card .status.done { color: #2E8C63; background: #E9F8F1; }
+        .sign-btn { margin-left: 10px; padding: 4px 11px; border: none; border-radius: 7px; background: #2E8C63; color: #fff; font: inherit; font-size: 11.5px; cursor: pointer; }
+        .tip { font-size: 12px; color: #7E92A0; line-height: 1.7; margin-top: 8px; }
     </style>
 </head>
 <body>
@@ -2104,21 +2104,21 @@ function onSign(no) {
     <meta charset="UTF-8" />
     <title>第 3 关 · 补齐业务账</title>
     <style>
-        body { font-family: "Microsoft YaHei", sans-serif; background: #F7F8FF; color: #1E2347; padding: 14px; }
+        body { font-family: "Microsoft YaHei", sans-serif; background: #F5FBF8; color: #243847; padding: 14px; }
         .wrap { max-width: 480px; margin: 0 auto; }
-        .panel { background: #fff; border: 1px solid #E4E8F8; border-radius: 10px; padding: 14px 16px; }
-        .panel h3 { font-size: 12.5px; color: #4B46D4; letter-spacing: 1px; margin-bottom: 10px; }
-        .kpi { padding: 9px 12px; background: #FAFBFF; border: 1px solid #E4E8F8; border-radius: 9px; font-size: 12px; color: #5B6488; margin-bottom: 8px; }
-        .kpi b { font-size: 16px; color: #4B46D4; margin: 0 2px; }
-        .log { padding: 9px 12px; background: #FAFBFF; border: 1px dashed #E4E8F8; border-radius: 9px; font-size: 12px; color: #7A84A8; margin-bottom: 10px; }
+        .panel { background: #fff; border: 1px solid #DCEEE6; border-radius: 10px; padding: 14px 16px; }
+        .panel h3 { font-size: 12.5px; color: #2E8C63; letter-spacing: 1px; margin-bottom: 10px; }
+        .kpi { padding: 9px 12px; background: #FBFEFC; border: 1px solid #DCEEE6; border-radius: 9px; font-size: 12px; color: #5C7282; margin-bottom: 8px; }
+        .kpi b { font-size: 16px; color: #2E8C63; margin: 0 2px; }
+        .log { padding: 9px 12px; background: #FBFEFC; border: 1px dashed #DCEEE6; border-radius: 9px; font-size: 12px; color: #7E92A0; margin-bottom: 10px; }
         .cards { display: flex; flex-direction: column; gap: 10px; }
-        .waybill-card { border: 1px solid #E4E8F8; border-radius: 9px; padding: 12px 14px; background: #FAFBFF; }
-        .waybill-card .no { font-size: 12px; color: #7A84A8; margin-bottom: 6px; }
+        .waybill-card { border: 1px solid #DCEEE6; border-radius: 9px; padding: 12px 14px; background: #FBFEFC; }
+        .waybill-card .no { font-size: 12px; color: #7E92A0; margin-bottom: 6px; }
         .waybill-card .name { font-size: 14px; font-weight: 700; }
         .waybill-card .status { display: inline-block; font-size: 11px; font-weight: 700; color: #E8574F; background: #FDEDEB; border-radius: 20px; padding: 3px 10px; margin-top: 8px; }
-        .waybill-card .status.done { color: #4B46D4; background: #EEF0FF; }
-        .sign-btn { margin-left: 10px; padding: 4px 11px; border: none; border-radius: 7px; background: #4B46D4; color: #fff; font: inherit; font-size: 11.5px; cursor: pointer; }
-        .tip { font-size: 12px; color: #7A84A8; line-height: 1.7; margin-top: 8px; }
+        .waybill-card .status.done { color: #2E8C63; background: #E9F8F1; }
+        .sign-btn { margin-left: 10px; padding: 4px 11px; border: none; border-radius: 7px; background: #2E8C63; color: #fff; font: inherit; font-size: 11.5px; cursor: pointer; }
+        .tip { font-size: 12px; color: #7E92A0; line-height: 1.7; margin-top: 8px; }
     </style>
 </head>
 <body>
@@ -2235,17 +2235,17 @@ function onSign(no) {
     <meta charset="UTF-8" />
     <title>第 1 关 · 把备注写回寄件单</title>
     <style>
-        body { font-family: "Microsoft YaHei", sans-serif; background: #F7F8FF; color: #1E2347; padding: 14px; }
+        body { font-family: "Microsoft YaHei", sans-serif; background: #F5FBF8; color: #243847; padding: 14px; }
         .wrap { max-width: 480px; margin: 0 auto; }
-        .panel { background: #fff; border: 1px solid #E4E8F8; border-radius: 10px; padding: 14px 16px; }
-        .panel h3 { font-size: 12.5px; color: #4B46D4; letter-spacing: 1px; margin-bottom: 10px; }
-        .kpi { padding: 9px 12px; background: #FAFBFF; border: 1px solid #E4E8F8; border-radius: 9px; font-size: 12px; color: #5B6488; margin-bottom: 10px; }
-        .kpi b { font-size: 15px; color: #4B46D4; margin: 0 2px; }
+        .panel { background: #fff; border: 1px solid #DCEEE6; border-radius: 10px; padding: 14px 16px; }
+        .panel h3 { font-size: 12.5px; color: #2E8C63; letter-spacing: 1px; margin-bottom: 10px; }
+        .kpi { padding: 9px 12px; background: #FBFEFC; border: 1px solid #DCEEE6; border-radius: 9px; font-size: 12px; color: #5C7282; margin-bottom: 10px; }
+        .kpi b { font-size: 15px; color: #2E8C63; margin: 0 2px; }
         .remark-box { display: flex; align-items: center; gap: 8px; }
-        .remark-box .rb-label { font-size: 12px; color: #5B6488; white-space: nowrap; }
-        .remark-input { flex: 1; padding: 8px 10px; border: 1px solid #D6DAF8; border-radius: 8px; font: inherit; font-size: 12.5px; color: #1E2347; outline: none; }
-        .remark-input:focus { border-color: #4B46D4; }
-        .tip { font-size: 12px; color: #7A84A8; line-height: 1.7; margin-top: 8px; }
+        .remark-box .rb-label { font-size: 12px; color: #5C7282; white-space: nowrap; }
+        .remark-input { flex: 1; padding: 8px 10px; border: 1px solid #CDEDE0; border-radius: 8px; font: inherit; font-size: 12.5px; color: #243847; outline: none; }
+        .remark-input:focus { border-color: #2E8C63; }
+        .tip { font-size: 12px; color: #7E92A0; line-height: 1.7; margin-top: 8px; }
     </style>
 </head>
 <body>
@@ -2338,20 +2338,20 @@ function onRemarkUpdate(value) {
     <meta charset="UTF-8" />
     <title>第 2 关 · 常用备注一键套用</title>
     <style>
-        body { font-family: "Microsoft YaHei", sans-serif; background: #F7F8FF; color: #1E2347; padding: 14px; }
+        body { font-family: "Microsoft YaHei", sans-serif; background: #F5FBF8; color: #243847; padding: 14px; }
         .wrap { max-width: 480px; margin: 0 auto; }
-        .panel { background: #fff; border: 1px solid #E4E8F8; border-radius: 10px; padding: 14px 16px; }
-        .panel h3 { font-size: 12.5px; color: #4B46D4; letter-spacing: 1px; margin-bottom: 10px; }
-        .kpi { padding: 9px 12px; background: #FAFBFF; border: 1px solid #E4E8F8; border-radius: 9px; font-size: 12px; color: #5B6488; margin-bottom: 10px; }
-        .kpi b { font-size: 15px; color: #4B46D4; margin: 0 2px; }
+        .panel { background: #fff; border: 1px solid #DCEEE6; border-radius: 10px; padding: 14px 16px; }
+        .panel h3 { font-size: 12.5px; color: #2E8C63; letter-spacing: 1px; margin-bottom: 10px; }
+        .kpi { padding: 9px 12px; background: #FBFEFC; border: 1px solid #DCEEE6; border-radius: 9px; font-size: 12px; color: #5C7282; margin-bottom: 10px; }
+        .kpi b { font-size: 15px; color: #2E8C63; margin: 0 2px; }
         .quick-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 10px; }
-        .quick-btn { padding: 4px 10px; border: 1px solid #D6DAF8; background: #F6F7FF; color: #4B46D4; border-radius: 7px; font: inherit; font-size: 11.5px; cursor: pointer; }
-        .quick-btn:hover { background: #EEF0FF; }
+        .quick-btn { padding: 4px 10px; border: 1px solid #CDEDE0; background: #F3FAF6; color: #2E8C63; border-radius: 7px; font: inherit; font-size: 11.5px; cursor: pointer; }
+        .quick-btn:hover { background: #E9F8F1; }
         .remark-box { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
-        .remark-box .rb-label { font-size: 12px; color: #5B6488; white-space: nowrap; }
-        .remark-input { flex: 1; padding: 8px 10px; border: 1px solid #D6DAF8; border-radius: 8px; font: inherit; font-size: 12.5px; color: #1E2347; outline: none; }
-        .remark-input:focus { border-color: #4B46D4; }
-        .tip { font-size: 12px; color: #7A84A8; line-height: 1.7; margin-top: 8px; }
+        .remark-box .rb-label { font-size: 12px; color: #5C7282; white-space: nowrap; }
+        .remark-input { flex: 1; padding: 8px 10px; border: 1px solid #CDEDE0; border-radius: 8px; font: inherit; font-size: 12.5px; color: #243847; outline: none; }
+        .remark-input:focus { border-color: #2E8C63; }
+        .tip { font-size: 12px; color: #7E92A0; line-height: 1.7; margin-top: 8px; }
     </style>
 </head>
 <body>
@@ -2447,23 +2447,23 @@ const WaybillRemark = {
     <meta charset="UTF-8" />
     <title>第 3 关 · 两张运单各自备注</title>
     <style>
-        body { font-family: "Microsoft YaHei", sans-serif; background: #F7F8FF; color: #1E2347; padding: 14px; }
+        body { font-family: "Microsoft YaHei", sans-serif; background: #F5FBF8; color: #243847; padding: 14px; }
         .wrap { max-width: 480px; margin: 0 auto; }
-        .panel { background: #fff; border: 1px solid #E4E8F8; border-radius: 10px; padding: 14px 16px; }
-        .panel h3 { font-size: 12.5px; color: #4B46D4; letter-spacing: 1px; margin-bottom: 10px; }
-        .kpi { padding: 9px 12px; background: #FAFBFF; border: 1px solid #E4E8F8; border-radius: 9px; font-size: 12px; color: #5B6488; margin-bottom: 10px; }
-        .kpi b { font-size: 15px; color: #4B46D4; margin: 0 2px; }
+        .panel { background: #fff; border: 1px solid #DCEEE6; border-radius: 10px; padding: 14px 16px; }
+        .panel h3 { font-size: 12.5px; color: #2E8C63; letter-spacing: 1px; margin-bottom: 10px; }
+        .kpi { padding: 9px 12px; background: #FBFEFC; border: 1px solid #DCEEE6; border-radius: 9px; font-size: 12px; color: #5C7282; margin-bottom: 10px; }
+        .kpi b { font-size: 15px; color: #2E8C63; margin: 0 2px; }
         .cards { display: flex; flex-direction: column; gap: 10px; }
-        .waybill-card { border: 1px solid #E4E8F8; border-radius: 9px; padding: 12px 14px; background: #FAFBFF; }
-        .waybill-card .no { font-size: 12px; color: #7A84A8; margin-bottom: 4px; }
+        .waybill-card { border: 1px solid #DCEEE6; border-radius: 9px; padding: 12px 14px; background: #FBFEFC; }
+        .waybill-card .no { font-size: 12px; color: #7E92A0; margin-bottom: 4px; }
         .waybill-card .name { font-size: 13.5px; font-weight: 700; margin-bottom: 8px; }
-        .waybill-card .show { font-size: 12px; color: #5B6488; margin-top: 8px; }
-        .waybill-card .show b { color: #4B46D4; }
+        .waybill-card .show { font-size: 12px; color: #5C7282; margin-top: 8px; }
+        .waybill-card .show b { color: #2E8C63; }
         .remark-box { display: flex; align-items: center; gap: 8px; }
-        .remark-box .rb-label { font-size: 12px; color: #5B6488; white-space: nowrap; }
-        .remark-input { flex: 1; padding: 8px 10px; border: 1px solid #D6DAF8; border-radius: 8px; font: inherit; font-size: 12.5px; color: #1E2347; outline: none; }
-        .remark-input:focus { border-color: #4B46D4; }
-        .tip { font-size: 12px; color: #7A84A8; line-height: 1.7; margin-top: 8px; }
+        .remark-box .rb-label { font-size: 12px; color: #5C7282; white-space: nowrap; }
+        .remark-input { flex: 1; padding: 8px 10px; border: 1px solid #CDEDE0; border-radius: 8px; font: inherit; font-size: 12.5px; color: #243847; outline: none; }
+        .remark-input:focus { border-color: #2E8C63; }
+        .tip { font-size: 12px; color: #7E92A0; line-height: 1.7; margin-top: 8px; }
     </style>
 </head>
 <body>
@@ -2560,22 +2560,22 @@ function onInput(event) {
     <meta charset="UTF-8" />
     <title>第 1 关 · 弹窗里装进不同内容</title>
     <style>
-        body { font-family: "Microsoft YaHei", sans-serif; background: #F7F8FF; color: #1E2347; padding: 14px; }
+        body { font-family: "Microsoft YaHei", sans-serif; background: #F5FBF8; color: #243847; padding: 14px; }
         .wrap { max-width: 480px; margin: 0 auto; }
-        .panel { background: #fff; border: 1px solid #E4E8F8; border-radius: 10px; padding: 14px 16px; }
-        .panel h3 { font-size: 12.5px; color: #4B46D4; letter-spacing: 1px; margin-bottom: 10px; }
-        .modal-card { background: #fff; border: 1px solid #E4E8F8; border-radius: 12px; overflow: hidden; margin-bottom: 10px; box-shadow: 0 4px 14px rgba(43,52,120,.08); }
-        .modal-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: #F3F4FF; border-bottom: 1px solid #E4E8F8; }
-        .modal-title { font-size: 13px; font-weight: 700; color: #4B46D4; }
-        .modal-close { font-size: 15px; color: #7A84A8; line-height: 1; }
+        .panel { background: #fff; border: 1px solid #DCEEE6; border-radius: 10px; padding: 14px 16px; }
+        .panel h3 { font-size: 12.5px; color: #2E8C63; letter-spacing: 1px; margin-bottom: 10px; }
+        .modal-card { background: #fff; border: 1px solid #DCEEE6; border-radius: 12px; overflow: hidden; margin-bottom: 10px; box-shadow: 0 4px 14px rgba(30,60,48,.08); }
+        .modal-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: #F0FAF5; border-bottom: 1px solid #DCEEE6; }
+        .modal-title { font-size: 13px; font-weight: 700; color: #2E8C63; }
+        .modal-close { font-size: 15px; color: #7E92A0; line-height: 1; }
         .modal-body { padding: 14px 16px; min-height: 46px; }
-        .modal-body p { margin: 3px 0; font-size: 12.5px; color: #5B6488; }
-        .modal-body .msg { font-size: 13px; color: #1E2347; line-height: 1.7; }
+        .modal-body p { margin: 3px 0; font-size: 12.5px; color: #5C7282; }
+        .modal-body .msg { font-size: 13px; color: #243847; line-height: 1.7; }
         .actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
-        .btn { padding: 5px 13px; border: 1px solid #D6DAF8; border-radius: 8px; font: inherit; font-size: 12px; cursor: pointer; background: #F6F7FF; color: #4B46D4; }
-        .btn.ghost { background: #fff; color: #5B6488; }
+        .btn { padding: 5px 13px; border: 1px solid #CDEDE0; border-radius: 8px; font: inherit; font-size: 12px; cursor: pointer; background: #F3FAF6; color: #2E8C63; }
+        .btn.ghost { background: #fff; color: #5C7282; }
         .btn.danger { background: #FDEDEC; border-color: #F3C4C0; color: #C0504A; }
-        .tip { font-size: 12px; color: #7A84A8; line-height: 1.7; margin-top: 4px; }
+        .tip { font-size: 12px; color: #7E92A0; line-height: 1.7; margin-top: 4px; }
     </style>
 </head>
 <body>
@@ -2666,24 +2666,24 @@ app.component("base-modal", BaseModal);
     <meta charset="UTF-8" />
     <title>第 2 关 · 标题栏和按钮区各归各位</title>
     <style>
-        body { font-family: "Microsoft YaHei", sans-serif; background: #F7F8FF; color: #1E2347; padding: 14px; }
+        body { font-family: "Microsoft YaHei", sans-serif; background: #F5FBF8; color: #243847; padding: 14px; }
         .wrap { max-width: 480px; margin: 0 auto; }
-        .panel { background: #fff; border: 1px solid #E4E8F8; border-radius: 10px; padding: 14px 16px; }
-        .panel h3 { font-size: 12.5px; color: #4B46D4; letter-spacing: 1px; margin-bottom: 10px; }
-        .modal-card { background: #fff; border: 1px solid #E4E8F8; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 14px rgba(43,52,120,.08); }
-        .modal-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: #F3F4FF; border-bottom: 1px solid #E4E8F8; min-height: 42px; }
-        .modal-head .title { font-size: 13px; font-weight: 700; color: #4B46D4; }
-        .modal-head .default-title { font-size: 13px; font-weight: 700; color: #4B46D4; }
-        .modal-close { font-size: 15px; color: #7A84A8; line-height: 1; }
+        .panel { background: #fff; border: 1px solid #DCEEE6; border-radius: 10px; padding: 14px 16px; }
+        .panel h3 { font-size: 12.5px; color: #2E8C63; letter-spacing: 1px; margin-bottom: 10px; }
+        .modal-card { background: #fff; border: 1px solid #DCEEE6; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 14px rgba(30,60,48,.08); }
+        .modal-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: #F0FAF5; border-bottom: 1px solid #DCEEE6; min-height: 42px; }
+        .modal-head .title { font-size: 13px; font-weight: 700; color: #2E8C63; }
+        .modal-head .default-title { font-size: 13px; font-weight: 700; color: #2E8C63; }
+        .modal-close { font-size: 15px; color: #7E92A0; line-height: 1; }
         .modal-body { padding: 14px 16px; }
-        .modal-body p { margin: 3px 0; font-size: 12.5px; color: #5B6488; }
-        .modal-body .msg { font-size: 13px; color: #1E2347; line-height: 1.7; }
-        .modal-foot { padding: 10px 14px; border-top: 1px solid #EEF1FB; display: flex; gap: 8px; justify-content: flex-end; }
-        .btn { padding: 5px 13px; border: 1px solid #D6DAF8; border-radius: 8px; font: inherit; font-size: 12px; cursor: pointer; background: #F6F7FF; color: #4B46D4; }
-        .btn.primary { background: #4B46D4; border-color: #4B46D4; color: #fff; }
-        .btn.ghost { background: #fff; color: #5B6488; }
-        .notice { margin-top: 10px; padding: 8px 11px; background: #FAFBFF; border: 1px solid #E4E8F8; border-radius: 8px; font-size: 12px; color: #5B6488; }
-        .tip { font-size: 12px; color: #7A84A8; line-height: 1.7; margin-top: 8px; }
+        .modal-body p { margin: 3px 0; font-size: 12.5px; color: #5C7282; }
+        .modal-body .msg { font-size: 13px; color: #243847; line-height: 1.7; }
+        .modal-foot { padding: 10px 14px; border-top: 1px solid #ECF7F2; display: flex; gap: 8px; justify-content: flex-end; }
+        .btn { padding: 5px 13px; border: 1px solid #CDEDE0; border-radius: 8px; font: inherit; font-size: 12px; cursor: pointer; background: #F3FAF6; color: #2E8C63; }
+        .btn.primary { background: #2E8C63; border-color: #2E8C63; color: #fff; }
+        .btn.ghost { background: #fff; color: #5C7282; }
+        .notice { margin-top: 10px; padding: 8px 11px; background: #FBFEFC; border: 1px solid #DCEEE6; border-radius: 8px; font-size: 12px; color: #5C7282; }
+        .tip { font-size: 12px; color: #7E92A0; line-height: 1.7; margin-top: 8px; }
     </style>
 </head>
 <body>
@@ -2783,20 +2783,20 @@ app.component("base-modal", BaseModal);
     <meta charset="UTF-8" />
     <title>第 3 关 · 作用域插槽：列表操作区由父组件决定</title>
     <style>
-        body { font-family: "Microsoft YaHei", sans-serif; background: #F7F8FF; color: #1E2347; padding: 14px; }
+        body { font-family: "Microsoft YaHei", sans-serif; background: #F5FBF8; color: #243847; padding: 14px; }
         .wrap { max-width: 480px; margin: 0 auto; }
-        .panel { background: #fff; border: 1px solid #E4E8F8; border-radius: 10px; padding: 14px 16px; }
-        .panel h3 { font-size: 12.5px; color: #4B46D4; letter-spacing: 1px; margin-bottom: 10px; }
+        .panel { background: #fff; border: 1px solid #DCEEE6; border-radius: 10px; padding: 14px 16px; }
+        .panel h3 { font-size: 12.5px; color: #2E8C63; letter-spacing: 1px; margin-bottom: 10px; }
         .list { display: flex; flex-direction: column; gap: 10px; }
-        .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #FAFBFF; border: 1px solid #E4E8F8; border-radius: 10px; padding: 11px 13px; }
+        .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #FBFEFC; border: 1px solid #DCEEE6; border-radius: 10px; padding: 11px 13px; }
         .row-main p { margin: 2px 0; }
         .row-main .name { font-size: 13.5px; font-weight: 700; color: #2F3F3B; }
-        .row-main .status { font-size: 12px; color: #7A84A8; }
+        .row-main .status { font-size: 12px; color: #7E92A0; }
         .row-actions { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; }
-        .btn { padding: 5px 12px; border: 1px solid #D6DAF8; background: #F6F7FF; color: #4B46D4; border-radius: 8px; font: inherit; font-size: 12px; cursor: pointer; }
-        .btn.primary { background: #4B46D4; border-color: #4B46D4; color: #fff; }
-        .done-tag { padding: 4px 10px; border-radius: 999px; background: #EEF0FF; color: #413BC2; font-size: 11.5px; font-weight: 700; }
-        .tip { font-size: 12px; color: #7A84A8; line-height: 1.7; margin-top: 10px; }
+        .btn { padding: 5px 12px; border: 1px solid #CDEDE0; background: #F3FAF6; color: #2E8C63; border-radius: 8px; font: inherit; font-size: 12px; cursor: pointer; }
+        .btn.primary { background: #2E8C63; border-color: #2E8C63; color: #fff; }
+        .done-tag { padding: 4px 10px; border-radius: 999px; background: #E9F8F1; color: #2B825C; font-size: 11.5px; font-weight: 700; }
+        .tip { font-size: 12px; color: #7E92A0; line-height: 1.7; margin-top: 10px; }
     </style>
 </head>
 <body>
