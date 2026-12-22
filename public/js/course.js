@@ -380,7 +380,7 @@ function initChangePwd() {
                 student = r.student;
                 localStorage.setItem('wb_student', JSON.stringify(r.student));
             }
-            msg.style.color = '#3E8F83';
+            msg.style.color = '#1D4ED8';
             msg.textContent = '密码修改成功';
             setTimeout(close, 900);
         } catch (e) {
@@ -430,8 +430,8 @@ async function boot() {
     const surveyDoneKey = 'wb_survey_done_' + (student && student.id ? student.id : 'anon');
     if (surveyBtn && localStorage.getItem(surveyDoneKey) === '1') {
         surveyBtn.textContent = '✓ 已填问卷';
-        surveyBtn.style.background = '#E4F4EF';
-        surveyBtn.style.color = '#3E8F83';
+        surveyBtn.style.background = '#EAF2FF';
+        surveyBtn.style.color = '#1D4ED8';
     }
 
     render();

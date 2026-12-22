@@ -10,19 +10,19 @@
     .page { max-width: 1180px; margin: 0 auto; padding: 18px 18px 40px; }
     .head {
         background: #fff; border-radius: 12px; padding: 14px 18px; margin-bottom: 14px;
-        box-shadow: 0 6px 20px rgba(63,120,110,.10); display: flex; align-items: center; gap: 12px;
+        box-shadow: 0 6px 20px rgba(16,35,60,.10); display: flex; align-items: center; gap: 12px;
     }
     .head .mark { background: var(--brand-deep); color: #fff; font-size: 13px; font-weight: 700; padding: 5px 10px; border-radius: 6px; }
     .head h1 { font-size: 16px; }
     .head .right { margin-left: auto; display: flex; gap: 8px; }
-    .block { background: #fff; border-radius: 12px; padding: 16px 18px; margin-bottom: 14px; box-shadow: 0 6px 20px rgba(63,120,110,.10); }
+    .block { background: #fff; border-radius: 12px; padding: 16px 18px; margin-bottom: 14px; box-shadow: 0 6px 20px rgba(16,35,60,.10); }
     .block h2 { font-size: 14px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
     .block h2 .sub { font-size: 11.5px; font-weight: 400; color: var(--ink3); }
     .llm-grid { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
     .field { display: flex; flex-direction: column; gap: 5px; }
     .field label { font-size: 11.5px; color: var(--ink3); }
-    .field input { padding: 8px 10px; font: inherit; font-size: 12.5px; border: 1px solid #D5EDE4; border-radius: 8px; background: #F7FCFA; outline: none; }
-    .field select { padding: 8px 10px; font: inherit; font-size: 12.5px; border: 1px solid #D5EDE4; border-radius: 8px; background: #F7FCFA; outline: none; }
+    .field input { padding: 8px 10px; font: inherit; font-size: 12.5px; border: 1px solid #D8E6FC; border-radius: 8px; background: #F5F8FE; outline: none; }
+    .field select { padding: 8px 10px; font: inherit; font-size: 12.5px; border: 1px solid #D8E6FC; border-radius: 8px; background: #F5F8FE; outline: none; }
     .field input:focus { border-color: var(--brand); background: #fff; }
     .field.url input { width: 300px; }
     .field.model input { width: 150px; }
@@ -39,7 +39,7 @@
     .switch.on .track { background: var(--brand); }
     .switch.on .track i { left: 23px; }
     .state { font-size: 11.5px; padding: 3px 9px; border-radius: 10px; background: var(--brand-soft); color: var(--brand-deep); }
-    .state.off { background: #EEF5F2; color: var(--ink3); }
+    .state.off { background: #EDF3FC; color: var(--ink3); }
     .msg-line { font-size: 12px; color: var(--ink3); margin-top: 10px; min-height: 16px; }
     .usage { display: flex; gap: 26px; margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--line); }
     .usage div { font-size: 12px; color: var(--ink3); }
@@ -150,7 +150,7 @@
     body.ethics-page-bg .drawer { background: #FFFBF9; }
     body.ethics-page-bg .drawer-mask { background: rgba(80, 45, 45, .24); }
     .ethics-theme tbody tr:hover { background: #FFF6F4; }
-    tbody tr:hover { background: #F7FCFA; cursor: pointer; }
+    tbody tr:hover { background: #F5F8FE; cursor: pointer; }
     td .st { color: var(--accent); letter-spacing: 1px; font-size: 11px; }
     /* 闯关成绩：每人一行，各关星级用图标星星；内容超宽时横向滚动 */
     .gate-num { font-size: 12px; color: var(--ink3); }
@@ -159,20 +159,20 @@
     .lv-star { display: inline-flex; align-items: center; gap: 1px; }
     .lv-star em { font-style: normal; font-size: 11px; color: var(--ink3); margin-right: 1px; }
     .lv-star.none { opacity: .5; }
-    .lv-star .dash { color: #B9D4CB; font-size: 11px; }
+    .lv-star .dash { color: #B8CAE4; font-size: 11px; }
     .star-icons { display: inline-flex; align-items: center; gap: 2px; vertical-align: middle; }
     .star-icons svg, .lv-star svg { display: block; }
     .score-table-wrap { overflow-x: auto; overflow-y: hidden; padding-bottom: 6px; scrollbar-width: thin; }
     .score-table-wrap::-webkit-scrollbar { height: 8px; }
-    .score-table-wrap::-webkit-scrollbar-thumb { background: #CDEAE0; border-radius: 4px; }
+    .score-table-wrap::-webkit-scrollbar-thumb { background: #D1E0FA; border-radius: 4px; }
     .score-table-wrap::-webkit-scrollbar-track { background: #F3F9F7; border-radius: 4px; }
     /* 助学知识测评：聚合行 + 展开的逐次明细 */
     .score-toggle {
-        padding: 3px 10px; border: 1px solid #CDEAE0; border-radius: 12px; background: #fff;
+        padding: 3px 10px; border: 1px solid #D1E0FA; border-radius: 12px; background: #fff;
         color: var(--brand-deep); font-size: 12px; cursor: pointer; white-space: nowrap;
     }
     .score-toggle:hover { background: var(--brand-soft); border-color: var(--brand); }
-    .score-detail-row > td { background: #F7FCFA; padding: 0 !important; }
+    .score-detail-row > td { background: #F5F8FE; padding: 0 !important; }
     .score-detail-row { cursor: default; }
     tbody tr.score-detail-row:hover { background: transparent; cursor: default; }
     .score-detail { padding: 10px 14px 12px; }
@@ -186,8 +186,8 @@
     .score-detail-table tbody tr:last-child td { border-bottom: none; }
     tbody .score-detail-table tr:hover { background: transparent; }
     .empty { color: var(--ink3); font-size: 12.5px; padding: 14px 0; }
-    .drawer-mask { position: fixed; inset: 0; background: rgba(40,80,72,.26); z-index: 40; display: flex; justify-content: flex-end; }
-    .drawer { width: 620px; max-width: 92vw; background: #F7FCFA; height: 100%; overflow-y: auto; padding: 18px; }
+    .drawer-mask { position: fixed; inset: 0; background: rgba(17,39,74,.26); z-index: 40; display: flex; justify-content: flex-end; }
+    .drawer { width: 620px; max-width: 92vw; background: #F5F8FE; height: 100%; overflow-y: auto; padding: 18px; }
     .drawer .d-head { display: flex; align-items: center; margin-bottom: 12px; }
     .drawer h3 { font-size: 15px; }
     .drawer .d-head .btn { margin-left: auto; }
@@ -197,7 +197,7 @@
     .attempt .tag.ok { background: var(--brand-soft); color: var(--brand-deep); }
     .attempt .tag.no { background: var(--accent-soft); color: var(--accent); }
     .attempt pre {
-        font-family: Consolas, Monaco, monospace; font-size: 12px; line-height: 1.7; background: #F7FCFA;
+        font-family: Consolas, Monaco, monospace; font-size: 12px; line-height: 1.7; background: #F5F8FE;
         border: 1px solid var(--line); border-radius: 6px; padding: 8px; white-space: pre-wrap; word-break: break-all;
         color: var(--ink2); margin: 5px 0;
     }
@@ -211,13 +211,13 @@
     /* 思政素材库 */
     .eth-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
     .eth-tools select {
-        padding: 8px 10px; font: inherit; font-size: 12.5px; border: 1px solid #D5EDE4;
-        border-radius: 8px; background: #F7FCFA; outline: none;
+        padding: 8px 10px; font: inherit; font-size: 12.5px; border: 1px solid #D8E6FC;
+        border-radius: 8px; background: #F5F8FE; outline: none;
     }
     .eth-tools select:focus { border-color: var(--brand); background: #fff; }
     .eth-badge { display: inline-block; padding: 2px 9px; border-radius: 9px; font-size: 11px; }
     .eth-badge.on { background: var(--brand-soft); color: var(--brand-deep); }
-    .eth-badge.off { background: #EEF5F2; color: var(--ink3); }
+    .eth-badge.off { background: #EDF3FC; color: var(--ink3); }
     .eth-link {
         background: none; border: none; padding: 0; margin-right: 10px; font: inherit;
         font-size: 12px; color: var(--brand-deep); cursor: pointer; text-decoration: underline;
@@ -226,7 +226,7 @@
     .eth-grade-row { margin-top: 4px; font-size: 12px; color: var(--ink3); }
     .eth-grade-input {
         width: 56px; padding: 2px 6px; font: inherit; font-size: 12px;
-        border: 1px solid #D5EDE4; border-radius: 6px; background: #F7FCFA; color: var(--ink);
+        border: 1px solid #D8E6FC; border-radius: 6px; background: #F5F8FE; color: var(--ink);
     }
     .drawer.wide { width: 780px; }
     .field.full { flex: 1 1 100%; }
@@ -235,7 +235,7 @@
     .field textarea {
         display: block; width: 80%; margin: 0 auto;
         padding: 8px 10px; font: inherit; font-size: 12.5px; line-height: 1.8;
-        border: 1px solid #D5EDE4; border-radius: 8px; background: #F7FCFA;
+        border: 1px solid #D8E6FC; border-radius: 8px; background: #F5F8FE;
         outline: none; resize: vertical; min-height: 110px;
         box-sizing: border-box;
     }
@@ -243,8 +243,8 @@
     /* 粘贴报道原文的输入框：占父容器 80% 并居中 */
     #efRaw { width: 80%; margin: 0 auto; display: block; box-sizing: border-box; }
     .field select {
-        padding: 8px 10px; font: inherit; font-size: 12.5px; border: 1px solid #D5EDE4;
-        border-radius: 8px; background: #F7FCFA; outline: none;
+        padding: 8px 10px; font: inherit; font-size: 12.5px; border: 1px solid #D8E6FC;
+        border-radius: 8px; background: #F5F8FE; outline: none;
     }
     .field select:disabled { opacity: .6; }
     .btn:disabled { opacity: .5; cursor: default; }
@@ -255,7 +255,7 @@
     .ai-head { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
     .ai-avatar {
         width: 38px; height: 38px; border-radius: 50%; object-fit: cover; flex: none;
-        background: #EEF7F4; box-shadow: 0 2px 8px rgba(63,120,110,.18);
+        background: #EEF4FD; box-shadow: 0 2px 8px rgba(16,35,60,.18);
     }
     .ai-head h3, .ai-head h4 { margin: 0; }
     .mt-soft h4 { font-size: 12.5px; margin-bottom: 10px; }
@@ -273,14 +273,14 @@
     .nav { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
     .nav a {
         padding: 8px 15px; border-radius: 9px; background: #fff; color: var(--ink2);
-        font-size: 12.5px; text-decoration: none; box-shadow: 0 4px 14px rgba(63,120,110,.08);
+        font-size: 12.5px; text-decoration: none; box-shadow: 0 4px 14px rgba(16,35,60,.08);
     }
-    .nav a:hover { background: #F0F9F5; }
+    .nav a:hover { background: #EEF4FE; }
     .nav a.on { background: var(--brand); color: #fff; font-weight: 700; }
     .tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
     .tools select, .tools input {
         padding: 7px 10px; font: inherit; font-size: 12.5px;
-        border: 1px solid #D5EDE4; border-radius: 8px; background: #F7FCFA; outline: none;
+        border: 1px solid #D8E6FC; border-radius: 8px; background: #F5F8FE; outline: none;
     }
     .tools input { width: 180px; }
     .tabs { display: flex; gap: 6px; }
@@ -300,14 +300,14 @@
     .pager button:disabled { opacity: .45; cursor: default; }
     .cls-input {
         width: 140px; padding: 5px 8px; font: inherit; font-size: 12px;
-        border: 1px solid #D5EDE4; border-radius: 7px; background: #fff;
+        border: 1px solid #D8E6FC; border-radius: 7px; background: #fff;
     }
     .txt-cell { white-space: normal; min-width: 260px; line-height: 1.6; color: var(--ink2); }
     /* ===== 思政素材库两个入口 ===== */
     .entry-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
     .entry-card { display: flex; gap: 12px; align-items: center; padding: 14px 16px; border-radius: 11px;
-        border: 1px dashed #D5EDE4; background: #FBFEFD; cursor: pointer; transition: .15s; }
-    .entry-card:hover { border-color: var(--brand); background: #F0F9F5; }
+        border: 1px dashed #D8E6FC; background: #FBFDFF; cursor: pointer; transition: .15s; }
+    .entry-card:hover { border-color: var(--brand); background: #EEF4FE; }
     .entry-card.ai { border-color: #F0D9D6; background: #FFFCFB; }
     .entry-card.ai:hover { border-color: #C9705B; background: #FFF6F3; }
     .entry-card .ec-icon { width: 38px; height: 38px; border-radius: 10px; display: flex; flex-shrink: 0;
@@ -317,15 +317,15 @@
     .entry-card p { font-size: 11.5px; color: var(--ink3); line-height: 1.5; }
     .entry-card .ec-go { margin-left: auto; font-size: 12px; color: var(--brand-deep); white-space: nowrap; }
     .entry-card.ai .ec-go { color: #B85E4A; }
-    .src-tag { font-size: 11px; padding: 2px 7px; border-radius: 8px; background: #EEF5F2; color: var(--ink2); }
+    .src-tag { font-size: 11px; padding: 2px 7px; border-radius: 8px; background: #EDF3FC; color: var(--ink2); }
     .src-tag.ai { background: #FBE9E5; color: #A9523F; }
     /* ===== 概览图表 ===== */
     .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); gap: 10px; margin-bottom: 16px; }
-    .stat-card { background: #F7FCFA; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+    .stat-card { background: #F5F8FE; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
     .stat-card b { display: block; font-size: 22px; color: var(--brand-deep); line-height: 1.2; }
     .stat-card span { font-size: 11.5px; color: var(--ink3); }
     .chart-row { display: flex; gap: 14px; flex-wrap: wrap; }
-    .chart-card { flex: 1 1 320px; background: #F7FCFA; border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px 12px; }
+    .chart-card { flex: 1 1 320px; background: #F5F8FE; border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px 12px; }
     .chart-card h4 { font-size: 12.5px; color: var(--ink2); margin-bottom: 14px; }
     .bar-chart { display: flex; align-items: flex-end; gap: 12px; height: 170px; padding-top: 8px; }
     .bar-item { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; }
@@ -337,27 +337,27 @@
         transition: height .3s;
     }
     .bar-label { font-size: 11px; color: var(--ink3); margin-top: 6px; }
-    .stack-bar { display: flex; height: 26px; border-radius: 13px; overflow: hidden; background: #EEF5F2; }
+    .stack-bar { display: flex; height: 26px; border-radius: 13px; overflow: hidden; background: #EDF3FC; }
     .stack-bar i { display: block; height: 100%; transition: width .3s; }
     .stack-legend { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; font-size: 12px; }
     .stack-legend div { display: flex; align-items: center; gap: 8px; color: var(--ink2); }
     .stack-legend em { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
     .stack-legend u { margin-left: auto; text-decoration: none; color: var(--ink3); }
     .cls-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
-    .cls-card { background: #F7FCFA; border: 1px solid var(--line); border-radius: 10px; padding: 13px 15px; }
+    .cls-card { background: #F5F8FE; border: 1px solid var(--line); border-radius: 10px; padding: 13px 15px; }
     .cls-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 11px; }
     .cls-head b { font-size: 13px; color: var(--ink); }
     .cls-head span { margin-left: auto; font-size: 11.5px; color: var(--ink3); }
     .mini { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 11.5px; color: var(--ink3); }
     .mini > span { width: 68px; flex: none; }
-    .mini-track { flex: 1; height: 8px; background: #E7F3EF; border-radius: 4px; overflow: hidden; }
+    .mini-track { flex: 1; height: 8px; background: #EAF1FC; border-radius: 4px; overflow: hidden; }
     .mini-track i { display: block; height: 100%; border-radius: 4px; transition: width .3s; }
     .mini > b { width: 52px; text-align: right; color: var(--ink2); font-weight: 600; }
     /* 使用数据页：功能热度条形 */
     .feat-row { display: flex; align-items: center; gap: 10px; padding: 7px 0; }
-    .feat-row + .feat-row { border-top: 1px solid #EEF5F2; }
+    .feat-row + .feat-row { border-top: 1px solid #EDF3FC; }
     .feat-name { flex: none; width: 88px; font-size: 12.5px; color: var(--ink2); }
-    .feat-track { flex: 1; height: 14px; background: #E7F3EF; border-radius: 7px; overflow: hidden; }
+    .feat-track { flex: 1; height: 14px; background: #EAF1FC; border-radius: 7px; overflow: hidden; }
     .feat-fill { display: block; height: 100%; border-radius: 7px; background: linear-gradient(90deg, #57A99A, var(--brand)); transition: width .3s; }
     .feat-num { flex: none; width: 56px; text-align: right; font-size: 13px; color: var(--brand-deep); }
     .feat-sub { flex: none; width: 64px; font-size: 11px; color: var(--ink3); text-align: right; }
@@ -440,12 +440,12 @@
 @keyframes askFade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes askIn { from { opacity: 0; transform: translateY(8px) scale(.97); } to { opacity: 1; transform: none; } }
 </style>
-  <script type="module" crossorigin src="/assets/teacher-D91m_0xf.js"></script>
+  <script type="module" crossorigin src="/assets/teacher-BFd522SJ.js"></script>
   <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-B5Qt9EMX.js">
   <link rel="modulepreload" crossorigin href="/assets/survey-schema-CEQnzD_z.js">
   <link rel="modulepreload" crossorigin href="/assets/fab-drag-DYyxxy4e.js">
   <link rel="modulepreload" crossorigin href="/assets/page-coach-Cc2vcB9O.js">
-  <link rel="stylesheet" crossorigin href="/assets/main-Cbl5JmPh.css">
+  <link rel="stylesheet" crossorigin href="/assets/main-ByNlrwl2.css">
 </head>
 <body>
 
@@ -647,7 +647,7 @@
             <tbody id="usageSceneTbody"></tbody>
         </table>
         <div class="empty" id="usageSceneEmpty" style="display:none">筛选范围内还没有对话数据</div>
-        <div id="usageSectionAgg" style="margin:8px 2px 0;color:#93A8A3;font-size:12px;"></div>
+        <div id="usageSectionAgg" style="margin:8px 2px 0;color:#7A8BA8;font-size:12px;"></div>
     </div>
 
     <div class="block" data-view="usage" style="display:none;">
@@ -674,7 +674,7 @@
             <button class="btn ghost" id="pilotQuery">查询</button>
             <span class="msg-line" id="pilotMsg" style="margin:0;"></span>
         </div>
-        <div id="pilotMeta" style="font-size:12px;color:#93A8A3;margin:2px 2px 4px;"></div>
+        <div id="pilotMeta" style="font-size:12px;color:#7A8BA8;margin:2px 2px 4px;"></div>
         <div style="font-size:11.5px;color:#9BAAA6;margin:0 2px 12px;">图例说明：W1–W4 = 试点第 1–4 周；横轴每周同时标注公历日期区间。</div>
         <div class="chart-row">
             <div class="chart-card" style="flex:1 1 480px;">
@@ -754,12 +754,12 @@
             <input id="stuQ" placeholder="搜索姓名或学号" />
             <button class="btn ghost" id="stuSearch">查询</button>
             <button class="btn" id="stuDelBtn" style="display:none;background:#C9705B;border-color:#B85E4A;color:#fff;">移出选中</button>
-            <button class="btn" id="stuRestoreBtn" style="display:none;background:#4FA99B;border-color:#3F6A5E;color:#fff;">恢复选中</button>
+            <button class="btn" id="stuRestoreBtn" style="display:none;background:#2563EB;border-color:#3F6A5E;color:#fff;">恢复选中</button>
             <button class="btn" id="stuResetPwdBtn" title="把所有尚未重置密码的在读学生改为随机密码（库里只存哈希），并导出新密码文件" style="background:#B8863B;border-color:#A6762F;color:#fff;">一键重置密码</button>
             <span class="msg-line" id="stuMsg" style="margin:0;"></span>
         </div>
         <div class="tools" style="align-items:flex-start;">
-            <textarea id="stuAddText" placeholder="名单制登录：只有名单里的学生才能登录，登录用学号+密码。每行一个，格式：学号,姓名,班级（班级可省略）。新加入的学生需点「一键重置密码」生成随机密码后分发" style="flex:1;min-width:320px;height:62px;padding:8px 10px;border:1px solid #D6EDE4;border-radius:6px;font-size:13px;font-family:inherit;"></textarea>
+            <textarea id="stuAddText" placeholder="名单制登录：只有名单里的学生才能登录，登录用学号+密码。每行一个，格式：学号,姓名,班级（班级可省略）。新加入的学生需点「一键重置密码」生成随机密码后分发" style="flex:1;min-width:320px;height:62px;padding:8px 10px;border:1px solid #D8E6FC;border-radius:6px;font-size:13px;font-family:inherit;"></textarea>
             <button class="btn" id="stuAddBtn">添加名单</button>
         </div>
         <div id="stuResetPanel" style="display:none;margin:10px 0 14px;padding:12px 14px;border:1px solid #EADFC4;background:#FFFBF0;border-radius:8px;">
@@ -768,7 +768,7 @@
                 <button class="btn ghost" id="stuResetExport" style="font-size:12px;">导出 CSV</button>
                 <button class="btn ghost" id="stuResetClose" style="font-size:12px;">关闭</button>
             </div>
-            <p style="font-size:12px;color:#93A8A3;margin:0 0 8px;">新密码只在本次显示，请先导出保存再分发给学生。</p>
+            <p style="font-size:12px;color:#7A8BA8;margin:0 0 8px;">新密码只在本次显示，请先导出保存再分发给学生。</p>
             <div style="max-height:300px;overflow:auto;">
                 <table>
                     <thead><tr><th style="width:130px">学号</th><th style="width:100px">姓名</th><th>班级</th><th style="width:110px">新密码</th></tr></thead>
@@ -816,10 +816,10 @@
         <h2>安全日志 <span class="sub">学生登录/注册、教师端登录、问卷提交等关键请求的 IP、设备与来源页；按 IP 聚合追溯异常访问</span></h2>
         <div class="tools" style="flex-wrap:wrap;gap:8px;">
             <select id="secEvent"><option value="">全部事件</option></select>
-            <input id="secIp" placeholder="按 IP 筛选（支持片段）" style="padding:6px 10px;border:1px solid #D6EDE4;border-radius:6px;font-size:13px;width:180px;" />
-            <input type="date" id="secFrom" style="padding:6px 8px;border:1px solid #D6EDE4;border-radius:6px;font-size:13px;" />
-            <span style="color:#93A8A3;font-size:13px;">至</span>
-            <input type="date" id="secTo" style="padding:6px 8px;border:1px solid #D6EDE4;border-radius:6px;font-size:13px;" />
+            <input id="secIp" placeholder="按 IP 筛选（支持片段）" style="padding:6px 10px;border:1px solid #D8E6FC;border-radius:6px;font-size:13px;width:180px;" />
+            <input type="date" id="secFrom" style="padding:6px 8px;border:1px solid #D8E6FC;border-radius:6px;font-size:13px;" />
+            <span style="color:#7A8BA8;font-size:13px;">至</span>
+            <input type="date" id="secTo" style="padding:6px 8px;border:1px solid #D8E6FC;border-radius:6px;font-size:13px;" />
             <button class="btn ghost" id="secSearch">查询</button>
             <button class="btn ghost" id="secClear">清除筛选</button>
             <span class="msg-line" id="secMsg" style="margin:0;"></span>
@@ -855,12 +855,12 @@
             <!-- 思政测评：思政元素下拉 -->
             <select id="scoreSection" style="display:none;"><option value="">全部思政元素</option></select>
             <!-- 通用：学号/姓名搜索 -->
-            <input type="text" id="scoreStuKeyword" placeholder="学号/姓名搜索" style="padding:6px 10px;border:1px solid #D6EDE4;border-radius:6px;font-size:13px;width:140px;" />
+            <input type="text" id="scoreStuKeyword" placeholder="学号/姓名搜索" style="padding:6px 10px;border:1px solid #D8E6FC;border-radius:6px;font-size:13px;width:140px;" />
             <!-- 通用：时间范围 -->
-            <input type="date" id="scoreFrom" title="起始日期" style="padding:6px 8px;border:1px solid #D6EDE4;border-radius:6px;font-size:13px;" />
-            <span style="color:#93A8A3;font-size:13px;">至</span>
-            <input type="date" id="scoreTo" title="结束日期" style="padding:6px 8px;border:1px solid #D6EDE4;border-radius:6px;font-size:13px;" />
-            <button id="scoreFilterClear" style="padding:6px 12px;border:1px solid #D6EDE4;border-radius:6px;background:#fff;cursor:pointer;font-size:13px;color:#556866;">清除筛选</button>
+            <input type="date" id="scoreFrom" title="起始日期" style="padding:6px 8px;border:1px solid #D8E6FC;border-radius:6px;font-size:13px;" />
+            <span style="color:#7A8BA8;font-size:13px;">至</span>
+            <input type="date" id="scoreTo" title="结束日期" style="padding:6px 8px;border:1px solid #D8E6FC;border-radius:6px;font-size:13px;" />
+            <button id="scoreFilterClear" style="padding:6px 12px;border:1px solid #D8E6FC;border-radius:6px;background:#fff;cursor:pointer;font-size:13px;color:#3A5074;">清除筛选</button>
             <div class="tabs" style="margin-left:auto;">
                 <button data-tab="quiz" class="on">助学知识测评</button>
                 <button data-tab="attempt">助训编码闯关测评</button>
@@ -884,7 +884,7 @@
             <span class="msg-line" id="evalMsg" style="margin:0;"></span>
         </div>
         <div class="stat-grid" id="evalStats"></div>
-        <div id="evalWeightNote" style="font-size:12px;color:#667A77;line-height:1.9;margin:8px 0 12px;"></div>
+        <div id="evalWeightNote" style="font-size:12px;color:#556B90;line-height:1.9;margin:8px 0 12px;"></div>
         <div class="score-table-wrap">
             <table>
                 <thead>

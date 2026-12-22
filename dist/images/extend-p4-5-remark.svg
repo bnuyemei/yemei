@@ -1,40 +1,40 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" font-family="Microsoft YaHei, PingFang SC, sans-serif">
   <defs>
     <linearGradient id="bg45" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#EEF7F4"/>
-      <stop offset="100%" stop-color="#F7FCFA"/>
+      <stop offset="0%" stop-color="#EEF4FD"/>
+      <stop offset="100%" stop-color="#F5F8FE"/>
     </linearGradient>
     <filter id="sh45" x="-10%" y="-10%" width="120%" height="130%">
-      <feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="#3E8F83" flood-opacity="0.12"/>
+      <feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="#1D4ED8" flood-opacity="0.12"/>
     </filter>
   </defs>
   <rect width="640" height="400" rx="18" fill="url(#bg45)"/>
-  <text x="320" y="42" text-anchor="middle" font-size="19" font-weight="700" fill="#2F4F49">📦 驿站投递备注卡</text>
-  <text x="320" y="66" text-anchor="middle" font-size="12" fill="#647875">两件待派件，各自写投递备注，下方生成投递通知</text>
+  <text x="320" y="42" text-anchor="middle" font-size="19" font-weight="700" fill="#162B4A">📦 驿站投递备注卡</text>
+  <text x="320" y="66" text-anchor="middle" font-size="12" fill="#51678C">两件待派件，各自写投递备注，下方生成投递通知</text>
   <!-- 统计 -->
   <g filter="url(#sh45)">
-    <rect x="110" y="84" width="420" height="40" rx="10" fill="#FFFFFF" stroke="#DFEDE8"/>
+    <rect x="110" y="84" width="420" height="40" rx="10" fill="#FFFFFF" stroke="#E3EAF6"/>
   </g>
-  <text x="130" y="109" font-size="12.5" fill="#647875">已填写投递备注</text>
-  <text x="506" y="109" text-anchor="end" font-size="13" font-weight="700" fill="#3E8F83">2 / 2 件</text>
+  <text x="130" y="109" font-size="12.5" fill="#51678C">已填写投递备注</text>
+  <text x="506" y="109" text-anchor="end" font-size="13" font-weight="700" fill="#1D4ED8">2 / 2 件</text>
   <!-- 卡片1 -->
   <g filter="url(#sh45)">
     <rect x="110" y="138" width="420" height="112" rx="12" fill="#FFFFFF" stroke="#CFE8E0"/>
   </g>
-  <text x="130" y="164" font-size="11.5" fill="#93A8A3">运单号 PK20261218001</text>
-  <text x="130" y="186" font-size="14" font-weight="700" fill="#3F4A4A">收件人 张明</text>
-  <text x="130" y="206" font-size="11.5" fill="#647875">存放位置：3 号货架</text>
+  <text x="130" y="164" font-size="11.5" fill="#7A8BA8">运单号 PK20261218001</text>
+  <text x="130" y="186" font-size="14" font-weight="700" fill="#14233C">收件人 张明</text>
+  <text x="130" y="206" font-size="11.5" fill="#51678C">存放位置：3 号货架</text>
   <rect x="230" y="192" width="280" height="30" rx="8" fill="#FFFFFF" stroke="#6ED0AA"/>
-  <text x="242" y="212" font-size="12" fill="#2F4F49">投递备注：已放 3 号货架</text>
-  <text x="130" y="238" font-size="11.5" fill="#3E8F83">投递通知：张明的包裹备注「已放 3 号货架」</text>
+  <text x="242" y="212" font-size="12" fill="#162B4A">投递备注：已放 3 号货架</text>
+  <text x="130" y="238" font-size="11.5" fill="#1D4ED8">投递通知：张明的包裹备注「已放 3 号货架」</text>
   <!-- 卡片2 -->
   <g filter="url(#sh45)">
     <rect x="110" y="264" width="420" height="112" rx="12" fill="#FFFFFF" stroke="#CFE8E0"/>
   </g>
-  <text x="130" y="290" font-size="11.5" fill="#93A8A3">运单号 PK20261218002</text>
-  <text x="130" y="312" font-size="14" font-weight="700" fill="#3F4A4A">收件人 李娜</text>
-  <text x="130" y="332" font-size="11.5" fill="#647875">存放位置：5 号货架</text>
+  <text x="130" y="290" font-size="11.5" fill="#7A8BA8">运单号 PK20261218002</text>
+  <text x="130" y="312" font-size="14" font-weight="700" fill="#14233C">收件人 李娜</text>
+  <text x="130" y="332" font-size="11.5" fill="#51678C">存放位置：5 号货架</text>
   <rect x="230" y="318" width="280" height="30" rx="8" fill="#FFFFFF" stroke="#6ED0AA"/>
-  <text x="242" y="338" font-size="12" fill="#2F4F49">投递备注：电话不通，暂存驿站</text>
-  <text x="130" y="364" font-size="11.5" fill="#3E8F83">投递通知：李娜的包裹备注「电话不通，暂存驿站」</text>
+  <text x="242" y="338" font-size="12" fill="#162B4A">投递备注：电话不通，暂存驿站</text>
+  <text x="130" y="364" font-size="11.5" fill="#1D4ED8">投递通知：李娜的包裹备注「电话不通，暂存驿站」</text>
 </svg>

@@ -1,25 +1,25 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="560" height="340" viewBox="0 0 560 340" font-family="Microsoft YaHei, PingFang SC, sans-serif">
   <defs>
     <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#EEF7F4"/>
-      <stop offset="100%" stop-color="#FBFEFD"/>
+      <stop offset="0%" stop-color="#EEF4FD"/>
+      <stop offset="100%" stop-color="#FBFDFF"/>
     </linearGradient>
     <filter id="sh2" x="-8%" y="-8%" width="116%" height="126%">
-      <feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#2F8578" flood-opacity="0.14"/>
+      <feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#1A46C4" flood-opacity="0.14"/>
     </filter>
   </defs>
   <rect width="560" height="340" rx="16" fill="url(#bg2)"/>
-  <rect x="24" y="18" width="512" height="132" rx="14" fill="#FFFFFF" stroke="#BCE5D4" filter="url(#sh2)"/>
-  <text x="48" y="52" font-size="16" font-weight="700" fill="#2F8578">父组件 · 寄件页面</text>
-  <text x="48" y="96" font-size="14.5" fill="#586B68">面单备注：</text>
-  <rect x="152" y="72" width="110" height="36" rx="8" fill="#E3F6ED" stroke="#A5DDC8"/>
-  <text x="164" y="96" font-size="15" font-weight="700" fill="#1F5C55">放快递柜</text>
-  <rect x="282" y="72" width="220" height="36" rx="8" fill="#E3F6ED" stroke="#A5DDC8"/>
-  <text x="296" y="96" font-size="13.5" font-weight="700" fill="#1F5C55">✓ 套用：放快递柜</text>
+  <rect x="24" y="18" width="512" height="132" rx="14" fill="#FFFFFF" stroke="#C2DAF9" filter="url(#sh2)"/>
+  <text x="48" y="52" font-size="16" font-weight="700" fill="#1A46C4">父组件 · 寄件页面</text>
+  <text x="48" y="96" font-size="14.5" fill="#3D5378">面单备注：</text>
+  <rect x="152" y="72" width="110" height="36" rx="8" fill="#E3F6ED" stroke="#ABD8F8"/>
+  <text x="164" y="96" font-size="15" font-weight="700" fill="#142B52">放快递柜</text>
+  <rect x="282" y="72" width="220" height="36" rx="8" fill="#E3F6ED" stroke="#ABD8F8"/>
+  <text x="296" y="96" font-size="13.5" font-weight="700" fill="#142B52">✓ 套用：放快递柜</text>
   <text x="48" y="126" font-size="12.5" fill="#62BFAE">父组件改了 remark → 面单预览同步</text>
-  <rect x="24" y="162" width="512" height="136" rx="14" fill="#FFFFFF" stroke="#BCE5D4" filter="url(#sh2)"/>
-  <text x="48" y="196" font-size="16" font-weight="700" fill="#2F8578">子组件 · 备注输入框</text>
-  <text x="48" y="242" font-size="14.5" fill="#586B68">备注</text>
+  <rect x="24" y="162" width="512" height="136" rx="14" fill="#FFFFFF" stroke="#C2DAF9" filter="url(#sh2)"/>
+  <text x="48" y="196" font-size="16" font-weight="700" fill="#1A46C4">子组件 · 备注输入框</text>
+  <text x="48" y="242" font-size="14.5" fill="#3D5378">备注</text>
   <rect x="106" y="214" width="410" height="40" rx="8" fill="#FFFFFF" stroke="#7ACFC0" stroke-width="1.4"/>
   <text x="122" y="240" font-size="14" fill="#234E47">放快递柜</text>
   <text x="48" y="278" font-size="12.5" fill="#62BFAE">✓ 输入框也跟着变成「放快递柜」——父→子也通了</text>
