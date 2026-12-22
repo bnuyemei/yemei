@@ -35,22 +35,22 @@ function fmt(s) {
     return t.replace(/\n/g, '<br>');
 }
 
-/* 三个业务弹窗：同一个外壳 base-modal，内容区装的东西完全不同 */
+/* 三个快递业务弹窗：同一个外壳 base-modal，内容区装的东西完全不同 */
 const MODALS = {
-    delete: {
-        key: 'delete', label: '删除订单', desc: '确认类 · 提示 + 两个按钮', title: '确认删除',
-        body: '<p class="msg">确定要删除这条订单吗？删除后无法恢复。</p>\n<div class="actions"><button class="btn ghost" @click="open = false">取消</button><button class="btn danger" @click="open = false">删除</button></div>'
+    cancel: {
+        key: 'cancel', label: '取消寄件', desc: '确认类 · 提示 + 两个按钮', title: '取消寄件',
+        body: '<p class="msg">确定要取消这个寄件订单吗？取消后需要重新下单。</p>\n<div class="actions"><button class="btn ghost" @click="open = false">再想想</button><button class="btn danger" @click="open = false">取消寄件</button></div>'
     },
-    login: {
-        key: 'login', label: '账号登录', desc: '表单类 · 输入框 + 按钮', title: '账号登录',
-        body: '<div class="field"><label>账号</label><input class="input" placeholder="请输入账号" /></div>\n<div class="field"><label>密码</label><input class="input" type="password" placeholder="请输入密码" /></div>\n<div class="actions"><button class="btn primary" @click="open = false">登录</button></div>'
+    edit: {
+        key: 'edit', label: '修改收件信息', desc: '表单类 · 输入框 + 按钮', title: '修改收件信息',
+        body: '<div class="field"><label>收件人</label><input class="input" placeholder="请输入收件人姓名" /></div>\n<div class="field"><label>手机号</label><input class="input" placeholder="请输入手机号" /></div>\n<div class="actions"><button class="btn primary" @click="open = false">保存</button></div>'
     },
     notice: {
-        key: 'notice', label: '课程通知', desc: '通知类 · 正文 + 知道了', title: '课程通知',
-        body: '<p class="msg">期末作业提交截止时间调整为本周五 18:00，请按时提交。</p>\n<div class="actions"><button class="btn primary" @click="open = false">知道了</button></div>'
+        key: 'notice', label: '超重提醒', desc: '通知类 · 正文 + 知道了', title: '超重提醒',
+        body: '<p class="msg">包裹称重 5.2kg，超出首重 1kg，需要补收运费 12 元。</p>\n<div class="actions"><button class="btn primary" @click="open = false">知道了</button></div>'
     }
 };
-const MODAL_ORDER = ['delete', 'login', 'notice'];
+const MODAL_ORDER = ['cancel', 'edit', 'notice'];
 
 function previewStyle() {
     return [
@@ -73,7 +73,7 @@ function previewStyle() {
         '.modal-body{padding:14px 16px}',
         '.msg{margin:3px 0;font-size:13px;color:#3F4A4A;line-height:1.7}',
         '.field{display:flex;align-items:center;gap:8px;margin:8px 0}',
-        '.field label{font-size:12px;color:#6B807B;width:38px;flex:0 0 auto}',
+        '.field label{font-size:12px;color:#6B807B;width:48px;flex:0 0 auto}',
         '.input{flex:1;padding:7px 9px;border:1px solid #CFE3DD;border-radius:8px;font:inherit;font-size:12px;outline:none}',
         '.actions{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}',
         '.btn{padding:5px 13px;border:1px solid #CFE3DD;border-radius:8px;font:inherit;font-size:12px;background:#F5FAF8;color:#3E8F83;cursor:pointer}',
@@ -114,9 +114,9 @@ function buildPreview(key) {
         '<style>' + previewStyle() + '</style></head><body>',
         '<div id="app">',
         '  <div class="page">',
-        '    <div class="page-head"><span class="page-title">订单管理</span><span class="page-sub">模拟业务页面</span></div>',
-        '    <div class="row"><span>运单 YD20260612001</span><b>待寄出</b></div>',
-        '    <div class="row"><span>运单 YD20260612002</span><b>运输中</b></div>',
+        '    <div class="page-head"><span class="page-title">快递工作台</span><span class="page-sub">模拟业务页面</span></div>',
+        '    <div class="row"><span>运单 SF20260612001</span><b>待揽收</b></div>',
+        '    <div class="row"><span>运单 SF20260612002</span><b>运输中</b></div>',
         '    <button class="open-btn" v-if="!open" @click="open = true">打开弹窗</button>',
         '  </div>',
         '  <div class="mask" v-if="open" @click.self="open = false">',
@@ -267,13 +267,13 @@ createApp({
             state.previewHtml = buildPlaceholder();
             coachSay('同学你好，我是小智老师。今天先认识一种网页上很常见的界面——**弹窗**。')
                 .then(function () {
-                    return showImage('images/guide-slot-before.svg?v=6', '今天要体验的三种弹窗：确认删除（确认类）、账号登录（表单类）、课程通知（通知类）。');
+                    return showImage('images/guide-slot-before.svg?v=7', '快递业务里的三种弹窗：取消寄件（确认类）、修改收件信息（表单类）、超重提醒（通知类）。');
                 })
                 .then(function () {
-                    return coachSay('在网页上点删除、点登录时，屏幕会突然压暗一层，中间弹出一个白色小窗口，提醒你确认或者让你填信息。这种浮在页面上方、要你先处理它的小窗口，就叫**弹窗**。');
+                    return coachSay('在网页上点取消寄件、改地址时，屏幕会突然压暗一层，中间弹出一个白色小窗口，提醒你确认或者让你填信息。这种浮在页面上方、要你先处理它的小窗口，就叫**弹窗**。');
                 })
                 .then(function () {
-                    return coachSay('右边有三个业务入口，正好对应三种常见类型：确认类、表单类、通知类。你点一个试试，弹窗会从页面上弹出来；点右上角 × 还能把它关掉。三个都点开看看。');
+                    return coachSay('右边有三个快递业务入口，正好对应三种常见类型：确认类、表单类、通知类。你点一个试试，弹窗会从页面上弹出来；点右上角 × 还能把它关掉。三个都点开看看。');
                 })
                 .then(function () {
                     state.exploreReady = true;
@@ -331,9 +331,9 @@ createApp({
             state.viewed.push(d.active);
             if (window.track) window.track.action('guide_view_modal', state.sectionId + ':' + d.active);
             const lines = {
-                delete: '你点开了「删除订单」弹窗：整个页面被压暗，中间浮出一个白色盒子，标题是「确认删除」，里面是一段提示文字和「取消 / 删除」两个按钮。',
-                login: '你点开了「账号登录」弹窗：同样压暗页面、浮出白色盒子，标题换成「账号登录」，里面是账号、密码两个输入框和「登录」按钮。',
-                notice: '你点开了「课程通知」弹窗：白色盒子还是那个样子，里面换成一段通知正文和「知道了」按钮。'
+                cancel: '你点开了「取消寄件」弹窗：整个页面被压暗，中间浮出一个白色盒子，标题是「取消寄件」，里面是一段提示文字和「再想想 / 取消寄件」两个按钮。',
+                edit: '你点开了「修改收件信息」弹窗：同样压暗页面、浮出白色盒子，标题换成「修改收件信息」，里面是收件人、手机号两个输入框和「保存」按钮。',
+                notice: '你点开了「超重提醒」弹窗：白色盒子还是那个样子，里面换成一段超重提醒正文和「知道了」按钮。'
             };
             const line = lines[d.active] || '';
             if (state.viewed.length === 1) coachSay(line + '再点另一个入口，对比一下哪里一样、哪里不一样。');
@@ -344,12 +344,12 @@ createApp({
         function startStage2() {
             state.stage = 2;
             state.step = 2;
-            showImage('images/guide-slot-after.svg?v=6', '弹窗外壳的组成：遮罩 + 白色盒子 + 标题栏 + 关闭按钮 + 内容区 + 底部按钮，内容区放什么由使用弹窗的业务决定。')
+            showImage('images/guide-slot-after.svg?v=7', '弹窗外壳的组成：遮罩 + 白色盒子 + 标题栏 + 关闭按钮 + 内容区 + 底部按钮，内容区放什么由使用弹窗的业务决定。')
                 .then(function () {
                     return coachSay('先看外壳的每一块：**遮罩**是盖在整个页面上的一层半透明黑幕，它把后面的页面压暗，同时挡住点击，让你只能先处理弹窗里的事；**白色盒子**是浮在遮罩正中间的白色卡片；盒子最上面是**标题栏**和右上角的**关闭按钮** ×；下面还有**内容区**和**底部按钮**。');
                 })
                 .then(function () {
-                    return coachSay('三个弹窗的遮罩、白色盒子、标题栏、关闭按钮完全一样，底部按钮的位置也一样。那它们看起来为什么不同？因为**内容区里放的控件不同**：一个是提示文字 +「取消 / 删除」两个按钮，一个是账号、密码两个输入框 +「登录」按钮，一个是通知正文 +「知道了」按钮。');
+                    return coachSay('三个弹窗的遮罩、白色盒子、标题栏、关闭按钮完全一样，底部按钮的位置也一样。那它们看起来为什么不同？因为**内容区里放的控件不同**：一个是提示文字 +「再想想 / 取消寄件」两个按钮，一个是收件人、手机号两个输入框 +「保存」按钮，一个是超重提醒正文 +「知道了」按钮。');
                 })
                 .then(function () {
                     return coachSay('关键在这里：内容区里放的是文字、输入框还是按钮，这些都是**标签元素**。写弹窗外壳的时候，还不知道以后谁来用、要放什么，**必须等到使用这个弹窗组件的时候，由使用方来确定**。');
