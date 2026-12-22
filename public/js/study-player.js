@@ -725,12 +725,12 @@
             if (window.track) window.track.action('study_run', sectionId);
         }
 
-        /* 最终效果预览：还没写完也能先看这一节做出来是什么样 */
+        /* 最终效果预览：还没写完也能先看这一节做出来是什么样（每个技能点都带，传最后一步拿到成品效果） */
         function toggleDemo() {
-            if (!skill || !skill.script.previewDemo || !skill.script.buildDemo) return;
+            if (!skill || !skill.script.buildDemo) return;
             if (study.demoHtml) { study.demoHtml = ''; return; }
             study.previewHtml = '';
-            study.demoHtml = skill.script.buildDemo();
+            study.demoHtml = skill.script.buildDemo(skill.script.steps.length);
             if (window.track) window.track.action('study_demo_preview', sectionId);
         }
 
@@ -759,7 +759,7 @@
             study.runUnlocked = false;
             study.previewHtml = '';
             study.demoHtml = '';
-            study.demoEnabled = !!skill.script.previewDemo;
+            study.demoEnabled = !!skill.script.buildDemo && skill.script.previewDemo !== false;
             study.hlWords = (skill.script.highlights || []).slice();
             buildFlat();
             rebuild();
