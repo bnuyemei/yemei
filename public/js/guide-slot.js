@@ -1,9 +1,10 @@
 /* ==================== 导学 · 组件插槽 · 弹窗内容定制 ====================
- * 纯话术导学（不写代码、不做选择题），右边只保留可点击的弹窗示例。
- * 幕1：先认识弹窗——页面压暗、中间浮出白色小窗口；右边三个业务入口（确认类 / 表单类 / 通知类），
+ * 纯话术导学（不写代码、不做选择题），一句一句播放：默认显示第一句 + 效果图，
+ * 学生点「播放」才出下一句，避免一次性倒出大段文字。
+ * 幕1：先认识弹窗——右边三个快递业务入口（取消寄件 / 修改收件信息 / 超重提醒），
  *      学生点开、关闭，感受三种弹窗的外壳（遮罩、白色盒子、标题栏、关闭按钮）完全一样，只有内容不同。
  * 幕2：拆开外壳讲结构——遮罩（解释：半透明黑幕，压暗页面并挡住点击）+ 白色盒子 + 标题栏 + 关闭按钮 +
- *      内容区 + 底部按钮；内容区里放的是文字、输入框还是按钮这些标签元素，写外壳时定不下来，
+ *      内容区 + 底部按钮；内容区放文字、输入框还是按钮都是标签元素，写外壳时定不下来，
  *      必须等使用这个弹窗组件时才确定；props 只能传数据、传不了一整块标签结构，
  *      所以内容区留一个空位（插槽）由使用方填。具体写法留到助学。
  */
@@ -107,7 +108,7 @@ function buildPlaceholder() {
 }
 
 function buildPreview(key) {
-    const m = MODALS[key] || MODALS.delete;
+    const m = MODALS[key] || MODALS.cancel;
     return [
         '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">',
         '<title>弹窗预览</title>',
@@ -160,6 +161,65 @@ function buildPreview(key) {
     ].join('\n');
 }
 
+/* ==================== 逐句播放脚本：一次只出一句，学生点「播放」出下一句 ==================== */
+const SCRIPT = [
+    {
+        stage: 1,
+        bubbles: [
+            { kind: 'text', text: '同学你好，我是小智老师。今天先认识一种网页上很常见的界面——**弹窗**。' },
+            { kind: 'image', src: 'images/guide-slot-before.svg?v=7', caption: '快递业务里的三种弹窗：取消寄件（确认类）、修改收件信息（表单类）、超重提醒（通知类）。' }
+        ]
+    },
+    {
+        stage: 1,
+        bubbles: [{ kind: 'text', text: '在网页上点取消寄件、改地址时，屏幕会突然压暗一层，中间弹出一个白色小窗口，提醒你确认或者让你填信息。这种浮在页面上方、要你先处理它的小窗口，就叫**弹窗**。' }]
+    },
+    {
+        stage: 1,
+        explores: true,
+        bubbles: [{ kind: 'text', text: '右边有三个快递业务入口，正好对应三种常见类型：确认类、表单类、通知类。点一个试试，弹窗会从页面上弹出来；点右上角 × 还能关掉。' }]
+    },
+    {
+        stage: 1,
+        bubbles: [{ kind: 'text', text: '对比这三个弹窗：把页面压暗的那层黑幕（遮罩）、中间的白色盒子、标题栏、右上角关闭按钮，完全一样；不一样的只有盒子中间装的内容。' }]
+    },
+    {
+        stage: 2,
+        bubbles: [
+            { kind: 'text', text: '三个弹窗的外壳完全一样，装进去的内容各不相同。我们把弹窗外壳拆开看。' },
+            { kind: 'image', src: 'images/guide-slot-after.svg?v=7', caption: '弹窗外壳的组成：遮罩 + 白色盒子 + 标题栏 + 关闭按钮 + 内容区 + 底部按钮，内容区放什么由使用弹窗的业务决定。' }
+        ]
+    },
+    {
+        stage: 2,
+        bubbles: [{ kind: 'text', text: '先看外壳的每一块：**遮罩**是盖在整个页面上的一层半透明黑幕——它把后面的页面压暗，同时挡住点击，让你只能先处理弹窗里的事。' }]
+    },
+    {
+        stage: 2,
+        bubbles: [{ kind: 'text', text: '**白色盒子**是浮在遮罩正中间的白色卡片；盒子最上面是**标题栏**和右上角的**关闭按钮** ×；下面还有**内容区**和**底部按钮**。' }]
+    },
+    {
+        stage: 2,
+        bubbles: [{ kind: 'text', text: '三个弹窗的遮罩、白色盒子、标题栏、关闭按钮完全一样，底部按钮的位置也一样。那它们看起来为什么不同？因为**内容区里放的控件不同**。' }]
+    },
+    {
+        stage: 2,
+        bubbles: [{ kind: 'text', text: '一个是提示文字 +「再想想 / 取消寄件」两个按钮，一个是收件人、手机号两个输入框 +「保存」按钮，一个是超重提醒正文 +「知道了」按钮。' }]
+    },
+    {
+        stage: 2,
+        bubbles: [{ kind: 'text', text: '关键在这里：内容区里放的是文字、输入框还是按钮，这些都是**标签元素**。写弹窗外壳的时候，还不知道以后谁来用、要放什么，**必须等到使用这个弹窗组件的时候，由使用方来确定**。' }]
+    },
+    {
+        stage: 2,
+        bubbles: [{ kind: 'text', text: '前面用组件做运单卡片时，组件模板是同一套，只是 `props` 传进去的运单号、收件人这些**数据不同**；这次内容区里的标签元素本身就不同，`props` 只能传数据，传不了一整块标签结构。' }]
+    },
+    {
+        stage: 2,
+        bubbles: [{ kind: 'text', text: '所以弹窗外壳要在内容区留一个**空位**：外壳只写一次，空位里放什么标签，由使用弹窗的人自己填。这个空位就叫**插槽**。具体写法下一节助学一步一步讲。导学到这里完成。' }]
+    }
+];
+
 createApp({
     setup() {
         const chatBody = ref(null);
@@ -171,11 +231,10 @@ createApp({
             entries: MODAL_ORDER.map(function (k) { return { key: k, label: MODALS[k].label, desc: MODALS[k].desc }; }),
             active: '',
             viewed: [],
+            narrated: [],
             exploreReady: false,
             activeChecked: false,
-            promptedTwo: false,
-            closedHinted: false,
-            stage1Wrapped: false,
+            played: 0,
             messages: [],
             draft: '',
             sending: false,
@@ -185,13 +244,14 @@ createApp({
             seq: 0
         });
 
+        const total = SCRIPT.length;
+
         const workTip = computed(function () {
             if (state.completed) return '导学已完成';
-            if (state.stage === 2) return '看结论';
-            if (!state.exploreReady) return '先听小智介绍';
+            if (!state.exploreReady) return '先听小智介绍，点播放出下一句';
             if (state.viewed.length === 0) return '点一个业务入口，看看弹窗';
             if (state.viewed.length < 3) return '已体验 ' + state.viewed.length + ' / 3，换个入口对比';
-            return '三个都体验过了，点下一步';
+            return '三个都体验过了，继续点播放';
         });
 
         window.__guideCoachContext = function () {
@@ -199,13 +259,13 @@ createApp({
                 page: 'guide-p4-6',
                 step: state.step,
                 stage: state.stage,
+                played: state.played,
+                total: total,
                 active: state.active || 'none',
                 viewed: state.viewed.slice(),
                 completed: state.completed
             };
         };
-
-        let chain = Promise.resolve();
 
         function scrollBottom() {
             nextTick(function () {
@@ -213,160 +273,94 @@ createApp({
             });
         }
 
-        function typeText(text, opts) {
-            return new Promise(function (resolve) {
-                state.messages.push({ id: ++state.seq, role: 'coach', kind: 'text', shown: '', html: '' });
-                const m = state.messages[state.messages.length - 1];
-                const chars = Array.from(String(text));
-                let i = 0;
-                const stepSize = (opts && opts.fast) ? 4 : 2;
-                const delay = (opts && opts.fast) ? 16 : 22;
-                const timer = setInterval(function () {
-                    i += stepSize;
-                    m.shown = chars.slice(0, i).join('');
-                    scrollBottom();
-                    if (i >= chars.length) {
-                        clearInterval(timer);
-                        m.html = fmt(String(text));
-                        m.shown = '';
-                        scrollBottom();
-                        resolve();
-                    }
-                }, delay);
+        function pushLine(text) {
+            state.messages.push({ id: ++state.seq, role: 'coach', kind: 'text', html: fmt(text) });
+            scrollBottom();
+        }
+
+        function pushImage(src, caption) {
+            state.messages.push({
+                id: ++state.seq, role: 'coach', kind: 'image',
+                src: src, caption: caption ? fmt(caption) : ''
             });
+            scrollBottom();
         }
 
-        function coachSay(text, opts) {
-            if (window.track) window.track.dialogue('guide', (opts && opts.origin) || 'preset', state.sectionId);
-            chain = chain.then(function () { return typeText(text, opts); });
-            return chain;
-        }
-
-        function showImage(src, caption) {
-            chain = chain.then(function () {
-                state.messages.push({
-                    id: ++state.seq, role: 'coach', kind: 'image',
-                    src: src, caption: caption ? fmt(caption) : ''
-                });
-                scrollBottom();
+        function renderStep(i) {
+            const step = SCRIPT[i];
+            if (!step) return;
+            state.stage = step.stage;
+            state.step = step.stage;
+            if (step.explores) state.exploreReady = true;
+            if (window.track) window.track.dialogue('guide', 'preset', state.sectionId);
+            step.bubbles.forEach(function (b) {
+                if (b.kind === 'text') pushLine(b.text);
+                else if (b.kind === 'image') pushImage(b.src, b.caption);
             });
-            return chain;
+            if (i === SCRIPT.length - 1) finish();
         }
 
-        function startStage1() {
+        function playNext() {
+            if (!state.student || state.played >= total) return;
+            const i = state.played;
+            state.played = i + 1;
+            renderStep(i);
+            if (window.track) window.track.action('guide_play', state.sectionId + ':' + state.played);
+        }
+
+        function startPlayback() {
             state.stage = 1;
             state.step = 1;
             state.active = '';
             state.viewed = [];
+            state.narrated = [];
             state.exploreReady = false;
             state.activeChecked = false;
-            state.promptedTwo = false;
-            state.closedHinted = false;
-            state.stage1Wrapped = false;
             state.completed = false;
+            state.played = 0;
+            state.messages = [];
             state.previewHtml = buildPlaceholder();
-            coachSay('同学你好，我是小智老师。今天先认识一种网页上很常见的界面——**弹窗**。')
-                .then(function () {
-                    return showImage('images/guide-slot-before.svg?v=7', '快递业务里的三种弹窗：取消寄件（确认类）、修改收件信息（表单类）、超重提醒（通知类）。');
-                })
-                .then(function () {
-                    return coachSay('在网页上点取消寄件、改地址时，屏幕会突然压暗一层，中间弹出一个白色小窗口，提醒你确认或者让你填信息。这种浮在页面上方、要你先处理它的小窗口，就叫**弹窗**。');
-                })
-                .then(function () {
-                    return coachSay('右边有三个快递业务入口，正好对应三种常见类型：确认类、表单类、通知类。你点一个试试，弹窗会从页面上弹出来；点右上角 × 还能把它关掉。三个都点开看看。');
-                })
-                .then(function () {
-                    state.exploreReady = true;
-                    checkExplore();
-                });
+            playNext();
         }
 
         function openModal(key) {
-            if (!state.student || state.stage !== 1 || !state.exploreReady || !MODALS[key]) return;
+            if (!state.student || !state.exploreReady || !MODALS[key]) return;
             state.active = key;
             state.activeChecked = false;
             state.previewHtml = buildPreview(key);
             if (window.track) window.track.action('guide_demo', state.sectionId + ':' + key);
         }
 
-        function checkExplore() {
-            if (state.stage !== 1 || !state.exploreReady) return;
-            const n = state.viewed.length;
-            if (n >= 2 && !state.promptedTwo) {
-                state.promptedTwo = true;
-                coachSay('对比一下你点过的弹窗：把页面压暗的那层黑幕（遮罩）、中间白色盒子、标题栏、右上角关闭按钮，一模一样；不一样的只有盒子中间装的内容。再把剩下的入口也点一下。');
-            }
-            if (n >= 3 && !state.stage1Wrapped) {
-                state.stage1Wrapped = true;
-                coachSay('三个都点过了：外壳完全一样，装进去的内容各不相同。点「下一步」，我们把弹窗外壳拆开看。')
-                    .then(function () {
-                        state.messages.push({ id: ++state.seq, role: 'coach', kind: 'next', used: false });
-                        scrollBottom();
-                    });
-            }
-        }
-
         function onDemoResult(d) {
-            if (state.stage !== 1 || !state.exploreReady) return;
+            if (!state.exploreReady) return;
             if (d.closed) {
-                if (!state.closedHinted) {
-                    state.closedHinted = true;
-                    coachSay('弹窗关掉了：遮罩和白色盒子一起消失，原来的页面又露出来了。想再看一遍，再点上面的入口就行。');
-                }
+                state.active = '';
                 return;
             }
             if (d.active !== state.active || state.activeChecked) return;
             const m = MODALS[d.active];
             if (!m) return;
             if (Number(d.count) !== 1 || Number(d.mask) < 1 || String(d.title || '').indexOf(m.title) === -1) {
-                coachSay('预览里的弹窗没有正常弹出来，稍等片刻再点一次入口试试。');
+                pushLine('预览里的弹窗没有正常弹出来，稍等片刻再点一次入口试试。');
                 return;
             }
             if (Number(d.contentCount) < 1) {
-                coachSay('弹窗内容区是空的，等预览加载完成后再点一次入口。');
+                pushLine('弹窗内容区是空的，等预览加载完成后再点一次入口。');
                 return;
             }
             state.activeChecked = true;
-            if (state.viewed.indexOf(d.active) !== -1) return;
-            state.viewed.push(d.active);
-            if (window.track) window.track.action('guide_view_modal', state.sectionId + ':' + d.active);
+            if (state.viewed.indexOf(d.active) === -1) {
+                state.viewed.push(d.active);
+                if (window.track) window.track.action('guide_view_modal', state.sectionId + ':' + d.active);
+            }
+            if (state.narrated.indexOf(d.active) !== -1) return;
+            state.narrated.push(d.active);
             const lines = {
-                cancel: '你点开了「取消寄件」弹窗：整个页面被压暗，中间浮出一个白色盒子，标题是「取消寄件」，里面是一段提示文字和「再想想 / 取消寄件」两个按钮。',
-                edit: '你点开了「修改收件信息」弹窗：同样压暗页面、浮出白色盒子，标题换成「修改收件信息」，里面是收件人、手机号两个输入框和「保存」按钮。',
-                notice: '你点开了「超重提醒」弹窗：白色盒子还是那个样子，里面换成一段超重提醒正文和「知道了」按钮。'
+                cancel: '你点开了「取消寄件」弹窗：白色盒子里是提示文字和「再想想 / 取消寄件」两个按钮。',
+                edit: '你点开了「修改收件信息」弹窗：白色盒子里是收件人、手机号两个输入框和「保存」按钮。',
+                notice: '你点开了「超重提醒」弹窗：白色盒子里是超重提醒正文和「知道了」按钮。'
             };
-            const line = lines[d.active] || '';
-            if (state.viewed.length === 1) coachSay(line + '再点另一个入口，对比一下哪里一样、哪里不一样。');
-            else coachSay(line);
-            checkExplore();
-        }
-
-        function startStage2() {
-            state.stage = 2;
-            state.step = 2;
-            showImage('images/guide-slot-after.svg?v=7', '弹窗外壳的组成：遮罩 + 白色盒子 + 标题栏 + 关闭按钮 + 内容区 + 底部按钮，内容区放什么由使用弹窗的业务决定。')
-                .then(function () {
-                    return coachSay('先看外壳的每一块：**遮罩**是盖在整个页面上的一层半透明黑幕，它把后面的页面压暗，同时挡住点击，让你只能先处理弹窗里的事；**白色盒子**是浮在遮罩正中间的白色卡片；盒子最上面是**标题栏**和右上角的**关闭按钮** ×；下面还有**内容区**和**底部按钮**。');
-                })
-                .then(function () {
-                    return coachSay('三个弹窗的遮罩、白色盒子、标题栏、关闭按钮完全一样，底部按钮的位置也一样。那它们看起来为什么不同？因为**内容区里放的控件不同**：一个是提示文字 +「再想想 / 取消寄件」两个按钮，一个是收件人、手机号两个输入框 +「保存」按钮，一个是超重提醒正文 +「知道了」按钮。');
-                })
-                .then(function () {
-                    return coachSay('关键在这里：内容区里放的是文字、输入框还是按钮，这些都是**标签元素**。写弹窗外壳的时候，还不知道以后谁来用、要放什么，**必须等到使用这个弹窗组件的时候，由使用方来确定**。');
-                })
-                .then(function () {
-                    return coachSay('前面用组件做运单卡片时，组件模板是同一套，只是 `props` 传进去的运单号、收件人这些**数据不同**；这次内容区里的标签元素本身就不同，`props` 只能传数据，传不了一整块标签结构。');
-                })
-                .then(function () {
-                    return coachSay('所以弹窗外壳要在内容区留一个**空位**：外壳只写一次，空位里放什么标签，由使用弹窗的人自己填。这个空位就叫**插槽**。具体写法下一节助学一步一步讲。导学到这里完成。');
-                })
-                .then(finish);
-        }
-
-        function next(m) {
-            if (!m || m.used || state.completed) return;
-            m.used = true;
-            if (state.stage === 1) startStage2();
+            if (lines[d.active]) pushLine(lines[d.active]);
         }
 
         function finish() {
@@ -374,7 +368,6 @@ createApp({
             state.replaying = false;
             localStorage.setItem(guideDoneKey(state.sectionId), 'done');
             if (window.track) window.track.action('guide_done', state.sectionId);
-            coachSay('导学完成！记住一句话：外壳固定不变的地方只写一次，内容区留个空位（插槽），使用弹窗时再填自己需要的标签。', { fast: true });
         }
 
         async function ask() {
@@ -404,7 +397,8 @@ createApp({
                 reply = '网络好像断了一下，你稍后再问一次。';
             }
             state.sending = false;
-            coachSay(reply, { origin: origin });
+            if (window.track) window.track.dialogue('guide', origin || 'preset', state.sectionId);
+            pushLine(reply);
         }
 
         function goCourse() { location.href = 'course.html'; }
@@ -420,7 +414,7 @@ createApp({
             if (qs.get('restart') === '1') {
                 history.replaceState(null, '', location.pathname + '?section=' + state.sectionId);
             }
-            startStage1();
+            startPlayback();
         }
 
         window.addEventListener('message', function (e) {
@@ -433,8 +427,9 @@ createApp({
         return Object.assign(state, {
             chatBody: chatBody,
             workTip: workTip,
+            total: total,
+            playNext: playNext,
             openModal: openModal,
-            next: next,
             ask: ask,
             goCourse: goCourse,
             goLogin: goLogin

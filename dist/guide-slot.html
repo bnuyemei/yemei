@@ -16,15 +16,18 @@
     .entry-desc { font-size: 11px; color: #93A8A3; line-height: 1.45; }
     .entry-tag { position: absolute; top: 6px; right: 7px; font-size: 10px; line-height: 1; color: #3E8F83; background: #E4F4EF; padding: 2px 5px; border-radius: 8px; }
     .preview { height: 300px; }
-    .next-card { padding: 8px 10px; }
-    .next-card .btn-primary { width: 100%; }
+    .play-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; border-top: 1px solid #E4F0EC; background: #FBFEFD; flex: 0 0 auto; }
+    .play-hint { font-size: 12px; color: #93A8A3; }
+    .play-btn { padding: 6px 18px; border: none; border-radius: 999px; background: #3E8F83; color: #fff; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+    .play-btn:hover:not(:disabled) { background: #2F8578; }
+    .play-btn:disabled { background: #E6EFEC; color: #93A8A3; cursor: not-allowed; }
     .no-code-note {
         font-size: 11.5px; color: #93A8A3; line-height: 1.7; margin-top: 12px;
         padding: 9px 11px; background: #F5FAF8; border-left: 3px solid #3E8F83;
         border-radius: 0 6px 6px 0;
     }
 </style>
-  <script type="module" crossorigin src="/assets/guide-slot-BTicQ7kP.js"></script>
+  <script type="module" crossorigin src="/assets/guide-slot-Du1WJNIo.js"></script>
   <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-B5Qt9EMX.js">
   <link rel="modulepreload" crossorigin href="/assets/track-QNYwSziz.js">
   <link rel="modulepreload" crossorigin href="/assets/fab-drag-DYyxxy4e.js">
@@ -75,10 +78,12 @@
                         <div v-if="m.caption" class="img-caption" v-html="m.caption"></div>
                     </div>
 
-                    <div v-else-if="m.kind === 'next'" class="bubble next-card">
-                        <button class="btn-primary" :disabled="m.used" @click="next(m)">{{ m.used ? '已进入下一步' : '下一步' }}</button>
-                    </div>
                 </div>
+            </div>
+
+            <div class="play-bar">
+                <span class="play-hint">{{ played >= total ? '导学内容已全部播放完' : '一句一句来：点播放，小智说下一句' }}</span>
+                <button class="play-btn" :disabled="!student || played >= total" @click="playNext">▶ 播放</button>
             </div>
 
             <div class="chat-input">
@@ -100,7 +105,7 @@
                 <button v-for="e in entries" :key="e.key"
                     class="entry-btn"
                     :class="{ on: active === e.key, seen: viewed.indexOf(e.key) >= 0 }"
-                    :disabled="!student || stage !== 1 || !exploreReady"
+                    :disabled="!student || !exploreReady"
                     @click="openModal(e.key)">
                     <span class="entry-name">{{ e.label }}</span>
                     <span class="entry-desc">{{ e.desc }}</span>
