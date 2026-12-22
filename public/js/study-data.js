@@ -2518,7 +2518,7 @@ window.STUDY_SECTIONS['p4-6'] = {
                     jsBottom: '</script>'
                 },
                 buildDemo: function () { return buildP46DefaultDemo(); },
-                runAfterStep: 3,
+                runAfterStep: 4,
                 steps: [
                     {
                         title: '子组件模板：弹窗外壳 + 内容区的 <slot>',
@@ -2546,43 +2546,55 @@ window.STUDY_SECTIONS['p4-6'] = {
                             { region: 'js', code: '};', say: '' }
                         ],
                         recap: ['子组件只做两件事：固定外壳 + 留 <slot> 空位', '组件对象只写 template', '下一步写父组件'],
-                        outro: '子组件定义好了。接下来写父组件：先准备提示行和两个按钮函数。'
+                        outro: '子组件定义好了。接下来写父组件：先把架子搭好，注册子组件并挂载。'
                     },
                     {
-                        title: '父组件：提示行、按钮函数、注册子组件并挂载',
-                        intro: '子组件写完再写父组件。先创建父组件应用并准备提示行和按钮函数，接着把子组件全局注册——注册完，父组件模板才能使用 <base-modal> 标签；最后把应用挂载到 #app 容器上，脚本这边就写完了。',
+                        title: '父组件骨架：先注册子组件并挂载',
+                        intro: '父组件的提示行和两个按钮函数，等模板写出来、知道按钮要调谁之后再回来补。这一步先把父组件的架子搭好：留好占位，注册子组件，再挂载应用。',
                         lines: [
                             { region: 'js', code: 'const app = createApp({', say: '现在写父组件。' },
-                            { region: 'js', code: '  setup() {', cls: 'i1', say: '' },
-                            { region: 'js', code: "    const notice = ref('还没有操作');", cls: 'i2', ann: '提示行：告诉用户刚才点了哪个按钮', say: '准备一行提示，记录用户点了什么。' },
-                            { region: 'js', code: '    function cancel() {', cls: 'i2', say: '点「再想想」调用的函数。' },
-                            { region: 'js', code: "      notice.value = '先不取消了';", cls: 'i3', say: '' },
+                            { region: 'js', code: '  setup() {', cls: 'i1', say: '先把 setup 的架子搭起来。' },
+                            { region: 'js', id: 'p46d-notice', code: '    // 提示行：稍后补', cls: 'i2', say: '先占一行：提示行记录按钮点击后的反馈，等模板写完再回来补。' },
+                            { region: 'js', id: 'p46d-cancel', code: '    function cancel() {', cls: 'i2', say: '先搭一个按钮函数的空架子：点「再想想」要做什么，等模板写完再回来填。' },
+                            { region: 'js', id: 'p46d-cancel-body', code: '      // 函数体：稍后补', cls: 'i3', say: '函数体先空着，稍后补。' },
                             { region: 'js', code: '    }', cls: 'i2', say: '' },
-                            { region: 'js', code: '    function confirmCancel() {', cls: 'i2', say: '点「取消寄件」调用的函数。' },
-                            { region: 'js', code: "      notice.value = '已取消寄件';", cls: 'i3', say: '' },
+                            { region: 'js', id: 'p46d-confirm', code: '    function confirmCancel() {', cls: 'i2', say: '再搭一个按钮函数的空架子。' },
+                            { region: 'js', id: 'p46d-confirm-body', code: '      // 函数体：稍后补', cls: 'i3', say: '函数体同样先空着。' },
                             { region: 'js', code: '    }', cls: 'i2', say: '' },
-                            { region: 'js', code: '    return { notice, cancel, confirmCancel };', cls: 'i2', say: '把提示和两个函数交给模板使用。' },
+                            { region: 'js', id: 'p46d-return', code: '    // 交给模板的 return：稍后补', cls: 'i2', say: '最后一行也先占位：要把提示行和两个函数 return 出去，模板才用得到，稍后补。' },
                             { region: 'js', code: '  }', cls: 'i1', say: '' },
                             { region: 'js', code: '});', say: '' },
                             { region: 'js', code: "app.component('base-modal', BaseModal);", say: '先注册子组件：父组件模板才认识 <base-modal> 标签。' },
-                            { region: 'js', code: 'app.mount("#app");', say: '最后挂载到页面上，脚本部分就写完了。' }
+                            { region: 'js', code: 'app.mount("#app");', say: '最后挂载到页面上，脚本这边先写到这里。' }
                         ],
-                        recap: ['notice 记录按钮点击后的反馈', 'cancel / confirmCancel 给弹窗里的两个按钮调用', '先注册 base-modal，再 mount 挂载到 #app 容器'],
-                        outro: '父组件的函数、注册、挂载都写好了。接下来回到父组件模板，在页面里使用已经注册好的 base-modal 标签，把内容写在标签中间。'
+                        recap: ['setup 里先留占位：提示行、两个按钮函数、return 稍后补', '先注册 base-modal，父组件模板才认识这个标签', '再 mount 挂载到 #app 容器'],
+                        outro: '父组件的架子搭好、子组件注册并挂载完成。接下来回到父组件模板，在页面里使用已经注册好的 base-modal 标签，把内容写在标签中间。'
                     },
                     {
                         title: '父组件模板：使用 base-modal 标签写内容',
-                        intro: '脚本已经注册并挂载完成，现在回到父组件模板，在 <div id="app"> 里使用 <base-modal> 标签；直接写在标签中间、没有被 template 包起来的内容，都会填进子组件的默认插槽。',
+                        intro: '脚本方面注册并挂载完成，现在回到父组件模板，在 <div id="app"> 里使用 <base-modal> 标签；直接写在标签中间、没有被 template 包起来的内容，都会填进子组件的默认插槽。',
                         lines: [
                             { region: 'tags', lang: 'html', code: '  <base-modal>', say: '父组件模板使用已经注册好的 base-modal 标签。' },
                             { region: 'tags', lang: 'html', code: '    <p class="msg">确定要取消这个寄件订单吗？取消后需要重新下单。</p>', cls: 'i1', ann: '直接写在标签中间：进默认插槽', say: '提示段落直接写在标签中间，它会填进子组件的 <slot> 空位。' },
                             { region: 'tags', lang: 'html', code: '    <div class="actions">', cls: 'i1', say: '下面放两个按钮。' },
-                            { region: 'tags', lang: 'html', code: '      <button class="btn ghost" @click="cancel">再想想</button>', cls: 'i2', say: '「再想想」按钮调用 cancel。' },
+                            { region: 'tags', lang: 'html', code: '      <button class="btn ghost" @click="cancel">再想想</button>', cls: 'i2', say: '「再想想」按钮调用 cancel——就是刚才在父组件里搭好架子的那个函数。' },
                             { region: 'tags', lang: 'html', code: '      <button class="btn danger" @click="confirmCancel">取消寄件</button>', cls: 'i2', say: '「取消寄件」按钮调用 confirmCancel。' },
                             { region: 'tags', lang: 'html', code: '    </div>', cls: 'i1', say: '' },
                             { region: 'tags', lang: 'html', code: '  </base-modal>', say: '' }
                         ],
-                        recap: ['直接写在组件标签中间的内容 → 默认插槽', '子组件的 <slot> 空位会接住这些内容', '没填内容时显示 slot 里的默认文字「暂无内容」'],
+                        recap: ['直接写在组件标签中间的内容 → 默认插槽', '子组件的 <slot> 空位会接住这些内容', '两个按钮分别调用父组件的 cancel 和 confirmCancel'],
+                        outro: '模板写完了：提示文字和两个按钮都写在标签中间，按钮还分别指向 cancel 和 confirmCancel。最后回到父组件，把刚才占位的提示行、两个函数体和 return 补上。'
+                    },
+                    {
+                        title: '回到父组件：补上提示行、按钮函数和 return',
+                        intro: '模板里的 {{ notice }} 要有数据、「再想想」要调 cancel、「取消寄件」要调 confirmCancel，现在回到父组件占位的几行，把它们补完整。',
+                        lines: [
+                            { revise: 'p46d-notice', code: "    const notice = ref('还没有操作');", ann: '提示行：告诉用户刚才点了哪个按钮', say: '回到第一行占位：准备一行提示，记录用户点了什么。' },
+                            { revise: 'p46d-cancel-body', code: "      notice.value = '先不取消了';", ann: '点「再想想」：把提示改成「先不取消了」', say: '补上 cancel 的函数体：点「再想想」，把提示行改成「先不取消了」。' },
+                            { revise: 'p46d-confirm-body', code: "      notice.value = '已取消寄件';", ann: '点「取消寄件」：把提示改成「已取消寄件」', say: '补上 confirmCancel 的函数体：点「取消寄件」，把提示行改成「已取消寄件」。' },
+                            { revise: 'p46d-return', code: '    return { notice, cancel, confirmCancel };', ann: 'return 出去，模板里的 {{ notice }} 和两个 @click 才找得到', say: '最后补上 return：把提示行和两个函数交给模板，模板里的 {{ notice }} 和两个 @click 才找得到。' }
+                        ],
+                        recap: ['先写模板：提示行用 {{ notice }}，两个按钮用 @click 指向函数', '再回父组件：补上提示行、两个函数体和 return', '没填内容时显示 slot 里的默认文字「暂无内容」'],
                         outro: '点「运行看看」：子组件外壳里的 <slot> 位置，被父组件写的提示文字和两个按钮填上了；点按钮，下面提示行会跟着变。'
                     }
                 ]
