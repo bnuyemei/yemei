@@ -2521,7 +2521,7 @@ window.STUDY_SECTIONS['p4-6'] = {
                 /* 运行看看旁边提供「先看效果」：先看成品效果，再跟着写 */
                 previewDemo: true,
                 /* 台词重点高亮关键词 */
-                highlights: ['默认插槽', '<slot>', 'slot', '<base-modal>', 'base-modal', 'BaseModal', '默认内容', '空位'],
+                highlights: ['默认插槽', '<slot>', 'slot', '<base-modal>', 'base-modal', 'BaseModal', '分发内容', '分发', '默认内容', '空位'],
                 runAfterStep: 4,
                 steps: [
                     {
@@ -2576,17 +2576,17 @@ window.STUDY_SECTIONS['p4-6'] = {
                     },
                     {
                         title: '父组件模板：使用 base-modal 标签写内容',
-                        intro: '脚本方面注册并挂载完成，现在回到父组件模板，在 <div id="app"> 里使用 <base-modal> 标签；直接写在标签中间、没有被 template 包起来的内容，都会填进子组件的默认插槽。',
+                        intro: '脚本方面注册并挂载完成，现在回到父组件模板，在 <div id="app"> 里使用 <base-modal> 标签；父组件写在标签中间、没有被 template 包起来的内容，就是向子组件的插槽分发内容，会被填进子组件的默认插槽。',
                         lines: [
                             { region: 'tags', lang: 'html', code: '  <base-modal>', say: '父组件模板使用刚才注册的 base-modal 标签——它对应的子组件就是前面写的 BaseModal。' },
-                            { region: 'tags', lang: 'html', code: '    <p class="msg">确定要取消这个寄件订单吗？取消后需要重新下单。</p>', cls: 'i1', ann: '直接写在标签中间：进默认插槽', say: '提示段落直接写在标签中间，它会填进子组件的 <slot> 空位。' },
+                            { region: 'tags', lang: 'html', code: '    <p class="msg">确定要取消这个寄件订单吗？取消后需要重新下单。</p>', cls: 'i1', ann: '父组件向插槽分发内容：提示段落写在标签中间 → 进默认插槽', say: '先说明这个动作：父组件在子组件标签中间写内容，就是在向子组件的插槽分发内容。提示段落直接写在标签中间，它会被分发进子组件的 <slot> 空位。' },
                             { region: 'tags', lang: 'html', code: '    <div class="actions">', cls: 'i1', say: '下面放两个按钮。' },
                             { region: 'tags', lang: 'html', code: '      <button class="btn ghost" @click="cancel">再想想</button>', cls: 'i2', say: '「再想想」按钮调用 cancel——就是刚才在父组件里搭好架子的那个函数。' },
                             { region: 'tags', lang: 'html', code: '      <button class="btn danger" @click="confirmCancel">取消寄件</button>', cls: 'i2', say: '「取消寄件」按钮调用 confirmCancel。' },
                             { region: 'tags', lang: 'html', code: '    </div>', cls: 'i1', say: '' },
                             { region: 'tags', lang: 'html', code: '  </base-modal>', say: '' }
                         ],
-                        recap: ['直接写在组件标签中间的内容 → 默认插槽', '子组件的 <slot> 空位会接住这些内容', '两个按钮分别调用父组件的 cancel 和 confirmCancel'],
+                        recap: ['父组件写在标签中间的内容，就是向插槽分发内容 → 默认插槽', '子组件的 <slot> 空位会接住这些内容', '两个按钮分别调用父组件的 cancel 和 confirmCancel'],
                         outro: '模板写完了：提示文字和两个按钮都写在标签中间，按钮还分别指向 cancel 和 confirmCancel。最后回到父组件，把刚才占位的提示行、两个函数体和 return 补上。'
                     },
                     {
