@@ -2506,11 +2506,11 @@ window.STUDY_SECTIONS['p4-6'] = {
         {
             id: 'p46-slot-default',
             name: '默认插槽 · 快递弹窗内容区',
-            desc: '先从子组件弹窗外壳写起：内容区留一个 <slot> 空位；父组件把提示文字和按钮写在 base-modal 标签中间，就会填进这个空位',
+            desc: '先从子组件 BaseModal 的弹窗外壳写起：内容区留一个 <slot> 空位；父组件把提示文字和按钮写在 base-modal 标签中间，就会填进这个空位',
             level: '重点',
             script: {
                 fileTitle: 'index.html',
-                welcome: '导学里看过：同一个快递弹窗外壳，能装取消寄件、修改收件信息、超重提醒三种内容。这一节只学一件事——默认插槽。动笔之前，先点右边「**先看效果**」，看看这一节最终做出来长什么样。我们从子组件开始写：先做一个弹窗外壳，中间内容区留一个 <slot> 空位；再写父组件，把提示文字和按钮写在 base-modal 标签中间，看看它们会不会填进这个空位。',
+                welcome: '导学里看过：同一个快递弹窗外壳，能装取消寄件、修改收件信息、超重提醒三种内容。这一节只学一件事——默认插槽。动笔之前，先点右边「**先看效果**」，看看这一节最终做出来长什么样。我们从子组件开始写：先做一个弹窗外壳 BaseModal（注册后父组件里就用 <base-modal> 标签调它），中间内容区留一个 <slot> 空位；再写父组件，把提示文字和按钮写在 base-modal 标签中间，看看它们会不会填进这个空位。',
                 skeleton: {
                     htmlTop: ['<div id="app">', '  <h1>快递弹窗 · 默认插槽</h1>', '  <p class="sub">子组件在内容区留 &lt;slot&gt;，父组件把内容写在 base-modal 标签中间</p>'],
                     htmlBottom: '  <p class="notice">{{ notice }}</p>\n</div>',
@@ -2521,14 +2521,14 @@ window.STUDY_SECTIONS['p4-6'] = {
                 /* 运行看看旁边提供「先看效果」：先看成品效果，再跟着写 */
                 previewDemo: true,
                 /* 台词重点高亮关键词 */
-                highlights: ['默认插槽', '<slot>', 'slot', 'base-modal', 'BaseModal', '默认内容', '空位'],
+                highlights: ['默认插槽', '<slot>', 'slot', '<base-modal>', 'base-modal', 'BaseModal', '默认内容', '空位'],
                 runAfterStep: 4,
                 steps: [
                     {
-                        title: '子组件模板：弹窗外壳 + 内容区的 <slot>',
-                        intro: '先写子组件：白色卡片、标题栏、关闭按钮都固定；中间内容区放一个 <slot> 空位。',
+                        title: '子组件模板：BaseModal 弹窗外壳 + 内容区的 <slot>',
+                        intro: '先写子组件 BaseModal：白色卡片、标题栏、关闭按钮都固定；中间内容区放一个 <slot> 空位。它注册成 base-modal 标签后，父组件就能用 <base-modal> 调它。',
                         lines: [
-                            { region: 'tpl', lang: 'html', code: '<template id="p46-default-tpl">', say: '先从子组件开始，写弹窗外壳模板。' },
+                            { region: 'tpl', lang: 'html', code: '<template id="p46-default-tpl">', say: '先从子组件开始，写 BaseModal 的弹窗外壳模板。' },
                             { region: 'tpl', lang: 'html', code: '  <div class="modal-card">', cls: 'i1', say: '' },
                             { region: 'tpl', lang: 'html', code: '    <div class="modal-head">', cls: 'i2', say: '' },
                             { region: 'tpl', lang: 'html', code: '      <span class="title">提示</span>', cls: 'i3', say: '标题栏先写固定文字「提示」。' },
@@ -2538,18 +2538,18 @@ window.STUDY_SECTIONS['p4-6'] = {
                             { region: 'tpl', lang: 'html', code: '  </div>', cls: 'i1', say: '' },
                             { region: 'tpl', lang: 'html', code: '</template>', say: '' }
                         ],
-                        recap: ['子组件先写固定外壳：白色卡片 + 标题栏 + 关闭按钮', '内容区留一个 <slot> 空位', 'slot 中间的文字是没人填时的默认内容'],
-                        outro: '子组件的模板写好了。下一步把它包装成组件对象并注册。'
+                        recap: ['子组件 BaseModal 先写固定外壳：白色卡片 + 标题栏 + 关闭按钮', '内容区留一个 <slot> 空位', 'slot 中间的文字是没人填时的默认内容'],
+                        outro: '子组件 BaseModal 的模板写好了。下一步把它包装成组件对象并注册。'
                     },
                     {
                         title: '子组件对象：包装成 BaseModal 组件',
-                        intro: '把上面的模板包装成组件对象，组件对象里只写 template。',
+                        intro: '把 BaseModal 的模板包装成组件对象，组件对象里只写 template。',
                         lines: [
-                            { region: 'js', code: 'const BaseModal = {', say: '写弹窗组件对象。' },
-                            { region: 'js', code: "  template: '#p46-default-tpl'", cls: 'i1', say: '引用上面写好的弹窗外壳模板。' },
+                            { region: 'js', code: 'const BaseModal = {', say: '写 BaseModal 组件对象。' },
+                            { region: 'js', code: "  template: '#p46-default-tpl'", cls: 'i1', say: '引用上面写好的 BaseModal 弹窗外壳模板。' },
                             { region: 'js', code: '};', say: '' }
                         ],
-                        recap: ['子组件只做两件事：固定外壳 + 留 <slot> 空位', '组件对象只写 template', '下一步写父组件'],
+                        recap: ['子组件 BaseModal 只做两件事：固定外壳 + 留 <slot> 空位', '组件对象只写 template', '下一步写父组件'],
                         outro: '子组件定义好了。接下来写父组件：先把架子搭好，注册子组件并挂载。'
                     },
                     {
@@ -2568,17 +2568,17 @@ window.STUDY_SECTIONS['p4-6'] = {
                             { region: 'js', id: 'p46d-return', code: '    // 交给模板的 return：稍后补', cls: 'i2', say: '最后一行也先占位：要把提示行和两个函数 return 出去，模板才用得到，稍后补。' },
                             { region: 'js', code: '  }', cls: 'i1', say: '' },
                             { region: 'js', code: '});', say: '' },
-                            { region: 'js', code: "app.component('base-modal', BaseModal);", say: '先注册子组件：父组件模板才认识 <base-modal> 标签。' },
+                            { region: 'js', code: "app.component('base-modal', BaseModal);", say: '先注册子组件：把 BaseModal 注册成 base-modal 标签（app.component 第一个参数就是标签名），父组件模板才认识 <base-modal> 标签。' },
                             { region: 'js', code: 'app.mount("#app");', say: '最后挂载到页面上，脚本这边先写到这里。' }
                         ],
-                        recap: ['setup 里先留占位：提示行、两个按钮函数、return 稍后补', '先注册 base-modal，父组件模板才认识这个标签', '再 mount 挂载到 #app 容器'],
-                        outro: '父组件的架子搭好、子组件注册并挂载完成。接下来回到父组件模板，在页面里使用已经注册好的 base-modal 标签，把内容写在标签中间。'
+                        recap: ['setup 里先留占位：提示行、两个按钮函数、return 稍后补', '把 BaseModal 注册成 base-modal 标签，父组件模板才认识这个标签', '再 mount 挂载到 #app 容器'],
+                        outro: '父组件的架子搭好，BaseModal 注册成 base-modal 标签并挂载完成。接下来回到父组件模板，在页面里使用这个 base-modal 标签，把内容写在标签中间。'
                     },
                     {
                         title: '父组件模板：使用 base-modal 标签写内容',
                         intro: '脚本方面注册并挂载完成，现在回到父组件模板，在 <div id="app"> 里使用 <base-modal> 标签；直接写在标签中间、没有被 template 包起来的内容，都会填进子组件的默认插槽。',
                         lines: [
-                            { region: 'tags', lang: 'html', code: '  <base-modal>', say: '父组件模板使用已经注册好的 base-modal 标签。' },
+                            { region: 'tags', lang: 'html', code: '  <base-modal>', say: '父组件模板使用刚才注册的 base-modal 标签——它对应的子组件就是前面写的 BaseModal。' },
                             { region: 'tags', lang: 'html', code: '    <p class="msg">确定要取消这个寄件订单吗？取消后需要重新下单。</p>', cls: 'i1', ann: '直接写在标签中间：进默认插槽', say: '提示段落直接写在标签中间，它会填进子组件的 <slot> 空位。' },
                             { region: 'tags', lang: 'html', code: '    <div class="actions">', cls: 'i1', say: '下面放两个按钮。' },
                             { region: 'tags', lang: 'html', code: '      <button class="btn ghost" @click="cancel">再想想</button>', cls: 'i2', say: '「再想想」按钮调用 cancel——就是刚才在父组件里搭好架子的那个函数。' },
