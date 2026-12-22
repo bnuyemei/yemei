@@ -2274,7 +2274,10 @@ window.STUDY_SECTIONS['p4-5'] = {
 };
 
 /* ==================== p4-6 组件插槽 · 技能学习 ====================
- * 案例：弹窗组件（默认插槽 + 具名插槽）与学习任务列表（作用域插槽）。
+ * 从导学案例「快递弹窗」入手，分三个技能点：
+ * 1. 默认插槽：base-modal 内容区留 <slot>，取消寄件弹窗把提示和按钮写在标签中间；
+ * 2. 具名插槽：header / 默认 / footer 三个空位，取消寄件、修改收件信息、超重提醒共用外壳；
+ * 3. 作用域插槽：快递工作台运单列表把 item 从插槽传出来，父组件按状态决定操作区。
  */
 function studyP46Style() {
     return [
@@ -2290,10 +2293,15 @@ function studyP46Style() {
         '.modal-close{font-size:15px;color:#93a8a3;line-height:1}',
         '.modal-body{padding:14px 16px}',
         '.modal-body .msg{margin:0;font-size:13px;color:#3f4a4a;line-height:1.7}',
+        '.actions{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}',
         '.modal-foot{padding:10px 14px;border-top:1px solid #EEF5F2;display:flex;gap:8px;justify-content:flex-end}',
         '.btn{padding:5px 13px;border:1px solid #CFE3DD;border-radius:8px;font:inherit;font-size:12px;cursor:pointer;background:#F5FAF8;color:#3E8F83}',
         '.btn.primary{background:#3E8F83;border-color:#3E8F83;color:#fff}',
         '.btn.ghost{background:#fff;color:#6b807b}',
+        '.btn.danger{background:#FDEDEC;border-color:#F3C4C0;color:#C0504A}',
+        '.field{display:flex;align-items:center;gap:8px;margin:8px 0}',
+        '.field label{font-size:12px;color:#6b807b;width:48px;flex:0 0 auto}',
+        '.input{flex:1;padding:7px 9px;border:1px solid #CFE3DD;border-radius:8px;font:inherit;font-size:12px;outline:none}',
         '.notice{padding:8px 11px;background:#fff;border:1px solid #DFEDE8;border-radius:8px;font-size:12px;color:#6b807b}',
         '.list{display:flex;flex-direction:column;gap:10px}',
         '.row{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:1px solid #DFEDE8;border-radius:10px;padding:11px 13px}',
@@ -2322,27 +2330,96 @@ function p46Page(title, body, script, extra) {
     ].join('\n');
 }
 
-function buildP46Demo() {
+/* 技能点 1：默认插槽 · 取消寄件弹窗 */
+function buildP46DefaultDemo() {
     const body = [
-        '  <h1>登录弹窗</h1>',
-        '  <p class="sub">同一个弹窗外壳，内容区和按钮区由父组件填进插槽</p>',
+        '  <h1>快递弹窗 · 默认插槽</h1>',
+        '  <p class="sub">同一个弹窗外壳，中间内容区由父组件填进默认插槽</p>',
+        '  <base-modal title="取消寄件">',
+        '    <p class="msg">确定要取消这个寄件订单吗？取消后需要重新下单。</p>',
+        '    <div class="actions">',
+        '      <button class="btn ghost" @click="cancel">再想想</button>',
+        '      <button class="btn danger" @click="confirmCancel">取消寄件</button>',
+        '    </div>',
+        '  </base-modal>',
+        '  <p class="notice">{{ notice }}</p>'
+    ].join('\n');
+    const extra = [
+        '<template id="p46-default-tpl">',
+        '  <div class="modal-card">',
+        '    <div class="modal-head">',
+        '      <span class="title">{{ title }}</span>',
+        '      <span class="modal-close">×</span>',
+        '    </div>',
+        '    <div class="modal-body"><slot>暂无内容</slot></div>',
+        '  </div>',
+        '</template>'
+    ].join('\n');
+    const script = [
+        'const { createApp, ref } = Vue;',
+        'const app = createApp({',
+        '  setup() {',
+        "    const notice = ref('还没有操作');",
+        '    function cancel() {',
+        "      notice.value = '先不取消了';",
+        '    }',
+        '    function confirmCancel() {',
+        "      notice.value = '已取消寄件';",
+        '    }',
+        '    return { notice: notice, cancel: cancel, confirmCancel: confirmCancel };',
+        '  }',
+        '});',
+        'const BaseModal = {',
+        "  template: '#p46-default-tpl',",
+        "  props: ['title']",
+        '};',
+        "app.component('base-modal', BaseModal);",
+        'app.mount("#app");'
+    ].join('\n');
+    return p46Page('默认插槽 · 快递弹窗', body, script, extra);
+}
+
+/* 技能点 2：具名插槽 · 三种快递弹窗共用一个外壳 */
+function buildP46NamedDemo() {
+    const body = [
+        '  <h1>快递弹窗 · 具名插槽</h1>',
+        '  <p class="sub">同一套外壳 + 一个默认插槽 + 两个具名插槽，装三种快递业务弹窗</p>',
         '  <base-modal>',
         '    <template #header>',
-        '      <span class="title">账号登录</span>',
+        '      <span class="title">取消寄件</span>',
         '    </template>',
-        '    <p class="msg">请输入账号和密码后登录。</p>',
+        '    <p class="msg">确定要取消这个寄件订单吗？取消后需要重新下单。</p>',
         '    <template #footer>',
-        '      <button class="btn primary" @click="doLogin">登录</button>',
-        '      <button class="btn ghost" @click="cancel">取消</button>',
+        '      <button class="btn ghost" @click="say(\'先不取消了\')">再想想</button>',
+        '      <button class="btn danger" @click="say(\'已取消寄件\')">取消寄件</button>',
+        '    </template>',
+        '  </base-modal>',
+        '  <base-modal>',
+        '    <template #header>',
+        '      <span class="title">修改收件信息</span>',
+        '    </template>',
+        '    <div class="field"><label>收件人</label><input class="input" placeholder="请输入收件人姓名" /></div>',
+        '    <div class="field"><label>手机号</label><input class="input" placeholder="请输入手机号" /></div>',
+        '    <template #footer>',
+        '      <button class="btn primary" @click="say(\'已保存收件信息\')">保存</button>',
+        '    </template>',
+        '  </base-modal>',
+        '  <base-modal>',
+        '    <template #header>',
+        '      <span class="title">超重提醒</span>',
+        '    </template>',
+        '    <p class="msg">包裹称重 5.2kg，超出首重 1kg，需要补收运费 12 元。</p>',
+        '    <template #footer>',
+        '      <button class="btn primary" @click="say(\'知道了\')">知道了</button>',
         '    </template>',
         '  </base-modal>',
         '  <p class="notice">{{ notice }}</p>'
     ].join('\n');
     const extra = [
-        '<template id="p46-modal-tpl">',
+        '<template id="p46-named-tpl">',
         '  <div class="modal-card">',
         '    <div class="modal-head">',
-        '      <slot name="header"><span class="default-title">提示</span></slot>',
+        '      <slot name="header"><span class="title">提示</span></slot>',
         '      <span class="modal-close">×</span>',
         '    </div>',
         '    <div class="modal-body"><slot>暂无内容</slot></div>',
@@ -2355,41 +2432,40 @@ function buildP46Demo() {
         'const app = createApp({',
         '  setup() {',
         "    const notice = ref('还没有操作');",
-        '    function doLogin() {',
-        "      notice.value = '登录成功，欢迎回来';",
+        '    function say(text) {',
+        '      notice.value = text;',
         '    }',
-        '    function cancel() {',
-        "      notice.value = '已取消登录';",
-        '    }',
-        '    return { notice: notice, doLogin: doLogin, cancel: cancel };',
+        '    return { notice: notice, say: say };',
         '  }',
         '});',
         'const BaseModal = {',
-        "  template: '#p46-modal-tpl'",
+        "  template: '#p46-named-tpl'",
         '};',
         "app.component('base-modal', BaseModal);",
         'app.mount("#app");'
     ].join('\n');
-    return p46Page('弹窗插槽', body, script, extra);
+    return p46Page('具名插槽 · 快递弹窗', body, script, extra);
 }
 
-function buildP46ListDemo() {
+/* 技能点 3：作用域插槽 · 快递工作台运单列表 */
+function buildP46ScopedDemo() {
     const body = [
-        '  <h1>学习任务列表</h1>',
-        '  <p class="sub">子组件把 item 从插槽传出来，父组件决定操作区怎么显示</p>',
-        '  <task-list>',
+        '  <h1>快递工作台 · 作用域插槽</h1>',
+        '  <p class="sub">运单数据在子组件里，操作区显示什么由父组件按状态决定</p>',
+        '  <waybill-list>',
         '    <template #actions="{ item }">',
-        '      <button class="btn primary" v-if="item.status === \'进行中\'">继续学习</button>',
-        '      <span class="done-tag" v-else>已完成</span>',
+        '      <button class="btn primary" v-if="item.status === \'待揽收\'" @click="askCancel(item.no)">取消寄件</button>',
+        '      <span class="done-tag" v-else>运输中</span>',
         '    </template>',
-        '  </task-list>'
+        '  </waybill-list>',
+        '  <p class="notice">{{ notice }}</p>'
     ].join('\n');
     const extra = [
         '<template id="p46-list-tpl">',
         '  <div class="list">',
-        '    <div class="row" v-for="item in tasks" :key="item.id">',
+        '    <div class="row" v-for="item in waybills" :key="item.no">',
         '      <div class="row-main">',
-        '        <p class="name">{{ item.name }}</p>',
+        '        <p class="name">{{ item.no }}</p>',
         '        <p class="status">状态：{{ item.status }}</p>',
         '      </div>',
         '      <div class="row-actions">',
@@ -2401,181 +2477,312 @@ function buildP46ListDemo() {
     ].join('\n');
     const script = [
         'const { createApp, ref } = Vue;',
-        'const TaskList = {',
+        'const WaybillList = {',
         "  template: '#p46-list-tpl',",
         '  setup() {',
-        '    const tasks = ref([',
-        "      { id: 1, name: '完成 Vue 组件练习', status: '进行中' },",
-        "      { id: 2, name: '整理课堂笔记', status: '已完成' }",
+        '    const waybills = ref([',
+        "      { no: 'SF20260612001', status: '待揽收' },",
+        "      { no: 'SF20260612002', status: '运输中' }",
         '    ]);',
-        '    return { tasks: tasks };',
+        '    return { waybills: waybills };',
         '  }',
         '};',
         'const app = createApp({',
         '  setup() {',
-        '    return {};',
+        "    const notice = ref('还没有操作');",
+        '    function askCancel(no) {',
+        "      notice.value = '已申请取消 ' + no;",
+        '    }',
+        '    return { notice: notice, askCancel: askCancel };',
         '  }',
         '});',
-        "app.component('task-list', TaskList);",
+        "app.component('waybill-list', WaybillList);",
         'app.mount("#app");'
     ].join('\n');
-    return p46Page('作用域插槽', body, script, extra);
+    return p46Page('作用域插槽 · 快递工作台', body, script, extra);
 }
 
 window.STUDY_SECTIONS['p4-6'] = {
     skills: [
         {
-            id: 'p46-slot-basic',
-            name: '默认插槽与具名插槽',
-            desc: '弹窗外壳装不同内容：默认插槽放中间内容，具名插槽放标题栏和底部按钮区',
+            id: 'p46-slot-default',
+            name: '默认插槽 · 快递弹窗内容区',
+            desc: '同一个弹窗外壳在内容区留 <slot>，取消寄件弹窗把提示文字和两个按钮写在 base-modal 标签中间',
             level: '重点',
             script: {
                 fileTitle: 'index.html',
-                welcome: '这一节看弹窗组件怎么用插槽：圆角卡片、标题栏、关闭按钮都固定，不同弹窗只换内容区和按钮区。子组件用 <slot> 留空位，父组件写在组件标签中间的内容会填进默认插槽；给空位起名字 name="header" / name="footer"，父组件就能用 #header / #footer 把内容送到标题栏和底部按钮区。',
+                welcome: '导学里看过：同一个快递弹窗外壳，能装取消寄件、修改收件信息、超重提醒三种内容。这一节先做「取消寄件」弹窗，认识默认插槽：弹窗外壳只写一次，内容区留一个 <slot> 空位；父组件把提示文字和按钮直接写在 base-modal 标签中间，它们就会填进这个空位。',
                 skeleton: {
-                    htmlTop: ['<div id="app">', '  <h1>登录弹窗</h1>', '  <p class="sub">同一个弹窗外壳，内容区和按钮区由父组件填进插槽</p>'],
+                    htmlTop: ['<div id="app">', '  <h1>快递弹窗 · 默认插槽</h1>', '  <p class="sub">同一个弹窗外壳，中间内容区由父组件填进默认插槽</p>'],
                     htmlBottom: '  <p class="notice">{{ notice }}</p>\n</div>',
                     jsTop: ['<script src="vue.global.js"></script>', '<script>', 'const { createApp, ref } = Vue;'],
                     jsBottom: '</script>'
                 },
-                buildDemo: function () { return buildP46Demo(); },
-                runAfterStep: 3,
+                buildDemo: function () { return buildP46DefaultDemo(); },
+                runAfterStep: 2,
                 steps: [
                     {
-                        title: '父组件：反馈提示和两个按钮函数',
-                        intro: '弹窗里出现什么取决于使用弹窗的父组件；先把提示状态和按钮要调用的函数写好。',
+                        title: '父组件：操作提示和两个按钮函数',
+                        intro: '弹窗里的提示行和按钮动作归父组件管；先把状态和函数写好。',
                         lines: [
-                            { region: 'js', code: 'const app = createApp({', say: '从父组件开始。' },
+                            { region: 'js', code: 'const app = createApp({', say: '还是先从父组件开始。' },
                             { region: 'js', code: '  setup() {', cls: 'i1', say: '' },
-                            { region: 'js', code: "    const notice = ref('还没有操作');", cls: 'i2', say: '准备一行提示，告诉用户刚才点了什么。' },
-                            { region: 'js', code: '    function doLogin() {', cls: 'i2', say: '点「登录」要调用的函数。' },
-                            { region: 'js', code: "      notice.value = '登录成功，欢迎回来';", cls: 'i3', say: '' },
+                            { region: 'js', code: "    const notice = ref('还没有操作');", cls: 'i2', ann: '提示行：告诉用户刚才点了哪个按钮', say: '准备一行提示，记录用户点了什么。' },
+                            { region: 'js', code: '    function cancel() {', cls: 'i2', say: '点「再想想」调用的函数。' },
+                            { region: 'js', code: "      notice.value = '先不取消了';", cls: 'i3', say: '' },
                             { region: 'js', code: '    }', cls: 'i2', say: '' },
-                            { region: 'js', code: '    function cancel() {', cls: 'i2', say: '点「取消」要调用的函数。' },
-                            { region: 'js', code: "      notice.value = '已取消登录';", cls: 'i3', say: '' },
+                            { region: 'js', code: '    function confirmCancel() {', cls: 'i2', say: '点「取消寄件」调用的函数。' },
+                            { region: 'js', code: "      notice.value = '已取消寄件';", cls: 'i3', say: '' },
                             { region: 'js', code: '    }', cls: 'i2', say: '' },
-                            { region: 'js', code: '    return { notice: notice, doLogin: doLogin, cancel: cancel };', cls: 'i2', say: '把状态和函数交给模板使用。' },
+                            { region: 'js', code: '    return { notice: notice, cancel: cancel, confirmCancel: confirmCancel };', cls: 'i2', say: '把提示和两个函数交给模板使用。' },
                             { region: 'js', code: '  }', cls: 'i1', say: '' },
                             { region: 'js', code: '});', say: '' }
                         ],
-                        recap: ['notice 记录操作反馈', 'doLogin / cancel 给底部按钮调用', '接下来把弹窗外壳抽成子组件'],
-                        outro: '父组件的函数好了。接下来写弹窗外壳组件：固定框架 + 三个插槽。'
+                        recap: ['notice 记录按钮点击后的反馈', 'cancel / confirmCancel 给弹窗里的两个按钮调用', '接下来写弹窗外壳，在内容区留一个空位'],
+                        outro: '父组件的函数好了。下面写弹窗外壳 base-modal：标题栏、关闭按钮固定，内容区留一个默认插槽。'
                     },
                     {
-                        title: '子组件：弹窗外壳 + 默认插槽 + 具名插槽',
-                        intro: '<slot> 是空位；<slot name="header"> 和 <slot name="footer"> 是起了名字的空位；slot 标签中间的文字是没人填时的后备内容。',
+                        title: '弹窗外壳：内容区放一个默认插槽 <slot>',
+                        intro: '<slot> 是组件模板里留的空位；slot 标签中间写的文字是没人填时的后备内容。标题仍然用 props 传进来。',
                         lines: [
-                            { region: 'tpl', lang: 'html', code: '<template id="p46-modal-tpl">', say: '先写弹窗外壳模板。' },
+                            { region: 'tpl', lang: 'html', code: '<template id="p46-default-tpl">', say: '先写弹窗外壳模板。' },
                             { region: 'tpl', lang: 'html', code: '  <div class="modal-card">', cls: 'i1', say: '' },
                             { region: 'tpl', lang: 'html', code: '    <div class="modal-head">', cls: 'i2', say: '' },
-                            { region: 'tpl', lang: 'html', code: '      <slot name="header"><span class="default-title">提示</span></slot>', cls: 'i3', ann: '具名插槽 header：标题栏内容由父组件决定，没填时显示「提示」', say: '标题栏留一个具名插槽 name="header"，没人填时显示「提示」。' },
-                            { region: 'tpl', lang: 'html', code: '      <span class="modal-close">×</span>', cls: 'i3', say: '关闭按钮固定在插槽外面，所有弹窗都有。' },
+                            { region: 'tpl', lang: 'html', code: '      <span class="title">{{ title }}</span>', cls: 'i3', say: '标题栏文案还是用 props 传进来。' },
+                            { region: 'tpl', lang: 'html', code: '      <span class="modal-close">×</span>', cls: 'i3', say: '关闭按钮固定在外壳里，每种弹窗都有。' },
                             { region: 'tpl', lang: 'html', code: '    </div>', cls: 'i2', say: '' },
-                            { region: 'tpl', lang: 'html', code: '    <div class="modal-body"><slot>暂无内容</slot></div>', cls: 'i2', ann: '默认插槽：父组件写在标签中间的内容会进这里，没填时显示后备文字', say: '中间留默认插槽，没人填时显示「暂无内容」。' },
-                            { region: 'tpl', lang: 'html', code: '    <div class="modal-foot"><slot name="footer">暂无操作</slot></div>', cls: 'i2', ann: '具名插槽 footer：底部按钮区由父组件决定', say: '底部留具名插槽 name="footer"，没人填时显示「暂无操作」。' },
+                            { region: 'tpl', lang: 'html', code: '    <div class="modal-body"><slot>暂无内容</slot></div>', cls: 'i2', ann: '默认插槽：父组件写在标签中间的内容会进这里；没人填时显示「暂无内容」', say: '中间内容区放一个 <slot>，这就是默认插槽；没人填时显示后备文字「暂无内容」。' },
                             { region: 'tpl', lang: 'html', code: '  </div>', cls: 'i1', say: '' },
                             { region: 'tpl', lang: 'html', code: '</template>', say: '' },
                             { region: 'js', code: 'const BaseModal = {', say: '再写弹窗组件对象。' },
-                            { region: 'js', code: "  template: '#p46-modal-tpl'", cls: 'i1', say: '引用上面的弹窗模板。' },
+                            { region: 'js', code: "  template: '#p46-default-tpl',", cls: 'i1', say: '引用上面的弹窗外壳模板。' },
+                            { region: 'js', code: "  props: ['title']", cls: 'i1', say: '标题是数据，用 props 接住。' },
                             { region: 'js', code: '};', say: '' },
                             { region: 'js', code: "app.component('base-modal', BaseModal);", cls: 'i1', say: '全局注册弹窗组件。' }
                         ],
-                        recap: ['弹窗外壳只写一次', '默认插槽放中间内容', '具名插槽 name="header" / name="footer" 放标题栏和按钮区', 'slot 中间文字是后备内容'],
-                        outro: '弹窗外壳好了。最后在父组件模板里，把内容用 #header、默认插槽、#footer 送进对应位置。'
+                        recap: ['弹窗标题用 props 传', '内容区放 <slot> 默认插槽', 'slot 中间文字是没人填时的后备内容'],
+                        outro: '外壳写好了。最后在父组件模板里用 <base-modal> 标签，把「取消寄件」的内容写在标签中间。'
                     },
                     {
-                        title: '父组件模板：往三个插槽里填内容',
-                        intro: '<template #header> 里的内容会进 name="header" 的插槽；直接写在组件标签中间的内容会进默认插槽；<template #footer> 里的内容会进底部插槽。',
+                        title: '父组件模板：把内容写在 base-modal 标签中间',
+                        intro: '直接写在组件标签中间、没有被 template 包起来的内容，都会填进子组件的默认插槽。',
                         lines: [
-                            { region: 'tags', lang: 'html', code: '  <base-modal>', say: '在父组件模板写弹窗组件标签。' },
+                            { region: 'tags', lang: 'html', code: '  <base-modal title="取消寄件">', say: '父组件写 base-modal 标签，标题用 props 传「取消寄件」。' },
+                            { region: 'tags', lang: 'html', code: '    <p class="msg">确定要取消这个寄件订单吗？取消后需要重新下单。</p>', cls: 'i1', ann: '直接写在标签中间：进默认插槽', say: '提示段落直接写在标签中间，它会掉进默认插槽。' },
+                            { region: 'tags', lang: 'html', code: '    <div class="actions">', cls: 'i1', say: '下面放两个按钮。' },
+                            { region: 'tags', lang: 'html', code: '      <button class="btn ghost" @click="cancel">再想想</button>', cls: 'i2', say: '「再想想」按钮调用 cancel。' },
+                            { region: 'tags', lang: 'html', code: '      <button class="btn danger" @click="confirmCancel">取消寄件</button>', cls: 'i2', say: '「取消寄件」按钮调用 confirmCancel。' },
+                            { region: 'tags', lang: 'html', code: '    </div>', cls: 'i1', say: '' },
+                            { region: 'tags', lang: 'html', code: '  </base-modal>', say: '' },
+                            { region: 'js', code: 'app.mount("#app");', say: '挂载到页面上。' }
+                        ],
+                        recap: ['写在标签中间的内容 → 默认插槽', '标题用 props 传，内容用插槽填', '没填内容时显示 slot 里的后备文字「暂无内容」'],
+                        outro: '点「运行看看」：标题栏显示「取消寄件」，内容区显示提示文字和两个按钮；点「再想想」或「取消寄件」，下面提示行会跟着变。'
+                    }
+                ]
+            }
+        },
+        {
+            id: 'p46-slot-named',
+            name: '具名插槽 · 三种快递弹窗共用一个外壳',
+            desc: '外壳拆成 header / 默认 / footer 三个空位，取消寄件、修改收件信息、超重提醒各自把内容送进对应位置',
+            level: '重点',
+            script: {
+                fileTitle: 'index.html',
+                welcome: '上一节只有一个内容空位，可导学里的弹窗还有标题栏和底部按钮区：标题不一样、按钮也不一样。这一节给空位起名字——<slot name="header"> 管标题栏，<slot> 管内容区，<slot name="footer"> 管底部按钮；父组件用 <template #header>、#footer 把内容送到对应位置。同一个外壳装起导学里的三种快递弹窗。',
+                skeleton: {
+                    htmlTop: ['<div id="app">', '  <h1>快递弹窗 · 具名插槽</h1>', '  <p class="sub">同一套外壳 + 一个默认插槽 + 两个具名插槽，装三种快递业务弹窗</p>'],
+                    htmlBottom: '  <p class="notice">{{ notice }}</p>\n</div>',
+                    jsTop: ['<script src="vue.global.js"></script>', '<script>', 'const { createApp, ref } = Vue;'],
+                    jsBottom: '</script>'
+                },
+                buildDemo: function () { return buildP46NamedDemo(); },
+                runAfterStep: 4,
+                steps: [
+                    {
+                        title: '父组件：提示行和一个 say 函数',
+                        intro: '三个弹窗里的按钮都只做一件事：把提示行改成对应的文字；用一个带参数的 say 函数就够。',
+                        lines: [
+                            { region: 'js', code: 'const app = createApp({', say: '先从父组件开始。' },
+                            { region: 'js', code: '  setup() {', cls: 'i1', say: '' },
+                            { region: 'js', code: "    const notice = ref('还没有操作');", cls: 'i2', ann: '提示行：记录点了哪个弹窗按钮', say: '准备一行提示，记录用户点了哪个按钮。' },
+                            { region: 'js', code: '    function say(text) {', cls: 'i2', ann: '按钮把要显示的提示文字传进来', say: '写一个 say 函数，接收要显示的提示文字。' },
+                            { region: 'js', code: '      notice.value = text;', cls: 'i3', say: '把提示行改成传进来的文字。' },
+                            { region: 'js', code: '    }', cls: 'i2', say: '' },
+                            { region: 'js', code: '    return { notice: notice, say: say };', cls: 'i2', say: '把提示和函数交给模板使用。' },
+                            { region: 'js', code: '  }', cls: 'i1', say: '' },
+                            { region: 'js', code: '});', say: '' }
+                        ],
+                        recap: ['notice 记录按钮点击后的反馈', 'say(text) 统一修改提示行', '接下来写带三个插槽的弹窗外壳'],
+                        outro: '父组件好了。下面写弹窗外壳：标题栏、内容区、底部按钮区各留一个空位，其中标题栏和底部按钮区是具名插槽。'
+                    },
+                    {
+                        title: '弹窗外壳：默认插槽 + header / footer 具名插槽',
+                        intro: '给 slot 加 name 属性就成了具名插槽；没写 name 的 <slot> 是默认插槽；每个 slot 标签中间的文字都是后备内容。',
+                        lines: [
+                            { region: 'tpl', lang: 'html', code: '<template id="p46-named-tpl">', say: '写带三个空位的弹窗外壳模板。' },
+                            { region: 'tpl', lang: 'html', code: '  <div class="modal-card">', cls: 'i1', say: '' },
+                            { region: 'tpl', lang: 'html', code: '    <div class="modal-head">', cls: 'i2', say: '' },
+                            { region: 'tpl', lang: 'html', code: '      <slot name="header"><span class="title">提示</span></slot>', cls: 'i3', ann: '具名插槽 header：标题栏由父组件填，没填时显示「提示」', say: '标题栏留具名插槽 name="header"，父组件没填时显示后备的「提示」。' },
+                            { region: 'tpl', lang: 'html', code: '      <span class="modal-close">×</span>', cls: 'i3', say: '关闭按钮固定在外壳里，所有弹窗都有。' },
+                            { region: 'tpl', lang: 'html', code: '    </div>', cls: 'i2', say: '' },
+                            { region: 'tpl', lang: 'html', code: '    <div class="modal-body"><slot>暂无内容</slot></div>', cls: 'i2', ann: '默认插槽：中间内容区，父组件直接写在标签中间的内容进这里', say: '中间内容区放默认插槽，没填时显示「暂无内容」。' },
+                            { region: 'tpl', lang: 'html', code: '    <div class="modal-foot"><slot name="footer">暂无操作</slot></div>', cls: 'i2', ann: '具名插槽 footer：底部按钮区由父组件填', say: '底部按钮区留具名插槽 name="footer"，没填时显示「暂无操作」。' },
+                            { region: 'tpl', lang: 'html', code: '  </div>', cls: 'i1', say: '' },
+                            { region: 'tpl', lang: 'html', code: '</template>', say: '' },
+                            { region: 'js', code: 'const BaseModal = {', say: '再写弹窗组件对象。' },
+                            { region: 'js', code: "  template: '#p46-named-tpl'", cls: 'i1', say: '引用上面的弹窗外壳模板。' },
+                            { region: 'js', code: '};', say: '' },
+                            { region: 'js', code: "app.component('base-modal', BaseModal);", cls: 'i1', say: '全局注册弹窗组件。' }
+                        ],
+                        recap: ['name="header" 具名插槽放标题栏', '默认插槽放中间内容区', 'name="footer" 具名插槽放底部按钮', 'slot 中间文字是后备内容'],
+                        outro: '外壳现在有三个空位了。下面在父组件里写「取消寄件」弹窗，把内容分别送到三个插槽。'
+                    },
+                    {
+                        title: '父组件模板（一）：取消寄件弹窗填三个空位',
+                        intro: '<template #header> 里的内容进 name="header" 插槽；直接写在标签中间的进默认插槽；<template #footer> 里的进 footer 插槽。',
+                        lines: [
+                            { region: 'tags', lang: 'html', code: '  <base-modal>', say: '父组件模板写第一个弹窗：取消寄件。' },
                             { region: 'tags', lang: 'html', code: '    <template #header>', cls: 'i1', ann: '#header 对应子组件 name="header" 的插槽', say: '#header 把标题栏内容送到 header 插槽。' },
-                            { region: 'tags', lang: 'html', code: '      <span class="title">账号登录</span>', cls: 'i2', say: '标题栏放「账号登录」。' },
+                            { region: 'tags', lang: 'html', code: '      <span class="title">取消寄件</span>', cls: 'i2', say: '标题栏放「取消寄件」。' },
                             { region: 'tags', lang: 'html', code: '    </template>', cls: 'i1', say: '' },
-                            { region: 'tags', lang: 'html', code: '    <p class="msg">请输入账号和密码后登录。</p>', cls: 'i1', ann: '直接写在标签中间：进默认插槽', say: '中间直接写提示段落，这些内容会进默认插槽。' },
+                            { region: 'tags', lang: 'html', code: '    <p class="msg">确定要取消这个寄件订单吗？取消后需要重新下单。</p>', cls: 'i1', ann: '直接写在标签中间：进默认插槽', say: '提示段落直接写在标签中间，这些内容进默认插槽。' },
                             { region: 'tags', lang: 'html', code: '    <template #footer>', cls: 'i1', ann: '#footer 对应子组件 name="footer" 的插槽', say: '#footer 把底部按钮送到 footer 插槽。' },
-                            { region: 'tags', lang: 'html', code: '      <button class="btn primary" @click="doLogin">登录</button>', cls: 'i2', say: '「登录」按钮调用 doLogin。' },
-                            { region: 'tags', lang: 'html', code: '      <button class="btn ghost" @click="cancel">取消</button>', cls: 'i2', say: '「取消」按钮调用 cancel。' },
+                            { region: 'tags', lang: 'html', code: '      <button class="btn ghost" @click="say(\'先不取消了\')">再想想</button>', cls: 'i2', say: '「再想想」按钮调用 say，传入提示文字。' },
+                            { region: 'tags', lang: 'html', code: '      <button class="btn danger" @click="say(\'已取消寄件\')">取消寄件</button>', cls: 'i2', say: '「取消寄件」按钮也调用 say。' },
+                            { region: 'tags', lang: 'html', code: '    </template>', cls: 'i1', say: '' },
+                            { region: 'tags', lang: 'html', code: '  </base-modal>', say: '' }
+                        ],
+                        recap: ['#header → 标题栏插槽', '直接写在标签中间 → 默认插槽', '#footer → 底部按钮插槽'],
+                        outro: '第一个弹窗填好了。接着用同一个 base-modal 外壳再写「修改收件信息」弹窗，中间换成两个输入框。'
+                    },
+                    {
+                        title: '父组件模板（二）：修改收件信息弹窗',
+                        intro: '同一个外壳，内容区换成了收件人、手机号两个输入框；标题栏和底部按钮还是用 #header、#footer 送进去。',
+                        lines: [
+                            { region: 'tags', lang: 'html', code: '  <base-modal>', say: '再写第二个弹窗：修改收件信息。' },
+                            { region: 'tags', lang: 'html', code: '    <template #header>', cls: 'i1', say: '' },
+                            { region: 'tags', lang: 'html', code: '      <span class="title">修改收件信息</span>', cls: 'i2', say: '标题栏放「修改收件信息」。' },
+                            { region: 'tags', lang: 'html', code: '    </template>', cls: 'i1', say: '' },
+                            { region: 'tags', lang: 'html', code: '    <div class="field"><label>收件人</label><input class="input" placeholder="请输入收件人姓名" /></div>', cls: 'i1', ann: '内容区换成两个输入框：标签元素不同，正是插槽要解决的事', say: '内容区换成收件人输入框，这是导学里说过的「标签元素不同」。' },
+                            { region: 'tags', lang: 'html', code: '    <div class="field"><label>手机号</label><input class="input" placeholder="请输入手机号" /></div>', cls: 'i1', say: '再来一个手机号输入框。' },
+                            { region: 'tags', lang: 'html', code: '    <template #footer>', cls: 'i1', say: '' },
+                            { region: 'tags', lang: 'html', code: '      <button class="btn primary" @click="say(\'已保存收件信息\')">保存</button>', cls: 'i2', say: '底部只放一个「保存」按钮。' },
+                            { region: 'tags', lang: 'html', code: '    </template>', cls: 'i1', say: '' },
+                            { region: 'tags', lang: 'html', code: '  </base-modal>', say: '' }
+                        ],
+                        recap: ['同一个外壳，标题和内容都换了', '输入框这些标签元素由父组件自己写', '#header 和 #footer 照常使用'],
+                        outro: '第二个弹窗好了。最后再写「超重提醒」弹窗，并挂载页面。'
+                    },
+                    {
+                        title: '父组件模板（三）：超重提醒弹窗 + 挂载',
+                        intro: '第三个弹窗内容区只放一段正文，底部一个「知道了」按钮；三个弹窗共用同一个 base-modal 外壳。',
+                        lines: [
+                            { region: 'tags', lang: 'html', code: '  <base-modal>', say: '第三个弹窗：超重提醒。' },
+                            { region: 'tags', lang: 'html', code: '    <template #header>', cls: 'i1', say: '' },
+                            { region: 'tags', lang: 'html', code: '      <span class="title">超重提醒</span>', cls: 'i2', say: '标题栏放「超重提醒」。' },
+                            { region: 'tags', lang: 'html', code: '    </template>', cls: 'i1', say: '' },
+                            { region: 'tags', lang: 'html', code: '    <p class="msg">包裹称重 5.2kg，超出首重 1kg，需要补收运费 12 元。</p>', cls: 'i1', say: '内容区放一段超重提醒正文。' },
+                            { region: 'tags', lang: 'html', code: '    <template #footer>', cls: 'i1', say: '' },
+                            { region: 'tags', lang: 'html', code: '      <button class="btn primary" @click="say(\'知道了\')">知道了</button>', cls: 'i2', say: '底部放「知道了」按钮。' },
                             { region: 'tags', lang: 'html', code: '    </template>', cls: 'i1', say: '' },
                             { region: 'tags', lang: 'html', code: '  </base-modal>', say: '' },
                             { region: 'js', code: 'app.mount("#app");', say: '挂载到页面上。' }
                         ],
-                        recap: ['写在标签中间 → 默认插槽', '<template #header> → name="header" 插槽', '<template #footer> → name="footer" 插槽', '外壳只写一次，内容由使用弹窗的父组件决定'],
-                        outro: '点「运行看看」：标题栏显示「账号登录」，中间显示提示，底部「登录」「取消」按钮点了会更新提示行。整个弹窗外壳只在子组件里写了一次。'
+                        recap: ['三个快递弹窗共用同一个 base-modal 外壳', '标题栏走 #header，内容区直接写，按钮走 #footer', '外壳只写一次，内容由使用弹窗的父组件决定'],
+                        outro: '点「运行看看」：取消寄件、修改收件信息、超重提醒三个弹窗同时出现，外壳一模一样，只有插槽里填的内容不同；点各处按钮，下面提示行会跟着变。'
                     }
                 ]
             }
         },
         {
             id: 'p46-slot-scoped',
-            name: '作用域插槽 · 列表操作区由父组件决定',
-            desc: '任务列表组件用 :item="item" 把当前任务从插槽传出来，父组件按 status 决定显示「继续学习」还是「已完成」',
+            name: '作用域插槽 · 快递工作台操作区',
+            desc: '运单数据在子组件里，子组件用 :item="item" 从插槽传出来，父组件按状态决定显示「取消寄件」按钮还是「运输中」标签',
             level: '难点',
             script: {
                 fileTitle: 'index.html',
-                welcome: '上一节父组件往插槽里填固定的内容。这一节数据在子组件里（两条学习任务），但每行操作区显示什么由父组件决定：子组件用 <slot name="actions" :item="item"> 把当前任务从插槽传出来，父组件用 #actions="{ item }" 接住，再按 status 判断。',
+                welcome: '导学里的快递工作台有两条运单：一条待揽收、一条运输中。这一节把运单列表做成子组件 waybill-list：运单数据在子组件里，但每行右边操作区显示「取消寄件」按钮还是「运输中」标签，由父组件决定。子组件用 <slot name="actions" :item="item"> 把当前这条运单从插槽传出来，父组件用 #actions="{ item }" 接住。',
                 skeleton: {
-                    htmlTop: ['<div id="app">', '  <h1>学习任务列表</h1>', '  <p class="sub">子组件把 item 从插槽传出来，父组件决定操作区怎么显示</p>'],
-                    htmlBottom: '</div>',
+                    htmlTop: ['<div id="app">', '  <h1>快递工作台 · 作用域插槽</h1>', '  <p class="sub">运单数据在子组件里，操作区显示什么由父组件按状态决定</p>'],
+                    htmlBottom: '  <p class="notice">{{ notice }}</p>\n</div>',
                     jsTop: ['<script src="vue.global.js"></script>', '<script>', 'const { createApp, ref } = Vue;'],
                     jsBottom: '</script>'
                 },
-                buildDemo: function () { return buildP46ListDemo(); },
+                buildDemo: function () { return buildP46ScopedDemo(); },
                 runAfterStep: 3,
                 steps: [
                     {
-                        title: '子组件模板：任务列表 + 作用域插槽',
-                        intro: '每一行的操作区放一个具名插槽 actions，并用 :item="item" 把当前这一行的任务数据传给使用插槽的父组件。',
+                        title: '子组件模板：运单列表 + 作用域插槽',
+                        intro: '每一行的操作区放一个具名插槽 actions，并用 :item="item" 把当前这一行的运单数据传给使用插槽的父组件。',
                         lines: [
-                            { region: 'tpl', lang: 'html', code: '<template id="p46-list-tpl">', say: '先写列表组件的模板。' },
+                            { region: 'tpl', lang: 'html', code: '<template id="p46-list-tpl">', say: '先写运单列表组件的模板。' },
                             { region: 'tpl', lang: 'html', code: '  <div class="list">', cls: 'i1', say: '' },
-                            { region: 'tpl', lang: 'html', code: '    <div class="row" v-for="item in tasks" :key="item.id">', cls: 'i2', say: '两条学习任务用 v-for 渲染成两行。' },
+                            { region: 'tpl', lang: 'html', code: '    <div class="row" v-for="item in waybills" :key="item.no">', cls: 'i2', say: '两条运单用 v-for 渲染成两行，:key 用运单号。' },
                             { region: 'tpl', lang: 'html', code: '      <div class="row-main">', cls: 'i3', say: '' },
-                            { region: 'tpl', lang: 'html', code: '        <p class="name">{{ item.name }}</p>', cls: 'i4', say: '左边显示任务名称和状态。' },
+                            { region: 'tpl', lang: 'html', code: '        <p class="name">{{ item.no }}</p>', cls: 'i4', say: '左边显示运单号和状态。' },
                             { region: 'tpl', lang: 'html', code: '        <p class="status">状态：{{ item.status }}</p>', cls: 'i4', say: '' },
                             { region: 'tpl', lang: 'html', code: '      </div>', cls: 'i3', say: '' },
                             { region: 'tpl', lang: 'html', code: '      <div class="row-actions">', cls: 'i3', say: '右边是操作区，留一个具名作用域插槽。' },
-                            { region: 'tpl', lang: 'html', code: '        <slot name="actions" :item="item">未配置操作</slot>', cls: 'i4', ann: 'name="actions" 给插槽起名；:item="item" 把当前任务传给父组件', say: 'name="actions" 给插槽起名字；:item="item" 把当前这一行的任务传出去，父组件才拿得到 item；没人填时显示「未配置操作」。' },
+                            { region: 'tpl', lang: 'html', code: '        <slot name="actions" :item="item">未配置操作</slot>', cls: 'i4', ann: 'name="actions" 给插槽起名；:item="item" 把当前这条运单传给父组件', say: 'name="actions" 给插槽起名字；:item="item" 把当前这一行的运单传出去，父组件才拿得到 item；没人填时显示「未配置操作」。' },
                             { region: 'tpl', lang: 'html', code: '      </div>', cls: 'i3', say: '' },
                             { region: 'tpl', lang: 'html', code: '    </div>', cls: 'i2', say: '' },
                             { region: 'tpl', lang: 'html', code: '  </div>', cls: 'i1', say: '' },
                             { region: 'tpl', lang: 'html', code: '</template>', say: '' }
                         ],
-                        recap: ['具名插槽 name="actions"', '通过 :item="item" 把当前行数据作为插槽属性传给父组件', 'slot 中间文字是后备内容'],
-                        outro: '模板写好了。接下来把两条任务的数据和组件对象补上，并注册组件。'
+                        recap: ['具名插槽 name="actions"', '用 :item="item" 把当前行数据作为插槽属性传出去', 'slot 中间文字是后备内容'],
+                        outro: '模板写好了。下一步把两条运单数据和组件对象补上，并注册组件。'
                     },
                     {
-                        title: '子组件对象：两条学习任务 + 注册',
-                        intro: '两条任务各有自己的状态：Vue 组件练习进行中，课堂笔记已完成。子组件负责数据和列表，操作区长什么样交给父组件。',
+                        title: '子组件对象：两条运单 + 注册',
+                        intro: '两条运单各有自己的状态：SF20260612001 待揽收，SF20260612002 运输中。子组件负责数据和列表，操作区长什么样交给父组件。',
                         lines: [
-                            { region: 'js', code: 'const TaskList = {', say: '写列表组件对象。' },
+                            { region: 'js', code: 'const WaybillList = {', say: '写运单列表组件对象。' },
                             { region: 'js', code: "  template: '#p46-list-tpl',", cls: 'i1', say: '引用上面的列表模板。' },
                             { region: 'js', code: '  setup() {', cls: 'i1', say: '' },
-                            { region: 'js', code: '    const tasks = ref([', cls: 'i2', ann: '两条学习任务数据放在子组件里', say: '两条学习任务数据放在子组件里。' },
-                            { region: 'js', code: "      { id: 1, name: '完成 Vue 组件练习', status: '进行中' },", cls: 'i3', say: '第一条任务进行中。' },
-                            { region: 'js', code: "      { id: 2, name: '整理课堂笔记', status: '已完成' }", cls: 'i3', say: '第二条任务已经完成。' },
+                            { region: 'js', code: '    const waybills = ref([', cls: 'i2', ann: '两条运单数据放在子组件里', say: '两条运单数据放在子组件里。' },
+                            { region: 'js', code: "      { no: 'SF20260612001', status: '待揽收' },", cls: 'i3', say: '第一条运单待揽收。' },
+                            { region: 'js', code: "      { no: 'SF20260612002', status: '运输中' }", cls: 'i3', say: '第二条运单运输中。' },
                             { region: 'js', code: '    ]);', cls: 'i2', say: '' },
-                            { region: 'js', code: '    return { tasks: tasks };', cls: 'i2', say: '把数据交给模板的 v-for。' },
+                            { region: 'js', code: '    return { waybills: waybills };', cls: 'i2', say: '把运单数据交给模板的 v-for。' },
                             { region: 'js', code: '  }', cls: 'i1', say: '' },
                             { region: 'js', code: '};', say: '' },
-                            { region: 'js', code: "app.component('task-list', TaskList);", cls: 'i1', say: '全局注册组件。' }
+                            { region: 'js', code: "app.component('waybill-list', WaybillList);", cls: 'i1', say: '全局注册运单列表组件。' }
                         ],
                         recap: ['数据在子组件里', 'v-for 渲染每一行', '当前行数据通过插槽的 :item 属性交给父组件'],
-                        outro: '子组件准备好了。最后看父组件怎么接住 item，并决定操作区显示什么。'
+                        outro: '子组件准备好了。接下来写父组件的提示行和取消寄件函数。'
                     },
                     {
-                        title: '父组件模板：接住 item，按状态显示不同内容',
+                        title: '父组件：提示行 + 取消寄件函数',
+                        intro: '父组件不存运单数据，只准备提示行和点击「取消寄件」后要做的事。',
+                        lines: [
+                            { region: 'js', code: 'const app = createApp({', say: '写父组件。' },
+                            { region: 'js', code: '  setup() {', cls: 'i1', say: '' },
+                            { region: 'js', code: "    const notice = ref('还没有操作');", cls: 'i2', ann: '提示行：记录操作结果', say: '准备一行提示，记录操作结果。' },
+                            { region: 'js', code: '    function askCancel(no) {', cls: 'i2', ann: '接收父组件模板传进来的运单号', say: '写申请取消寄件的函数，参数是运单号。' },
+                            { region: 'js', code: "      notice.value = '已申请取消 ' + no;", cls: 'i3', say: '把提示改成「已申请取消 + 运单号」。' },
+                            { region: 'js', code: '    }', cls: 'i2', say: '' },
+                            { region: 'js', code: '    return { notice: notice, askCancel: askCancel };', cls: 'i2', say: '把提示和函数交给模板使用。' },
+                            { region: 'js', code: '  }', cls: 'i1', say: '' },
+                            { region: 'js', code: '});', say: '' }
+                        ],
+                        recap: ['父组件持有提示行', 'askCancel 接收运单号并更新提示', '接下来在模板里决定每行操作区显示什么'],
+                        outro: '父组件的数据好了。最后写父组件模板：接住子组件传出来的 item，再按状态显示按钮或标签。'
+                    },
+                    {
+                        title: '父组件模板：接住 item，按状态显示不同操作',
                         intro: '#actions="{ item }" 表示使用 actions 插槽，并把子组件传出来的 item 解构出来；然后就能用 item.status 判断了。',
                         lines: [
-                            { region: 'tags', lang: 'html', code: '  <task-list>', say: '父组件模板写列表组件标签。' },
-                            { region: 'tags', lang: 'html', code: '    <template #actions="{ item }">', cls: 'i1', ann: '#actions 用 actions 插槽，{ item } 接住子组件传出来的 item', say: '#actions 指定使用 actions 插槽，{ item } 接住子组件传出来的当前任务。' },
-                            { region: 'tags', lang: 'html', code: '      <button class="btn primary" v-if="item.status === \'进行中\'">继续学习</button>', cls: 'i2', ann: '进行中显示按钮', say: '进行中的任务显示「继续学习」按钮。' },
-                            { region: 'tags', lang: 'html', code: '      <span class="done-tag" v-else>已完成</span>', cls: 'i2', ann: '已完成显示已完成标签', say: '已完成的用 v-else 显示「已完成」标签。' },
+                            { region: 'tags', lang: 'html', code: '  <waybill-list>', say: '父组件模板写运单列表组件标签。' },
+                            { region: 'tags', lang: 'html', code: '    <template #actions="{ item }">', cls: 'i1', ann: '#actions 使用 actions 插槽，{ item } 接住子组件传出来的当前运单', say: '#actions 指定使用 actions 插槽，{ item } 接住子组件传出来的当前运单。' },
+                            { region: 'tags', lang: 'html', code: '      <button class="btn primary" v-if="item.status === \'待揽收\'" @click="askCancel(item.no)">取消寄件</button>', cls: 'i2', ann: '待揽收：显示取消寄件按钮', say: '状态是「待揽收」时显示「取消寄件」按钮，点击把这一单的运单号传给 askCancel。' },
+                            { region: 'tags', lang: 'html', code: '      <span class="done-tag" v-else>运输中</span>', cls: 'i2', ann: '运输中：显示状态标签', say: '其他状态用 v-else 显示「运输中」标签。' },
                             { region: 'tags', lang: 'html', code: '    </template>', cls: 'i1', say: '' },
-                            { region: 'tags', lang: 'html', code: '  </task-list>', say: '' },
+                            { region: 'tags', lang: 'html', code: '  </waybill-list>', say: '' },
                             { region: 'js', code: 'app.mount("#app");', say: '挂载到页面上。' }
                         ],
-                        recap: ['#actions="{ item }" 使用具名作用域插槽并接住 item', 'v-if / v-else 按 item.status 显示不同内容', '数据在子组件，显示方式由父组件决定'],
-                        outro: '点「运行看看」：第一条进行中显示「继续学习」按钮，第二条已完成显示「已完成」标签。同一套插槽，父组件按数据决定每一行显示什么。'
+                        recap: ['#actions="{ item }" 使用具名作用域插槽并接住 item', 'v-if / v-else 按 item.status 显示不同内容', '数据在子组件，操作区显示什么由父组件决定'],
+                        outro: '点「运行看看」：待揽收的 SF20260612001 右边是「取消寄件」按钮，点一下提示行会变成「已申请取消 SF20260612001」；运输中的 SF20260612002 右边显示「运输中」标签。'
                     }
                 ]
             }
