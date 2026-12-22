@@ -27,7 +27,7 @@
         <div class="panel">
             <h3>同一个弹窗外壳，装不同内容</h3>
             <base-modal title="确认删除">
-                <!-- TODO_B 在标签中间写确认内容：<p class="msg">确定要删除这条记录吗？删除后无法恢复。</p>，下面 <div class="actions"> 里放两个按钮 <button class="btn ghost">取消</button> 和 <button class="btn danger">删除</button> -->
+                <!-- TODO_B 在「确认删除」弹窗标签中间写确认内容：提示段落 + 两个操作按钮（取消 / 删除） -->
                 <!-- TODO_B_END -->
             </base-modal>
             <base-modal title="空弹窗"></base-modal>
@@ -42,7 +42,7 @@
                 <span class="modal-close">×</span>
             </div>
             <div class="modal-body">
-                <!-- TODO_A 写默认插槽，并带默认内容「暂无内容」：<slot>暂无内容</slot> -->
+                <!-- TODO_A 在这里写默认插槽，并带上默认内容「暂无内容」 -->
                 <!-- TODO_A_END -->
             </div>
         </div>
@@ -64,7 +64,7 @@
                 return { pageName: pageName };
             }
         });
-        // TODO_C 全局注册组件 base-modal：app.component('base-modal', BaseModal);
+        // TODO_C 在这里把 BaseModal 组件全局注册成 base-modal 标签
         // TODO_C_END
         app.mount("#app");
     </script>

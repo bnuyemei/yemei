@@ -2583,7 +2583,7 @@ function onInput(event) {
         <div class="panel">
             <h3>同一个弹窗外壳，装不同内容</h3>
             <base-modal title="确认删除">
-                <!-- TODO_B 在标签中间写确认内容：<p class="msg">确定要删除这条记录吗？删除后无法恢复。</p>，下面 <div class="actions"> 里放两个按钮 <button class="btn ghost">取消</button> 和 <button class="btn danger">删除</button> -->
+                <!-- TODO_B 在「确认删除」弹窗标签中间写确认内容：提示段落 + 两个操作按钮（取消 / 删除） -->
                 <!-- TODO_B_END -->
             </base-modal>
             <base-modal title="空弹窗"></base-modal>
@@ -2598,7 +2598,7 @@ function onInput(event) {
                 <span class="modal-close">×</span>
             </div>
             <div class="modal-body">
-                <!-- TODO_A 写默认插槽，并带默认内容「暂无内容」：<slot>暂无内容</slot> -->
+                <!-- TODO_A 在这里写默认插槽，并带上默认内容「暂无内容」 -->
                 <!-- TODO_A_END -->
             </div>
         </div>
@@ -2620,7 +2620,7 @@ function onInput(event) {
                 return { pageName: pageName };
             }
         });
-        // TODO_C 全局注册组件 base-modal：app.component('base-modal', BaseModal);
+        // TODO_C 在这里把 BaseModal 组件全局注册成 base-modal 标签
         // TODO_C_END
         app.mount("#app");
     <\/script>
@@ -2691,10 +2691,10 @@ app.component("base-modal", BaseModal);
         <div class="panel">
             <h3>登录弹窗 · 标题和按钮都能换</h3>
             <base-modal>
-                <!-- TODO_C 用 <template #header> 定制标题栏：写 <span class="title">账号登录</span>（保留右侧关闭按钮） -->
+                <!-- TODO_C 用具名插槽 #header 定制标题栏：标题文字改成「账号登录」 -->
                 <!-- TODO_C_END -->
                 <p class="msg">请输入账号和密码后登录。</p>
-                <!-- TODO_D 用 <template #footer> 放两个按钮：<button class="btn primary" @click="doLogin">登录</button> 和 <button class="btn ghost" @click="cancel">取消</button> -->
+                <!-- TODO_D 用具名插槽 #footer 在底部放两个按钮：「登录」（主按钮）和「取消」（次按钮），分别绑定 doLogin 和 cancel -->
                 <!-- TODO_D_END -->
             </base-modal>
             <p class="notice">{{ notice }}</p>
@@ -2705,7 +2705,7 @@ app.component("base-modal", BaseModal);
     <template id="modal-tpl">
         <div class="modal-card">
             <div class="modal-head">
-                <!-- TODO_A 写具名插槽占位：<slot name="header"><span class="default-title">提示</span></slot> -->
+                <!-- TODO_A 在标题栏位置写具名插槽 header，默认内容显示「提示」 -->
                 <!-- TODO_A_END -->
                 <span class="modal-close">×</span>
             </div>
@@ -2713,7 +2713,7 @@ app.component("base-modal", BaseModal);
                 <slot>暂无内容</slot>
             </div>
             <div class="modal-foot">
-                <!-- TODO_B 写具名插槽占位：<slot name="footer">暂无操作</slot> -->
+                <!-- TODO_B 在底部按钮区写具名插槽 footer，默认内容显示「暂无操作」 -->
                 <!-- TODO_B_END -->
             </div>
         </div>
@@ -2804,7 +2804,7 @@ app.component("base-modal", BaseModal);
         <div class="panel">
             <h3>学习任务列表 · 操作区由父组件决定</h3>
             <task-list>
-                <!-- TODO_B 用作用域插槽接收子组件传出来的 item：写 <template #actions="{ item }">，里面按 item.status 判断：进行中显示 <button class="btn primary">继续学习</button>，已完成显示 <span class="done-tag">已完成</span> -->
+                <!-- TODO_B 用作用域插槽接收子组件传出来的 item（插槽名 actions），按 item.status 判断：进行中显示「继续学习」按钮，已完成显示「已完成」标签 -->
                 <!-- TODO_B_END -->
             </task-list>
             <p class="tip">两条任务的数据在子组件里；父组件通过插槽拿到 item，决定操作区显示什么。</p>
@@ -2819,7 +2819,7 @@ app.component("base-modal", BaseModal);
                     <p class="status">状态：{{ item.status }}</p>
                 </div>
                 <div class="row-actions">
-                    <!-- TODO_A 写具名作用域插槽：<slot name="actions" :item="item">未配置操作</slot> -->
+                    <!-- TODO_A 在操作区写具名作用域插槽：名字 actions，把当前行的 item 传出去，默认内容「未配置操作」 -->
                     <!-- TODO_A_END -->
                 </div>
             </div>
@@ -2847,7 +2847,7 @@ app.component("base-modal", BaseModal);
                 return {};
             }
         });
-        // TODO_C 全局注册组件 task-list：app.component('task-list', TaskList);
+        // TODO_C 在这里把 TaskList 组件全局注册成 task-list 标签
         // TODO_C_END
         app.mount("#app");
     <\/script>

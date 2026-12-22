@@ -29,10 +29,10 @@
         <div class="panel">
             <h3>登录弹窗 · 标题和按钮都能换</h3>
             <base-modal>
-                <!-- TODO_C 用 <template #header> 定制标题栏：写 <span class="title">账号登录</span>（保留右侧关闭按钮） -->
+                <!-- TODO_C 用具名插槽 #header 定制标题栏：标题文字改成「账号登录」 -->
                 <!-- TODO_C_END -->
                 <p class="msg">请输入账号和密码后登录。</p>
-                <!-- TODO_D 用 <template #footer> 放两个按钮：<button class="btn primary" @click="doLogin">登录</button> 和 <button class="btn ghost" @click="cancel">取消</button> -->
+                <!-- TODO_D 用具名插槽 #footer 在底部放两个按钮：「登录」（主按钮）和「取消」（次按钮），分别绑定 doLogin 和 cancel -->
                 <!-- TODO_D_END -->
             </base-modal>
             <p class="notice">{{ notice }}</p>
@@ -43,7 +43,7 @@
     <template id="modal-tpl">
         <div class="modal-card">
             <div class="modal-head">
-                <!-- TODO_A 写具名插槽占位：<slot name="header"><span class="default-title">提示</span></slot> -->
+                <!-- TODO_A 在标题栏位置写具名插槽 header，默认内容显示「提示」 -->
                 <!-- TODO_A_END -->
                 <span class="modal-close">×</span>
             </div>
@@ -51,7 +51,7 @@
                 <slot>暂无内容</slot>
             </div>
             <div class="modal-foot">
-                <!-- TODO_B 写具名插槽占位：<slot name="footer">暂无操作</slot> -->
+                <!-- TODO_B 在底部按钮区写具名插槽 footer，默认内容显示「暂无操作」 -->
                 <!-- TODO_B_END -->
             </div>
         </div>

@@ -25,7 +25,7 @@
         <div class="panel">
             <h3>学习任务列表 · 操作区由父组件决定</h3>
             <task-list>
-                <!-- TODO_B 用作用域插槽接收子组件传出来的 item：写 <template #actions="{ item }">，里面按 item.status 判断：进行中显示 <button class="btn primary">继续学习</button>，已完成显示 <span class="done-tag">已完成</span> -->
+                <!-- TODO_B 用作用域插槽接收子组件传出来的 item（插槽名 actions），按 item.status 判断：进行中显示「继续学习」按钮，已完成显示「已完成」标签 -->
                 <!-- TODO_B_END -->
             </task-list>
             <p class="tip">两条任务的数据在子组件里；父组件通过插槽拿到 item，决定操作区显示什么。</p>
@@ -40,7 +40,7 @@
                     <p class="status">状态：{{ item.status }}</p>
                 </div>
                 <div class="row-actions">
-                    <!-- TODO_A 写具名作用域插槽：<slot name="actions" :item="item">未配置操作</slot> -->
+                    <!-- TODO_A 在操作区写具名作用域插槽：名字 actions，把当前行的 item 传出去，默认内容「未配置操作」 -->
                     <!-- TODO_A_END -->
                 </div>
             </div>
@@ -68,7 +68,7 @@
                 return {};
             }
         });
-        // TODO_C 全局注册组件 task-list：app.component('task-list', TaskList);
+        // TODO_C 在这里把 TaskList 组件全局注册成 task-list 标签
         // TODO_C_END
         app.mount("#app");
     </script>
