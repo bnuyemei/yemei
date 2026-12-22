@@ -268,7 +268,7 @@
                                 <div class="task-row">
                                     <b>💡 通关要点：</b>
                                     <ul class="task-points">
-                                        <li v-for="(p, pi) in level.points" :key="pi">{{ p }}</li>
+                                        <li v-for="(p, pi) in level.points" :key="pi" v-html="hlTodo(p)"></li>
                                     </ul>
                                 </div>
                                 <div class="task-row" v-if="!sectionUi.component"><b>📝 {{ sectionUi.propLabel }}：</b><code>{{ level.bAnswer || level.prop }}</code>{{ sectionUi.propTip }}</div>

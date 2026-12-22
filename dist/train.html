@@ -82,13 +82,13 @@
     .editor-max-hint .code { font-size: 12px; line-height: 1.75; white-space: pre-wrap; word-break: break-word; margin: 0; }
     .editor-max-hint .code.no-copy { user-select: none; -webkit-user-select: none; }
 </style>
-  <script type="module" crossorigin src="/assets/train-DMIAdtHu.js"></script>
+  <script type="module" crossorigin src="/assets/train--54yiqh9.js"></script>
   <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-B5Qt9EMX.js">
   <link rel="modulepreload" crossorigin href="/assets/levels-CaFrHYsf.js">
   <link rel="modulepreload" crossorigin href="/assets/runner-CJYZP7Cj.js">
   <link rel="modulepreload" crossorigin href="/assets/track-QNYwSziz.js">
   <link rel="modulepreload" crossorigin href="/assets/stage-nav-CqHtM2Nn.js">
-  <link rel="stylesheet" crossorigin href="/assets/main-BZgjsVM-.css">
+  <link rel="stylesheet" crossorigin href="/assets/main-CXHVYvkK.css">
 </head>
 <body>
 <div id="app" v-cloak>
@@ -274,7 +274,7 @@
                                 <div class="task-row">
                                     <b>💡 通关要点：</b>
                                     <ul class="task-points">
-                                        <li v-for="(p, pi) in level.points" :key="pi">{{ p }}</li>
+                                        <li v-for="(p, pi) in level.points" :key="pi" v-html="hlTodo(p)"></li>
                                     </ul>
                                 </div>
                                 <div class="task-row" v-if="!sectionUi.component"><b>📝 {{ sectionUi.propLabel }}：</b><code>{{ level.bAnswer || level.prop }}</code>{{ sectionUi.propTip }}</div>
@@ -401,6 +401,6 @@
 </div>
 
 <script src="/vue.global.js"></script>
-<script src="/js/diagnostics.js"></script>
+<script src="/js/diagnostics.js"></script>
 </body>
 </html>

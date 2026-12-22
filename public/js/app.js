@@ -1253,6 +1253,13 @@
             const aiConfirmOpen = ref(false);
             let pendingAi = null;
 
+            /** 通关要点等文案里的 TODO_A / TODO_B 标签高亮（先转义再包一层标签） */
+            function hlTodo(s) {
+                const escaped = String(s == null ? '' : s)
+                    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                return escaped.replace(/TODO_([A-Z])(?![A-Z0-9_])/g, '<span class="todo-mark">TODO_$1</span>');
+            }
+
             /** 行首缩进（返回 TODO 标记所在行前面的空白） */
             function lineIndentAt(code, idx) {
                 const ls = code.lastIndexOf('\n', idx - 1) + 1;
@@ -1880,7 +1887,7 @@
                 progress, currentNo, level, targetSrc, isUnlocked, levelIcon, starText, canNext,
                 trainMode, setMode, modeConfirmOpen, applyMode,
                 codeA, codeB, codeC, codeD, codeE, fullCode, previewFrame, codeFrame, previewDot, resetCode,
-                codeHtml, syncCodeScroll, codeKeydown, codePaste,
+                codeHtml, syncCodeScroll, codeKeydown, codePaste, hlTodo,
                 diagList, diagOpen, jumpToLine, aiBusy, aiCompleteOne, aiConfirmOpen, aiConfirmGo,
                 messages, question, chatBody, thinking, ask,
                 hintOpen, takeHint, hintName, maxHint, answerCopyAllowed, hintCopyGuard, hintContext,
