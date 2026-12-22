@@ -2369,7 +2369,7 @@ function buildP46DefaultDemo() {
         '    function confirmCancel() {',
         "      notice.value = '已取消寄件';",
         '    }',
-        '    return { notice: notice, cancel: cancel, confirmCancel: confirmCancel };',
+        '    return { notice, cancel, confirmCancel };',
         '  }',
         '});',
         "app.component('base-modal', BaseModal);",
@@ -2561,7 +2561,7 @@ window.STUDY_SECTIONS['p4-6'] = {
                             { region: 'js', code: '    function confirmCancel() {', cls: 'i2', say: '点「取消寄件」调用的函数。' },
                             { region: 'js', code: "      notice.value = '已取消寄件';", cls: 'i3', say: '' },
                             { region: 'js', code: '    }', cls: 'i2', say: '' },
-                            { region: 'js', code: '    return { notice: notice, cancel: cancel, confirmCancel: confirmCancel };', cls: 'i2', say: '把提示和两个函数交给模板使用。' },
+                            { region: 'js', code: '    return { notice, cancel, confirmCancel };', cls: 'i2', say: '把提示和两个函数交给模板使用。' },
                             { region: 'js', code: '  }', cls: 'i1', say: '' },
                             { region: 'js', code: '});', say: '' }
                         ],
