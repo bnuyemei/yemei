@@ -62,16 +62,16 @@ function safeHole(s) {
 function previewStyle() {
     return [
         '*{margin:0;padding:0;box-sizing:border-box}',
-        'body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:#F5F8FE;display:flex;justify-content:center;padding:14px 10px;color:#14233C}',
+        'body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:#F8F6FF;display:flex;justify-content:center;padding:14px 10px;color:#1E1B4B}',
         '#app{width:100%;max-width:340px;display:flex;flex-direction:column;gap:10px}',
-        '.kpi{padding:10px 12px;background:#fff;border:1px solid #E3EAF6;border-radius:8px;font-size:12px;color:#51678C}',
-        '.kpi b{font-size:15px;color:#1D4ED8;margin:0 2px}',
+        '.kpi{padding:10px 12px;background:#fff;border:1px solid #E9E5FB;border-radius:8px;font-size:12px;color:#5C589E}',
+        '.kpi b{font-size:15px;color:#4F46E5;margin:0 2px}',
         '.quick-row{display:flex;gap:8px;flex-wrap:wrap}',
-        '.quick-btn{padding:6px 12px;border:1px solid #D1E0FA;background:#F3F7FE;color:#1D4ED8;border-radius:8px;font:inherit;font-size:12px;cursor:pointer}',
-        '.quick-btn:hover{background:#EAF2FF}',
-        '.remark-box{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #E3EAF6;border-radius:10px;padding:12px 14px}',
-        '.rb-label{font-size:12px;color:#51678C;white-space:nowrap}',
-        '.remark-input{flex:1;padding:8px 10px;border:1px solid #D1E0FA;border-radius:8px;font:inherit;font-size:12.5px;color:#14233C;outline:none}'
+        '.quick-btn{padding:6px 12px;border:1px solid #D8D5FA;background:#F5F3FF;color:#4F46E5;border-radius:8px;font:inherit;font-size:12px;cursor:pointer}',
+        '.quick-btn:hover{background:#EEF0FF}',
+        '.remark-box{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #E9E5FB;border-radius:10px;padding:12px 14px}',
+        '.rb-label{font-size:12px;color:#5C589E;white-space:nowrap}',
+        '.remark-input{flex:1;padding:8px 10px;border:1px solid #D8D5FA;border-radius:8px;font:inherit;font-size:12.5px;color:#1E1B4B;outline:none}'
     ].join('\n');
 }
 

@@ -43,15 +43,15 @@ function safeHole(s) {
 function previewStyle() {
     return [
         '*{margin:0;padding:0;box-sizing:border-box}',
-        'body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:linear-gradient(135deg,#EEF7F3 0%,#f7f9fc 100%);display:flex;justify-content:center;padding:24px 12px;color:#2c3e50}',
+        'body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:linear-gradient(135deg,#F0EEFF 0%,#F8F6FF 100%);display:flex;justify-content:center;padding:24px 12px;color:#32306B}',
         '#app{width:100%;max-width:360px;display:flex;flex-direction:column;gap:14px}',
         '#app h1{font-size:19px;text-align:center}',
         '#app .sub{font-size:12px;text-align:center;color:#7c8798;margin:-6px 0 6px}',
         '.checkin{background:#fff;border-radius:12px;box-shadow:0 6px 20px rgba(64,92,140,.08);padding:18px 20px}',
-        '.checkin h3{font-size:15px;color:#2563EB;margin-bottom:8px;letter-spacing:1px}',
+        '.checkin h3{font-size:15px;color:#6366F1;margin-bottom:8px;letter-spacing:1px}',
         '.checkin .num{font-size:13px;color:#7c8798;margin-bottom:12px}',
-        '.checkin .num span{color:#2c3e50;font-size:18px;font-weight:700;margin:0 3px}',
-        '.checkin button{width:100%;padding:11px;border:none;border-radius:9px;background:#2563EB;color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer}',
+        '.checkin .num span{color:#32306B;font-size:18px;font-weight:700;margin:0 3px}',
+        '.checkin button{width:100%;padding:11px;border:none;border-radius:9px;background:#6366F1;color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer}',
         '.checkin button:active{background:#3b74e0}'
     ].join('\n');
 }
