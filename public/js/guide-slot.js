@@ -177,7 +177,7 @@ const SCRIPT = [
     {
         stage: 1,
         explores: true,
-        bubbles: [{ kind: 'text', text: '右边有三个快递业务入口，正好对应三种常见类型：确认类、表单类、通知类。点一个试试，弹窗会从页面上弹出来；点右上角 × 还能关掉。' }]
+        bubbles: [{ kind: 'text', text: '右边有三个快递业务入口，正好对应三种常见类型：确认类、表单类、通知类。点一个试试，弹窗会从页面上弹出来；点右上角 × 还能关掉。三个都点开看看。' }]
     },
     {
         stage: 1,
@@ -234,7 +234,7 @@ createApp({
             narrated: [],
             exploreReady: false,
             activeChecked: false,
-            nudged: false,
+            nudgeAt: -1,
             played: 0,
             messages: [],
             draft: '',
@@ -251,7 +251,7 @@ createApp({
             if (state.completed) return '导学已完成';
             if (!state.exploreReady) return '先听小智介绍，点「下一句」继续';
             if (state.viewed.length === 0) return '点一个业务入口，看看弹窗';
-            if (state.viewed.length < 3) return '已体验 ' + state.viewed.length + ' / 3，换个入口对比';
+            if (state.viewed.length < 3) return '已体验 ' + state.viewed.length + ' / 3，三个都点开再看';
             return '三个都体验过了，继续点「下一句」';
         });
 
@@ -303,11 +303,17 @@ createApp({
 
         function playNext() {
             if (!state.student || state.played >= total) return;
-            if (state.exploreReady && state.viewed.length === 0) {
-                if (!state.nudged) {
-                    state.nudged = true;
-                    pushLine('先别急着往下看：点一下右边任意一个业务入口（取消寄件 / 修改收件信息 / 超重提醒），看看弹窗弹出来长什么样，再点「下一句」继续。');
-                    if (window.track) window.track.action('guide_nudge_click', state.sectionId);
+            if (state.exploreReady && state.viewed.length < 3) {
+                if (state.nudgeAt !== state.viewed.length) {
+                    state.nudgeAt = state.viewed.length;
+                    if (state.viewed.length === 0) {
+                        pushLine('先别急着往下看：点一下右边任意一个业务入口（取消寄件 / 修改收件信息 / 超重提醒），看看弹窗弹出来长什么样，再点「下一句」继续。');
+                    } else {
+                        const left = MODAL_ORDER.filter(function (k) { return state.viewed.indexOf(k) === -1; })
+                            .map(function (k) { return '「' + MODALS[k].label + '」'; }).join('、');
+                        pushLine('还有' + left + '没点开：把三个弹窗都点开看过，再点「下一句」继续。');
+                    }
+                    if (window.track) window.track.action('guide_nudge_click', state.sectionId + ':' + state.viewed.length);
                 }
                 return;
             }
@@ -325,7 +331,7 @@ createApp({
             state.narrated = [];
             state.exploreReady = false;
             state.activeChecked = false;
-            state.nudged = false;
+            state.nudgeAt = -1;
             state.completed = false;
             state.played = 0;
             state.messages = [];
