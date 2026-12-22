@@ -530,8 +530,8 @@ function slotRuleReply(message, moduleNo) {
     if (has(['具名', '#header', '#footer', 'name=', '名字', '标题栏', '按钮区'])) {
         return '具名插槽：弹窗组件用 <slot name="header"> 和 <slot name="footer"> 占位；父组件用 <template #header> 和 <template #footer> 把内容送到标题栏和底部按钮区。写在组件标签中间、没用 template 包起来的内容只会进默认插槽。';
     }
-    if (has(['默认插槽', 'slot', '空位', '后备', '弹窗内容'])) {
-        return '默认插槽：弹窗外壳里写 <slot>暂无内容</slot>，父组件写在 base-modal 标签中间的内容会填进这个空位；没人填时显示 slot 标签中间的后备文字。';
+    if (has(['默认插槽', 'slot', '空位', '默认', '弹窗内容'])) {
+        return '默认插槽：弹窗外壳里写 <slot>暂无内容</slot>，父组件写在 base-modal 标签中间的内容会填进这个空位；没人填时显示 slot 标签中间的默认文字。';
     }
     if (has(['不显示', '没出来', '空白', '没出现'])) {
         return '内容没显示出来，按顺序查：① 组件注册了吗；② 弹窗外壳里有没有写 <slot>；③ 父组件用 #名字 时和子组件的 name 是否一字不差；④ 直接写的内容只能进默认插槽。';
@@ -723,7 +723,7 @@ function buildExtendPrompt(sectionId, extendNo, step) {
             : (isP41
                 ? '3. 学生问 template 引用、setup、ref、return、app.component 等概念时，先用两三句大白话解释，再拉回当前步骤。'
                 : (isP46
-                    ? '3. 学生问插槽 / 默认插槽 / 具名插槽 / #header / #footer / slot 后备内容 / 弹窗标题栏与按钮区等概念时，先用两三句大白话解释，再拉回当前步骤。'
+                    ? '3. 学生问插槽 / 默认插槽 / 具名插槽 / #header / #footer / slot 默认内容 / 弹窗标题栏与按钮区等概念时，先用两三句大白话解释，再拉回当前步骤。'
                     : '3. 学生问计算属性引用计算属性、三目运算符、split / trim 等概念时，先用两三句大白话解释，再拉回当前步骤。'))),
         '4. 中文回答，150 字以内，先接住学生的话，再给一个可操作的最小提示。',
         '5. 不评价代码风格，语气鼓励轻松。'
@@ -770,14 +770,14 @@ function extendRuleReply(message, sectionId, extendNo) {
         if (/直接给|给代码|给答案|参考答案/.test(t)) {
             return '参考答案就在卡片下方「查看参考答案」里，点开对照。建议先自己补完四个 TODO，卡住了再对照差别。';
         }
-        if (/默认插槽|后备|slot|空位/.test(t)) {
-            return '默认插槽：弹窗外壳里写 <slot>暂无内容</slot>，父组件直接写在 notice-dialog 标签中间的内容会填进这个空位；没人填时显示 slot 标签中间的后备文字。';
+        if (/默认插槽|默认|slot|空位/.test(t)) {
+            return '默认插槽：弹窗外壳里写 <slot>暂无内容</slot>，父组件直接写在 notice-dialog 标签中间的内容会填进这个空位；没人填时显示 slot 标签中间的默认文字。';
         }
         if (/具名|#header|#footer|name=|头部|底部|标题/.test(t)) {
             return '具名插槽：外壳头部写 <slot name="header">、底部写 <slot name="footer">；父组件用 <template #header> 放标题和「未读」标记、用 <template #footer> 放「稍后再说」「去完成」按钮。直接写在标签中间的内容只会进默认插槽。';
         }
-        if (/不显示|空白|后备|没出现/.test(t)) {
-            return '页面显示「通知」「暂无内容」「暂无操作」这些后备文字，说明父组件内容没送到对应插槽：检查 #header / #footer 的名字和子组件 slot 的 name 是否一致，默认内容是否直接写在标签中间。';
+        if (/不显示|空白|默认|没出现/.test(t)) {
+            return '页面显示「通知」「暂无内容」「暂无操作」这些默认文字，说明父组件内容没送到对应插槽：检查 #header / #footer 的名字和子组件 slot 的 name 是否一致，默认内容是否直接写在标签中间。';
         }
         if (/按钮|later|go|点击|没反应/.test(t)) {
             return '底部两个按钮要写在 <template #footer> 里，分别带 @click="later" 和 @click="go"；点完提示行会变成「已设置稍后提醒」「正在前往作业页面」。';
@@ -817,7 +817,7 @@ function extendRuleReply(message, sectionId, extendNo) {
 function buildSystemPrompt(moduleNo, hintLevel, codeA, codeB, lastResult, sectionId) {
     if (sectionId === 'p4-6') {
         const metas = {
-            1: { title: '弹窗里装进不同内容', goal: '给弹窗外壳留默认插槽和后备内容；父组件往 base-modal 标签中间写确认删除的提示和按钮，空弹窗显示后备文字', point: "子组件 .modal-body 里写 <slot>暂无内容</slot>；注册 base-modal；父组件「确认删除」弹窗标签中间写提示段落和取消/删除按钮" },
+            1: { title: '弹窗里装进不同内容', goal: '给弹窗外壳留默认插槽和默认内容；父组件往 base-modal 标签中间写确认删除的提示和按钮，空弹窗显示默认文字', point: "子组件 .modal-body 里写 <slot>暂无内容</slot>；注册 base-modal；父组件「确认删除」弹窗标签中间写提示段落和取消/删除按钮" },
             2: { title: '标题栏和按钮区各归各位', goal: '弹窗标题栏和底部分别留具名插槽，父组件用 #header 和 #footer 把内容送到对应位置，点击按钮有反馈', point: '子组件 <slot name="header"> / <slot name="footer">；父组件 <template #header> / <template #footer>，按钮 @click="doLogin" / @click="cancel"' },
             3: { title: '作用域插槽：列表操作区由父组件决定', goal: '任务列表组件把每行 item 通过插槽属性传给父组件，父组件按 item.status 决定显示「继续学习」按钮还是「已完成」标签', point: '子组件 <slot name="actions" :item="item">；父组件 <template #actions="{ item }"> 加 v-if / v-else' }
         };

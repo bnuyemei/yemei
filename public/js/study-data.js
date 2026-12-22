@@ -2530,11 +2530,11 @@ window.STUDY_SECTIONS['p4-6'] = {
                             { region: 'tpl', lang: 'html', code: '      <span class="title">提示</span>', cls: 'i3', say: '标题栏先写固定文字「提示」。' },
                             { region: 'tpl', lang: 'html', code: '      <span class="modal-close">×</span>', cls: 'i3', say: '关闭按钮也固定在外壳里。' },
                             { region: 'tpl', lang: 'html', code: '    </div>', cls: 'i2', say: '' },
-                            { region: 'tpl', lang: 'html', code: '    <div class="modal-body"><slot>暂无内容</slot></div>', cls: 'i2', ann: '默认插槽：父组件写在标签中间的内容会进这里；没人填时显示「暂无内容」', say: '中间内容区只放一个 <slot>，先记住：这里就是留给使用方填内容的空位；没人填时显示后备文字「暂无内容」。' },
+                            { region: 'tpl', lang: 'html', code: '    <div class="modal-body"><slot>暂无内容</slot></div>', cls: 'i2', ann: '默认插槽：父组件写在标签中间的内容会进这里；没人填时显示「暂无内容」', say: '中间内容区只放一个 <slot>，先记住：这里就是留给使用方填内容的空位；没人填时显示默认文字「暂无内容」。' },
                             { region: 'tpl', lang: 'html', code: '  </div>', cls: 'i1', say: '' },
                             { region: 'tpl', lang: 'html', code: '</template>', say: '' }
                         ],
-                        recap: ['子组件先写固定外壳：白色卡片 + 标题栏 + 关闭按钮', '内容区留一个 <slot> 空位', 'slot 中间的文字是没人填时的后备内容'],
+                        recap: ['子组件先写固定外壳：白色卡片 + 标题栏 + 关闭按钮', '内容区留一个 <slot> 空位', 'slot 中间的文字是没人填时的默认内容'],
                         outro: '子组件的模板写好了。下一步把它包装成组件对象并注册。'
                     },
                     {
@@ -2582,7 +2582,7 @@ window.STUDY_SECTIONS['p4-6'] = {
                             { region: 'js', code: "app.component('base-modal', BaseModal);", say: '注册弹窗组件，父组件模板才认识 base-modal 标签。' },
                             { region: 'js', code: 'app.mount("#app");', say: '挂载到页面上。' }
                         ],
-                        recap: ['直接写在组件标签中间的内容 → 默认插槽', '子组件的 <slot> 空位会接住这些内容', '没填内容时显示 slot 里的后备文字「暂无内容」'],
+                        recap: ['直接写在组件标签中间的内容 → 默认插槽', '子组件的 <slot> 空位会接住这些内容', '没填内容时显示 slot 里的默认文字「暂无内容」'],
                         outro: '点「运行看看」：子组件外壳里的 <slot> 位置，被父组件写的提示文字和两个按钮填上了；点按钮，下面提示行会跟着变。'
                     }
                 ]
@@ -2624,12 +2624,12 @@ window.STUDY_SECTIONS['p4-6'] = {
                     },
                     {
                         title: '弹窗外壳：默认插槽 + header / footer 具名插槽',
-                        intro: '给 slot 加 name 属性就成了具名插槽；没写 name 的 <slot> 是默认插槽；每个 slot 标签中间的文字都是后备内容。',
+                        intro: '给 slot 加 name 属性就成了具名插槽；没写 name 的 <slot> 是默认插槽；每个 slot 标签中间的文字都是默认内容。',
                         lines: [
                             { region: 'tpl', lang: 'html', code: '<template id="p46-named-tpl">', say: '写带三个空位的弹窗外壳模板。' },
                             { region: 'tpl', lang: 'html', code: '  <div class="modal-card">', cls: 'i1', say: '' },
                             { region: 'tpl', lang: 'html', code: '    <div class="modal-head">', cls: 'i2', say: '' },
-                            { region: 'tpl', lang: 'html', code: '      <slot name="header"><span class="title">提示</span></slot>', cls: 'i3', ann: '具名插槽 header：标题栏由父组件填，没填时显示「提示」', say: '标题栏留具名插槽 name="header"，父组件没填时显示后备的「提示」。' },
+                            { region: 'tpl', lang: 'html', code: '      <slot name="header"><span class="title">提示</span></slot>', cls: 'i3', ann: '具名插槽 header：标题栏由父组件填，没填时显示「提示」', say: '标题栏留具名插槽 name="header"，父组件没填时显示默认的「提示」。' },
                             { region: 'tpl', lang: 'html', code: '      <span class="modal-close">×</span>', cls: 'i3', say: '关闭按钮固定在外壳里，所有弹窗都有。' },
                             { region: 'tpl', lang: 'html', code: '    </div>', cls: 'i2', say: '' },
                             { region: 'tpl', lang: 'html', code: '    <div class="modal-body"><slot>暂无内容</slot></div>', cls: 'i2', ann: '默认插槽：中间内容区，父组件直接写在标签中间的内容进这里', say: '中间内容区放默认插槽，没填时显示「暂无内容」。' },
@@ -2641,7 +2641,7 @@ window.STUDY_SECTIONS['p4-6'] = {
                             { region: 'js', code: '};', say: '' },
                             { region: 'js', code: "app.component('base-modal', BaseModal);", cls: 'i1', say: '全局注册弹窗组件。' }
                         ],
-                        recap: ['name="header" 具名插槽放标题栏', '默认插槽放中间内容区', 'name="footer" 具名插槽放底部按钮', 'slot 中间文字是后备内容'],
+                        recap: ['name="header" 具名插槽放标题栏', '默认插槽放中间内容区', 'name="footer" 具名插槽放底部按钮', 'slot 中间文字是默认内容'],
                         outro: '外壳现在有三个空位了。下面在父组件里写「取消寄件」弹窗，把内容分别送到三个插槽。'
                     },
                     {
@@ -2736,7 +2736,7 @@ window.STUDY_SECTIONS['p4-6'] = {
                             { region: 'tpl', lang: 'html', code: '  </div>', cls: 'i1', say: '' },
                             { region: 'tpl', lang: 'html', code: '</template>', say: '' }
                         ],
-                        recap: ['具名插槽 name="actions"', '用 :item="item" 把当前行数据作为插槽属性传出去', 'slot 中间文字是后备内容'],
+                        recap: ['具名插槽 name="actions"', '用 :item="item" 把当前行数据作为插槽属性传出去', 'slot 中间文字是默认内容'],
                         outro: '模板写好了。下一步把两条运单数据和组件对象补上，并注册组件。'
                     },
                     {

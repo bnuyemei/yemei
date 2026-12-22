@@ -1018,7 +1018,7 @@ function onInput(event) {
                         },
                         {
                             title: '外壳里留出三个空位',
-                            text: 'TODO ① 头部写 <slot name="header">通知</slot>；TODO ② 中间写默认插槽 <slot>暂无内容</slot>；TODO ③ 底部写 <slot name="footer">暂无操作</slot>。slot 标签中间的文字是没人填时的后备内容。',
+                            text: 'TODO ① 头部写 <slot name="header">通知</slot>；TODO ② 中间写默认插槽 <slot>暂无内容</slot>；TODO ③ 底部写 <slot name="footer">暂无操作</slot>。slot 标签中间的文字是没人填时的默认内容。',
                             pit: '具名插槽的 name 要一字不差写成 header / footer；中间那个不给名字，它才是默认插槽。'
                         },
                         {
@@ -1029,7 +1029,7 @@ function onInput(event) {
                         {
                             title: '刷新自测',
                             text: '保存刷新：头部应该显示「📢 学习提醒」和红色「未读」标记，中间显示通知正文和截止时间，底部是「稍后再说」「去完成」两个按钮；点「去完成」提示行变成「正在前往作业页面」，点「稍后再说」变成「已设置稍后提醒」。',
-                            pit: '如果看到「通知」「暂无内容」「暂无操作」这些后备文字，说明对应的父组件内容没送到正确的插槽。'
+                            pit: '如果看到「通知」「暂无内容」「暂无操作」这些默认文字，说明对应的父组件内容没送到正确的插槽。'
                         }
                     ]
                 }

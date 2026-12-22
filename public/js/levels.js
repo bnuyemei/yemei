@@ -3598,7 +3598,7 @@ const P4_6_LEVELS = [
         file: 'p4-6-1.html',
         targetSrc: '/previews/p4-6-module1.html',
         prop: 'slot',
-        holeTip: '弹窗外壳里写默认插槽和后备内容（TODO_A）、父组件往 base-modal 标签中间写确认删除的提示和按钮（TODO_B）、全局注册 base-modal 组件（TODO_C）',
+        holeTip: '弹窗外壳里写默认插槽和默认内容（TODO_A）、父组件往 base-modal 标签中间写确认删除的提示和按钮（TODO_B）、全局注册 base-modal 组件（TODO_C）',
         codeTemplate: `<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -3632,7 +3632,7 @@ const P4_6_LEVELS = [
                 <!-- TODO_B_END -->
             </base-modal>
             <base-modal title="空弹窗"></base-modal>
-            <p class="tip">第二个弹窗什么都没写：组件里插槽的后备内容应该显示「暂无内容」。</p>
+            <p class="tip">第二个弹窗什么都没写：组件里插槽的默认内容应该显示「暂无内容」。</p>
         </div>
     </div>
 
@@ -3643,7 +3643,7 @@ const P4_6_LEVELS = [
                 <span class="modal-close">×</span>
             </div>
             <div class="modal-body">
-                <!-- TODO_A 写默认插槽，并带后备内容「暂无内容」：<slot>暂无内容</slot> -->
+                <!-- TODO_A 写默认插槽，并带默认内容「暂无内容」：<slot>暂无内容</slot> -->
                 <!-- TODO_A_END -->
             </div>
         </div>
@@ -3671,9 +3671,9 @@ const P4_6_LEVELS = [
     <\/script>
 </body>
 </html>`,
-        goal: '给弹窗外壳留一个默认插槽：父组件往 base-modal 标签中间写的内容会显示在弹窗里；没写内容的弹窗显示后备文字「暂无内容」',
+        goal: '给弹窗外壳留一个默认插槽：父组件往 base-modal 标签中间写的内容会显示在弹窗里；没写内容的弹窗显示默认文字「暂无内容」',
         points: [
-            'TODO_A：子组件模板的 .modal-body 里写 <slot>暂无内容</slot>，给弹窗留出默认插槽和后备内容',
+            'TODO_A：子组件模板的 .modal-body 里写 <slot>暂无内容</slot>，给弹窗留出默认插槽和默认内容',
             "TODO_C：注册组件 app.component('base-modal', BaseModal);",
             'TODO_B：父组件「确认删除」弹窗标签中间写 <p class="msg">确定要删除这条记录吗？删除后无法恢复。</p>，再写 <div class="actions"> 放「取消」「删除」两个按钮',
             '不用改：弹窗的标题栏、关闭按钮和两个 base-modal 标签已经写好了'
@@ -3718,9 +3718,9 @@ const P4_6_LEVELS = [
                 const body1 = modals[1].querySelector('.modal-body');
                 const t1 = body1 ? String(body1.textContent) : '';
                 checks.push({
-                    name: '「空弹窗」显示后备内容「暂无内容」',
+                    name: '「空弹窗」显示默认内容「暂无内容」',
                     ok: t1.indexOf('暂无内容') !== -1,
-                    detail: t1.indexOf('暂无内容') !== -1 ? '默认插槽后备内容生效' : '第二个弹窗现在显示「' + t1.trim() + '」：检查 TODO_A 是否写了 <slot>暂无内容</slot>'
+                    detail: t1.indexOf('暂无内容') !== -1 ? '默认插槽默认内容生效' : '第二个弹窗现在显示「' + t1.trim() + '」：检查 TODO_A 是否写了 <slot>暂无内容</slot>'
                 });
             }
             return { checks: checks };
@@ -3822,7 +3822,7 @@ const P4_6_LEVELS = [
         goal: '给弹窗外壳的标题栏和底部按钮区分别留出具名插槽：父组件用 #header 定制标题栏、用 #footer 定制底部按钮区，点击按钮后页面给出反馈',
         points: [
             'TODO_A：.modal-head 里写 <slot name="header"><span class="default-title">提示</span></slot>',
-            'TODO_B：.modal-foot 里写 <slot name="footer">暂无操作</slot>，后备内容「暂无操作」',
+            'TODO_B：.modal-foot 里写 <slot name="footer">暂无操作</slot>，默认内容「暂无操作」',
             'TODO_C：父组件用 <template #header><span class="title">账号登录</span></template> 定制标题栏',
             'TODO_D：父组件用 <template #footer> 放两个按钮：<button class="btn primary" @click="doLogin">登录</button> 和 <button class="btn ghost" @click="cancel">取消</button>',
             '不用改：中间提示文字、notice 提示行和 doLogin / cancel 函数已经写好了'
@@ -4031,7 +4031,7 @@ const P4_6_LEVELS = [
                         : '第二行操作区现在是「' + txt1.trim() + '」：检查 TODO_B 里 v-else 的标签和文字，以及 TODO_A 有没有 :item="item"'
                 });
                 checks.push({
-                    name: '操作区没有露出后备文字',
+                    name: '操作区没有露出默认文字',
                     ok: txt0.indexOf('未配置操作') === -1 && txt1.indexOf('未配置操作') === -1,
                     detail: (txt0.indexOf('未配置操作') === -1 && txt1.indexOf('未配置操作') === -1)
                         ? '父组件插槽内容生效'
@@ -4104,7 +4104,7 @@ window.LEVEL_TALK = {
         '第 3 关：两张运单各有自己的 remark。在 v-for 的每张卡里把 item.remark 双向绑定到备注组件，改一张不能影响另一张。'
     ],
     'p4-6': [
-        '第 1 关：把弹窗外壳抽成 base-modal 组件，外壳里用 <slot> 留一个默认插槽；父组件把提示文字和按钮写在 base-modal 标签中间，就会出现在弹窗里；没写内容的弹窗显示后备文字。',
+        '第 1 关：把弹窗外壳抽成 base-modal 组件，外壳里用 <slot> 留一个默认插槽；父组件把提示文字和按钮写在 base-modal 标签中间，就会出现在弹窗里；没写内容的弹窗显示默认文字。',
         '第 2 关：给弹窗里的空位起名字：标题栏用 name="header"、底部按钮区用 name="footer"；父组件用 <template #header>、<template #footer> 把内容送到对应的位置。',
         '第 3 关：这一关是难点。任务数据在子组件里，子组件用 <slot name="actions" :item="item"> 把当前任务传出来；父组件用 #actions="{ item }" 接住，再按 item.status 决定显示「继续学习」按钮还是「已完成」标签。'
     ]
