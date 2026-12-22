@@ -2424,7 +2424,18 @@ function buildP46NamedDemo() {
         '    <div class="modal-body"><slot>暂无内容</slot></div>',
         '    <div class="modal-foot"><slot name="footer">暂无操作</slot></div>',
         '  </div>',
-        '</template>'
+        '</template>',
+        '<!-- 效果预览标注：弹窗三个区域分别对应哪个插槽 -->',
+        '<style>',
+        '#app{gap:16px}',
+        '.modal-card{overflow:visible}',
+        '.modal-head{border-radius:11px 11px 0 0}',
+        '.modal-head,.modal-body,.modal-foot{position:relative}',
+        '.modal-head::before,.modal-body::before,.modal-foot::before{position:absolute;top:-9px;left:10px;z-index:2;padding:1px 7px;border-radius:999px;font-size:10px;font-weight:700;line-height:1.5;white-space:nowrap;color:#fff}',
+        '.modal-head::before{content:"标题栏 · 具名插槽 header";background:#3E8F83}',
+        '.modal-body::before{content:"中间内容区 · 默认插槽";background:#C05621}',
+        '.modal-foot::before{content:"底部按钮区 · 具名插槽 footer";background:#7C5CE0}',
+        '</style>'
     ].join('\n');
     const script = [
         'const { createApp, ref } = Vue;',
