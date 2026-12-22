@@ -2353,7 +2353,15 @@ function buildP46DefaultDemo() {
         '    </div>',
         '    <div class="modal-body"><slot>暂无内容</slot></div>',
         '  </div>',
-        '</template>'
+        '</template>',
+        '<!-- 效果预览标注：用虚线框标出默认插槽的位置范围 -->',
+        '<style>',
+        'body{padding:24px 12px 24px 112px}',
+        '.modal-card{overflow:visible}',
+        '.modal-head{border-radius:11px 11px 0 0}',
+        '.modal-body{position:relative;border-radius:8px;outline:1.5px dashed #E7B592;outline-offset:-4px}',
+        '.modal-body::before{content:"默认插槽\\A <slot> 空位";position:absolute;right:calc(100% + 14px);top:50%;transform:translateY(-50%);padding:4px 8px;border-radius:8px;border:1px solid #E7A877;background:#FFF6EC;color:#C05621;font-size:10px;font-weight:700;line-height:1.45;text-align:center;white-space:pre}',
+        '</style>'
     ].join('\n');
     const script = [
         'const { createApp, ref } = Vue;',
@@ -2431,9 +2439,9 @@ function buildP46NamedDemo() {
         'body{padding:24px 12px 24px 112px}',
         '.modal-card{overflow:visible}',
         '.modal-head,.modal-body,.modal-foot{position:relative}',
-        '.modal-head{border-radius:11px 11px 0 0;box-shadow:inset 0 0 0 2px #3E8F83}',
-        '.modal-body{border-radius:8px;box-shadow:inset 0 0 0 2px #C05621}',
-        '.modal-foot{border-radius:8px;box-shadow:inset 0 0 0 2px #7C5CE0}',
+        '.modal-head{border-radius:11px 11px 0 0;outline:1.5px dashed #9CCFC6;outline-offset:-4px}',
+        '.modal-body{border-radius:8px;outline:1.5px dashed #E7B592;outline-offset:-4px}',
+        '.modal-foot{border-radius:8px;outline:1.5px dashed #BCA9F0;outline-offset:-4px}',
         '.modal-head::before,.modal-body::before,.modal-foot::before{position:absolute;right:calc(100% + 14px);top:50%;transform:translateY(-50%);padding:4px 8px;border-radius:8px;border:1.5px solid;background:#fff;font-size:10px;font-weight:700;line-height:1.45;text-align:center;white-space:pre}',
         '.modal-head::before{content:"标题栏\\A header 插槽";color:#2F7D6E;border-color:#3E8F83;background:#F0FBF7}',
         '.modal-body::before{content:"中间内容区\\A 默认插槽";color:#C05621;border-color:#C05621;background:#FFF6EC}',
