@@ -149,6 +149,38 @@ function fmtPlain(s) {
     return esc(s).replace(/\n/g, '<br>');
 }
 
+/* 技能学习台词重点高亮：
+   1) **……** 包住的内容整段强调（打字未闭合时，半截也先强调，不露星号）；
+   2) 技能点 highlights 声明的关键词自动强调，代码类词用等宽底色样式。 */
+function sayHl(s, words) {
+    const raw = String(s == null ? '' : s);
+    const keys = (words || []).map(function (w) { return esc(w); }).filter(Boolean)
+        .sort(function (a, b) { return b.length - a.length; });
+    let re = null;
+    if (keys.length) {
+        re = new RegExp(keys.map(function (w) {
+            return w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        }).join('|'), 'g');
+    }
+    function markKeywords(text) {
+        if (!re) return text;
+        return text.replace(re, function (m) {
+            const code = /&lt;|&gt;|&quot;/.test(m) || /[#:"=]/.test(m) || /^[A-Za-z][A-Za-z0-9_$-]*$/.test(m);
+            return '<strong class="say-hl' + (code ? ' say-code' : '') + '">' + m + '</strong>';
+        });
+    }
+    const parts = raw.split('**');
+    let out = '';
+    for (let i = 0; i < parts.length; i++) {
+        if (i % 2 === 1) {
+            out += '<strong class="say-hl">' + esc(parts[i]) + '</strong>';
+        } else {
+            out += markKeywords(esc(parts[i]));
+        }
+    }
+    return out;
+}
+
 async function postJSON(url, body) {
     const res = await fetch(url, {
         method: 'POST',
@@ -536,7 +568,7 @@ createApp({
             mode: mode,
             modeTitle: modeTitle,
             switchMode: switchMode,
-            study: studyMod ? studyMod.state : { has: false, menuOpen: false, skills: [], skillIndex: 0, skillName: '', feed: [], htmlLines: [], jsLines: [], busy: false, finished: false, auto: false, stepIdx: 0, stepCount: 0, fileTitle: '', previewHtml: '', demoEnabled: false, demoHtml: '' },
+            study: studyMod ? studyMod.state : { has: false, menuOpen: false, skills: [], skillIndex: 0, skillName: '', feed: [], htmlLines: [], jsLines: [], busy: false, finished: false, auto: false, stepIdx: 0, stepCount: 0, fileTitle: '', previewHtml: '', demoEnabled: false, demoHtml: '', hlWords: [] },
             studyChat: studyMod ? studyMod.chatBody : null,
             studyHtml: studyMod ? studyMod.htmlBody : null,
             studyCode: studyMod ? studyMod.codeBody : null,
@@ -549,6 +581,7 @@ createApp({
             studyToggleDemo: studyMod ? studyMod.toggleDemo : function () {},
             studyToggleMenu: studyMod ? studyMod.toggleMenu : function () {},
             studySwitchSkill: studyMod ? studyMod.switchSkill : function () {},
+            fmtSay: function (s) { return sayHl(s, (state.study && state.study.hlWords) || []); },
             answer: answer,
             addToBank: addToBank,
             nextQuestion: nextQuestion,

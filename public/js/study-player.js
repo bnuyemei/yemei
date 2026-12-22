@@ -195,7 +195,9 @@
             previewHtml: '',
             /* 最终效果预览：技能点声明 previewDemo 后，可在运行看看旁先看成品效果 */
             demoEnabled: false,
-            demoHtml: ''
+            demoHtml: '',
+            /* 台词重点高亮：技能点声明 highlights 关键词，小智台词里出现即高亮 */
+            hlWords: []
         });
 
         /* 已揭示的「整块替换」项：tag → 替换项（不在 feed 里，单独维护以保持 feed/flat 长度对齐） */
@@ -758,6 +760,7 @@
             study.previewHtml = '';
             study.demoHtml = '';
             study.demoEnabled = !!skill.script.previewDemo;
+            study.hlWords = (skill.script.highlights || []).slice();
             buildFlat();
             rebuild();
         }

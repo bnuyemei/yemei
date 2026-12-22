@@ -112,6 +112,11 @@
     .study-run-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .study-run-tip { font-size: 12.5px; color: #93A8A3; }
     .preview-demo .preview-tag { padding: 8px 12px; background: #EAF7F3; border-bottom: 1px solid #CFE7E0; font-size: 12px; font-weight: 700; color: #2F7D6E; }
+    /* 小智台词重点高亮：关键词与 **重点** 片段 */
+    .study-chat .msg-text .say-hl, .study-chat .study-recap .say-hl { font-weight: 700; color: #1F6F63; }
+    .study-chat .say-hl.say-code { font-family: Consolas, "Courier New", Monaco, monospace; font-size: 12.5px; background: #E4F4EF; border-radius: 4px; padding: 1px 5px; }
+    .study-step-head .say-hl { color: #FFF6BF; }
+    .study-step-head .say-hl.say-code { background: rgba(255,255,255,.22); color: #fff; }
 
     /* --- 技能点重点 / 难点标记 --- */
     .lv-tag { flex: 0 0 auto; font-size: 11px; font-weight: 700; border-radius: 5px; padding: 1px 6px; }
@@ -123,7 +128,7 @@
         .study-chat { height: 420px; }
     }
 </style>
-  <script type="module" crossorigin src="/assets/quiz-tzKONPLO.js"></script>
+  <script type="module" crossorigin src="/assets/quiz-okGW2tj4.js"></script>
   <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-B5Qt9EMX.js">
   <link rel="modulepreload" crossorigin href="/assets/track-QNYwSziz.js">
   <link rel="modulepreload" crossorigin href="/assets/fab-drag-DYyxxy4e.js">
@@ -205,23 +210,23 @@
                         <template v-for="(it, i) in study.feed" :key="i">
                             <div v-if="it.kind === 'welcome'" class="msg coach-msg">
                                 <div class="study-v">智</div>
-                                <div class="bubble"><div class="msg-text">{{ it._say }}</div></div>
+                                <div class="bubble"><div class="msg-text" v-html="fmtSay(it._say)"></div></div>
                             </div>
                             <div v-else-if="it.kind === 'head'" class="study-step-head">
                                 <span class="sh-no">第 {{ it.step + 1 }} 步</span>{{ it.title }}
-                                <p class="sh-intro" v-if="it.intro">{{ it.intro }}</p>
+                                <p class="sh-intro" v-if="it.intro" v-html="fmtSay(it.intro)"></p>
                             </div>
                             <div v-else-if="(it.kind === 'line' || it.kind === 'say') && it.say" class="msg coach-msg study-say">
                                 <div class="study-v">智</div>
-                                <div class="bubble"><div class="msg-text">{{ it._say }}</div></div>
+                                <div class="bubble"><div class="msg-text" v-html="fmtSay(it._say)"></div></div>
                             </div>
                             <div v-else-if="it.kind === 'recap'" class="study-recap">
                                 <div class="sr-tag">这一步记住这几条</div>
-                                <ul><li v-for="(r, ri) in it.items" :key="ri">{{ r }}</li></ul>
+                                <ul><li v-for="(r, ri) in it.items" :key="ri" v-html="fmtSay(r)"></li></ul>
                             </div>
                             <div v-else-if="it.kind === 'outro'" class="msg coach-msg">
                                 <div class="study-v">智</div>
-                                <div class="bubble outro"><div class="msg-text">{{ it._say }}</div></div>
+                                <div class="bubble outro"><div class="msg-text" v-html="fmtSay(it._say)"></div></div>
                             </div>
                         </template>
 
