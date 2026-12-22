@@ -593,14 +593,14 @@ return { expressType, expressTypes, extraServices, serviceOptions, postage, serv
     <title>第 1 关 · 挂载时自动带出上次寄件人</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 14px; }
+        body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #F7F8FF; color: #1E2347; padding: 14px; }
         .wrap { max-width: 480px; margin: 0 auto; }
-        .panel { background: #fff; border: 1px solid #DFEDE8; border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; }
-        .panel h3 { font-size: 12.5px; color: #3E8F83; letter-spacing: 1px; margin-bottom: 10px; font-weight: 700; }
+        .panel { background: #fff; border: 1px solid #E4E8F8; border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; }
+        .panel h3 { font-size: 12.5px; color: #4B46D4; letter-spacing: 1px; margin-bottom: 10px; font-weight: 700; }
         .row { display: flex; padding: 5px 0; font-size: 13px; }
-        .row .k { width: 78px; color: #93A8A3; flex: 0 0 auto; }
+        .row .k { width: 78px; color: #7A84A8; flex: 0 0 auto; }
         .result { color: #E8574F; font-weight: 700; }
-        .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 6px; }
+        .tip { font-size: 12px; color: #7A84A8; line-height: 1.7; margin-top: 6px; }
     </style>
 </head>
 <body>
@@ -659,15 +659,15 @@ onMounted(function () {
     <title>第 2 关 · 数据改了就记一次重绘</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 14px; }
+        body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #F7F8FF; color: #1E2347; padding: 14px; }
         .wrap { max-width: 480px; margin: 0 auto; }
-        .panel { background: #fff; border: 1px solid #DFEDE8; border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; }
-        .panel h3 { font-size: 12.5px; color: #3E8F83; letter-spacing: 1px; margin-bottom: 10px; font-weight: 700; }
+        .panel { background: #fff; border: 1px solid #E4E8F8; border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; }
+        .panel h3 { font-size: 12.5px; color: #4B46D4; letter-spacing: 1px; margin-bottom: 10px; font-weight: 700; }
         .row { display: flex; align-items: center; padding: 5px 0; font-size: 13px; }
-        .row .k { width: 78px; color: #93A8A3; flex: 0 0 auto; }
-        input[type="number"] { width: 80px; padding: 3px 6px; border: 1px solid #DFEDE8; border-radius: 4px; }
+        .row .k { width: 78px; color: #7A84A8; flex: 0 0 auto; }
+        input[type="number"] { width: 80px; padding: 3px 6px; border: 1px solid #E4E8F8; border-radius: 4px; }
         .result { color: #E8574F; font-weight: 700; }
-        .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 6px; }
+        .tip { font-size: 12px; color: #7A84A8; line-height: 1.7; margin-top: 6px; }
     </style>
 </head>
 <body>
@@ -729,14 +729,14 @@ onUpdated(function () {
     <title>第 3 关 · 挂载时启动时钟 + 写清理钩子</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 14px; }
+        body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #F7F8FF; color: #1E2347; padding: 14px; }
         .wrap { max-width: 480px; margin: 0 auto; }
-        .panel { background: #fff; border: 1px solid #DFEDE8; border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; }
-        .panel h3 { font-size: 12.5px; color: #3E8F83; letter-spacing: 1px; margin-bottom: 10px; font-weight: 700; }
+        .panel { background: #fff; border: 1px solid #E4E8F8; border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; }
+        .panel h3 { font-size: 12.5px; color: #4B46D4; letter-spacing: 1px; margin-bottom: 10px; font-weight: 700; }
         .row { display: flex; padding: 5px 0; font-size: 13px; }
-        .row .k { width: 90px; color: #93A8A3; flex: 0 0 auto; }
+        .row .k { width: 90px; color: #7A84A8; flex: 0 0 auto; }
         .result { color: #E8574F; font-weight: 700; font-size: 15px; }
-        .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 6px; }
+        .tip { font-size: 12px; color: #7A84A8; line-height: 1.7; margin-top: 6px; }
     </style>
 </head>
 <body>
@@ -795,17 +795,17 @@ onUnmounted(function () {
     <meta charset="UTF-8" />
     <title>第 1 关 · 定义运单卡组件</title>
     <style>
-        body { font-family: "Microsoft YaHei", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 14px; }
+        body { font-family: "Microsoft YaHei", sans-serif; background: #F7F8FF; color: #1E2347; padding: 14px; }
         .wrap { max-width: 480px; margin: 0 auto; }
-        .panel { background: #fff; border: 1px solid #DFEDE8; border-radius: 10px; padding: 14px 16px; }
-        .panel h3 { font-size: 12.5px; color: #3E8F83; letter-spacing: 1px; margin-bottom: 10px; }
+        .panel { background: #fff; border: 1px solid #E4E8F8; border-radius: 10px; padding: 14px 16px; }
+        .panel h3 { font-size: 12.5px; color: #4B46D4; letter-spacing: 1px; margin-bottom: 10px; }
         .cards { display: flex; flex-direction: column; gap: 10px; }
-        .waybill-card { border: 1px solid #DFEDE8; border-radius: 9px; padding: 12px 14px; background: #FBFEFD; }
-        .waybill-card .no { font-size: 12px; color: #93A8A3; margin-bottom: 6px; }
+        .waybill-card { border: 1px solid #E4E8F8; border-radius: 9px; padding: 12px 14px; background: #FAFBFF; }
+        .waybill-card .no { font-size: 12px; color: #7A84A8; margin-bottom: 6px; }
         .waybill-card .name { font-size: 14px; font-weight: 700; }
         .waybill-card .status { display: inline-block; font-size: 12px; color: #E8574F; background: #FDEDEB; border-radius: 4px; padding: 1px 8px; margin: 8px 0; }
-        .waybill-card .sign-btn { margin-top: 8px; padding: 6px 13px; border: none; border-radius: 6px; background: #3E8F83; color: #fff; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
-        .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 8px; }
+        .waybill-card .sign-btn { margin-top: 8px; padding: 6px 13px; border: none; border-radius: 6px; background: #4B46D4; color: #fff; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+        .tip { font-size: 12px; color: #7A84A8; line-height: 1.7; margin-top: 8px; }
     </style>
 </head>
 <body>
@@ -895,17 +895,17 @@ app.mount("#app");
     <meta charset="UTF-8" />
     <title>第 2 关 · 运单卡组件复用</title>
     <style>
-        body { font-family: "Microsoft YaHei", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 14px; }
+        body { font-family: "Microsoft YaHei", sans-serif; background: #F7F8FF; color: #1E2347; padding: 14px; }
         .wrap { max-width: 480px; margin: 0 auto; }
-        .panel { background: #fff; border: 1px solid #DFEDE8; border-radius: 10px; padding: 14px 16px; }
-        .panel h3 { font-size: 12.5px; color: #3E8F83; letter-spacing: 1px; margin-bottom: 10px; }
+        .panel { background: #fff; border: 1px solid #E4E8F8; border-radius: 10px; padding: 14px 16px; }
+        .panel h3 { font-size: 12.5px; color: #4B46D4; letter-spacing: 1px; margin-bottom: 10px; }
         .cards { display: flex; flex-direction: column; gap: 10px; }
-        .waybill-card { border: 1px solid #DFEDE8; border-radius: 9px; padding: 12px 14px; background: #FBFEFD; }
-        .waybill-card .no { font-size: 12px; color: #93A8A3; margin-bottom: 6px; }
+        .waybill-card { border: 1px solid #E4E8F8; border-radius: 9px; padding: 12px 14px; background: #FAFBFF; }
+        .waybill-card .no { font-size: 12px; color: #7A84A8; margin-bottom: 6px; }
         .waybill-card .name { font-size: 14px; font-weight: 700; }
         .waybill-card .status { display: inline-block; font-size: 12px; color: #E8574F; background: #FDEDEB; border-radius: 4px; padding: 1px 8px; margin: 8px 0; }
-        .waybill-card .sign-btn { margin-top: 8px; padding: 6px 13px; border: none; border-radius: 6px; background: #3E8F83; color: #fff; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
-        .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 8px; }
+        .waybill-card .sign-btn { margin-top: 8px; padding: 6px 13px; border: none; border-radius: 6px; background: #4B46D4; color: #fff; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+        .tip { font-size: 12px; color: #7A84A8; line-height: 1.7; margin-top: 8px; }
     </style>
 </head>
 <body>
@@ -969,20 +969,20 @@ app.mount("#app");
     <meta charset="UTF-8" />
     <title>第 3 关 · 组件的注册范围</title>
     <style>
-        body { font-family: "Microsoft YaHei", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 14px; }
+        body { font-family: "Microsoft YaHei", sans-serif; background: #F7F8FF; color: #1E2347; padding: 14px; }
         .wrap { max-width: 480px; margin: 0 auto; }
-        .panel { background: #fff; border: 1px solid #DFEDE8; border-radius: 10px; padding: 14px 16px; }
-        .panel h3 { font-size: 12.5px; color: #3E8F83; letter-spacing: 1px; margin-bottom: 10px; }
+        .panel { background: #fff; border: 1px solid #E4E8F8; border-radius: 10px; padding: 14px 16px; }
+        .panel h3 { font-size: 12.5px; color: #4B46D4; letter-spacing: 1px; margin-bottom: 10px; }
         .waybill-list { display: flex; flex-direction: column; gap: 10px; }
-        .waybill-card { border: 1px solid #DFEDE8; border-radius: 9px; padding: 12px 14px; background: #FBFEFD; }
-        .waybill-card .no { font-size: 12px; color: #93A8A3; margin-bottom: 6px; }
+        .waybill-card { border: 1px solid #E4E8F8; border-radius: 9px; padding: 12px 14px; background: #FAFBFF; }
+        .waybill-card .no { font-size: 12px; color: #7A84A8; margin-bottom: 6px; }
         .waybill-card .name { font-size: 14px; font-weight: 700; }
         .waybill-card .status { display: inline-block; font-size: 12px; color: #E8574F; background: #FDEDEB; border-radius: 4px; padding: 1px 8px; margin: 8px 0; }
-        .waybill-card .sign-btn { margin-top: 8px; padding: 6px 13px; border: none; border-radius: 6px; background: #3E8F83; color: #fff; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+        .waybill-card .sign-btn { margin-top: 8px; padding: 6px 13px; border: none; border-radius: 6px; background: #4B46D4; color: #fff; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
         .stray { border: 2px dashed #E8574F; border-radius: 9px; padding: 10px; margin-top: 12px; min-height: 62px; background: #FDF3F2; }
         .stray-badge { display: inline-block; font-size: 11px; font-weight: 700; color: #fff; background: #E8574F; border-radius: 4px; padding: 1px 7px; margin-bottom: 6px; }
         .stray-cap { font-size: 12px; color: #B4574F; line-height: 1.7; }
-        .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 8px; }
+        .tip { font-size: 12px; color: #7A84A8; line-height: 1.7; margin-top: 8px; }
     </style>
 </head>
 <body>
@@ -1700,16 +1700,16 @@ return { remark };
     <meta charset="UTF-8" />
     <title>第 1 关 · 把运单数据传给卡片</title>
     <style>
-        body { font-family: "Microsoft YaHei", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 14px; }
+        body { font-family: "Microsoft YaHei", sans-serif; background: #F7F8FF; color: #1E2347; padding: 14px; }
         .wrap { max-width: 480px; margin: 0 auto; }
-        .panel { background: #fff; border: 1px solid #DFEDE8; border-radius: 10px; padding: 14px 16px; }
-        .panel h3 { font-size: 12.5px; color: #3E8F83; letter-spacing: 1px; margin-bottom: 10px; }
+        .panel { background: #fff; border: 1px solid #E4E8F8; border-radius: 10px; padding: 14px 16px; }
+        .panel h3 { font-size: 12.5px; color: #4B46D4; letter-spacing: 1px; margin-bottom: 10px; }
         .cards { display: flex; flex-direction: column; gap: 10px; }
-        .waybill-card { border: 1px solid #DFEDE8; border-radius: 9px; padding: 12px 14px; background: #FBFEFD; }
-        .waybill-card .no { font-size: 12px; color: #93A8A3; margin-bottom: 6px; }
+        .waybill-card { border: 1px solid #E4E8F8; border-radius: 9px; padding: 12px 14px; background: #FAFBFF; }
+        .waybill-card .no { font-size: 12px; color: #7A84A8; margin-bottom: 6px; }
         .waybill-card .name { font-size: 14px; font-weight: 700; }
         .waybill-card .status { display: inline-block; font-size: 12px; color: #E8574F; background: #FDEDEB; border-radius: 4px; padding: 1px 8px; margin-top: 8px; }
-        .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 8px; }
+        .tip { font-size: 12px; color: #7A84A8; line-height: 1.7; margin-top: 8px; }
     </style>
 </head>
 <body>
@@ -1794,16 +1794,16 @@ const WaybillCard = {
     <meta charset="UTF-8" />
     <title>第 2 关 · 用 v-for 渲染运单列表</title>
     <style>
-        body { font-family: "Microsoft YaHei", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 14px; }
+        body { font-family: "Microsoft YaHei", sans-serif; background: #F7F8FF; color: #1E2347; padding: 14px; }
         .wrap { max-width: 480px; margin: 0 auto; }
-        .panel { background: #fff; border: 1px solid #DFEDE8; border-radius: 10px; padding: 14px 16px; }
-        .panel h3 { font-size: 12.5px; color: #3E8F83; letter-spacing: 1px; margin-bottom: 10px; }
+        .panel { background: #fff; border: 1px solid #E4E8F8; border-radius: 10px; padding: 14px 16px; }
+        .panel h3 { font-size: 12.5px; color: #4B46D4; letter-spacing: 1px; margin-bottom: 10px; }
         .cards { display: flex; flex-direction: column; gap: 10px; }
-        .waybill-card { border: 1px solid #DFEDE8; border-radius: 9px; padding: 12px 14px; background: #FBFEFD; }
-        .waybill-card .no { font-size: 12px; color: #93A8A3; margin-bottom: 6px; }
+        .waybill-card { border: 1px solid #E4E8F8; border-radius: 9px; padding: 12px 14px; background: #FAFBFF; }
+        .waybill-card .no { font-size: 12px; color: #7A84A8; margin-bottom: 6px; }
         .waybill-card .name { font-size: 14px; font-weight: 700; }
         .waybill-card .status { display: inline-block; font-size: 12px; color: #E8574F; background: #FDEDEB; border-radius: 4px; padding: 1px 8px; margin-top: 8px; }
-        .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 8px; }
+        .tip { font-size: 12px; color: #7A84A8; line-height: 1.7; margin-top: 8px; }
     </style>
 </head>
 <body>
@@ -1872,20 +1872,20 @@ const WaybillCard = {
     <meta charset="UTF-8" />
     <title>第 1 关 · 把签收事件发出来</title>
     <style>
-        body { font-family: "Microsoft YaHei", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 14px; }
+        body { font-family: "Microsoft YaHei", sans-serif; background: #F7F8FF; color: #1E2347; padding: 14px; }
         .wrap { max-width: 480px; margin: 0 auto; }
-        .panel { background: #fff; border: 1px solid #DFEDE8; border-radius: 10px; padding: 14px 16px; }
-        .panel h3 { font-size: 12.5px; color: #3E8F83; letter-spacing: 1px; margin-bottom: 10px; }
-        .kpi { padding: 9px 12px; background: #FBFEFD; border: 1px solid #DFEDE8; border-radius: 9px; font-size: 12px; color: #6B807B; margin-bottom: 10px; }
-        .kpi b { font-size: 16px; color: #3E8F83; margin: 0 2px; }
+        .panel { background: #fff; border: 1px solid #E4E8F8; border-radius: 10px; padding: 14px 16px; }
+        .panel h3 { font-size: 12.5px; color: #4B46D4; letter-spacing: 1px; margin-bottom: 10px; }
+        .kpi { padding: 9px 12px; background: #FAFBFF; border: 1px solid #E4E8F8; border-radius: 9px; font-size: 12px; color: #5B6488; margin-bottom: 10px; }
+        .kpi b { font-size: 16px; color: #4B46D4; margin: 0 2px; }
         .cards { display: flex; flex-direction: column; gap: 10px; }
-        .waybill-card { border: 1px solid #DFEDE8; border-radius: 9px; padding: 12px 14px; background: #FBFEFD; }
-        .waybill-card .no { font-size: 12px; color: #93A8A3; margin-bottom: 6px; }
+        .waybill-card { border: 1px solid #E4E8F8; border-radius: 9px; padding: 12px 14px; background: #FAFBFF; }
+        .waybill-card .no { font-size: 12px; color: #7A84A8; margin-bottom: 6px; }
         .waybill-card .name { font-size: 14px; font-weight: 700; }
         .waybill-card .status { display: inline-block; font-size: 11px; font-weight: 700; color: #E8574F; background: #FDEDEB; border-radius: 20px; padding: 3px 10px; margin-top: 8px; }
-        .waybill-card .status.done { color: #3E8F83; background: #E4F4EF; }
-        .sign-btn { margin-left: 10px; padding: 4px 11px; border: none; border-radius: 7px; background: #3E8F83; color: #fff; font: inherit; font-size: 11.5px; cursor: pointer; }
-        .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 8px; }
+        .waybill-card .status.done { color: #4B46D4; background: #EEF0FF; }
+        .sign-btn { margin-left: 10px; padding: 4px 11px; border: none; border-radius: 7px; background: #4B46D4; color: #fff; font: inherit; font-size: 11.5px; cursor: pointer; }
+        .tip { font-size: 12px; color: #7A84A8; line-height: 1.7; margin-top: 8px; }
     </style>
 </head>
 <body>
@@ -1982,20 +1982,20 @@ function onSign() {
     <meta charset="UTF-8" />
     <title>第 2 关 · 告诉父组件是哪一单</title>
     <style>
-        body { font-family: "Microsoft YaHei", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 14px; }
+        body { font-family: "Microsoft YaHei", sans-serif; background: #F7F8FF; color: #1E2347; padding: 14px; }
         .wrap { max-width: 480px; margin: 0 auto; }
-        .panel { background: #fff; border: 1px solid #DFEDE8; border-radius: 10px; padding: 14px 16px; }
-        .panel h3 { font-size: 12.5px; color: #3E8F83; letter-spacing: 1px; margin-bottom: 10px; }
-        .kpi { padding: 9px 12px; background: #FBFEFD; border: 1px solid #DFEDE8; border-radius: 9px; font-size: 12px; color: #6B807B; margin-bottom: 10px; }
-        .kpi b { font-size: 16px; color: #3E8F83; margin: 0 2px; }
+        .panel { background: #fff; border: 1px solid #E4E8F8; border-radius: 10px; padding: 14px 16px; }
+        .panel h3 { font-size: 12.5px; color: #4B46D4; letter-spacing: 1px; margin-bottom: 10px; }
+        .kpi { padding: 9px 12px; background: #FAFBFF; border: 1px solid #E4E8F8; border-radius: 9px; font-size: 12px; color: #5B6488; margin-bottom: 10px; }
+        .kpi b { font-size: 16px; color: #4B46D4; margin: 0 2px; }
         .cards { display: flex; flex-direction: column; gap: 10px; }
-        .waybill-card { border: 1px solid #DFEDE8; border-radius: 9px; padding: 12px 14px; background: #FBFEFD; }
-        .waybill-card .no { font-size: 12px; color: #93A8A3; margin-bottom: 6px; }
+        .waybill-card { border: 1px solid #E4E8F8; border-radius: 9px; padding: 12px 14px; background: #FAFBFF; }
+        .waybill-card .no { font-size: 12px; color: #7A84A8; margin-bottom: 6px; }
         .waybill-card .name { font-size: 14px; font-weight: 700; }
         .waybill-card .status { display: inline-block; font-size: 11px; font-weight: 700; color: #E8574F; background: #FDEDEB; border-radius: 20px; padding: 3px 10px; margin-top: 8px; }
-        .waybill-card .status.done { color: #3E8F83; background: #E4F4EF; }
-        .sign-btn { margin-left: 10px; padding: 4px 11px; border: none; border-radius: 7px; background: #3E8F83; color: #fff; font: inherit; font-size: 11.5px; cursor: pointer; }
-        .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 8px; }
+        .waybill-card .status.done { color: #4B46D4; background: #EEF0FF; }
+        .sign-btn { margin-left: 10px; padding: 4px 11px; border: none; border-radius: 7px; background: #4B46D4; color: #fff; font: inherit; font-size: 11.5px; cursor: pointer; }
+        .tip { font-size: 12px; color: #7A84A8; line-height: 1.7; margin-top: 8px; }
     </style>
 </head>
 <body>
@@ -2104,21 +2104,21 @@ function onSign(no) {
     <meta charset="UTF-8" />
     <title>第 3 关 · 补齐业务账</title>
     <style>
-        body { font-family: "Microsoft YaHei", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 14px; }
+        body { font-family: "Microsoft YaHei", sans-serif; background: #F7F8FF; color: #1E2347; padding: 14px; }
         .wrap { max-width: 480px; margin: 0 auto; }
-        .panel { background: #fff; border: 1px solid #DFEDE8; border-radius: 10px; padding: 14px 16px; }
-        .panel h3 { font-size: 12.5px; color: #3E8F83; letter-spacing: 1px; margin-bottom: 10px; }
-        .kpi { padding: 9px 12px; background: #FBFEFD; border: 1px solid #DFEDE8; border-radius: 9px; font-size: 12px; color: #6B807B; margin-bottom: 8px; }
-        .kpi b { font-size: 16px; color: #3E8F83; margin: 0 2px; }
-        .log { padding: 9px 12px; background: #FBFEFD; border: 1px dashed #DFEDE8; border-radius: 9px; font-size: 12px; color: #93A8A3; margin-bottom: 10px; }
+        .panel { background: #fff; border: 1px solid #E4E8F8; border-radius: 10px; padding: 14px 16px; }
+        .panel h3 { font-size: 12.5px; color: #4B46D4; letter-spacing: 1px; margin-bottom: 10px; }
+        .kpi { padding: 9px 12px; background: #FAFBFF; border: 1px solid #E4E8F8; border-radius: 9px; font-size: 12px; color: #5B6488; margin-bottom: 8px; }
+        .kpi b { font-size: 16px; color: #4B46D4; margin: 0 2px; }
+        .log { padding: 9px 12px; background: #FAFBFF; border: 1px dashed #E4E8F8; border-radius: 9px; font-size: 12px; color: #7A84A8; margin-bottom: 10px; }
         .cards { display: flex; flex-direction: column; gap: 10px; }
-        .waybill-card { border: 1px solid #DFEDE8; border-radius: 9px; padding: 12px 14px; background: #FBFEFD; }
-        .waybill-card .no { font-size: 12px; color: #93A8A3; margin-bottom: 6px; }
+        .waybill-card { border: 1px solid #E4E8F8; border-radius: 9px; padding: 12px 14px; background: #FAFBFF; }
+        .waybill-card .no { font-size: 12px; color: #7A84A8; margin-bottom: 6px; }
         .waybill-card .name { font-size: 14px; font-weight: 700; }
         .waybill-card .status { display: inline-block; font-size: 11px; font-weight: 700; color: #E8574F; background: #FDEDEB; border-radius: 20px; padding: 3px 10px; margin-top: 8px; }
-        .waybill-card .status.done { color: #3E8F83; background: #E4F4EF; }
-        .sign-btn { margin-left: 10px; padding: 4px 11px; border: none; border-radius: 7px; background: #3E8F83; color: #fff; font: inherit; font-size: 11.5px; cursor: pointer; }
-        .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 8px; }
+        .waybill-card .status.done { color: #4B46D4; background: #EEF0FF; }
+        .sign-btn { margin-left: 10px; padding: 4px 11px; border: none; border-radius: 7px; background: #4B46D4; color: #fff; font: inherit; font-size: 11.5px; cursor: pointer; }
+        .tip { font-size: 12px; color: #7A84A8; line-height: 1.7; margin-top: 8px; }
     </style>
 </head>
 <body>
@@ -2235,17 +2235,17 @@ function onSign(no) {
     <meta charset="UTF-8" />
     <title>第 1 关 · 把备注写回寄件单</title>
     <style>
-        body { font-family: "Microsoft YaHei", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 14px; }
+        body { font-family: "Microsoft YaHei", sans-serif; background: #F7F8FF; color: #1E2347; padding: 14px; }
         .wrap { max-width: 480px; margin: 0 auto; }
-        .panel { background: #fff; border: 1px solid #DFEDE8; border-radius: 10px; padding: 14px 16px; }
-        .panel h3 { font-size: 12.5px; color: #3E8F83; letter-spacing: 1px; margin-bottom: 10px; }
-        .kpi { padding: 9px 12px; background: #FBFEFD; border: 1px solid #DFEDE8; border-radius: 9px; font-size: 12px; color: #6B807B; margin-bottom: 10px; }
-        .kpi b { font-size: 15px; color: #3E8F83; margin: 0 2px; }
+        .panel { background: #fff; border: 1px solid #E4E8F8; border-radius: 10px; padding: 14px 16px; }
+        .panel h3 { font-size: 12.5px; color: #4B46D4; letter-spacing: 1px; margin-bottom: 10px; }
+        .kpi { padding: 9px 12px; background: #FAFBFF; border: 1px solid #E4E8F8; border-radius: 9px; font-size: 12px; color: #5B6488; margin-bottom: 10px; }
+        .kpi b { font-size: 15px; color: #4B46D4; margin: 0 2px; }
         .remark-box { display: flex; align-items: center; gap: 8px; }
-        .remark-box .rb-label { font-size: 12px; color: #6B807B; white-space: nowrap; }
-        .remark-input { flex: 1; padding: 8px 10px; border: 1px solid #CFE3DD; border-radius: 8px; font: inherit; font-size: 12.5px; color: #3F4A4A; outline: none; }
-        .remark-input:focus { border-color: #3E8F83; }
-        .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 8px; }
+        .remark-box .rb-label { font-size: 12px; color: #5B6488; white-space: nowrap; }
+        .remark-input { flex: 1; padding: 8px 10px; border: 1px solid #D6DAF8; border-radius: 8px; font: inherit; font-size: 12.5px; color: #1E2347; outline: none; }
+        .remark-input:focus { border-color: #4B46D4; }
+        .tip { font-size: 12px; color: #7A84A8; line-height: 1.7; margin-top: 8px; }
     </style>
 </head>
 <body>
@@ -2338,20 +2338,20 @@ function onRemarkUpdate(value) {
     <meta charset="UTF-8" />
     <title>第 2 关 · 常用备注一键套用</title>
     <style>
-        body { font-family: "Microsoft YaHei", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 14px; }
+        body { font-family: "Microsoft YaHei", sans-serif; background: #F7F8FF; color: #1E2347; padding: 14px; }
         .wrap { max-width: 480px; margin: 0 auto; }
-        .panel { background: #fff; border: 1px solid #DFEDE8; border-radius: 10px; padding: 14px 16px; }
-        .panel h3 { font-size: 12.5px; color: #3E8F83; letter-spacing: 1px; margin-bottom: 10px; }
-        .kpi { padding: 9px 12px; background: #FBFEFD; border: 1px solid #DFEDE8; border-radius: 9px; font-size: 12px; color: #6B807B; margin-bottom: 10px; }
-        .kpi b { font-size: 15px; color: #3E8F83; margin: 0 2px; }
+        .panel { background: #fff; border: 1px solid #E4E8F8; border-radius: 10px; padding: 14px 16px; }
+        .panel h3 { font-size: 12.5px; color: #4B46D4; letter-spacing: 1px; margin-bottom: 10px; }
+        .kpi { padding: 9px 12px; background: #FAFBFF; border: 1px solid #E4E8F8; border-radius: 9px; font-size: 12px; color: #5B6488; margin-bottom: 10px; }
+        .kpi b { font-size: 15px; color: #4B46D4; margin: 0 2px; }
         .quick-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 10px; }
-        .quick-btn { padding: 4px 10px; border: 1px solid #CFE3DD; background: #F5FAF8; color: #3E8F83; border-radius: 7px; font: inherit; font-size: 11.5px; cursor: pointer; }
-        .quick-btn:hover { background: #E4F4EF; }
+        .quick-btn { padding: 4px 10px; border: 1px solid #D6DAF8; background: #F6F7FF; color: #4B46D4; border-radius: 7px; font: inherit; font-size: 11.5px; cursor: pointer; }
+        .quick-btn:hover { background: #EEF0FF; }
         .remark-box { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
-        .remark-box .rb-label { font-size: 12px; color: #6B807B; white-space: nowrap; }
-        .remark-input { flex: 1; padding: 8px 10px; border: 1px solid #CFE3DD; border-radius: 8px; font: inherit; font-size: 12.5px; color: #3F4A4A; outline: none; }
-        .remark-input:focus { border-color: #3E8F83; }
-        .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 8px; }
+        .remark-box .rb-label { font-size: 12px; color: #5B6488; white-space: nowrap; }
+        .remark-input { flex: 1; padding: 8px 10px; border: 1px solid #D6DAF8; border-radius: 8px; font: inherit; font-size: 12.5px; color: #1E2347; outline: none; }
+        .remark-input:focus { border-color: #4B46D4; }
+        .tip { font-size: 12px; color: #7A84A8; line-height: 1.7; margin-top: 8px; }
     </style>
 </head>
 <body>
@@ -2447,23 +2447,23 @@ const WaybillRemark = {
     <meta charset="UTF-8" />
     <title>第 3 关 · 两张运单各自备注</title>
     <style>
-        body { font-family: "Microsoft YaHei", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 14px; }
+        body { font-family: "Microsoft YaHei", sans-serif; background: #F7F8FF; color: #1E2347; padding: 14px; }
         .wrap { max-width: 480px; margin: 0 auto; }
-        .panel { background: #fff; border: 1px solid #DFEDE8; border-radius: 10px; padding: 14px 16px; }
-        .panel h3 { font-size: 12.5px; color: #3E8F83; letter-spacing: 1px; margin-bottom: 10px; }
-        .kpi { padding: 9px 12px; background: #FBFEFD; border: 1px solid #DFEDE8; border-radius: 9px; font-size: 12px; color: #6B807B; margin-bottom: 10px; }
-        .kpi b { font-size: 15px; color: #3E8F83; margin: 0 2px; }
+        .panel { background: #fff; border: 1px solid #E4E8F8; border-radius: 10px; padding: 14px 16px; }
+        .panel h3 { font-size: 12.5px; color: #4B46D4; letter-spacing: 1px; margin-bottom: 10px; }
+        .kpi { padding: 9px 12px; background: #FAFBFF; border: 1px solid #E4E8F8; border-radius: 9px; font-size: 12px; color: #5B6488; margin-bottom: 10px; }
+        .kpi b { font-size: 15px; color: #4B46D4; margin: 0 2px; }
         .cards { display: flex; flex-direction: column; gap: 10px; }
-        .waybill-card { border: 1px solid #DFEDE8; border-radius: 9px; padding: 12px 14px; background: #FBFEFD; }
-        .waybill-card .no { font-size: 12px; color: #93A8A3; margin-bottom: 4px; }
+        .waybill-card { border: 1px solid #E4E8F8; border-radius: 9px; padding: 12px 14px; background: #FAFBFF; }
+        .waybill-card .no { font-size: 12px; color: #7A84A8; margin-bottom: 4px; }
         .waybill-card .name { font-size: 13.5px; font-weight: 700; margin-bottom: 8px; }
-        .waybill-card .show { font-size: 12px; color: #6B807B; margin-top: 8px; }
-        .waybill-card .show b { color: #3E8F83; }
+        .waybill-card .show { font-size: 12px; color: #5B6488; margin-top: 8px; }
+        .waybill-card .show b { color: #4B46D4; }
         .remark-box { display: flex; align-items: center; gap: 8px; }
-        .remark-box .rb-label { font-size: 12px; color: #6B807B; white-space: nowrap; }
-        .remark-input { flex: 1; padding: 8px 10px; border: 1px solid #CFE3DD; border-radius: 8px; font: inherit; font-size: 12.5px; color: #3F4A4A; outline: none; }
-        .remark-input:focus { border-color: #3E8F83; }
-        .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 8px; }
+        .remark-box .rb-label { font-size: 12px; color: #5B6488; white-space: nowrap; }
+        .remark-input { flex: 1; padding: 8px 10px; border: 1px solid #D6DAF8; border-radius: 8px; font: inherit; font-size: 12.5px; color: #1E2347; outline: none; }
+        .remark-input:focus { border-color: #4B46D4; }
+        .tip { font-size: 12px; color: #7A84A8; line-height: 1.7; margin-top: 8px; }
     </style>
 </head>
 <body>
@@ -2554,28 +2554,28 @@ function onInput(event) {
     context.emit('update:modelValue', event.target.value);
 }
 
-提示：不用 v-model 简写也可以，写成 :model-value="item.remark" @update:model-value="item.remark = $event" 同样能过。`},check:async function(e,d,u){const n=[],i=function(){return d.querySelectorAll(".waybill-card")},t=function(){return d.querySelectorAll(".remark-input")},a=function(o){const p=i()[o],c=p?p.querySelector(".show-remark"):null;return c?c.textContent.trim():""},s=function(){const o=d.querySelector(".filled-count"),p=o?String(o.textContent).match(/(\d+)/):null;return p?Number(p[1]):-1},l=function(o,p){const c=t()[o];c&&(c.value=p,c.dispatchEvent(new e.Event("input",{bubbles:!0})))},r=i().length;return n.push({name:"渲染出 2 张运单和 2 个备注输入框",ok:r===2&&t().length===2,detail:r===2&&t().length===2?"两张卡的备注组件都出现了":"现在有 "+r+" 张卡、"+t().length+" 个输入框：检查 TODO_C 有没有给每张卡放备注组件"}),n.push({name:"第一张初始备注「放快递柜」、第二张「无」",ok:r===2&&a(0).indexOf("放快递柜")!==-1&&a(1).indexOf("无")!==-1,detail:r===2&&a(0).indexOf("放快递柜")!==-1&&a(1).indexOf("无")!==-1?"初始数据正确":"第 1 张显示「"+a(0)+"」，第 2 张显示「"+a(1)+"」：检查卡片里的 show-remark 和运单数据有没有被动过"}),n.push({name:"第一张输入框能显示原有备注「放快递柜」",ok:t().length===2&&t()[0].value==="放快递柜"&&t()[1].value==="",detail:t().length===2&&t()[0].value==="放快递柜"&&t()[1].value===""?"输入框与原有备注同步":"第 1 个输入框是「"+(t()[0]?t()[0].value:"")+'」：检查 TODO_D 有没有给输入框加 :value="modelValue"'}),l(1,"轻拿轻放"),await u(),n.push({name:"给第二张填备注：只改第二张",ok:a(1).indexOf("轻拿轻放")!==-1&&a(0).indexOf("放快递柜")!==-1&&s()===2,detail:a(1).indexOf("轻拿轻放")!==-1&&a(0).indexOf("放快递柜")!==-1&&s()===2?"第二张更新、第一张不受影响，计数变 2":"第 1 张「"+a(0)+"」，第 2 张「"+a(1)+"」，已填计数 "+s()+"：检查 v-model 是否绑定到 item.remark"}),l(0,""),await u(),n.push({name:"清空第一张备注：第二张保持不变、计数变 1",ok:a(0).indexOf("无")!==-1&&a(1).indexOf("轻拿轻放")!==-1&&s()===1,detail:a(0).indexOf("无")!==-1&&a(1).indexOf("轻拿轻放")!==-1&&s()===1?"两张运单各自备注互不干扰":"第 1 张「"+a(0)+"」，第 2 张「"+a(1)+"」，已填计数 "+s()}),{checks:n}}}],D=[{no:1,title:"弹窗里装进不同内容",kind:"component",file:"p4-6-1.html",targetSrc:"/previews/p4-6-module1.html",prop:"slot",holeTip:"弹窗外壳里写默认插槽和后备内容（TODO_A）、父组件往 base-modal 标签中间写确认删除的提示和按钮（TODO_B）、全局注册 base-modal 组件（TODO_C）",codeTemplate:`<!DOCTYPE html>
+提示：不用 v-model 简写也可以，写成 :model-value="item.remark" @update:model-value="item.remark = $event" 同样能过。`},check:async function(e,d,u){const n=[],i=function(){return d.querySelectorAll(".waybill-card")},t=function(){return d.querySelectorAll(".remark-input")},a=function(o){const p=i()[o],c=p?p.querySelector(".show-remark"):null;return c?c.textContent.trim():""},s=function(){const o=d.querySelector(".filled-count"),p=o?String(o.textContent).match(/(\d+)/):null;return p?Number(p[1]):-1},l=function(o,p){const c=t()[o];c&&(c.value=p,c.dispatchEvent(new e.Event("input",{bubbles:!0})))},r=i().length;return n.push({name:"渲染出 2 张运单和 2 个备注输入框",ok:r===2&&t().length===2,detail:r===2&&t().length===2?"两张卡的备注组件都出现了":"现在有 "+r+" 张卡、"+t().length+" 个输入框：检查 TODO_C 有没有给每张卡放备注组件"}),n.push({name:"第一张初始备注「放快递柜」、第二张「无」",ok:r===2&&a(0).indexOf("放快递柜")!==-1&&a(1).indexOf("无")!==-1,detail:r===2&&a(0).indexOf("放快递柜")!==-1&&a(1).indexOf("无")!==-1?"初始数据正确":"第 1 张显示「"+a(0)+"」，第 2 张显示「"+a(1)+"」：检查卡片里的 show-remark 和运单数据有没有被动过"}),n.push({name:"第一张输入框能显示原有备注「放快递柜」",ok:t().length===2&&t()[0].value==="放快递柜"&&t()[1].value==="",detail:t().length===2&&t()[0].value==="放快递柜"&&t()[1].value===""?"输入框与原有备注同步":"第 1 个输入框是「"+(t()[0]?t()[0].value:"")+'」：检查 TODO_D 有没有给输入框加 :value="modelValue"'}),l(1,"轻拿轻放"),await u(),n.push({name:"给第二张填备注：只改第二张",ok:a(1).indexOf("轻拿轻放")!==-1&&a(0).indexOf("放快递柜")!==-1&&s()===2,detail:a(1).indexOf("轻拿轻放")!==-1&&a(0).indexOf("放快递柜")!==-1&&s()===2?"第二张更新、第一张不受影响，计数变 2":"第 1 张「"+a(0)+"」，第 2 张「"+a(1)+"」，已填计数 "+s()+"：检查 v-model 是否绑定到 item.remark"}),l(0,""),await u(),n.push({name:"清空第一张备注：第二张保持不变、计数变 1",ok:a(0).indexOf("无")!==-1&&a(1).indexOf("轻拿轻放")!==-1&&s()===1,detail:a(0).indexOf("无")!==-1&&a(1).indexOf("轻拿轻放")!==-1&&s()===1?"两张运单各自备注互不干扰":"第 1 张「"+a(0)+"」，第 2 张「"+a(1)+"」，已填计数 "+s()}),{checks:n}}}],_=[{no:1,title:"弹窗里装进不同内容",kind:"component",file:"p4-6-1.html",targetSrc:"/previews/p4-6-module1.html",prop:"slot",holeTip:"弹窗外壳里写默认插槽和后备内容（TODO_A）、父组件往 base-modal 标签中间写确认删除的提示和按钮（TODO_B）、全局注册 base-modal 组件（TODO_C）",codeTemplate:`<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8" />
     <title>第 1 关 · 弹窗里装进不同内容</title>
     <style>
-        body { font-family: "Microsoft YaHei", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 14px; }
+        body { font-family: "Microsoft YaHei", sans-serif; background: #F7F8FF; color: #1E2347; padding: 14px; }
         .wrap { max-width: 480px; margin: 0 auto; }
-        .panel { background: #fff; border: 1px solid #DFEDE8; border-radius: 10px; padding: 14px 16px; }
-        .panel h3 { font-size: 12.5px; color: #3E8F83; letter-spacing: 1px; margin-bottom: 10px; }
-        .modal-card { background: #fff; border: 1px solid #DFEDE8; border-radius: 12px; overflow: hidden; margin-bottom: 10px; box-shadow: 0 4px 14px rgba(63,120,110,.08); }
-        .modal-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: #F3FAF7; border-bottom: 1px solid #DFEDE8; }
-        .modal-title { font-size: 13px; font-weight: 700; color: #3E8F83; }
-        .modal-close { font-size: 15px; color: #93A8A3; line-height: 1; }
+        .panel { background: #fff; border: 1px solid #E4E8F8; border-radius: 10px; padding: 14px 16px; }
+        .panel h3 { font-size: 12.5px; color: #4B46D4; letter-spacing: 1px; margin-bottom: 10px; }
+        .modal-card { background: #fff; border: 1px solid #E4E8F8; border-radius: 12px; overflow: hidden; margin-bottom: 10px; box-shadow: 0 4px 14px rgba(43,52,120,.08); }
+        .modal-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: #F3F4FF; border-bottom: 1px solid #E4E8F8; }
+        .modal-title { font-size: 13px; font-weight: 700; color: #4B46D4; }
+        .modal-close { font-size: 15px; color: #7A84A8; line-height: 1; }
         .modal-body { padding: 14px 16px; min-height: 46px; }
-        .modal-body p { margin: 3px 0; font-size: 12.5px; color: #6B807B; }
-        .modal-body .msg { font-size: 13px; color: #3F4A4A; line-height: 1.7; }
+        .modal-body p { margin: 3px 0; font-size: 12.5px; color: #5B6488; }
+        .modal-body .msg { font-size: 13px; color: #1E2347; line-height: 1.7; }
         .actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
-        .btn { padding: 5px 13px; border: 1px solid #CFE3DD; border-radius: 8px; font: inherit; font-size: 12px; cursor: pointer; background: #F5FAF8; color: #3E8F83; }
-        .btn.ghost { background: #fff; color: #6B807B; }
+        .btn { padding: 5px 13px; border: 1px solid #D6DAF8; border-radius: 8px; font: inherit; font-size: 12px; cursor: pointer; background: #F6F7FF; color: #4B46D4; }
+        .btn.ghost { background: #fff; color: #5B6488; }
         .btn.danger { background: #FDEDEC; border-color: #F3C4C0; color: #C0504A; }
-        .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 4px; }
+        .tip { font-size: 12px; color: #7A84A8; line-height: 1.7; margin-top: 4px; }
     </style>
 </head>
 <body>
@@ -2666,24 +2666,24 @@ app.component("base-modal", BaseModal);
     <meta charset="UTF-8" />
     <title>第 2 关 · 标题栏和按钮区各归各位</title>
     <style>
-        body { font-family: "Microsoft YaHei", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 14px; }
+        body { font-family: "Microsoft YaHei", sans-serif; background: #F7F8FF; color: #1E2347; padding: 14px; }
         .wrap { max-width: 480px; margin: 0 auto; }
-        .panel { background: #fff; border: 1px solid #DFEDE8; border-radius: 10px; padding: 14px 16px; }
-        .panel h3 { font-size: 12.5px; color: #3E8F83; letter-spacing: 1px; margin-bottom: 10px; }
-        .modal-card { background: #fff; border: 1px solid #DFEDE8; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 14px rgba(63,120,110,.08); }
-        .modal-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: #F3FAF7; border-bottom: 1px solid #DFEDE8; min-height: 42px; }
-        .modal-head .title { font-size: 13px; font-weight: 700; color: #3E8F83; }
-        .modal-head .default-title { font-size: 13px; font-weight: 700; color: #3E8F83; }
-        .modal-close { font-size: 15px; color: #93A8A3; line-height: 1; }
+        .panel { background: #fff; border: 1px solid #E4E8F8; border-radius: 10px; padding: 14px 16px; }
+        .panel h3 { font-size: 12.5px; color: #4B46D4; letter-spacing: 1px; margin-bottom: 10px; }
+        .modal-card { background: #fff; border: 1px solid #E4E8F8; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 14px rgba(43,52,120,.08); }
+        .modal-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: #F3F4FF; border-bottom: 1px solid #E4E8F8; min-height: 42px; }
+        .modal-head .title { font-size: 13px; font-weight: 700; color: #4B46D4; }
+        .modal-head .default-title { font-size: 13px; font-weight: 700; color: #4B46D4; }
+        .modal-close { font-size: 15px; color: #7A84A8; line-height: 1; }
         .modal-body { padding: 14px 16px; }
-        .modal-body p { margin: 3px 0; font-size: 12.5px; color: #6B807B; }
-        .modal-body .msg { font-size: 13px; color: #3F4A4A; line-height: 1.7; }
-        .modal-foot { padding: 10px 14px; border-top: 1px solid #EEF5F2; display: flex; gap: 8px; justify-content: flex-end; }
-        .btn { padding: 5px 13px; border: 1px solid #CFE3DD; border-radius: 8px; font: inherit; font-size: 12px; cursor: pointer; background: #F5FAF8; color: #3E8F83; }
-        .btn.primary { background: #3E8F83; border-color: #3E8F83; color: #fff; }
-        .btn.ghost { background: #fff; color: #6B807B; }
-        .notice { margin-top: 10px; padding: 8px 11px; background: #FBFEFD; border: 1px solid #DFEDE8; border-radius: 8px; font-size: 12px; color: #6B807B; }
-        .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 8px; }
+        .modal-body p { margin: 3px 0; font-size: 12.5px; color: #5B6488; }
+        .modal-body .msg { font-size: 13px; color: #1E2347; line-height: 1.7; }
+        .modal-foot { padding: 10px 14px; border-top: 1px solid #EEF1FB; display: flex; gap: 8px; justify-content: flex-end; }
+        .btn { padding: 5px 13px; border: 1px solid #D6DAF8; border-radius: 8px; font: inherit; font-size: 12px; cursor: pointer; background: #F6F7FF; color: #4B46D4; }
+        .btn.primary { background: #4B46D4; border-color: #4B46D4; color: #fff; }
+        .btn.ghost { background: #fff; color: #5B6488; }
+        .notice { margin-top: 10px; padding: 8px 11px; background: #FAFBFF; border: 1px solid #E4E8F8; border-radius: 8px; font-size: 12px; color: #5B6488; }
+        .tip { font-size: 12px; color: #7A84A8; line-height: 1.7; margin-top: 8px; }
     </style>
 </head>
 <body>
@@ -2783,20 +2783,20 @@ app.component("base-modal", BaseModal);
     <meta charset="UTF-8" />
     <title>第 3 关 · 作用域插槽：列表操作区由父组件决定</title>
     <style>
-        body { font-family: "Microsoft YaHei", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 14px; }
+        body { font-family: "Microsoft YaHei", sans-serif; background: #F7F8FF; color: #1E2347; padding: 14px; }
         .wrap { max-width: 480px; margin: 0 auto; }
-        .panel { background: #fff; border: 1px solid #DFEDE8; border-radius: 10px; padding: 14px 16px; }
-        .panel h3 { font-size: 12.5px; color: #3E8F83; letter-spacing: 1px; margin-bottom: 10px; }
+        .panel { background: #fff; border: 1px solid #E4E8F8; border-radius: 10px; padding: 14px 16px; }
+        .panel h3 { font-size: 12.5px; color: #4B46D4; letter-spacing: 1px; margin-bottom: 10px; }
         .list { display: flex; flex-direction: column; gap: 10px; }
-        .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #FBFEFD; border: 1px solid #DFEDE8; border-radius: 10px; padding: 11px 13px; }
+        .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #FAFBFF; border: 1px solid #E4E8F8; border-radius: 10px; padding: 11px 13px; }
         .row-main p { margin: 2px 0; }
         .row-main .name { font-size: 13.5px; font-weight: 700; color: #2F3F3B; }
-        .row-main .status { font-size: 12px; color: #93A8A3; }
+        .row-main .status { font-size: 12px; color: #7A84A8; }
         .row-actions { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; }
-        .btn { padding: 5px 12px; border: 1px solid #CFE3DD; background: #F5FAF8; color: #3E8F83; border-radius: 8px; font: inherit; font-size: 12px; cursor: pointer; }
-        .btn.primary { background: #3E8F83; border-color: #3E8F83; color: #fff; }
-        .done-tag { padding: 4px 10px; border-radius: 999px; background: #E4F4EF; color: #2F7D6E; font-size: 11.5px; font-weight: 700; }
-        .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 10px; }
+        .btn { padding: 5px 12px; border: 1px solid #D6DAF8; background: #F6F7FF; color: #4B46D4; border-radius: 8px; font: inherit; font-size: 12px; cursor: pointer; }
+        .btn.primary { background: #4B46D4; border-color: #4B46D4; color: #fff; }
+        .done-tag { padding: 4px 10px; border-radius: 999px; background: #EEF0FF; color: #413BC2; font-size: 11.5px; font-weight: 700; }
+        .tip { font-size: 12px; color: #7A84A8; line-height: 1.7; margin-top: 10px; }
     </style>
 </head>
 <body>
@@ -2876,4 +2876,4 @@ app.component("task-list", TaskList);`,3:`完整写法：
 </task-list>
 
 app.component("task-list", TaskList);
-app.mount("#app");`},check:async function(e,d,u){const n=[],i=d.querySelectorAll(".row");if(n.push({name:"渲染出两条任务",ok:i.length===2,detail:i.length===2?"task-list 组件挂载成功":"现在有 "+i.length+" 行：检查 TODO_C 组件有没有注册"}),i.length>=2){const t=i[0].querySelector(".row-main"),a=i[0].querySelector(".row-actions"),s=i[1].querySelector(".row-main"),l=i[1].querySelector(".row-actions"),r=a?String(a.textContent):"",o=l?String(l.textContent):"";n.push({name:"两条任务都显示名称和状态",ok:String(t?t.textContent:"").indexOf("完成 Vue 组件练习")!==-1&&String(t?t.textContent:"").indexOf("进行中")!==-1&&String(s?s.textContent:"").indexOf("整理课堂笔记")!==-1&&String(s?s.textContent:"").indexOf("已完成")!==-1,detail:"任务信息由子组件的 v-for 渲染，不应被改动"}),n.push({name:"第一条（进行中）显示「继续学习」按钮",ok:!!a&&!!a.querySelector(".btn")&&String(a.querySelector(".btn").textContent).indexOf("继续学习")!==-1&&!a.querySelector(".done-tag"),detail:a&&a.querySelector(".btn")&&!a.querySelector(".done-tag")?"按 item.status 正确显示了按钮":"第一行操作区现在是「"+r.trim()+"」：检查 TODO_B 的 v-if 判断和按钮文字"}),n.push({name:"第二条（已完成）显示「已完成」标签且没有按钮",ok:!!l&&!!l.querySelector(".done-tag")&&String(l.querySelector(".done-tag").textContent).indexOf("已完成")!==-1&&!l.querySelector(".btn"),detail:l&&l.querySelector(".done-tag")&&!l.querySelector(".btn")?"按 item.status 正确显示了标签":"第二行操作区现在是「"+o.trim()+'」：检查 TODO_B 里 v-else 的标签和文字，以及 TODO_A 有没有 :item="item"'}),n.push({name:"操作区没有露出后备文字",ok:r.indexOf("未配置操作")===-1&&o.indexOf("未配置操作")===-1,detail:r.indexOf("未配置操作")===-1&&o.indexOf("未配置操作")===-1?"父组件插槽内容生效":"操作区显示「未配置操作」：检查 TODO_B 的模板名是否叫 #actions"})}return{checks:n}}}];window.LEVELS_BY_SECTION={"p3-1":g,"p3-2":y,"p3-3":h,"p4-1":v,"p4-2":O,"p4-3":w,"p4-4":k,"p4-5":T,"p4-6":D};window.LEVELS=window.LEVELS_BY_SECTION["p3-1"];window.LEVEL_TALK={"p3-1":["第 1 关来了！这关要解决一个很常见的问题：单选框拿到的是代号，面单上却要显示中文。",'第 2 关：把省份和详细地址拼成面单上的目的地。省份没选时，面单上也要显示详细地址；省份和地址都没填，才显示"未填写"。',"第 3 关：算运费。首重 + 续重，重量超一点点也要多算一公斤的钱。","第 4 关：把刚才的运费算账过程，写成一句人能看懂的话。","第 5 关：勾了哪些增值服务，就把它们的价格加在一起。","最后一关：把运费和服务费加起来得到总费用。这一关要用到前面两个计算属性。"],"p3-2":["第 1 关：客户改重量，面单上要跟着出现超重提醒。用 watch 盯住 weight，回调里改 overTip。这里有个最常见的坑：第一个参数写 weight，不是 weight.value——写了 .value 就悄悄失效，页面一动不动。","第 2 关：重量每改一次就要提交一次，但重复填同一个值不该重复提交。Vue 的 watch 自己就会跳过同一个值，所以这关不用写判断，别画蛇添足。","第 3 关：寄件人是一个对象，客户改的是对象里面的属性。默认的 watch 只盯对象本身换没换，看不到里面动了，得加 { deep: true } 才看得进去。",'第 4 关：这一单是从后台带进来的，一打开就是 12kg，客户没动过输入框。可 watch 默认只在"变了"的时候才触发，首屏根本不会跑。加 { immediate: true } 让它建立的那一刻先执行一次。','最后一关：要记下"改之前 → 改之后"。回调的两个参数是新值和旧值，顺序是 (n, o)，写反了记录就变成倒着的——这是这一节最高频的 bug。'],"p3-3":['第 1 关：onMounted 是"页面渲染完成后自动执行"的钩子。你要在里面把"上次寄件人"的信息重新带出来，让用户不用每次重填。','第 2 关：数据一变，页面重新渲染完成，onUpdated 就会触发一次。这关用计数器记录"件数改动了几次"，顺便看清一个坑：计数器自己也是响应式数据，直接在里面 ++ 会无限触发，得先判断件数有没有变。','第 3 关：onMounted 里启动一个 setInterval 让时钟每秒跳一次。注意：组件被卸载时（比如点"离开寄件页"）必须用 clearInterval 清掉，否则即使组件没了定时器还在后台跑，这叫"内存泄漏"。'],"p4-1":["第 1 关：先把「一张运单卡」写成一个组件对象——setup 造一份「待揽收」的状态，template 指向写好的模板，再把它注册成 waybill-card 标签，页面上写一次标签就能看到这张卡。","第 2 关：注册上一关已经练过了，这一关只做一件事——组件登记了一次，标签写几个就复用它几次，三张卡各管各的状态。","第 3 关：这是难点。先把列表组件注册成 waybill-list 标签，让它出现在页面上；再让它把运单卡只登记给自己——列表里两张卡正常，根组件里那一行同样的标签没登记，就显示不出来。谁登记，谁才能用。"],"p4-2":["第 1 关：运单详情页已经有两个标签了。这一关要加第三个「费用明细」，同时把切换逻辑补全：一个变量记住当前选谁，一个占位标签按变量放组件。","第 2 关：这一关不写切换逻辑，只做两件事——往 tabs 里加「电子回单」、注册对应组件。做完你会发现，加一个标签真的只加一项。","第 3 关：给基本信息加一个备注框，再用 keep-alive 包住切换占位。切到别的标签再切回来，备注要还在——这就是缓存组件状态。"],"p4-3":["第 1 关：卡片自己不造数据，数据在父组件。你要做三件事：子组件声明 props 接收 waybill、模板里用 waybill 的字段显示、父组件标签上用 :waybill 把数据递进去。",'第 2 关：一条数据变成三条。用 v-for 让同一行标签按数组长度重复，再用 :key 区分每一项、:waybill="item" 把当前这一条交给卡片。'],"p4-4":["第 1 关：子组件点签收，得先把「有人签收了」这个事件报给父组件。子组件声明 emits、点击时 emit 发出去、父组件用 @sign 接住，收到后改状态、加计数。","第 2 关：这是难点。两张卡，光报「有人签收了」不够——得把运单号一起发出去，父组件用 for 循环按运单号找到那一单再改。判分会点两张卡，改错卡就过不了。","第 3 关：把业务账补齐：签收总数、操作记录都要更新；已经签收的卡按钮要消失，防止重复点。"],"p4-5":["第 1 关：面单上的备注写在子组件的输入框里。用 update:modelValue 事件把新值报给父组件，面单预览才会跟着变。",'第 2 关：点「常用备注」按钮是父组件在改 remark。子组件的输入框要绑上 :value="modelValue" 才能跟着刷新，父组件模板也可以用 v-model="remark" 简写。',"第 3 关：两张运单各有自己的 remark。在 v-for 的每张卡里把 item.remark 双向绑定到备注组件，改一张不能影响另一张。"],"p4-6":["第 1 关：把弹窗外壳抽成 base-modal 组件，外壳里用 <slot> 留一个默认插槽；父组件把提示文字和按钮写在 base-modal 标签中间，就会出现在弹窗里；没写内容的弹窗显示后备文字。",'第 2 关：给弹窗里的空位起名字：标题栏用 name="header"、底部按钮区用 name="footer"；父组件用 <template #header>、<template #footer> 把内容送到对应的位置。','第 3 关：这一关是难点。任务数据在子组件里，子组件用 <slot name="actions" :item="item"> 把当前任务传出来；父组件用 #actions="{ item }" 接住，再按 item.status 决定显示「继续学习」按钮还是「已完成」标签。']};
+app.mount("#app");`},check:async function(e,d,u){const n=[],i=d.querySelectorAll(".row");if(n.push({name:"渲染出两条任务",ok:i.length===2,detail:i.length===2?"task-list 组件挂载成功":"现在有 "+i.length+" 行：检查 TODO_C 组件有没有注册"}),i.length>=2){const t=i[0].querySelector(".row-main"),a=i[0].querySelector(".row-actions"),s=i[1].querySelector(".row-main"),l=i[1].querySelector(".row-actions"),r=a?String(a.textContent):"",o=l?String(l.textContent):"";n.push({name:"两条任务都显示名称和状态",ok:String(t?t.textContent:"").indexOf("完成 Vue 组件练习")!==-1&&String(t?t.textContent:"").indexOf("进行中")!==-1&&String(s?s.textContent:"").indexOf("整理课堂笔记")!==-1&&String(s?s.textContent:"").indexOf("已完成")!==-1,detail:"任务信息由子组件的 v-for 渲染，不应被改动"}),n.push({name:"第一条（进行中）显示「继续学习」按钮",ok:!!a&&!!a.querySelector(".btn")&&String(a.querySelector(".btn").textContent).indexOf("继续学习")!==-1&&!a.querySelector(".done-tag"),detail:a&&a.querySelector(".btn")&&!a.querySelector(".done-tag")?"按 item.status 正确显示了按钮":"第一行操作区现在是「"+r.trim()+"」：检查 TODO_B 的 v-if 判断和按钮文字"}),n.push({name:"第二条（已完成）显示「已完成」标签且没有按钮",ok:!!l&&!!l.querySelector(".done-tag")&&String(l.querySelector(".done-tag").textContent).indexOf("已完成")!==-1&&!l.querySelector(".btn"),detail:l&&l.querySelector(".done-tag")&&!l.querySelector(".btn")?"按 item.status 正确显示了标签":"第二行操作区现在是「"+o.trim()+'」：检查 TODO_B 里 v-else 的标签和文字，以及 TODO_A 有没有 :item="item"'}),n.push({name:"操作区没有露出后备文字",ok:r.indexOf("未配置操作")===-1&&o.indexOf("未配置操作")===-1,detail:r.indexOf("未配置操作")===-1&&o.indexOf("未配置操作")===-1?"父组件插槽内容生效":"操作区显示「未配置操作」：检查 TODO_B 的模板名是否叫 #actions"})}return{checks:n}}}];window.LEVELS_BY_SECTION={"p3-1":g,"p3-2":y,"p3-3":h,"p4-1":v,"p4-2":O,"p4-3":w,"p4-4":k,"p4-5":T,"p4-6":_};window.LEVELS=window.LEVELS_BY_SECTION["p3-1"];window.LEVEL_TALK={"p3-1":["第 1 关来了！这关要解决一个很常见的问题：单选框拿到的是代号，面单上却要显示中文。",'第 2 关：把省份和详细地址拼成面单上的目的地。省份没选时，面单上也要显示详细地址；省份和地址都没填，才显示"未填写"。',"第 3 关：算运费。首重 + 续重，重量超一点点也要多算一公斤的钱。","第 4 关：把刚才的运费算账过程，写成一句人能看懂的话。","第 5 关：勾了哪些增值服务，就把它们的价格加在一起。","最后一关：把运费和服务费加起来得到总费用。这一关要用到前面两个计算属性。"],"p3-2":["第 1 关：客户改重量，面单上要跟着出现超重提醒。用 watch 盯住 weight，回调里改 overTip。这里有个最常见的坑：第一个参数写 weight，不是 weight.value——写了 .value 就悄悄失效，页面一动不动。","第 2 关：重量每改一次就要提交一次，但重复填同一个值不该重复提交。Vue 的 watch 自己就会跳过同一个值，所以这关不用写判断，别画蛇添足。","第 3 关：寄件人是一个对象，客户改的是对象里面的属性。默认的 watch 只盯对象本身换没换，看不到里面动了，得加 { deep: true } 才看得进去。",'第 4 关：这一单是从后台带进来的，一打开就是 12kg，客户没动过输入框。可 watch 默认只在"变了"的时候才触发，首屏根本不会跑。加 { immediate: true } 让它建立的那一刻先执行一次。','最后一关：要记下"改之前 → 改之后"。回调的两个参数是新值和旧值，顺序是 (n, o)，写反了记录就变成倒着的——这是这一节最高频的 bug。'],"p3-3":['第 1 关：onMounted 是"页面渲染完成后自动执行"的钩子。你要在里面把"上次寄件人"的信息重新带出来，让用户不用每次重填。','第 2 关：数据一变，页面重新渲染完成，onUpdated 就会触发一次。这关用计数器记录"件数改动了几次"，顺便看清一个坑：计数器自己也是响应式数据，直接在里面 ++ 会无限触发，得先判断件数有没有变。','第 3 关：onMounted 里启动一个 setInterval 让时钟每秒跳一次。注意：组件被卸载时（比如点"离开寄件页"）必须用 clearInterval 清掉，否则即使组件没了定时器还在后台跑，这叫"内存泄漏"。'],"p4-1":["第 1 关：先把「一张运单卡」写成一个组件对象——setup 造一份「待揽收」的状态，template 指向写好的模板，再把它注册成 waybill-card 标签，页面上写一次标签就能看到这张卡。","第 2 关：注册上一关已经练过了，这一关只做一件事——组件登记了一次，标签写几个就复用它几次，三张卡各管各的状态。","第 3 关：这是难点。先把列表组件注册成 waybill-list 标签，让它出现在页面上；再让它把运单卡只登记给自己——列表里两张卡正常，根组件里那一行同样的标签没登记，就显示不出来。谁登记，谁才能用。"],"p4-2":["第 1 关：运单详情页已经有两个标签了。这一关要加第三个「费用明细」，同时把切换逻辑补全：一个变量记住当前选谁，一个占位标签按变量放组件。","第 2 关：这一关不写切换逻辑，只做两件事——往 tabs 里加「电子回单」、注册对应组件。做完你会发现，加一个标签真的只加一项。","第 3 关：给基本信息加一个备注框，再用 keep-alive 包住切换占位。切到别的标签再切回来，备注要还在——这就是缓存组件状态。"],"p4-3":["第 1 关：卡片自己不造数据，数据在父组件。你要做三件事：子组件声明 props 接收 waybill、模板里用 waybill 的字段显示、父组件标签上用 :waybill 把数据递进去。",'第 2 关：一条数据变成三条。用 v-for 让同一行标签按数组长度重复，再用 :key 区分每一项、:waybill="item" 把当前这一条交给卡片。'],"p4-4":["第 1 关：子组件点签收，得先把「有人签收了」这个事件报给父组件。子组件声明 emits、点击时 emit 发出去、父组件用 @sign 接住，收到后改状态、加计数。","第 2 关：这是难点。两张卡，光报「有人签收了」不够——得把运单号一起发出去，父组件用 for 循环按运单号找到那一单再改。判分会点两张卡，改错卡就过不了。","第 3 关：把业务账补齐：签收总数、操作记录都要更新；已经签收的卡按钮要消失，防止重复点。"],"p4-5":["第 1 关：面单上的备注写在子组件的输入框里。用 update:modelValue 事件把新值报给父组件，面单预览才会跟着变。",'第 2 关：点「常用备注」按钮是父组件在改 remark。子组件的输入框要绑上 :value="modelValue" 才能跟着刷新，父组件模板也可以用 v-model="remark" 简写。',"第 3 关：两张运单各有自己的 remark。在 v-for 的每张卡里把 item.remark 双向绑定到备注组件，改一张不能影响另一张。"],"p4-6":["第 1 关：把弹窗外壳抽成 base-modal 组件，外壳里用 <slot> 留一个默认插槽；父组件把提示文字和按钮写在 base-modal 标签中间，就会出现在弹窗里；没写内容的弹窗显示后备文字。",'第 2 关：给弹窗里的空位起名字：标题栏用 name="header"、底部按钮区用 name="footer"；父组件用 <template #header>、<template #footer> 把内容送到对应的位置。','第 3 关：这一关是难点。任务数据在子组件里，子组件用 <slot name="actions" :item="item"> 把当前任务传出来；父组件用 #actions="{ item }" 接住，再按 item.status 决定显示「继续学习」按钮还是「已完成」标签。']};

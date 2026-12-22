@@ -8,31 +8,32 @@
 <style>
     .guide-chat .case-img { max-width: 560px; width: 100%; }
     .entry-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .entry-btn { position: relative; display: flex; flex-direction: column; gap: 3px; text-align: left; padding: 9px 10px; border: 1px solid #DFEDE8; border-radius: 10px; background: #FBFEFD; color: #3F4A4A; font: inherit; cursor: pointer; }
-    .entry-btn:hover:not(:disabled) { border-color: #3E8F83; }
+    .entry-btn { position: relative; display: flex; flex-direction: column; gap: 3px; text-align: left; padding: 9px 10px; border: 1px solid #E4E8F8; border-radius: 10px; background: #FAFBFF; color: #1E2347; font: inherit; cursor: pointer; }
+    .entry-btn:hover:not(:disabled) { border-color: #4B46D4; }
     .entry-btn:disabled { opacity: .55; cursor: not-allowed; }
-    .entry-btn.on { border-color: #3E8F83; background: #F3FAF7; box-shadow: 0 0 0 2px rgba(62,143,131,.12); }
-    .entry-name { font-size: 12.5px; font-weight: 700; color: #2F4A45; }
-    .entry-desc { font-size: 11px; color: #93A8A3; line-height: 1.45; }
-    .entry-tag { position: absolute; top: 6px; right: 7px; font-size: 10px; line-height: 1; color: #3E8F83; background: #E4F4EF; padding: 2px 5px; border-radius: 8px; }
+    .entry-btn.on { border-color: #4B46D4; background: #F3F4FF; box-shadow: 0 0 0 2px rgba(75,70,212,.12); }
+    .entry-name { font-size: 12.5px; font-weight: 700; color: #232A55; }
+    .entry-desc { font-size: 11px; color: #7A84A8; line-height: 1.45; }
+    .entry-tag { position: absolute; top: 6px; right: 7px; font-size: 10px; line-height: 1; color: #4B46D4; background: #EEF0FF; padding: 2px 5px; border-radius: 8px; }
     .preview { height: 300px; }
-    .play-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; border-top: 1px solid #E4F0EC; background: #FBFEFD; flex: 0 0 auto; }
-    .play-hint { font-size: 12px; color: #93A8A3; }
-    .play-btn { padding: 6px 18px; border: none; border-radius: 999px; background: #3E8F83; color: #fff; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
-    .play-btn:hover:not(:disabled) { background: #2F8578; }
-    .play-btn:disabled { background: #E6EFEC; color: #93A8A3; cursor: not-allowed; }
+    .play-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; border-top: 1px solid #E4F0EC; background: #FAFBFF; flex: 0 0 auto; }
+    .play-hint { font-size: 12px; color: #7A84A8; }
+    .play-btn { padding: 6px 18px; border: none; border-radius: 999px; background: #4B46D4; color: #fff; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+    .play-btn:hover:not(:disabled) { background: #4338CA; }
+    .play-btn:disabled { background: #E7EAF9; color: #7A84A8; cursor: not-allowed; }
     .no-code-note {
-        font-size: 11.5px; color: #93A8A3; line-height: 1.7; margin-top: 12px;
-        padding: 9px 11px; background: #F5FAF8; border-left: 3px solid #3E8F83;
+        font-size: 11.5px; color: #7A84A8; line-height: 1.7; margin-top: 12px;
+        padding: 9px 11px; background: #F6F7FF; border-left: 3px solid #4B46D4;
         border-radius: 0 6px 6px 0;
     }
 </style>
-  <script type="module" crossorigin src="/assets/guide-slot-CCZGWe_b.js"></script>
+  <script type="module" crossorigin src="/assets/guide-slot-B0K8PcON.js"></script>
   <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-B5Qt9EMX.js">
   <link rel="modulepreload" crossorigin href="/assets/track-QNYwSziz.js">
   <link rel="modulepreload" crossorigin href="/assets/fab-drag-DYyxxy4e.js">
   <link rel="modulepreload" crossorigin href="/assets/page-coach-Cc2vcB9O.js">
-  <link rel="stylesheet" crossorigin href="/assets/main-BNhjWhkl.css">
+  <link rel="modulepreload" crossorigin href="/assets/stage-nav-CqHtM2Nn.js">
+  <link rel="stylesheet" crossorigin href="/assets/main-D5e7E-Z2.css">
 </head>
 <body class="guide-body">
 
@@ -45,6 +46,7 @@
                 <small>先体验：右边点开弹窗看看它长什么样，再听小智讲弹窗外壳哪里一样、内容区为什么需要插槽</small>
             </div>
         </div>
+        <nav class="nav-tabs" data-stage-nav></nav>
         <div class="right">
             <a class="link-btn" href="/course.html">课程地图</a>
             <a class="link-btn" href="/teacher.html">教师入口</a>

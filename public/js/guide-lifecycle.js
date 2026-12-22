@@ -34,7 +34,7 @@ function pad(n) { return n < 10 ? '0' + n : '' + n; }
 function previewStyle() {
     return [
         '*{margin:0;padding:0;box-sizing:border-box}',
-        'body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:#F2F4F7;display:flex;justify-content:center;padding:30px 12px}',
+        'body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:#F2F4FB;display:flex;justify-content:center;padding:30px 12px}',
         '.box{width:100%;max-width:420px;background:#fff;border-radius:14px;padding:26px 24px;box-shadow:0 8px 24px rgba(40,60,90,.10)}',
         '.logo{font-size:22px;font-weight:800;color:#4A9BFF;text-align:center;letter-spacing:1px}',
         '.row{margin-top:18px;display:flex;gap:8px}',

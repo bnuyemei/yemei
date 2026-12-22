@@ -14,14 +14,14 @@
 
     /* p4-4 拓学实战检验：在线编辑区 + 两层检查结果 */
     .ew-work {
-        margin-top: 14px; padding: 14px 16px; border: 1px solid #cfe7e1;
-        border-radius: 12px; background: #f7fcfa;
+        margin-top: 14px; padding: 14px 16px; border: 1px solid #D9DDF8;
+        border-radius: 12px; background: #F7F8FF;
     }
-    .ew-note { font-size: 12px; color: #6b807b; line-height: 1.8; margin-bottom: 10px; }
-    .ew-note b { color: #3e8f83; }
+    .ew-note { font-size: 12px; color: #5B6488; line-height: 1.8; margin-bottom: 10px; }
+    .ew-note b { color: #4B46D4; }
     .ew-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
     .ew-toolbar .btn { padding: 7px 15px; font-size: 12.5px; }
-    .ew-status { font-size: 12px; color: #93a8a3; }
+    .ew-status { font-size: 12px; color: #7A84A8; }
     .ew-status.ok { color: #2f8f6f; }
     .ew-status.bad { color: #c0504a; }
     /* p4-4 示意图等比例缩放到父元素宽度的 70%，居中显示 */
@@ -29,23 +29,23 @@
         width: 70%; max-width: 70%; height: auto; margin: 0 auto 12px; display: block;
     }
     .ew-code-wrap {
-        position: relative; height: 430px; border: 1px solid #cfe7e1; border-radius: 10px;
+        position: relative; height: 430px; border: 1px solid #D9DDF8; border-radius: 10px;
         background: #fff; overflow: hidden;
     }
-    .ew-code-wrap:focus-within { border-color: #3e8f83; box-shadow: 0 0 0 2px rgba(62,143,131,.12); }
+    .ew-code-wrap:focus-within { border-color: #4B46D4; box-shadow: 0 0 0 2px rgba(75,70,212,.12); }
     .ew-highlight, .ew-editor {
         position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 12px 14px; box-sizing: border-box;
         font-family: Consolas, "Courier New", monospace; font-size: 12.5px; line-height: 1.55;
         tab-size: 4; white-space: pre; overflow: auto;
     }
-    .ew-highlight { z-index: 1; color: #2f4a45; pointer-events: none; overflow: hidden; }
+    .ew-highlight { z-index: 1; color: #232A55; pointer-events: none; overflow: hidden; }
     .ew-highlight code { font-family: inherit; font-size: inherit; background: none; padding: 0; color: inherit; }
     .ew-editor {
         z-index: 2; resize: none; border: 0; outline: none; background: transparent;
         color: transparent; caret-color: #1f3d38;
         font-weight: 400; letter-spacing: 0; text-rendering: optimizeSpeed;
     }
-    .ew-editor::selection { background: rgba(62,143,131,.25); }
+    .ew-editor::selection { background: rgba(75,70,212,.25); }
     /* 聚焦编辑时显示真正的输入文字、隐藏高亮层：光标与文字严格对齐，中文输入法也能正常看到候选与文字 */
     .ew-code-wrap.editing .ew-highlight { visibility: hidden; }
     .ew-code-wrap.editing .ew-editor {
@@ -69,17 +69,17 @@
         background: #fff1c9; color: #a15c00;
     }
     .ew-section { margin-top: 12px; }
-    .ew-section h4 { margin: 0 0 6px; font-size: 12.5px; color: #3e8f83; }
+    .ew-section h4 { margin: 0 0 6px; font-size: 12.5px; color: #4B46D4; }
     .ew-checks { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
     .ew-checks li { font-size: 12.5px; line-height: 1.7; color: #5c716c; display: flex; gap: 6px; }
     .ew-checks li .mk { flex: 0 0 auto; font-weight: 700; }
     .ew-checks li.ok .mk { color: #2f8f6f; }
     .ew-checks li.bad .mk { color: #d9534f; }
     .ew-checks li.bad { color: #a9423d; }
-    .ew-checks li .dt { color: #93a8a3; }
+    .ew-checks li .dt { color: #7A84A8; }
     .ew-summary {
         margin-top: 8px; padding: 9px 12px; border-radius: 9px; font-size: 12.5px; line-height: 1.8;
-        background: #eef8f5; color: #2f4a45; border: 1px solid #cfe7e1;
+        background: #eef8f5; color: #232A55; border: 1px solid #D9DDF8;
     }
     .ew-summary.bad { background: #fdf1ef; border-color: #f3cfca; color: #a9423d; }
     .ew-lock-tip { font-size: 12px; color: #b07a2a; margin-top: 8px; min-height: 18px; line-height: 1.8; }
@@ -91,21 +91,21 @@
     .ew-lock-tip .cond { display: block; }
     /* 代码编辑窗放大：左栏通关要点/思路提示/运行提交/检查结果，右栏大代码区 */
     body.ew-max-open { overflow: hidden; }
-    .ew-max-mask { position: fixed; inset: 0; background: rgba(17, 34, 31, .42); z-index: 39; }
+    .ew-max-mask { position: fixed; inset: 0; background: rgba(17,20,58, .42); z-index: 39; }
     .ew-max-overlay {
         position: fixed; inset: 3vh 2.5vw; width: 95vw; height: 94vh; z-index: 40;
         display: grid; grid-template-columns: 340px minmax(0, 1fr);
-        background: #f7fcfa; border: 1px solid #cfe7e1; border-radius: 14px;
+        background: #F7F8FF; border: 1px solid #D9DDF8; border-radius: 14px;
         box-shadow: 0 24px 70px rgba(20, 50, 45, .32); overflow: hidden;
     }
     .ew-max-side {
         display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow: auto;
-        padding: 12px 14px; border-right: 1px solid #d8ebe6; background: #f7fcfa;
+        padding: 12px 14px; border-right: 1px solid #d8ebe6; background: #F7F8FF;
     }
     .ew-max-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 10px 12px; background: #fff; }
     .ew-max-bar {
         flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px;
-        padding: 0 2px 8px; font-size: 12.5px; font-weight: 700; color: #3e8f83;
+        padding: 0 2px 8px; font-size: 12.5px; font-weight: 700; color: #4B46D4;
     }
     .ew-max-bar .btn { padding: 5px 12px; font-size: 12px; }
     .ew-max-code { flex: 1 1 auto; min-height: 0; display: flex; }
@@ -118,7 +118,7 @@
     @media (max-width: 900px) {
         .ew-max-overlay { inset: 2vh 2vw; width: 96vw; height: 96vh; grid-template-columns: 280px minmax(0, 1fr); }
     }
-    .extend-ans[data-locked="1"] summary { color: #93a8a3; }
+    .extend-ans[data-locked="1"] summary { color: #7A84A8; }
 </style>
 <script type="module" src="js/fab-drag.js"></script>
 </head>
@@ -133,6 +133,7 @@
                 <small id="brandSub">两个升级任务，直接在快递面单上改</small>
             </div>
         </div>
+        <nav class="nav-tabs" data-stage-nav></nav>
         <div class="right">
             <a class="link-btn" href="javascript:void(0)" id="coachEntry">和教练聊聊</a>
             <a class="link-btn" href="/course.html">课程地图</a>
@@ -1336,5 +1337,6 @@ function onInput(event) {
         setTimeout(function () { hint.classList.add('show'); }, 1500);
     })();
 </script>
+<script type="module" src="js/stage-nav.js"></script>
 </body>
 </html>
