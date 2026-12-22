@@ -2671,10 +2671,10 @@ app.post('/api/train/complete', ah(async (req, res) => {
         '学生整页代码（只需补 TODO_' + holeKey + ' 这一处，其余代码保持不变）：',
         code,
         '输出纪律：',
-        '1. 只输出填进 TODO_' + holeKey + ' 挖空区内部的代码，不要输出挖空标记本身。',
-        '2. 严禁输出 HTML 骨架、<template>、<style>、<script> 或整页代码。',
-        '3. 不要解释，不要额外文字；可以用 ``` 代码块包裹。',
-        '4. 缩进与学生原代码保持一致，保证放回原位置即可运行。',
+        '1. 只输出应当写进 TODO_' + holeKey + ' 挖空标记「中间」的代码本身，不要输出 TODO 标记、注释头或 _END 标记。',
+        '2. 严禁输出 HTML 骨架、<template>、<style>、<script> 或整页代码；不要输出行号，不要解释，不要额外文字。',
+        '3. 多行代码一行一条写完整，不要省略、不要用省略号代替；外层缩进可以省略，系统会自动对齐到 TODO 所在位置。',
+        '4. 只补这一处挖空，其它已有代码不要重复输出。',
         '5. 用普通的 function 写法和 for 循环，不要用箭头函数、reduce 这类简写。'
     ].join('\n');
 
@@ -2690,7 +2690,10 @@ app.post('/api/train/complete', ah(async (req, res) => {
             timeoutMs: 20000
         });
         if (!r) break;
-        const text = stripFence(r.reply);
+        // 清掉模型可能照抄的 TODO 标记行（只留挖空内部的代码，前端再按缩进/换行写回标记中间）
+        const text = stripFence(r.reply).split('\n').filter(function (ln) {
+            return !/^\s*(\/\/|<!--)\s*TODO_[A-Z][^\n]*$/.test(ln);
+        }).join('\n').trim();
         if (text && !PAGE_BANNED_RE.test(text)) {
             out = text;
             await db.insert('usage_logs', {

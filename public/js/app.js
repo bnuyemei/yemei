@@ -1253,24 +1253,77 @@
             const aiConfirmOpen = ref(false);
             let pendingAi = null;
 
+            /** 行首缩进（返回 TODO 标记所在行前面的空白） */
+            function lineIndentAt(code, idx) {
+                const ls = code.lastIndexOf('\n', idx - 1) + 1;
+                const prefix = code.slice(ls, idx);
+                const m = prefix.match(/^[ \t]*/);
+                return m ? m[0] : '';
+            }
+
             function holeSpans(code) {
                 const out = [];
                 let m;
-                const re1 = /\/\/\s*TODO_([A-Z])[^\n]*\n([\s\S]*?)\/\/\s*TODO_\1_END/g;
+                const re1 = /\/\/\s*TODO_([A-Z])[^\n]*\n([\s\S]*?)([^\S\n]*\/\/\s*TODO_\1_END)/g;
                 while ((m = re1.exec(code)) !== null) {
                     const bodyStart = m.index + m[0].indexOf('\n') + 1;
-                    out.push({ key: m[1], start: m.index, end: m.index + m[0].length, bodyStart: bodyStart, bodyEnd: bodyStart + m[2].length });
+                    out.push({
+                        key: m[1], kind: 'js',
+                        start: m.index, end: m.index + m[0].length,
+                        bodyStart: bodyStart, bodyEnd: bodyStart + m[2].length,
+                        indent: lineIndentAt(code, m.index)
+                    });
                 }
-                const re2 = /<!--\s*TODO_([A-Z])(?:\s*_START)?[\s\S]*?-->([\s\S]*?)<!--\s*TODO_\1_END\s*-->/g;
+                const re2 = /(<!--\s*TODO_([A-Z])(?:\s*_START)?[\s\S]*?-->)([\s\S]*?)([^\S\n]*<!--\s*TODO_\2_END\s*-->)/g;
                 while ((m = re2.exec(code)) !== null) {
-                    const bodyStart = m.index + m[0].indexOf('-->') + 3;
-                    out.push({ key: m[1], start: m.index, end: m.index + m[0].length, bodyStart: bodyStart, bodyEnd: bodyStart + m[2].length });
+                    const bodyStart = m.index + m[1].length;
+                    out.push({
+                        key: m[2], kind: 'html',
+                        start: m.index, end: m.index + m[0].length,
+                        bodyStart: bodyStart, bodyEnd: bodyStart + m[3].length,
+                        indent: lineIndentAt(code, m.index)
+                    });
                 }
                 const re3 = /\{\{\s*TODO_([A-Z])\s*\}\}/g;
                 while ((m = re3.exec(code)) !== null) {
-                    out.push({ key: m[1], start: m.index, end: m.index + m[0].length, bodyStart: m.index, bodyEnd: m.index + m[0].length });
+                    out.push({ key: m[1], kind: 'bind', start: m.index, end: m.index + m[0].length, bodyStart: m.index, bodyEnd: m.index, indent: '' });
                 }
                 return out.sort(function (a, b) { return a.start - b.start; });
+            }
+
+            /** 把 AI 返回的代码片段规整后写进挖空标记内部：去围栏/去标记行/按 TODO 行缩进对齐/补足换行 */
+            function applyAiFill(code, hit, raw) {
+                let text = String(raw == null ? '' : raw).replace(/\r\n?/g, '\n');
+                text = text.replace(/^\s*```[a-zA-Z]*\s*\n/, '').replace(/\n?```\s*$/, '');
+                text = text.split('\n').filter(function (ln) {
+                    return !/^\s*(\/\/|<!--)\s*TODO_[A-Z][^\n]*$/.test(ln);
+                }).join('\n');
+                text = text.replace(/^\n+|\n+$/g, '');
+                if (!text.trim()) return code;
+
+                if (hit.kind === 'bind') {
+                    let token = text.trim().replace(/^\{\{\s*/, '').replace(/\s*\}\}$/, '').trim();
+                    token = token.split('\n')[0].trim();
+                    token = token.replace(/[^\w$.]/g, '');
+                    if (!token) return code;
+                    return code.slice(0, hit.bodyStart) + token + code.slice(hit.bodyEnd);
+                }
+
+                // 去掉片段自带的公共缩进，再统一按 TODO 标记所在行的缩进补齐
+                let rows = text.split('\n');
+                let minIndent = null;
+                rows.forEach(function (row) {
+                    if (!row.trim()) return;
+                    const m = (row.match(/^[ \t]*/) || [''])[0];
+                    if (minIndent === null || m.length < minIndent) minIndent = m.length;
+                });
+                if (minIndent) {
+                    rows = rows.map(function (row) { return row.trim() ? row.slice(minIndent) : ''; });
+                }
+                const base = hit.indent || '';
+                const body = rows.map(function (row) { return row.trim() ? base + row : ''; }).join('\n');
+                const wrapped = hit.kind === 'js' ? (body + '\n') : ('\n' + body + '\n');
+                return code.slice(0, hit.bodyStart) + wrapped + code.slice(hit.bodyEnd);
             }
 
             /** 本关一共有几处挖空（按原始模板里的 TODO 字母去重统计） */
@@ -1317,7 +1370,9 @@
                         hint: [job.lv.holeTip, job.lv.goal].filter(function (v) { return !!v; }).join('；')
                     });
                     if (!r || !r.ok) { toast((r && r.message) || '补全失败，稍后再试'); return; }
-                    fullCode.value = job.code.slice(0, hit.bodyStart) + String(r.code || '') + job.code.slice(hit.bodyEnd);
+                    const filled = applyAiFill(job.code, hit, r.code);
+                    if (filled === job.code) { toast('AI 这次没给出能用的代码，稍后再试或自己写一下'); return; }
+                    fullCode.value = filled;
                     clearRuntimeDiag();
                     if (r.support) {
                         toast('已补全 TODO_' + hit.key + '：本关已用 AI 补全 ' + r.support.aiUses + ' 次（每次降 1 星），当前最高可得 ' + r.support.potentialStars + ' 星');
