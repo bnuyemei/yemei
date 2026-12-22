@@ -1,6 +1,6 @@
 /* ==================== 导学 · 组件插槽 · 弹窗内容定制 ====================
- * 纯话术导学（不写代码、不做选择题），一句一句播放：默认显示第一句 + 效果图，
- * 学生点「播放」才出下一句，避免一次性倒出大段文字。
+ * 纯话术导学（不写代码、不做选择题），一句一句显示：默认显示第一句 + 效果图，
+ * 学生点「下一句」才出下一句，避免一次性倒出大段文字。
  * 幕1：先认识弹窗——右边三个快递业务入口（取消寄件 / 修改收件信息 / 超重提醒），
  *      学生点开、关闭，感受三种弹窗的外壳（遮罩、白色盒子、标题栏、关闭按钮）完全一样，只有内容不同。
  * 幕2：拆开外壳讲结构——遮罩（解释：半透明黑幕，压暗页面并挡住点击）+ 白色盒子 + 标题栏 + 关闭按钮 +
@@ -161,7 +161,7 @@ function buildPreview(key) {
     ].join('\n');
 }
 
-/* ==================== 逐句播放脚本：一次只出一句，学生点「播放」出下一句 ==================== */
+/* ==================== 逐句脚本：一次只出一句，学生点「下一句」出下一句 ==================== */
 const SCRIPT = [
     {
         stage: 1,
@@ -249,10 +249,10 @@ createApp({
 
         const workTip = computed(function () {
             if (state.completed) return '导学已完成';
-            if (!state.exploreReady) return '先听小智介绍，点播放出下一句';
+            if (!state.exploreReady) return '先听小智介绍，点「下一句」继续';
             if (state.viewed.length === 0) return '点一个业务入口，看看弹窗';
             if (state.viewed.length < 3) return '已体验 ' + state.viewed.length + ' / 3，换个入口对比';
-            return '三个都体验过了，继续点播放';
+            return '三个都体验过了，继续点「下一句」';
         });
 
         window.__guideCoachContext = function () {
@@ -306,7 +306,7 @@ createApp({
             if (state.exploreReady && state.viewed.length === 0) {
                 if (!state.nudged) {
                     state.nudged = true;
-                    pushLine('先别急着往下看：点一下右边任意一个业务入口（取消寄件 / 修改收件信息 / 超重提醒），看看弹窗弹出来长什么样，再点播放继续。');
+                    pushLine('先别急着往下看：点一下右边任意一个业务入口（取消寄件 / 修改收件信息 / 超重提醒），看看弹窗弹出来长什么样，再点「下一句」继续。');
                     if (window.track) window.track.action('guide_nudge_click', state.sectionId);
                 }
                 return;

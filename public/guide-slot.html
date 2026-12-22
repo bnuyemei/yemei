@@ -77,8 +77,8 @@
             </div>
 
             <div class="play-bar">
-                <span class="play-hint">{{ played >= total ? '导学内容已全部播放完' : '一句一句来：点播放，小智说下一句' }}</span>
-                <button class="play-btn" :disabled="!student || played >= total" @click="playNext">▶ 播放</button>
+                <span class="play-hint">{{ played >= total ? '导学内容已全部看完' : '一句一句来：点「下一句」，小智往下说' }}</span>
+                <button class="play-btn" :disabled="!student || played >= total" @click="playNext">下一句</button>
             </div>
 
             <div class="chat-input">
@@ -137,7 +137,7 @@
 </div>
 
 <script type="module" src="js/track.js"></script>
-<script type="module" src="js/guide-slot.js?v=9"></script>
+<script type="module" src="js/guide-slot.js?v=10"></script>
 <script type="module">
 window.PAGE_COACH = {
     key: 'guide-p4-6',
@@ -151,7 +151,7 @@ window.PAGE_COACH = {
     hintTitle: '小智老师提示',
     hint: '这一页不用写代码，纯话术导学。第一步先讲什么是弹窗，右边是真实的快递业务弹窗示例（确认类 / 表单类 / 通知类），学生点开、关掉对比：遮罩、白色盒子、标题栏、关闭按钮完全一样，只有内容区不同。第二步拆开外壳讲结构：遮罩（半透明黑幕，压暗页面并挡住点击）+ 白色盒子 + 标题栏 + 关闭按钮 + 内容区 + 底部按钮；内容区里放文字、输入框还是按钮都是标签元素，写外壳时定不下来，必须等使用这个弹窗组件时才确定；props 只能传数据，传不了一整块标签结构，所以内容区留空位（插槽）由使用方填。',
     fabSub: '点我问导学怎么用',
-    greeting: '我是小智老师。这一页一句一句来：先看小智说的第一句和效果图，然后点「▶ 播放」出下一句。右边有三个快递业务弹窗示例：取消寄件、修改收件信息、超重提醒，可以随时点开对比。',
+    greeting: '我是小智老师。这一页一句一句来：先看小智说的第一句和效果图，然后点「下一句」继续。右边有三个快递业务弹窗示例：取消寄件、修改收件信息、超重提醒，可以随时点开对比。',
     chips: [
         { q: '导学、助学、助训是什么关系？', a: '导学先看懂（这一页）：点开弹窗看一看、听小智讲外壳组成，先认识插槽解决什么业务问题；助学的技能学习里，小智一行一行讲正确写法；助训编码闯关才需要你自己独立写完整页面。' },
         { q: '什么是遮罩？', a: '遮罩就是盖在整个页面上的一层半透明黑幕。它做两件事：把后面的页面压暗，让你注意力集中在弹窗上；同时挡住后面的点击，让你必须先处理弹窗里的事。' },

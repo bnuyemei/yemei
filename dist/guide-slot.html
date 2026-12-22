@@ -27,7 +27,7 @@
         border-radius: 0 6px 6px 0;
     }
 </style>
-  <script type="module" crossorigin src="/assets/guide-slot-D3vtsN40.js"></script>
+  <script type="module" crossorigin src="/assets/guide-slot-D0BP4Is8.js"></script>
   <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-B5Qt9EMX.js">
   <link rel="modulepreload" crossorigin href="/assets/track-QNYwSziz.js">
   <link rel="modulepreload" crossorigin href="/assets/fab-drag-DYyxxy4e.js">
@@ -82,8 +82,8 @@
             </div>
 
             <div class="play-bar">
-                <span class="play-hint">{{ played >= total ? '导学内容已全部播放完' : '一句一句来：点播放，小智说下一句' }}</span>
-                <button class="play-btn" :disabled="!student || played >= total" @click="playNext">▶ 播放</button>
+                <span class="play-hint">{{ played >= total ? '导学内容已全部看完' : '一句一句来：点「下一句」，小智往下说' }}</span>
+                <button class="play-btn" :disabled="!student || played >= total" @click="playNext">下一句</button>
             </div>
 
             <div class="chat-input">
