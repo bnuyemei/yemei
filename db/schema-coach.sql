@@ -20,6 +20,8 @@ CREATE TABLE IF NOT EXISTS students (
 );
 -- 已有表补列（可重复执行）：学生登录密码（明文，空串表示未设置，按「学号后六位」默认密码校验）
 ALTER TABLE students ADD COLUMN IF NOT EXISTS pwd varchar(64) NOT NULL DEFAULT '';
+-- 教师查看明文用：可逆加密后的密码（AES-256-GCM，仅教师端接口解密）
+ALTER TABLE students ADD COLUMN IF NOT EXISTS pwd_enc text NOT NULL DEFAULT '';
 -- 已有表补列（可重复执行）：学生班级，教师端可按班级筛选
 ALTER TABLE students ADD COLUMN IF NOT EXISTS class_name varchar(50) NOT NULL DEFAULT '';
 -- 学生软删除：删除只归档不物理删除，避免级联清空成绩与行为记录（active 在读 / archived 已移出）

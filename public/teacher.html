@@ -775,7 +775,7 @@
             <thead>
                 <tr>
                     <th style="width:36px"><input type="checkbox" id="stuAll" title="选择本页全部" /></th>
-                    <th style="width:64px">#</th><th>学号</th><th>姓名</th><th>班级</th><th style="width:76px">状态</th><th style="width:86px">操作</th>
+                    <th style="width:64px">#</th><th>学号</th><th>姓名</th><th>班级</th><th style="width:76px">状态</th><th style="width:210px">操作</th>
                 </tr>
             </thead>
             <tbody id="stuTbody"></tbody>
@@ -1604,7 +1604,9 @@ async function loadStudents(page) {
                 : '<span style="color:#4C7A6C;">在读</span>') + '</td>' +
             '<td>' + (archived
                 ? '<button class="eth-link" data-restore="' + s.id + '">恢复</button>'
-                : '<button class="eth-link" data-save="' + s.id + '">保存</button>') + '</td>';
+                : '<button class="eth-link" data-save="' + s.id + '">保存</button>') +
+                ' <button class="eth-link" data-pwd="' + s.id + '" title="查看该学生当前密码明文（查看会记入安全日志）">查看密码</button>' +
+                ' <button class="eth-link" data-resetpwd="' + s.id + '" title="生成新的随机密码并显示明文，原密码立即失效">重置密码</button></td>';
         tb.appendChild(tr);
         tr.querySelector('.cls-input').value = s.className || '';
     });
@@ -1773,7 +1775,75 @@ $('stuAddBtn').onclick = async function () {
     loadClasses();
 };
 
+/* 查看学生密码明文弹窗（教师端专用，查看动作后端会记审计/安全日志） */
+function fallbackCopyText(text) {
+    try {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+    } catch (e) { /* 复制失败不阻断 */ }
+}
+function showStuPwd(d) {
+    var mask = document.createElement('div');
+    mask.className = 'ask-mask';
+    mask.innerHTML =
+        '<div class="ask-card" role="dialog" aria-modal="true">' +
+        '<div class="ask-head"><span class="ask-icon">🔑</span><span class="ask-title">学生密码</span></div>' +
+        '<div class="ask-msg"></div>' +
+        '<div style="margin:10px 0 4px;padding:10px 12px;border:1px dashed #D8C9A6;background:#FFFBF0;border-radius:8px;text-align:center;">' +
+        '<div id="stuPwdValue" style="font-family:Consolas,Monaco,monospace;font-size:18px;font-weight:700;color:#8A5A00;word-break:break-all;"></div></div>' +
+        '<div class="ask-actions"><button class="ask-btn cancel">关闭</button><button class="ask-btn ok">复制密码</button></div></div>';
+    mask.querySelector('.ask-msg').textContent = d.name + '（' + d.stuNo + '）' +
+        (d.isDefault ? ' · 当前为初始/重置密码，首次登录会要求修改' : ' · 学生已修改过密码');
+    mask.querySelector('#stuPwdValue').textContent = d.password;
+    function close() { mask.remove(); document.removeEventListener('keydown', onKey); }
+    function onKey(ev) { if (ev.key === 'Escape') close(); }
+    mask.querySelector('.ask-btn.cancel').onclick = close;
+    mask.querySelector('.ask-btn.ok').onclick = function () {
+        var btn = mask.querySelector('.ask-btn.ok');
+        var done = function () { btn.textContent = '已复制'; };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(d.password).then(done, function () { fallbackCopyText(d.password); done(); });
+        } else {
+            fallbackCopyText(d.password);
+            done();
+        }
+    };
+    mask.addEventListener('click', function (ev) { if (ev.target === mask) close(); });
+    document.addEventListener('keydown', onKey);
+    document.body.appendChild(mask);
+}
+
 $('stuTbody').addEventListener('click', async function (e) {
+    var pbtn = e.target.closest('[data-pwd]');
+    if (pbtn) {
+        var pid = Number(pbtn.getAttribute('data-pwd'));
+        pbtn.disabled = true;
+        var pr = await api('/api/teacher/students/' + pid + '/password');
+        pbtn.disabled = false;
+        if (!pr.ok) { await askAlert(pr.message || '查看密码失败', { title: '查看密码' }); return; }
+        if (!pr.available) { await askAlert(pr.message || '无法查看明文', { title: '无法查看明文' }); return; }
+        showStuPwd(pr);
+        return;
+    }
+    var resetpbtn = e.target.closest('[data-resetpwd]');
+    if (resetpbtn) {
+        var rsid = Number(resetpbtn.getAttribute('data-resetpwd'));
+        var okReset = await askConfirm('确定给该学生重置密码吗？\n\n重置后会生成一个新的随机密码（原密码立即失效），学生首次用新密码登录会被要求修改密码。', { title: '重置该学生密码', okText: '重置并查看' });
+        if (!okReset) return;
+        resetpbtn.disabled = true;
+        var rr = await api('/api/teacher/students/' + rsid + '/reset-password', { method: 'POST' });
+        resetpbtn.disabled = false;
+        if (!rr.ok) { await askAlert(rr.message || '重置密码失败', { title: '重置密码' }); return; }
+        showStuPwd(rr);
+        loadStudents(1);
+        return;
+    }
     var rbtn = e.target.closest('[data-restore]');
     if (rbtn) {
         var rid = Number(rbtn.getAttribute('data-restore'));
@@ -1815,7 +1885,8 @@ var SEC_EVENT_LABEL = {
     student_change_pwd: '学生修改密码',
     teacher_reset_pwd: '重置默认密码',
     login_default_pwd_blocked: '初始密码登录被拦',
-    login_initial_pwd: '初始密码登录（待改密）'
+    login_initial_pwd: '初始密码登录（待改密）',
+    teacher_view_student_pwd: '教师查看学生密码'
 };
 var SEC_EVENT_COLOR = {
     teacher_login_fail: '#C9705B',

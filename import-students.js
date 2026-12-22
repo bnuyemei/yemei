@@ -81,7 +81,8 @@ async function main() {
         if (sameName && sameName.stu_no === stuNo) {
             // 老记录没有密码时补上初始密码的哈希（学号后六位）
             if (!sameName.pwd) {
-                await db.update('students', { pwd: await studentPwd.hash(studentPwd.defaultPassword(stuNo), true) }, { id: sameName.id });
+                const defPwd = studentPwd.defaultPassword(stuNo);
+                await db.update('students', { pwd: await studentPwd.hash(defPwd, true), pwd_enc: studentPwd.encryptPlain(defPwd) }, { id: sameName.id });
                 backfilled += 1;
             }
             skipped.push(`${name} ${stuNo}`);
@@ -96,9 +97,11 @@ async function main() {
             conflicts.push(`${name} 已有学号 ${sameName.stu_no}，与名单中的 ${stuNo} 不一致`);
             continue;
         }
+        const defPwd = studentPwd.defaultPassword(stuNo);
         const rows = await db.insert('students', {
             stu_no: stuNo, name: name, created_at: new Date().toISOString(),
-            pwd: await studentPwd.hash(studentPwd.defaultPassword(stuNo), true)
+            pwd: await studentPwd.hash(defPwd, true),
+            pwd_enc: studentPwd.encryptPlain(defPwd)
         });
         byName[name] = rows[0];
         byStuNo[stuNo] = rows[0];
