@@ -2611,7 +2611,7 @@ window.STUDY_SECTIONS['p4-6'] = {
             level: '重点',
             script: {
                 fileTitle: 'index.html',
-                welcome: '上一节只有一个内容空位，可导学里的弹窗还有标题栏和底部按钮区：标题不一样、按钮也不一样。这一节给空位起名字——<slot name="header"> 管标题栏，<slot> 管内容区，<slot name="footer"> 管底部按钮；父组件用 <template #header>、#footer 把内容送到对应位置。同一个外壳装起导学里的三种快递弹窗。',
+                welcome: '导学里的同一个弹窗外壳要装三种弹窗：取消寄件、修改收件信息、超重提醒。它们的区别不只是中间内容——标题栏文字不一样，底部按钮也不一样（「再想想 / 取消寄件」「保存」「知道了」）。上一节的默认插槽只有一个内容空位，换得了内容，却换不了标题栏和底部按钮区。现在外壳里有多处空位都要父组件来填，就得给空位起名字来区分——这就是具名插槽：没写 name 的默认插槽一个组件里只能有一个，多出来的空位得靠 name 分开，<slot name="header"> 管标题栏，<slot name="footer"> 管底部按钮，中间内容区继续用默认插槽 <slot>；父组件用 <template #header>、<template #footer> 把内容送进对应名字的空位。',
                 skeleton: {
                     htmlTop: ['<div id="app">', '  <h1>快递弹窗 · 具名插槽</h1>', '  <p class="sub">同一套外壳 + 一个默认插槽 + 两个具名插槽，装三种快递业务弹窗</p>'],
                     htmlBottom: '  <p class="notice">{{ notice }}</p>\n</div>',
