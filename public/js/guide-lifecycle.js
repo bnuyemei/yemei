@@ -34,15 +34,15 @@ function pad(n) { return n < 10 ? '0' + n : '' + n; }
 function previewStyle() {
     return [
         '*{margin:0;padding:0;box-sizing:border-box}',
-        'body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:#F0EEFF;display:flex;justify-content:center;padding:30px 12px}',
+        'body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:#F2F4F7;display:flex;justify-content:center;padding:30px 12px}',
         '.box{width:100%;max-width:420px;background:#fff;border-radius:14px;padding:26px 24px;box-shadow:0 8px 24px rgba(40,60,90,.10)}',
-        '.logo{font-size:22px;font-weight:800;color:#22D3EE;text-align:center;letter-spacing:1px}',
+        '.logo{font-size:22px;font-weight:800;color:#4A9BFF;text-align:center;letter-spacing:1px}',
         '.row{margin-top:18px;display:flex;gap:8px}',
-        'input{flex:1;padding:11px 12px;border:1.5px solid #D9E2EC;border-radius:9px;font:inherit;font-size:14px;outline:none;background:#FDFCFF;color:#2B2A5E}',
+        'input{flex:1;padding:11px 12px;border:1.5px solid #D9E2EC;border-radius:9px;font:inherit;font-size:14px;outline:none;background:#FBFDFF;color:#26364D}',
         'input::placeholder{color:#C2CDDA}',
         'input::-webkit-input-placeholder{color:#C2CDDA}',
-        'input:focus{border-color:#22D3EE;background:#fff;box-shadow:0 0 0 3px rgba(74,155,255,.18)}',
-        'button{padding:11px 16px;border:none;border-radius:9px;background:#22D3EE;color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer}',
+        'input:focus{border-color:#4A9BFF;background:#fff;box-shadow:0 0 0 3px rgba(74,155,255,.18)}',
+        'button{padding:11px 16px;border:none;border-radius:9px;background:#4A9BFF;color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer}',
         '.status{margin-top:12px;font-size:12.5px;text-align:center;color:#8A97A8}',
         '.status.on{color:#1F9D62}',
         '.status.off{color:#E8574F}'
