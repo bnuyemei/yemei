@@ -110,8 +110,9 @@
     .study-recap ul { margin: 0; padding-left: 18px; }
     .study-recap li { font-size: 12.5px; line-height: 1.85; color: #42514D; }
     .cl.bad { background: #FDECEC; border-radius: 4px; }
-    .study-run-row { display: flex; align-items: center; gap: 10px; }
+    .study-run-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .study-run-tip { font-size: 12.5px; color: #93A8A3; }
+    .preview-demo .preview-tag { padding: 8px 12px; background: #EAF7F3; border-bottom: 1px solid #CFE7E0; font-size: 12px; font-weight: 700; color: #2F7D6E; }
 
     /* --- 技能点重点 / 难点标记 --- */
     .lv-tag { flex: 0 0 auto; font-size: 11px; font-weight: 700; border-radius: 5px; padding: 1px 6px; }
@@ -274,9 +275,15 @@
                         </div>
                     </div>
 
-                    <div class="study-run-row" v-if="study.runUnlocked && !study.busy">
-                        <button class="btn-primary" @click="studyRun">运行看看</button>
-                        <span class="study-run-tip">下面就是真实运行结果，自己点点打卡按钮试试</span>
+                    <div class="study-run-row" v-if="!study.busy && (study.runUnlocked || study.demoEnabled)">
+                        <button class="btn-primary" v-if="study.runUnlocked" @click="studyRun">运行看看</button>
+                        <button class="btn-ghost" v-if="study.demoEnabled" @click="studyToggleDemo">{{ study.demoHtml ? '收起效果预览' : '先看效果' }}</button>
+                        <span class="study-run-tip" v-if="study.runUnlocked">下面就是真实运行结果，自己点点打卡按钮试试</span>
+                        <span class="study-run-tip" v-else>先看看这一节最终做出来长什么样，再跟着小智一步步写</span>
+                    </div>
+                    <div class="preview-wrap preview-demo" v-if="study.demoHtml">
+                        <div class="preview-tag">最终效果预览 · 这一节全部写完就是这样，可以直接点按钮体验</div>
+                        <iframe class="preview" :srcdoc="study.demoHtml" sandbox="allow-scripts"></iframe>
                     </div>
                     <div class="preview-wrap" v-if="study.previewHtml">
                         <iframe class="preview" :srcdoc="study.previewHtml" sandbox="allow-scripts"></iframe>

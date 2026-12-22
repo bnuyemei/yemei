@@ -192,7 +192,10 @@
             runUnlocked: false,
             /* 右侧醒目提示气泡：跟着当前讲解的那一行代码走，带箭头指向它 */
             ann: { show: false, lid: '', text: '', region: 'js' },
-            previewHtml: ''
+            previewHtml: '',
+            /* 最终效果预览：技能点声明 previewDemo 后，可在运行看看旁先看成品效果 */
+            demoEnabled: false,
+            demoHtml: ''
         });
 
         /* 已揭示的「整块替换」项：tag → 替换项（不在 feed 里，单独维护以保持 feed/flat 长度对齐） */
@@ -686,6 +689,7 @@
             study.activeLid = '';
             study.finished = false;
             study.previewHtml = '';
+            study.demoHtml = '';
             rebuild();
             begin();
         }
@@ -714,8 +718,18 @@
 
         function run() {
             if (!skill || !skill.script.buildDemo || !study.runUnlocked) return;
+            study.demoHtml = '';
             study.previewHtml = skill.script.buildDemo(study.stepIdx);
             if (window.track) window.track.action('study_run', sectionId);
+        }
+
+        /* 最终效果预览：还没写完也能先看这一节做出来是什么样 */
+        function toggleDemo() {
+            if (!skill || !skill.script.previewDemo || !skill.script.buildDemo) return;
+            if (study.demoHtml) { study.demoHtml = ''; return; }
+            study.previewHtml = '';
+            study.demoHtml = skill.script.buildDemo();
+            if (window.track) window.track.action('study_demo_preview', sectionId);
         }
 
         /* 载入某个技能点：清掉上一个技能点的播放状态，重新铺骨架和剧本 */
@@ -742,6 +756,8 @@
             study.activeLid = '';
             study.runUnlocked = false;
             study.previewHtml = '';
+            study.demoHtml = '';
+            study.demoEnabled = !!skill.script.previewDemo;
             buildFlat();
             rebuild();
         }
@@ -776,6 +792,7 @@
             reset: reset,
             begin: begin,
             run: run,
+            toggleDemo: toggleDemo,
             switchSkill: switchSkill,
             toggleMenu: toggleMenu
         };
