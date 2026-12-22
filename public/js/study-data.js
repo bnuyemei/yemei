@@ -2620,30 +2620,13 @@ window.STUDY_SECTIONS['p4-6'] = {
                 },
                 buildDemo: function () { return buildP46NamedDemo(); },
                 highlights: ['具名插槽', '默认插槽', 'name="header"', 'name="footer"', '#header', '#footer', 'header', 'footer', '<slot>', 'slot', 'base-modal', 'BaseModal', '默认内容'],
-                runAfterStep: 4,
+                runAfterStep: 6,
                 steps: [
                     {
-                        title: '父组件：提示行和一个 say 函数',
-                        intro: '三个弹窗里的按钮都只做一件事：把提示行改成对应的文字；用一个带参数的 say 函数就够。',
+                        title: '子组件模板：弹窗外壳 + header / 默认 / footer 三个空位',
+                        intro: '先写子组件：白色卡片、标题栏、关闭按钮、内容区、底部按钮区都固定；标题栏留具名插槽 header，内容区留默认插槽，底部按钮区留具名插槽 footer。给 slot 加 name 属性就成了具名插槽；没写 name 的 <slot> 是默认插槽；每个 slot 标签中间的文字都是默认内容。',
                         lines: [
-                            { region: 'js', code: 'const app = createApp({', say: '先从父组件开始。' },
-                            { region: 'js', code: '  setup() {', cls: 'i1', say: '' },
-                            { region: 'js', code: "    const notice = ref('还没有操作');", cls: 'i2', ann: '提示行：记录点了哪个弹窗按钮', say: '准备一行提示，记录用户点了哪个按钮。' },
-                            { region: 'js', code: '    function say(text) {', cls: 'i2', ann: '按钮把要显示的提示文字传进来', say: '写一个 say 函数，接收要显示的提示文字。' },
-                            { region: 'js', code: '      notice.value = text;', cls: 'i3', say: '把提示行改成传进来的文字。' },
-                            { region: 'js', code: '    }', cls: 'i2', say: '' },
-                            { region: 'js', code: '    return { notice: notice, say: say };', cls: 'i2', say: '把提示和函数交给模板使用。' },
-                            { region: 'js', code: '  }', cls: 'i1', say: '' },
-                            { region: 'js', code: '});', say: '' }
-                        ],
-                        recap: ['notice 记录按钮点击后的反馈', 'say(text) 统一修改提示行', '接下来写带三个插槽的弹窗外壳'],
-                        outro: '父组件好了。下面写弹窗外壳：标题栏、内容区、底部按钮区各留一个空位，其中标题栏和底部按钮区是具名插槽。'
-                    },
-                    {
-                        title: '弹窗外壳：默认插槽 + header / footer 具名插槽',
-                        intro: '给 slot 加 name 属性就成了具名插槽；没写 name 的 <slot> 是默认插槽；每个 slot 标签中间的文字都是默认内容。',
-                        lines: [
-                            { region: 'tpl', lang: 'html', code: '<template id="p46-named-tpl">', say: '写带三个空位的弹窗外壳模板。' },
+                            { region: 'tpl', lang: 'html', code: '<template id="p46-named-tpl">', say: '先从子组件开始，写带三个空位的弹窗外壳模板。' },
                             { region: 'tpl', lang: 'html', code: '  <div class="modal-card">', cls: 'i1', say: '' },
                             { region: 'tpl', lang: 'html', code: '    <div class="modal-head">', cls: 'i2', say: '' },
                             { region: 'tpl', lang: 'html', code: '      <slot name="header"><span class="title">提示</span></slot>', cls: 'i3', ann: '具名插槽 header：标题栏由父组件填，没填时显示「提示」', say: '标题栏留具名插槽 name="header"，父组件没填时显示默认的「提示」。' },
@@ -2653,13 +2636,39 @@ window.STUDY_SECTIONS['p4-6'] = {
                             { region: 'tpl', lang: 'html', code: '    <div class="modal-foot"><slot name="footer">暂无操作</slot></div>', cls: 'i2', ann: '具名插槽 footer：底部按钮区由父组件填', say: '底部按钮区留具名插槽 name="footer"，没填时显示「暂无操作」。' },
                             { region: 'tpl', lang: 'html', code: '  </div>', cls: 'i1', say: '' },
                             { region: 'tpl', lang: 'html', code: '</template>', say: '' },
-                            { region: 'js', code: 'const BaseModal = {', say: '再写弹窗组件对象。' },
-                            { region: 'js', code: "  template: '#p46-named-tpl'", cls: 'i1', say: '引用上面的弹窗外壳模板。' },
-                            { region: 'js', code: '};', say: '' },
-                            { region: 'js', code: "app.component('base-modal', BaseModal);", cls: 'i1', say: '全局注册弹窗组件。' }
                         ],
                         recap: ['name="header" 具名插槽放标题栏', '默认插槽放中间内容区', 'name="footer" 具名插槽放底部按钮', 'slot 中间文字是默认内容'],
-                        outro: '外壳现在有三个空位了。下面在父组件里写「取消寄件」弹窗，把内容分别送到三个插槽。'
+                        outro: '子组件弹窗外壳的模板写好了。下一步把 BaseModal 包装成组件对象并注册。'
+                    },
+                    {
+                        title: '子组件对象：包装成 BaseModal 并注册',
+                        intro: '把上面带三个空位的弹窗外壳模板包装成组件对象，组件对象里只写 template，再注册成 base-modal 标签。',
+                        lines: [
+                            { region: 'js', code: 'const BaseModal = {', say: '写 BaseModal 弹窗组件对象。' },
+                            { region: 'js', code: "  template: '#p46-named-tpl'", cls: 'i1', say: '引用上面写好的弹窗外壳模板。' },
+                            { region: 'js', code: '};', say: '' },
+                            { region: 'js', code: "app.component('base-modal', BaseModal);", cls: 'i1', say: '把 BaseModal 注册成 base-modal 标签，父组件模板才认识 <base-modal> 标签。' }
+                        ],
+                        recap: ['组件对象只写 template', '注册成 base-modal 标签，父组件模板才认识这个标签', '下一步写父组件骨架'],
+                        outro: 'BaseModal 定义并注册好了。接下来写父组件：先把架子搭好并挂载，提示行和 say 函数等模板写完再回来补。'
+                    },
+                    {
+                        title: '父组件骨架：先搭架子并挂载',
+                        intro: '父组件的提示行和 say 函数，等模板写出来、知道按钮要调谁之后再回来补。这一步先把父组件的架子搭好：占位留好，最后挂载应用。',
+                        lines: [
+                            { region: 'js', code: 'const app = createApp({', say: '现在写父组件。' },
+                            { region: 'js', code: '  setup() {', cls: 'i1', say: '先把 setup 的架子搭起来。' },
+                            { region: 'js', id: 'p46n-notice', code: '    // 提示行：稍后补', cls: 'i2', say: '先占一行：提示行记录按钮点击后的反馈，等模板写完再回来补。' },
+                            { region: 'js', id: 'p46n-say', code: '    function say(text) {', cls: 'i2', say: '先搭一个按钮函数的空架子：三个弹窗的按钮都调它，函数体等模板写完再回来填。' },
+                            { region: 'js', id: 'p46n-say-body', code: '      // 函数体：稍后补', cls: 'i3', say: '函数体先空着，稍后补。' },
+                            { region: 'js', code: '    }', cls: 'i2', say: '' },
+                            { region: 'js', id: 'p46n-return', code: '    // 交给模板的 return：稍后补', cls: 'i2', say: '最后一行也先占位：要把提示行和 say 函数 return 出去，模板才用得到，稍后补。' },
+                            { region: 'js', code: '  }', cls: 'i1', say: '' },
+                            { region: 'js', code: '});', say: '' },
+                            { region: 'js', code: 'app.mount("#app");', say: '最后挂载到页面上，脚本这边先写到这里。' }
+                        ],
+                        recap: ['setup 里先留占位：提示行、say 函数体、return 稍后补', 'BaseModal 已经注册成 base-modal 标签', 'mount 挂载到 #app 容器'],
+                        outro: '父组件的架子搭好并挂载完成。接下来回到父组件模板，用三个弹窗把内容分别送进对应名字的插槽。'
                     },
                     {
                         title: '父组件模板（一）：取消寄件弹窗填三个空位',
@@ -2671,8 +2680,8 @@ window.STUDY_SECTIONS['p4-6'] = {
                             { region: 'tags', lang: 'html', code: '    </template>', cls: 'i1', say: '' },
                             { region: 'tags', lang: 'html', code: '    <p class="msg">确定要取消这个寄件订单吗？取消后需要重新下单。</p>', cls: 'i1', ann: '直接写在标签中间：进默认插槽', say: '提示段落直接写在标签中间，这些内容进默认插槽。' },
                             { region: 'tags', lang: 'html', code: '    <template #footer>', cls: 'i1', ann: '#footer 对应子组件 name="footer" 的插槽', say: '#footer 把底部按钮送到 footer 插槽。' },
-                            { region: 'tags', lang: 'html', code: '      <button class="btn ghost" @click="say(\'先不取消了\')">再想想</button>', cls: 'i2', say: '「再想想」按钮调用 say，传入提示文字。' },
-                            { region: 'tags', lang: 'html', code: '      <button class="btn danger" @click="say(\'已取消寄件\')">取消寄件</button>', cls: 'i2', say: '「取消寄件」按钮也调用 say。' },
+                            { region: 'tags', lang: 'html', code: '      <button class="btn ghost" @click="say(\'先不取消了\')">再想想</button>', cls: 'i2', say: '「再想想」按钮调用 say，传入提示文字——say 就是刚才在父组件里搭好架子的那个函数。' },
+                            { region: 'tags', lang: 'html', code: '      <button class="btn danger" @click="say(\'已取消寄件\')">取消寄件</button>', cls: 'i2', say: '「取消寄件」按钮也调用 say，同样传入提示文字。' },
                             { region: 'tags', lang: 'html', code: '    </template>', cls: 'i1', say: '' },
                             { region: 'tags', lang: 'html', code: '  </base-modal>', say: '' }
                         ],
@@ -2695,10 +2704,10 @@ window.STUDY_SECTIONS['p4-6'] = {
                             { region: 'tags', lang: 'html', code: '  </base-modal>', say: '' }
                         ],
                         recap: ['同一个外壳，标题和内容都换了', '输入框这些标签元素由父组件自己写', '#header 和 #footer 照常使用'],
-                        outro: '第二个弹窗好了。最后再写「超重提醒」弹窗，并挂载页面。'
+                        outro: '第二个弹窗好了。最后再写「超重提醒」弹窗。'
                     },
                     {
-                        title: '父组件模板（三）：超重提醒弹窗 + 挂载',
+                        title: '父组件模板（三）：超重提醒弹窗',
                         intro: '第三个弹窗内容区只放一段正文，底部一个「知道了」按钮；三个弹窗共用同一个 base-modal 外壳。',
                         lines: [
                             { region: 'tags', lang: 'html', code: '  <base-modal>', say: '第三个弹窗：超重提醒。' },
@@ -2709,10 +2718,20 @@ window.STUDY_SECTIONS['p4-6'] = {
                             { region: 'tags', lang: 'html', code: '    <template #footer>', cls: 'i1', say: '' },
                             { region: 'tags', lang: 'html', code: '      <button class="btn primary" @click="say(\'知道了\')">知道了</button>', cls: 'i2', say: '底部放「知道了」按钮。' },
                             { region: 'tags', lang: 'html', code: '    </template>', cls: 'i1', say: '' },
-                            { region: 'tags', lang: 'html', code: '  </base-modal>', say: '' },
-                            { region: 'js', code: 'app.mount("#app");', say: '挂载到页面上。' }
+                            { region: 'tags', lang: 'html', code: '  </base-modal>', say: '' }
                         ],
                         recap: ['三个快递弹窗共用同一个 base-modal 外壳', '标题栏走 #header，内容区直接写，按钮走 #footer', '外壳只写一次，内容由使用弹窗的父组件决定'],
+                        outro: '三个弹窗都写完了。按钮都在调 say，提示行要显示 notice——最后回父组件把占位的几行补上。'
+                    },
+                    {
+                        title: '回到父组件：补上提示行、say 函数和 return',
+                        intro: '模板里用到了 {{ notice }}，三个弹窗的按钮都在调 say(text)，现在回到父组件占位的几行，把它们补完整。',
+                        lines: [
+                            { revise: 'p46n-notice', code: "    const notice = ref('还没有操作');", ann: '提示行：记录点了哪个弹窗按钮', say: '回到第一行占位：准备一行提示，记录用户点了哪个按钮。' },
+                            { revise: 'p46n-say-body', code: '      notice.value = text;', ann: '把提示行改成传进来的文字', say: '补上 say 的函数体：把按钮传进来的那句提示文字写进提示行。' },
+                            { revise: 'p46n-return', code: '    return { notice: notice, say: say };', ann: 'return 出去，模板里的 {{ notice }} 和三个弹窗的 @click 才找得到', say: '最后补上 return：把提示行和 say 函数交给模板，模板里的 {{ notice }} 和 @click 才找得到。' }
+                        ],
+                        recap: ['先写模板：按钮调 say、提示行显示 notice', '再回父组件：补上提示行、say 函数体和 return', '三个弹窗共用一个外壳，内容各自由插槽填'],
                         outro: '点「运行看看」：取消寄件、修改收件信息、超重提醒三个弹窗同时出现，外壳一模一样，只有插槽里填的内容不同；点各处按钮，下面提示行会跟着变。'
                     }
                 ]
