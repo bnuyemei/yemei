@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8" />
-<title>学生评教对比 · 使用系统 vs 未使用系统</title>
+<title>学生评教数据对照 · 同一教师纵向变化 & 两位教师横向对比</title>
 <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
@@ -107,6 +107,7 @@
     .x-text { font-size: 11.5px; fill: #6b7f7a; }
     .v-label { font-size: 12px; font-weight: 700; }
     .zone-label { font-size: 10.5px; fill: #4e8f80; }
+    .delta { font-size: 11px; font-weight: 600; }
 
     .gap-box {
         margin-top: 8px;
@@ -130,7 +131,7 @@
     .gap-fill.now { background: linear-gradient(90deg, #12463e, #2b7a6c 70%, #3f9686); }
     .gap-val { font-weight: 700; color: #1C5B52; }
 
-    .divider { height: 1px; background: #eef3f1; margin: 24px 0 18px; }
+    .divider { height: 1px; background: #eef3f1; margin: 30px 0 22px; }
 
     .note {
         font-size: 11.8px;
@@ -156,8 +157,100 @@
 </head>
 <body>
 <div class="card">
-    <h1>同一课程两位教师：使用知行智学系统前后的学生评教对比</h1>
+    <h1>学生评教数据对照：同一教师纵向变化 &amp; 两位教师横向对比</h1>
     <div class="sub">
+        数据来源：教务处统一组织的学生评教（百分制平均分）<br />
+        图一为同一教师本人三个学期的纵向变化；图二为同一门课程两位教师「使用系统 vs 未使用」的横向对比
+    </div>
+
+    <!-- ==================== 图一：同一教师纵向对比 ==================== -->
+    <h2>图一 · 同一教师三个学期纵向对比</h2>
+    <div class="h2-sub">同一教师、同一门课程：前两学期 94.8022 / 94.1207，本学期引入系统后期中评教 96.44</div>
+
+    <div class="kpis">
+        <div class="kpi good">
+            <div class="k-label">本学期 · 使用系统<br />26-27 第一学期（期中）</div>
+            <div class="k-num">96.44<small>分</small></div>
+            <div class="k-foot">较上学期提升 2.32</div>
+        </div>
+        <div class="kpi">
+            <div class="k-label">上学期 · 未使用系统<br />25-26 第二学期</div>
+            <div class="k-num">94.1207<small>分</small></div>
+            <div class="k-foot">较前学期下降 0.68</div>
+        </div>
+        <div class="kpi">
+            <div class="k-label">前学期 · 未使用系统<br />25-26 第一学期</div>
+            <div class="k-num">94.8022<small>分</small></div>
+            <div class="k-foot">前两学期均值 94.46</div>
+        </div>
+        <div class="kpi good">
+            <div class="k-label">较上学年同期</div>
+            <div class="k-num">+1.64<small>分</small></div>
+            <div class="k-foot">96.44 − 94.8022</div>
+        </div>
+    </div>
+
+    <div class="chart-wrap">
+        <div class="legend">
+            <span><i class="lg-a"></i>同一教师历次学生评教得分</span>
+        </div>
+        <svg viewBox="0 0 800 320" role="img" aria-label="同一教师三个学期学生评教纵向走势">
+            <!-- 本期区域底纹 -->
+            <rect x="548" y="46" width="176" height="228" rx="8" fill="#f4fbf8" />
+            <text x="636" y="66" class="zone-label" text-anchor="middle">本期 · 使用系统（期中）</text>
+
+            <!-- 横向网格线与刻度 -->
+            <line class="grid-line" x1="120" y1="60" x2="720" y2="60" />
+            <text class="axis-text" x="108" y="64" text-anchor="end">97</text>
+            <line class="grid-line" x1="120" y1="100" x2="720" y2="100" />
+            <text class="axis-text" x="108" y="104" text-anchor="end">96</text>
+            <line class="grid-line" x1="120" y1="140" x2="720" y2="140" />
+            <text class="axis-text" x="108" y="144" text-anchor="end">95</text>
+            <line class="grid-line" x1="120" y1="180" x2="720" y2="180" />
+            <text class="axis-text" x="108" y="184" text-anchor="end">94</text>
+            <line class="grid-line" x1="120" y1="220" x2="720" y2="220" />
+            <text class="axis-text" x="108" y="224" text-anchor="end">93</text>
+            <line class="grid-line" x1="120" y1="260" x2="720" y2="260" />
+            <text class="axis-text" x="108" y="264" text-anchor="end">92</text>
+
+            <!-- 折线：94.8022 → 94.1207 → 96.44 -->
+            <polyline points="170,147.9 400,175.2 636,82.4"
+                      fill="none" stroke="#1C5B52" stroke-width="3.4"
+                      stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="170" cy="147.9" r="5.5" fill="#fff" stroke="#1C5B52" stroke-width="3.4" />
+            <circle cx="400" cy="175.2" r="5.5" fill="#fff" stroke="#1C5B52" stroke-width="3.4" />
+            <circle cx="636" cy="82.4" r="7" fill="#1C5B52" />
+
+            <text class="v-label" x="170" y="136" fill="#1C5B52" text-anchor="middle">94.8022</text>
+            <text class="v-label" x="400" y="163" fill="#1C5B52" text-anchor="middle">94.1207</text>
+            <text class="v-label" x="636" y="70" fill="#0f7a63" text-anchor="middle" style="font-size:14px;">96.44</text>
+
+            <!-- 段间变化 -->
+            <text class="delta" x="285" y="150" fill="#93a8a3" text-anchor="middle">−0.68</text>
+            <text class="delta" x="518" y="118" fill="#0f7a63" text-anchor="middle">+2.32</text>
+
+            <!-- 横轴标签 -->
+            <text class="x-text" x="170" y="286" text-anchor="middle">25-26 第一学期</text>
+            <text class="x-text" x="400" y="286" text-anchor="middle">25-26 第二学期</text>
+            <text class="x-text" x="636" y="286" text-anchor="middle">26-27 第一学期（期中）</text>
+
+            <!-- 说明 -->
+            <line x1="120" y1="300" x2="720" y2="300" stroke="#eef4f2" stroke-width="1" />
+            <text class="axis-text" x="120" y="315">前两学期未使用系统：94.8022 → 94.1207；本学期使用系统，期中评教 96.44，较上学期 +2.32</text>
+        </svg>
+    </div>
+
+    <div class="note" style="margin-top:12px;">
+        <span class="row-line"><b>指标：</b>学生评教，教务处统一组织，百分制，取全班有效平均分（保留 4 位小数）。</span>
+        <span class="row-line"><b>纵向变化：</b>同一教师、同一门课程，25-26 第一学期 94.8022、第二学期 94.1207（均未使用系统），两学期基本持平；本学期引入「知行智学」系统后，期中评教 96.44，较上学期 <b>+2.32</b> 分，较上学年同期 94.8022 <b>+1.64</b> 分。</span>
+        <span class="row-line"><b>时点说明：</b>前两期为学期评教，本学期为 26-27 学年第一学期<b>期中</b>评教，评教时点不同，纵向数值仅作趋势参考；结论以结合图二的横向对照为主。</span>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- ==================== 图二：两位教师横向对比 ==================== -->
+    <h2>图二 · 同一课程两位教师横向对比：使用系统 vs 未使用系统</h2>
+    <div class="h2-sub">
         同一门课程 · 同一份学生评教问卷 · 同院系统一组织 · 每个班 48 人<br />
         教师 1 所在班使用「知行智学」系统，教师 2 所在班沿用传统课堂
     </div>
@@ -230,8 +323,8 @@
             <circle cx="170" cy="147.9" r="5.5" fill="#fff" stroke="#1C5B52" stroke-width="3.4" />
             <circle cx="400" cy="175.2" r="5.5" fill="#fff" stroke="#1C5B52" stroke-width="3.4" />
             <circle cx="636" cy="82.4" r="7" fill="#1C5B52" />
-            <text class="v-label" x="170" y="136" fill="#1C5B52" text-anchor="middle">94.80</text>
-            <text class="v-label" x="400" y="163" fill="#1C5B52" text-anchor="middle">94.12</text>
+            <text class="v-label" x="170" y="136" fill="#1C5B52" text-anchor="middle">94.8022</text>
+            <text class="v-label" x="400" y="163" fill="#1C5B52" text-anchor="middle">94.1207</text>
             <text class="v-label" x="636" y="70" fill="#0f7a63" text-anchor="middle" style="font-size:14px;">96.44</text>
 
             <!-- 横轴标签 -->
