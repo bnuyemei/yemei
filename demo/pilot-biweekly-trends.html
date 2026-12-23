@@ -55,24 +55,34 @@
         background: var(--card);
         box-shadow: 0 10px 30px rgba(35, 92, 81, .06);
     }
-    .chart-card + .chart-card { margin-top: 20px; }
+    .chart-row {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        align-items: stretch;
+    }
+    .chart-card { min-width: 0; }
     .card-head {
         display: flex;
         align-items: baseline;
         flex-wrap: wrap;
-        gap: 10px;
-        padding: 24px 28px 0;
+        gap: 6px;
+        padding: 20px 20px 0;
     }
-    h1 { margin: 0; font-size: 20px; line-height: 1.5; }
-    .sub { color: #596C66; font-size: 14px; font-weight: 400; }
+    h1 { margin: 0; font-size: 18px; line-height: 1.5; }
+    .sub { color: #596C66; font-size: 12px; font-weight: 400; }
     .chart-scroll { overflow-x: auto; padding: 0 12px; }
-    .chart { width: 100%; min-width: 720px; height: 440px; }
+    .chart { width: 100%; min-width: 0; height: 380px; }
     .footnote {
         margin: 0;
         padding: 0 28px 22px;
         color: var(--muted);
         font-size: 12px;
         line-height: 1.8;
+    }
+    @media (max-width: 960px) {
+        .chart-row { grid-template-columns: 1fr; }
+        .chart { min-width: 720px; height: 420px; }
     }
     @media (max-width: 640px) {
         body { padding: 18px 12px 28px; }
@@ -93,6 +103,7 @@
     </div>
     <div class="legend-note">图例说明：每 2 周统计一次，共 5 期；横轴同时标注对应公历日期区间。</div>
 
+    <div class="chart-row">
     <section class="chart-card" aria-label="提交结果构成图">
         <div class="card-head">
             <h1>提交结果构成</h1>
@@ -110,6 +121,7 @@
         <div class="chart-scroll"><div id="growthChart" class="chart"></div></div>
         <p class="footnote">任务完成率与满星任务占比为截至该期末的累计值；首次运行通过率为当期首次提交通过比例；错题二次移出率为累计已移出 ÷ 曾入库。</p>
     </section>
+    </div>
 </main>
 <script src="classroom-pilot-three-leaps/_shared/js/echarts.min.js"></script>
 <script>
@@ -189,10 +201,10 @@
             left: 'center',
             itemWidth: 16,
             itemHeight: 10,
-            itemGap: 24,
-            textStyle: { color: '#344A44', fontSize: 13, fontFamily: font }
+            itemGap: 14,
+            textStyle: { color: '#344A44', fontSize: 12, fontFamily: font }
         },
-        grid: { left: 68, right: 34, top: 88, bottom: 82 },
+        grid: { left: 50, right: 48, top: 82, bottom: 76 },
         tooltip: submitTooltip,
         xAxis: xAxisOption(false),
         yAxis: yAxis,
@@ -242,10 +254,10 @@
             left: 'center',
             itemWidth: 18,
             itemHeight: 10,
-            itemGap: 20,
-            textStyle: { color: '#344A44', fontSize: 12, fontFamily: font }
+            itemGap: 10,
+            textStyle: { color: '#344A44', fontSize: 11, fontFamily: font }
         },
-        grid: { left: 68, right: 34, top: 88, bottom: 82 },
+        grid: { left: 50, right: 48, top: 82, bottom: 76 },
         tooltip: tooltipOption(),
         xAxis: xAxisOption(false),
         yAxis: yAxis,
