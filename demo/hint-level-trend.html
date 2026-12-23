@@ -90,7 +90,7 @@
         <div class="range-title">试点效果 · 提示层级结构</div>
         <div class="range-badge">2026.10.15 — 2026.12.24</div>
     </div>
-    <div class="legend-note">图例说明：W1–W10 = 试点第 1–10 周；横轴每周同时标注公历日期区间。</div>
+    <div class="legend-note">图例说明：每 2 周统计一次，共 5 期；横轴同时标注对应公历日期区间。</div>
     <section class="chart-card" aria-label="学生选择提示级别占比图">
         <div class="card-head">
             <h1>提示层级结构</h1>
@@ -99,29 +99,24 @@
         <div class="chart-scroll">
             <div id="chart"></div>
         </div>
-        <p class="footnote">演示数据依据旧图趋势与关键锚点延展，每周三类提示占比合计 100%；W10 为 12.17–12.24，共 8 天，以覆盖指定结束日期。</p>
+        <p class="footnote">演示数据由上一版相邻两周占比取平均并校准至 100%；最后一期为 12.10–12.24，共 15 天，以覆盖指定结束日期。</p>
     </section>
 </main>
 <script src="classroom-pilot-three-leaps/_shared/js/echarts.min.js"></script>
 <script>
 (function () {
     var weeks = [
-        'W1\n10.15-10.21',
-        'W2\n10.22-10.28',
-        'W3\n10.29-11.04',
-        'W4\n11.05-11.11',
-        'W5\n11.12-11.18',
-        'W6\n11.19-11.25',
-        'W7\n11.26-12.02',
-        'W8\n12.03-12.09',
-        'W9\n12.10-12.16',
-        'W10\n12.17-12.24'
+        '第1–2周\n10.15-10.28',
+        '第3–4周\n10.29-11.11',
+        '第5–6周\n11.12-11.25',
+        '第7–8周\n11.26-12.09',
+        '第9–10周\n12.10-12.24'
     ];
 
-    // 旧图锚点：7.2/34.6/58.2、35.5/22.4/42.1、39.0/4.0/57.0、75.0/17.8/7.2。
-    var level1 = [7.2, 13.6, 21.8, 29.7, 35.5, 39.0, 48.0, 58.5, 67.0, 75.0];
-    var level2 = [34.6, 31.4, 28.1, 25.0, 22.4, 4.0, 8.5, 12.0, 15.0, 17.8];
-    var level3 = [58.2, 55.0, 50.1, 45.3, 42.1, 57.0, 43.5, 29.5, 18.0, 7.2];
+    // 每期为上一版相邻两周的平均值，保留一位小数并校准为 100%。
+    var level1 = [10.4, 25.8, 37.3, 53.3, 71.0];
+    var level2 = [33.0, 26.5, 13.2, 10.2, 16.4];
+    var level3 = [56.6, 47.7, 49.5, 36.5, 12.6];
     var font = '"Microsoft YaHei", "PingFang SC", sans-serif';
     var chart = echarts.init(document.getElementById('chart'), null, { renderer: 'svg' });
 
