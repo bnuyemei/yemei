@@ -699,7 +699,18 @@ body.course-page { overflow: auto; }
     padding: 3px 8px; text-align: center; white-space: nowrap;
 }
 .course-task-row.off .course-task-no { color: #A8B8B3; background: #F1F4F3; }
-.course-task-name { min-width: 0; font-size: 14px; font-weight: 700; color: var(--ink); }
+.course-task-name {
+    min-width: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+    font-size: 14px; font-weight: 700; color: var(--ink);
+}
+.course-task-highlight {
+    display: inline-flex; align-items: center; flex: 0 0 auto;
+    padding: 4px 10px; border: 1px solid #E5A43A; border-radius: 6px;
+    background: linear-gradient(135deg, #FFF3C4 0%, #FFD66B 100%);
+    color: #7A3E00; font-size: 12px; font-weight: 800; letter-spacing: .5px;
+    line-height: 1.4; white-space: nowrap;
+    box-shadow: 0 2px 8px rgba(190, 124, 20, .24);
+}
 .course-task-row.off .course-task-name { color: #B8C7C3; font-weight: 600; }
 .course-task-mods { display: flex; flex-wrap: wrap; gap: 7px; justify-content: flex-start; min-width: 0; }
 .course-task-empty { padding: 16px 18px; font-size: 12.5px; color: var(--ink3); }

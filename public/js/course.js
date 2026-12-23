@@ -26,7 +26,7 @@ const COURSE = [
         key: 'p3', no: '项目3', noCn: '项目三', biz: 'Vue 数据联动实战 · 快递驿站寄件业务办理', tag: 'AI技能：审查与优化', ready: true,
         tasks: [
             {
-                key: 'p3-1', title: '用计算属性实现面单费用自动核算', ready: true,
+                key: 'p3-1', title: '用计算属性实现面单费用自动核算', badge: '课堂革命典型案例', ready: true,
                 modules: { guide: true, assist: true, train: true, extend: true, ethics: true }
             },
             {
@@ -176,7 +176,8 @@ function moduleChips(t) {
 function taskRow(t, i) {
     return '<div class="course-task-row' + (t.ready ? '' : ' off') + '">' +
         '<span class="course-task-no">任务' + (i + 1) + '</span>' +
-        '<div class="course-task-name">' + t.title + '</div>' +
+        '<div class="course-task-name">' + t.title +
+        (t.badge ? '<span class="course-task-highlight">' + t.badge + '</span>' : '') + '</div>' +
         '<div class="course-task-mods">' + moduleChips(t) + '</div>' +
         '</div>';
 }
