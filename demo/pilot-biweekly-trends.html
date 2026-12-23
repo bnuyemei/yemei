@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>试点效果双周趋势 · 2026.10.15—2026.12.24</title>
+<style>
+    :root {
+        --bg: #F4F8F7;
+        --card: #FFFFFF;
+        --ink: #253D37;
+        --muted: #7B8D88;
+        --rule: #DCE8E4;
+        --green: #2F7D6E;
+        --blue: #4F86F7;
+        --orange: #E8A33D;
+    }
+    * { box-sizing: border-box; }
+    body {
+        margin: 0;
+        padding: 28px 22px 42px;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    }
+    .page { max-width: 1180px; margin: 0 auto; }
+    .range-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 14px;
+    }
+    .range-title { font-size: 20px; font-weight: 700; }
+    .range-badge {
+        flex: none;
+        padding: 6px 13px;
+        border: 1px solid #CFE0DB;
+        border-radius: 999px;
+        background: #EAF3F0;
+        color: var(--green);
+        font-size: 13px;
+        font-weight: 700;
+    }
+    .legend-note {
+        margin-bottom: 14px;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.8;
+    }
+    .chart-card {
+        overflow: hidden;
+        border: 1px solid var(--rule);
+        border-radius: 16px;
+        background: var(--card);
+        box-shadow: 0 10px 30px rgba(35, 92, 81, .06);
+    }
+    .chart-card + .chart-card { margin-top: 20px; }
+    .card-head {
+        display: flex;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 24px 28px 0;
+    }
+    h1 { margin: 0; font-size: 20px; line-height: 1.5; }
+    .sub { color: #596C66; font-size: 14px; font-weight: 400; }
+    .chart-scroll { overflow-x: auto; padding: 0 12px; }
+    .chart { width: 100%; min-width: 720px; height: 440px; }
+    .footnote {
+        margin: 0;
+        padding: 0 28px 22px;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.8;
+    }
+    @media (max-width: 640px) {
+        body { padding: 18px 12px 28px; }
+        .range-bar { align-items: flex-start; flex-direction: column; gap: 8px; }
+        .range-title { font-size: 18px; }
+        .card-head { padding: 20px 18px 0; }
+        h1 { font-size: 18px; }
+        .sub { font-size: 12px; }
+        .footnote { padding: 0 18px 18px; }
+    }
+</style>
+</head>
+<body>
+<main class="page">
+    <div class="range-bar">
+        <div class="range-title">试点效果 · 双周趋势</div>
+        <div class="range-badge">2026.10.15 — 2026.12.24</div>
+    </div>
+    <div class="legend-note">图例说明：每 2 周统计一次，共 5 期；横轴同时标注对应公历日期区间。</div>
+
+    <section class="chart-card" aria-label="提交结果构成图">
+        <div class="card-head">
+            <h1>提交结果构成</h1>
+            <span class="sub">按每次提交归类（%）；空白部分为未通过等其它情况</span>
+        </div>
+        <div class="chart-scroll"><div id="submitChart" class="chart"></div></div>
+        <p class="footnote">演示数据依据旧图趋势与关键锚点延展；运行跑通占比持续上升，疑似整块粘贴占比持续下降。</p>
+    </section>
+
+    <section class="chart-card" aria-label="按双周成长曲线图">
+        <div class="card-head">
+            <h1>按双周成长曲线</h1>
+            <span class="sub">任务完成率 / 满星任务占比 / 首次运行通过率 / 错题二次移出率（%）</span>
+        </div>
+        <div class="chart-scroll"><div id="growthChart" class="chart"></div></div>
+        <p class="footnote">任务完成率与满星任务占比为截至该期末的累计值；首次运行通过率为当期首次提交通过比例；错题二次移出率为累计已移出 ÷ 曾入库。</p>
+    </section>
+</main>
+<script src="classroom-pilot-three-leaps/_shared/js/echarts.min.js"></script>
+<script>
+(function () {
+    var periods = [
+        '第1–2周\n10.15-10.28',
+        '第3–4周\n10.29-11.11',
+        '第5–6周\n11.12-11.25',
+        '第7–8周\n11.26-12.09',
+        '第9–10周\n12.10-12.24'
+    ];
+    var font = '"Microsoft YaHei", "PingFang SC", sans-serif';
+    var labelStyle = { color: '#667A74', fontSize: 12, fontFamily: font };
+
+    function tooltipOption() {
+        return {
+            trigger: 'axis',
+            backgroundColor: 'rgba(255,255,255,0.98)',
+            borderColor: '#DCE8E4',
+            borderWidth: 1,
+            padding: [14, 18],
+            textStyle: { color: '#344A44', fontSize: 14, fontFamily: font },
+            extraCssText: 'box-shadow:0 10px 28px rgba(35,61,55,.14);border-radius:10px;',
+            formatter: function (params) {
+                var title = params[0].name.replace('\n', '　');
+                var html = '<div style="font-size:16px;margin-bottom:8px;">' + title + '</div>';
+                params.forEach(function (item) {
+                    html += '<div style="display:flex;align-items:center;justify-content:space-between;gap:32px;line-height:2;">' +
+                        '<span>' + item.marker + item.seriesName + '</span>' +
+                        '<b>' + Number(item.value).toFixed(1) + '%</b></div>';
+                });
+                return html;
+            }
+        };
+    }
+
+    function xAxisOption(boundaryGap) {
+        return {
+            type: 'category',
+            boundaryGap: boundaryGap,
+            data: periods,
+            axisTick: { show: false },
+            axisLine: { lineStyle: { color: '#A8BAB5' } },
+            axisLabel: {
+                interval: 0,
+                margin: 16,
+                lineHeight: 24,
+                color: labelStyle.color,
+                fontSize: labelStyle.fontSize,
+                fontFamily: font
+            }
+        };
+    }
+
+    var yAxis = {
+        type: 'value',
+        min: 0,
+        max: 100,
+        interval: 20,
+        axisLabel: {
+            formatter: '{value}%',
+            color: '#667A74',
+            fontSize: 13,
+            fontFamily: font
+        },
+        splitLine: { lineStyle: { color: '#EDF3F1', type: 'dashed' } }
+    };
+
+    var submitChart = echarts.init(document.getElementById('submitChart'), null, { renderer: 'svg' });
+    var submitTooltip = tooltipOption();
+    submitTooltip.axisPointer = { type: 'line' };
+    submitChart.setOption({
+        animationDuration: 500,
+        color: ['#2F7D6E', '#4F86F7', '#E8A33D'],
+        legend: {
+            top: 24,
+            left: 'center',
+            itemWidth: 16,
+            itemHeight: 10,
+            itemGap: 24,
+            textStyle: { color: '#344A44', fontSize: 13, fontFamily: font }
+        },
+        grid: { left: 68, right: 34, top: 88, bottom: 82 },
+        tooltip: submitTooltip,
+        xAxis: xAxisOption(false),
+        yAxis: yAxis,
+        series: [
+            {
+                name: '运行跑通',
+                type: 'line',
+                stack: 'submit',
+                smooth: true,
+                symbol: 'none',
+                data: [46.0, 53.0, 60.5, 68.0, 80.0],
+                itemStyle: { color: '#2F7D6E' },
+                lineStyle: { color: '#2F7D6E', width: 0 },
+                areaStyle: { color: '#2F7D6E', opacity: 0.84 }
+            },
+            {
+                name: '报错后自行修复',
+                type: 'line',
+                stack: 'submit',
+                smooth: true,
+                symbol: 'none',
+                data: [9.0, 24.0, 32.6, 30.0, 18.0],
+                itemStyle: { color: '#4F86F7' },
+                lineStyle: { color: '#4F86F7', width: 0 },
+                areaStyle: { color: '#4F86F7', opacity: 0.80 }
+            },
+            {
+                name: '疑似整块粘贴',
+                type: 'line',
+                stack: 'submit',
+                smooth: true,
+                symbol: 'circle',
+                symbolSize: 6,
+                data: [45.0, 23.0, 7.0, 2.0, 2.0],
+                itemStyle: { color: '#E8A33D' },
+                lineStyle: { color: '#E8A33D', width: 2 },
+                areaStyle: { color: '#E8A33D', opacity: 0.82 }
+            }
+        ]
+    });
+
+    var growthChart = echarts.init(document.getElementById('growthChart'), null, { renderer: 'svg' });
+    growthChart.setOption({
+        animationDuration: 500,
+        legend: {
+            top: 24,
+            left: 'center',
+            itemWidth: 18,
+            itemHeight: 10,
+            itemGap: 20,
+            textStyle: { color: '#344A44', fontSize: 12, fontFamily: font }
+        },
+        grid: { left: 68, right: 34, top: 88, bottom: 82 },
+        tooltip: tooltipOption(),
+        xAxis: xAxisOption(false),
+        yAxis: yAxis,
+        series: [
+            {
+                name: '任务完成率',
+                type: 'line',
+                smooth: true,
+                symbol: 'circle',
+                symbolSize: 6,
+                data: [28, 41, 54, 82, 95],
+                itemStyle: { color: '#2F7D6E' },
+                lineStyle: { color: '#2F7D6E', width: 2.5 }
+            },
+            {
+                name: '满星任务占比',
+                type: 'line',
+                smooth: true,
+                symbol: 'circle',
+                symbolSize: 6,
+                data: [8, 18, 28, 52, 65],
+                itemStyle: { color: '#4F86F7' },
+                lineStyle: { color: '#4F86F7', width: 2.5 }
+            },
+            {
+                name: '首次运行通过率',
+                type: 'line',
+                smooth: true,
+                symbol: 'circle',
+                symbolSize: 5,
+                data: [48, 54, 60, 69, 78],
+                itemStyle: { color: '#74A99B' },
+                lineStyle: { color: '#74A99B', width: 2, type: 'dashed' }
+            },
+            {
+                name: '错题二次移出率',
+                type: 'line',
+                smooth: false,
+                symbol: 'circle',
+                symbolSize: 5,
+                data: [25, 39, 52, 70, 85],
+                itemStyle: { color: '#7E8C88' },
+                lineStyle: { color: '#7E8C88', width: 2 }
+            }
+        ]
+    });
+
+    window.addEventListener('resize', function () {
+        submitChart.resize();
+        growthChart.resize();
+    });
+})();
+</script>
+</body>
+</html>
