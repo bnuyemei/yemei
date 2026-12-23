@@ -99,7 +99,7 @@
             <span class="sub">按每次提交归类（%）；空白部分为未通过等其它情况</span>
         </div>
         <div class="chart-scroll"><div id="submitChart" class="chart"></div></div>
-        <p class="footnote">演示数据依据旧图趋势与关键锚点延展；运行跑通占比持续上升，疑似整块粘贴占比持续下降。</p>
+        <p class="footnote">前两周疑似整块粘贴占 48.2%，第 3 周起断崖式下降至 6.9%，随后降至 1.2%、0.3%、0.1%；运行跑通持续提升，报错后自行修复保持较高占比。</p>
     </section>
 
     <section class="chart-card" aria-label="按双周成长曲线图">
@@ -203,7 +203,7 @@
                 stack: 'submit',
                 smooth: true,
                 symbol: 'none',
-                data: [46.0, 53.0, 60.5, 68.0, 80.0],
+                data: [46.0, 60.5, 68.0, 74.0, 80.0],
                 itemStyle: { color: '#2F7D6E' },
                 lineStyle: { color: '#2F7D6E', width: 0 },
                 areaStyle: { color: '#2F7D6E', opacity: 0.84 }
@@ -214,7 +214,7 @@
                 stack: 'submit',
                 smooth: true,
                 symbol: 'none',
-                data: [9.0, 24.0, 32.6, 30.0, 18.0],
+                data: [5.8, 32.6, 30.8, 25.7, 19.9],
                 itemStyle: { color: '#4F86F7' },
                 lineStyle: { color: '#4F86F7', width: 0 },
                 areaStyle: { color: '#4F86F7', opacity: 0.80 }
@@ -226,7 +226,7 @@
                 smooth: true,
                 symbol: 'circle',
                 symbolSize: 6,
-                data: [45.0, 23.0, 7.0, 2.0, 2.0],
+                data: [48.2, 6.9, 1.2, 0.3, 0.1],
                 itemStyle: { color: '#E8A33D' },
                 lineStyle: { color: '#E8A33D', width: 2 },
                 areaStyle: { color: '#E8A33D', opacity: 0.82 }
