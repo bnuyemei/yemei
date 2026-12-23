@@ -8,10 +8,10 @@
 <style>
     /* ===== 助学两段式：技能学习 / 知识测评 ===== */
     .assist-tabs { display: flex; gap: 4px; width: fit-content; max-width: calc(100% - 24px); margin: 16px auto 0; padding: 5px; background: rgba(255,255,255,.78); border: 1px solid #DCEBE6; border-radius: 14px; box-shadow: 0 6px 18px rgba(63,120,110,.08); backdrop-filter: blur(6px); }
-    .assist-tab { display: flex; align-items: center; gap: 7px; border: none; background: transparent; color: #5C6B68; padding: 8px 18px; border-radius: 10px; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: background .18s, color .18s, box-shadow .18s; }
+    .assist-tab { display: flex; align-items: center; gap: 7px; border: none; background: transparent; color: #3B5852; padding: 8px 18px; border-radius: 10px; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: background .18s, color .18s, box-shadow .18s; }
     .assist-tab .tab-no { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: #E8F2EE; color: #7E9791; font: 700 11px/1 Consolas, monospace; transition: background .18s, color .18s; }
     .assist-tab:hover { background: rgba(62,143,131,.10); color: #2F7A6F; }
-    .assist-tab.on { background: #3E8F83; color: #fff; box-shadow: 0 4px 12px rgba(62,143,131,.32); }
+    .assist-tab.on { background: #0E5A50; color: #fff; box-shadow: 0 4px 12px rgba(62,143,131,.32); }
     .assist-tab.on .tab-no { background: rgba(255,255,255,.25); color: #fff; }
     @media (max-width: 560px) {
         .assist-tabs { width: auto; margin: 12px 12px 0; gap: 2px; }
@@ -23,55 +23,55 @@
     .skill-picker { background: #fff; border-radius: 14px; box-shadow: 0 8px 24px rgba(63,120,110,.08); overflow: hidden; }
     .skill-toggle { display: flex; align-items: center; gap: 10px; width: 100%; padding: 11px 16px; border: none; background: transparent; font: inherit; text-align: left; cursor: pointer; transition: background .18s; }
     .skill-toggle:hover { background: #F7FCFA; }
-    .sp-badge { flex: 0 0 auto; width: 24px; height: 24px; border-radius: 8px; background: #E4F4EF; color: #3E8F83; font: 700 13px/24px Consolas, monospace; text-align: center; }
+    .sp-badge { flex: 0 0 auto; width: 24px; height: 24px; border-radius: 8px; background: #E0F4EE; color: #0E5A50; font: 700 13px/24px Consolas, monospace; text-align: center; }
     .sp-now { flex: 1; display: flex; align-items: baseline; gap: 8px; min-width: 0; }
-    .sp-label { font-size: 12px; color: #93A8A3; }
-    .sp-name { font-size: 14.5px; font-weight: 700; color: #3F4A4A; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .sp-count { flex: 0 0 auto; font-size: 12px; color: #93A8A3; background: #F1F6F4; border-radius: 999px; padding: 2px 9px; }
-    .sp-caret { flex: 0 0 auto; color: #93A8A3; font-size: 11px; transition: transform .2s; }
+    .sp-label { font-size: 12px; color: #7B938D; }
+    .sp-name { font-size: 14.5px; font-weight: 700; color: #17332E; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sp-count { flex: 0 0 auto; font-size: 12px; color: #7B938D; background: #F1F6F4; border-radius: 999px; padding: 2px 9px; }
+    .sp-caret { flex: 0 0 auto; color: #7B938D; font-size: 11px; transition: transform .2s; }
     .sp-caret.open { transform: rotate(180deg); }
     .skill-list { border-top: 1px solid #EDF4F1; padding: 6px; display: flex; flex-direction: column; gap: 4px; }
     .skill-item { display: flex; align-items: center; gap: 10px; border: 1px solid transparent; background: transparent; border-radius: 10px; padding: 9px 12px; font: inherit; text-align: left; cursor: pointer; transition: background .16s, border-color .16s; }
     .skill-item:hover { background: #F5FBF8; }
-    .skill-item.on { background: #F0F9F5; border-color: #CDE6DF; }
+    .skill-item.on { background: #F0F9F5; border-color: #B9DDD3; }
     .si-no { flex: 0 0 auto; width: 20px; height: 20px; border-radius: 50%; background: #E8F2EE; color: #7E9791; font: 700 11px/20px Consolas, monospace; text-align: center; }
-    .skill-item.on .si-no { background: #3E8F83; color: #fff; }
+    .skill-item.on .si-no { background: #0E5A50; color: #fff; }
     .si-main { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
     .si-head { display: flex; align-items: center; gap: 6px; }
-    .si-name { font-size: 13.5px; font-weight: 700; color: #3F4A4A; }
-    .si-desc { font-size: 12px; color: #93A8A3; }
-    .si-tag { flex: 0 0 auto; font-size: 11.5px; color: #3E8F83; background: #E4F4EF; border-radius: 999px; padding: 2px 9px; }
+    .si-name { font-size: 13.5px; font-weight: 700; color: #17332E; }
+    .si-desc { font-size: 12px; color: #7B938D; }
+    .si-tag { flex: 0 0 auto; font-size: 11.5px; color: #0E5A50; background: #E0F4EE; border-radius: 999px; padding: 2px 9px; }
 
     /* --- 技能学习：左讲解右代码 --- */
     .study-wrap { display: grid; grid-template-columns: 360px 1fr; gap: 14px; max-width: 1080px; margin: 0 auto; width: 100%; align-items: start; }
     .study-chat { display: flex; flex-direction: column; background: #fff; border-radius: 14px; box-shadow: 0 8px 24px rgba(63,120,110,.08); overflow: hidden; height: calc(100vh - 262px); min-height: 410px; }
     .study-chat .chat-body { padding: 12px; }
-    .study-v { flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%; background: #3E8F83; color: #fff; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+    .study-v { flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%; background: #0E5A50; color: #fff; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
     .study-say .bubble, .study-chat .bubble { max-width: 100%; }
     .study-chat .msg .bubble { padding: 8px 12px; }
     .study-chat .msg .msg-text { font-size: 13px; line-height: 1.75; }
-    .study-chat .bubble.outro { background: #F0F9F5; border: 1px solid #DFEDE8; }
-    .study-step-head { background: #3E8F83; color: #fff; border-radius: 10px; padding: 9px 13px; font-size: 14px; font-weight: 700; animation: msgIn .22s ease both; }
+    .study-chat .bubble.outro { background: #F0F9F5; border: 1px solid #D2E8E1; }
+    .study-step-head { background: #0E5A50; color: #fff; border-radius: 10px; padding: 9px 13px; font-size: 14px; font-weight: 700; animation: msgIn .22s ease both; }
     .study-step-head .sh-no { display: inline-block; background: rgba(255,255,255,.22); border-radius: 6px; padding: 1px 8px; margin-right: 8px; font-size: 12px; }
     .study-step-head .sh-intro { margin-top: 5px; font-size: 12.5px; font-weight: 400; opacity: .94; line-height: 1.6; }
     .study-done { background: #F0FFF4; border: 1px solid #B7E1C4; border-radius: 12px; padding: 12px 14px; animation: msgIn .22s ease both; }
     .study-done .sd-tag { font-weight: 700; color: #2E7D46; margin-bottom: 9px; }
     .study-done .sd-btns { display: flex; flex-wrap: wrap; gap: 8px; }
     .study-ctrl { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--line, #E6EFEB); background: #F8FBFA; flex: 0 0 auto; }
-    .ctrl-btn { flex: 1; padding: 9px 6px; border: 1px solid #DFEDE8; background: #fff; color: #3E8F83; border-radius: 9px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .ctrl-btn { flex: 1; padding: 9px 6px; border: 1px solid #D2E8E1; background: #fff; color: #0E5A50; border-radius: 9px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
     .ctrl-btn:disabled { opacity: .45; cursor: not-allowed; }
-    .ctrl-btn.main { background: #3E8F83; border-color: #3E8F83; color: #fff; }
+    .ctrl-btn.main { background: #0E5A50; border-color: #0E5A50; color: #fff; }
     .study-code-panel { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
     .study-code-card { flex-shrink: 0; }
     .study-code-card .code-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .study-pills { display: flex; gap: 6px; }
-    .study-pills .pill { border: 1px solid #DFEDE8; background: #fff; color: #5C6B68; border-radius: 999px; padding: 3px 10px; font: inherit; font-size: 12px; cursor: pointer; }
-    .study-pills .pill.on { background: #3E8F83; border-color: #3E8F83; color: #fff; font-weight: 700; }
+    .study-pills .pill { border: 1px solid #D2E8E1; background: #fff; color: #3B5852; border-radius: 999px; padding: 3px 10px; font: inherit; font-size: 12px; cursor: pointer; }
+    .study-pills .pill.on { background: #0E5A50; border-color: #0E5A50; color: #fff; font-weight: 700; }
     .study-lines { font-size: 12.5px; }
     /* IDE 风格代码区 */
     .code-lines.ide { background: #FBFDFC; font-family: Consolas, "Courier New", Monaco, monospace; line-height: 1.9; padding: 6px 0; }
     .code-lines.ide .cl-no { flex: 0 0 34px; color: #C0D1CC; }
-    .code-lines.ide .cl.cur { background: #E4F4EF; }
+    .code-lines.ide .cl.cur { background: #E0F4EE; }
     .study-code-card .code-lines.ide { max-height: 220px; overflow-y: auto; position: relative; }
     .study-code-card .code-lines.ide.js { max-height: 330px; }
     /* 讲解提示条：放在代码区下方的空白处，不遮挡代码 */
@@ -85,7 +85,7 @@
     .hl-num { color: #098658; }
     .hl-tag { color: #800000; }
     .hl-attr { color: #CC0000; }
-    .hl-interp { color: #2F7A6F; background: #E4F4EF; border-radius: 3px; }
+    .hl-interp { color: #2F7A6F; background: #E0F4EE; border-radius: 3px; }
     .hl-bi { color: #267F99; }
     .hl-fn { color: #795E26; }
     .hl-punc { color: #4B5563; }
@@ -95,8 +95,8 @@
     .cl .cl-code { white-space: pre-wrap; word-break: break-all; flex: 1; }
     .cl.i1 .cl-code { padding-left: 0; }
     .cl.dim { opacity: .4; }
-    .cl.cur { background: #E4F4EF; border-radius: 4px; }
-    .cl.cur .cl-no { color: #3E8F83; font-weight: 700; }
+    .cl.cur { background: #E0F4EE; border-radius: 4px; }
+    .cl.cur .cl-no { color: #0E5A50; font-weight: 700; }
     .code-lines.study-lines .cl .cl-anno { order: -1; flex: 0 0 calc(100% - 44px); margin: 4px 10px 4px 34px; padding: 3px 9px; font-family: "Microsoft YaHei", sans-serif; font-size: 11.5px; line-height: 1.6; color: #8A5A00; background: #FFF7E6; border: 1px solid #F5C16A; border-left: 4px solid #F0A93B; border-radius: 6px; white-space: normal; max-width: none; align-self: stretch; }
     .cl .cl-anno::before { content: '讲解：'; font-weight: 700; }
     /* 写入顺序编号：标的是「第几个动作写出来的」 */
@@ -111,16 +111,16 @@
     .study-recap li { font-size: 12.5px; line-height: 1.85; color: #42514D; }
     .cl.bad { background: #FDECEC; border-radius: 4px; }
     .study-run-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .study-run-tip { font-size: 12.5px; color: #93A8A3; }
+    .study-run-tip { font-size: 12.5px; color: #7B938D; }
     /* 知识测评：分选项卡（如 p4-6 默认/具名/作用域插槽） */
     .quiz-tabs { display: flex; gap: 10px; }
-    .quiz-tab { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 9px 8px; border: 1px solid #DFEDE8; background: #fff; color: #5C6B68; border-radius: 11px; font: inherit; cursor: pointer; transition: border-color .15s, background .15s; }
+    .quiz-tab { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 9px 8px; border: 1px solid #D2E8E1; background: #fff; color: #3B5852; border-radius: 11px; font: inherit; cursor: pointer; transition: border-color .15s, background .15s; }
     .quiz-tab .qt-name { font-size: 13px; font-weight: 700; }
-    .quiz-tab .qt-meta { font-size: 11px; color: #93A8A3; }
-    .quiz-tab.on { background: #3E8F83; border-color: #3E8F83; color: #fff; }
+    .quiz-tab .qt-meta { font-size: 11px; color: #7B938D; }
+    .quiz-tab.on { background: #0E5A50; border-color: #0E5A50; color: #fff; }
     .quiz-tab.on .qt-meta { color: rgba(255,255,255,.86); }
     .quiz-tab:disabled { opacity: .6; cursor: default; }
-    .preview-demo .preview-tag { padding: 8px 12px; background: #EAF7F3; border-bottom: 1px solid #CFE7E0; font-size: 12px; font-weight: 700; color: #2F7D6E; }
+    .preview-demo .preview-tag { padding: 8px 12px; background: #EAF7F3; border-bottom: 1px solid #CFE7E0; font-size: 12px; font-weight: 700; color: #11695D; }
     /* 小智台词重点高亮：关键词与 **重点** 片段（暖橙色，和青色页面互补又不抢眼） */
     .study-chat .msg-text .say-hl, .study-chat .study-recap .say-hl { font-weight: 700; color: #C05621; }
     .study-chat .say-hl.say-code { font-family: Consolas, "Courier New", Monaco, monospace; font-size: 12.5px; background: #FDF0E3; border-radius: 4px; padding: 1px 5px; }
@@ -131,7 +131,7 @@
     .lv-tag { flex: 0 0 auto; font-size: 11px; font-weight: 700; border-radius: 5px; padding: 1px 6px; }
     .lv-key { color: #D9534F; background: #FDEDEB; }
     .lv-hard { color: #7C5CE0; background: #F1EDFE; }
-    .study-empty { max-width: 860px; margin: 40px auto; text-align: center; color: #93A8A3; font-size: 14px; background: #fff; border-radius: 14px; padding: 36px 20px; box-shadow: 0 8px 24px rgba(63,120,110,.08); }
+    .study-empty { max-width: 860px; margin: 40px auto; text-align: center; color: #7B938D; font-size: 14px; background: #fff; border-radius: 14px; padding: 36px 20px; box-shadow: 0 8px 24px rgba(63,120,110,.08); }
     @media (max-width: 900px) {
         .study-wrap { grid-template-columns: 1fr; }
         .study-chat { height: 420px; }

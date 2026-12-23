@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>提示层级结构 · 2026.10.15—2026.12.24</title>
+<style>
+    :root {
+        --bg: #F4F8F7;
+        --card: #FFFFFF;
+        --ink: #253D37;
+        --muted: #7B8D88;
+        --rule: #DCE8E4;
+        --green: #2F7D6E;
+        --blue: #4F86F7;
+        --orange: #E8A33D;
+    }
+    * { box-sizing: border-box; }
+    body {
+        margin: 0;
+        padding: 28px 22px 42px;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    }
+    .page { max-width: 1180px; margin: 0 auto; }
+    .range-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 14px;
+    }
+    .range-title { font-size: 20px; font-weight: 700; }
+    .range-badge {
+        flex: none;
+        padding: 6px 13px;
+        border: 1px solid #CFE0DB;
+        border-radius: 999px;
+        background: #EAF3F0;
+        color: var(--green);
+        font-size: 13px;
+        font-weight: 700;
+    }
+    .legend-note {
+        margin-bottom: 14px;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.8;
+    }
+    .chart-card {
+        overflow: hidden;
+        border: 1px solid var(--rule);
+        border-radius: 16px;
+        background: var(--card);
+        box-shadow: 0 10px 30px rgba(35, 92, 81, .06);
+    }
+    .card-head {
+        display: flex;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 24px 28px 0;
+    }
+    h1 { margin: 0; font-size: 20px; line-height: 1.5; }
+    .sub { color: #596C66; font-size: 14px; font-weight: 400; }
+    .chart-scroll { overflow-x: auto; padding: 0 12px; }
+    #chart { width: 100%; min-width: 1000px; height: 500px; }
+    .footnote {
+        margin: 0;
+        padding: 0 28px 22px;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.8;
+    }
+    @media (max-width: 640px) {
+        body { padding: 18px 12px 28px; }
+        .range-bar { align-items: flex-start; flex-direction: column; gap: 8px; }
+        .range-title { font-size: 18px; }
+        .card-head { padding: 20px 18px 0; }
+        h1 { font-size: 18px; }
+        .sub { font-size: 12px; }
+        .footnote { padding: 0 18px 18px; }
+    }
+</style>
+</head>
+<body>
+<main class="page">
+    <div class="range-bar">
+        <div class="range-title">试点效果 · 提示层级结构</div>
+        <div class="range-badge">2026.10.15 — 2026.12.24</div>
+    </div>
+    <div class="legend-note">图例说明：W1–W10 = 试点第 1–10 周；横轴每周同时标注公历日期区间。</div>
+    <section class="chart-card" aria-label="学生选择提示级别占比图">
+        <div class="card-head">
+            <h1>提示层级结构</h1>
+            <span class="sub">学生选择提示级别占比（%）；系统自动推送不计入</span>
+        </div>
+        <div class="chart-scroll">
+            <div id="chart"></div>
+        </div>
+        <p class="footnote">演示数据依据旧图趋势与关键锚点延展，每周三类提示占比合计 100%；W10 为 12.17–12.24，共 8 天，以覆盖指定结束日期。</p>
+    </section>
+</main>
+<script src="classroom-pilot-three-leaps/_shared/js/echarts.min.js"></script>
+<script>
+(function () {
+    var weeks = [
+        'W1\n10.15-10.21',
+        'W2\n10.22-10.28',
+        'W3\n10.29-11.04',
+        'W4\n11.05-11.11',
+        'W5\n11.12-11.18',
+        'W6\n11.19-11.25',
+        'W7\n11.26-12.02',
+        'W8\n12.03-12.09',
+        'W9\n12.10-12.16',
+        'W10\n12.17-12.24'
+    ];
+
+    // 旧图锚点：7.2/34.6/58.2、35.5/22.4/42.1、39.0/4.0/57.0、75.0/17.8/7.2。
+    var level1 = [7.2, 13.6, 21.8, 29.7, 35.5, 39.0, 48.0, 58.5, 67.0, 75.0];
+    var level2 = [34.6, 31.4, 28.1, 25.0, 22.4, 4.0, 8.5, 12.0, 15.0, 17.8];
+    var level3 = [58.2, 55.0, 50.1, 45.3, 42.1, 57.0, 43.5, 29.5, 18.0, 7.2];
+    var font = '"Microsoft YaHei", "PingFang SC", sans-serif';
+    var chart = echarts.init(document.getElementById('chart'), null, { renderer: 'svg' });
+
+    chart.setOption({
+        animationDuration: 500,
+        color: ['#2F7D6E', '#4F86F7', '#E8A33D'],
+        legend: {
+            top: 24,
+            left: 'center',
+            itemWidth: 20,
+            itemHeight: 12,
+            itemGap: 26,
+            textStyle: { color: '#344A44', fontSize: 14, fontFamily: font }
+        },
+        grid: { left: 68, right: 34, top: 88, bottom: 82 },
+        tooltip: {
+            trigger: 'axis',
+            axisPointer: { type: 'shadow', shadowStyle: { color: 'rgba(47,125,110,0.055)' } },
+            backgroundColor: 'rgba(255,255,255,0.98)',
+            borderColor: '#DCE8E4',
+            borderWidth: 1,
+            padding: [14, 18],
+            textStyle: { color: '#344A44', fontSize: 14, fontFamily: font },
+            extraCssText: 'box-shadow:0 10px 28px rgba(35,61,55,.14);border-radius:10px;',
+            formatter: function (params) {
+                var title = params[0].name.replace('\n', '　');
+                var html = '<div style="font-size:16px;margin-bottom:8px;">' + title + '</div>';
+                params.forEach(function (item) {
+                    html += '<div style="display:flex;align-items:center;justify-content:space-between;gap:32px;line-height:2;">' +
+                        '<span>' + item.marker + item.seriesName + '</span>' +
+                        '<b>' + Number(item.value).toFixed(1) + '%</b></div>';
+                });
+                return html;
+            }
+        },
+        xAxis: {
+            type: 'category',
+            data: weeks,
+            axisTick: { show: false },
+            axisLine: { lineStyle: { color: '#A8BAB5' } },
+            axisLabel: {
+                interval: 0,
+                margin: 16,
+                lineHeight: 24,
+                color: '#667A74',
+                fontSize: 12,
+                fontFamily: font
+            }
+        },
+        yAxis: {
+            type: 'value',
+            min: 0,
+            max: 100,
+            interval: 20,
+            axisLabel: {
+                formatter: '{value}%',
+                color: '#667A74',
+                fontSize: 13,
+                fontFamily: font
+            },
+            splitLine: { lineStyle: { color: '#EDF3F1', type: 'dashed' } }
+        },
+        series: [
+            {
+                name: '1 级 · 思路',
+                type: 'bar',
+                stack: 'total',
+                barMaxWidth: 36,
+                data: level1,
+                itemStyle: { color: '#2F7D6E' }
+            },
+            {
+                name: '2 级 · 框架',
+                type: 'bar',
+                stack: 'total',
+                barMaxWidth: 36,
+                data: level2,
+                itemStyle: { color: '#4F86F7' }
+            },
+            {
+                name: '3 级 · 完整参考',
+                type: 'bar',
+                stack: 'total',
+                barMaxWidth: 36,
+                data: level3,
+                itemStyle: { color: '#E8A33D', borderRadius: [3, 3, 0, 0] }
+            }
+        ]
+    });
+
+    window.addEventListener('resize', function () { chart.resize(); });
+})();
+</script>
+</body>
+</html>
