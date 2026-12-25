@@ -45,7 +45,7 @@
         </div>
         <nav class="nav-tabs" data-stage-nav></nav>
         <div class="right">
-            <a class="link-btn" href="/course.html">课程地图</a>
+            <a class="link-btn" href="/course.html">项目地图</a>
             <a class="link-btn" href="/teacher.html">教师入口</a>
             <span class="who" v-if="student">{{ student.name }}<small>{{ student.stuNo }}</small></span>
         </div>
@@ -94,6 +94,11 @@
                         </div>
                     </div>
                 </div>
+            </div>
+
+            <div class="play-bar">
+                <span class="play-hint">{{ pending > 0 ? '一句一句来：点「下一句」，小智往下说' : (completed ? '导学内容已全部看完' : '按右边提示动手做，做完小智接着说') }}</span>
+                <button class="play-btn" :disabled="!student || pending === 0" @click="playNext">下一句</button>
             </div>
 
             <div class="chat-input">
@@ -207,7 +212,7 @@
     <div class="guide-foot" v-if="completed">
         <span class="done-tag">导学已完成</span>
         <button class="btn-primary" @click="goAssist">去助学 · 技能学习</button>
-        <button class="btn-ghost" @click="goCourse">返回课程地图</button>
+        <button class="btn-ghost" @click="goCourse">返回项目地图</button>
     </div>
 
     <div v-if="!student" class="gate-mask">
@@ -220,7 +225,7 @@
 </div>
 
 <script type="module" src="js/track.js"></script>
-<script type="module" src="js/guide-watch.js?v=1"></script>
+<script type="module" src="js/guide-watch.js?v=2"></script>
 <script type="module">
 /* 小智悬浮球：页面级导引 + 自由提问 */
 window.PAGE_COACH = {
@@ -241,7 +246,7 @@ window.PAGE_COACH = {
         { q: 'watch 的第一个参数写 weight 还是 weight.value？', a: '写 weight 本身。你交出的是「要盯住的那个数据」，不是它此刻的值；写成 weight.value 就等于把当下的数字交出去，Vue 没法盯着它看变化。' },
         { q: '为什么我点了「按上次记录填 12kg」，提醒不跟着变？', a: '按钮直接在代码里改 weight.value，没有触发输入框的 input 事件，所以挂在 @input 上的函数不会被调用。要么手动再同步一次，要么用 watch 盯住 weight 本身。' },
         { q: '回调里的 n 是什么？', a: 'n 是重量变化之后的新值。想用旧值就再写第二个参数，watch 会依次把新值、旧值传给你的回调。' },
-        { q: '做完导学去哪？', a: '点「去助学 · 技能学习」看小智逐步写完整份代码，或者回课程地图进入「助训」编码闯关。导学完成状态会记录在课程地图的任务卡上。' }
+        { q: '做完导学去哪？', a: '点「去助学 · 技能学习」看小智逐步写完整份代码，或者回项目地图进入「助训」编码闯关。导学完成状态会记录在项目地图的任务卡上。' }
     ]
 };
 </script>

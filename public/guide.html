@@ -20,7 +20,7 @@
         </div>
         <nav class="nav-tabs" data-stage-nav></nav>
         <div class="right">
-            <a class="link-btn" href="/course.html">课程地图</a>
+            <a class="link-btn" href="/course.html">项目地图</a>
             <a class="link-btn" href="/teacher.html">教师入口</a>
             <span class="who" v-if="student">{{ student.name }}<small>{{ student.stuNo }}</small></span>
         </div>
@@ -62,6 +62,11 @@
                         </div>
                     </div>
                 </div>
+            </div>
+
+            <div class="play-bar">
+                <span class="play-hint">{{ pending > 0 ? '一句一句来：点「下一句」，小智往下说' : (completed ? '导学内容已全部看完' : '按右边提示动手做，做完小智接着说') }}</span>
+                <button class="play-btn" :disabled="!student || pending === 0" @click="playNext">下一句</button>
             </div>
 
             <div class="chat-input">
@@ -149,7 +154,7 @@
         <span class="done-tag">导学已完成</span>
         <button class="btn-primary" @click="goQuiz">去助学 · 知识测评</button>
         <button class="btn-ghost" @click="goTrain">去助训 · 动手闯关</button>
-        <button class="btn-ghost" @click="goCourse">返回课程地图</button>
+        <button class="btn-ghost" @click="goCourse">返回项目地图</button>
     </div>
 
     <div v-if="!student" class="gate-mask">
@@ -162,7 +167,7 @@
 </div>
 
 <script type="module" src="js/track.js"></script>
-<script type="module" src="js/guide.js"></script>
+<script type="module" src="js/guide.js?v=12"></script>
 <script type="module">
 /* 小智悬浮球：页面级导引 + 自由提问（下方对话式导学之外补充的页面帮助） */
 window.PAGE_COACH = {
@@ -179,11 +184,11 @@ window.PAGE_COACH = {
     fabSub: '点我问导学怎么用',
     greeting: '我是小智老师。这一页是「计算属性」的导学：通过买苹果算总价，一步步认识 computed 怎么写、为什么能自动更新。下面是常见问题；步骤上的疑问也可以用页面下方的对话框问我。',
     chips: [
-        { q: '导学和测评是什么关系？', a: '导学帮你先看懂、上手写；「助学」测评检验理论掌握，「助训」闯关练真实代码。建议顺序：导学 → 助学 → 助训，按课程地图上的模块点进去就行。' },
+        { q: '导学和测评是什么关系？', a: '导学帮你先看懂、上手写；「助学」测评检验理论掌握，「助训」闯关练真实代码。建议顺序：导学 → 助学 → 助训，按项目地图上的模块点进去就行。' },
         { q: '代码填空填不出来怎么办？', a: '仔细看聊天里小智举的例子和提示，空里要填的都是刚讲过的写法。实在卡住了，把不会的点打字问下方的对话框，小智会换个角度讲。' },
         { q: '运行效果在哪看？', a: '代码写完点「运行」，右侧会显示运行结果；改了数字再运行一次，体会计算属性「数据一改结果自动跟着变」的特点。' },
         { q: '为什么要学计算属性？', a: '快递面单的费用、总价这些"算出来的值"，用 computed 写，数据一变结果自动更新，不用手写更新逻辑——这是 Vue 里最常用的工具之一。' },
-        { q: '做完导学去哪？', a: '完成后点页面里的「去做测评」进助学，或者回课程地图按顺序进入下一个模块。导学完成状态会记录在课程地图的任务卡上。' }
+        { q: '做完导学去哪？', a: '完成后点页面里的「去做测评」进助学，或者回项目地图按顺序进入下一个模块。导学完成状态会记录在项目地图的任务卡上。' }
     ]
 };
 </script>

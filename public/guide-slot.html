@@ -42,7 +42,7 @@
         </div>
         <nav class="nav-tabs" data-stage-nav></nav>
         <div class="right">
-            <a class="link-btn" href="/course.html">课程地图</a>
+            <a class="link-btn" href="/course.html">项目地图</a>
             <a class="link-btn" href="/teacher.html">教师入口</a>
             <span class="who" v-if="student">{{ student.name }}<small>{{ student.stuNo }}</small></span>
         </div>
@@ -125,7 +125,7 @@
 
     <div class="guide-foot" v-if="completed && !replaying">
         <span class="done-tag">导学已完成</span>
-        <button class="btn-ghost" @click="goCourse">返回课程地图</button>
+        <button class="btn-ghost" @click="goCourse">返回项目地图</button>
     </div>
 
     <div v-if="!student" class="gate-mask">

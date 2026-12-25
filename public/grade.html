@@ -77,7 +77,7 @@ body.grade-page { background: #F3F8F6; min-height: 100vh; overflow: auto; }
         <div style="display:flex;gap:8px;">
             <a class="link-btn" href="/learn.html" style="background:#F1EFFB;color:#6B5BD2;text-decoration:none;">🧭 学情分析</a>
             <a class="link-btn" href="/wrong.html" style="background:#FDEEEC;color:#C0504A;">🔁 巩固题库</a>
-            <a class="link-btn" href="/course.html">← 返回课程地图</a>
+            <a class="link-btn" href="/course.html">← 返回项目地图</a>
         </div>
     </div>
 
@@ -247,7 +247,7 @@ function renderGradePage(r, ev) {
     html += '<div class="grade-section">';
     html += '<div class="grade-section-title">📝 助学知识测评 · 小节理论得分<span class="badge">最高分 / 尝试次数</span></div>';
     if (!r.quiz || !r.quiz.length) {
-        html += '<div class="grade-empty">还没有做过助学知识测评，去课程地图「助学」模块试试吧</div>';
+        html += '<div class="grade-empty">还没有做过助学知识测评，去项目地图「助学」模块试试吧</div>';
     } else {
         r.quiz.forEach(function (q) {
             html += '<div class="grade-card">';
@@ -276,7 +276,7 @@ function renderGradePage(r, ev) {
     if (!r.attempts || !r.attempts.length) {
         html += '<div class="grade-section">';
         html += '<div class="grade-section-title">🎮 助训编码闯关</div>';
-        html += '<div class="grade-empty">还没有闯过关，去课程地图「助训」模块开始吧</div>';
+        html += '<div class="grade-empty">还没有闯过关，去项目地图「助训」模块开始吧</div>';
         html += '</div>';
     } else {
         // 任务选择器（tab-like 按钮，数量角标显示通关进度）
@@ -302,7 +302,7 @@ function renderGradePage(r, ev) {
             // 每关详细卡片
             var hasAnyAttempt = t.list.some(function (a) { return a.attemptCount > 0; });
             if (!hasAnyAttempt) {
-                html += '<div class="grade-empty">这个任务还没开始闯关，去课程地图「助训」模块开始吧</div>';
+                html += '<div class="grade-empty">这个任务还没开始闯关，去项目地图「助训」模块开始吧</div>';
             } else {
                 t.list.forEach(function (a) {
                     if (!a.attemptCount) return;
@@ -328,7 +328,7 @@ function renderGradePage(r, ev) {
     html += '<div class="grade-section">';
     html += '<div class="grade-section-title">💡 思政测评 · 元素得分<span class="badge">最高分 / 尝试次数</span></div>';
     if (!r.ethics || !r.ethics.length) {
-        html += '<div class="grade-empty">还没有做过思政测评，去课程地图「🚩 思政」模块试试吧</div>';
+        html += '<div class="grade-empty">还没有做过思政测评，去项目地图「🚩 思政」模块试试吧</div>';
     } else {
         r.ethics.forEach(function (e) {
             html += '<div class="grade-card">';
@@ -394,13 +394,13 @@ async function boot() {
         var ev = (arr[1] && arr[1].ok) ? arr[1].evaluation : null;
         if (!r.ok) {
             document.getElementById('gradeMain').innerHTML =
-                '<div class="grade-empty">' + (r.message || '加载失败') + ' <a href="/course.html">返回课程地图</a></div>';
+                '<div class="grade-empty">' + (r.message || '加载失败') + ' <a href="/course.html">返回项目地图</a></div>';
             return;
         }
         renderGradePage(r, ev);
     } catch (e) {
         document.getElementById('gradeMain').innerHTML =
-            '<div class="grade-empty">网络异常，请稍后重试 · <a href="/course.html">返回课程地图</a></div>';
+            '<div class="grade-empty">网络异常，请稍后重试 · <a href="/course.html">返回项目地图</a></div>';
     }
 }
 
@@ -434,7 +434,7 @@ window.PAGE_COACH = {
         { q: '这一页都有什么成绩？', a: '四类：助学知识测评（每小节理论题最高分）、助训编码闯关（每关星级）、思政测评（元素得分）、综合评价（结果 70 + 过程 30 的总等级与分项）。' },
         { q: '综合评价怎么算？', a: '结果 70 分（助学 20、助训 30、拓学 15、思政 5）+ 过程 30 分（导学与技能 8、调试与坚持 7、错题巩固 8、学习规范 7）。规则判分，分数能追溯到每次提交；只和自己比，不排名。' },
         { q: '闯关的星星怎么算？', a: '每一关按表现给 1~3 颗星，成绩取你历史最好的那一次；如果是 0 星通过，记 50 分，建议回「助训」点「重新来过」重做刷星。' },
-        { q: '为什么显示「未完成」或 0 分？', a: '说明这门测评还没做，或者做了但还没有得分记录。去课程地图点对应任务的「助学」或「思政」模块完成一次就会显示。' },
+        { q: '为什么显示「未完成」或 0 分？', a: '说明这门测评还没做，或者做了但还没有得分记录。去项目地图点对应任务的「助学」或「思政」模块完成一次就会显示。' },
         { q: '「最高分」是什么意思？', a: '同一小节可以反复测评，这一栏永远显示你历史最好的一次，所以多测几次只会更好看，不用担心越测越低。' },
         { q: '答错的题去哪里练？', a: '点右上角「巩固题库」。测评答错的题会自动收进去，也支持把没把握的题自己加进去，连对 2 次可以申请移出。' }
     ]

@@ -161,6 +161,7 @@ createApp({
             previewHtml: '',
             completed: false,
             replaying: false,
+            pending: 0,
             seq: 0
         });
 
@@ -191,53 +192,38 @@ createApp({
             };
         };
 
-        let chain = Promise.resolve();
-
         function scrollBottom() {
             nextTick(function () {
                 if (chatBody.value) chatBody.value.scrollTop = chatBody.value.scrollHeight;
             });
         }
 
-        function typeText(text, opts) {
-            return new Promise(function (resolve) {
-                state.messages.push({ id: ++state.seq, role: 'coach', kind: 'text', shown: '', html: '' });
-                const m = state.messages[state.messages.length - 1];
-                const chars = Array.from(String(text));
-                let i = 0;
-                const stepSize = (opts && opts.fast) ? 4 : 2;
-                const delay = (opts && opts.fast) ? 16 : 22;
-                const timer = setInterval(function () {
-                    i += stepSize;
-                    m.shown = chars.slice(0, i).join('');
-                    scrollBottom();
-                    if (i >= chars.length) {
-                        clearInterval(timer);
-                        m.html = fmt(String(text));
-                        m.shown = '';
-                        scrollBottom();
-                        resolve();
-                    }
-                }, delay);
-            });
+        /* ==================== 逐句播放：小智的话先排队，学生点「下一句」才出一句 ==================== */
+        let queue = [];
+
+        function pushMsg(m) {
+            state.messages.push(m);
+            scrollBottom();
         }
 
         function coachSay(text, opts) {
             if (window.track) window.track.dialogue('guide', (opts && opts.origin) || 'preset', state.sectionId);
-            chain = chain.then(function () { return typeText(text, opts); });
-            return chain;
+            queue.push({ kind: 'text', text: String(text == null ? '' : text), stage: state.step });
+            state.pending = queue.length;
+            return Promise.resolve();
         }
 
-        /* 小智发一张任务效果图，跟打字台词串行，不抢话 */
+        /* 学生做完动作后的即时反馈：不排队，马上显示 */
+        function coachReply(text) {
+            if (window.track) window.track.dialogue('guide', 'feedback', state.sectionId);
+            pushMsg({ id: ++state.seq, role: 'coach', kind: 'text', html: fmt(String(text == null ? '' : text)) });
+        }
+
+        /* 小智发一张任务效果图，跟台词一起排队 */
         function showImage(src, caption) {
-            chain = chain.then(function () {
-                state.messages.push({
-                    id: ++state.seq, role: 'coach', kind: 'image',
-                    src: src, caption: caption ? fmt(caption) : ''
-                });
-                scrollBottom();
-            });
-            return chain;
+            queue.push({ kind: 'image', src: src, caption: caption || '', stage: state.step });
+            state.pending = queue.length;
+            return Promise.resolve();
         }
 
         function pushAsk(q, options, onPick) {
@@ -245,9 +231,34 @@ createApp({
                 id: ++state.seq, role: 'coach', kind: 'ask', q: q,
                 options: options, answered: false, picked: -1, _onPick: onPick
             };
-            state.messages.push(m);
-            scrollBottom();
+            queue.push({ kind: 'ask', msg: m, stage: state.step });
+            state.pending = queue.length;
             return m;
+        }
+
+        function queueFn(fn) {
+            queue.push({ kind: 'fn', fn: fn, stage: state.step });
+            state.pending = queue.length;
+            return Promise.resolve();
+        }
+
+        function playNext() {
+            if (!state.student) return;
+            const item = queue.shift();
+            state.pending = queue.length;
+            if (!item) return;
+            if (item.stage) state.step = item.stage;
+            if (item.kind === 'image') {
+                pushMsg({ id: ++state.seq, role: 'coach', kind: 'image', src: item.src, caption: item.caption ? fmt(item.caption) : '' });
+            } else if (item.kind === 'ask') {
+                state.messages.push(item.msg);
+                scrollBottom();
+            } else if (item.kind === 'fn') {
+                item.fn();
+                return;
+            } else {
+                pushMsg({ id: ++state.seq, role: 'coach', kind: 'text', html: fmt(item.text) });
+            }
         }
 
         function pick(m, i) {
@@ -261,23 +272,19 @@ createApp({
         function startIntro() {
             state.phase = 'intro';
             state.step = 1;
-            coachSay('同学你好，我是小智老师。先不急着记语法，我们从一个小案例入手，边做边体会。')
-                .then(function () {
-                    return showImage('images/guide-checkin-comp.png?v=1', '这是我们今天导学要做的案例：一个「学习打卡墙」，三块打卡卡片，每块一个按钮 + 今日已打卡几次。');
-                })
-                .then(function () {
-                    return coachSay('三块卡片长得一模一样，但难点在这里：每块要各管各的次数——你点第一块，第二、第三块不能跟着变。');
-                })
-                .then(function () {
-                    return coachSay('先用你已经会的知识做：响应式数据 `ref`、插值表达式 `{{ }}`、点击事件 `@click`。右边第一块卡片我写好了，第二、第三块留给你照着写——一共四个空。');
-                })
-                .then(function () {
-                    return coachSay('照着抄一遍就知道了：填完点「运行预览」，看看三块是不是各点各的。');
-                })
-                .then(function () {
-                    state.phase = 'pain';
-                    state.step = 2;
-                });
+            coachSay('同学你好，我是小智老师。');
+            coachSay('先不急着记语法，我们从一个小案例入手，边做边体会。');
+            showImage('images/guide-checkin-comp.png?v=1', '今天要做的案例：一个「学习打卡墙」，三块打卡卡片。');
+            coachSay('每块卡片一个按钮，再加一句「今日已打卡几次」。');
+            coachSay('三块卡片长得一模一样。');
+            coachSay('难点在次数上：每块要各管各的。');
+            coachSay('你点第一块，第二、第三块不能跟着变。');
+            state.phase = 'pain';
+            state.step = 2;
+            coachSay('先用你已经会的：`ref` 存次数、`{{ }}` 显示次数、`@click` 接点击。');
+            coachSay('右边第一块卡片我写好了，第二、第三块留给你照着写，一共四个空。');
+            coachSay('填完点「运行预览」。');
+            coachSay('看看三块是不是各点各的。');
         }
 
         /* ---------- 运行预览（痛点版：学生补齐后两块） ---------- */
@@ -287,7 +294,7 @@ createApp({
 
             const empty = state.painHoles.some(function (h) { return !String(h || '').trim(); });
             if (empty) {
-                coachSay('还有空没填：第二块卡片、第三块卡片、`count2/count3`、`add2/add3`，四个都要写。');
+                coachReply('还有空没填：第二块、第三块卡片，`count2/count3`，`add2/add3`，四个都要写。');
                 return;
             }
             state.previewHtml = buildPainPreview(state.painHoles);
@@ -300,29 +307,29 @@ createApp({
         function startReflect() {
             const askMsg = pushAsk('刚才你已经抄了两遍。现在数数右边代码里，`count` 这个变量一共出现了几套？', ['1 套', '2 套', '3 套'], function (i) {
                 if (i === 2) {
-                    coachSay('对，三套。再加三个 `add` 点击函数，也是三套——同样的结构复制了三遍。')
-                        .then(function () {
-                            const ask2 = pushAsk('如果老师让你再加一个「跳绳」打卡器，你大概要复制几段？',
-                                ['1 段就够', '模板 + 数据 + 函数，约 3 段', '一段都不用复制'],
-                                function (j) {
-                                    if (j === 1) {
-                                        coachSay('对。写一遍还好，改一遍、加一遍就要处处跟着动——这就是同样的东西写三遍的麻烦。')
-                                            .then(function () {
-                                                state.phase = 'concept';
-                                                state.step = 4;
-                                                startConcept();
-                                            });
-                                    } else {
-                                        ask2.answered = false;
-                                        ask2.picked = -1;
-                                        coachSay('再看看右边：一个打卡器有一块模板、一个 count 数据、一个 add 函数。加第四个，这三块都得再来一份。');
-                                    }
-                                });
+                    coachReply('对，三套。');
+                    coachSay('再加三个 `add` 点击函数，也是三套。');
+                    coachSay('同样的结构，复制了三遍。');
+                    const ask2 = pushAsk('如果老师让你再加一个「跳绳」打卡器，你大概要复制几段？',
+                        ['1 段就够', '模板 + 数据 + 函数，约 3 段', '一段都不用复制'],
+                        function (j) {
+                            if (j === 1) {
+                                coachReply('对。');
+                                coachSay('写一遍还好，改一遍、加一遍就要处处跟着动。');
+                                coachSay('这就是同样的东西写三遍的麻烦。');
+                                state.phase = 'concept';
+                                state.step = 4;
+                                startConcept();
+                            } else {
+                                ask2.answered = false;
+                                ask2.picked = -1;
+                                coachReply('再看看右边：一个打卡器有一块模板、一个 count 数据、一个 add 函数，加第四个这三块都得再来一份。');
+                            }
                         });
                 } else {
                     askMsg.answered = false;
                     askMsg.picked = -1;
-                    coachSay('再数一遍：第一个打卡器用 count1，第二个 count2，第三个 count3——这是几套？');
+                    coachReply('再数一遍：第一个打卡器用 count1，第二个 count2，第三个 count3——这是几套？');
                 }
             });
         }
@@ -331,11 +338,12 @@ createApp({
         function startConcept() {
             state.phase = 'concept';
             state.step = 4;
-            coachSay('你现在应该体会到了：三块卡片长得一样，可结构、数据、函数还得各写一份。重复的其实是「一整块东西」。')
-                .then(function () {
-                    return coachSay('如果把这一整块打包起来，写一次、到处用，这种可以反复使用的整体就叫**组件**。它有两个好处：一是**复用**——写好一次，页面里想用几处就用几处；二是**隔离**——每一处各带一份数据，点这个不影响那个。');
-                })
-                .then(finish);
+            coachSay('你现在应该体会到了：三块卡片长得一样，结构、数据、函数还得各写一份。');
+            coachSay('重复的其实是「一整块东西」。');
+            coachSay('把这一整块打包起来，写一次、到处用，这种可以反复使用的整体就叫**组件**。');
+            coachSay('好处一：**复用**——写好一次，页面里想用几处就用几处。');
+            coachSay('好处二：**隔离**——每一处各带一份数据，点这个不影响那个。');
+            finish();
         }
 
         /* ---------- 探针回传：检查「不用组件」三块是不是真的各管各的 ---------- */
@@ -343,37 +351,42 @@ createApp({
             if (state.phase !== 'pain') return;
             if (!d.ok) {
                 if (d.error === 'no-cards') {
-                    coachSay('预览里没找到 3 张打卡卡片。检查第二、三块：最外层是不是 `<div class="checkin">`，结构和第一块一样。');
+                    coachReply('预览里没找到 3 张打卡卡片。检查第二、三块：最外层是不是 `<div class="checkin">`，和第一块一样。');
                 } else {
-                    coachSay('运行出错了：' + esc(String(d.error)) + '。多半是第二、三块用了 `count2`、`count3`，但 setup 里没补对应的 `ref` 或 `add` 函数。');
+                    coachReply('运行出错了：' + esc(String(d.error)) + '。多半是第二、三块用了 `count2`、`count3`，但 setup 里没补对应的 `ref` 或 `add` 函数。');
                 }
                 return;
             }
             const before = d.before || [0, 0, 0];
             if (before[0] !== 0 || before[1] !== 0 || before[2] !== 0) {
-                coachSay('刚打开预览时，三块次数都应该是 0，现在的初始值是 ' + before.join('、') + '。检查 `count2`、`count3` 是否都用 `ref(0)`。');
+                coachReply('刚打开预览时三块次数都应该是 0，现在初始值是 ' + before.join('、') + '。检查 `count2`、`count3` 是否都用 `ref(0)`。');
                 return;
             }
             const delta = d.delta || [0, 0, 0];
             if (delta[0] === 2 && delta[1] === 1 && delta[2] === 0) {
                 state.phase = 'reflect';
                 state.step = 3;
-                coachSay('跑通了：三块一开始都是 0。我自动在第 1 块点了两次、第 2 块点了一次，第 3 块没点。前两块只更新了自己的次数，第 3 块保持不变，各管各的。')
-                    .then(function () {
-                        return coachSay('不过你刚才写的时候，是不是把同一块结构照抄了两遍？数据、函数也各来一套。三块长得一样，代码就写了三套——这就是把同样的东西写三遍的麻烦。');
-                    })
-                    .then(startReflect);
+                coachReply('跑通了：三块一开始都是 0。');
+                coachSay('我自动在第 1 块点了两次、第 2 块点了一次，第 3 块没点。');
+                coachSay('前两块只更新了自己的次数，第 3 块保持不变，各管各的。');
+                coachSay('不过你刚才写的时候，是不是把同一块结构照抄了两遍？');
+                coachSay('数据、函数也各来一套。');
+                coachSay('三块长得一样，代码就写了三套——这就是把同样的东西写三遍的麻烦。');
+                startReflect();
                 return;
             }
-            coachSay('我自动在第 1 块点了两次、第 2 块点了一次，第 3 块没点，但三块实际增加的次数是 ' + delta.join('、') + '，没有做到点哪块就只更新哪块。检查第二、三块：显示的是不是各自的 `count2`、`count3`，按钮绑的是不是各自的 `add2`、`add3`。');
+            coachReply('三块实际增加的次数是 ' + delta.join('、') + '，没做到点哪块只更新哪块。检查第二、三块的 `count`、`add` 是不是各自一套。');
         }
 
         function finish() {
-            state.completed = true;
-            state.replaying = false;
-            localStorage.setItem(guideDoneKey(state.sectionId), 'done');
-            if (window.track) window.track.action('guide_done', state.sectionId);
-            coachSay('导学完成！组件是什么、有什么好处，你现在已经清楚了。至于怎么写、怎么注册、怎么用标签，属于语法和用法——去「助学 · 技能学习」，小智会一行一行写给你看。', { fast: true });
+            coachSay('导学完成！组件是什么、有什么好处，你现在已经清楚了。');
+            coachSay('至于怎么写、怎么注册、怎么用标签，属于语法和用法——去「助学 · 技能学习」看。');
+            queueFn(function () {
+                state.completed = true;
+                state.replaying = false;
+                localStorage.setItem(guideDoneKey(state.sectionId), 'done');
+                if (window.track) window.track.action('guide_done', state.sectionId);
+            });
         }
 
         /* ---------- 学生自由提问 ---------- */
@@ -403,7 +416,7 @@ createApp({
                 reply = '网络好像断了一下，你稍后再问一次。';
             }
             state.sending = false;
-            coachSay(reply, { origin: origin });
+            coachReply(reply);
         }
 
         function resetHoles() {
@@ -429,10 +442,14 @@ createApp({
                 state.phase = 'pain';
                 state.step = 2;
                 history.replaceState(null, '', location.pathname + '?section=' + state.sectionId);
-                coachSay('好，我们重新来一遍。右边还是第一幕那份打卡墙代码，第一块已给出，把第二、三块照着补齐，再点「运行预览」。');
+                coachSay('好，我们重新来一遍。');
+                coachSay('右边还是那份打卡墙代码，第一块已给出。');
+                coachSay('把第二、三块照着补齐，再点「运行预览」。');
+                playNext();
                 return;
             }
             startIntro();
+            playNext();
         }
 
         window.addEventListener('message', function (e) {
@@ -449,6 +466,7 @@ createApp({
             workTip: workTip,
             run: run,
             pick: pick,
+            playNext: playNext,
             ask: ask,
             resetHoles: resetHoles,
             goQuiz: goQuiz,

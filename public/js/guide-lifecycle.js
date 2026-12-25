@@ -161,10 +161,9 @@ createApp({
             execLog: [],
             completed: false,
             currentAsk: null,
+            pending: 0,
             seq: 0
         });
-
-        let chain = Promise.resolve();
 
         const canWrite = computed(function () { return !!state.student; });
 
@@ -202,47 +201,32 @@ createApp({
             scrollBottom();
         }
 
-        /* 小智逐字打字，所有台词串行输出，避免抢话 */
-        function typeText(text, opts) {
-            return new Promise(function (resolve) {
-                state.messages.push({ id: ++state.seq, role: 'coach', kind: 'text', shown: '', html: '' });
-                const m = state.messages[state.messages.length - 1];
-                const chars = Array.from(String(text));
-                let i = 0;
-                const stepSize = (opts && opts.fast) ? 4 : 2;
-                const delay = (opts && opts.fast) ? 16 : 22;
-                const timer = setInterval(function () {
-                    i += stepSize;
-                    m.shown = chars.slice(0, i).join('');
-                    scrollBottom();
-                    if (i >= chars.length) {
-                        clearInterval(timer);
-                        m.html = fmt(String(text));
-                        m.shown = '';
-                        scrollBottom();
-                        resolve();
-                    }
-                }, delay);
-            });
+        /* ==================== 逐句播放：小智的话先排队，学生点「下一句」才出一句 ==================== */
+        let queue = [];
+
+        function pushMsg(m) {
+            state.messages.push(m);
+            scrollBottom();
         }
 
         function coachSay(text, opts) {
-            // 埋点：小智每说一个气泡记 1 次对话；提问回复由 ask 传入真实 origin
             if (window.track) window.track.dialogue('guide', (opts && opts.origin) || 'preset', state.sectionId);
-            chain = chain.then(function () { return typeText(text, opts); });
-            return chain;
+            queue.push({ kind: 'text', text: String(text == null ? '' : text), stage: state.step });
+            state.pending = queue.length;
+            return Promise.resolve();
         }
 
-        /* 小智发一张运行效果图，跟打字台词串行，不抢话 */
+        /* 学生做完动作后的即时反馈：不排队，马上显示 */
+        function coachReply(text) {
+            if (window.track) window.track.dialogue('guide', 'feedback', state.sectionId);
+            pushMsg({ id: ++state.seq, role: 'coach', kind: 'text', html: fmt(String(text == null ? '' : text)) });
+        }
+
+        /* 小智发一张运行效果图，跟台词一起排队 */
         function showImage(src, caption) {
-            chain = chain.then(function () {
-                state.messages.push({
-                    id: ++state.seq, role: 'coach', kind: 'image',
-                    src: src, caption: caption ? fmt(caption) : ''
-                });
-                scrollBottom();
-            });
-            return chain;
+            queue.push({ kind: 'image', src: src, caption: caption || '', stage: state.step });
+            state.pending = queue.length;
+            return Promise.resolve();
         }
 
         function pushAsk(q, options, onPick) {
@@ -250,10 +234,35 @@ createApp({
                 id: ++state.seq, role: 'coach', kind: 'ask', q: q,
                 options: options, answered: false, picked: -1, _onPick: onPick
             };
-            state.messages.push(m);
-            state.currentAsk = m;
-            scrollBottom();
+            queue.push({ kind: 'ask', msg: m, stage: state.step });
+            state.pending = queue.length;
             return m;
+        }
+
+        function queueFn(fn) {
+            queue.push({ kind: 'fn', fn: fn, stage: state.step });
+            state.pending = queue.length;
+            return Promise.resolve();
+        }
+
+        function playNext() {
+            if (!state.student) return;
+            const item = queue.shift();
+            state.pending = queue.length;
+            if (!item) return;
+            if (item.stage) state.step = item.stage;
+            if (item.kind === 'image') {
+                pushMsg({ id: ++state.seq, role: 'coach', kind: 'image', src: item.src, caption: item.caption ? fmt(item.caption) : '' });
+            } else if (item.kind === 'ask') {
+                state.messages.push(item.msg);
+                if ('currentAsk' in state) state.currentAsk = item.msg;
+                scrollBottom();
+            } else if (item.kind === 'fn') {
+                item.fn();
+                return;
+            } else {
+                pushMsg({ id: ++state.seq, role: 'coach', kind: 'text', html: fmt(item.text) });
+            }
         }
 
         function resetCurrentAsk() {
@@ -272,29 +281,29 @@ createApp({
         function startIntro() {
             state.phase = 'intro';
             state.step = 1;
-            coachSay('同学你好，我是小智老师。今天这一节不学新语法——先做一件你天天都在做的事。')
-                .then(function () {
-                    return coachSay('打开百度、淘宝，页面一出来，光标是不是已经在搜索框里闪了？你直接打字就能搜，根本不用先拿鼠标点一下。');
-                })
-                .then(function () {
-                    return showImage('images/guide-search-case.png?v=1', '目标效果：页面一打开，光标就在搜索框里，直接打字就能搜。今天我们就让右边这个搜索页也变成这样。');
-                })
-                .then(function () {
-                    return coachSay('要做到这个效果，只需要写一行：`searchRef.value.focus()`。');
-                })
-                .then(function () {
-                    return coachSay('先看右边已经帮你写好的两行：`<input ref="searchRef">` 和 `const searchRef = ref(null)`。你之前用 `ref` 存的是数字、字符串这种数据；这次给元素写个 `ref`，是让 Vue 渲染完后，把那个输入框元素交到 `searchRef.value` 手里——两个 `searchRef` 名字要写得一模一样，它才能接得住。');
-                })
-                .then(function () {
-                    return coachSay('注意它一开始是空的：`ref(null)` 里那个 `null` 就是「还没拿到」的意思。setup 跑的时候页面还没画出来，得等渲染完，`searchRef.value` 才会变成真正的输入框。`.focus()` 就是让光标进去。');
-                })
-                .then(function () {
-                    return coachSay('先按最直觉的想法来：把这行写在 setup 里。右边代码区有个带边框的空框（就在 console.log 下面），把 `searchRef.value.focus()` 填进去，写完点「运行预览」。');
-                })
-                .then(function () {
-                    state.phase = 'tryA';
-                    state.step = 2;
-                });
+            coachSay('同学你好，我是小智老师。');
+            coachSay('今天这一节不学新语法，先做一件你天天都在做的事。');
+            coachSay('打开百度、淘宝，页面一出来，光标是不是已经在搜索框里闪了？');
+            coachSay('你直接打字就能搜，根本不用先拿鼠标点一下。');
+            showImage('images/guide-search-case.png?v=1', '目标效果：页面一打开，光标就在搜索框里，直接打字就能搜。今天我们就让右边这个搜索页也变成这样。');
+            coachSay('要做到这个效果，只需要写一行：`searchRef.value.focus()`。');
+            coachSay('先看右边已经帮你写好的两行。');
+            coachSay('模板上是 `<input ref="searchRef">`，setup 里是 `const searchRef = ref(null)`。');
+            coachSay('你之前用 `ref` 存的是数字、字符串这种数据。');
+            coachSay('这次给元素写个 `ref`，意思是要那个输入框元素本身。');
+            coachSay('Vue 渲染完后，会把元素交到 `searchRef.value` 手里。');
+            coachSay('两个 `searchRef` 名字要写得一模一样，它才能接得住。');
+            coachSay('注意它一开始是空的。');
+            coachSay('`ref(null)` 里那个 `null` 就是「还没拿到」的意思。');
+            coachSay('setup 跑的时候页面还没画出来。');
+            coachSay('得等渲染完，`searchRef.value` 才会变成真正的输入框。');
+            coachSay('`.focus()` 就是让光标进去。');
+            state.phase = 'tryA';
+            state.step = 2;
+            coachSay('先按最直觉的想法来：把这行写在 setup 里。');
+            coachSay('右边代码区有个带边框的空框，就在 `console.log` 下面。');
+            coachSay('把 `searchRef.value.focus()` 填进去。');
+            coachSay('写完点「运行预览」。');
         }
 
         /* ---------- 运行预览 ---------- */
@@ -328,7 +337,7 @@ createApp({
             state.holes = ['', ''];
             state.previewHtml = '';
             state.execLog = [];
-            coachSay('空框已清空，重新来：先在 setup 的空框里写 `searchRef.value.focus()`。');
+            coachReply('空框已清空，重新来：先在 setup 的空框里写 `searchRef.value.focus()`。');
         }
 
         /* 学生两个空框里有没有写 focus */
@@ -376,7 +385,8 @@ createApp({
 
             if (state.phase === 'tryA') {
                 if (!wroteFocus()) {
-                    coachSay('你还没在空框里写代码呢。在 setup 那个带边框的空框里写 `searchRef.value.focus()`，写完再运行。');
+                    coachReply('你还没在空框里写代码呢。');
+                    coachReply('在 setup 那个带边框的空框里写 `searchRef.value.focus()`，写完再运行。');
                     return;
                 }
                 if (data.focused) {
@@ -384,35 +394,31 @@ createApp({
                     goWrap('哟，你直接把 focus 放对位置了！光标唰就进去了。');
                     return;
                 }
-                coachSay('咦？光标没进去吧。看预览右下角——「光标不在框内」，你直接敲键盘也打不进去。')
-                    .then(function () {
-                        scrollToExecLog();
-                        return coachSay('别急着改。先查案——我把刚才的「执行记录」贴到下面了。');
-                    })
-                    .then(function () {
-                        pushExecCard(lines);
-                        return coachSay('就这张：是不是冒出一条红报错？还有一行 `setup 时 searchRef.value = ...`，那是我加的一句打印语句打的。');
-                    })
-                    .then(function () {
-                        pushAsk('setup 这一刻，`searchRef.value` 打印出来的值是？',
-                            ['那个搜索框元素', 'null', 'undefined'],
-                            function (i) {
-                                if (i === 1) {
-                                    state.phase = 'reveal';
-                                    state.step = 3;
-                                    state.showMounted = true;
-                                    coachSay('对，是 `null`。')
-                                        .then(function () {
-                                            return coachSay('因为 setup 跑的时候，页面上的 `<input>` 还没渲染出来——Vue 还没把元素交到 `searchRef` 手里。你让一个还不存在的东西 `focus`，当然不灵，还报了红错。');
-                                        })
-                                        .then(function () {
-                                            return coachSay('现在动手：看右边——`onMounted` 的框刚刚出现了。把 setup 里那行删掉，写进 `onMounted` 的框里，改完点「运行预览」。');
-                                        });
-                                } else {
-                                    resetCurrentAsk();
-                                    coachSay('再看执行记录里那行 `console.log`——打印出来的就是 `null`，不是输入框，也不是 undefined。');
-                                }
-                            });
+                coachReply('咦？光标没进去吧：预览右下角写着「光标不在框内」，你直接敲键盘也打不进去。');
+                coachReply('别急着改，先查案——我把刚才的「执行记录」贴到下面了。');
+                scrollToExecLog();
+                pushExecCard(lines);
+                coachSay('就这张：是不是冒出一条红报错？');
+                coachSay('还有一行 `setup 时 searchRef.value = ...`。');
+                coachSay('那是我加的一句打印语句打的。');
+                pushAsk('setup 这一刻，`searchRef.value` 打印出来的值是？',
+                    ['那个搜索框元素', 'null', 'undefined'],
+                    function (i) {
+                        if (i === 1) {
+                            state.phase = 'reveal';
+                            state.step = 3;
+                            state.showMounted = true;
+                            coachReply('对，是 `null`。');
+                            coachSay('因为 setup 跑的时候，页面上的 `<input>` 还没渲染出来。');
+                            coachSay('Vue 还没把元素交到 `searchRef` 手里。');
+                            coachSay('你让一个还不存在的东西 `focus`，当然不灵，还报了红错。');
+                            coachSay('现在动手：看右边——`onMounted` 的框刚刚出现了。');
+                            coachSay('把 setup 里那行删掉，写进 `onMounted` 的框里。');
+                            coachSay('改完点「运行预览」。');
+                        } else {
+                            resetCurrentAsk();
+                            coachReply('再看执行记录里那行 `console.log`——打印出来的就是 `null`，不是输入框，也不是 undefined。');
+                        }
                     });
                 return;
             }
@@ -423,13 +429,17 @@ createApp({
                 if (data.focused) {
                     goWrap('看到没？光标「唰」就进去了！预览右下角也亮成了「光标已就位」。');
                 } else if (!inMounted) {
-                    coachSay('`onMounted` 的框还是空的。把 `searchRef.value.focus()` 写进 onMounted 那个空框里，再点「运行预览」。');
+                    coachReply('`onMounted` 的框还是空的。');
+                    coachReply('把 `searchRef.value.focus()` 写进 onMounted 那个空框里，再点「运行预览」。');
                 } else if (stillInSetup) {
-                    coachSay('onMounted 里已经写好了，但 setup 里那行还在。把 setup 里那行删掉，再运行一次。');
+                    coachReply('onMounted 里已经写好了，但 setup 里那行还在。');
+                    coachReply('把 setup 里那行删掉，再运行一次。');
                 } else if (data.error) {
-                    coachSay('onMounted 里这行报错了：`' + data.error + '`。检查它是不是真的写在 onMounted 的花括号 `{ }` 里面，拼写有没有问题。');
+                    coachReply('onMounted 里这行报错了：`' + data.error + '`。');
+                    coachReply('检查它是不是真的写在 onMounted 的花括号 `{ }` 里面，拼写有没有问题。');
                 } else {
-                    coachSay('代码位置没问题，但没检测到光标进去。看一眼执行记录最后那条有没有红字；没有的话点一下预览区，再点一次「运行预览」。');
+                    coachReply('代码位置没问题，但没检测到光标进去。');
+                    coachReply('看一眼执行记录最后那条有没有红字；没有的话点一下预览区，再点一次「运行预览」。');
                 }
                 return;
             }
@@ -439,35 +449,37 @@ createApp({
         function goWrap(lead) {
             state.phase = 'wrap';
             state.step = 4;
-            coachSay(lead)
-                .then(function () {
-                    return coachSay('最关键的一点：`searchRef.value.focus()` 这行代码**一个字都没改**，只是挪了个位置——从 setup 里，挪到了 onMounted 里。');
-                })
-                .then(function () {
-                    return coachSay('setup 跑的时候元素还没出生，所以是 `null`；等页面挂载完成、元素真正长出来了，Vue 才把它交到 `searchRef` 手里——这时候再 `focus`，就灵了。');
-                })
-                .then(function () {
-                    return coachSay('这个等页面挂载完成再执行的位置，有个名字，叫 **onMounted**。它是 Vue 生命周期里的第一个钩子。今天记住这一下就够了：**想操作页面元素，得等 onMounted 之后**。');
-                })
-                .then(function () {
-                    pushAsk('为什么 setup 里拿不到页面元素？',
-                        ['因为页面还没渲染出来', '因为 ref 写错了'],
-                        function (i) {
-                            if (i === 0) {
-                                finish();
-                            } else {
-                                resetCurrentAsk();
-                                coachSay('再想想：搬位置前后 ref 写得一模一样，之前拿不到、现在拿得到——变的不是 ref，是时机。setup 跑的时候页面还没长出来。');
-                            }
-                        });
+            if (lead) coachSay(lead);
+            coachSay('最关键的一点：`searchRef.value.focus()` 这行代码**一个字都没改**。');
+            coachSay('只是挪了个位置——从 setup 里，挪到了 onMounted 里。');
+            coachSay('setup 跑的时候元素还没出生，所以是 `null`。');
+            coachSay('等页面挂载完成、元素真正长出来了，Vue 才把它交到 `searchRef` 手里。');
+            coachSay('这时候再 `focus`，就灵了。');
+            coachSay('这个等页面挂载完成再执行的位置，有个名字，叫 **onMounted**。');
+            coachSay('它是 Vue 生命周期里的第一个钩子。');
+            coachSay('今天记住这一下就够了：**想操作页面元素，得等 onMounted 之后**。');
+            pushAsk('为什么 setup 里拿不到页面元素？',
+                ['因为页面还没渲染出来', '因为 ref 写错了'],
+                function (i) {
+                    if (i === 0) {
+                        finish();
+                    } else {
+                        resetCurrentAsk();
+                        coachReply('再想想：搬位置前后 ref 写得一模一样，之前拿不到、现在拿得到。');
+                        coachReply('变的不是 ref，是时机——setup 跑的时候页面还没长出来。');
+                    }
                 });
         }
 
         function finish() {
-            state.completed = true;
-            localStorage.setItem(guideDoneKey(state.sectionId), 'done');
-            if (window.track) window.track.action('guide_done', state.sectionId);
-            coachSay('导学完成！你已经亲手把一行代码从 setup 搬到了 onMounted，体会到「放的位置不对就不灵」。接下来去助学看看生命周期的完整规则。', { fast: true });
+            coachSay('导学完成！你已经亲手把一行代码从 setup 搬到了 onMounted。');
+            coachSay('也体会到「放的位置不对就不灵」。');
+            coachSay('接下来去助学看看生命周期的完整规则。');
+            queueFn(function () {
+                state.completed = true;
+                localStorage.setItem(guideDoneKey(state.sectionId), 'done');
+                if (window.track) window.track.action('guide_done', state.sectionId);
+            });
         }
 
         /* ---------- 学生自由提问（走大模型） ---------- */
@@ -497,7 +509,7 @@ createApp({
                 reply = '网络好像断了一下，你稍后再问一次。';
             }
             state.sending = false;
-            coachSay(reply, { origin: origin });
+            coachReply(reply);
         }
 
         function goQuiz() {
@@ -521,6 +533,7 @@ createApp({
             if (!state.student) return;
             localStorage.setItem('wb_last_pos', JSON.stringify({ section: state.sectionId, module: 'guide' }));
             startIntro();
+            playNext();
         }
 
         window.addEventListener('message', function (e) {
@@ -536,6 +549,7 @@ createApp({
             canWrite: canWrite,
             run: run,
             pick: pick,
+            playNext: playNext,
             resetCode: resetCode,
             ask: ask,
             goQuiz: goQuiz,

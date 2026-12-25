@@ -24,7 +24,7 @@
         </div>
         <nav class="nav-tabs" data-stage-nav></nav>
         <div class="right">
-            <a class="link-btn" href="/course.html">课程地图</a>
+            <a class="link-btn" href="/course.html">项目地图</a>
             <a class="link-btn" href="/teacher.html">教师入口</a>
             <span class="who" v-if="student">{{ student.name }}<small>{{ student.stuNo }}</small></span>
         </div>
@@ -66,6 +66,11 @@
                         </div>
                     </div>
                 </div>
+            </div>
+
+            <div class="play-bar">
+                <span class="play-hint">{{ pending > 0 ? '一句一句来：点「下一句」，小智往下说' : (completed ? '导学内容已全部看完' : '按右边提示动手做，做完小智接着说') }}</span>
+                <button class="play-btn" :disabled="!student || pending === 0" @click="playNext">下一句</button>
             </div>
 
             <div class="chat-input">
@@ -148,7 +153,7 @@
         <span class="done-tag">导学已完成</span>
         <button class="btn-primary" @click="goQuiz">去助学 · 技能学习</button>
         <button class="btn-ghost" @click="goTrain">去助训 · 动手闯关</button>
-        <button class="btn-ghost" @click="goCourse">返回课程地图</button>
+        <button class="btn-ghost" @click="goCourse">返回项目地图</button>
     </div>
 
     <div v-if="!student" class="gate-mask">
@@ -161,7 +166,7 @@
 </div>
 
 <script type="module" src="js/track.js"></script>
-<script type="module" src="js/guide-component.js"></script>
+<script type="module" src="js/guide-component.js?v=1"></script>
 <script type="module">
 window.PAGE_COACH = {
     key: 'guide-p4-1',

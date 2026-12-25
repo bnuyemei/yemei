@@ -136,12 +136,12 @@
         .study-chat { height: 420px; }
     }
 </style>
-  <script type="module" crossorigin src="/assets/quiz-D1KXZZf8.js"></script>
+  <script type="module" crossorigin src="/assets/quiz-BEzu-sIx.js"></script>
   <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-B5Qt9EMX.js">
   <link rel="modulepreload" crossorigin href="/assets/track-QNYwSziz.js">
   <link rel="modulepreload" crossorigin href="/assets/fab-drag-DYyxxy4e.js">
   <link rel="modulepreload" crossorigin href="/assets/stage-nav-DNmDumS5.js">
-  <link rel="stylesheet" crossorigin href="/assets/main-CUPSuz7N.css">
+  <link rel="stylesheet" crossorigin href="/assets/main-DXYhYYz-.css">
 </head>
 <body class="quiz-body">
 <div id="app" class="quiz-shell" v-cloak>
@@ -158,7 +158,7 @@
                 <div class="quiz-prog-bar"><i :style="{ width: (answeredCount / total * 100) + '%' }"></i></div>
                 <span class="quiz-prog-txt">{{ answeredCount }} / {{ total }}</span>
             </div>
-            <button class="link-btn" @click="goCourse">课程地图</button>
+            <button class="link-btn" @click="goCourse">项目地图</button>
             <span class="who" v-if="student">{{ student.name }}<small>{{ student.stuNo }}</small></span>
         </div>
     </header>
@@ -431,7 +431,7 @@
         <button class="btn-primary" @click="restart">再测一次</button>
         <button class="btn-primary" style="background:#C0504A;" @click="goWrong">去巩固题库 →</button>
         <button class="btn-ghost" v-if="sectionId === 'p3-1'" @click="goTrain">返回助训</button>
-        <button class="btn-ghost" @click="goCourse">返回课程地图</button>
+        <button class="btn-ghost" @click="goCourse">返回项目地图</button>
     </footer>
 </div>
 

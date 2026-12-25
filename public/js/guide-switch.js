@@ -180,6 +180,7 @@ createApp({
             previewHtml: '',
             completed: false,
             replaying: false,
+            pending: 0,
             seq: 0
         });
 
@@ -213,53 +214,38 @@ createApp({
             };
         };
 
-        let chain = Promise.resolve();
-
         function scrollBottom() {
             nextTick(function () {
                 if (chatBody.value) chatBody.value.scrollTop = chatBody.value.scrollHeight;
             });
         }
 
-        function typeText(text, opts) {
-            return new Promise(function (resolve) {
-                state.messages.push({ id: ++state.seq, role: 'coach', kind: 'text', shown: '', html: '' });
-                const m = state.messages[state.messages.length - 1];
-                const chars = Array.from(String(text));
-                let i = 0;
-                const stepSize = (opts && opts.fast) ? 4 : 2;
-                const delay = (opts && opts.fast) ? 16 : 22;
-                const timer = setInterval(function () {
-                    i += stepSize;
-                    m.shown = chars.slice(0, i).join('');
-                    scrollBottom();
-                    if (i >= chars.length) {
-                        clearInterval(timer);
-                        m.html = fmt(String(text));
-                        m.shown = '';
-                        scrollBottom();
-                        resolve();
-                    }
-                }, delay);
-            });
+        /* ==================== 逐句播放：小智的话先排队，学生点「下一句」才出一句 ==================== */
+        let queue = [];
+
+        function pushMsg(m) {
+            state.messages.push(m);
+            scrollBottom();
         }
 
         function coachSay(text, opts) {
             if (window.track) window.track.dialogue('guide', (opts && opts.origin) || 'preset', state.sectionId);
-            chain = chain.then(function () { return typeText(text, opts); });
-            return chain;
+            queue.push({ kind: 'text', text: String(text == null ? '' : text), stage: state.step });
+            state.pending = queue.length;
+            return Promise.resolve();
         }
 
-        /* 小智发一张效果图，跟打字台词串行，不抢话 */
+        /* 学生做完动作后的即时反馈：不排队，马上显示 */
+        function coachReply(text) {
+            if (window.track) window.track.dialogue('guide', 'feedback', state.sectionId);
+            pushMsg({ id: ++state.seq, role: 'coach', kind: 'text', html: fmt(String(text == null ? '' : text)) });
+        }
+
+        /* 小智发一张效果图，跟台词一起排队 */
         function showImage(src, caption) {
-            chain = chain.then(function () {
-                state.messages.push({
-                    id: ++state.seq, role: 'coach', kind: 'image',
-                    src: src, caption: caption ? fmt(caption) : ''
-                });
-                scrollBottom();
-            });
-            return chain;
+            queue.push({ kind: 'image', src: src, caption: caption || '', stage: state.step });
+            state.pending = queue.length;
+            return Promise.resolve();
         }
 
         function pushAsk(q, options, onPick) {
@@ -267,9 +253,34 @@ createApp({
                 id: ++state.seq, role: 'coach', kind: 'ask', q: q,
                 options: options, answered: false, picked: -1, _onPick: onPick
             };
-            state.messages.push(m);
-            scrollBottom();
+            queue.push({ kind: 'ask', msg: m, stage: state.step });
+            state.pending = queue.length;
             return m;
+        }
+
+        function queueFn(fn) {
+            queue.push({ kind: 'fn', fn: fn, stage: state.step });
+            state.pending = queue.length;
+            return Promise.resolve();
+        }
+
+        function playNext() {
+            if (!state.student) return;
+            const item = queue.shift();
+            state.pending = queue.length;
+            if (!item) return;
+            if (item.stage) state.step = item.stage;
+            if (item.kind === 'image') {
+                pushMsg({ id: ++state.seq, role: 'coach', kind: 'image', src: item.src, caption: item.caption ? fmt(item.caption) : '' });
+            } else if (item.kind === 'ask') {
+                state.messages.push(item.msg);
+                scrollBottom();
+            } else if (item.kind === 'fn') {
+                item.fn();
+                return;
+            } else {
+                pushMsg({ id: ++state.seq, role: 'coach', kind: 'text', html: fmt(item.text) });
+            }
         }
 
         function pick(m, i) {
@@ -283,32 +294,26 @@ createApp({
         function startIntro() {
             state.phase = 'intro';
             state.step = 1;
-            coachSay('同学你好，我是小智老师。今天不急着记新语法，先看一个页面，再用你已经会的东西把它做出来。')
-                .then(function () {
-                    return showImage('images/guide-waybill-info.png?v=1', '这是我们今天导学要做的案例：一个运单详情页。上面是运单号和状态，下面两个标签——基本信息、物流轨迹。');
-                })
-                .then(function () {
-                    return coachSay('先看「基本信息」这一屏：寄件人、收件人、网点、物品，一块内容占满下面的位置。');
-                })
-                .then(function () {
-                    return showImage('images/guide-waybill-track.png?v=1', '再看点过「物流轨迹」之后的样子：运单号还在、标签栏还在，只有下面这块位置换成了时间轴。');
-                })
-                .then(function () {
-                    return coachSay('难点就在这里：同一块位置，按你点的标签换成不同内容。两套内容不能一起挤在下面，也不能点完没反应。');
-                })
-                .then(function () {
-                    return coachSay('好消息是，这些你现在就会：`ref` 存当前选中谁、`@click` 接收点击、`v-if` / `v-else` 决定显示哪块。');
-                })
-                .then(function () {
-                    return coachSay('右边代码卡里，第一个标签按钮和第一块面板我已经写好了。剩下四个空照抄补齐：第二个按钮、第二块面板、`tab` 变量、`switchTab` 函数。');
-                })
-                .then(function () {
-                    return coachSay('填完点「运行预览」，我这边会自动点两个标签，检查是不是真的换过去了。');
-                })
-                .then(function () {
-                    state.phase = 'pain';
-                    state.step = 2;
-                });
+            coachSay('同学你好，我是小智老师。');
+            coachSay('今天不急着记新语法，先看一个页面。');
+            coachSay('再用你已经会的东西，把它做出来。');
+            showImage('images/guide-waybill-info.png?v=1', '今天要做的案例：一个运单详情页。');
+            coachSay('上面是运单号和状态，下面两个标签：基本信息、物流轨迹。');
+            coachSay('先看「基本信息」这一屏。');
+            coachSay('寄件人、收件人、网点、物品，一块内容占满下面的位置。');
+            showImage('images/guide-waybill-track.png?v=1', '再看点过「物流轨迹」之后的样子。');
+            coachSay('运单号还在，标签栏还在。');
+            coachSay('只有下面这块位置，换成了时间轴。');
+            coachSay('难点就在这里：同一块位置，按你点的标签换内容。');
+            coachSay('两套内容不能一起挤在下面，也不能点完没反应。');
+            coachSay('好消息是，这些你现在就会。');
+            coachSay('`ref` 存当前选中谁，`@click` 接点击，`v-if` / `v-else` 决定显示哪块。');
+            state.phase = 'pain';
+            state.step = 2;
+            coachSay('右边第一个标签按钮和第一块面板，我已经写好了。');
+            coachSay('剩下四个空照抄补齐：第二个按钮、第二块面板、`tab` 变量、`switchTab` 函数。');
+            coachSay('填完点「运行预览」。');
+            coachSay('我这边会自动点两个标签，看是不是真的换过去了。');
         }
 
         /* ---------- 幕2：学生填完运行，探针回传后分支反馈 ---------- */
@@ -316,50 +321,49 @@ createApp({
             if (state.phase !== 'pain') return;
             if (!d.ok) {
                 if (d.error === 'no-btn') {
-                    coachSay('预览里只找到 1 个标签按钮。检查第二个空：照抄第一个按钮那一行，把 `info` 换成 `track`，文字换成「物流轨迹」。');
+                    coachReply('预览里只找到 1 个标签按钮。检查第二个空：照抄第一个按钮那一行，`info` 换成 `track`，文字换成「物流轨迹」。');
                 } else {
-                    coachSay('运行出错了：' + esc(String(d.error)) + '。多半是 `tab` 或 `switchTab` 没补全，或者粘贴时引号、括号被截断了。');
+                    coachReply('运行出错了：' + esc(String(d.error)) + '。多半是 `tab` 或 `switchTab` 没补全，或者引号、括号被截断了。');
                 }
                 return;
             }
             const first = d.first || {};
             if (!first.info && !first.track) {
-                coachSay('预览里没有渲染出内容。检查 `tab` 和 `switchTab` 是不是写完整了，`ref` 前面有没有漏掉 `const`。');
+                coachReply('预览里没有渲染出内容。检查 `tab` 和 `switchTab` 是不是写完整了，`ref` 前面有没有漏掉 `const`。');
                 return;
             }
             if (first.info && first.track) {
-                coachSay('刚打开预览，两块内容就一起显示在下面了。第二块面板要用 `v-else`，不是 `v-if`。');
+                coachReply('刚打开预览，两块内容就一起显示在下面了。第二块面板要用 `v-else`，不是 `v-if`。');
                 return;
             }
             if (first.track) {
-                coachSay('刚打开预览就显示了物流轨迹。检查第一块面板上的 `v-if="tab === \'info\'"`，以及 `tab` 的初始值是不是 `info`。');
+                coachReply('刚打开预览就显示了物流轨迹。检查第一块面板上的 `v-if="tab === \'info\'"`，以及 `tab` 的初始值是不是 `info`。');
                 return;
             }
             const at = d.afterTrack || {};
             if (at.info && at.track) {
-                coachSay('点了标签，结果两块内容同时挤在下面了。第二块面板要用 `v-else`，不是 `v-if`。');
+                coachReply('点了标签，两块内容同时挤在下面了。第二块面板要用 `v-else`，不是 `v-if`。');
                 return;
             }
             if (!at.info && !at.track) {
-                coachSay('点了「物流轨迹」，下面两块都不见了。`v-else` 要紧跟在 `v-if` 的后面，中间不能夹别的东西。');
+                coachReply('点了「物流轨迹」，下面两块都不见了。`v-else` 要紧跟在 `v-if` 后面，中间不能夹别的东西。');
                 return;
             }
             if (at.info) {
-                coachSay('点了「物流轨迹」，下面还停在基本信息——`tab` 没被改掉。检查按钮上的 `@click`，以及 `switchTab` 里有没有 `tab.value = t`。');
+                coachReply('点了「物流轨迹」，下面还停在基本信息——`tab` 没被改掉。检查按钮上的 `@click`，以及 `switchTab` 里有没有 `tab.value = t`。');
                 return;
             }
             const back = d.afterInfo || {};
             if (!back.info) {
-                coachSay('切到轨迹后，再点「基本信息」没能切回去。检查 `tab` 在 `switchTab` 里是怎么赋值的。');
+                coachReply('切到轨迹后，再点「基本信息」没能切回去。检查 `tab` 在 `switchTab` 里是怎么赋值的。');
                 return;
             }
             state.phase = 'reflect';
             state.step = 3;
-            coachSay('跑通了：一开始是基本信息，点「物流轨迹」换成时间轴，再点回去又变回基本信息。你写的这套切换已经能用了。')
-                .then(function () {
-                    return coachSay('不过你注意到没有：这两块内容是你照着第一块、又补了一遍写出来的。');
-                })
-                .then(startReflect);
+            coachReply('跑通了：一开始是基本信息，点「物流轨迹」换成时间轴，再点回去又变回基本信息。');
+            coachSay('你写的这套切换已经能用了。');
+            coachSay('不过你注意到没有：这两块内容是你照着第一块、又补了一遍写出来的。');
+            startReflect();
         }
 
         /* ---------- 幕3：反思扩展成本 ---------- */
@@ -368,19 +372,22 @@ createApp({
                 ['只加一个标签按钮', '按钮 + 新组件 + 面板里的组件标签和条件，三处都要加', '什么都不用动，它会自己出现'],
                 function (i) {
                     if (i === 1) {
-                        coachSay('对，至少三处：标签栏要多一个按钮；`<div class="panel">` 里要多一对组件标签，还要多一个 `v-else-if` 条件；另外这个新组件本身也得先定义、注册。')
-                            .then(function () {
-                                return coachSay('两个标签还行，标签一多，`<div class="panel">` 这块放组件的位置里，就会挤着一长串「谁该显示、谁该藏起来」的判断，加一个标签就要改一圈。');
-                            })
-                            .then(startConcept);
+                        coachReply('对，至少三处。');
+                        coachSay('标签栏要多一个按钮。');
+                        coachSay('`<div class="panel">` 里要多一对组件标签，还要多一个 `v-else-if` 条件。');
+                        coachSay('另外这个新组件本身，也得先定义、注册。');
+                        coachSay('两个标签还行，标签一多就热闹了。');
+                        coachSay('`<div class="panel">` 里会挤着一长串「谁该显示、谁该藏起来」的判断。');
+                        coachSay('加一个标签，就要改一圈。');
+                        startConcept();
                         return;
                     }
                     askMsg.answered = false;
                     askMsg.picked = -1;
                     if (i === 0) {
-                        coachSay('只加按钮的话，点它下面换什么？现在 `<div class="panel">` 里只有你写好的两对组件标签和两个条件，第三对还没有。');
+                        coachReply('只加按钮的话，点它下面换什么？现在 `<div class="panel">` 里只有写好的两对组件标签和两个条件，第三对还没有。');
                     } else {
-                        coachSay('你刚才是照着第一块把第二块补出来的：组件定义、面板里的组件标签、显示条件都补了一遍。第三块同样不会自己长出来，再看看要准备什么。');
+                        coachReply('你刚才是照着第一块补出第二块的：组件定义、组件标签、显示条件都补了一遍。第三块同样不会自己长出来。');
                     }
                 });
         }
@@ -389,16 +396,22 @@ createApp({
         function startConcept() {
             state.phase = 'concept';
             state.step = 4;
-            coachSay('换个思路：下面 `<div class="panel">` 这块放组件的位置固定不动，只用一个变量记住「现在选的是谁」，选中谁就把谁放进来，不再需要把三个组件标签和条件判断都放进去。这就是组件切换。')
-                .then(finish);
+            coachSay('换个思路：`<div class="panel">` 这块位置固定不动。');
+            coachSay('只用一个变量记住「现在选的是谁」，选中谁就把谁放进来。');
+            coachSay('不用再把三个组件标签和条件判断都塞进去。');
+            coachSay('这就是组件切换。');
+            finish();
         }
 
         function finish() {
-            state.completed = true;
-            state.replaying = false;
-            localStorage.setItem(guideDoneKey(state.sectionId), 'done');
-            if (window.track) window.track.action('guide_done', state.sectionId);
-            coachSay('导学完成！组件切换是什么、为什么好用，你现在心里有数了。', { fast: true });
+            coachSay('导学完成！组件切换是什么、为什么好用，你现在心里有数了。');
+            coachSay('接下来去「助学 · 技能学习」，小智会一行一行写给你看。');
+            queueFn(function () {
+                state.completed = true;
+                state.replaying = false;
+                localStorage.setItem(guideDoneKey(state.sectionId), 'done');
+                if (window.track) window.track.action('guide_done', state.sectionId);
+            });
         }
 
         /* ---------- 学生自由提问 ---------- */
@@ -428,7 +441,7 @@ createApp({
                 reply = '网络好像断了一下，你稍后再问一次。';
             }
             state.sending = false;
-            coachSay(reply, { origin: origin });
+            coachReply(reply);
         }
 
         function resetHoles() {
@@ -441,7 +454,7 @@ createApp({
             if (window.track) window.track.action('run_preview', state.sectionId);
             const empty = state.painHoles.some(function (h) { return !String(h || '').trim(); });
             if (empty) {
-                coachSay('还有空没填：第二个标签按钮、第二块面板、`tab` 变量、`switchTab` 函数，四个都要写。');
+                coachReply('还有空没填：第二个标签按钮、第二块面板、`tab` 变量、`switchTab` 函数，四个都要写。');
                 return;
             }
             state.previewHtml = buildPreview(state.painHoles);
@@ -465,10 +478,13 @@ createApp({
                 state.phase = 'pain';
                 state.step = 2;
                 history.replaceState(null, '', location.pathname + '?section=' + state.sectionId);
-                coachSay('好，我们重新来一遍。右边代码卡第一块已给出，把四个空照抄补齐，再点「运行预览」。');
+                coachSay('好，我们重新来一遍。');
+                coachSay('右边代码卡第一块已给出，把四个空照抄补齐，再点「运行预览」。');
+                playNext();
                 return;
             }
             startIntro();
+            playNext();
         }
 
         window.addEventListener('message', function (e) {
@@ -486,6 +502,7 @@ createApp({
             workTip: workTip,
             run: run,
             pick: pick,
+            playNext: playNext,
             ask: ask,
             resetHoles: resetHoles,
             goCourse: goCourse,

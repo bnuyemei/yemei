@@ -51,7 +51,7 @@
         </div>
         <nav class="nav-tabs" data-stage-nav></nav>
         <div class="right">
-            <a class="link-btn" href="/course.html">课程地图</a>
+            <a class="link-btn" href="/course.html">项目地图</a>
             <a class="link-btn" href="/teacher.html">教师入口</a>
             <span class="who" v-if="student">{{ student.name }}<small>{{ student.stuNo }}</small></span>
         </div>
@@ -100,6 +100,11 @@
                         </div>
                     </div>
                 </div>
+            </div>
+
+            <div class="play-bar">
+                <span class="play-hint">{{ pending > 0 ? '一句一句来：点「下一句」，小智往下说' : (completed ? '导学内容已全部看完' : '按右边提示动手做，做完小智接着说') }}</span>
+                <button class="play-btn" :disabled="!student || pending === 0" @click="playNext">下一句</button>
             </div>
 
             <div class="chat-input">
@@ -198,7 +203,7 @@
     <div class="guide-foot" v-if="completed">
         <span class="done-tag">导学已完成</span>
         <button class="btn-primary" @click="goQuiz">去助学 · 知识测评</button>
-        <button class="btn-ghost" @click="goCourse">返回课程地图</button>
+        <button class="btn-ghost" @click="goCourse">返回项目地图</button>
     </div>
 
     <div v-if="!student" class="gate-mask">
@@ -211,7 +216,7 @@
 </div>
 
 <script type="module" src="js/track.js"></script>
-<script type="module" src="js/guide-lifecycle.js"></script>
+<script type="module" src="js/guide-lifecycle.js?v=2"></script>
 <script type="module">
 /* 小智悬浮球：页面级导引 + 自由提问 */
 window.PAGE_COACH = {
@@ -232,7 +237,7 @@ window.PAGE_COACH = {
         { q: '为什么光标能自动就位？', a: '页面加载完（组件挂载）后，在 onMounted 里调用输入框的 focus() 方法。DOM 刚渲染完就去聚焦，用户打开页面就能直接打字，不用先点一下输入框。' },
         { q: '代码填空填不出来怎么办？', a: '聊天里小智会先讲再让你填，空里都是刚出现过的写法。卡住就把疑问打字发给下方的对话框，小智换个方式讲给你听。' },
         { q: '「执行记录」是什么？', a: '运行代码后，这一区会按顺序打印每个生命周期函数执行的时机，帮你看清 Vue 组件"先做什么后做什么"，这是本案例最重要的观察窗口。' },
-        { q: '做完导学去哪？', a: '点「去做测评」进助学知识测评，或回课程地图进入「助训」编码闯关。导学完成状态会记录在课程地图的任务卡上。' }
+        { q: '做完导学去哪？', a: '点「去做测评」进助学知识测评，或回项目地图进入「助训」编码闯关。导学完成状态会记录在项目地图的任务卡上。' }
     ]
 };
 </script>

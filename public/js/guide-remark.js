@@ -207,6 +207,7 @@ createApp({
             previewHtml: '',
             completed: false,
             replaying: false,
+            pending: 0,
             seq: 0
         });
 
@@ -240,52 +241,37 @@ createApp({
             };
         };
 
-        let chain = Promise.resolve();
-
         function scrollBottom() {
             nextTick(function () {
                 if (chatBody.value) chatBody.value.scrollTop = chatBody.value.scrollHeight;
             });
         }
 
-        function typeText(text, opts) {
-            return new Promise(function (resolve) {
-                state.messages.push({ id: ++state.seq, role: 'coach', kind: 'text', shown: '', html: '' });
-                const m = state.messages[state.messages.length - 1];
-                const chars = Array.from(String(text));
-                let i = 0;
-                const stepSize = (opts && opts.fast) ? 4 : 2;
-                const delay = (opts && opts.fast) ? 16 : 22;
-                const timer = setInterval(function () {
-                    i += stepSize;
-                    m.shown = chars.slice(0, i).join('');
-                    scrollBottom();
-                    if (i >= chars.length) {
-                        clearInterval(timer);
-                        m.html = fmt(String(text));
-                        m.shown = '';
-                        scrollBottom();
-                        resolve();
-                    }
-                }, delay);
-            });
+        /* ==================== 逐句播放：小智的话先排队，学生点「下一句」才出一句 ==================== */
+        let queue = [];
+
+        function pushMsg(m) {
+            state.messages.push(m);
+            scrollBottom();
         }
 
         function coachSay(text, opts) {
             if (window.track) window.track.dialogue('guide', (opts && opts.origin) || 'preset', state.sectionId);
-            chain = chain.then(function () { return typeText(text, opts); });
-            return chain;
+            queue.push({ kind: 'text', text: String(text == null ? '' : text), stage: state.step });
+            state.pending = queue.length;
+            return Promise.resolve();
+        }
+
+        /* 学生做完动作后的即时反馈：不排队，马上显示 */
+        function coachReply(text) {
+            if (window.track) window.track.dialogue('guide', 'feedback', state.sectionId);
+            pushMsg({ id: ++state.seq, role: 'coach', kind: 'text', html: fmt(String(text == null ? '' : text)) });
         }
 
         function showImage(src, caption) {
-            chain = chain.then(function () {
-                state.messages.push({
-                    id: ++state.seq, role: 'coach', kind: 'image',
-                    src: src, caption: caption ? fmt(caption) : ''
-                });
-                scrollBottom();
-            });
-            return chain;
+            queue.push({ kind: 'image', src: src, caption: caption || '', stage: state.step });
+            state.pending = queue.length;
+            return Promise.resolve();
         }
 
         function pushAsk(q, options, onPick) {
@@ -293,9 +279,35 @@ createApp({
                 id: ++state.seq, role: 'coach', kind: 'ask', q: q,
                 options: options, answered: false, picked: -1, _onPick: onPick
             };
-            state.messages.push(m);
-            scrollBottom();
+            queue.push({ kind: 'ask', msg: m, stage: state.step });
+            state.pending = queue.length;
             return m;
+        }
+
+        function queueFn(fn) {
+            queue.push({ kind: 'fn', fn: fn, stage: state.step });
+            state.pending = queue.length;
+            return Promise.resolve();
+        }
+
+        function playNext() {
+            if (!state.student) return;
+            const item = queue.shift();
+            state.pending = queue.length;
+            if (!item) return;
+            if (item.stage) state.step = item.stage;
+            if (item.kind === 'image') {
+                pushMsg({ id: ++state.seq, role: 'coach', kind: 'image', src: item.src, caption: item.caption ? fmt(item.caption) : '' });
+            } else if (item.kind === 'ask') {
+                state.messages.push(item.msg);
+                if ('currentAsk' in state) state.currentAsk = item.msg;
+                scrollBottom();
+            } else if (item.kind === 'fn') {
+                item.fn();
+                return;
+            } else {
+                pushMsg({ id: ++state.seq, role: 'coach', kind: 'text', html: fmt(item.text) });
+            }
         }
 
         function pick(m, i) {
@@ -316,22 +328,21 @@ createApp({
             state.discovered = false;
             state.completed = false;
             state.previewHtml = buildPreview('', '');
-            coachSay('同学你好，我是小智老师。今天我们看寄件单上的「面单备注」：面单要打印备注，输入框在另一个备注栏里。')
-                .then(function () {
-                    return showImage('images/guide-remark-before.svg?v=3', '页面分两层：上方「面单备注」预览属于父组件；下方带输入框的备注栏是子组件；旁边的「套用：放快递柜」按钮改的是父组件的 remark。');
-                })
-                .then(function () {
-                    return coachSay('换句话说：上面这一层就是**父组件**，它持有 `remark`；输入框是**子组件**，只拿到父组件递下来的 `text`。');
-                })
-                .then(function () {
-                    return coachSay('在输入框里打字时，子组件要把新值报给父组件，面单预览才会变——这一步上一节学过：子组件用 `emit` 发事件，父组件用 `@事件名` 接住。');
-                })
-                .then(function () {
-                    return coachSay('右边代码卡留了两处空：空①子组件输入时把新值发出去；空②父组件收到后把 `remark` 改成新值。先自己写，空①没思路就从下面候选里挑一个。');
-                })
-                .then(function () {
-                    return coachSay('补完点「提交并运行」，然后在预览的输入框里打几个字，看面单预览会不会跟着变。');
-                });
+            coachSay('同学你好，我是小智老师。');
+            coachSay('今天我们看寄件单上的**面单备注**。');
+            coachSay('面单上要打印备注，可输入框在另一个「备注栏」组件里。');
+            showImage('images/guide-remark-before.svg?v=3', '页面分两层：上方「面单备注」预览属于父组件；下方带输入框的备注栏是子组件；旁边的「套用：放快递柜」按钮改的是父组件的 remark。');
+            coachSay('上面这一层就是**父组件**，`remark` 攥在它手里。');
+            coachSay('下面的输入框是**子组件**，只拿到父组件递下来的 `text`。');
+            coachSay('在输入框里打字时，子组件要把新值报给父组件，面单预览才会变。');
+            coachSay('这一步上一节学过：子组件用 `emit` 把新值发出去。');
+            coachSay('父组件用 `@事件名` 接住。');
+            coachSay('右边代码卡留了两处空。');
+            coachSay('空①：子组件输入时，把新值发出去。');
+            coachSay('空②：父组件收到后，把 `remark` 改成新值。');
+            coachSay('先自己写；空①没思路，就从下面候选里挑一个。');
+            coachSay('补完点「提交并运行」。');
+            coachSay('然后在预览的输入框里打几个字，看面单预览会不会跟着变。');
         }
 
         /* ---------- 候选：点一下填进空① ---------- */
@@ -348,26 +359,25 @@ createApp({
         /* ---------- 运行预览 ---------- */
         function runCode() {
             if (!canRun.value) {
-                coachSay('空①和空②都写上再运行：空①把输入值报给父组件，空②把 remark 改成收到的值。');
+                coachReply('空①和空②都写上，再点运行。');
+                coachReply('空①把输入值报给父组件，空②把 `remark` 改成收到的值。');
                 return;
             }
             state.ran = true;
             state.praised = false;
             state.previewHtml = buildPreview(state.holes[0], state.holes[1]);
-            coachSay('运行好了。现在到预览的输入框里打几个字，看面单备注有没有跟着变。');
+            coachReply('运行好了，预览已经跑起来。');
+            coachReply('现在到预览的输入框里打几个字，看面单备注会不会跟着变。');
         }
 
         /* ---------- 撞墙：先别下结论，交给学生归因 ---------- */
-        function hitWall(reason) {
+        function hitWall(lines) {
             if (state.discovered) return;
             state.discovered = true;
-            coachSay(reason)
-                .then(function () {
-                    return coachSay('先别急着改写法。你想想：为什么面单预览变了，输入框却没变？');
-                })
-                .then(function () {
-                    pushAttribution();
-                });
+            const list = Array.isArray(lines) ? lines : [lines];
+            list.forEach(function (t) { coachReply(t); });
+            coachSay('先别急着改写法。你想想：为什么面单预览变了，输入框却没变？');
+            pushAttribution();
         }
 
         function pushAttribution() {
@@ -377,18 +387,19 @@ createApp({
                 '父组件的 remark 不能改'
             ], function (i) {
                 if (i === 1) {
-                    coachSay('对，缺的是「父→子」这一半：打字时子组件把新值报给父组件（子→父）已经通了；但父组件自己改了 remark 后，子组件的输入框没有跟着传下来的值刷新。')
-                        .then(function () {
-                            return coachSay('父组件把值传下来给子组件显示（父→子），子组件改值时再把新值报回去（子→父）——两条线都接上，才叫**双向同步**。');
-                        })
-                        .then(function () {
-                            return coachSay('点对话里的「下一步」，我们把这两条线说清楚。');
-                        })
-                        .then(pushNext);
+                    coachReply('对，缺的就是「父→子」这一半。');
+                    coachSay('打字时，子组件把新值报给父组件——这条「子→父」已经通了。');
+                    coachSay('可父组件自己改了 `remark` 之后，子组件的输入框没跟着传下来的值刷新。');
+                    coachSay('父组件把值传下来给子组件显示，这是**父→子**。');
+                    coachSay('子组件改值时再把新值报回去，这是**子→父**。');
+                    coachSay('两条线都接上，才叫**双向同步**。');
+                    coachSay('点下面「下一步」，我们把这两条线说清楚。');
+                    queueFn(function () { pushNext(); });
                 } else {
                     m.answered = false;
                     m.picked = -1;
-                    coachSay('再想想：按钮确实改了父组件的 remark（面单预览都变了），那为什么输入框没跟着变？输入框里的值平时是从哪里来的？');
+                    coachReply('再想想：按钮确实改了父组件的 `remark`，面单预览都变了。');
+                    coachReply('那输入框里的值，平时是从哪里来的？');
                 }
             });
         }
@@ -397,7 +408,7 @@ createApp({
         function onDemoResult(d) {
             if (state.stage !== 1) return;
             if (!state.ran) {
-                coachSay('先补完两处空，点「提交并运行」，再在预览里操作。');
+                coachReply('先补完两处空，点「提交并运行」，再在预览里操作。');
                 return;
             }
             if (state.discovered) return;
@@ -410,9 +421,12 @@ createApp({
             if (errors.length) {
                 const msg = String(errors[0] || '');
                 if (preview.indexOf(inputValue) !== -1 && inputValue) {
-                    coachSay('有一行报错了：' + msg + '。不过面单预览已经跟着输入变成「' + inputValue + '」了，说明子→父那条线是通的。先检查报错来自哪一处空。');
+                    coachReply('有一行报错了：' + msg + '。');
+                    coachReply('不过面单预览已经跟着输入变成「' + inputValue + '」了，说明子→父那条线是通的。');
+                    coachReply('先检查报错来自哪一处空。');
                 } else {
-                    coachSay('运行报错了：' + msg + '。检查空①和空②有没有写完整，括号、引号有没有配对，`.value` 有没有漏。');
+                    coachReply('运行报错了：' + msg + '。');
+                    coachReply('检查空①和空②有没有写完整，括号、引号有没有配对，`.value` 有没有漏。');
                 }
                 return;
             }
@@ -421,17 +435,17 @@ createApp({
                 if (inputValue && preview.indexOf(inputValue) !== -1) {
                     if (!state.praised) {
                         state.praised = true;
-                        coachSay('你在输入框里打了「' + inputValue + '」，面单预览也跟着变成「' + inputValue + '」——子组件→父组件这条线通了。')
-                            .then(function () {
-                                return coachSay('但先别急着说完成：现在点一下预览里的「套用：放快递柜」按钮，看看输入框会不会跟着变。');
-                            });
+                        coachReply('你在输入框里打了「' + inputValue + '」，面单预览也跟着变成「' + inputValue + '」。');
+                        coachSay('子组件→父组件这条线，通了。');
+                        coachSay('但先别急着说完成：点一下预览里的「套用：放快递柜」按钮，看输入框会不会跟着变。');
                         if (window.PageCoach && window.PageCoach.nudge) {
                             window.PageCoach.nudge('点预览里的「套用：放快递柜」，注意输入框有没有跟着变。');
                         }
                     }
                     return;
                 }
-                coachSay('打字了，面单预览却还是「' + (preview.replace('面单备注：', '') || '空') + '」：检查空①是不是把新值通过 change 事件发出去了、空②有没有把收到的值写回 remark。');
+                coachReply('打字了，面单预览却还是「' + (preview.replace('面单备注：', '') || '空') + '」。');
+                coachReply('检查空①有没有把新值通过 change 事件发出去、空②有没有把收到的值写回 `remark`。');
                 return;
             }
 
@@ -442,14 +456,22 @@ createApp({
                 const previewChanged = preview.indexOf(quickValue) !== -1;
                 const inputSynced = inputValue === quickValue;
                 if (previewChanged && inputSynced) {
-                    hitWall('面单预览和输入框都变成「' + quickValue + '」了——你已经把子→父和父→子两头都接上了。');
+                    hitWall([
+                        '面单预览和输入框都变成「' + quickValue + '」了。',
+                        '子→父、父→子，两头都被你接上了。'
+                    ]);
                     return;
                 }
                 if (previewChanged && !inputSynced) {
-                    hitWall('面单预览变成「' + quickValue + '」了，可输入框里还是「' + (inputValue || '空') + '」。父组件把 remark 改了，子组件的输入框却没跟着变——你只接通了「子→父」这一半，还差「父→子」这一半。');
+                    hitWall([
+                        '面单预览变成「' + quickValue + '」了，可输入框里还是「' + (inputValue || '空') + '」。',
+                        '父组件把 `remark` 改了，子组件的输入框却没跟着变。',
+                        '你只接通了「子→父」这一半，还差「父→子」这一半。'
+                    ]);
                     return;
                 }
-                coachSay('按钮点了，面单预览却还是「' + (preview.replace('面单备注：', '') || '空') + '」：先把空①、空②写对，让在输入框打字时面单预览能同步，再来点这个按钮。');
+                coachReply('按钮点了，面单预览却还是「' + (preview.replace('面单备注：', '') || '空') + '」。');
+                coachReply('先把空①、空②写对，让在输入框打字时面单预览能同步，再来点这个按钮。');
             }
         }
 
@@ -457,30 +479,35 @@ createApp({
             if (state.stage !== 1 || state.discovered) return;
             const msg = esc(String(d.error));
             if (msg.indexOf('没有渲染') >= 0) {
-                hitWall('预览白屏了。先看看空①和空②里的代码有没有写坏（括号、引号、分号）。');
+                hitWall([
+                    '预览白屏了。',
+                    '先看看空①和空②里的代码有没有写坏：括号、引号、分号。'
+                ]);
                 return;
             }
-            hitWall('运行报错了：' + msg + '。检查空①、空②的写法，`.value` 有没有漏。');
+            hitWall([
+                '运行报错了：' + msg + '。',
+                '检查空①、空②的写法，`.value` 有没有漏。'
+            ]);
         }
 
         /* ---------- 幕2：把双向同步说清楚 ---------- */
         function startStage2() {
             state.stage = 2;
             state.step = 2;
-            showImage('images/guide-remark-after.svg?v=3', '双向同步好的效果：点「套用：放快递柜」，面单预览和输入框同时变成「放快递柜」。')
-                .then(function () {
-                    return coachSay('再看一眼数据流：父组件持有 `remark`。往下传给子组件，子组件用它来显示（父→子）；子组件里改了值，再用事件把新值报回父组件（子→父）。');
-                })
-                .then(function () {
-                    return coachSay('只写一头都不算双向同步：只写子→父，打字能更新预览，但父组件改值时输入框不会变；只写父→子，输入框能显示旧值，但打字改不了父组件的数据。');
-                })
-                .then(function () {
-                    return coachSay('所以真正要接的是两条线：父传子的值 + 子报父的事件。Vue 给这种「两头都接上」准备了更省事的简写，下一节助学揭晓。');
-                })
-                .then(function () {
-                    return coachSay('一句话：一个值、两条线；两头都接上，才算双向同步。具体怎么写，下一节助学见。');
-                })
-                .then(finish);
+            showImage('images/guide-remark-after.svg?v=3', '双向同步好的效果：点「套用：放快递柜」，面单预览和输入框同时变成「放快递柜」。');
+            coachSay('再看一眼数据流。');
+            coachSay('父组件持有 `remark`，往下递给子组件显示——这是**父→子**。');
+            coachSay('子组件改了值，再用事件把新值报回父组件——这是**子→父**。');
+            coachSay('只写一头都不算双向同步。');
+            coachSay('只写子→父：打字能更新预览，可父组件改值时输入框不会变。');
+            coachSay('只写父→子：输入框能显示旧值，可打字改不了父组件的数据。');
+            coachSay('所以要接的是两条线：父传子的值 + 子报父的事件。');
+            coachSay('Vue 给这种「两头都接上」准备了更省事的简写。');
+            coachSay('怎么写，下一节助学揭晓。');
+            coachSay('一句话：一个值、两条线。');
+            coachSay('两头都接上，才算**双向同步**。');
+            finish();
         }
 
         /* ---------- 下一步 ---------- */
@@ -496,11 +523,14 @@ createApp({
         }
 
         function finish() {
-            state.completed = true;
-            state.replaying = false;
-            localStorage.setItem(guideDoneKey(state.sectionId), 'done');
-            if (window.track) window.track.action('guide_done', state.sectionId);
-            coachSay('导学完成！你亲手证明了：只接通一头，是同步不起来的；父传子的值 + 子报父的事件，两条线都接上才叫双向同步。具体写法，下一节见。', { fast: true });
+            coachSay('导学完成！你亲手试出了：只接通一头，是同步不起来的。');
+            coachSay('两条线都接上，才叫**双向同步**。具体写法，下一节助学见。');
+            queueFn(function () {
+                state.completed = true;
+                state.replaying = false;
+                localStorage.setItem(guideDoneKey(state.sectionId), 'done');
+                if (window.track) window.track.action('guide_done', state.sectionId);
+            });
         }
 
         /* ---------- 学生自由提问 ---------- */
@@ -531,7 +561,7 @@ createApp({
                 reply = '网络好像断了一下，你稍后再问一次。';
             }
             state.sending = false;
-            coachSay(reply, { origin: origin });
+            coachReply(reply);
         }
 
         function goCourse() { location.href = 'course.html'; }
@@ -549,6 +579,7 @@ createApp({
                 history.replaceState(null, '', location.pathname + '?section=' + state.sectionId);
             }
             startStage1();
+            playNext();
         }
 
         window.addEventListener('message', function (e) {
@@ -568,6 +599,7 @@ createApp({
             clearPick: clearPick,
             runCode: runCode,
             pick: pick,
+            playNext: playNext,
             next: next,
             ask: ask,
             goCourse: goCourse,

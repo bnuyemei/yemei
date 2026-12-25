@@ -17,7 +17,7 @@
         </div>
         <nav class="nav-tabs" data-stage-nav></nav>
         <div class="right">
-            <button class="link-btn" @click="goCourse">课程地图</button>
+            <button class="link-btn" @click="goCourse">项目地图</button>
             <span class="who" v-if="student">{{ student.name }}<small>{{ student.stuNo }}</small></span>
         </div>
     </header>
@@ -250,7 +250,7 @@ window.PAGE_COACH = {
         { q: '故事是编出来的吗？', a: '不是。真实故事来自可回查的官方报道，报道标题和链接就挂在故事里；情境故事是在真实事件的基础上换到你能代入的人身上，帮你思考「换成我会怎么选」。' },
         { q: '客观题怎么算分？', a: '3 道客观题每题 15 分，选错得 0 分。提交后能看到正确答案和每题的解析，重点看解析里为什么另一个选项不对。' },
         { q: '主观题怎么评分？', a: '主观题先由 AI 初评，教师可以修改最终分数，总分会自动重算。写答案时尽量落到具体做法，比如「下次我会先算再下单」，只写口号容易丢分。' },
-        { q: '做完去哪看成绩？', a: '提交后本页结果区会显示总分和逐题点评；完整成绩可以回到课程地图，点右上角「我的成绩」查看思政测评记录。' }
+        { q: '做完去哪看成绩？', a: '提交后本页结果区会显示总分和逐题点评；完整成绩可以回到项目地图，点右上角「我的成绩」查看思政测评记录。' }
     ]
 };
 </script>

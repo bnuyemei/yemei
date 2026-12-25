@@ -141,6 +141,7 @@ createApp({
             previewHtml: '',
             completed: false,
             replaying: false,
+            pending: 0,
             seq: 0
         });
 
@@ -159,48 +160,34 @@ createApp({
             };
         };
 
-        let chain = Promise.resolve();
-
         function scrollBottom() {
             nextTick(function () {
                 if (chatBody.value) chatBody.value.scrollTop = chatBody.value.scrollHeight;
             });
         }
 
-        /* 教练逐字打字，所有台词串行输出，避免抢话 */
-        function typeText(text, opts) {
-            return new Promise(function (resolve) {
-                state.messages.push({ id: ++state.seq, role: 'coach', kind: 'text', shown: '', html: '' });
-                const m = state.messages[state.messages.length - 1];
-                const chars = Array.from(String(text));
-                let i = 0;
-                const stepSize = (opts && opts.fast) ? 4 : 2;
-                const delay = (opts && opts.fast) ? 16 : 22;
-                const timer = setInterval(function () {
-                    i += stepSize;
-                    m.shown = chars.slice(0, i).join('');
-                    scrollBottom();
-                    if (i >= chars.length) {
-                        clearInterval(timer);
-                        m.html = fmt(String(text));
-                        m.shown = '';
-                        scrollBottom();
-                        resolve();
-                    }
-                }, delay);
-            });
-        }
+        /* ==================== 逐句播放：小智的话先排队，学生点「下一句」才出一句 ==================== */
+        let queue = [];
 
         function coachSay(text, opts) {
             // 埋点：小智每说一个气泡记 1 次对话；提问回复由 ask 传入真实 origin
             if (window.track) window.track.dialogue('guide', (opts && opts.origin) || 'preset', state.sectionId);
-            chain = chain.then(function () { return typeText(text, opts); });
-            return chain;
+            queue.push({ kind: 'text', text: String(text == null ? '' : text), stage: state.step });
+            state.pending = queue.length;
+            return Promise.resolve();
+        }
+
+        /* 学生做完动作后的即时反馈：不排队，马上显示 */
+        function coachReply(text) {
+            if (window.track) window.track.dialogue('guide', 'feedback', state.sectionId);
+            state.messages.push({ id: ++state.seq, role: 'coach', kind: 'text', html: fmt(String(text == null ? '' : text)) });
+            scrollBottom();
         }
 
         function showImage() {
-            state.messages.push({ id: ++state.seq, role: 'coach', kind: 'image' });
-            scrollBottom();
+            queue.push({ kind: 'image', stage: state.step });
+            state.pending = queue.length;
+            return Promise.resolve();
         }
 
         function pushAsk(q, options, onPick) {
@@ -208,9 +195,34 @@ createApp({
                 id: ++state.seq, role: 'coach', kind: 'ask', q: q,
                 options: options, answered: false, picked: -1, _onPick: onPick
             };
-            state.messages.push(m);
-            scrollBottom();
+            queue.push({ kind: 'ask', msg: m, stage: state.step });
+            state.pending = queue.length;
             return m;
+        }
+
+        function queueFn(fn) {
+            queue.push({ kind: 'fn', fn: fn, stage: state.step });
+            state.pending = queue.length;
+            return Promise.resolve();
+        }
+
+        function playNext() {
+            if (!state.student) return;
+            const item = queue.shift();
+            state.pending = queue.length;
+            if (!item) return;
+            if (item.stage) state.step = item.stage;
+            if (item.kind === 'image') {
+                state.messages.push({ id: ++state.seq, role: 'coach', kind: 'image' });
+            } else if (item.kind === 'ask') {
+                state.messages.push(item.msg);
+            } else if (item.kind === 'fn') {
+                item.fn();
+                return;
+            } else {
+                state.messages.push({ id: ++state.seq, role: 'coach', kind: 'text', html: fmt(item.text) });
+            }
+            scrollBottom();
         }
 
         function pick(m, i) {
@@ -224,18 +236,16 @@ createApp({
         function startIntro() {
             state.phase = 'intro';
             state.step = 1;
-            coachSay('同学你好，我是小智老师。今天这一节不学新语法，只用你已经会的响应式数据 + 插值表达式，把一个小案例先做出来。')
-                .then(function () { showImage(); return wait(500); })
-                .then(function () {
-                    return coachSay('这就是今天的案例：买苹果。单价 3.5 元一斤，买 2 斤，运费固定 6 元。页面上有三个位置都要显示「应付金额」。');
-                })
-                .then(function () {
-                    return coachSay('右边是一份能直接运行的完整代码，我只在三个位置留了空。你填的是插值表达式，记得把 `.toFixed(2)` 一起写上。规则只有一条：每一处都完整写一遍，别偷懒省略。填完点「运行预览」。');
-                })
-                .then(function () {
-                    state.phase = 'write';
-                    state.step = 2;
-                });
+            coachSay('同学你好，我是小智老师。');
+            coachSay('这一节不学新语法，只用你已经会的响应式数据 + 插值表达式，做一个小案例。');
+            showImage();
+            coachSay('案例是买苹果：单价 3.5 元一斤，买 2 斤，运费固定 6 元。');
+            coachSay('页面上有三个位置，都要显示「应付金额」。');
+            state.phase = 'write';
+            state.step = 2;
+            coachSay('右边是一份能直接运行的完整代码，我只在三个位置留了空。');
+            coachSay('空里填插值表达式，记得把 `.toFixed(2)` 一起写上。');
+            coachSay('规则只有一条：每一处都完整写一遍。填完点「运行预览」。');
         }
 
         /* ---------- 运行预览 ---------- */
@@ -244,7 +254,7 @@ createApp({
             if (window.track) window.track.action('run_preview', state.sectionId);
             const exprs = state.holes.map(normalize);
             if (exprs.some(function (e) { return !e; })) {
-                coachSay('还有空没填呢。三个位置都要写，缺一个就不算跑通。');
+                coachReply('还有空没填呢。三个位置都要写，缺一个就不算跑通。');
                 return;
             }
             const price = state.price;
@@ -255,7 +265,7 @@ createApp({
 
             const vals = exprs.map(function (e) { return evaluate(e, price, count, 6); });
             if (vals.some(function (v) { return v === null; })) {
-                coachSay('有个表达式没算出数字。先查三件事：括号配平、乘号写的是 `*`、`.toFixed(2)` 有没有带在括号外面。');
+                coachReply('有个表达式没算出数字。先查三件事：括号配平、乘号写的是 `*`、`.toFixed(2)` 有没有带在括号外面。');
                 return;
             }
 
@@ -271,30 +281,27 @@ createApp({
                 if (isBase) {
                     state.phase = 'count';
                     state.step = 3;
-                    coachSay('跑通了！三处金额都是 ¥' + f2(base) + '。')
-                        .then(function () {
-                            return coachSay('顺手数一数：这个算价算式，在这一页上一共出现了几次？');
-                        })
-                        .then(function () {
-                            const askMsg = pushAsk('同一个算式出现了几次？', ['1 次', '2 次', '3 次'], function (i) {
-                                if (i === 2) {
-                                    state.phase = 'change';
-                                    state.step = 4;
-                                    coachSay('对，三次。')
-                                        .then(function () {
-                                            return coachSay('临时通知：运费规则改了——固定 6 元不变，另外按每斤加收 3 元。你现在是 ' + count + ' 斤，运费就是 6 + ' + count + ' × 3 = ' + f2(6 + count * 3) + ' 元。你把右边三个空都改一下，改完点「运行预览」。');
-                                        });
-                                } else {
-                                    askMsg.answered = false;
-                                    askMsg.picked = -1;
-                                    coachSay('再看看右边骨架——三个位置都在显示「应付金额」，每个位置都各写了一遍算式。');
-                                }
-                            });
-                        });
+                    coachReply('跑通了！三处金额都是 ¥' + f2(base) + '。');
+                    coachSay('顺手数一数：这个算价算式，在这一页上一共出现了几次？');
+                    const askMsg = pushAsk('同一个算式出现了几次？', ['1 次', '2 次', '3 次'], function (i) {
+                        if (i === 2) {
+                            state.phase = 'change';
+                            state.step = 4;
+                            coachReply('对，三次。');
+                            coachSay('临时通知：运费规则改了。');
+                            coachSay('固定 6 元不变，另外按每斤加收 3 元。');
+                            coachSay('你现在是 ' + count + ' 斤，运费就是 6 + ' + count + ' × 3 = ' + f2(6 + count * 3) + ' 元。');
+                            coachSay('把右边三个空都改一下，改完点「运行预览」。');
+                        } else {
+                            askMsg.answered = false;
+                            askMsg.picked = -1;
+                            coachReply('再看看右边骨架——三个位置都在显示「应付金额」，每个位置都各写了一遍算式。');
+                        }
+                    });
                 } else if (isNew) {
-                    coachSay('金额能算对，但这版用的是新规则吧？先按现在的规则来：' + f2(base) + '。');
+                    coachReply('金额能算对，但这版用的是新规则吧？先按现在的规则来：' + f2(base) + '。');
                 } else {
-                    coachSay('三处金额还没对上。按现在的单价和数量，应该是 ' + f2(base) + '，再看看表达式差在哪。');
+                    coachReply('三处金额还没对上。按现在的单价和数量，应该是 ' + f2(base) + '，再看看表达式差在哪。');
                 }
                 return;
             }
@@ -303,13 +310,13 @@ createApp({
                 if (isNew) {
                     state.phase = 'pay';
                     state.step = 5;
-                    coachSay('改齐了，三处都是 ¥' + f2(targetNew) + '。现在点一下预览里的「去支付」按钮。');
+                    coachReply('改齐了，三处都是 ¥' + f2(targetNew) + '。现在点一下预览里的「去支付」按钮。');
                 } else if (isBase) {
-                    coachSay('还是 ¥' + f2(base) + '——每斤加收 3 元那部分还没加进去，回去把三个空都改一遍。');
+                    coachReply('还是 ¥' + f2(base) + '——每斤加收 3 元那部分还没加进去，回去把三个空都改一遍。');
                 } else {
                     state.phase = 'pay';
                     state.step = 5;
-                    coachSay('先看一眼预览，三处的金额好像不一样。点一下「去支付」，看看会发生什么。');
+                    coachReply('先看一眼预览，三处的金额好像不一样。点一下「去支付」，看看会发生什么。');
                 }
             }
         }
@@ -328,15 +335,16 @@ createApp({
                 if (i === rightIndex) {
                     state.phase = 'wrap';
                     state.step = 6;
-                    coachSay('对。把这段算式收成一份、给它起个名字，页面三处只写这个名字——改的时候只改一处，就不会漏了。')
-                        .then(function () {
-                            return coachSay('这正是「计算属性」要解决的问题。原理我们去助学讲，动手放助训，这里你先把这份麻烦的体感记住。', { fast: true });
-                        })
-                        .then(startGuideQuestions);
+                    coachReply('对。');
+                    coachSay('把这段算式收成一份、给它起个名字，页面三处只写这个名字。');
+                    coachSay('改的时候只改一处，就不会漏了。');
+                    coachSay('这正是「计算属性」要解决的问题：原理去助学讲，动手放助训。');
+                    coachSay('这里你先把这份麻烦的体感记住。');
+                    startGuideQuestions();
                 } else {
                     askMsg.answered = false;
                     askMsg.picked = -1;
-                    coachSay(hadMismatch
+                    coachReply(hadMismatch
                         ? '再想一想：如果只写一处，改规则的时候还有没有"另外两处忘了改"的机会？'
                         : '再想一想：漏掉一处，页面显示的金额和支付按钮的金额就会对不上，支付时会被拦下来。');
                 }
@@ -346,7 +354,7 @@ createApp({
         function onPay(amounts, price, count) {
             if (state.phase === 'reflect' || state.phase === 'wrap') return;
             if (state.phase !== 'pay' && state.phase !== 'change') {
-                coachSay('先把三个空填好、点「运行预览」，再来支付。');
+                coachReply('先把三个空填好、点「运行预览」，再来支付。');
                 return;
             }
             const p = typeof price === 'number' ? price : state.price;
@@ -355,52 +363,53 @@ createApp({
             const f2 = function (v) { return Number(v).toFixed(2); };
             const vals = (amounts || []).map(function (v) { return typeof v === 'number' ? v : null; });
             if (vals.length !== 3 || vals.some(function (v) { return v === null; })) {
-                coachSay('有个金额没算出来，先检查右边三个表达式。');
+                coachReply('有个金额没算出来，先检查右边三个表达式。');
                 return;
             }
             if (!sameValues(vals)) {
                 state.phase = 'reflect';
                 state.step = 5;
-                coachSay('支付失败：页面显示的金额和支付按钮的金额不一致，系统不敢扣钱。')
-                    .then(function () { askReflect(true); });
+                coachReply('支付失败：页面显示的金额和支付按钮的金额不一致，系统不敢扣钱。');
+                askReflect(true);
                 return;
             }
             if (!near(vals[0], expected)) {
-                coachSay('三处金额是一致的，但按当前的单价和数量，应该是 ¥' + f2(expected) + ' —— 每斤加收 3 元那部分还没改全。');
+                coachReply('三处金额是一致的，但按当前的单价和数量，应该是 ¥' + f2(expected) + ' —— 每斤加收 3 元那部分还没改全。');
                 return;
             }
             state.phase = 'reflect';
-            coachSay('这次支付成功：三处都是 ¥' + f2(vals[0]) + '。')
-                .then(function () { askReflect(false); });
+            coachReply('这次支付成功：三处都是 ¥' + f2(vals[0]) + '。');
+            askReflect(false);
         }
 
         /* ---------- 引导题收束 ---------- */
         function startGuideQuestions() {
             pushAsk('刚才运费规则变了，你实际动了几处表达式？', ['1 处', '2 处', '3 处'], function () {
-                coachSay('记住这个手感就好——重复的代码，代价不在写，而在改。')
-                    .then(function () {
-                        const askMsg = pushAsk('要让全页只维护一处，最合适的做法是？',
-                            ['在 data 里把算式写三次', '给算式起个名字，三处只写名字', '每次改完手动核对三处'],
-                            function (i) {
-                                if (i === 1) {
-                                    coachSay('没错。一个名字背后只维护一份逻辑，页面各处写这个名字——这就是计算属性。')
-                                        .then(finish);
-                                } else {
-                                    askMsg.answered = false;
-                                    askMsg.picked = -1;
-                                    coachSay('再想想：哪种做法能让"改规则"只发生在一个地方？');
-                                }
-                            });
+                coachReply('记住这个手感就好——重复的代码，代价不在写，而在改。');
+                const askMsg = pushAsk('要让全页只维护一处，最合适的做法是？',
+                    ['在 data 里把算式写三次', '给算式起个名字，三处只写名字', '每次改完手动核对三处'],
+                    function (i) {
+                        if (i === 1) {
+                            coachReply('没错。一个名字背后只维护一份逻辑，页面各处写这个名字——这就是计算属性。');
+                            finish();
+                        } else {
+                            askMsg.answered = false;
+                            askMsg.picked = -1;
+                            coachReply('再想想：哪种做法能让"改规则"只发生在一个地方？');
+                        }
                     });
             });
         }
 
         function finish() {
-            state.completed = true;
-            state.replaying = false;
-            localStorage.setItem(guideDoneKey(state.sectionId), 'done');
-            if (window.track) window.track.action('guide_done', state.sectionId);
-            coachSay('导学完成！你已经亲手体会到"同一段算价写三遍"的麻烦。接下来去助学看看计算属性的规则，再去助训亲手写一个。', { fast: true });
+            coachSay('导学完成！你已经亲手体会到"同一段算价写三遍"的麻烦。');
+            coachSay('接下来去助学看看计算属性的规则，再去助训亲手写一个。');
+            queueFn(function () {
+                state.completed = true;
+                state.replaying = false;
+                localStorage.setItem(guideDoneKey(state.sectionId), 'done');
+                if (window.track) window.track.action('guide_done', state.sectionId);
+            });
         }
 
         /* ---------- 学生自由提问 ---------- */
@@ -430,7 +439,7 @@ createApp({
                 reply = '网络好像断了一下，你稍后再问一次。';
             }
             state.sending = false;
-            coachSay(reply, { origin: origin });
+            coachReply(reply);
         }
 
         function resetHoles() {
@@ -465,10 +474,13 @@ createApp({
                 state.phase = 'write';
                 state.step = 2;
                 history.replaceState(null, '', location.pathname + '?section=' + state.sectionId);
-                coachSay('好，我们重新来一遍。右边骨架还是那三个空，规则不变：每处都完整写一遍，填完点「运行预览」。');
+                coachSay('好，我们重新来一遍。');
+                coachSay('右边骨架还是那三个空，规则不变：每处都完整写一遍，填完点「运行预览」。');
+                playNext();
                 return;
             }
             startIntro();
+            playNext();
         }
 
         window.addEventListener('message', function (e) {
@@ -487,6 +499,7 @@ createApp({
             canWrite: canWrite,
             run: run,
             pick: pick,
+            playNext: playNext,
             ask: ask,
             resetHoles: resetHoles,
             goQuiz: goQuiz,

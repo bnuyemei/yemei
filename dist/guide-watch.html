@@ -30,13 +30,13 @@
     .bubble.exec-bubble .exec-head { padding: 8px 12px; background: #F3F6FA; font-size: 12.5px; font-weight: 700; color: #3B4A63; border-bottom: 1px solid #E4E9F0; }
     .bubble.exec-bubble .exec-body { padding: 9px 12px; max-height: none; overflow: visible; font-family: Consolas, Monaco, monospace; font-size: 12px; line-height: 1.9; }
 </style>
-  <script type="module" crossorigin src="/assets/guide-watch-BAT6vMB2.js"></script>
+  <script type="module" crossorigin src="/assets/guide-watch--iqxdqRD.js"></script>
   <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-B5Qt9EMX.js">
   <link rel="modulepreload" crossorigin href="/assets/track-QNYwSziz.js">
   <link rel="modulepreload" crossorigin href="/assets/fab-drag-DYyxxy4e.js">
   <link rel="modulepreload" crossorigin href="/assets/page-coach-Cc2vcB9O.js">
   <link rel="modulepreload" crossorigin href="/assets/stage-nav-DNmDumS5.js">
-  <link rel="stylesheet" crossorigin href="/assets/main-CUPSuz7N.css">
+  <link rel="stylesheet" crossorigin href="/assets/main-DXYhYYz-.css">
 </head>
 <body class="guide-body">
 
@@ -51,7 +51,7 @@
         </div>
         <nav class="nav-tabs" data-stage-nav></nav>
         <div class="right">
-            <a class="link-btn" href="/course.html">课程地图</a>
+            <a class="link-btn" href="/course.html">项目地图</a>
             <a class="link-btn" href="/teacher.html">教师入口</a>
             <span class="who" v-if="student">{{ student.name }}<small>{{ student.stuNo }}</small></span>
         </div>
@@ -100,6 +100,11 @@
                         </div>
                     </div>
                 </div>
+            </div>
+
+            <div class="play-bar">
+                <span class="play-hint">{{ pending > 0 ? '一句一句来：点「下一句」，小智往下说' : (completed ? '导学内容已全部看完' : '按右边提示动手做，做完小智接着说') }}</span>
+                <button class="play-btn" :disabled="!student || pending === 0" @click="playNext">下一句</button>
             </div>
 
             <div class="chat-input">
@@ -213,7 +218,7 @@
     <div class="guide-foot" v-if="completed">
         <span class="done-tag">导学已完成</span>
         <button class="btn-primary" @click="goAssist">去助学 · 技能学习</button>
-        <button class="btn-ghost" @click="goCourse">返回课程地图</button>
+        <button class="btn-ghost" @click="goCourse">返回项目地图</button>
     </div>
 
     <div v-if="!student" class="gate-mask">

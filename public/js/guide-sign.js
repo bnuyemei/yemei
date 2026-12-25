@@ -201,6 +201,7 @@ createApp({
             previewHtml: '',
             completed: false,
             replaying: false,
+            pending: 0,
             seq: 0
         });
 
@@ -229,52 +230,37 @@ createApp({
             };
         };
 
-        let chain = Promise.resolve();
-
         function scrollBottom() {
             nextTick(function () {
                 if (chatBody.value) chatBody.value.scrollTop = chatBody.value.scrollHeight;
             });
         }
 
-        function typeText(text, opts) {
-            return new Promise(function (resolve) {
-                state.messages.push({ id: ++state.seq, role: 'coach', kind: 'text', shown: '', html: '' });
-                const m = state.messages[state.messages.length - 1];
-                const chars = Array.from(String(text));
-                let i = 0;
-                const stepSize = (opts && opts.fast) ? 4 : 2;
-                const delay = (opts && opts.fast) ? 16 : 22;
-                const timer = setInterval(function () {
-                    i += stepSize;
-                    m.shown = chars.slice(0, i).join('');
-                    scrollBottom();
-                    if (i >= chars.length) {
-                        clearInterval(timer);
-                        m.html = fmt(String(text));
-                        m.shown = '';
-                        scrollBottom();
-                        resolve();
-                    }
-                }, delay);
-            });
+        /* ==================== 逐句播放：小智的话先排队，学生点「下一句」才出一句 ==================== */
+        let queue = [];
+
+        function pushMsg(m) {
+            state.messages.push(m);
+            scrollBottom();
         }
 
         function coachSay(text, opts) {
             if (window.track) window.track.dialogue('guide', (opts && opts.origin) || 'preset', state.sectionId);
-            chain = chain.then(function () { return typeText(text, opts); });
-            return chain;
+            queue.push({ kind: 'text', text: String(text == null ? '' : text), stage: state.step });
+            state.pending = queue.length;
+            return Promise.resolve();
+        }
+
+        /* 学生做完动作后的即时反馈：不排队，马上显示 */
+        function coachReply(text) {
+            if (window.track) window.track.dialogue('guide', 'feedback', state.sectionId);
+            pushMsg({ id: ++state.seq, role: 'coach', kind: 'text', html: fmt(String(text == null ? '' : text)) });
         }
 
         function showImage(src, caption) {
-            chain = chain.then(function () {
-                state.messages.push({
-                    id: ++state.seq, role: 'coach', kind: 'image',
-                    src: src, caption: caption ? fmt(caption) : ''
-                });
-                scrollBottom();
-            });
-            return chain;
+            queue.push({ kind: 'image', src: src, caption: caption || '', stage: state.step });
+            state.pending = queue.length;
+            return Promise.resolve();
         }
 
         function pushAsk(q, options, onPick) {
@@ -282,9 +268,35 @@ createApp({
                 id: ++state.seq, role: 'coach', kind: 'ask', q: q,
                 options: options, answered: false, picked: -1, _onPick: onPick
             };
-            state.messages.push(m);
-            scrollBottom();
+            queue.push({ kind: 'ask', msg: m, stage: state.step });
+            state.pending = queue.length;
             return m;
+        }
+
+        function queueFn(fn) {
+            queue.push({ kind: 'fn', fn: fn, stage: state.step });
+            state.pending = queue.length;
+            return Promise.resolve();
+        }
+
+        function playNext() {
+            if (!state.student) return;
+            const item = queue.shift();
+            state.pending = queue.length;
+            if (!item) return;
+            if (item.stage) state.step = item.stage;
+            if (item.kind === 'image') {
+                pushMsg({ id: ++state.seq, role: 'coach', kind: 'image', src: item.src, caption: item.caption ? fmt(item.caption) : '' });
+            } else if (item.kind === 'ask') {
+                state.messages.push(item.msg);
+                if ('currentAsk' in state) state.currentAsk = item.msg;
+                scrollBottom();
+            } else if (item.kind === 'fn') {
+                item.fn();
+                return;
+            } else {
+                pushMsg({ id: ++state.seq, role: 'coach', kind: 'text', html: fmt(item.text) });
+            }
         }
 
         function pick(m, i) {
@@ -304,22 +316,20 @@ createApp({
             state.discovered = false;
             state.completed = false;
             state.previewHtml = buildPreview('');
-            coachSay('同学你好，我是小智老师。今天看快递驿站交接班对账。先看清页面上谁管什么。')
-                .then(function () {
-                    return showImage('images/guide-sign-before.png?v=2', '页面分两层：顶部「今日已签收」和「操作记录」属于父组件；下面两张运单卡，是同一个卡片组件的两个实例。');
-                })
-                .then(function () {
-                    return coachSay('换句话说：顶部这一层就是**父组件**，它持有 `waybills`、`signedCount`、`log`，是这两张卡的共同上层；两张卡是**子组件**，各自只拿到自己那一条 `waybill`。');
-                })
-                .then(function () {
-                    return coachSay('签收按钮做在运单卡（子组件）里。按组件分工，点击就该由**这张卡自己的函数**来处理。');
-                })
-                .then(function () {
-                    return coachSay('右边代码卡里，子组件的 `onSign` 留了空。**先凭直觉**写：让这一单签收后，父组件记上账。没思路就从下面候选里选，可以多选。');
-                })
-                .then(function () {
-                    return coachSay('选好（或写完）点「提交并运行」，再到预览里点一次「签收」，看父组件那本账会不会动。');
-                });
+            coachSay('同学你好，我是小智老师。');
+            coachSay('今天看快递驿站交接班对账。');
+            coachSay('先看清页面上谁管什么。');
+            showImage('images/guide-sign-before.png?v=2', '页面分两层：顶部是父组件，下面两张运单卡是同一个卡片组件的两个实例。');
+            coachSay('换句话说，顶部这一层就是**父组件**。');
+            coachSay('它持有 `waybills`、`signedCount`、`log`，是这两张卡的共同上层。');
+            coachSay('两张卡是**子组件**，各自只拿到自己那一条 `waybill`。');
+            coachSay('签收按钮做在运单卡（子组件）里。');
+            coachSay('按组件分工，点击就该由**这张卡自己的函数**来处理。');
+            coachSay('右边代码卡里，子组件的 `onSign` 留了空。');
+            coachSay('**先凭直觉**写：让这一单签收后，父组件记上账。');
+            coachSay('没思路就从下面候选里选，可以多选。');
+            coachSay('选好（或写完）点「提交并运行」。');
+            coachSay('再到预览里点一次「签收」，看父组件那本账会不会动。');
         }
 
         /* ---------- 三选一：点了就把写法填进空① ---------- */
@@ -336,7 +346,8 @@ createApp({
         /* ---------- 运行预览 ---------- */
         function runCode() {
             if (!canRun.value) {
-                coachSay('先在 `onSign` 里写上一种做法，或从下面候选里选一个。');
+                coachReply('先在 `onSign` 里写上一种做法。');
+                coachReply('或者从下面候选里选一个。');
                 return;
             }
             state.ran = true;
@@ -346,37 +357,36 @@ createApp({
                 ? state.picked.map(function (k) { return CANDIDATES[k].code; })
                 : null;
             state.previewHtml = buildPreview(code, pickedLines);
-            coachSay('运行好了。现在到预览里点一下「签收」。');
+            coachReply('运行好了，现在到预览里点一下「签收」。');
         }
 
         /* ---------- 撞墙：先别下结论，交给学生归因 ---------- */
         function hitWall(reason) {
             if (state.discovered) return;
             state.discovered = true;
-            coachSay(reason)
-                .then(function () {
-                    return coachSay('先别急着改写法。你想想：问题到底出在哪？');
-                })
-                .then(function () {
-                    pushAttribution();
-                });
+            const parts = Array.isArray(reason) ? reason : [reason];
+            parts.forEach(function (t) { coachReply(t); });
+            coachSay('先别急着改写法。');
+            coachSay('你想想：问题到底出在哪？');
+            pushAttribution();
         }
 
         function pushAttribution() {
             const m = pushAsk('撞墙了。你觉得问题出在哪？', ['我不会写这个函数', '签收总数是所有运单的合计，这个值在父组件那里，子组件不能直接修改'], function (i) {
                 if (i === 1) {
-                    coachSay('对，问题不在写法，在**归属**：签收总数是所有运单的合计，这个值在父组件那里，子组件不能直接修改。')
-                        .then(function () {
-                            return coachSay('它不属于任何一张卡，只属于持有整个列表的父组件。子组件的函数既拿不到它，也不应该直接改它。');
-                        })
-                        .then(function () {
-                            return coachSay('点对话里的「下一步」，我们把这件事说清楚。');
-                        })
-                        .then(pushNext);
+                    coachReply('对，问题不在写法，在**归属**。');
+                    coachSay('签收总数是所有运单的合计。');
+                    coachSay('这个值在父组件那里，子组件不能直接修改。');
+                    coachSay('它不属于任何一张卡，只属于持有整个列表的父组件。');
+                    coachSay('子组件的函数既拿不到它，也不应该直接改它。');
+                    coachSay('点对话里的「下一步」，我们把这件事说清楚。');
+                    queueFn(function () { pushNext(); });
                 } else {
                     m.answered = false;
                     m.picked = -1;
-                    coachSay('再想想：顶部的「今日已签收」是谁在维护？它要统计几张卡？一张卡自己能算出总数吗？');
+                    coachSay('再想想：顶部的「今日已签收」是谁在维护？');
+                    coachSay('它要统计几张卡？');
+                    coachSay('一张卡自己能算出总数吗？');
                 }
             });
         }
@@ -385,7 +395,7 @@ createApp({
         function onDemoResult(d) {
             if (state.stage !== 1) return;
             if (!state.ran) {
-                coachSay('先写好 `onSign`，点「运行预览」，再到预览里点「签收」。');
+                coachReply('先写好 `onSign`、点「运行预览」，再到预览里点「签收」。');
                 return;
             }
             if (state.discovered) return;
@@ -399,52 +409,50 @@ createApp({
             if (errors.length) {
                 const msg = String(errors[0] || '');
                 if (signedSome) {
-                    hitWall('有一行报错了：' + msg + '；另一行确实把这张卡改成了「已签收」。可顶部「今日已签收」还是 0、记录空着——卡片变了，账没记上。');
+                    hitWall(['有一行报错了：' + msg + '。', '另一行确实把这张卡改成了「已签收」。', '可顶部「今日已签收」还是 0、记录空着。', '卡片变了，账没记上。']);
                 } else {
-                    hitWall('运行报错了：' + msg + '。「signedCount」「log」定义在父组件里，子组件的函数找不到它们。');
+                    hitWall(['运行报错了：' + msg + '。', '`signedCount`、`log` 定义在父组件里。', '子组件的函数找不到它们。']);
                 }
                 return;
             }
 
             if (kpi.indexOf('1') >= 0 && log.indexOf('WX2026') >= 0) {
-                hitWall('父组件的账确实记上了。不过正常分工下，子组件的函数不该直接去改父组件的账。');
+                hitWall(['父组件的账确实记上了。', '不过正常分工下，子组件的函数不该直接去改父组件的账。']);
                 return;
             }
             if (signedSome) {
-                hitWall('你点的这张卡（子组件）变成「已签收」了，可顶部「今日已签收」是父组件的，还是 0、记录空着，另一张卡也没动。你改的只是这一个子组件自己的显示。');
+                hitWall(['你点的这张卡变成「已签收」了。', '可顶部「今日已签收」是父组件的，还是 0，记录空着。', '另一张卡也没动。', '你改的只是这一个子组件自己的显示。']);
                 return;
             }
-            hitWall('点了签收，父组件那本账一点变化都没有：数字还是 0，记录还是空的。');
+            hitWall(['点了签收，父组件那本账一点变化都没有。', '数字还是 0，记录还是空的。']);
         }
 
         function onDemoError(d) {
             if (state.stage !== 1 || state.discovered) return;
             const msg = esc(String(d.error));
             if (msg.indexOf('没有渲染') >= 0) {
-                hitWall('预览白屏了。先看看 `onSign` 里那行代码有没有写坏（括号、引号）。');
+                hitWall(['预览白屏了。', '先看看 `onSign` 里那行代码有没有写坏（括号、引号）。']);
                 return;
             }
-            hitWall('运行报错了：' + msg + '。`signedCount`、`log` 定义在父组件里，子组件的函数找不到它们。');
+            hitWall(['运行报错了：' + msg + '。', '`signedCount`、`log` 定义在父组件里。', '子组件的函数找不到它们。']);
         }
 
         /* ---------- 幕2：把分工说清楚 ---------- */
         function startStage2() {
             state.stage = 2;
             state.step = 2;
-            showImage('images/guide-sign-after.png?v=2', '账记对了应该是这样：点一张，总数加一，并留一条记录。')
-                .then(function () {
-                    return coachSay('再看一眼层级：顶部这块属于父组件，两张卡是它的两个子组件。子组件各自只拿到自己那一条运单，父组件才拿着整个列表和总数。');
-                })
-                .then(function () {
-                    return coachSay('关键就在这：「今日已签收」是所有运单加起来的总数，这个值在父组件那里，子组件不能直接修改。它不属于任何一张卡，只属于看得见整个列表的父组件。');
-                })
-                .then(function () {
-                    return coachSay('所以这个处理函数不该写在子组件里。子组件只负责把「这一单签收了」这件事报给父组件，由父组件统一累加、记录。');
-                })
-                .then(function () {
-                    return coachSay('一句话：子组件管展示和动作，父组件管数据和汇总。具体怎么报，下一节助学讲。');
-                })
-                .then(finish);
+            showImage('images/guide-sign-after.png?v=2', '账记对了应该是这样：点一张，总数加一，并留一条记录。');
+            coachSay('再看一眼层级。');
+            coachSay('顶部这块属于父组件，两张卡是它的两个子组件。');
+            coachSay('子组件各自只拿到自己那一条运单，父组件才拿着整个列表和总数。');
+            coachSay('关键就在这：「今日已签收」是所有运单加起来的总数。');
+            coachSay('这个值在父组件那里，子组件不能直接修改。');
+            coachSay('它不属于任何一张卡，只属于看得见整个列表的父组件。');
+            coachSay('所以这个处理函数不该写在子组件里。');
+            coachSay('子组件只负责把「这一单签收了」这件事报给父组件，由父组件统一累加、记录。');
+            coachSay('一句话：子组件管展示和动作，父组件管数据和汇总。');
+            coachSay('具体怎么报，下一节助学讲。');
+            finish();
         }
 
         /* ---------- 下一步 ---------- */
@@ -460,11 +468,15 @@ createApp({
         }
 
         function finish() {
-            state.completed = true;
-            state.replaying = false;
-            localStorage.setItem(guideDoneKey(state.sectionId), 'done');
-            if (window.track) window.track.action('guide_done', state.sectionId);
-            coachSay('导学完成！你亲手证明了：签收总数是所有运单的合计，只能由父组件来记，子组件的函数够不着。具体写法，下一节见。', { fast: true });
+            coachSay('导学完成！你亲手证明了：签收总数是所有运单的合计。');
+            coachSay('它只能由父组件来记，子组件的函数够不着。');
+            coachSay('具体写法，下一节见。');
+            queueFn(function () {
+                state.completed = true;
+                state.replaying = false;
+                localStorage.setItem(guideDoneKey(state.sectionId), 'done');
+                if (window.track) window.track.action('guide_done', state.sectionId);
+            });
         }
 
         /* ---------- 学生自由提问 ---------- */
@@ -494,7 +506,7 @@ createApp({
                 reply = '网络好像断了一下，你稍后再问一次。';
             }
             state.sending = false;
-            coachSay(reply, { origin: origin });
+            coachReply(reply);
         }
 
         function goCourse() { location.href = 'course.html'; }
@@ -512,6 +524,7 @@ createApp({
                 history.replaceState(null, '', location.pathname + '?section=' + state.sectionId);
             }
             startStage1();
+            playNext();
         }
 
         window.addEventListener('message', function (e) {
@@ -530,6 +543,7 @@ createApp({
             choose: choose,
             runCode: runCode,
             pick: pick,
+            playNext: playNext,
             next: next,
             ask: ask,
             goCourse: goCourse,

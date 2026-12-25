@@ -161,6 +161,7 @@ createApp({
             previewHtml: '',
             completed: false,
             replaying: false,
+            pending: 0,
             seq: 0
         });
 
@@ -192,53 +193,37 @@ createApp({
             };
         };
 
-        let chain = Promise.resolve();
-
         function scrollBottom() {
             nextTick(function () {
                 if (chatBody.value) chatBody.value.scrollTop = chatBody.value.scrollHeight;
             });
         }
 
-        function typeText(text, opts) {
-            return new Promise(function (resolve) {
-                state.messages.push({ id: ++state.seq, role: 'coach', kind: 'text', shown: '', html: '' });
-                const m = state.messages[state.messages.length - 1];
-                const chars = Array.from(String(text));
-                let i = 0;
-                const stepSize = (opts && opts.fast) ? 4 : 2;
-                const delay = (opts && opts.fast) ? 16 : 22;
-                const timer = setInterval(function () {
-                    i += stepSize;
-                    m.shown = chars.slice(0, i).join('');
-                    scrollBottom();
-                    if (i >= chars.length) {
-                        clearInterval(timer);
-                        m.html = fmt(String(text));
-                        m.shown = '';
-                        scrollBottom();
-                        resolve();
-                    }
-                }, delay);
-            });
+        /* ==================== 逐句播放：小智的话先排队，学生点「下一句」才出一句 ==================== */
+        let queue = [];
+
+        function pushMsg(m) {
+            state.messages.push(m);
+            scrollBottom();
         }
 
         function coachSay(text, opts) {
             if (window.track) window.track.dialogue('guide', (opts && opts.origin) || 'preset', state.sectionId);
-            chain = chain.then(function () { return typeText(text, opts); });
-            return chain;
+            queue.push({ kind: 'text', text: String(text == null ? '' : text), stage: state.step });
+            state.pending = queue.length;
+            return Promise.resolve();
         }
 
-        /* 效果图跟打字台词串行，不抢话 */
+        /* 学生做完动作后的即时反馈：不排队，马上显示 */
+        function coachReply(text) {
+            if (window.track) window.track.dialogue('guide', 'feedback', state.sectionId);
+            pushMsg({ id: ++state.seq, role: 'coach', kind: 'text', html: fmt(String(text == null ? '' : text)) });
+        }
+
         function showImage(src, caption) {
-            chain = chain.then(function () {
-                state.messages.push({
-                    id: ++state.seq, role: 'coach', kind: 'image',
-                    src: src, caption: caption ? fmt(caption) : ''
-                });
-                scrollBottom();
-            });
-            return chain;
+            queue.push({ kind: 'image', src: src, caption: caption || '', stage: state.step });
+            state.pending = queue.length;
+            return Promise.resolve();
         }
 
         function pushAsk(q, options, onPick) {
@@ -246,9 +231,35 @@ createApp({
                 id: ++state.seq, role: 'coach', kind: 'ask', q: q,
                 options: options, answered: false, picked: -1, _onPick: onPick
             };
-            state.messages.push(m);
-            scrollBottom();
+            queue.push({ kind: 'ask', msg: m, stage: state.step });
+            state.pending = queue.length;
             return m;
+        }
+
+        function queueFn(fn) {
+            queue.push({ kind: 'fn', fn: fn, stage: state.step });
+            state.pending = queue.length;
+            return Promise.resolve();
+        }
+
+        function playNext() {
+            if (!state.student) return;
+            const item = queue.shift();
+            state.pending = queue.length;
+            if (!item) return;
+            if (item.stage) state.step = item.stage;
+            if (item.kind === 'image') {
+                pushMsg({ id: ++state.seq, role: 'coach', kind: 'image', src: item.src, caption: item.caption ? fmt(item.caption) : '' });
+            } else if (item.kind === 'ask') {
+                state.messages.push(item.msg);
+                if ('currentAsk' in state) state.currentAsk = item.msg;
+                scrollBottom();
+            } else if (item.kind === 'fn') {
+                item.fn();
+                return;
+            } else {
+                pushMsg({ id: ++state.seq, role: 'coach', kind: 'text', html: fmt(item.text) });
+            }
         }
 
         function pick(m, i) {
@@ -262,20 +273,18 @@ createApp({
         function startIntro() {
             state.phase = 'intro';
             state.step = 1;
-            coachSay('同学你好，我是小智老师。上一节我们把一张运单做成了一个组件。用组件图什么？就图这套卡片结构**只写一次**——以后样式想改，改一处，三张卡一起变。')
-                .then(function () {
-                    return showImage('images/guide-waybill-list.png?v=2', '这是今天导学要做的页面：今日运单。三条运单，只有运单号和收件人不一样。');
-                })
-                .then(function () {
-                    return coachSay('问题就在这里：**同一套结构，怎么让三张卡显示三条不同的运单？**');
-                })
-                .then(function () {
-                    return coachSay('右边组件和三个标签已经写好了。先别急着改，直接点「运行预览」，看看现在是什么样子。');
-                })
-                .then(function () {
-                    state.phase = 'edit';
-                    state.step = 2;
-                });
+            coachSay('同学你好，我是小智老师。');
+            coachSay('上一节我们把一张运单做成了一个组件。');
+            coachSay('用组件图什么？');
+            coachSay('就图这套卡片结构**只写一次**。');
+            coachSay('以后样式想改，改一处，三张卡一起变。');
+            showImage('images/guide-waybill-list.png?v=2', '这是今天要做的页面：今日运单，三条运单只有运单号和收件人不一样。');
+            coachSay('问题就在这里。');
+            coachSay('**同一套结构，怎么让三张卡显示三条不同的运单？**');
+            state.phase = 'edit';
+            state.step = 2;
+            coachSay('右边组件和三个标签已经写好了，先别急着改。');
+            coachSay('直接点「运行预览」，看看现在是什么样子。');
         }
 
         /* ---------- 运行预览 ---------- */
@@ -285,14 +294,16 @@ createApp({
 
             if (state.phase === 'edit') {
                 if (!String(state.holes[0] || '').trim() || !String(state.holes[1] || '').trim()) {
-                    coachSay('空①空②都要填：运单号写 WX20261201002，收件人写 李娜。');
+                    coachReply('空①空②都要填。');
+                    coachReply('运单号写 WX20261201002，收件人写 李娜。');
                     return;
                 }
                 state.previewHtml = buildEditPreview(state.holes);
             } else {
                 for (let i = 2; i <= 5; i++) {
                     if (!String(state.holes[i] || '').trim()) {
-                        coachSay('空③到空⑥都要填：第二份组件、第三份组件，还有两次注册。旁边标了照抄哪、改哪。');
+                        coachReply('空③到空⑥还没填完。');
+                        coachReply('第二份组件、第三份组件，还有两次注册，旁边标了照抄哪、改哪。');
                         return;
                     }
                 }
@@ -307,13 +318,15 @@ createApp({
         function onEditResult(d) {
             if (state.phase !== 'edit') return;
             if (!d.ok) {
-                coachSay('运行出错了：' + esc(String(d.error)) + '。检查空①空②里是不是只写了运单号和收件人，别把标签写坏。');
+                coachReply('运行出错了：' + esc(String(d.error)) + '。');
+                coachReply('检查空①空②里是不是只写了运单号和收件人，别把标签写坏。');
                 return;
             }
             const nos = d.nos || [];
             const names = d.names || [];
             if (nos.length < 3) {
-                coachSay('预览里没看到三张卡片。检查一下代码，三个 `<waybill-card>` 标签是不是都在。');
+                coachReply('预览里没看到三张卡片。');
+                coachReply('检查一下代码，三个 `<waybill-card>` 标签是不是都在。');
                 return;
             }
 
@@ -328,34 +341,38 @@ createApp({
             if (sameNo && sameName && changed) {
                 state.phase = 'copy';
                 state.step = 3;
-                coachSay('看到了吧：你只改了模板里的两处，三张卡一起变成了「' + esc(nos[0]) + ' / ' + esc(names[0]) + '」。')
-                    .then(function () {
-                        return coachSay('这不是坏事——恰恰说明这套结构确实只有一份，改一次，三张全跟着动。');
-                    })
-                    .then(function () {
-                        return coachSay('可三张要显示的内容不一样，总不能都一样。那只能给每张卡各做一份只认自己数据的组件。右边已经换成第二步：第一份是样板，空③空④照抄两份，空⑤空⑥把两份注册上。');
-                    });
+                coachReply('看到了吧：你只改了模板里的两处，三张卡一起变成了「' + esc(nos[0]) + ' / ' + esc(names[0]) + '」。');
+                coachSay('这不是坏事。');
+                coachSay('恰恰说明这套结构确实只有一份，改一次，三张全跟着动。');
+                coachSay('可三张要显示的内容不一样，总不能都一样。');
+                coachSay('那只能给每张卡各做一份只认自己数据的组件。');
+                coachSay('右边已经换成第二步。');
+                coachSay('第一份是样板，空③空④照抄两份，空⑤空⑥把两份注册上。');
                 return;
             }
 
             if (sameNo && sameName && !changed) {
-                coachSay('三张还是一模一样的 001 / 张明。动手改一下：空①填 WX20261201002，空②填 李娜，再运行。');
+                coachReply('三张还是一模一样的 001 / 张明。');
+                coachReply('动手改一下：空①填 WX20261201002，空②填 李娜，再运行。');
                 return;
             }
 
-            coachSay('三张卡现在并不完全一样，说明改到别处了。先把空①空②按提示改成 002 / 李娜，再运行。');
+            coachReply('三张卡现在并不完全一样，说明改到别处了。');
+            coachReply('先把空①空②按提示改成 002 / 李娜，再运行。');
         }
 
         /* ---------- 探针回传：复制组件之后 ---------- */
         function onCopyResult(d) {
             if (state.phase !== 'copy') return;
             if (!d.ok) {
-                coachSay('运行出错了：' + esc(String(d.error)) + '。多半是空③空④里的组件块没写完整，或者空⑤空⑥的注册名、标签名对不上。');
+                coachReply('运行出错了：' + esc(String(d.error)) + '。');
+                coachReply('多半是空③空④里的组件块没写完整，或者空⑤空⑥的注册名、标签名对不上。');
                 return;
             }
             const nos = d.nos || [];
             if (nos.length < 3) {
-                coachSay('预览里没看到三张卡。检查三个标签是不是 waybill-card-one、waybill-card-two、waybill-card-three。');
+                coachReply('预览里没看到三张卡。');
+                coachReply('检查三个标签是不是 waybill-card-one、waybill-card-two、waybill-card-three。');
                 return;
             }
 
@@ -364,57 +381,56 @@ createApp({
             const c = String(nos[2] || '');
 
             if (a.indexOf('001') < 0) {
-                coachSay('第一张不是 001 了。第一份组件是样板，不用改，先把它恢复成 001 / 张明。');
+                coachReply('第一张不是 001 了。');
+                coachReply('第一份组件是样板，不用改，先把它恢复成 001 / 张明。');
                 return;
             }
             if (b.indexOf('002') < 0) {
-                coachSay('第二张现在显示「' + esc(b) + '」，还不是 002。检查空③：整份组件复制过来后，运单号要改成 WX20261201002。');
+                coachReply('第二张现在显示「' + esc(b) + '」，还不是 002。');
+                coachReply('检查空③：整份组件复制过来后，运单号要改成 WX20261201002。');
                 return;
             }
             if (c.indexOf('003') < 0) {
-                coachSay('第三张现在显示「' + esc(c) + '」，还不是 003。检查空④：运单号要改成 WX20261201003。');
+                coachReply('第三张现在显示「' + esc(c) + '」，还不是 003。');
+                coachReply('检查空④：运单号要改成 WX20261201003。');
                 return;
             }
 
             state.phase = 'reflect';
             state.step = 4;
-            coachSay('成了：001、002、003，三张终于各不相同。不过先别急着高兴，我们来算笔账——')
-                .then(function () {
-                    return coachSay('模板：抄了 **三遍**。');
-                })
-                .then(function () {
-                    return coachSay('组件对象：写了 **三个**；注册：写了 **三次**；标签：还是 **三个**。');
-                })
-                .then(function () {
-                    return coachSay('可我们当初用组件，图的就是同一套结构只写一次。现在结构没省下来，还额外背上三个组件对象、三次注册。');
-                })
-                .then(function () {
-                    return coachSay('说白了：为了显示不同的数据，组件绕了一圈，**反倒比不用组件、直接写三段 HTML 还麻烦**。');
-                })
-                .then(startReflect);
+            coachReply('成了：001、002、003，三张终于各不相同。');
+            coachSay('不过先别急着高兴，我们来算笔账。');
+            coachSay('模板：抄了 **三遍**。');
+            coachSay('组件对象：写了 **三个**；注册：写了 **三次**；标签：还是 **三个**。');
+            coachSay('可我们当初用组件，图的就是同一套结构只写一次。');
+            coachSay('现在结构没省下来，还额外背上三个组件对象、三次注册。');
+            coachSay('说白了：为了显示不同的数据，组件绕了一圈。');
+            coachSay('**反倒比不用组件、直接写三段 HTML 还麻烦**。');
+            startReflect();
         }
 
         /* ---------- 幕4：反思（一轮问答） ---------- */
         function startReflect() {
             const askMsg = pushAsk('那你觉得，问题到底出在哪？', ['组件这玩意儿不好用，不如不用', '组件收不到外面的数据，只能各写各的', '我刚才注册写错了'], function (i) {
                 if (i === 1) {
-                    coachSay('对，问题不在组件，在于它只认自己肚子里写死的那条数据。')
-                        .then(function () {
-                            return coachSay('那页面要是显示 20 条运单呢？照这个写法，就得复制 20 份组件、注册 20 次。');
-                        })
-                        .then(function () {
-                            state.phase = 'concept';
-                            state.step = 5;
-                            startConcept();
-                        });
+                    coachReply('对，问题不在组件。');
+                    coachSay('在于它只认自己肚子里写死的那条数据。');
+                    coachSay('那页面要是显示 20 条运单呢？');
+                    coachSay('照这个写法，就得复制 20 份组件、注册 20 次。');
+                    state.phase = 'concept';
+                    state.step = 5;
+                    startConcept();
                 } else if (i === 0) {
                     askMsg.answered = false;
                     askMsg.picked = -1;
-                    coachSay('先别急着怪组件。上一节它就是靠「结构只写一次」帮你省事的，只是现在这条运单数据它收不到。再选一次。');
+                    coachSay('先别急着怪组件。');
+                    coachSay('上一节它就是靠「结构只写一次」帮你省事的，只是现在这条运单数据它收不到。');
+                    coachSay('再选一次。');
                 } else {
                     askMsg.answered = false;
                     askMsg.picked = -1;
-                    coachSay('注册没写错，三张卡都出来了。再想想：为什么必须写三份组件，才能显示出三条不同的运单？');
+                    coachSay('注册没写错，三张卡都出来了。');
+                    coachSay('再想想：为什么必须写三份组件，才能显示出三条不同的运单？');
                 }
             });
         }
@@ -423,22 +439,25 @@ createApp({
         function startConcept() {
             state.phase = 'concept';
             state.step = 5;
-            coachSay('所以刚才这一圈不是白折腾：组件本身没问题，卡点在——模板是共用的，数据却进不来。')
-                .then(function () {
-                    return coachSay('正确方向：模板只留一份，在组件门口留一个**接收数据的位置**。谁用它，就把哪条运单递进去；递给它什么，它就显示什么。这样模板才真的只写一次，组件的初衷才算成立。');
-                })
-                .then(function () {
-                    return coachSay('这个「数据入口」具体怎么写，下一节小智会一行一行写给你看。');
-                })
-                .then(finish);
+            coachSay('所以刚才这一圈不是白折腾。');
+            coachSay('组件本身没问题，卡点在——模板是共用的，数据却进不来。');
+            coachSay('正确方向：模板只留一份，在组件门口留一个**接收数据的位置**。');
+            coachSay('谁用它，就把哪条运单递进去；递给它什么，它就显示什么。');
+            coachSay('这样模板才真的只写一次，组件的初衷才算成立。');
+            coachSay('这个「数据入口」具体怎么写，下一节小智会一行一行写给你看。');
+            finish();
         }
 
         function finish() {
-            state.completed = true;
-            state.replaying = false;
-            localStorage.setItem(guideDoneKey(state.sectionId), 'done');
-            if (window.track) window.track.action('guide_done', state.sectionId);
-            coachSay('导学完成！你刚才亲手证明了一件事：数据写死在组件里，模板就省不下来，甚至比不用组件还麻烦。接下来要学的，就是怎么把数据从外面递进去。', { fast: true });
+            coachSay('导学完成！你刚才亲手证明了一件事。');
+            coachSay('数据写死在组件里，模板就省不下来，甚至比不用组件还麻烦。');
+            coachSay('接下来要学的，就是怎么把数据从外面递进去。');
+            queueFn(function () {
+                state.completed = true;
+                state.replaying = false;
+                localStorage.setItem(guideDoneKey(state.sectionId), 'done');
+                if (window.track) window.track.action('guide_done', state.sectionId);
+            });
         }
 
         /* ---------- 学生自由提问 ---------- */
@@ -468,7 +487,7 @@ createApp({
                 reply = '网络好像断了一下，你稍后再问一次。';
             }
             state.sending = false;
-            coachSay(reply, { origin: origin });
+            coachReply(reply);
         }
 
         function resetHoles() {
@@ -498,10 +517,13 @@ createApp({
                 state.step = 2;
                 state.holes = ['WX20261201001', '张明', '', '', '', ''];
                 history.replaceState(null, '', location.pathname + '?section=' + state.sectionId);
-                coachSay('好，我们重新来一遍。右边还是那个组件和三个标签，先把空①空②改成 002 / 李娜，再运行。');
+                coachSay('好，我们重新来一遍。');
+                coachSay('右边还是那个组件和三个标签，先把空①空②改成 002 / 李娜，再运行。');
+                playNext();
                 return;
             }
             startIntro();
+            playNext();
         }
 
         window.addEventListener('message', function (e) {
@@ -519,6 +541,7 @@ createApp({
             workTip: workTip,
             run: run,
             pick: pick,
+            playNext: playNext,
             ask: ask,
             resetHoles: resetHoles,
             goCourse: goCourse,

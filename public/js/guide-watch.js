@@ -199,10 +199,10 @@ createApp({
             execLog: [],
             completed: false,
             currentAsk: null,
+            pending: 0,
             seq: 0
         });
 
-        let chain = Promise.resolve();
         let resultTimer = null;
 
         const canFill = computed(function () {
@@ -233,47 +233,32 @@ createApp({
             scrollBottom();
         }
 
-        /* 小智逐字打字，所有台词串行输出，避免抢话 */
-        function typeText(text, opts) {
-            return new Promise(function (resolve) {
-                state.messages.push({ id: ++state.seq, role: 'coach', kind: 'text', shown: '', html: '' });
-                const m = state.messages[state.messages.length - 1];
-                const chars = Array.from(String(text));
-                let i = 0;
-                const stepSize = (opts && opts.fast) ? 4 : 2;
-                const delay = (opts && opts.fast) ? 16 : 22;
-                const timer = setInterval(function () {
-                    i += stepSize;
-                    m.shown = chars.slice(0, i).join('');
-                    scrollBottom();
-                    if (i >= chars.length) {
-                        clearInterval(timer);
-                        m.html = fmt(String(text));
-                        m.shown = '';
-                        scrollBottom();
-                        resolve();
-                    }
-                }, delay);
-            });
+        /* ==================== 逐句播放：小智的话先排队，学生点「下一句」才出一句 ==================== */
+        let queue = [];
+
+        function pushMsg(m) {
+            state.messages.push(m);
+            scrollBottom();
         }
 
         function coachSay(text, opts) {
-            // 埋点：小智每说一个气泡记 1 次对话；提问回复由 ask 传入真实 origin
             if (window.track) window.track.dialogue('guide', (opts && opts.origin) || 'preset', state.sectionId);
-            chain = chain.then(function () { return typeText(text, opts); });
-            return chain;
+            queue.push({ kind: 'text', text: String(text == null ? '' : text), stage: state.step });
+            state.pending = queue.length;
+            return Promise.resolve();
         }
 
-        /* 小智发一张运行效果图，跟打字台词串行，不抢话 */
+        /* 学生做完动作后的即时反馈：不排队，马上显示 */
+        function coachReply(text) {
+            if (window.track) window.track.dialogue('guide', 'feedback', state.sectionId);
+            pushMsg({ id: ++state.seq, role: 'coach', kind: 'text', html: fmt(String(text == null ? '' : text)) });
+        }
+
+        /* 小智发一张运行效果图，跟台词一起排队 */
         function showImage(src, caption) {
-            chain = chain.then(function () {
-                state.messages.push({
-                    id: ++state.seq, role: 'coach', kind: 'image',
-                    src: src, caption: caption ? fmt(caption) : ''
-                });
-                scrollBottom();
-            });
-            return chain;
+            queue.push({ kind: 'image', src: src, caption: caption || '', stage: state.step });
+            state.pending = queue.length;
+            return Promise.resolve();
         }
 
         function pushAsk(q, options, onPick) {
@@ -281,10 +266,35 @@ createApp({
                 id: ++state.seq, role: 'coach', kind: 'ask', q: q,
                 options: options, answered: false, picked: -1, _onPick: onPick
             };
-            state.messages.push(m);
-            state.currentAsk = m;
-            scrollBottom();
+            queue.push({ kind: 'ask', msg: m, stage: state.step });
+            state.pending = queue.length;
             return m;
+        }
+
+        function queueFn(fn) {
+            queue.push({ kind: 'fn', fn: fn, stage: state.step });
+            state.pending = queue.length;
+            return Promise.resolve();
+        }
+
+        function playNext() {
+            if (!state.student) return;
+            const item = queue.shift();
+            state.pending = queue.length;
+            if (!item) return;
+            if (item.stage) state.step = item.stage;
+            if (item.kind === 'image') {
+                pushMsg({ id: ++state.seq, role: 'coach', kind: 'image', src: item.src, caption: item.caption ? fmt(item.caption) : '' });
+            } else if (item.kind === 'ask') {
+                state.messages.push(item.msg);
+                if ('currentAsk' in state) state.currentAsk = item.msg;
+                scrollBottom();
+            } else if (item.kind === 'fn') {
+                item.fn();
+                return;
+            } else {
+                pushMsg({ id: ++state.seq, role: 'coach', kind: 'text', html: fmt(item.text) });
+            }
         }
 
         function resetCurrentAsk() {
@@ -303,38 +313,34 @@ createApp({
         function startIntro() {
             state.phase = 'intro';
             state.step = 1;
-            coachSay('同学你好，我是小智老师。今天这一节，从快递驿站寄件时最容易被投诉的一件小事开始。')
-                .then(function () {
-                    return coachSay('客户来寄件，先自报一个重量。普快单件不能超过 10kg，超了就得拆成两个包裹寄——这句话必须当场提醒客户，不然包裹到了中转场会被打回，客户还得再跑一趟。');
-                })
-                .then(function () {
-                    return showImage(IMG_CASE, '我们今天导学要做的案例：重量填 12kg，面单上立刻出现红色提醒「超重，需拆分包裹」。');
-                })
-                .then(function () {
-                    return coachSay('可客户常常改口：刚说 12kg，转头又说「我在家称了，只有 8kg」。重量一换，提醒也得跟着换。');
-                })
-                .then(function () {
-                    return showImage(IMG_OK, '改回 8kg，提醒就消失了，面单恢复干净。');
-                })
-                .then(function () {
-                    return coachSay('所以这一页你要做的只有一件事：**重量一变，提醒就跟着变**。用你已经会的 `v-model`、`@input` 和 `if` 判断，就能先把这个效果做出来。');
-                })
-                .then(function () {
-                    return coachSay('右边代码卡里，寄件单已经搭好了：`weight` 初值是 3、`overTip` 空着，还有一个「按上次记录填 12kg」的按钮——客户改口时，按上次记录把重量回填进去。这个按钮的代码已经写好，**不要改它**。');
-                })
-                .then(function () {
-                    return coachSay('留了两个空。空① 写一个 `function syncTip() { … }`：里面判断重量大于 10，就把 `overTip.value` 写成 `超重，需拆分包裹`，否则写成空字符串。空② 把输入框上那行补上——照抄按钮那行 `@click="fillLast"` 的样子，事件换成 `@input`，函数换成 `syncTip`。');
-                })
-                .then(function () {
-                    return coachSay('写完点「运行预览」。我会自动帮你把重量敲成 12、再敲成 8，最后点一次那个按钮，一步步看提醒跟不跟得上。');
-                })
-                .then(function () {
-                    return showImage(IMG_CASE, '这一幕你要产出的效果：重量 12kg，面单上出现红色提醒。');
-                })
-                .then(function () {
-                    state.phase = 'pain';
-                    state.step = 2;
-                });
+            coachSay('同学你好，我是小智老师。');
+            coachSay('今天从驿站寄件最容易被投诉的一件小事说起。');
+            coachSay('客户来寄件，先自报一个重量。');
+            coachSay('普快单件不能超过 10kg，超了就得拆成两个包裹寄。');
+            coachSay('这句话必须当场提醒客户。');
+            coachSay('不然包裹到了中转场会被打回，客户还得再跑一趟。');
+            showImage(IMG_CASE, '今天导学要做的案例：重量填 12kg，面单上立刻出现红色提醒「超重，需拆分包裹」。');
+            coachSay('可客户常常改口：刚说 12kg，转头又说「我在家称了，只有 8kg」。');
+            coachSay('重量一换，提醒也得跟着换。');
+            showImage(IMG_OK, '改回 8kg，提醒就消失了，面单恢复干净。');
+            coachSay('所以这一页你要做的只有一件事：**重量一变，提醒就跟着变**。');
+            coachSay('用你已经会的 `v-model`、`@input` 和 `if` 判断，就能先把这个效果做出来。');
+            state.phase = 'pain';
+            state.step = 2;
+            coachSay('右边代码卡里，寄件单已经搭好。');
+            coachSay('`weight` 初值是 3，`overTip` 空着。');
+            coachSay('还有一个「按上次记录填 12kg」的按钮，客户改口时按它把重量回填。');
+            coachSay('这个按钮的代码已经写好，**不要改它**。');
+            coachSay('留了两个空。');
+            coachSay('空① 写一个 `function syncTip() { … }`。');
+            coachSay('里面判断重量大于 10，就把 `overTip.value` 写成 `超重，需拆分包裹`。');
+            coachSay('没超过 10 就写空字符串。');
+            coachSay('空② 照抄按钮那行 `@click="fillLast"` 的样子。');
+            coachSay('事件换成 `@input`，函数换成 `syncTip`。');
+            coachSay('写完点「运行预览」。');
+            coachSay('我会自动帮你把重量敲成 12、再敲成 8，最后点一次那个按钮。');
+            coachSay('一步步看提醒跟不跟得上。');
+            showImage(IMG_CASE, '这一幕你要产出的效果：重量 12kg，面单上出现红色提醒。');
         }
 
         /* ---------- 运行预览 ---------- */
@@ -347,7 +353,8 @@ createApp({
             resultTimer = setTimeout(function () {
                 resultTimer = null;
                 state.running = false;
-                coachSay('预览没把结果送回来，一般是代码里有语法错误——先看空① 的花括号有没有配对、引号有没有闭合，改完再点一次「运行预览」。', { fast: true });
+                coachReply('预览没把结果送回来，多半是代码里有语法错误。');
+                coachReply('先看空① 的花括号有没有配对、引号有没有闭合，改完再点一次「运行预览」。');
             }, 2600);
         }
 
@@ -356,9 +363,9 @@ createApp({
             state.execLog = [];
             state.previewHtml = buildPreview('', '', state.watchMode);
             if (state.watchMode) {
-                coachSay('空已清空。重新写：`watch(weight, function (n) { … })`，回调里判断新重量超没超过 10。');
+                coachReply('空已清空，重新写：`watch(weight, function (n) { … })`，回调里判断新重量超没超过 10。');
             } else {
-                coachSay('空已清空，重新来：空① 写 `syncTip` 函数，空② 写输入框上的 `@input="syncTip"`。');
+                coachReply('空已清空，重新来：空① 写 `syncTip` 函数，空② 写输入框上的 `@input="syncTip"`。');
             }
         }
 
@@ -406,50 +413,55 @@ createApp({
             const bodyOk = String(state.holes[0] || '').trim() !== '';
             const attrOk = String(state.holes[1] || '').trim() !== '';
             if (!bodyOk || !attrOk) {
-                coachSay('空还没填完：' + (!bodyOk ? '空① 的 `syncTip` 函数' : '') + (!bodyOk && !attrOk ? '、' : '') + (!attrOk ? '空② 输入框上的 `@input="syncTip"`' : '') + ' 还是空的。填完再点「运行预览」。');
+                coachReply('空还没填完：' + (!bodyOk ? '空① 的 `syncTip` 函数' : '') + (!bodyOk && !attrOk ? '、' : '') + (!attrOk ? '空② 输入框上的 `@input="syncTip"`' : '') + ' 还是空的。填完再点「运行预览」。');
                 return;
             }
             if (data.error) {
-                coachSay('代码跑起来报错了：`' + data.error + '`。先查两处：`syncTip` 的花括号有没有配对；写提示时是不是 `overTip.value`（漏了 `.value` 页面上的字不会变）。')
-                    .then(function () { pushExecCard(lines); });
+                coachReply('代码跑起来报错了：`' + data.error + '`。');
+                pushExecCard(lines);
+                coachSay('先查两处。');
+                coachSay('一是 `syncTip` 的花括号有没有配对。');
+                coachSay('二是写提示时是不是 `overTip.value`——漏了 `.value`，页面上的字不会变。');
                 return;
             }
             const typed = tipKind(data.typed);
             if (typed !== 'over') {
-                coachSay('先看第一步：我把输入框敲成 12kg，下面的提醒还是' + tipLabel(data.typed) + '，没出现「超重，需拆分包裹」。')
-                    .then(function () {
-                        return coachSay('也就是说，`syncTip` 要么没被叫起来，要么叫起来了但条件没成立。检查两处：空② 那行是不是真的写成了 `@input="syncTip"`；空① 里的判断是不是 `weight.value > 10`。');
-                    })
-                    .then(function () { pushExecCard(lines); });
+                coachReply('先看第一步：我把输入框敲成 12kg，下面的提醒还是' + tipLabel(data.typed) + '，没出现「超重，需拆分包裹」。');
+                pushExecCard(lines);
+                coachSay('也就是说，`syncTip` 要么没被叫起来，要么叫起来了但条件没成立。');
+                coachSay('检查两处：空② 那行是不是真的写成了 `@input="syncTip"`。');
+                coachSay('还有空① 里的判断是不是 `weight.value > 10`。');
                 return;
             }
             if (tipKind(data.afterBtn) === 'over') {
                 /* 两种情况都跟上了，直接收束到讲解幕 */
-                coachSay('哟，你这一步就直接做对了：手输 12 提醒出现，点按钮改重量提醒也跟着变。那我们直接进下一幕，把这个写法的名字正式说清楚。')
-                    .then(function () { startWatch('你把这一步自己做对了，省下了找问题的时间。'); });
+                coachSay('哟，你这一步就直接做对了。');
+                coachSay('手输 12 提醒出现，点按钮改重量，提醒也跟着变。');
+                coachSay('那我们直接进下一幕，把这个写法的名字正式说清楚。');
+                startWatch('你把这一步自己做对了，省下了找问题的时间。');
                 return;
             }
-            coachSay('第一步成功了：我把重量敲成 12，提醒立刻就出现了 ✅ —— 空① 的判断和空② 那行都写对了。')
-                .then(function () {
-                    return coachSay('接着我改成 8kg，提醒也跟着消失；然后——也就是你刚点「运行预览」之后的那一步——我点了预览里那个「按上次记录填 12kg」的按钮。');
-                })
-                .then(function () {
-                    return coachSay('你刚才应该看到了：**输入框里的数字已经变回 12，可下面的提醒还是空的**。重量是超重的，提醒却没出现。');
-                })
-                .then(function () {
-                    pushExecCard(lines);
-                    return coachSay('看执行记录最后一行：输入框里已经是 12kg，提示却是（空）。');
-                })
-                .then(function () {
-                    return coachSay('问题不在 `syncTip` 里面——你手输 12 的时候它明明是好的。问题在**谁去叫它**：你把 `@input="syncTip"` 挂在输入框上，只有用户真的用手敲、输入框的 `input` 事件发生时，它才会被调用。按钮是在代码里直接改 `weight.value` 的，没有输入事件，所以没有人再叫一次 `syncTip`。');
-                })
-                .then(function () {
-                    return coachSay('换句业务上的话说：**凡是有可能改重量的地方，都得再手动同步一次提示**。今天页面上只有两个入口（手输、按钮），以后还会有「扫码称重回填」「批量改重量」「按模板套用」——每加一个入口，你都得记得再同步一次，漏一个就出错。');
-                })
-                .then(function () {
-                    return coachSay('那有没有一种写法，让重量**自己**一变就把这段判断跑一遍，不用你到处去叫它？有，这就是下一幕要认识的东西。');
-                })
-                .then(function () { startWatch(''); });
+            coachReply('第一步成功了：我把重量敲成 12，提醒立刻就出现了 ✅');
+            pushExecCard(lines);
+            coachSay('空① 的判断和空② 那行都写对了。');
+            coachSay('接着我改成 8kg，提醒也跟着消失。');
+            coachSay('然后我点了预览里那个「按上次记录填 12kg」的按钮。');
+            coachSay('你刚才应该看到了：**输入框里的数字变回 12，可下面的提醒还是空的**。');
+            coachSay('重量是超重的，提醒却没出现。');
+            coachSay('看上面那张执行记录的最后一行：输入框里已经是 12kg，提示却是（空）。');
+            coachSay('问题不在 `syncTip` 里面——你手输 12 的时候它明明是好的。');
+            coachSay('问题在**谁去叫它**。');
+            coachSay('你把 `@input="syncTip"` 挂在输入框上。');
+            coachSay('只有用户真的用手敲输入框，它才会被调用。');
+            coachSay('按钮是在代码里直接改 `weight.value` 的，没有输入事件。');
+            coachSay('所以没有人再叫一次 `syncTip`。');
+            coachSay('换句业务上的话说：**凡是有可能改重量的地方，都得再手动同步一次提示**。');
+            coachSay('今天页面上只有两个入口：手输、按钮。');
+            coachSay('以后还会有「扫码称重回填」「批量改重量」「按模板套用」。');
+            coachSay('每加一个入口，你都得记得再同步一次，漏一个就出错。');
+            coachSay('那有没有一种写法，让重量**自己**一变就把这段判断跑一遍？');
+            coachSay('有，这就是下一幕要认识的东西。');
+            startWatch('');
         }
 
         /* ---------- 第三幕：命名 watch，改成侦听器写法 ---------- */
@@ -460,28 +472,29 @@ createApp({
             state.watchMode = true;
             state.holes[0] = '';
             if (lead) coachSay(lead);
-            coachSay('这个「值一变，就自己跑一遍」的能力，Vue 已经内置了，名字叫 **watch，侦听器**。')
-                .then(function () {
-                    return coachSay('写法就一行：`watch(weight, function (n) { … })`。第一个参数写你要**盯住的那个数据**；第二个参数是「它变了以后要执行的函数」，回调的参数 `n` 就是变完之后的**新重量**。');
-                })
-                .then(function () {
-                    return showImage(IMG_CASE, '这一幕要做到的样子：不用谁去叫，重量变成 12kg，提醒自己就出现在面单上。');
-                })
-                .then(function () {
-                    return coachSay('右边代码卡已经换成新的空了，把这个写法照抄进空①。原来模板上那行 `@input="syncTip"` 已经去掉了——不需要再有人手动叫函数。');
-                })
-                .then(function () {
-                    return coachSay('先把两个坑说在前面：**第一，第一个参数写 `weight` 本身，不要写 `weight.value`**；**第二，回调里改提示要写 `overTip.value`**，漏了 `.value`，面单上的字不会变。');
-                })
-                .then(function () {
-                    return coachSay('写完点「运行预览」，还是我自动帮你敲 12、敲 8、再点一次按钮。这次的标准是：**每一下改动，提醒都自己跟上**。');
-                });
+            coachSay('这个「值一变，就自己跑一遍」的能力，Vue 已经内置了。');
+            coachSay('名字叫 **watch，侦听器**。');
+            coachSay('写法就一行：`watch(weight, function (n) { … })`。');
+            coachSay('第一个参数写你要**盯住的那个数据**。');
+            coachSay('第二个参数是「它变了以后要执行的函数」。');
+            coachSay('回调的参数 `n` 就是变完之后的**新重量**。');
+            showImage(IMG_CASE, '这一幕要做到的样子：不用谁去叫，重量变成 12kg，提醒自己就出现在面单上。');
+            coachSay('右边代码卡已经换成新的空了，把这个写法照抄进空①。');
+            coachSay('原来模板上那行 `@input="syncTip"` 已经去掉了。');
+            coachSay('不需要再有人手动叫函数。');
+            coachSay('先把两个坑说在前面。');
+            coachSay('**第一，第一个参数写 `weight` 本身，不要写 `weight.value`**。');
+            coachSay('**第二，回调里改提示要写 `overTip.value`**。');
+            coachSay('漏了 `.value`，面单上的字不会变。');
+            coachSay('写完点「运行预览」，还是我自动帮你敲 12、敲 8、再点一次按钮。');
+            coachSay('这次的标准是：**每一下改动，提醒都自己跟上**。');
         }
 
         /* ---------- 第三幕结果判定 ---------- */
         function handleWatch(data, lines) {
             if (String(state.holes[0] || '').trim() === '') {
-                coachSay('空① 还是空的。把 `watch(weight, function (n) { … })` 这行抄进去：里面判断 `n > 10` 就把提示写上，否则清空。');
+                coachReply('空① 还是空的。');
+                coachReply('把 `watch(weight, function (n) { … })` 这行抄进去：判断 `n > 10` 就把提示写上，否则清空。');
                 return;
             }
             const logs = data.logs || [];
@@ -490,74 +503,89 @@ createApp({
                 if (String(logs[i] || '').indexOf('Invalid watch source') !== -1) badSource = true;
             }
             if (badSource) {
-                coachSay('Vue 刚才报了一句 `Invalid watch source`：说明第一个参数写成了 `weight.value`。要写 `weight` 本身——交出「盯哪个数据」，不是交出它此刻的值。改完再运行。')
-                    .then(function () { pushExecCard(lines); });
+                coachReply('Vue 刚才报了一句 `Invalid watch source`：第一个参数写成了 `weight.value`。');
+                pushExecCard(lines);
+                coachSay('要写 `weight` 本身——交出「盯哪个数据」，不是交出它此刻的值。');
+                coachSay('改完再运行一次。');
                 return;
             }
             if (data.error) {
-                coachSay('跑起来报错了：`' + data.error + '`。先看两个坑：第一个参数要写 `weight` 本身（写 `weight.value` 会被 Vue 拦下来）；回调里改提示要写 `overTip.value`。')
-                    .then(function () { pushExecCard(lines); });
+                coachReply('跑起来报错了：`' + data.error + '`。');
+                pushExecCard(lines);
+                coachSay('先看两个坑。');
+                coachSay('第一个参数要写 `weight` 本身，写 `weight.value` 会被 Vue 拦下来。');
+                coachSay('回调里改提示要写 `overTip.value`。');
                 return;
             }
             const typed = tipKind(data.typed);
             const after = tipKind(data.afterBtn);
             if (typed === 'over' && after === 'over' && tipKind(data.cleared) === 'empty') {
-                goWrap('成了！这一下你没有手动叫任何人：手输跟着变、点按钮也跟着变，连改回 8kg 都自己清空了。');
+                goWrap('成了！');
                 return;
             }
             if (typed !== 'over') {
-                coachSay('我把重量敲成 12kg，面单上还是' + tipLabel(data.typed) + '。回调没跑起来，或者判断没成立——检查三处：第一个参数写的是不是 `weight`；判断的是不是 `n > 10`；写提示时有没有写 `overTip.value`。')
-                    .then(function () { pushExecCard(lines); });
+                coachReply('我把重量敲成 12kg，面单上还是' + tipLabel(data.typed) + '。');
+                pushExecCard(lines);
+                coachSay('回调没跑起来，或者判断没成立。');
+                coachSay('检查三处：第一个参数写的是不是 `weight`。');
+                coachSay('判断的是不是 `n > 10`。');
+                coachSay('写提示时有没有写 `overTip.value`。');
                 return;
             }
             if (after !== 'over') {
-                coachSay('手输 12 的时候跟上了，点按钮又没跟上：说明你的侦听器盯的可能不是 `weight` 本身。第一个参数写 `weight`，不要写 `weight.value`。')
-                    .then(function () { pushExecCard(lines); });
+                coachReply('手输 12 的时候跟上了，点按钮又没跟上。');
+                pushExecCard(lines);
+                coachSay('说明你的侦听器盯的可能不是 `weight` 本身。');
+                coachSay('第一个参数写 `weight`，不要写 `weight.value`。');
                 return;
             }
-            coachSay('12kg 能出现提醒，可改回 8kg 的时候提醒没清空。看回调里的 else 分支：没超过 10 的时候要把提示写成空字符串 `overTip.value = ""`。')
-                .then(function () { pushExecCard(lines); });
+            coachReply('12kg 能出现提醒，可改回 8kg 的时候提醒没清空。');
+            pushExecCard(lines);
+            coachSay('看回调里的 else 分支。');
+            coachSay('没超过 10 的时候，要把提示写成空字符串 `overTip.value = ""`。');
         }
 
         /* ---------- 第四幕：收束命名 + 选择题确认 ---------- */
         function goWrap(lead) {
             state.phase = 'wrap';
             state.step = 4;
-            coachSay(lead)
-                .then(function () {
-                    return coachSay('注意刚才发生了什么：**你没有在任何地方手动调用那段判断**。按钮只负责改重量，提示自己就跟上了。因为 `watch(weight, …)` 等于告诉 Vue——这个数据我盯住了，它一变，就把这个函数跑一遍。');
-                })
-                .then(function () {
-                    return showImage(IMG_OK, '同一张面单，改回 8kg，提醒自己消失——这一步也是侦听器替你做的。');
-                })
-                .then(function () {
-                    return coachSay('所以它的正式名字是 **watch，侦听器**：盯住一个数据，值变了就执行你写的函数，调用时机交给 Vue，不用你满页面去找「哪里改了数据，再同步一次」。');
-                })
-                .then(function () {
-                    return coachSay('最后确认一下认知，答对就通关。');
-                })
-                .then(function () {
-                    pushAsk('watch 的第一个参数应该写什么？',
-                        ['weight 本身（要盯住的那个数据）', 'weight.value（当前的重量数字）', '随便写一个函数名'],
-                        function (i) {
-                            if (i === 0) {
-                                finish();
-                            } else if (i === 1) {
-                                resetCurrentAsk();
-                                coachSay('写 `weight.value` 交出去的是「此刻的 3」这个数字，Vue 盯着一个数字是看不到变化的；要交出 `weight` 这个数据本身，Vue 才知道盯谁。再选一次。');
-                            } else {
-                                resetCurrentAsk();
-                                coachSay('第一个参数回答的是「盯住谁」，得是重量这个数据；函数名是第二个参数要写的东西。再选一次。');
-                            }
-                        });
+            if (lead) coachSay(lead);
+            coachSay('这一下你没有手动叫任何人。');
+            coachSay('手输跟着变、点按钮也跟着变，连改回 8kg 都自己清空了。');
+            coachSay('注意刚才发生了什么：**你没有在任何地方手动调用那段判断**。');
+            coachSay('按钮只负责改重量，提示自己就跟上了。');
+            coachSay('因为 `watch(weight, …)` 等于告诉 Vue：这个数据我盯住了，它一变就把这个函数跑一遍。');
+            showImage(IMG_OK, '同一张面单，改回 8kg，提醒自己消失——这一步也是侦听器替你做的。');
+            coachSay('所以它的正式名字是 **watch，侦听器**。');
+            coachSay('盯住一个数据，值变了就执行你写的函数。');
+            coachSay('调用时机交给 Vue，不用你满页面去找「哪里改了数据，再同步一次」。');
+            coachSay('最后确认一下认知，答对就通关。');
+            pushAsk('watch 的第一个参数应该写什么？',
+                ['weight 本身（要盯住的那个数据）', 'weight.value（当前的重量数字）', '随便写一个函数名'],
+                function (i) {
+                    if (i === 0) {
+                        finish();
+                    } else if (i === 1) {
+                        resetCurrentAsk();
+                        coachReply('写 `weight.value` 交出去的是「此刻的 3」这个数字，Vue 盯着一个数字是看不到变化的。');
+                        coachReply('要交出 `weight` 这个数据本身，Vue 才知道盯谁。再选一次。');
+                    } else {
+                        resetCurrentAsk();
+                        coachReply('第一个参数回答的是「盯住谁」，得是重量这个数据。');
+                        coachReply('函数名是第二个参数要写的东西。再选一次。');
+                    }
                 });
         }
 
         function finish() {
-            state.completed = true;
-            localStorage.setItem(guideDoneKey(state.sectionId), 'done');
-            if (window.track) window.track.action('guide_done', state.sectionId);
-            coachSay('导学完成！你已经亲手体会到：手动同步一次能用，但入口一多就会漏；`watch` 把「谁变了就通知我」这件事交给了 Vue。接下来去「助学 · 技能学习」看完整写法，助训里还有 5 关等着你自己写。', { fast: true });
+            coachSay('导学完成！你已经亲手体会到：手动同步一次能用，但入口一多就会漏。');
+            coachSay('`watch` 把「谁变了就通知我」这件事交给了 Vue。');
+            coachSay('接下来去「助学 · 技能学习」看完整写法，助训里还有 5 关等着你自己写。');
+            queueFn(function () {
+                state.completed = true;
+                localStorage.setItem(guideDoneKey(state.sectionId), 'done');
+                if (window.track) window.track.action('guide_done', state.sectionId);
+            });
         }
 
         /* ---------- 学生自由提问（走大模型） ---------- */
@@ -587,7 +615,7 @@ createApp({
                 reply = '网络好像断了一下，你稍后再问一次。';
             }
             state.sending = false;
-            coachSay(reply, { origin: origin });
+            coachReply(reply);
         }
 
         function goAssist() {
@@ -611,6 +639,7 @@ createApp({
             if (!state.student) return;
             localStorage.setItem('wb_last_pos', JSON.stringify({ section: state.sectionId, module: 'guide' }));
             startIntro();
+            playNext();
         }
 
         window.addEventListener('message', function (e) {
@@ -626,6 +655,7 @@ createApp({
             canFill: canFill,
             run: run,
             pick: pick,
+            playNext: playNext,
             resetCode: resetCode,
             ask: ask,
             goAssist: goAssist,
