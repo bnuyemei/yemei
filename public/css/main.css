@@ -87,10 +87,19 @@ body {
     font-weight: 600; white-space: nowrap;
 }
 .topbar .who small { font-weight: 400; color: var(--ink3); font-size: 11px; }
-/* 姓名胶囊即个人中心入口：整块可点，避免在项目地图里堆一排功能按钮 */
-.topbar a.who { text-decoration: none; cursor: pointer; transition: background .15s, box-shadow .15s; }
-.topbar a.who::after { content: '›'; font-weight: 700; opacity: .6; }
-.topbar a.who:hover { box-shadow: 0 3px 10px rgba(47, 127, 115, .18); }
+/* 姓名 + 学号 + 「个人中心 →」：纯文字入口，不做按钮样式，靠文字和箭头指明去哪儿 */
+.topbar a.who { text-decoration: none; cursor: pointer; transition: box-shadow .15s; }
+.topbar .who-plain {
+    background: none; border: none; padding: 0; border-radius: 0;
+    color: inherit; font-weight: 700; gap: 8px;
+}
+.topbar .who-plain .who-link {
+    position: relative; font-weight: 700; padding-bottom: 2px;
+    border-bottom: 1px solid currentColor;
+}
+.topbar .who-plain .who-arrow { font-weight: 800; transition: transform .16s; }
+.topbar .who-plain:hover .who-arrow { transform: translateX(4px); }
+.topbar .who-plain:hover .who-link { opacity: .86; }
 
 /* 学习环节切换（任务首页 / AI 导学 / AI 助学 / AI 助训 / AI 拓学 / AI 思政） */
 .nav-tabs { display: flex; align-items: center; gap: 3px; padding: 3px; border-radius: 10px; background: #EAF6F2; border: 1px solid var(--line); }
@@ -1773,6 +1782,15 @@ body.ethics-page {
 .course-page .topbar .who small,
 .guide-body .topbar .who small,
 .quiz-body .topbar .who small { color: rgba(255, 255, 255, .66); }
+/* 个人中心文字入口在深色顶栏上不加底色和边框，保持纯文字 */
+.course-page .topbar .who.who-plain,
+.guide-body .topbar .who.who-plain,
+.quiz-body .topbar .who.who-plain {
+    background: none; border: none; padding: 0; border-radius: 0; color: #fff;
+}
+.course-page .topbar .who.who-plain small,
+.guide-body .topbar .who.who-plain small,
+.quiz-body .topbar .who.who-plain small { color: rgba(255, 255, 255, .7); }
 
 /* 顶栏按钮：窄屏时整体换行，按钮文字保持单行，避免被压成竖排字 */
 .course-page .topbar .right,

@@ -369,10 +369,11 @@ async function boot() {
 
     const who = document.getElementById('who');
     if (student) {
-        who.innerHTML = student.name + '<small>' + student.stuNo + '</small>';
+        who.innerHTML = student.name + '<small>' + student.stuNo + '</small>' +
+            '<span class="who-link">个人中心</span><span class="who-arrow">→</span>';
         who.title = '进入个人中心：巩固题库 · 学情分析 · 我的成绩 · 问卷 · 修改密码';
     } else {
-        who.textContent = '未登录 · 去登录';
+        who.innerHTML = '<span class="who-link">未登录 · 去登录</span><span class="who-arrow">→</span>';
         who.setAttribute('href', '/');
         who.title = '返回课程封面登录';
     }
