@@ -201,7 +201,7 @@ createApp({
             scrollBottom();
         }
 
-        /* ==================== 逐句播放：小智的话先排队，学生点「下一句」才出一句 ==================== */
+        /* ==================== 分步播放：一段内容一次显示，学生点「下一步」才进下一段 ==================== */
         let queue = [];
 
         function pushMsg(m) {
@@ -211,8 +211,8 @@ createApp({
 
         function coachSay(text, opts) {
             if (window.track) window.track.dialogue('guide', (opts && opts.origin) || 'preset', state.sectionId);
-            queue.push({ kind: 'text', text: String(text == null ? '' : text), stage: state.step });
-            state.pending = queue.length;
+            queue.push({ kind: 'text', text: String(text == null ? '' : text), stage: state.step, phaseAt: state.phase });
+            state.pending = countSteps();
             return Promise.resolve();
         }
 
@@ -224,8 +224,8 @@ createApp({
 
         /* 小智发一张运行效果图，跟台词一起排队 */
         function showImage(src, caption) {
-            queue.push({ kind: 'image', src: src, caption: caption || '', stage: state.step });
-            state.pending = queue.length;
+            queue.push({ kind: 'image', src: src, caption: caption || '', stage: state.step, phaseAt: state.phase });
+            state.pending = countSteps();
             return Promise.resolve();
         }
 
@@ -234,22 +234,35 @@ createApp({
                 id: ++state.seq, role: 'coach', kind: 'ask', q: q,
                 options: options, answered: false, picked: -1, _onPick: onPick
             };
-            queue.push({ kind: 'ask', msg: m, stage: state.step });
-            state.pending = queue.length;
+            queue.push({ kind: 'ask', msg: m, stage: state.step, phaseAt: state.phase });
+            state.pending = countSteps();
             return m;
         }
 
         function queueFn(fn) {
-            queue.push({ kind: 'fn', fn: fn, stage: state.step });
-            state.pending = queue.length;
+            queue.push({ kind: 'fn', fn: fn, stage: state.step, phaseAt: state.phase });
+            state.pending = countSteps();
             return Promise.resolve();
         }
 
-        function playNext() {
-            if (!state.student) return;
-            const item = queue.shift();
-            state.pending = queue.length;
-            if (!item) return;
+                /* 段落分隔：同一段的台词一次显示完，学生点「下一步」才进下一段 */
+        function stepBreak() {
+            queue.push({ kind: 'break', stage: state.step });
+            state.pending = countSteps();
+        }
+
+        function countSteps() {
+            let n = 0, lastKey = null;
+            for (let i = 0; i < queue.length; i++) {
+                const it = queue[i];
+                if (it.kind === 'break') { lastKey = null; continue; }
+                const key = it.stage + '|' + it.phaseAt;
+                if (key !== lastKey) { n++; lastKey = key; }
+            }
+            return n;
+        }
+
+        function renderItem(item) {
             if (item.stage) state.step = item.stage;
             if (item.kind === 'image') {
                 pushMsg({ id: ++state.seq, role: 'coach', kind: 'image', src: item.src, caption: item.caption ? fmt(item.caption) : '' });
@@ -259,10 +272,25 @@ createApp({
                 scrollBottom();
             } else if (item.kind === 'fn') {
                 item.fn();
-                return;
             } else {
                 pushMsg({ id: ++state.seq, role: 'coach', kind: 'text', html: fmt(item.text) });
             }
+        }
+
+        function playNext() {
+            if (!state.student) return;
+            while (queue.length && queue[0].kind === 'break') queue.shift();
+            if (!queue.length) { state.pending = 0; return; }
+            const key = queue[0].stage + '|' + queue[0].phaseAt;
+            while (queue.length) {
+                const item = queue[0];
+                if (item.kind === 'break') { queue.shift(); break; }
+                if (item.stage + '|' + item.phaseAt !== key) break;
+                queue.shift();
+                renderItem(item);
+            }
+            state.pending = countSteps();
+            scrollBottom();
         }
 
         function resetCurrentAsk() {
@@ -283,19 +311,24 @@ createApp({
             state.step = 1;
             coachSay('同学你好，我是小智老师。');
             coachSay('今天这一节不学新语法，先做一件你天天都在做的事。');
+            showImage('images/guide-search-case.png?v=1', '目标效果：页面一打开，光标就在搜索框里，直接打字就能搜。今天我们就让右边这个搜索页也变成这样。');
+            stepBreak();
             coachSay('打开百度、淘宝，页面一出来，光标是不是已经在搜索框里闪了？');
             coachSay('你直接打字就能搜，根本不用先拿鼠标点一下。');
-            showImage('images/guide-search-case.png?v=1', '目标效果：页面一打开，光标就在搜索框里，直接打字就能搜。今天我们就让右边这个搜索页也变成这样。');
             coachSay('要做到这个效果，只需要写一行：`searchRef.value.focus()`。');
+            stepBreak();
             coachSay('先看右边已经帮你写好的两行。');
             coachSay('模板上是 `<input ref="searchRef">`，setup 里是 `const searchRef = ref(null)`。');
             coachSay('你之前用 `ref` 存的是数字、字符串这种数据。');
+            stepBreak();
             coachSay('这次给元素写个 `ref`，意思是要那个输入框元素本身。');
             coachSay('Vue 渲染完后，会把元素交到 `searchRef.value` 手里。');
             coachSay('两个 `searchRef` 名字要写得一模一样，它才能接得住。');
+            stepBreak();
             coachSay('注意它一开始是空的。');
             coachSay('`ref(null)` 里那个 `null` 就是「还没拿到」的意思。');
             coachSay('setup 跑的时候页面还没画出来。');
+            stepBreak();
             coachSay('得等渲染完，`searchRef.value` 才会变成真正的输入框。');
             coachSay('`.focus()` 就是让光标进去。');
             state.phase = 'tryA';
@@ -398,6 +431,7 @@ createApp({
                 coachReply('别急着改，先查案——我把刚才的「执行记录」贴到下面了。');
                 scrollToExecLog();
                 pushExecCard(lines);
+                stepBreak();
                 coachSay('就这张：是不是冒出一条红报错？');
                 coachSay('还有一行 `setup 时 searchRef.value = ...`。');
                 coachSay('那是我加的一句打印语句打的。');
@@ -412,6 +446,7 @@ createApp({
                             coachSay('因为 setup 跑的时候，页面上的 `<input>` 还没渲染出来。');
                             coachSay('Vue 还没把元素交到 `searchRef` 手里。');
                             coachSay('你让一个还不存在的东西 `focus`，当然不灵，还报了红错。');
+                            stepBreak();
                             coachSay('现在动手：看右边——`onMounted` 的框刚刚出现了。');
                             coachSay('把 setup 里那行删掉，写进 `onMounted` 的框里。');
                             coachSay('改完点「运行预览」。');
@@ -452,9 +487,11 @@ createApp({
             if (lead) coachSay(lead);
             coachSay('最关键的一点：`searchRef.value.focus()` 这行代码**一个字都没改**。');
             coachSay('只是挪了个位置——从 setup 里，挪到了 onMounted 里。');
+            stepBreak();
             coachSay('setup 跑的时候元素还没出生，所以是 `null`。');
             coachSay('等页面挂载完成、元素真正长出来了，Vue 才把它交到 `searchRef` 手里。');
             coachSay('这时候再 `focus`，就灵了。');
+            stepBreak();
             coachSay('这个等页面挂载完成再执行的位置，有个名字，叫 **onMounted**。');
             coachSay('它是 Vue 生命周期里的第一个钩子。');
             coachSay('今天记住这一下就够了：**想操作页面元素，得等 onMounted 之后**。');

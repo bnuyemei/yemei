@@ -236,7 +236,7 @@ createApp({
             });
         }
 
-        /* ==================== 逐句播放：小智的话先排队，学生点「下一句」才出一句 ==================== */
+        /* ==================== 分步播放：一段内容一次显示，学生点「下一步」才进下一段 ==================== */
         let queue = [];
 
         function pushMsg(m) {
@@ -246,8 +246,8 @@ createApp({
 
         function coachSay(text, opts) {
             if (window.track) window.track.dialogue('guide', (opts && opts.origin) || 'preset', state.sectionId);
-            queue.push({ kind: 'text', text: String(text == null ? '' : text), stage: state.step });
-            state.pending = queue.length;
+            queue.push({ kind: 'text', text: String(text == null ? '' : text), stage: state.step, phaseAt: state.phase });
+            state.pending = countSteps();
             return Promise.resolve();
         }
 
@@ -258,8 +258,8 @@ createApp({
         }
 
         function showImage(src, caption) {
-            queue.push({ kind: 'image', src: src, caption: caption || '', stage: state.step });
-            state.pending = queue.length;
+            queue.push({ kind: 'image', src: src, caption: caption || '', stage: state.step, phaseAt: state.phase });
+            state.pending = countSteps();
             return Promise.resolve();
         }
 
@@ -268,22 +268,35 @@ createApp({
                 id: ++state.seq, role: 'coach', kind: 'ask', q: q,
                 options: options, answered: false, picked: -1, _onPick: onPick
             };
-            queue.push({ kind: 'ask', msg: m, stage: state.step });
-            state.pending = queue.length;
+            queue.push({ kind: 'ask', msg: m, stage: state.step, phaseAt: state.phase });
+            state.pending = countSteps();
             return m;
         }
 
         function queueFn(fn) {
-            queue.push({ kind: 'fn', fn: fn, stage: state.step });
-            state.pending = queue.length;
+            queue.push({ kind: 'fn', fn: fn, stage: state.step, phaseAt: state.phase });
+            state.pending = countSteps();
             return Promise.resolve();
         }
 
-        function playNext() {
-            if (!state.student) return;
-            const item = queue.shift();
-            state.pending = queue.length;
-            if (!item) return;
+                /* 段落分隔：同一段的台词一次显示完，学生点「下一步」才进下一段 */
+        function stepBreak() {
+            queue.push({ kind: 'break', stage: state.step });
+            state.pending = countSteps();
+        }
+
+        function countSteps() {
+            let n = 0, lastKey = null;
+            for (let i = 0; i < queue.length; i++) {
+                const it = queue[i];
+                if (it.kind === 'break') { lastKey = null; continue; }
+                const key = it.stage + '|' + it.phaseAt;
+                if (key !== lastKey) { n++; lastKey = key; }
+            }
+            return n;
+        }
+
+        function renderItem(item) {
             if (item.stage) state.step = item.stage;
             if (item.kind === 'image') {
                 pushMsg({ id: ++state.seq, role: 'coach', kind: 'image', src: item.src, caption: item.caption ? fmt(item.caption) : '' });
@@ -293,10 +306,25 @@ createApp({
                 scrollBottom();
             } else if (item.kind === 'fn') {
                 item.fn();
-                return;
             } else {
                 pushMsg({ id: ++state.seq, role: 'coach', kind: 'text', html: fmt(item.text) });
             }
+        }
+
+        function playNext() {
+            if (!state.student) return;
+            while (queue.length && queue[0].kind === 'break') queue.shift();
+            if (!queue.length) { state.pending = 0; return; }
+            const key = queue[0].stage + '|' + queue[0].phaseAt;
+            while (queue.length) {
+                const item = queue[0];
+                if (item.kind === 'break') { queue.shift(); break; }
+                if (item.stage + '|' + item.phaseAt !== key) break;
+                queue.shift();
+                renderItem(item);
+            }
+            state.pending = countSteps();
+            scrollBottom();
         }
 
         function pick(m, i) {
@@ -317,17 +345,20 @@ createApp({
             state.completed = false;
             state.previewHtml = buildPreview('');
             coachSay('同学你好，我是小智老师。');
-            coachSay('今天看快递驿站交接班对账。');
-            coachSay('先看清页面上谁管什么。');
+            coachSay('今天看快递驿站交接班对账，先看清页面上谁管什么。');
             showImage('images/guide-sign-before.png?v=2', '页面分两层：顶部是父组件，下面两张运单卡是同一个卡片组件的两个实例。');
+            stepBreak();
             coachSay('换句话说，顶部这一层就是**父组件**。');
             coachSay('它持有 `waybills`、`signedCount`、`log`，是这两张卡的共同上层。');
             coachSay('两张卡是**子组件**，各自只拿到自己那一条 `waybill`。');
+            stepBreak();
             coachSay('签收按钮做在运单卡（子组件）里。');
             coachSay('按组件分工，点击就该由**这张卡自己的函数**来处理。');
+            stepBreak();
             coachSay('右边代码卡里，子组件的 `onSign` 留了空。');
             coachSay('**先凭直觉**写：让这一单签收后，父组件记上账。');
             coachSay('没思路就从下面候选里选，可以多选。');
+            stepBreak();
             coachSay('选好（或写完）点「提交并运行」。');
             coachSay('再到预览里点一次「签收」，看父组件那本账会不会动。');
         }
@@ -377,6 +408,7 @@ createApp({
                     coachReply('对，问题不在写法，在**归属**。');
                     coachSay('签收总数是所有运单的合计。');
                     coachSay('这个值在父组件那里，子组件不能直接修改。');
+                    stepBreak();
                     coachSay('它不属于任何一张卡，只属于持有整个列表的父组件。');
                     coachSay('子组件的函数既拿不到它，也不应该直接改它。');
                     coachSay('点对话里的「下一步」，我们把这件事说清楚。');
@@ -444,11 +476,14 @@ createApp({
             showImage('images/guide-sign-after.png?v=2', '账记对了应该是这样：点一张，总数加一，并留一条记录。');
             coachSay('再看一眼层级。');
             coachSay('顶部这块属于父组件，两张卡是它的两个子组件。');
+            stepBreak();
             coachSay('子组件各自只拿到自己那一条运单，父组件才拿着整个列表和总数。');
             coachSay('关键就在这：「今日已签收」是所有运单加起来的总数。');
             coachSay('这个值在父组件那里，子组件不能直接修改。');
+            stepBreak();
             coachSay('它不属于任何一张卡，只属于看得见整个列表的父组件。');
             coachSay('所以这个处理函数不该写在子组件里。');
+            stepBreak();
             coachSay('子组件只负责把「这一单签收了」这件事报给父组件，由父组件统一累加、记录。');
             coachSay('一句话：子组件管展示和动作，父组件管数据和汇总。');
             coachSay('具体怎么报，下一节助学讲。');
@@ -468,6 +503,7 @@ createApp({
         }
 
         function finish() {
+            stepBreak();
             coachSay('导学完成！你亲手证明了：签收总数是所有运单的合计。');
             coachSay('它只能由父组件来记，子组件的函数够不着。');
             coachSay('具体写法，下一节见。');

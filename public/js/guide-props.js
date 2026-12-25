@@ -199,7 +199,7 @@ createApp({
             });
         }
 
-        /* ==================== 逐句播放：小智的话先排队，学生点「下一句」才出一句 ==================== */
+        /* ==================== 分步播放：一段内容一次显示，学生点「下一步」才进下一段 ==================== */
         let queue = [];
 
         function pushMsg(m) {
@@ -209,8 +209,8 @@ createApp({
 
         function coachSay(text, opts) {
             if (window.track) window.track.dialogue('guide', (opts && opts.origin) || 'preset', state.sectionId);
-            queue.push({ kind: 'text', text: String(text == null ? '' : text), stage: state.step });
-            state.pending = queue.length;
+            queue.push({ kind: 'text', text: String(text == null ? '' : text), stage: state.step, phaseAt: state.phase });
+            state.pending = countSteps();
             return Promise.resolve();
         }
 
@@ -221,8 +221,8 @@ createApp({
         }
 
         function showImage(src, caption) {
-            queue.push({ kind: 'image', src: src, caption: caption || '', stage: state.step });
-            state.pending = queue.length;
+            queue.push({ kind: 'image', src: src, caption: caption || '', stage: state.step, phaseAt: state.phase });
+            state.pending = countSteps();
             return Promise.resolve();
         }
 
@@ -231,22 +231,35 @@ createApp({
                 id: ++state.seq, role: 'coach', kind: 'ask', q: q,
                 options: options, answered: false, picked: -1, _onPick: onPick
             };
-            queue.push({ kind: 'ask', msg: m, stage: state.step });
-            state.pending = queue.length;
+            queue.push({ kind: 'ask', msg: m, stage: state.step, phaseAt: state.phase });
+            state.pending = countSteps();
             return m;
         }
 
         function queueFn(fn) {
-            queue.push({ kind: 'fn', fn: fn, stage: state.step });
-            state.pending = queue.length;
+            queue.push({ kind: 'fn', fn: fn, stage: state.step, phaseAt: state.phase });
+            state.pending = countSteps();
             return Promise.resolve();
         }
 
-        function playNext() {
-            if (!state.student) return;
-            const item = queue.shift();
-            state.pending = queue.length;
-            if (!item) return;
+                /* 段落分隔：同一段的台词一次显示完，学生点「下一步」才进下一段 */
+        function stepBreak() {
+            queue.push({ kind: 'break', stage: state.step });
+            state.pending = countSteps();
+        }
+
+        function countSteps() {
+            let n = 0, lastKey = null;
+            for (let i = 0; i < queue.length; i++) {
+                const it = queue[i];
+                if (it.kind === 'break') { lastKey = null; continue; }
+                const key = it.stage + '|' + it.phaseAt;
+                if (key !== lastKey) { n++; lastKey = key; }
+            }
+            return n;
+        }
+
+        function renderItem(item) {
             if (item.stage) state.step = item.stage;
             if (item.kind === 'image') {
                 pushMsg({ id: ++state.seq, role: 'coach', kind: 'image', src: item.src, caption: item.caption ? fmt(item.caption) : '' });
@@ -256,10 +269,25 @@ createApp({
                 scrollBottom();
             } else if (item.kind === 'fn') {
                 item.fn();
-                return;
             } else {
                 pushMsg({ id: ++state.seq, role: 'coach', kind: 'text', html: fmt(item.text) });
             }
+        }
+
+        function playNext() {
+            if (!state.student) return;
+            while (queue.length && queue[0].kind === 'break') queue.shift();
+            if (!queue.length) { state.pending = 0; return; }
+            const key = queue[0].stage + '|' + queue[0].phaseAt;
+            while (queue.length) {
+                const item = queue[0];
+                if (item.kind === 'break') { queue.shift(); break; }
+                if (item.stage + '|' + item.phaseAt !== key) break;
+                queue.shift();
+                renderItem(item);
+            }
+            state.pending = countSteps();
+            scrollBottom();
         }
 
         function pick(m, i) {
@@ -274,13 +302,16 @@ createApp({
             state.phase = 'intro';
             state.step = 1;
             coachSay('同学你好，我是小智老师。');
-            coachSay('上一节我们把一张运单做成了一个组件。');
+            coachSay('上一节我们把一张运单做成了一个组件，这一节接着往下推。');
+            showImage('images/guide-waybill-list.png?v=2', '这是今天要做的页面：今日运单，三条运单只有运单号和收件人不一样。');
+            stepBreak();
             coachSay('用组件图什么？');
             coachSay('就图这套卡片结构**只写一次**。');
             coachSay('以后样式想改，改一处，三张卡一起变。');
-            showImage('images/guide-waybill-list.png?v=2', '这是今天要做的页面：今日运单，三条运单只有运单号和收件人不一样。');
+            stepBreak();
             coachSay('问题就在这里。');
             coachSay('**同一套结构，怎么让三张卡显示三条不同的运单？**');
+            stepBreak();
             state.phase = 'edit';
             state.step = 2;
             coachSay('右边组件和三个标签已经写好了，先别急着改。');
@@ -344,8 +375,10 @@ createApp({
                 coachReply('看到了吧：你只改了模板里的两处，三张卡一起变成了「' + esc(nos[0]) + ' / ' + esc(names[0]) + '」。');
                 coachSay('这不是坏事。');
                 coachSay('恰恰说明这套结构确实只有一份，改一次，三张全跟着动。');
+                stepBreak();
                 coachSay('可三张要显示的内容不一样，总不能都一样。');
                 coachSay('那只能给每张卡各做一份只认自己数据的组件。');
+                stepBreak();
                 coachSay('右边已经换成第二步。');
                 coachSay('第一份是样板，空③空④照抄两份，空⑤空⑥把两份注册上。');
                 return;
@@ -402,8 +435,10 @@ createApp({
             coachSay('不过先别急着高兴，我们来算笔账。');
             coachSay('模板：抄了 **三遍**。');
             coachSay('组件对象：写了 **三个**；注册：写了 **三次**；标签：还是 **三个**。');
+            stepBreak();
             coachSay('可我们当初用组件，图的就是同一套结构只写一次。');
             coachSay('现在结构没省下来，还额外背上三个组件对象、三次注册。');
+            stepBreak();
             coachSay('说白了：为了显示不同的数据，组件绕了一圈。');
             coachSay('**反倒比不用组件、直接写三段 HTML 还麻烦**。');
             startReflect();
@@ -441,14 +476,17 @@ createApp({
             state.step = 5;
             coachSay('所以刚才这一圈不是白折腾。');
             coachSay('组件本身没问题，卡点在——模板是共用的，数据却进不来。');
+            stepBreak();
             coachSay('正确方向：模板只留一份，在组件门口留一个**接收数据的位置**。');
             coachSay('谁用它，就把哪条运单递进去；递给它什么，它就显示什么。');
+            stepBreak();
             coachSay('这样模板才真的只写一次，组件的初衷才算成立。');
             coachSay('这个「数据入口」具体怎么写，下一节小智会一行一行写给你看。');
             finish();
         }
 
         function finish() {
+            stepBreak();
             coachSay('导学完成！你刚才亲手证明了一件事。');
             coachSay('数据写死在组件里，模板就省不下来，甚至比不用组件还麻烦。');
             coachSay('接下来要学的，就是怎么把数据从外面递进去。');

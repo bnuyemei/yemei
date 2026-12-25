@@ -69,8 +69,8 @@
             </div>
 
             <div class="play-bar">
-                <span class="play-hint">{{ pending > 0 ? '一句一句来：点「下一句」，小智往下说' : (completed ? '导学内容已全部看完' : '按右边提示动手做，做完小智接着说') }}</span>
-                <button class="play-btn" :disabled="!student || pending === 0" @click="playNext">下一句</button>
+                <span class="play-hint">{{ pending > 0 ? '按内容分段推进：点「下一步」，小智讲下一段' : (completed ? '导学内容已全部看完' : '按右边提示动手做，做完小智接着说') }}</span>
+                <button class="play-btn" :disabled="!student || pending === 0" @click="playNext">下一步</button>
             </div>
 
             <div class="chat-input">

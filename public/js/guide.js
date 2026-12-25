@@ -166,14 +166,19 @@ createApp({
             });
         }
 
-        /* ==================== 逐句播放：小智的话先排队，学生点「下一句」才出一句 ==================== */
+        /* ==================== 分步播放：一段内容一次显示，学生点「下一步」才进下一段 ==================== */
         let queue = [];
+
+        function pushMsg(m) {
+            state.messages.push(m);
+            scrollBottom();
+        }
 
         function coachSay(text, opts) {
             // 埋点：小智每说一个气泡记 1 次对话；提问回复由 ask 传入真实 origin
             if (window.track) window.track.dialogue('guide', (opts && opts.origin) || 'preset', state.sectionId);
-            queue.push({ kind: 'text', text: String(text == null ? '' : text), stage: state.step });
-            state.pending = queue.length;
+            queue.push({ kind: 'text', text: String(text == null ? '' : text), stage: state.step, phaseAt: state.phase });
+            state.pending = countSteps();
             return Promise.resolve();
         }
 
@@ -185,8 +190,8 @@ createApp({
         }
 
         function showImage() {
-            queue.push({ kind: 'image', stage: state.step });
-            state.pending = queue.length;
+            queue.push({ kind: 'image', stage: state.step, phaseAt: state.phase });
+            state.pending = countSteps();
             return Promise.resolve();
         }
 
@@ -195,33 +200,63 @@ createApp({
                 id: ++state.seq, role: 'coach', kind: 'ask', q: q,
                 options: options, answered: false, picked: -1, _onPick: onPick
             };
-            queue.push({ kind: 'ask', msg: m, stage: state.step });
-            state.pending = queue.length;
+            queue.push({ kind: 'ask', msg: m, stage: state.step, phaseAt: state.phase });
+            state.pending = countSteps();
             return m;
         }
 
         function queueFn(fn) {
-            queue.push({ kind: 'fn', fn: fn, stage: state.step });
-            state.pending = queue.length;
+            queue.push({ kind: 'fn', fn: fn, stage: state.step, phaseAt: state.phase });
+            state.pending = countSteps();
             return Promise.resolve();
         }
 
-        function playNext() {
-            if (!state.student) return;
-            const item = queue.shift();
-            state.pending = queue.length;
-            if (!item) return;
+                /* 段落分隔：同一段的台词一次显示完，学生点「下一步」才进下一段 */
+        function stepBreak() {
+            queue.push({ kind: 'break', stage: state.step, phaseAt: state.phase });
+            state.pending = countSteps();
+        }
+
+        function countSteps() {
+            let n = 0, lastKey = null;
+            for (let i = 0; i < queue.length; i++) {
+                const it = queue[i];
+                if (it.kind === 'break') { lastKey = null; continue; }
+                const key = it.stage + '|' + it.phaseAt;
+                if (key !== lastKey) { n++; lastKey = key; }
+            }
+            return n;
+        }
+
+        function renderItem(item) {
             if (item.stage) state.step = item.stage;
             if (item.kind === 'image') {
-                state.messages.push({ id: ++state.seq, role: 'coach', kind: 'image' });
+                pushMsg({ id: ++state.seq, role: 'coach', kind: 'image' });
             } else if (item.kind === 'ask') {
                 state.messages.push(item.msg);
+                if ('currentAsk' in state) state.currentAsk = item.msg;
+                scrollBottom();
             } else if (item.kind === 'fn') {
                 item.fn();
-                return;
             } else {
-                state.messages.push({ id: ++state.seq, role: 'coach', kind: 'text', html: fmt(item.text) });
+                pushMsg({ id: ++state.seq, role: 'coach', kind: 'text', html: fmt(item.text) });
             }
+        }
+
+
+        function playNext() {
+            if (!state.student) return;
+            while (queue.length && queue[0].kind === 'break') queue.shift();
+            if (!queue.length) { state.pending = 0; return; }
+            const key = queue[0].stage + '|' + queue[0].phaseAt;
+            while (queue.length) {
+                const item = queue[0];
+                if (item.kind === 'break') { queue.shift(); break; }
+                if (item.stage + '|' + item.phaseAt !== key) break;
+                queue.shift();
+                renderItem(item);
+            }
+            state.pending = countSteps();
             scrollBottom();
         }
 
@@ -240,9 +275,10 @@ createApp({
             coachSay('这一节不学新语法，只用你已经会的响应式数据 + 插值表达式，做一个小案例。');
             showImage();
             coachSay('案例是买苹果：单价 3.5 元一斤，买 2 斤，运费固定 6 元。');
-            coachSay('页面上有三个位置，都要显示「应付金额」。');
             state.phase = 'write';
             state.step = 2;
+            stepBreak();
+            coachSay('页面上有三个位置，都要显示「应付金额」。');
             coachSay('右边是一份能直接运行的完整代码，我只在三个位置留了空。');
             coachSay('空里填插值表达式，记得把 `.toFixed(2)` 一起写上。');
             coachSay('规则只有一条：每一处都完整写一遍。填完点「运行预览」。');
@@ -290,6 +326,7 @@ createApp({
                             coachReply('对，三次。');
                             coachSay('临时通知：运费规则改了。');
                             coachSay('固定 6 元不变，另外按每斤加收 3 元。');
+                            stepBreak();
                             coachSay('你现在是 ' + count + ' 斤，运费就是 6 + ' + count + ' × 3 = ' + f2(6 + count * 3) + ' 元。');
                             coachSay('把右边三个空都改一下，改完点「运行预览」。');
                         } else {
@@ -338,6 +375,7 @@ createApp({
                     coachReply('对。');
                     coachSay('把这段算式收成一份、给它起个名字，页面三处只写这个名字。');
                     coachSay('改的时候只改一处，就不会漏了。');
+                    stepBreak();
                     coachSay('这正是「计算属性」要解决的问题：原理去助学讲，动手放助训。');
                     coachSay('这里你先把这份麻烦的体感记住。');
                     startGuideQuestions();

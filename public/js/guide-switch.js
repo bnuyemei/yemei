@@ -220,7 +220,7 @@ createApp({
             });
         }
 
-        /* ==================== 逐句播放：小智的话先排队，学生点「下一句」才出一句 ==================== */
+        /* ==================== 分步播放：一段内容一次显示，学生点「下一步」才进下一段 ==================== */
         let queue = [];
 
         function pushMsg(m) {
@@ -230,8 +230,8 @@ createApp({
 
         function coachSay(text, opts) {
             if (window.track) window.track.dialogue('guide', (opts && opts.origin) || 'preset', state.sectionId);
-            queue.push({ kind: 'text', text: String(text == null ? '' : text), stage: state.step });
-            state.pending = queue.length;
+            queue.push({ kind: 'text', text: String(text == null ? '' : text), stage: state.step, phaseAt: state.phase });
+            state.pending = countSteps();
             return Promise.resolve();
         }
 
@@ -243,8 +243,8 @@ createApp({
 
         /* 小智发一张效果图，跟台词一起排队 */
         function showImage(src, caption) {
-            queue.push({ kind: 'image', src: src, caption: caption || '', stage: state.step });
-            state.pending = queue.length;
+            queue.push({ kind: 'image', src: src, caption: caption || '', stage: state.step, phaseAt: state.phase });
+            state.pending = countSteps();
             return Promise.resolve();
         }
 
@@ -253,34 +253,63 @@ createApp({
                 id: ++state.seq, role: 'coach', kind: 'ask', q: q,
                 options: options, answered: false, picked: -1, _onPick: onPick
             };
-            queue.push({ kind: 'ask', msg: m, stage: state.step });
-            state.pending = queue.length;
+            queue.push({ kind: 'ask', msg: m, stage: state.step, phaseAt: state.phase });
+            state.pending = countSteps();
             return m;
         }
 
         function queueFn(fn) {
-            queue.push({ kind: 'fn', fn: fn, stage: state.step });
-            state.pending = queue.length;
+            queue.push({ kind: 'fn', fn: fn, stage: state.step, phaseAt: state.phase });
+            state.pending = countSteps();
             return Promise.resolve();
         }
 
-        function playNext() {
-            if (!state.student) return;
-            const item = queue.shift();
-            state.pending = queue.length;
-            if (!item) return;
+                /* 段落分隔：同一段的台词一次显示完，学生点「下一步」才进下一段 */
+        function stepBreak() {
+            queue.push({ kind: 'break', stage: state.step });
+            state.pending = countSteps();
+        }
+
+        function countSteps() {
+            let n = 0, lastKey = null;
+            for (let i = 0; i < queue.length; i++) {
+                const it = queue[i];
+                if (it.kind === 'break') { lastKey = null; continue; }
+                const key = it.stage + '|' + it.phaseAt;
+                if (key !== lastKey) { n++; lastKey = key; }
+            }
+            return n;
+        }
+
+        function renderItem(item) {
             if (item.stage) state.step = item.stage;
             if (item.kind === 'image') {
                 pushMsg({ id: ++state.seq, role: 'coach', kind: 'image', src: item.src, caption: item.caption ? fmt(item.caption) : '' });
             } else if (item.kind === 'ask') {
                 state.messages.push(item.msg);
+                if ('currentAsk' in state) state.currentAsk = item.msg;
                 scrollBottom();
             } else if (item.kind === 'fn') {
                 item.fn();
-                return;
             } else {
                 pushMsg({ id: ++state.seq, role: 'coach', kind: 'text', html: fmt(item.text) });
             }
+        }
+
+        function playNext() {
+            if (!state.student) return;
+            while (queue.length && queue[0].kind === 'break') queue.shift();
+            if (!queue.length) { state.pending = 0; return; }
+            const key = queue[0].stage + '|' + queue[0].phaseAt;
+            while (queue.length) {
+                const item = queue[0];
+                if (item.kind === 'break') { queue.shift(); break; }
+                if (item.stage + '|' + item.phaseAt !== key) break;
+                queue.shift();
+                renderItem(item);
+            }
+            state.pending = countSteps();
+            scrollBottom();
         }
 
         function pick(m, i) {
@@ -296,16 +325,20 @@ createApp({
             state.step = 1;
             coachSay('同学你好，我是小智老师。');
             coachSay('今天不急着记新语法，先看一个页面。');
-            coachSay('再用你已经会的东西，把它做出来。');
             showImage('images/guide-waybill-info.png?v=1', '今天要做的案例：一个运单详情页。');
+            stepBreak();
+            coachSay('再用你已经会的东西，把它做出来。');
             coachSay('上面是运单号和状态，下面两个标签：基本信息、物流轨迹。');
             coachSay('先看「基本信息」这一屏。');
             coachSay('寄件人、收件人、网点、物品，一块内容占满下面的位置。');
+            stepBreak();
             showImage('images/guide-waybill-track.png?v=1', '再看点过「物流轨迹」之后的样子。');
             coachSay('运单号还在，标签栏还在。');
             coachSay('只有下面这块位置，换成了时间轴。');
+            stepBreak();
             coachSay('难点就在这里：同一块位置，按你点的标签换内容。');
             coachSay('两套内容不能一起挤在下面，也不能点完没反应。');
+            stepBreak();
             coachSay('好消息是，这些你现在就会。');
             coachSay('`ref` 存当前选中谁，`@click` 接点击，`v-if` / `v-else` 决定显示哪块。');
             state.phase = 'pain';
@@ -376,6 +409,7 @@ createApp({
                         coachSay('标签栏要多一个按钮。');
                         coachSay('`<div class="panel">` 里要多一对组件标签，还要多一个 `v-else-if` 条件。');
                         coachSay('另外这个新组件本身，也得先定义、注册。');
+                        stepBreak();
                         coachSay('两个标签还行，标签一多就热闹了。');
                         coachSay('`<div class="panel">` 里会挤着一长串「谁该显示、谁该藏起来」的判断。');
                         coachSay('加一个标签，就要改一圈。');
@@ -398,8 +432,10 @@ createApp({
             state.step = 4;
             coachSay('换个思路：`<div class="panel">` 这块位置固定不动。');
             coachSay('只用一个变量记住「现在选的是谁」，选中谁就把谁放进来。');
+            stepBreak();
             coachSay('不用再把三个组件标签和条件判断都塞进去。');
             coachSay('这就是组件切换。');
+            stepBreak();
             finish();
         }
 

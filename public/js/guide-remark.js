@@ -247,7 +247,7 @@ createApp({
             });
         }
 
-        /* ==================== 逐句播放：小智的话先排队，学生点「下一句」才出一句 ==================== */
+        /* ==================== 分步播放：一段内容一次显示，学生点「下一步」才进下一段 ==================== */
         let queue = [];
 
         function pushMsg(m) {
@@ -257,8 +257,8 @@ createApp({
 
         function coachSay(text, opts) {
             if (window.track) window.track.dialogue('guide', (opts && opts.origin) || 'preset', state.sectionId);
-            queue.push({ kind: 'text', text: String(text == null ? '' : text), stage: state.step });
-            state.pending = queue.length;
+            queue.push({ kind: 'text', text: String(text == null ? '' : text), stage: state.step, phaseAt: state.phase });
+            state.pending = countSteps();
             return Promise.resolve();
         }
 
@@ -269,8 +269,8 @@ createApp({
         }
 
         function showImage(src, caption) {
-            queue.push({ kind: 'image', src: src, caption: caption || '', stage: state.step });
-            state.pending = queue.length;
+            queue.push({ kind: 'image', src: src, caption: caption || '', stage: state.step, phaseAt: state.phase });
+            state.pending = countSteps();
             return Promise.resolve();
         }
 
@@ -279,22 +279,35 @@ createApp({
                 id: ++state.seq, role: 'coach', kind: 'ask', q: q,
                 options: options, answered: false, picked: -1, _onPick: onPick
             };
-            queue.push({ kind: 'ask', msg: m, stage: state.step });
-            state.pending = queue.length;
+            queue.push({ kind: 'ask', msg: m, stage: state.step, phaseAt: state.phase });
+            state.pending = countSteps();
             return m;
         }
 
         function queueFn(fn) {
-            queue.push({ kind: 'fn', fn: fn, stage: state.step });
-            state.pending = queue.length;
+            queue.push({ kind: 'fn', fn: fn, stage: state.step, phaseAt: state.phase });
+            state.pending = countSteps();
             return Promise.resolve();
         }
 
-        function playNext() {
-            if (!state.student) return;
-            const item = queue.shift();
-            state.pending = queue.length;
-            if (!item) return;
+                /* 段落分隔：同一段的台词一次显示完，学生点「下一步」才进下一段 */
+        function stepBreak() {
+            queue.push({ kind: 'break', stage: state.step });
+            state.pending = countSteps();
+        }
+
+        function countSteps() {
+            let n = 0, lastKey = null;
+            for (let i = 0; i < queue.length; i++) {
+                const it = queue[i];
+                if (it.kind === 'break') { lastKey = null; continue; }
+                const key = it.stage + '|' + it.phaseAt;
+                if (key !== lastKey) { n++; lastKey = key; }
+            }
+            return n;
+        }
+
+        function renderItem(item) {
             if (item.stage) state.step = item.stage;
             if (item.kind === 'image') {
                 pushMsg({ id: ++state.seq, role: 'coach', kind: 'image', src: item.src, caption: item.caption ? fmt(item.caption) : '' });
@@ -304,10 +317,25 @@ createApp({
                 scrollBottom();
             } else if (item.kind === 'fn') {
                 item.fn();
-                return;
             } else {
                 pushMsg({ id: ++state.seq, role: 'coach', kind: 'text', html: fmt(item.text) });
             }
+        }
+
+        function playNext() {
+            if (!state.student) return;
+            while (queue.length && queue[0].kind === 'break') queue.shift();
+            if (!queue.length) { state.pending = 0; return; }
+            const key = queue[0].stage + '|' + queue[0].phaseAt;
+            while (queue.length) {
+                const item = queue[0];
+                if (item.kind === 'break') { queue.shift(); break; }
+                if (item.stage + '|' + item.phaseAt !== key) break;
+                queue.shift();
+                renderItem(item);
+            }
+            state.pending = countSteps();
+            scrollBottom();
         }
 
         function pick(m, i) {
@@ -330,16 +358,20 @@ createApp({
             state.previewHtml = buildPreview('', '');
             coachSay('同学你好，我是小智老师。');
             coachSay('今天我们看寄件单上的**面单备注**。');
-            coachSay('面单上要打印备注，可输入框在另一个「备注栏」组件里。');
             showImage('images/guide-remark-before.svg?v=3', '页面分两层：上方「面单备注」预览属于父组件；下方带输入框的备注栏是子组件；旁边的「套用：放快递柜」按钮改的是父组件的 remark。');
+            stepBreak();
+            coachSay('面单上要打印备注，可输入框在另一个「备注栏」组件里。');
             coachSay('上面这一层就是**父组件**，`remark` 攥在它手里。');
             coachSay('下面的输入框是**子组件**，只拿到父组件递下来的 `text`。');
+            stepBreak();
             coachSay('在输入框里打字时，子组件要把新值报给父组件，面单预览才会变。');
             coachSay('这一步上一节学过：子组件用 `emit` 把新值发出去。');
             coachSay('父组件用 `@事件名` 接住。');
+            stepBreak();
             coachSay('右边代码卡留了两处空。');
             coachSay('空①：子组件输入时，把新值发出去。');
             coachSay('空②：父组件收到后，把 `remark` 改成新值。');
+            stepBreak();
             coachSay('先自己写；空①没思路，就从下面候选里挑一个。');
             coachSay('补完点「提交并运行」。');
             coachSay('然后在预览的输入框里打几个字，看面单预览会不会跟着变。');
@@ -376,6 +408,7 @@ createApp({
             state.discovered = true;
             const list = Array.isArray(lines) ? lines : [lines];
             list.forEach(function (t) { coachReply(t); });
+            stepBreak();
             coachSay('先别急着改写法。你想想：为什么面单预览变了，输入框却没变？');
             pushAttribution();
         }
@@ -390,6 +423,7 @@ createApp({
                     coachReply('对，缺的就是「父→子」这一半。');
                     coachSay('打字时，子组件把新值报给父组件——这条「子→父」已经通了。');
                     coachSay('可父组件自己改了 `remark` 之后，子组件的输入框没跟着传下来的值刷新。');
+                    stepBreak();
                     coachSay('父组件把值传下来给子组件显示，这是**父→子**。');
                     coachSay('子组件改值时再把新值报回去，这是**子→父**。');
                     coachSay('两条线都接上，才叫**双向同步**。');
@@ -436,6 +470,7 @@ createApp({
                     if (!state.praised) {
                         state.praised = true;
                         coachReply('你在输入框里打了「' + inputValue + '」，面单预览也跟着变成「' + inputValue + '」。');
+                        stepBreak();
                         coachSay('子组件→父组件这条线，通了。');
                         coachSay('但先别急着说完成：点一下预览里的「套用：放快递柜」按钮，看输入框会不会跟着变。');
                         if (window.PageCoach && window.PageCoach.nudge) {
@@ -499,12 +534,15 @@ createApp({
             coachSay('再看一眼数据流。');
             coachSay('父组件持有 `remark`，往下递给子组件显示——这是**父→子**。');
             coachSay('子组件改了值，再用事件把新值报回父组件——这是**子→父**。');
+            stepBreak();
             coachSay('只写一头都不算双向同步。');
             coachSay('只写子→父：打字能更新预览，可父组件改值时输入框不会变。');
             coachSay('只写父→子：输入框能显示旧值，可打字改不了父组件的数据。');
+            stepBreak();
             coachSay('所以要接的是两条线：父传子的值 + 子报父的事件。');
             coachSay('Vue 给这种「两头都接上」准备了更省事的简写。');
             coachSay('怎么写，下一节助学揭晓。');
+            stepBreak();
             coachSay('一句话：一个值、两条线。');
             coachSay('两头都接上，才算**双向同步**。');
             finish();
@@ -523,6 +561,7 @@ createApp({
         }
 
         function finish() {
+            stepBreak();
             coachSay('导学完成！你亲手试出了：只接通一头，是同步不起来的。');
             coachSay('两条线都接上，才叫**双向同步**。具体写法，下一节助学见。');
             queueFn(function () {
