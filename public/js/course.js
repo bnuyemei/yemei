@@ -267,7 +267,7 @@ function render() {
     document.getElementById('courseMeta').textContent =
         currentProject.noCn + ' · ' + currentProject.biz + ' · ' + tasks.length + ' 个任务 · ' +
         (currentProject.ready ? '已开放' : '待开放');
-    document.title = currentProject.noCn + ' · 项目地图 · AI协同前端框架开发实战';
+    document.title = currentProject.noCn + ' · 项目地图 · 前端框架应用开发';
 
     if (!student) {
         list.className = '';
