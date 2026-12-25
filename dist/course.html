@@ -4,12 +4,12 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>项目地图 · AI协同前端框架开发实战</title>
-  <script type="module" crossorigin src="/assets/course-D5dWVLPD.js"></script>
+  <script type="module" crossorigin src="/assets/course-DVfd5kWl.js"></script>
   <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-B5Qt9EMX.js">
   <link rel="modulepreload" crossorigin href="/assets/track-QNYwSziz.js">
   <link rel="modulepreload" crossorigin href="/assets/fab-drag-DYyxxy4e.js">
   <link rel="modulepreload" crossorigin href="/assets/page-coach-Cc2vcB9O.js">
-  <link rel="stylesheet" crossorigin href="/assets/main-xaLTkgdt.css">
+  <link rel="stylesheet" crossorigin href="/assets/main-C2GtZm3i.css">
 </head>
 <body class="course-page">
 <div class="course-shell">
@@ -22,27 +22,13 @@
             </div>
         </div>
         <div class="right">
-            <a class="link-btn" href="/wrong.html" id="wrongBtn" style="background:#FDEEEC;color:#C0504A;text-decoration:none;">🔁 巩固题库</a>
-            <a class="link-btn" href="/learn.html" id="learnBtn" style="background:#F1EFFB;color:#6B5BD2;text-decoration:none;">🧭 学情分析</a>
-            <a class="link-btn" href="/grade.html" id="myGradeBtn" style="background:#E7F4F1;color:#3E8F83;text-decoration:none;">📊 我的成绩</a>
-            <a class="link-btn" href="/survey.html" id="surveyBtn" style="background:#FFF3D6;color:#8A6A1E;text-decoration:none;">📝 填写满意度问卷</a>
-            <button class="link-btn" id="changePwdBtn">修改密码</button>
             <button class="link-btn" id="switchBtn">切换账号</button>
             <a class="link-btn" href="/teacher.html">教师入口</a>
-            <span class="who" id="who"></span>
+            <a class="who" id="who" href="/profile.html" title="进入个人中心"></a>
         </div>
     </header>
 
     <main class="course-main">
-        <section class="survey-banner" id="surveyBanner">
-            <span class="survey-banner-icon">📝</span>
-            <div class="survey-banner-text">
-                <b>课程满意度调查：15 道选择题，约 3 分钟</b>
-                <span>你的反馈会直接用来改进课程。</span>
-            </div>
-            <a class="survey-banner-btn" href="/survey.html">立即填写</a>
-        </section>
-
         <div class="course-head">
             <div>
                 <h2>当前项目地图</h2>
@@ -75,37 +61,6 @@
         <div class="course-projects" id="projList"></div>
     </main>
 </div>
-
-<!-- 修改密码弹框 -->
-<div class="mask" id="pwdMask" style="display:none">
-    <div class="dialog">
-        <h3>修改密码</h3>
-        <p>新密码 8~20 位，必须同时含字母和数字；不能包含学号或学号后六位，不能是常见弱密码、连续重复或顺序字符。</p>
-        <div class="pwd-form">
-            <input id="pwdOld" type="password" placeholder="当前密码" autocomplete="current-password" />
-            <input id="pwdNew" type="password" placeholder="新密码（8~20位，含字母和数字）" autocomplete="new-password" />
-            <input id="pwdNew2" type="password" placeholder="再次输入新密码" autocomplete="new-password" />
-        </div>
-        <div class="msg-err" id="pwdMsg"></div>
-        <div class="acts">
-            <button class="btn line" id="pwdCancel">取消</button>
-            <button class="btn primary" id="pwdSave">确认修改</button>
-        </div>
-    </div>
-</div>
-
-<script>
-/* 已填过问卷就不再置顶提示；按学生账号记录，换账号不会串 */
-(function () {
-    var stu = null;
-    try { stu = JSON.parse(localStorage.getItem('wb_student') || 'null'); } catch (e) { stu = null; }
-    var key = 'wb_survey_done_' + (stu && stu.id ? stu.id : 'anon');
-    if (localStorage.getItem(key) === '1') {
-        var banner = document.getElementById('surveyBanner');
-        if (banner) banner.style.display = 'none';
-    }
-})();
-</script>
 
 </body>
 </html>

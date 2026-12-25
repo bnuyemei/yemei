@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>个人中心 · AI协同前端框架开发实战</title>
+<link rel="stylesheet" href="/css/main.css" />
+<style>
+/* ========== 个人中心 ========== */
+body.profile-page { background: #F3F8F6; min-height: 100vh; overflow: auto; }
+.pf-shell { max-width: 980px; margin: 0 auto; padding: 22px 20px 90px; }
+
+.pf-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.pf-top-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.pf-logo { width: 42px; height: 42px; border-radius: 12px; object-fit: cover; background: #E7F4F1; }
+.pf-top h1 { margin: 0; font-size: 20px; color: #2F4F49; font-weight: 800; letter-spacing: .5px; }
+.pf-top p { margin: 3px 0 0; font-size: 12.5px; color: #7C948E; }
+.pf-top-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.pf-top-right .pf-link {
+    padding: 7px 13px; border-radius: 9px; border: 1px solid #D8E9E4; background: #fff;
+    color: #3E8F83; font-size: 12.5px; font-weight: 600; text-decoration: none;
+}
+.pf-top-right .pf-link:hover { background: #E7F4F1; }
+
+.pf-loading { text-align: center; padding: 70px 0; color: #3E8F83; font-size: 14px; }
+.pf-gate { text-align: center; padding: 80px 20px; }
+.pf-gate h1 { font-size: 21px; color: #2F4F49; margin: 0 0 10px; }
+.pf-gate p { color: #6C847D; margin: 0 0 22px; }
+.pf-gate a {
+    display: inline-block; padding: 10px 20px; border-radius: 10px;
+    background: #3E8F83; color: #fff; font-size: 13.5px; text-decoration: none;
+}
+
+/* 学生身份卡 */
+.pf-hero {
+    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+    padding: 22px 24px; border-radius: 16px; color: #fff;
+    background: linear-gradient(135deg, #2F7F73, #4DB8A7);
+    box-shadow: 0 8px 22px rgba(47, 127, 115, .22);
+}
+.pf-avatar {
+    flex: 0 0 auto; width: 64px; height: 64px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px; font-weight: 800;
+    background: rgba(255, 255, 255, .2); border: 2px solid rgba(255, 255, 255, .45);
+}
+.pf-hero-main { flex: 1; min-width: 180px; }
+.pf-hero-main h2 { margin: 0; font-size: 21px; font-weight: 800; }
+.pf-hero-main .pf-id { margin-top: 6px; font-size: 12.5px; color: rgba(255, 255, 255, .85); display: flex; gap: 14px; flex-wrap: wrap; }
+.pf-tags { display: flex; gap: 8px; flex-wrap: wrap; }
+.pf-tag {
+    padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+    background: rgba(255, 255, 255, .18); border: 1px solid rgba(255, 255, 255, .3);
+}
+
+/* 学习数据 */
+.pf-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 16px 0 22px; }
+.pf-stat { padding: 15px 16px; border-radius: 13px; background: #fff; border: 1px solid #E6EFEC; }
+.pf-stat .lb { font-size: 12px; color: #7C948E; }
+.pf-stat .nm { margin-top: 7px; font-size: 22px; font-weight: 800; color: #2F4F49; }
+.pf-stat .nm small { font-size: 12px; font-weight: 500; color: #93A8A3; margin-left: 3px; }
+
+/* 功能入口 */
+.pf-sec-title { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-size: 14.5px; font-weight: 800; color: #2F4F49; }
+.pf-sec-title span { font-size: 12px; font-weight: 400; color: #93A8A3; }
+.pf-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 22px; }
+.pf-card {
+    display: flex; align-items: flex-start; gap: 13px; padding: 16px 17px;
+    border-radius: 13px; background: #fff; border: 1px solid #E6EFEC;
+    text-decoration: none; color: inherit; transition: border-color .16s, box-shadow .16s, transform .16s;
+}
+a.pf-card:hover { border-color: #9FD3C6; box-shadow: 0 6px 16px rgba(47, 127, 115, .1); transform: translateY(-2px); }
+.pf-ico {
+    flex: 0 0 auto; width: 40px; height: 40px; border-radius: 11px;
+    display: flex; align-items: center; justify-content: center; font-size: 19px; background: #EFF7F5;
+}
+.pf-card-main { flex: 1; min-width: 0; }
+.pf-card-main h3 { margin: 0; font-size: 14.5px; font-weight: 700; color: #2F4F49; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pf-card-main p { margin: 5px 0 0; font-size: 12px; line-height: 1.65; color: #7C948E; }
+.pf-badge {
+    padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600;
+    background: #E7F4F1; color: #2F7F73; white-space: nowrap;
+}
+.pf-badge.warn { background: #FDEEEC; color: #C0504A; }
+.pf-badge.done { background: #E8F5EC; color: #3C8C55; }
+.pf-card .pf-go { flex: 0 0 auto; align-self: center; color: #B9CBC6; font-size: 16px; }
+a.pf-card:hover .pf-go { color: #3E8F83; }
+
+/* 账号与安全 */
+.pf-list { background: #fff; border: 1px solid #E6EFEC; border-radius: 13px; overflow: hidden; }
+.pf-row { display: flex; align-items: center; gap: 13px; padding: 15px 17px; }
+.pf-row + .pf-row { border-top: 1px solid #F0F5F3; }
+.pf-row .pf-ico { width: 36px; height: 36px; font-size: 16px; }
+.pf-row-main { flex: 1; min-width: 0; }
+.pf-row-main h3 { margin: 0; font-size: 14px; font-weight: 700; color: #2F4F49; }
+.pf-row-main p { margin: 4px 0 0; font-size: 12px; color: #7C948E; }
+.pf-act {
+    flex: 0 0 auto; padding: 7px 15px; border-radius: 9px; border: 1px solid #D8E9E4; background: #fff;
+    color: #3E8F83; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
+}
+.pf-act:hover { background: #E7F4F1; }
+.pf-act.danger { color: #C0504A; border-color: #F0D3D0; }
+.pf-act.danger:hover { background: #FDEEEC; }
+
+@media (max-width: 720px) {
+    .pf-shell { padding: 16px 14px 90px; }
+    .pf-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pf-grid { grid-template-columns: 1fr; }
+    .pf-hero { padding: 18px; }
+}
+</style>
+</head>
+<body class="profile-page">
+<div class="pf-shell">
+    <header class="pf-top">
+        <div class="pf-top-left">
+            <img class="pf-logo" src="/images/coach-bot.png" alt="小智">
+            <div>
+                <h1>个人中心</h1>
+                <p>AI协同前端框架开发实战 · 我的学习档案</p>
+            </div>
+        </div>
+        <div class="pf-top-right">
+            <a class="pf-link" href="/course.html">← 返回项目地图</a>
+        </div>
+    </header>
+
+    <main id="pfMain">
+        <div class="pf-loading">加载中…</div>
+    </main>
+</div>
+
+<!-- 修改密码弹框 -->
+<div class="mask" id="pwdMask" style="display:none">
+    <div class="dialog">
+        <h3>修改密码</h3>
+        <p>新密码 8~20 位，必须同时含字母和数字；不能包含学号或学号后六位，不能是常见弱密码、连续重复或顺序字符。</p>
+        <div class="pwd-form">
+            <input id="pwdOld" type="password" placeholder="当前密码" autocomplete="current-password" />
+            <input id="pwdNew" type="password" placeholder="新密码（8~20位，含字母和数字）" autocomplete="new-password" />
+            <input id="pwdNew2" type="password" placeholder="再次输入新密码" autocomplete="new-password" />
+        </div>
+        <div class="msg-err" id="pwdMsg"></div>
+        <div class="acts">
+            <button class="btn line" id="pwdCancel">取消</button>
+            <button class="btn primary" id="pwdSave">确认修改</button>
+        </div>
+    </div>
+</div>
+
+<script>
+/* ==================== 个人中心 ==================== */
+var state = { student: null, progress: null, wrong: null };
+
+function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+}
+
+function readStudent() {
+    try { return JSON.parse(localStorage.getItem('wb_student') || 'null'); } catch (e) { return null; }
+}
+
+function surveyDoneKey() {
+    return 'wb_survey_done_' + (state.student && state.student.id ? state.student.id : 'anon');
+}
+
+/* 学习数据汇总：闯关通关数、测评均分、思政最好分、待巩固题 */
+function summarize() {
+    const p = state.progress || {};
+    const ab = p.attemptsBySection || {};
+    let passed = 0, total = 0;
+    Object.keys(ab).forEach(function (k) {
+        passed += ab[k].passedCount || 0;
+        total += ab[k].totalLevels || 0;
+    });
+    const qb = p.quizBySection || {};
+    let sum = 0, n = 0;
+    Object.keys(qb).forEach(function (k) {
+        if (qb[k] && qb[k].count) { sum += qb[k].best; n++; }
+    });
+    const ethicsBest = (p.ethics && p.ethics.count) ? p.ethics.best : null;
+    const wrongActive = (state.wrong && state.wrong.active) || 0;
+    return {
+        passed: passed, total: total,
+        quizAvg: n ? Math.round(sum / n) : null,
+        ethicsBest: ethicsBest,
+        wrongActive: wrongActive,
+        login: true
+    };
+}
+
+function renderGate() {
+    document.getElementById('pfMain').innerHTML =
+        '<div class="pf-gate">' +
+        '<h1>还没有登录</h1>' +
+        '<p>请返回课程封面，点击右上角「登录」后再进入个人中心</p>' +
+        '<a href="/">返回封面登录</a>' +
+        '</div>';
+}
+
+function render() {
+    const s = state.student;
+    const m = summarize();
+    const surveyDone = localStorage.getItem(surveyDoneKey()) === '1';
+    const cls = s.className || '未分班';
+
+    document.getElementById('pfMain').innerHTML =
+        '<section class="pf-hero">' +
+        '<div class="pf-avatar">' + esc(String(s.name || '?').slice(0, 1)) + '</div>' +
+        '<div class="pf-hero-main">' +
+        '<h2>' + esc(s.name) + '</h2>' +
+        '<div class="pf-id"><span>学号：' + esc(s.stuNo) + '</span><span>班级：' + esc(cls) + '</span></div>' +
+        '</div>' +
+        '<div class="pf-tags">' +
+        '<span class="pf-tag">已登录</span>' +
+        '<span class="pf-tag">' + (m.total ? '已通关 ' + m.passed + '/' + m.total + ' 关' : '尚未开始闯关') + '</span>' +
+        '</div>' +
+        '</section>' +
+
+        '<div class="pf-stats">' +
+        '<div class="pf-stat"><div class="lb">闯关通关</div><div class="nm">' + m.passed + '<small>关</small></div></div>' +
+        '<div class="pf-stat"><div class="lb">测评平均分</div><div class="nm">' + (m.quizAvg === null ? '—' : m.quizAvg) + '<small>' + (m.quizAvg === null ? '' : '分') + '</small></div></div>' +
+        '<div class="pf-stat"><div class="lb">思政最好成绩</div><div class="nm">' + (m.ethicsBest === null ? '—' : m.ethicsBest) + '<small>' + (m.ethicsBest === null ? '' : '分') + '</small></div></div>' +
+        '<div class="pf-stat"><div class="lb">待巩固题</div><div class="nm">' + m.wrongActive + '<small>题</small></div></div>' +
+        '</div>' +
+
+        '<h3 class="pf-sec-title">学习工具 <span>点击进入对应功能页面</span></h3>' +
+        '<div class="pf-grid">' +
+        '<a class="pf-card" href="/wrong.html">' +
+        '<span class="pf-ico">🔁</span>' +
+        '<div class="pf-card-main"><h3>巩固题库' +
+        (m.wrongActive ? '<span class="pf-badge warn">待巩固 ' + m.wrongActive + ' 题</span>' : '<span class="pf-badge">暂无待巩固</span>') +
+        '</h3><p>测评答错的题自动入库，选项乱序反复练，连对 2 次可选择移出。</p></div>' +
+        '<span class="pf-go">›</span></a>' +
+
+        '<a class="pf-card" href="/learn.html">' +
+        '<span class="pf-ico">🧭</span>' +
+        '<div class="pf-card-main"><h3>学情分析</h3>' +
+        '<p>AI 读取助学、助训、思政、巩固、活跃五维数据，给出下一步学习建议。</p></div>' +
+        '<span class="pf-go">›</span></a>' +
+
+        '<a class="pf-card" href="/grade.html">' +
+        '<span class="pf-ico">📊</span>' +
+        '<div class="pf-card-main"><h3>我的成绩</h3>' +
+        '<p>助学测评、闯关星级、思政成绩一站式查看，含每次提交明细。</p></div>' +
+        '<span class="pf-go">›</span></a>' +
+
+        '<a class="pf-card" href="/survey.html">' +
+        '<span class="pf-ico">📝</span>' +
+        '<div class="pf-card-main"><h3>满意度问卷' +
+        (surveyDone ? '<span class="pf-badge done">已填写</span>' : '<span class="pf-badge warn">未填写</span>') +
+        '</h3><p>15 道选择题，约 3 分钟；你的反馈会直接用来改进课程。</p></div>' +
+        '<span class="pf-go">›</span></a>' +
+        '</div>' +
+
+        '<h3 class="pf-sec-title">账号与安全 <span>账号相关操作</span></h3>' +
+        '<div class="pf-list">' +
+        '<div class="pf-row"><span class="pf-ico">🔑</span>' +
+        '<div class="pf-row-main"><h3>修改密码</h3><p>新密码需 8~20 位且同时包含字母和数字</p></div>' +
+        '<button class="pf-act" id="pfChangePwd" type="button">修改</button></div>' +
+        '<div class="pf-row"><span class="pf-ico">🔄</span>' +
+        '<div class="pf-row-main"><h3>切换账号</h3><p>退出当前账号，回到课程封面重新登录</p></div>' +
+        '<button class="pf-act danger" id="pfSwitch" type="button">切换</button></div>' +
+        '</div>';
+
+    document.getElementById('pfChangePwd').addEventListener('click', openPwd);
+    document.getElementById('pfSwitch').addEventListener('click', switchAccount);
+}
+
+function switchAccount() {
+    localStorage.removeItem('wb_student');
+    location.href = '/';
+}
+
+/* ---------- 修改密码（规则与后端 lib/student-pwd.js 保持一致） ---------- */
+var WEAK_PWDS = ['123456','1234567','12345678','123456789','1234567890','11111111','88888888','00000000','66666666','password','password1','password123','qwerty','qwerty123','abc123','abcd1234','abcdefgh','1q2w3e4r','1qaz2wsx','iloveyou','admin123','welcome','a123456','a12345678','student','teacher'];
+
+function pwdRuleError(pwd, stuNo) {
+    var s = String(pwd || '').trim();
+    if (s.length < 8 || s.length > 20) return '新密码长度需为 8~20 位';
+    if (!/[A-Za-z]/.test(s) || !/[0-9]/.test(s)) return '新密码必须同时包含字母和数字';
+    var low = s.toLowerCase();
+    var no = String(stuNo || '').trim().toLowerCase();
+    if (no) {
+        var tail = no.slice(-6);
+        if (low === no || low.indexOf(no) > -1 || (tail.length >= 6 && low.indexOf(tail) > -1)) return '新密码不能包含学号或学号后六位';
+    }
+    if (WEAK_PWDS.indexOf(low) > -1) return '新密码太常见，请换一个';
+    if (/(.)\1\1/.test(low)) return '新密码不能包含连续重复的字符';
+    var seq = '0123456789abcdefghijklmnopqrstuvwxyz';
+    for (var i = 0; i + 4 <= low.length; i++) {
+        var seg = low.slice(i, i + 4);
+        var rev = seg.split('').reverse().join('');
+        if (seq.indexOf(seg) > -1 || seq.indexOf(rev) > -1) return '新密码不能包含连续顺序的字符';
+    }
+    return '';
+}
+
+var pwdEls = {};
+function openPwd() {
+    if (!pwdEls.mask) return;
+    pwdEls.old.value = '';
+    pwdEls.new.value = '';
+    pwdEls.new2.value = '';
+    pwdEls.msg.textContent = '';
+    pwdEls.msg.style.color = '';
+    pwdEls.save.disabled = false;
+    pwdEls.mask.style.display = 'flex';
+}
+
+function closePwd() {
+    pwdEls.mask.style.display = 'none';
+}
+
+function initPwd() {
+    pwdEls = {
+        mask: document.getElementById('pwdMask'),
+        old: document.getElementById('pwdOld'),
+        new: document.getElementById('pwdNew'),
+        new2: document.getElementById('pwdNew2'),
+        msg: document.getElementById('pwdMsg'),
+        save: document.getElementById('pwdSave')
+    };
+    document.getElementById('pwdCancel').addEventListener('click', closePwd);
+    pwdEls.mask.addEventListener('click', function (e) { if (e.target === pwdEls.mask) closePwd(); });
+
+    pwdEls.save.addEventListener('click', async function () {
+        if (!state.student || pwdEls.save.disabled) return;
+        pwdEls.msg.style.color = '';
+        pwdEls.msg.textContent = '';
+        const oldPwd = pwdEls.old.value.trim();
+        const newPwd = pwdEls.new.value.trim();
+        if (!oldPwd) { pwdEls.msg.textContent = '请输入当前密码'; return; }
+        const ruleErr = pwdRuleError(newPwd, state.student.stuNo);
+        if (ruleErr) { pwdEls.msg.textContent = ruleErr; return; }
+        if (newPwd !== pwdEls.new2.value.trim()) { pwdEls.msg.textContent = '两次输入的新密码不一致'; return; }
+        if (newPwd === oldPwd) { pwdEls.msg.textContent = '新密码不能与当前密码相同'; return; }
+        pwdEls.save.disabled = true;
+        try {
+            const res = await fetch('/api/student/change-pwd', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ studentId: state.student.id, oldPwd: oldPwd, newPwd: newPwd })
+            });
+            const r = await res.json();
+            if (!r.ok) {
+                pwdEls.msg.textContent = r.message || '修改失败，请重试';
+                pwdEls.save.disabled = false;
+                return;
+            }
+            if (r.student) {
+                state.student = r.student;
+                localStorage.setItem('wb_student', JSON.stringify(r.student));
+            }
+            pwdEls.msg.style.color = '#3E8F83';
+            pwdEls.msg.textContent = '密码修改成功';
+            setTimeout(closePwd, 900);
+        } catch (e) {
+            pwdEls.msg.textContent = '服务没有响应，请稍后再试';
+            pwdEls.save.disabled = false;
+        }
+    });
+}
+
+/* 悬浮球上下文：小智能看到个人中心的学习数据 */
+window.__profileCoachContext = function () {
+    if (!state.student) return { page: 'profile', loggedIn: false };
+    const m = summarize();
+    return {
+        page: 'profile', loggedIn: true,
+        student: state.student.name || '',
+        passedLevels: m.passed,
+        quizAvg: m.quizAvg,
+        ethicsBest: m.ethicsBest,
+        wrongPending: m.wrongActive
+    };
+};
+
+async function loadData() {
+    const stu = state.student;
+    const tasks = [
+        fetch('/api/progress?studentId=' + stu.id).then(function (r) { return r.json(); }).catch(function () { return { ok: false }; }),
+        fetch('/api/wrong/list?studentId=' + stu.id).then(function (r) { return r.json(); }).catch(function () { return { ok: false }; })
+    ];
+    const arr = await Promise.all(tasks);
+    if (arr[0] && arr[0].ok) state.progress = arr[0].progress;
+    if (arr[1] && arr[1].ok && arr[1].counts) state.wrong = arr[1].counts;
+}
+
+async function boot() {
+    state.student = readStudent();
+    initPwd();
+    if (!state.student) { renderGate(); return; }
+    await loadData();
+    render();
+}
+
+boot();
+</script>
+
+<script type="module" src="/js/track.js"></script>
+<script type="module">
+window.PAGE_COACH = {
+    key: 'profile',
+    freeChat: true,
+    trackScene: 'assist',
+    placeholder: '问学习数据怎么看，按回车发送',
+    footNote: '自由提问 · 每天 40 次 · 小智能看到你的学习数据',
+    getContext: function () {
+        try { return window.__profileCoachContext ? window.__profileCoachContext() : null; } catch (e) { return null; }
+    },
+    hintTitle: '小智老师提示',
+    hint: '这里是你的个人中心：上面是学习数据，下面是巩固题库、学情分析、我的成绩和问卷入口。',
+    fabSub: '点我问个人中心',
+    greeting: '我是小智老师。这里是你的个人中心：上方能看到闯关通关数、测评平均分、思政成绩和待巩固题；下方可以进入巩固题库、学情分析、我的成绩和满意度问卷，也能在这里修改密码或切换账号。',
+    chips: [
+        { q: '我的数据是怎么算的？', a: '闯关通关数统计你已通过的关卡数；测评平均分是各任务知识测评最好分的平均值；思政最好成绩取思政测评的最高分；待巩固题是巩固题库里还没有掌握的题目数量。' },
+        { q: '待巩固题怎么减少？', a: '进入巩固题库练习，同一道题连续答对 2 次后系统会问你是否移出；移出后待巩固数就会减少。再答错会自动回流。' },
+        { q: '成绩和学习建议看哪里？', a: '「我的成绩」看助学测评、闯关星级和思政成绩明细；「学情分析」是 AI 根据五维数据给出的学习画像和下一步建议，不含排名。' },
+        { q: '密码忘了或想换密码？', a: '在「账号与安全」里点「修改」：需要先输入当前密码，新密码 8~20 位且同时含字母和数字。真的忘了当前密码，请让老师帮你重置。' }
+    ]
+};
+</script>
+<script type="module" src="/js/fab-drag.js"></script>
+<script type="module" src="/js/page-coach.js"></script>
+</body>
+</html>
