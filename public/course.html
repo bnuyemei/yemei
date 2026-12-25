@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>课程地图 · AI协同前端框架开发实战</title>
+<title>项目地图 · AI协同前端框架开发实战</title>
 <link rel="stylesheet" href="/css/main.css" />
 </head>
 <body class="course-page">
@@ -40,19 +40,33 @@
 
         <div class="course-head">
             <div>
-                <h2>课程地图</h2>
-                <p id="courseMeta">共 6 个项目 · 26 个任务</p>
+                <h2>当前项目地图</h2>
+                <p id="courseMeta">正在加载项目…</p>
             </div>
-            <div class="course-legend">
-                <span class="lg-label">学习环节</span>
-                <span class="lg-chip">导学</span>
-                <span class="lg-chip">助学</span>
-                <span class="lg-chip">助训</span>
-                <span class="lg-chip">拓学</span>
-                <span class="lg-chip">思政</span>
-                <span class="lg-note">彩色可点 · 灰色待开放</span>
+            <div class="project-map-tools">
+                <a class="project-back" href="/cover.html">← 返回课程封面重新选项目</a>
+                <div class="course-legend">
+                    <span class="lg-label">学习环节</span>
+                    <span class="lg-chip">AI导学</span>
+                    <span class="lg-chip">AI助学</span>
+                    <span class="lg-chip">AI助训</span>
+                    <span class="lg-chip">AI拓学</span>
+                    <span class="lg-chip">思政</span>
+                    <span class="lg-note">彩色可点 · 灰色待开放</span>
+                </div>
             </div>
         </div>
+        <section class="project-guide-strip" aria-label="AI协同五步学习路径">
+            <span class="project-guide-title">AI 五步引导</span>
+            <div class="project-guide-steps">
+                <span><b>AI导学</b><small>情境案例</small></span><i>→</i>
+                <span><b>AI助学</b><small>技能学习 · 测评</small></span><i>→</i>
+                <span><b>AI助训</b><small>编码闯关</small></span><i>→</i>
+                <span><b>AI拓学</b><small>实战迁移</small></span><i>→</i>
+                <span class="ethics"><b>思政</b><small>价值引领</small></span>
+            </div>
+            <p>在下方每个任务中按顺序点击彩色环节，小V助教全程陪伴。</p>
+        </section>
         <div class="course-projects" id="projList"></div>
     </main>
 </div>
@@ -96,20 +110,20 @@ window.PAGE_COACH = {
     key: 'course',
     freeChat: true,
     trackScene: 'assist',
-    placeholder: '问课程地图怎么用，按回车发送',
-    footNote: '自由提问 · 每天 40 次 · 小智能看到课程结构和你选中的位置',
+    placeholder: '问当前项目怎么学，按回车发送',
+    footNote: '自由提问 · 每天 40 次 · 小智能看到当前项目和学习进度',
     getContext: function () {
         try { return window.__courseCoachContext ? window.__courseCoachContext() : null; } catch (e) { return null; }
     },
     hintTitle: '小智老师提示',
-    hint: '每个任务按 导学 → 助学 → 助训 → 拓学 → 思政 的顺序学；彩色按钮才能点，灰色是还没开放的。',
-    fabSub: '点我问课程怎么学',
-    greeting: '我是小智老师，这是课程地图：每个项目对应一个实战业务，项目下拆成几个任务，任务名就是「用某个知识点实现一个功能」。每个任务里按「导学看懂 → 助学做知识测评 → 助训编码闯关 → 拓学实战 → 思政升华」五个环节走。下面是常见问题，也可以直接打字问我。',
+    hint: '这是当前项目地图：每个任务按 AI导学 → AI助学 → AI助训 → AI拓学 → 思政 的顺序学；彩色按钮可点，灰色待开放。',
+    fabSub: '点我问项目怎么学',
+    greeting: '我是小智老师，这是你选中的项目地图。先查看上方的 AI 五步引导，再在下方任务中找到对应环节：AI导学看懂案例、AI助学学习与测评、AI助训编码闯关、AI拓学实战迁移、思政价值引领。',
     chips: [
-        { q: '五个模块分别是什么？', a: '导学：案例带你看懂新知识；助学：知识测评查掌握程度；助训：编码闯关动手写代码；拓学：真实业务实战任务；思政：结合专业内容的价值思考。建议按顺序学。' },
+        { q: '五个模块分别是什么？', a: 'AI导学：案例带你看懂新知识；AI助学：技能学习和知识测评；AI助训：编码闯关动手写代码；AI拓学：真实业务实战任务；思政：结合专业内容的价值思考。建议按顺序学。' },
         { q: '项目名和任务名分别是什么？', a: '项目名是「实战主题 · 实战业务」，比如「Vue 数据联动实战 · 快递驿站寄件业务办理」；任务名是「用某个知识点实现一个功能」（比如「用计算属性实现面单费用自动核算」），知识点学完马上用到真实业务里。' },
-        { q: '灰色点不了的是什么？', a: '还没开放的项目和模块。课程会逐步解锁，当前已开放项目三和项目四；已开放的模块彩色显示，直接点就能进入。' },
-        { q: '任务行上的角标是什么？', a: '环节按钮后面的文字是你的进度：如「助训 · 3/6 关」表示这个任务闯关过了 3 关，「助学 · 80 分」是知识测评最高分，「已完成」表示导学做完了。' },
+        { q: '灰色点不了的是什么？', a: '当前项目中还没开放的模块。已开放的模块彩色显示，直接点就能进入；想换项目可点「返回课程封面重新选项目」。' },
+        { q: '任务行上的角标是什么？', a: '环节按钮后面的文字是你的进度：如「AI助训 · 3/6 关」表示这个任务闯关过了 3 关，「AI助学 · 80 分」是知识测评最高分，「已完成」表示导学做完了。' },
         { q: '学不下去了怎么办？', a: '每个页面都有小智悬浮球可以问；测评答错的题会自动进「巩固题库」（右上角入口）反复练。卡住的知识点建议回导学再看一遍案例。' }
     ]
 };

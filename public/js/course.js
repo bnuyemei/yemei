@@ -1,4 +1,4 @@
-/* ==================== 课程地图 ==================== */
+/* ==================== 当前项目地图 ==================== */
 
 /* 课程结构配置：以后新增项目/任务，只需往这里加数据 */
 const COURSE = [
@@ -88,10 +88,10 @@ const COURSE = [
 ];
 
 const MODULES = [
-    { key: 'guide', name: '导学' },
-    { key: 'assist', name: '助学' },
-    { key: 'train', name: '助训' },
-    { key: 'extend', name: '拓学' },
+    { key: 'guide', name: 'AI导学' },
+    { key: 'assist', name: 'AI助学' },
+    { key: 'train', name: 'AI助训' },
+    { key: 'extend', name: 'AI拓学' },
     { key: 'ethics', name: '🚩 思政' }
 ];
 
@@ -110,6 +110,20 @@ const SECTION_LEVEL_TOTALS = {
 
 let student = null;
 let progress = null;
+let currentProject = null;
+
+/* 封面项目入口通过 ?project=p3 指定项目；无参数时回到上次浏览的项目 */
+function resolveCurrentProject() {
+    const requested = new URLSearchParams(location.search).get('project');
+    const remembered = localStorage.getItem('wb_current_project');
+    let key = requested || remembered;
+    const matched = COURSE.filter(function (p) { return p.key === key; })[0];
+    if (!matched) {
+        key = (COURSE.filter(function (p) { return p.ready; })[0] || COURSE[0]).key;
+    }
+    localStorage.setItem('wb_current_project', key);
+    return COURSE.filter(function (p) { return p.key === key; })[0];
+}
 
 function readStudent() {
     try {
@@ -220,23 +234,24 @@ function projBlock(p) {
 
 function render() {
     const list = document.getElementById('projList');
+    const tasks = currentProject.tasks || [];
+    document.getElementById('courseMeta').textContent =
+        currentProject.noCn + ' · ' + currentProject.biz + ' · ' + tasks.length + ' 个任务 · ' +
+        (currentProject.ready ? '已开放' : '待开放');
+    document.title = currentProject.noCn + ' · 项目地图 · AI协同前端框架开发实战';
+
     if (!student) {
         list.className = '';
         list.innerHTML = '<div class="course-gate login-card">' +
             '<h1>还没有登录</h1>' +
-            '<p class="desc">请先在入口页输入姓名和学号，再进入课程地图</p>' +
-            '<button class="go" onclick="location.href=\'index.html\'">去登录</button>' +
+            '<p class="desc">请返回课程封面，点击右上角「登录」后再进入项目地图</p>' +
+            '<button class="go" onclick="location.href=\'/\'">返回封面登录</button>' +
             '</div>';
         return;
     }
 
-    const totalTasks = COURSE.reduce(function (n, p) { return n + ((p.tasks && p.tasks.length) || 0); }, 0);
-    const openProjects = COURSE.filter(function (p) { return p.ready; }).map(function (p) { return p.noCn; });
-    document.getElementById('courseMeta').textContent =
-        '共 ' + COURSE.length + ' 个项目 · ' + totalTasks + ' 个任务 · 当前开放：' + openProjects.join('、');
-
-    list.className = 'course-projects';
-    list.innerHTML = COURSE.map(projBlock).join('');
+    list.className = 'course-projects current-project';
+    list.innerHTML = projBlock(currentProject);
 
     list.querySelectorAll('.mod-chip.on').forEach(function (el) {
         el.addEventListener('click', function () {
@@ -391,32 +406,32 @@ function initChangePwd() {
     });
 }
 
-/* 悬浮球上下文：告诉小智学生当前在课程地图看到什么 */
+/* 悬浮球上下文：告诉小智学生当前正在学习哪个项目 */
 window.__courseCoachContext = function () {
-    if (!student) return { page: 'course', loggedIn: false };
-    const ready = COURSE.filter(function (p) { return p.ready; })
-        .map(function (p) { return p.no + ' ' + p.biz; });
+    const projectName = currentProject ? currentProject.noCn + ' ' + currentProject.biz : '';
+    if (!student) return { page: 'course', loggedIn: false, currentProject: projectName };
     const tasks = [];
-    COURSE.forEach(function (p) {
-        if (!p.ready || !p.tasks) return;
-        p.tasks.forEach(function (t) {
+    if (currentProject && currentProject.ready) {
+        (currentProject.tasks || []).forEach(function (t) {
             const mods = [];
             MODULES.forEach(function (m) {
                 if (t.ready && t.modules && t.modules[m.key]) mods.push(m.name);
             });
-            tasks.push(p.no + ' · ' + t.title + '开放模块：' + (mods.length ? mods.join('、') : '待开放'));
+            tasks.push(t.title + '开放模块：' + (mods.length ? mods.join('、') : '待开放'));
         });
-    });
+    }
     return {
         page: 'course', loggedIn: true,
         student: student.name || '',
-        readyProjects: ready,
+        currentProject: projectName,
+        projectReady: !!(currentProject && currentProject.ready),
         openTasks: tasks,
         hasProgress: !!progress
     };
 };
 
 async function boot() {
+    currentProject = resolveCurrentProject();
     student = readStudent();
     await loadProgress();
 
