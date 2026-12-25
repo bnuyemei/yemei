@@ -100,7 +100,7 @@ body.cv-body {
 .cv-cover {
     max-width: 1080px;
     margin: 0 auto;
-    /* 底部多留一段空白，避免右下角小V悬浮球遮住脚注 */
+    /* 底部多留一段空白，避免右下角小智悬浮球遮住脚注 */
     padding: 40px 24px 120px;
 }
 
