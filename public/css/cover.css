@@ -215,6 +215,8 @@ a.task-row:hover { transform: translateY(-2px); box-shadow: var(--cv-shadow); bo
 a.task-row .t-no { background: var(--cv-brand-soft); color: var(--cv-brand); }
 .t-main { flex: 1; min-width: 0; }
 .t-main h3 { font-size: 17px; font-weight: 700; color: var(--cv-ink); margin-bottom: 4px; }
+/* 项目三标题右侧的金色「课堂革命典型案例」标记 */
+.cover-case-badge { margin-left: 8px; vertical-align: 2px; font-size: 11.5px; padding: 3px 9px; }
 .t-main p { font-size: 13.5px; color: var(--cv-muted); }
 .t-state {
     flex: 0 0 auto;
