@@ -333,11 +333,6 @@ async function loadProgress() {
 
 /* ==================== 学生成绩总览已拆至独立页面 grade.html，此处不再保留抽屉逻辑 ==================== */
 
-function switchAccount() {
-    localStorage.removeItem('wb_student');
-    location.href = '/';
-}
-
 /* 悬浮球上下文：告诉小智学生当前正在学习哪个项目 */
 window.__courseCoachContext = function () {
     const projectName = currentProject ? currentProject.noCn + ' ' + currentProject.biz : '';
@@ -377,8 +372,6 @@ async function boot() {
         who.setAttribute('href', '/');
         who.title = '返回课程封面登录';
     }
-
-    document.getElementById('switchBtn').addEventListener('click', switchAccount);
 
     render();
 }
