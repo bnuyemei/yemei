@@ -664,6 +664,7 @@ function moduleHref(section, module, level) {
     if (module === 'ethics') return '/ethics.html?section=' + encodeURIComponent(section);
     if (module === 'wrong') return '/wrong.html';
     if (module === 'guide') {
+        if (section === 'p3-2') return '/guide-watch.html?section=' + section;
         if (section === 'p3-3') return '/guide-lifecycle.html?section=' + section;
         if (section === 'p4-1') return '/guide-component.html?section=' + section;
         if (section === 'p4-2') return '/guide-switch.html?section=' + section;

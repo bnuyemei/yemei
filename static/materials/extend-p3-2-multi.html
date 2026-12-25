@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>拓学素材 · 多源侦听与 watchEffect（侦听器）</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            background: linear-gradient(135deg, #eaf7f2 0%, #f7fcfa 100%);
+            padding: 24px 16px 40px;
+            color: #3f4a4a;
+        }
+        [v-cloak] { display: none; }
+        .wrap { max-width: 460px; margin: 0 auto; }
+        .page-title { text-align: center; margin-bottom: 16px; }
+        .page-title h1 { font-size: 21px; letter-spacing: 1px; }
+        .page-title p { margin-top: 8px; font-size: 13px; color: #6b807b; line-height: 1.8; }
+        .page-title .warn { display: block; margin-top: 8px; font-size: 12px; color: #c0504a; }
+
+        .card {
+            background: #fff; border: 1px solid #dfede8; border-radius: 12px;
+            padding: 14px 16px; margin-bottom: 12px;
+            box-shadow: 0 6px 20px rgba(63, 120, 110, .08);
+        }
+        .card-title { font-size: 12px; color: #93a8a3; margin-bottom: 10px; }
+        .field { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 12.5px; color: #6b807b; }
+        .field:last-child { margin-bottom: 0; }
+        .field input[type="number"] {
+            flex: 0 0 140px; padding: 8px 10px; border: 1px solid #cfe3dd; border-radius: 8px;
+            font: inherit; font-size: 13px; color: #3f4a4a; outline: none;
+        }
+        .field input[type="number"]:focus { border-color: #3e8f83; }
+        .field input[type="checkbox"] { accent-color: #3e8f83; }
+
+        .waybill { background: #fff; border: 1px dashed #cfe3dd; border-radius: 12px; padding: 8px 16px; margin-bottom: 12px; }
+        .wb-row { display: flex; justify-content: space-between; gap: 14px; padding: 9px 0; font-size: 13px; border-bottom: 1px solid #eef5f2; }
+        .wb-row:last-child { border-bottom: none; }
+        .wb-row .k { color: #93a8a3; flex: 0 0 auto; }
+        .wb-row .v { text-align: right; word-break: break-all; }
+        .wb-row .v.fee { font-weight: 700; color: #2f8578; font-size: 15px; }
+        .wb-row .v.alert { color: #c0504a; font-weight: 700; }
+
+        .tip {
+            margin-top: 4px; padding: 10px 12px; border-radius: 9px; background: #f5faf8;
+            border: 1px solid #dfede8; font-size: 12px; color: #6b807b; line-height: 1.9;
+        }
+        .tip code { font-family: Consolas, "Courier New", monospace; color: #2f8578; }
+        .tip b { color: #2f8578; }
+    </style>
+</head>
+<body>
+    <div class="wrap" id="app" v-cloak>
+        <div class="page-title">
+            <h1>📦 多源侦听与 watchEffect</h1>
+            <p>同一张寄件单有重量和保价两路数据。仓库规定：重量超过 10kg，或声明价值超过 5000 元，
+               整单就要打上「本单需人工复核」。两个来源分散在两个 ref 里，用一条侦听器一次盯住。</p>
+            <p class="warn">本文件共 3 处 TODO：建立多源侦听、从新值数组里取数、拼复核提示。补完保存刷新即可看到效果。</p>
+        </div>
+
+        <div class="card">
+            <div class="card-title">寄件数据</div>
+            <div class="field">
+                <label>重量（kg）</label>
+                <input type="number" v-model.number="weight" min="0" step="0.5" />
+            </div>
+            <div class="field">
+                <label>声明保价</label>
+                <input type="checkbox" v-model="insured.enabled" />
+            </div>
+            <div class="field">
+                <label>声明价值（元）</label>
+                <input type="number" v-model.number="insured.value" min="0" step="100" />
+            </div>
+        </div>
+
+        <div class="waybill">
+            <div class="wb-row"><span class="k">重量</span><span class="v">{{ weight }} kg</span></div>
+            <div class="wb-row"><span class="k">声明价值</span><span class="v">{{ insured.value }} 元</span></div>
+            <div class="wb-row"><span class="k">保价费</span><span class="v fee">{{ feeText }}</span></div>
+            <div class="wb-row"><span class="k">复核提示</span><span class="v" :class="{ alert: reviewTip }">{{ reviewTip }}</span></div>
+        </div>
+
+        <div class="tip">
+            <b>先看分工：</b>上面的「保价费」是<b>算出来的值</b>，已经交给 <code>computed</code>，你一改声明价值它就自己变；
+            你要补的「复核提示」是<b>做提醒</b>，交给 <code>watch</code>。
+            第一个参数是一个数组 <code>[weight, insured]</code>，所以回调拿到的是<b>新值数组</b>：
+            <code>vals[0]</code> 是新重量，<code>vals[1]</code> 是新的 insured 对象（数组没有字段名，别写 <code>vals.weight</code>）。
+            参考答案见课程页。
+        </div>
+    </div>
+
+    <script src="./vue.global.js"></script>
+    <script>
+        if (!window.Vue) {
+            document.write('<script src="../vue.global.js"><\/script>');
+        }
+    </script>
+    <script>
+        const { createApp, ref, computed, watch } = Vue;
+
+        createApp({
+            setup() {
+                const weight = ref(8);
+                const insured = ref({ enabled: true, value: 2000 });
+                const reviewTip = ref("");
+
+                // 保价费是「算出来的值」，交给 computed（已写好，不用改）
+                const insuredFee = computed(function () {
+                    if (!insured.value.enabled) {
+                        return 0;
+                    }
+                    const fee = insured.value.value * 0.01;
+                    if (fee < 1) {
+                        return 1;
+                    }
+                    return Math.round(fee * 100) / 100;
+                });
+
+                const feeText = computed(function () {
+                    return "¥" + insuredFee.value.toFixed(2);
+                });
+
+                // ① 建立多源侦听：重量、保价任何一路变化，都重新判断一次
+                // TODO_A 在这里写一句 watch：
+                //   第一个参数是数组 [weight, insured]，回调用 refreshReview，第三个参数同样要 { deep: true }
+                //   形如：watch([weight, insured], refreshReview, { deep: true });
+
+                // ② ③ 侦听回调要做的事写在这个函数里（函数声明会被提升，写在 watch 后面也没问题）
+                function refreshReview(vals) {
+                    // TODO_B 从新值数组里取数：vals[0] 是新重量，vals[1] 是新的 insured 对象
+                    //   提示：声明价值要读 vals[1].value
+
+                    // TODO_C 拼提示：重量 > 10 或 声明价值 > 5000 → reviewTip.value = "本单需人工复核"，否则清空
+                    //   注意：保价费不要在这里算，那是上面 computed 的活
+                }
+
+                // 对比：watchEffect(function () { … }) 也会在 weight / insured 变化时重跑，
+                // 但它在函数里自动收集依赖、拿不到新旧值，也加不了 deep。
+                // 业务上「要明确盯住哪两路、还要看得清新旧值」时，用 watch([weight, insured], …) 更清楚。
+
+                return {
+                    weight,
+                    insured,
+                    reviewTip,
+                    insuredFee,
+                    feeText
+                };
+            }
+        }).mount("#app");
+    </script>
+</body>
+</html>

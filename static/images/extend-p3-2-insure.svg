@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" font-family="Microsoft YaHei, PingFang SC, sans-serif">
+  <defs>
+    <linearGradient id="bg32a" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EAF7F2"/>
+      <stop offset="100%" stop-color="#F7FCFA"/>
+    </linearGradient>
+    <filter id="sh32a" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="#3E8F83" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+  <rect width="640" height="400" rx="18" fill="url(#bg32a)"/>
+  <text x="320" y="42" text-anchor="middle" font-size="19" font-weight="700" fill="#2F4A45">📦 保价实时提醒</text>
+  <text x="320" y="66" text-anchor="middle" font-size="12" fill="#6B807B">勾选声明保价、填声明价值，面单立刻算出保价费并给出审核提醒</text>
+
+  <!-- 保价申请 -->
+  <g filter="url(#sh32a)">
+    <rect x="70" y="86" width="500" height="124" rx="12" fill="#FFFFFF" stroke="#DFEDE8"/>
+  </g>
+  <text x="92" y="112" font-size="11.5" fill="#93A8A3">保价申请</text>
+  <rect x="92" y="126" width="20" height="20" rx="5" fill="#3E8F83"/>
+  <path d="M97 136 l5 5 l10 -11" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="124" y="141" font-size="13.5" fill="#3F4A4A">声明保价（保价费 = 声明价值 × 1%）</text>
+  <text x="92" y="184" font-size="12" fill="#6B807B">声明价值</text>
+  <rect x="160" y="164" width="160" height="30" rx="8" fill="#FFFFFF" stroke="#6ED0AA"/>
+  <text x="174" y="184" font-size="13" fill="#2F4F49">6000 元</text>
+  <text x="336" y="184" font-size="11.5" fill="#93A8A3">不足 1 元按 1 元收</text>
+
+  <!-- 面单 -->
+  <g filter="url(#sh32a)">
+    <rect x="70" y="222" width="500" height="110" rx="12" fill="#FFFFFF" stroke="#CFE8E0"/>
+  </g>
+  <text x="92" y="254" font-size="12.5" fill="#6B807B">保价费</text>
+  <text x="548" y="255" text-anchor="end" font-size="16" font-weight="700" fill="#2F8578">¥60.00</text>
+  <line x1="92" y1="272" x2="548" y2="272" stroke="#EEF5F2"/>
+  <text x="92" y="302" font-size="12.5" fill="#6B807B">审核提醒</text>
+  <rect x="172" y="284" width="256" height="26" rx="13" fill="#FDEDEC" stroke="#F3C4C0"/>
+  <text x="300" y="302" text-anchor="middle" font-size="11.5" font-weight="700" fill="#C0504A">声明价值超过 5000 元，需客服审核</text>
+
+  <text x="320" y="366" text-anchor="middle" font-size="12" fill="#4F9B88">watch(insured, … , { deep: true })：客户一改就重算，超过 5000 立刻提示</text>
+</svg>

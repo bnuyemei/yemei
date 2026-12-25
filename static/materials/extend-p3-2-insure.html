@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>拓学素材 · 保价实时提醒（侦听器）</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            background: linear-gradient(135deg, #eaf7f2 0%, #f7fcfa 100%);
+            padding: 24px 16px 40px;
+            color: #3f4a4a;
+        }
+        [v-cloak] { display: none; }
+        .wrap { max-width: 460px; margin: 0 auto; }
+        .page-title { text-align: center; margin-bottom: 16px; }
+        .page-title h1 { font-size: 21px; letter-spacing: 1px; }
+        .page-title p { margin-top: 8px; font-size: 13px; color: #6b807b; line-height: 1.8; }
+        .page-title .warn { display: block; margin-top: 8px; font-size: 12px; color: #c0504a; }
+
+        .card {
+            background: #fff; border: 1px solid #dfede8; border-radius: 12px;
+            padding: 14px 16px; margin-bottom: 12px;
+            box-shadow: 0 6px 20px rgba(63, 120, 110, .08);
+        }
+        .card-title { font-size: 12px; color: #93a8a3; margin-bottom: 10px; }
+        .check-row { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; color: #3f4a4a; line-height: 1.7; cursor: pointer; }
+        .check-row input { margin-top: 3px; accent-color: #3e8f83; }
+        .field { display: flex; align-items: center; gap: 10px; margin-top: 12px; font-size: 12.5px; color: #6b807b; }
+        .field input {
+            flex: 0 0 160px; padding: 8px 10px; border: 1px solid #cfe3dd; border-radius: 8px;
+            font: inherit; font-size: 13px; color: #3f4a4a; outline: none;
+        }
+        .field input:focus { border-color: #3e8f83; }
+
+        .waybill { background: #fff; border: 1px dashed #cfe3dd; border-radius: 12px; padding: 8px 16px; margin-bottom: 12px; }
+        .wb-row { display: flex; justify-content: space-between; gap: 14px; padding: 9px 0; font-size: 13px; border-bottom: 1px solid #eef5f2; }
+        .wb-row:last-child { border-bottom: none; }
+        .wb-row .k { color: #93a8a3; flex: 0 0 auto; }
+        .wb-row .v { text-align: right; word-break: break-all; }
+        .wb-row .v.fee { font-weight: 700; color: #2f8578; font-size: 15px; }
+        .wb-row .v.alert { color: #c0504a; font-weight: 700; }
+
+        .tip {
+            margin-top: 4px; padding: 10px 12px; border-radius: 9px; background: #f5faf8;
+            border: 1px solid #dfede8; font-size: 12px; color: #6b807b; line-height: 1.9;
+        }
+        .tip code { font-family: Consolas, "Courier New", monospace; color: #2f8578; }
+    </style>
+</head>
+<body>
+    <div class="wrap" id="app" v-cloak>
+        <div class="page-title">
+            <h1>📦 保价实时提醒</h1>
+            <p>客户勾了「声明保价」并填了声明价值，面单要立刻算出保价费（声明价值 × 1%，不足 1 元按 1 元），
+               声明价值超过 5000 元还要提示「需客服审核」。</p>
+            <p class="warn">本文件共 3 处 TODO：建立侦听、算保价费、写审核提醒。补完保存刷新即可看到效果。</p>
+        </div>
+
+        <div class="card">
+            <div class="card-title">保价申请</div>
+            <label class="check-row">
+                <input type="checkbox" v-model="insured.enabled" />
+                <span>声明保价（保价费 = 声明价值 × 1%，不足 1 元按 1 元收）</span>
+            </label>
+            <div class="field">
+                <label>声明价值（元）</label>
+                <input type="number" v-model.number="insured.value" min="0" step="100" />
+            </div>
+        </div>
+
+        <div class="waybill">
+            <div class="wb-row"><span class="k">声明保价</span><span class="v">{{ insureText }}</span></div>
+            <div class="wb-row"><span class="k">声明价值</span><span class="v">{{ insured.value }} 元</span></div>
+            <div class="wb-row"><span class="k">保价费</span><span class="v fee">{{ feeText }}</span></div>
+            <div class="wb-row"><span class="k">审核提醒</span><span class="v" :class="{ alert: auditTip }">{{ auditTip }}</span></div>
+        </div>
+
+        <div class="tip">
+            提示：<code>insured</code> 是一个对象，客户改的是 <code>insured.value.enabled</code> 这种「对象里面的属性」，
+            对象本身没有换。所以侦听它的第一个参数写 <code>insured</code>（不要写 <code>insured.value</code>），
+            第三个参数还要加 <code>{ deep: true }</code>。参考答案见课程页。
+        </div>
+    </div>
+
+    <script src="./vue.global.js"></script>
+    <script>
+        if (!window.Vue) {
+            document.write('<script src="../vue.global.js"><\/script>');
+        }
+    </script>
+    <script>
+        const { createApp, ref, computed, watch } = Vue;
+
+        createApp({
+            setup() {
+                const insured = ref({ enabled: false, value: 1000 });
+                const insuredFee = ref(0);
+                const auditTip = ref("");
+
+                // ① 建立侦听：保价数据一变，就调用 refreshInsure 重新算一遍
+                // TODO_A 在这里写一句 watch，第一个参数是 insured 本身，回调用 refreshInsure，第三个参数别漏 { deep: true }
+                //   形如：watch(insured, refreshInsure, { deep: true });
+
+                // ② ③ 侦听回调要做的事都写在这个函数里（函数声明会被提升，写在 watch 后面也没问题）
+                function refreshInsure(info) {
+                    // TODO_B 算保价费：
+                    //   没勾选保价 → insuredFee.value = 0
+                    //   勾选保价 → 声明价值 × 0.01，算出来小于 1 元就按 1 元，其余保留两位小数
+
+                    // TODO_C 写审核提醒：
+                    //   声明价值超过 5000 → auditTip.value = "声明价值超过 5000 元，需客服审核"
+                    //   没超过 → auditTip.value = ""（不写这一句，提示会一直挂着不消失）
+                }
+
+                /* 以下是展示用代码，已经写好，不用改 */
+                const feeText = computed(function () {
+                    return "¥" + insuredFee.value.toFixed(2);
+                });
+
+                const insureText = computed(function () {
+                    if (insured.value.enabled) {
+                        return "已声明";
+                    }
+                    return "未声明";
+                });
+
+                return {
+                    insured,
+                    insuredFee,
+                    auditTip,
+                    feeText,
+                    insureText
+                };
+            }
+        }).mount("#app");
+    </script>
+</body>
+</html>

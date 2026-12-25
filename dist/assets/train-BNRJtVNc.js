@@ -1,4 +1,4 @@
-import"./modulepreload-polyfill-B5Qt9EMX.js";/* empty css             */import"./runner-CJYZP7Cj.js";import"./track-QNYwSziz.js";import"./stage-nav-CqHtM2Nn.js";const En=[{no:1,title:"查出选中的快递类型",prop:"typeLabel",file:"level1.html",targetSrc:"/previews/module1.html",codeTemplate:`<!DOCTYPE html>
+import"./modulepreload-polyfill-B5Qt9EMX.js";/* empty css             */import"./runner-CJYZP7Cj.js";import"./track-QNYwSziz.js";import"./stage-nav-DNmDumS5.js";const En=[{no:1,title:"查出选中的快递类型",prop:"typeLabel",file:"level1.html",targetSrc:"/previews/module1.html",codeTemplate:`<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8" />

@@ -2856,3 +2856,420 @@ window.STUDY_SECTIONS['p4-6'] = {
         }
     ]
 };
+
+/* ==================== p3-2 侦听器 · 技能学习 ====================
+ * 案例：快递驿站寄件面单（与助训 p3-2 五关同一套业务字段：weight / overTip /
+ * submitCount / sender / completeTip / lastChange）
+ * 三个技能点按「会盯 → 盯对象 → 挑时机」分层：
+ *   1 会盯：watch 的创建与使用，超重提醒（重点）
+ *   2 盯对象：deep 深层侦听，寄件人信息完整性（重点）
+ *   3 挑时机：immediate 与新旧值，首屏校验 + 调整记录（难点）
+ * 代码风格：常规 function，不用箭头函数、不用模板字符串。
+ */
+
+/* 快递寄件面单演示页公共样式（与系统整体绿色系一致） */
+function studyP32Style() {
+    return [
+        '*{margin:0;padding:0;box-sizing:border-box}',
+        'body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:linear-gradient(135deg,#eaf7f2 0%,#f7fcfa 100%);display:flex;justify-content:center;padding:24px 12px;color:#3f4a4a}',
+        '.slip{width:100%;max-width:380px;background:#fff;border-radius:14px;box-shadow:0 8px 24px rgba(63,120,110,.12);padding:20px 22px;border-top:4px dashed #B7DED4}',
+        '.slip h1{font-size:18px;margin-bottom:4px}',
+        '.sub{font-size:12px;color:#93a8a3;margin-bottom:12px;line-height:1.6}',
+        '.row{display:flex;align-items:center;gap:8px;font-size:14px;padding:8px 0;border-bottom:1px dashed #E6EFEC}',
+        '.row .k{color:#5c6b68}',
+        '.row .v{margin-left:auto;font-weight:700;color:#3e8f83;text-align:right}',
+        '.row input{padding:5px 8px;border:1px solid #d9e2ec;border-radius:6px;font:inherit;font-size:13px;width:96px;text-align:right}',
+        '.row input[type="text"]{width:158px;text-align:left}',
+        '.result{color:#e8574f}',
+        '.result.ok{color:#2ea86a}',
+        '.record{color:#2f6fbf}',
+        '.from{color:#b08900;background:#fff8e1;border-radius:6px;padding:6px 9px;font-size:12px;line-height:1.6;margin-top:10px;font-weight:400}'
+    ].join('\n');
+}
+
+/* 把演示片段拼成完整可运行页面 */
+function p32Page(title, body, script) {
+    return [
+        '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">',
+        '<title>' + title + '</title>',
+        '<style>' + studyP32Style() + '</style></head><body>',
+        '<div class="slip">',
+        '<div id="app">',
+        body,
+        '</div>',
+        '</div>',
+        '<script src="vue.global.js"><\/script>',
+        '<script>',
+        script,
+        '<\/script>',
+        '</body></html>'
+    ].join('\n');
+}
+
+/* 技能点一：重量超了要提醒（stepIdx 决定演到哪一步：聚焦 0 → 有数据 1 → 有侦听器 2 → 回填模板 3） */
+function buildP32Demo1(stepIdx) {
+    const idx = (stepIdx == null) ? 99 : stepIdx;
+    const withWatch = idx >= 2;
+    const filled = idx >= 3;
+    const body = [
+        '  <h1>📦 寄件面单 · 重量</h1>',
+        '  <p class="sub">普快单件不超过 10kg，超了要提醒客户拆分包裹</p>',
+        '  <p class="row"><span class="k">重量</span><span class="v"><input type="number" v-model.number="weight" min="0" step="0.5" /> kg</span></p>',
+        filled
+            ? '  <p class="row"><span class="k">超重提醒</span><span class="v result">{{ overTip }}</span></p>'
+            : '  <p class="row"><span class="k">超重提醒</span><span class="v result"><!-- 待提醒 --></span></p>'
+    ].join('\n');
+    const script = [
+        'const { createApp, ref, watch } = Vue;',
+        'createApp({',
+        '  setup() {',
+        '    const weight = ref(3);',
+        '    const overTip = ref("");'
+    ];
+    if (withWatch) {
+        script.push('    watch(weight, function (n) {');
+        script.push('      if (n > 10) {');
+        script.push('        overTip.value = "超重，需拆分包裹";');
+        script.push('      } else {');
+        script.push('        overTip.value = "";');
+        script.push('      }');
+        script.push('    });');
+    }
+    script.push('    return { weight, overTip };');
+    script.push('  }');
+    script.push('}).mount("#app");');
+    return p32Page('寄件面单 · 重量提醒', body, script.join('\n'));
+}
+
+/* 技能点二：寄件人两项都填了才提示（1 有输入框 → 2 有对象 → 3 不加 deep 不响 → 4 加 deep → 5 回填） */
+function buildP32Demo2(stepIdx) {
+    const idx = (stepIdx == null) ? 99 : stepIdx;
+    const withWatch = idx >= 2;
+    const deep = idx >= 3;
+    const filled = idx >= 4;
+    const body = [
+        '  <h1>📦 寄件面单 · 寄件人</h1>',
+        '  <p class="sub">姓名和电话都填了，才算填完</p>',
+        '  <p class="row"><span class="k">姓名</span><span class="v"><input type="text" v-model="sender.name" placeholder="例如：张三" /></span></p>',
+        '  <p class="row"><span class="k">电话</span><span class="v"><input type="text" v-model="sender.phone" placeholder="例如：13800138000" /></span></p>',
+        filled
+            ? '  <p class="row"><span class="k">信息完整性</span><span class="v result ok">{{ completeTip }}</span></p>'
+            : '  <p class="row"><span class="k">信息完整性</span><span class="v result ok"><!-- 待核对 --></span></p>'
+    ].join('\n');
+    const script = [
+        'const { createApp, ref, watch } = Vue;',
+        'createApp({',
+        '  setup() {',
+        '    const sender = ref({ name: "", phone: "" });',
+        '    const completeTip = ref("");'
+    ];
+    if (withWatch) {
+        script.push('    watch(sender, function (v) {');
+        script.push('      if (v.name && v.phone) {');
+        script.push('        completeTip.value = "寄件人信息已完整";');
+        script.push('      } else {');
+        script.push('        completeTip.value = "";');
+        script.push('      }');
+        script.push(deep ? '    }, { deep: true });' : '    });');
+    }
+    script.push('    return { sender, completeTip };');
+    script.push('  }');
+    script.push('}).mount("#app");');
+    return p32Page('寄件面单 · 寄件人信息', body, script.join('\n'));
+}
+
+/* 技能点三：首屏就校验、留一次调整记录（1 有结构 → 2 有数据 → 3 有侦听器 → 4 immediate 与兜底 → 5 回填） */
+function buildP32Demo3(stepIdx) {
+    const idx = (stepIdx == null) ? 99 : stepIdx;
+    const withWatch = idx >= 2;
+    const immediate = idx >= 3;
+    const filled = idx >= 4;
+    const body = [
+        '  <h1>📦 寄件面单 · 首屏校验</h1>',
+        '  <p class="sub">后台带进来的单子，一打开就是 12kg</p>',
+        '  <p class="row"><span class="k">重量</span><span class="v"><input type="number" v-model.number="weight" min="0" step="0.5" /> kg</span></p>',
+        '  <p class="from">这一单是后台带进来的：页面一打开就是 12kg，客户根本没动过输入框。</p>',
+        filled
+            ? '  <p class="row"><span class="k">超重提醒</span><span class="v result">{{ overTip }}</span></p>'
+            : '  <p class="row"><span class="k">超重提醒</span><span class="v result"><!-- 待提醒 --></span></p>',
+        filled
+            ? '  <p class="row"><span class="k">重量变化</span><span class="v record">{{ lastChange }}</span></p>'
+            : '  <p class="row"><span class="k">重量变化</span><span class="v record"><!-- 待记录 --></span></p>'
+    ].join('\n');
+    const script = [
+        'const { createApp, ref, watch } = Vue;',
+        'createApp({',
+        '  setup() {',
+        '    const weight = ref(12);',
+        '    const overTip = ref("");',
+        '    const lastChange = ref("");'
+    ];
+    if (withWatch) {
+        script.push('    watch(weight, function (n, o) {');
+        script.push('      if (n > 10) {');
+        script.push('        overTip.value = "超重，需拆分包裹";');
+        script.push('      } else {');
+        script.push('        overTip.value = "";');
+        script.push('      }');
+        script.push(immediate
+            ? '      const before = o === undefined ? "初始" : o + "kg";'
+            : '      const before = o + "kg";');
+        script.push('      lastChange.value = before + " → " + n + "kg";');
+        script.push(immediate ? '    }, { immediate: true });' : '    });');
+    }
+    script.push('    return { weight, overTip, lastChange };');
+    script.push('  }');
+    script.push('}).mount("#app");');
+    return p32Page('寄件面单 · 首屏校验与调整记录', body, script.join('\n'));
+}
+
+window.STUDY_SECTIONS['p3-2'] = {
+    skills: [
+        {
+            id: 'p32-watch',
+            name: 'watch 的创建与使用 · 重量超了要提醒',
+            desc: '盯住 weight：超过 10kg 出提示，改回正常要能清掉',
+            level: '重点',
+            script: {
+                fileTitle: 'index.html',
+                highlights: ['watch', 'weight', 'overTip', '.value', 'else', 'function (n)'],
+                welcome: '导学里你已经看到：客户把重量从 3 改成 12，面单上一点反应都没有。这一节就把这条提醒接上——用 watch 盯住重量，重量一变就重新判断。规矩还是老样子：跟着我一句一句敲，看一句点一次「下一步」。',
+                skeleton: {
+                    htmlTop: ['<div id="app">', '  <h1>📦 寄件面单 · 重量</h1>', '  <p class="sub">普快单件不超过 10kg，超了要提醒客户拆分包裹</p>'],
+                    htmlBottom: '</div>',
+                    jsTop: ['<script src="vue.global.js"><\/script>', '<script>', 'const { createApp, ref, watch } = Vue;'],
+                    jsBottom: '<\/script>'
+                },
+                buildDemo: function (stepIdx) { return buildP32Demo1(stepIdx); },
+                runAfterStep: 3,
+                steps: [
+                    /* ---------- 第1步 · 摆模板 ---------- */
+                    {
+                        title: '先把重量和提醒位摆出来',
+                        intro: '模板先摆两行：一行是客户能改的重量，一行是等会儿要出提示的位置。',
+                        lines: [
+                            { region: 'tags', lang: 'html', code: '  <p class="row"><span class="k">重量</span><span class="v"><input type="number" v-model.number="weight" min="0" step="0.5" /> kg</span></p>', say: '第一行是重量。输入框用 v-model.number 绑到 weight 上——加 .number 是让输入框里的内容变成数字，不然客户敲的 12 会被当成字符串，比大小会比错。' },
+                            { id: 'p32-w-tpl', region: 'tags', lang: 'html', code: '  <p class="row"><span class="k">超重提醒</span><span class="v result"><!-- 待提醒 --></span></p>', ann: '提醒的内容还没有来源，先留空', say: '第二行是超重提醒。现在还没有任何东西能算出这句话，所以先留个空，等侦听器写好再回来填。' }
+                        ],
+                        recap: ['重量用 v-model.number 绑到 weight', '提醒位先留空', '模板里要显示的东西，先写名字占位'],
+                        outro: '两行摆好了。接下来进 setup，把 weight 和 overTip 造出来——数据先有出处，模板才接得上。'
+                    },
+                    /* ---------- 第2步 · 造数据 ---------- */
+                    {
+                        title: 'setup 里造两个数据',
+                        intro: 'weight 存重量，overTip 存提醒文字，两个都用 ref：一个给输入框，一个给提醒位。',
+                        lines: [
+                            { region: 'js', code: 'createApp({', say: '创建应用。' },
+                            { region: 'js', code: '  setup() {', cls: 'i1', say: '数据、侦听器都写在 setup 里面。' },
+                            { region: 'js', code: '    const weight = ref(3);', cls: 'i2', say: '重量先给 3kg——在 10 以内，是一张正常面单。客户会在这个基础上改。' },
+                            { region: 'js', code: '    const overTip = ref("");', cls: 'i2', ann: '提示文字也是 ref，初始给空字符串：没超重就不显示', say: '提醒文字也用一个 ref 存，初始给空字符串。正常件的时候，面单上那一行就是空白，不打扰客户。' },
+                            { region: 'js', code: '    return { weight, overTip };', cls: 'i2', say: '两个名字交出去，模板才认得——还是对象简写。' },
+                            { region: 'js', code: '  }', cls: 'i1', say: '' },
+                            { region: 'js', code: '}).mount("#app");', say: '挂载。现在页面能跑、重量能改，但提醒位一直是空的——差的正是「谁在盯着重量」。' }
+                        ],
+                        recap: ['weight 存重量，overTip 存提醒文字', '提示初始给空字符串', 'return 用对象简写'],
+                        outro: '数据有了。正题来了：写侦听器，盯着 weight。'
+                    },
+                    /* ---------- 第3步 · 写 watch ---------- */
+                    {
+                        title: '写 watch：盯住 weight',
+                        intro: '侦听器就三件事：盯谁、变了做什么、什么情况提醒。这一步有三个坑：盯错对象、漏掉 .value、省掉 else。',
+                        lines: [
+                            { region: 'js', code: '    watch(weight, function (n) {', cls: 'i2', ann: '第一个参数写 weight 本身，不要写 weight.value', say: 'watch 的第一个参数是「盯谁」：写 weight 本身。这是最容易错的一格——不要写成 weight.value，传 .value 进去只是一个数字快照，之后重量怎么变它都不会知道。' },
+                            { region: 'js', code: '      if (n > 10) {', cls: 'i3', ann: 'n 是变化后的新值', say: '回调的第一个参数 n 是变化后的新值，也就是这次称出来的重量。超过 10kg 就要提醒。' },
+                            { region: 'js', code: '        overTip.value = "超重，需拆分包裹";', cls: 'i3', ann: '改提示必须写 overTip.value', say: '要改提示，必须写 overTip.value。漏掉 .value，等于把变量重新指向了一段文字，面单上的提醒位根本收不到。' },
+                            { region: 'js', code: '      } else {', cls: 'i3', ann: 'else 不能省：改回正常时提示要清空', say: '这个 else 千万别省。客户把重量从 12 改回 8，如果只写「超了要提醒」，提示就一直挂在那儿，这张面单永远显示超重。' },
+                            { region: 'js', code: '        overTip.value = "";', cls: 'i3', say: '不超重就把提示清空，恢复成一张正常面单。' },
+                            { region: 'js', code: '      }', cls: 'i3', say: '' },
+                            { region: 'js', code: '    });', cls: 'i2', say: '侦听器写完：重量一变，这段代码自动跑一次；没变就一次都不跑。' }
+                        ],
+                        recap: ['watch(weight, function (n) { ... })：第一个参数是 weight 本身', '回调参数 n 是新值，判断 n > 10', '改提示写 overTip.value，不能漏 .value', 'else 必须写，改回正常要清空'],
+                        outro: '侦听器在改 overTip 了，可模板上还是那块空占位。最后一步回模板把它接上。'
+                    },
+                    /* ---------- 第4步 · 回模板 ---------- */
+                    {
+                        title: '回模板：把提醒位接上',
+                        intro: '只改一行：占位换成插值。',
+                        lines: [
+                            { revise: 'p32-w-tpl', code: '  <p class="row"><span class="k">超重提醒</span><span class="v result">{{ overTip }}</span></p>', ann: '模板里只写名字 overTip，不加 .value', say: '写 {{ overTip }} 就行。模板里不写 .value——那是 JS 里的规矩，模板会自己帮你拆开，写了反而错。' }
+                        ],
+                        recap: ['模板只写名字，不加 .value', '重量一变，提醒自动出现或自动消失', '判断只写一处，提示只写一处'],
+                        outro: '点「运行看看」：把重量改成 12，提醒立刻出来；改回 8，提醒自己消失；输 10 还是正常——判断用的是大于 10。'
+                    }
+                ]
+            }
+        },
+        {
+            id: 'p32-deep',
+            name: '深层侦听 · 寄件人两项都填了才提示',
+            desc: '改对象里的属性不会触发，要加 { deep: true } 才看得到',
+            level: '重点',
+            script: {
+                fileTitle: 'index.html',
+                highlights: ['deep', '{ deep: true }', 'sender', 'completeTip', '对象', '属性'],
+                welcome: '上一节盯的是一个数字，重量一变就触发。这一节盯的是一个对象：寄件人信息，名字装姓名、电话两个字段。客户改的是对象里面的某一项，事情就不一样了——我先按老写法写一遍，你会看到它根本不响。',
+                skeleton: {
+                    htmlTop: ['<div id="app">', '  <h1>📦 寄件面单 · 寄件人</h1>', '  <p class="sub">姓名和电话都填了，才算填完</p>'],
+                    htmlBottom: '</div>',
+                    jsTop: ['<script src="vue.global.js"><\/script>', '<script>', 'const { createApp, ref, watch } = Vue;'],
+                    jsBottom: '<\/script>'
+                },
+                buildDemo: function (stepIdx) { return buildP32Demo2(stepIdx); },
+                runAfterStep: 4,
+                steps: [
+                    /* ---------- 第1步 · 摆模板 ---------- */
+                    {
+                        title: '先把两个输入框摆出来',
+                        intro: '寄件人信息有两项：姓名、电话。它们装在同一个对象 sender 里，模板直接绑对象里的字段。',
+                        lines: [
+                            { region: 'tags', lang: 'html', code: '  <p class="row"><span class="k">姓名</span><span class="v"><input type="text" v-model="sender.name" placeholder="例如：张三" /></span></p>', say: '姓名输入框绑 sender.name。注意这里没有 .value——模板里绑的永远是数据本身，对象里的字段就一路点下去。' },
+                            { region: 'tags', lang: 'html', code: '  <p class="row"><span class="k">电话</span><span class="v"><input type="text" v-model="sender.phone" placeholder="例如：13800138000" /></span></p>', say: '电话同理，绑 sender.phone。客户改哪一项，都是改在这个对象里。' },
+                            { id: 'p32-d-tpl', region: 'tags', lang: 'html', code: '  <p class="row"><span class="k">信息完整性</span><span class="v result ok"><!-- 待核对 --></span></p>', ann: '核对结果还没有来源，先留空', say: '第三行先留空：等会儿两项都填了，才出这句话。' }
+                        ],
+                        recap: ['两项装在一个对象 sender 里', '模板绑对象字段：v-model="sender.phone"', '结果位先留空'],
+                        outro: '输入框有了，但 sender 还没造。下一步进 setup 把它建出来。'
+                    },
+                    /* ---------- 第2步 · 造对象 ---------- */
+                    {
+                        title: 'setup 里造寄件人对象',
+                        intro: 'sender 是一个 ref，里面放两项；completeTip 存核对结果。',
+                        lines: [
+                            { region: 'js', code: '    const sender = ref({ name: "", phone: "" });', cls: 'i2', ann: '一个 ref 装一个对象，两项初始都是空的', say: '寄件人用一个 ref 装一个对象，姓名、电话都从空字符串开始——客户还没填。' },
+                            { region: 'js', code: '    const completeTip = ref("");', cls: 'i2', say: '核对结果也是 ref，初始空：信息不完整就不显示。' },
+                            { region: 'js', code: '    return { sender, completeTip };', cls: 'i2', say: '两个名字交出去。模板里能写 sender.name、sender.phone，靠的就是这一个 sender。' },
+                            { region: 'js', code: '  }', cls: 'i1', say: '' },
+                            { region: 'js', code: '}).mount("#app");', say: '挂载。现在能打字了，但下面那行还是空的。' }
+                        ],
+                        recap: ['sender 是 ref，里面装一个对象', 'completeTip 初始为空', 'return 用对象简写'],
+                        outro: '数据有了。下一步先按上一节的老写法盯住 sender——然后你会看到它不响。'
+                    },
+                    /* ---------- 第3步 · 先踩坑 ---------- */
+                    {
+                        title: '先按老写法：盯住 sender',
+                        intro: '按上一节的经验，watch 第一个参数给 sender，回调里判断两项都非空。',
+                        lines: [
+                            { region: 'js', code: '    watch(sender, function (v) {', cls: 'i2', ann: '先不加配置：默认只盯「sender 有没有被换成新对象」', say: '盯住 sender。回调参数 v 是整个寄件人对象，不是某一项。' },
+                            { region: 'js', code: '      if (v.name && v.phone) {', cls: 'i3', ann: '两项都非空才算填完', say: '两项都非空才算填完。空字符串在判断里算假，所以这一句就够了。' },
+                            { region: 'js', code: '        completeTip.value = "寄件人信息已完整";', cls: 'i3', say: '填完了就给出提示。' },
+                            { region: 'js', code: '      } else {', cls: 'i3', say: '少一项就把提示清掉——和上一节一样，else 不能省。' },
+                            { region: 'js', code: '        completeTip.value = "";', cls: 'i3', say: '' },
+                            { region: 'js', code: '      }', cls: 'i3', say: '' },
+                            { id: 'p32-d-end', region: 'js', code: '    });', cls: 'i2', say: '写完跑一下：在姓名框里敲字，下面那行一动不动。为什么？客户改的是对象里面的属性，sender 这个变量本身没被换掉——默认的 watch 只盯「整体有没有换」，看不到里面。' }
+                        ],
+                        recap: ['watch 盯对象，默认只看整体有没有被替换', '改 sender.name 这种内部属性，回调不触发', '不是写错了，是看得不够深'],
+                        outro: '这就是对象侦听的坑：代码没错，就是不响。下一步给它加一只往里看的眼睛。'
+                    },
+                    /* ---------- 第4步 · 加 deep ---------- */
+                    {
+                        title: '加上 { deep: true }：往对象内部看',
+                        intro: '只改结尾那一行：补第三个参数。',
+                        lines: [
+                            { revise: 'p32-d-end', code: '    }, { deep: true });', ann: '{ deep: true } 是 watch 的第三个参数：让它往对象内部看', say: '加上第三个参数 { deep: true }：告诉 Vue 别只看盒子有没有被换，往里面看——里面任何一个属性变了，都叫我。' }
+                        ],
+                        recap: ['{ deep: true } 是 watch 的第三个参数', 'deep 让 Vue 往对象内部看', '判断条件不变，还是那两句'],
+                        outro: '再跑一下：姓名填「张三」，下面还是没反应，因为只填了一项；电话补上，提示立刻出来。这就是 deep 的区别。'
+                    },
+                    /* ---------- 第5步 · 回模板 ---------- */
+                    {
+                        title: '回模板：把核对结果接上',
+                        intro: '一行的事：占位换成 {{ completeTip }}。',
+                        lines: [
+                            { revise: 'p32-d-tpl', code: '  <p class="row"><span class="k">信息完整性</span><span class="v result ok">{{ completeTip }}</span></p>', ann: '模板里只写名字', say: '写 {{ completeTip }}，同样不加 .value。' }
+                        ],
+                        recap: ['模板只写名字', '两项都填了才提示完整', '删掉任一项，提示自动消失'],
+                        outro: '点「运行看看」：姓名填「张三」，提示还没出；电话再补上，提示变成「寄件人信息已完整」；把电话删掉，提示又没了。'
+                    }
+                ]
+            }
+        },
+        {
+            id: 'p32-immediate',
+            name: 'immediate 与新旧值 · 首屏就校验、留一次调整记录',
+            desc: '打开就先跑一次，并把「旧值 → 新值」记成 12kg → 8kg',
+            level: '难点',
+            script: {
+                fileTitle: 'index.html',
+                highlights: ['immediate', '{ immediate: true }', 'lastChange', '旧值', 'undefined', 'function (n, o)'],
+                welcome: '最后这一层是两个真实问题叠在一起：这单是后台带进来的，一打开就是 12kg，客户没动过输入框——提醒该不该出？还有，客户每改一次重量，售后要看到「改之前 → 改之后」。这两件事，一件靠配置，一件靠回调的两个参数。',
+                skeleton: {
+                    htmlTop: ['<div id="app">', '  <h1>📦 寄件面单 · 首屏校验</h1>', '  <p class="sub">后台带进来的单子，一打开就是 12kg</p>'],
+                    htmlBottom: '</div>',
+                    jsTop: ['<script src="vue.global.js"><\/script>', '<script>', 'const { createApp, ref, watch } = Vue;'],
+                    jsBottom: '<\/script>'
+                },
+                buildDemo: function (stepIdx) { return buildP32Demo3(stepIdx); },
+                runAfterStep: 4,
+                steps: [
+                    /* ---------- 第1步 · 摆模板 ---------- */
+                    {
+                        title: '先把首屏情况和三行摆出来',
+                        intro: '这一单是后台带进来的，一打开就是 12kg。页面上要有三行：重量、超重提醒、重量变化。',
+                        lines: [
+                            { region: 'tags', lang: 'html', code: '  <p class="row"><span class="k">重量</span><span class="v"><input type="number" v-model.number="weight" min="0" step="0.5" /> kg</span></p>', say: '重量还是那个输入框，绑 weight。' },
+                            { region: 'tags', lang: 'html', code: '  <p class="from">这一单是后台带进来的：页面一打开就是 12kg，客户根本没动过输入框。</p>', say: '加一句说明：页面打开时重量就已经是 12kg，不是客户敲出来的。这一点很关键，等会儿就卡在这儿。' },
+                            { id: 'p32-i-tpl-tip', region: 'tags', lang: 'html', code: '  <p class="row"><span class="k">超重提醒</span><span class="v result"><!-- 待提醒 --></span></p>', ann: '超重提醒先留空', say: '超重提醒先留空。' },
+                            { id: 'p32-i-tpl-change', region: 'tags', lang: 'html', code: '  <p class="row"><span class="k">重量变化</span><span class="v record"><!-- 待记录 --></span></p>', ann: '调整记录也先留空', say: '再留一行「重量变化」：客户每改一次，这里要显示「改之前 → 改之后」。两处都先空着。' }
+                        ],
+                        recap: ['首屏重量就已经是 12kg', '页面要显示超重提醒和调整记录', '要显示的值先留空占位'],
+                        outro: '结构摆好。接下来造数据：weight 直接给 12，overTip 和 lastChange 都给空。'
+                    },
+                    /* ---------- 第2步 · 造数据 ---------- */
+                    {
+                        title: 'setup 里造三个数据',
+                        intro: 'weight 给 12（后台带进来的），overTip 和 lastChange 都从空开始。',
+                        lines: [
+                            { region: 'js', code: '    const weight = ref(12);', cls: 'i2', ann: '首屏就是 12kg：后台带进来的，客户没改过', say: '重量直接给 12——这是后台带进来的数据，页面一打开它就是这个值，从来没有「变过」。' },
+                            { region: 'js', code: '    const overTip = ref("");', cls: 'i2', say: '超重提醒，初始空。' },
+                            { region: 'js', code: '    const lastChange = ref("");', cls: 'i2', say: '调整记录，初始空。它记的是「上一次 → 这一次」。' },
+                            { region: 'js', code: '    return { weight, overTip, lastChange };', cls: 'i2', say: '三个名字都交出去。' },
+                            { region: 'js', code: '  }', cls: 'i1', say: '' },
+                            { region: 'js', code: '}).mount("#app");', say: '挂载。现在打开页面：重量写着 12，提醒和记录都是空的——这正是问题。' }
+                        ],
+                        recap: ['weight 初始给 12kg', 'lastChange 记「上一次 → 这一次」'],
+                        outro: '数据到位。下一步写侦听器，把新值和旧值都用上。'
+                    },
+                    /* ---------- 第3步 · 写 watch ---------- */
+                    {
+                        title: '写 watch：同时拿新值和旧值',
+                        intro: '回调带两个参数：(新值, 旧值)。新值判断超没超，两个一起拼调整记录。',
+                        lines: [
+                            { region: 'js', code: '    watch(weight, function (n, o) {', cls: 'i2', ann: '两个参数：n 是新值，o 是旧值，顺序由 Vue 定死', say: '回调写成两个参数：n 是新值，o 是旧值。顺序是 Vue 定死的，写反了不会报错，但记录会全倒过来。' },
+                            { region: 'js', code: '      if (n > 10) {', cls: 'i3', say: '先照旧判断超没超。' },
+                            { region: 'js', code: '        overTip.value = "超重，需拆分包裹";', cls: 'i3', say: '' },
+                            { region: 'js', code: '      } else {', cls: 'i3', say: '' },
+                            { region: 'js', code: '        overTip.value = "";', cls: 'i3', say: '' },
+                            { region: 'js', code: '      }', cls: 'i3', say: '' },
+                            { id: 'p32-i-before', region: 'js', code: '      const before = o + "kg";', cls: 'i3', ann: '先把旧值整理成「12kg」这样的文字', say: '旧值先整理成带单位的文字，单独存一个 before，等会儿要在这里做兜底。' },
+                            { id: 'p32-i-change', region: 'js', code: '      lastChange.value = before + " → " + n + "kg";', cls: 'i3', ann: '旧值在前、新值在后，才是「改之前 → 改之后」', say: '记录这样拼：旧值在前、新值在后，读出来就是「12kg → 8kg」。要是写成新值在前，售后看到的是「8kg → 12kg」，会以为重量往反方向改。' },
+                            { id: 'p32-i-end', region: 'js', code: '    });', cls: 'i2', say: '先这么跑一下：页面打开，12kg 明摆着，超重提醒却是空的——因为 weight 从创建到现在从来没「变」过，默认的 watch 一次都不跑。' }
+                        ],
+                        recap: ['回调两个参数：(新值, 旧值)', '旧值在前、新值在后，才是「改之前 → 改之后」', 'watch 默认只在值真的变化时触发，首屏不跑'],
+                        outro: '客户不动，这张面单就是错的。下一步让它在页面打开的那一刻先跑一次。'
+                    },
+                    /* ---------- 第4步 · immediate ---------- */
+                    {
+                        title: '加 { immediate: true }：首屏先跑一次',
+                        intro: '补第三个参数；同时要处理一个副作用：第一次跑的时候没有旧值。',
+                        lines: [
+                            { revise: 'p32-i-end', code: '    }, { immediate: true });', ann: 'immediate 让回调在建立侦听的那一刻先执行一次', say: '加 { immediate: true }：侦听器建立的那一刻先跑一次，把首屏这种情况算进去；跑完这次之后，还是重量一变就跑。' },
+                            { revise: 'p32-i-before', code: '      const before = o === undefined ? "初始" : o + "kg";', ann: '首帧没有旧值：o 是 undefined，要兜底', say: '一加 immediate，新问题来了：第一次跑的时候根本没有「上一次」，o 是 undefined。不兜底，记录会写成「undefinedkg → 12kg」。所以先判断：没有旧值就写「初始」，有旧值才带单位。' }
+                        ],
+                        recap: ['{ immediate: true } 让回调在建立时先跑一次', '首帧没有旧值，o 是 undefined，必须兜底', '兜底之后再拼「旧 → 新」'],
+                        outro: '现在页面一打开：12kg 带着超重提醒一起出来，记录写着「初始 → 12kg」。最后回模板把两处占位填上。'
+                    },
+                    /* ---------- 第5步 · 回模板 ---------- */
+                    {
+                        title: '回模板：把两处占位填上',
+                        intro: '两处留空，各换成一个名字。',
+                        lines: [
+                            { revise: 'p32-i-tpl-tip', code: '  <p class="row"><span class="k">超重提醒</span><span class="v result">{{ overTip }}</span></p>', ann: '模板里只写名字', say: '超重提醒写 {{ overTip }}。' },
+                            { revise: 'p32-i-tpl-change', code: '  <p class="row"><span class="k">重量变化</span><span class="v record">{{ lastChange }}</span></p>', ann: '调整记录同理', say: '调整记录写 {{ lastChange }}。' }
+                        ],
+                        recap: ['模板只写名字，不加 .value', '首屏就有提醒和「初始 → 12kg」', '改重量时记录变成「12kg → 8kg」'],
+                        outro: '点「运行看看」：一打开就有超重提醒，记录写着「初始 → 12kg」；把重量改成 8，提醒消失，记录变成「12kg → 8kg」。immediate 和两个参数，在这两行上看全了。'
+                    }
+                ]
+            }
+        }
+    ]
+};

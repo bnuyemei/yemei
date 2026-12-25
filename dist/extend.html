@@ -119,12 +119,12 @@
     }
     .extend-ans[data-locked="1"] summary { color: #93a8a3; }
 </style>
-  <script type="module" crossorigin src="/assets/extend-DqSic9wz.js"></script>
+  <script type="module" crossorigin src="/assets/extend-Dw-fcAy5.js"></script>
   <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-B5Qt9EMX.js">
   <link rel="modulepreload" crossorigin href="/assets/fab-drag-DYyxxy4e.js">
   <link rel="modulepreload" crossorigin href="/assets/runner-CJYZP7Cj.js">
   <link rel="modulepreload" crossorigin href="/assets/track-QNYwSziz.js">
-  <link rel="modulepreload" crossorigin href="/assets/stage-nav-CqHtM2Nn.js">
+  <link rel="modulepreload" crossorigin href="/assets/stage-nav-DNmDumS5.js">
   <link rel="stylesheet" crossorigin href="/assets/main-CUPSuz7N.css">
 </head>
 <body class="extend-body">
@@ -255,6 +255,101 @@ const senderTip = computed(function () {
 });
 
 // ④ 收件提示：同上，引用 receiverInfo</pre>
+            </details>
+        </article>
+
+        <!-- ============ 拓学一 · 保价实时提醒（侦听器） ============ -->
+        <article class="extend-card" data-section="p3-2">
+            <img class="extend-preview" src="images/extend-p3-2-insure.svg?v=1" alt="保价实时提醒效果预览">
+
+            <h3>拓学一 · 保价实时提醒<span class="lv">⭐⭐</span></h3>
+            <p class="scene">
+                客户寄一台笔记本，勾上「声明保价」、填了 6000 元。驿站要当场算出保价费
+                （<b>声明价值 × 1%，不足 1 元按 1 元收</b>），声明价值超过 5000 元还得提醒「需客服审核」。
+                素材里复选框、金额输入框、面单上的保价费和审核提醒两行都写好了，
+                就差你挂一条侦听器：客户一改就重算，一超标就提示。
+            </p>
+            <ul class="extend-tasks">
+                <li data-n="①"><code>watch</code> 骨架：<code>watch(insured, refreshInsure, { deep: true })</code>——第一个参数写 insured 本身，第三个参数 <code>{ deep: true }</code> 不能漏（客户改的是对象里的属性）</li>
+                <li data-n="②"><code>refreshInsure</code> 算保价费：没勾选保价 → 0；勾选 → 声明价值 × 0.01，不足 1 元按 1 元，其余保留两位小数</li>
+                <li data-n="③">同一个回调里写审核提醒：声明价值 &gt; 5000 → 「声明价值超过 5000 元，需客服审核」，否则清空</li>
+            </ul>
+            <div class="extend-acts">
+                <a class="btn primary" href="materials/extend-p3-2-insure.html" download>下载素材</a>
+            </div>
+            <details class="extend-ans">
+                <summary>查看参考答案</summary>
+<pre>// ① 建立侦听：第一个参数是 insured 本身，第三个参数 deep 不能漏
+watch(insured, refreshInsure, { deep: true });
+
+// ② ③ 回调里做两件事：算保价费、写审核提醒
+function refreshInsure(info) {
+    if (!info.enabled) {
+        insuredFee.value = 0;
+    } else {
+        const fee = info.value * 0.01;
+        if (fee &lt; 1) {
+            insuredFee.value = 1;
+        } else {
+            insuredFee.value = Math.round(fee * 100) / 100;
+        }
+    }
+
+    if (info.value &gt; 5000) {
+        auditTip.value = "声明价值超过 5000 元，需客服审核";
+    } else {
+        auditTip.value = "";
+    }
+}</pre>
+            </details>
+        </article>
+
+        <!-- ============ 拓学二 · 多源侦听与 watchEffect（侦听器） ============ -->
+        <article class="extend-card" data-section="p3-2">
+            <img class="extend-preview" src="images/extend-p3-2-multi.svg?v=1" alt="多源侦听与 watchEffect 效果预览">
+
+            <h3>拓学二 · 多源侦听与 watchEffect<span class="lv">⭐⭐⭐</span></h3>
+            <p class="scene">
+                同一张寄件单，重量和保价是两路数据。仓库规定：<b>重量 &gt; 10kg 或声明价值 &gt; 5000 元</b>，
+                整单就打上「本单需人工复核」。两个来源分在两个 ref 里，一条一条写侦听器容易漏一路。
+                素材里两路输入框、面单和「保价费」的 computed 都写好了，你要用一条数组源侦听器一次盯住两路。
+                顺带想清分工：<b>保价费是 computed 算出来的，watch 只负责「做提醒」</b>，别用 watch 去算值。
+            </p>
+            <ul class="extend-tasks">
+                <li data-n="①">多源侦听：<code>watch([weight, insured], refreshReview, { deep: true })</code>——第一个参数是数组，<code>insured</code> 是对象，deep 同样不能漏</li>
+                <li data-n="②">回调拿到的是<b>新值数组</b>：<code>vals[0]</code> 是新重量，<code>vals[1]</code> 是新的 insured 对象（别写 <code>vals.weight</code>）</li>
+                <li data-n="③">拼汇总提示：重量 &gt; 10 或声明价值 &gt; 5000 → 「本单需人工复核」，否则清空；保价费继续用 computed，不在 watch 里算</li>
+            </ul>
+            <div class="extend-acts">
+                <a class="btn primary" href="materials/extend-p3-2-multi.html" download>下载素材</a>
+            </div>
+            <details class="extend-ans">
+                <summary>查看参考答案</summary>
+<pre>// ① 一次盯两个来源：第一个参数是数组，deep 同样不能漏
+watch([weight, insured], refreshReview, { deep: true });
+
+// ② ③ 回调拿到的是「新值数组」：vals[0] 新重量，vals[1] 新 insured
+function refreshReview(vals) {
+    const w = vals[0];
+    const ins = vals[1];
+    if (w &gt; 10 || ins.value &gt; 5000) {
+        reviewTip.value = "本单需人工复核";
+    } else {
+        reviewTip.value = "";
+    }
+}
+
+// 保价费仍旧交给 computed（素材里已写好），watch 不碰
+const insuredFee = computed(function () {
+    if (!insured.value.enabled) {
+        return 0;
+    }
+    const fee = insured.value.value * 0.01;
+    if (fee &lt; 1) {
+        return 1;
+    }
+    return Math.round(fee * 100) / 100;
+});</pre>
             </details>
         </article>
 
@@ -680,6 +775,6 @@ function onInput(event) {
         <button class="send-btn" id="coachSend" type="button">发送</button>
     </div>
 </div>
-
+
 </body>
 </html>

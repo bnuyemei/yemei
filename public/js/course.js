@@ -31,7 +31,7 @@ const COURSE = [
             },
             {
                 key: 'p3-2', title: '用侦听器实现超重与保价实时提醒', ready: true,
-                modules: { assist: true, train: true }
+                modules: { guide: true, assist: true, train: true, extend: true }
             },
             {
                 key: 'p3-3', title: '用生命周期实现寄件页初始化与营业时钟', ready: true,
@@ -153,6 +153,7 @@ function guideDoneKey(taskKey) {
 
 function moduleUrl(taskKey, moduleKey) {
     if (moduleKey === 'guide') {
+        if (taskKey === 'p3-2') return 'guide-watch.html?section=' + taskKey;
         if (taskKey === 'p3-3') return 'guide-lifecycle.html?section=' + taskKey;
         if (taskKey === 'p4-1') return 'guide-component.html?section=' + taskKey;
         if (taskKey === 'p4-2') return 'guide-switch.html?section=' + taskKey;

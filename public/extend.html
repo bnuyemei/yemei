@@ -253,6 +253,101 @@ const senderTip = computed(function () {
             </details>
         </article>
 
+        <!-- ============ 拓学一 · 保价实时提醒（侦听器） ============ -->
+        <article class="extend-card" data-section="p3-2">
+            <img class="extend-preview" src="images/extend-p3-2-insure.svg?v=1" alt="保价实时提醒效果预览">
+
+            <h3>拓学一 · 保价实时提醒<span class="lv">⭐⭐</span></h3>
+            <p class="scene">
+                客户寄一台笔记本，勾上「声明保价」、填了 6000 元。驿站要当场算出保价费
+                （<b>声明价值 × 1%，不足 1 元按 1 元收</b>），声明价值超过 5000 元还得提醒「需客服审核」。
+                素材里复选框、金额输入框、面单上的保价费和审核提醒两行都写好了，
+                就差你挂一条侦听器：客户一改就重算，一超标就提示。
+            </p>
+            <ul class="extend-tasks">
+                <li data-n="①"><code>watch</code> 骨架：<code>watch(insured, refreshInsure, { deep: true })</code>——第一个参数写 insured 本身，第三个参数 <code>{ deep: true }</code> 不能漏（客户改的是对象里的属性）</li>
+                <li data-n="②"><code>refreshInsure</code> 算保价费：没勾选保价 → 0；勾选 → 声明价值 × 0.01，不足 1 元按 1 元，其余保留两位小数</li>
+                <li data-n="③">同一个回调里写审核提醒：声明价值 &gt; 5000 → 「声明价值超过 5000 元，需客服审核」，否则清空</li>
+            </ul>
+            <div class="extend-acts">
+                <a class="btn primary" href="materials/extend-p3-2-insure.html" download>下载素材</a>
+            </div>
+            <details class="extend-ans">
+                <summary>查看参考答案</summary>
+<pre>// ① 建立侦听：第一个参数是 insured 本身，第三个参数 deep 不能漏
+watch(insured, refreshInsure, { deep: true });
+
+// ② ③ 回调里做两件事：算保价费、写审核提醒
+function refreshInsure(info) {
+    if (!info.enabled) {
+        insuredFee.value = 0;
+    } else {
+        const fee = info.value * 0.01;
+        if (fee &lt; 1) {
+            insuredFee.value = 1;
+        } else {
+            insuredFee.value = Math.round(fee * 100) / 100;
+        }
+    }
+
+    if (info.value &gt; 5000) {
+        auditTip.value = "声明价值超过 5000 元，需客服审核";
+    } else {
+        auditTip.value = "";
+    }
+}</pre>
+            </details>
+        </article>
+
+        <!-- ============ 拓学二 · 多源侦听与 watchEffect（侦听器） ============ -->
+        <article class="extend-card" data-section="p3-2">
+            <img class="extend-preview" src="images/extend-p3-2-multi.svg?v=1" alt="多源侦听与 watchEffect 效果预览">
+
+            <h3>拓学二 · 多源侦听与 watchEffect<span class="lv">⭐⭐⭐</span></h3>
+            <p class="scene">
+                同一张寄件单，重量和保价是两路数据。仓库规定：<b>重量 &gt; 10kg 或声明价值 &gt; 5000 元</b>，
+                整单就打上「本单需人工复核」。两个来源分在两个 ref 里，一条一条写侦听器容易漏一路。
+                素材里两路输入框、面单和「保价费」的 computed 都写好了，你要用一条数组源侦听器一次盯住两路。
+                顺带想清分工：<b>保价费是 computed 算出来的，watch 只负责「做提醒」</b>，别用 watch 去算值。
+            </p>
+            <ul class="extend-tasks">
+                <li data-n="①">多源侦听：<code>watch([weight, insured], refreshReview, { deep: true })</code>——第一个参数是数组，<code>insured</code> 是对象，deep 同样不能漏</li>
+                <li data-n="②">回调拿到的是<b>新值数组</b>：<code>vals[0]</code> 是新重量，<code>vals[1]</code> 是新的 insured 对象（别写 <code>vals.weight</code>）</li>
+                <li data-n="③">拼汇总提示：重量 &gt; 10 或声明价值 &gt; 5000 → 「本单需人工复核」，否则清空；保价费继续用 computed，不在 watch 里算</li>
+            </ul>
+            <div class="extend-acts">
+                <a class="btn primary" href="materials/extend-p3-2-multi.html" download>下载素材</a>
+            </div>
+            <details class="extend-ans">
+                <summary>查看参考答案</summary>
+<pre>// ① 一次盯两个来源：第一个参数是数组，deep 同样不能漏
+watch([weight, insured], refreshReview, { deep: true });
+
+// ② ③ 回调拿到的是「新值数组」：vals[0] 新重量，vals[1] 新 insured
+function refreshReview(vals) {
+    const w = vals[0];
+    const ins = vals[1];
+    if (w &gt; 10 || ins.value &gt; 5000) {
+        reviewTip.value = "本单需人工复核";
+    } else {
+        reviewTip.value = "";
+    }
+}
+
+// 保价费仍旧交给 computed（素材里已写好），watch 不碰
+const insuredFee = computed(function () {
+    if (!insured.value.enabled) {
+        return 0;
+    }
+    const fee = insured.value.value * 0.01;
+    if (fee &lt; 1) {
+        return 1;
+    }
+    return Math.round(fee * 100) / 100;
+});</pre>
+            </details>
+        </article>
+
         <!-- ============ 拓学 · 草稿自动保存（生命周期） ============ -->
         <article class="extend-card" data-section="p3-3">
             <img class="extend-preview" src="images/extend-p3-3-draft.png" alt="寄件草稿自动保存效果预览">
@@ -699,7 +794,24 @@ function onInput(event) {
             var brandSub = document.getElementById('brandSub');
             var lead = document.getElementById('extendLead');
 
-            if (SECTION_ID === 'p3-3') {
+            if (SECTION_ID === 'p3-2') {
+                pageTitle.textContent = '拓学 · 侦听器 · 课后拓展任务';
+                brandTitle.innerHTML = '侦听器 · 课后拓展任务<small>两个进阶任务，在寄件单上做保价提醒与多源汇总</small>';
+                lead.innerHTML =
+                    '本模块是<b>课后拓展</b>，课上只做展示。两个任务都建立在助训的寄件单上，' +
+                    '素材里页面、表单、面单都已经写好并可以运行，你只需要把标着 <b>TODO</b> 的侦听器补完。' +
+                    '拓学一用 <code>watch(insured, … , { deep: true })</code> 做保价实时提醒；' +
+                    '拓学二用 <code>watch([weight, insured], …)</code> 一次盯住两路数据，' +
+                    '并想清楚「算出来的值归 computed、做提醒归 watch」的分工。';
+                var foot32 = document.getElementById('extendFoot');
+                if (foot32) foot32.innerHTML =
+                    '<b>交作业前自查三件事：</b>' +
+                    '① 勾选保价、改声明价值，面单上的保价费立刻跟着变，不足 1 元时显示 1 元；' +
+                    '② 声明价值填 6000 出现「需客服审核」，填回 3000 提示消失；' +
+                    '③ 拓学二里重量改 12、声明价值改 6000，「本单需人工复核」都要出现，两路都改回正常值后消失。';
+                var draft32 = document.getElementById('coachDraft');
+                if (draft32) draft32.placeholder = '有疑问随时问，例如：watch 什么时候要加 deep？';
+            } else if (SECTION_ID === 'p3-3') {
                 pageTitle.textContent = '拓学 · 生命周期 · 课后拓展任务';
                 brandTitle.innerHTML = '生命周期 · 课后拓展任务<small>一个进阶任务，在寄件页上改两个生命周期钩子</small>';
                 lead.innerHTML =
@@ -821,7 +933,7 @@ function onInput(event) {
             }
 
             /* 单个任务的 section：提示语里不要再说"两个任务" */
-            if (SECTION_ID === 'p3-3' || SECTION_ID === 'p4-1' || SECTION_ID === 'p4-2' || SECTION_ID === 'p4-3' || SECTION_ID === 'p4-4' || SECTION_ID === 'p4-5' || SECTION_ID === 'p4-6') {
+            if (SECTION_ID === 'p3-2' || SECTION_ID === 'p3-3' || SECTION_ID === 'p4-1' || SECTION_ID === 'p4-2' || SECTION_ID === 'p4-3' || SECTION_ID === 'p4-4' || SECTION_ID === 'p4-5' || SECTION_ID === 'p4-6') {
                 var hintText = document.querySelector('.hint-text');
                 if (hintText) hintText.textContent = '拓学任务不知道从哪下手？点右下角问我，我带你一步一步改。';
             }
@@ -895,6 +1007,58 @@ function onInput(event) {
                             title: '自测通关',
                             text: '最后自测：粘一行信息，看表单自动填好、提示语出现；把文本清空再粘一行，看它还能不能正常工作。四个 TODO 都过了，这个任务就算通关。',
                             pit: '表单没反应先看控制台报错——多半是计算属性里少了 return，或者变量名拼错了。'
+                        }
+                    ]
+                }
+            },
+            'p3-2': {
+                1: {
+                    tag: '拓学一 · 保价实时提醒',
+                    steps: [
+                        {
+                            title: '想清楚分工',
+                            text: '这条任务只有一件事：保价数据一变，面单上的保价费和审核提醒就要跟着刷。分工是 watch 盯住 `insured`，回调里改 `insuredFee` 和 `auditTip` 两个 ref。先把素材打开，勾一下「声明保价」——你会发现保价费一直是 0，因为侦听器还没建立。',
+                            pit: '先别急着写代码，找到面单上「保价费」「审核提醒」两行，知道改完要盯哪里看效果。'
+                        },
+                        {
+                            title: '建立侦听',
+                            text: 'TODO_A：写 `watch(insured, refreshInsure, { deep: true })`。第一个参数写 `insured` 本身，不是 `insured.value`；第三个参数 `{ deep: true }` 不能漏——客户改的是对象里的 `enabled`、`value`，对象本身并没有被换掉。',
+                            pit: '漏了 deep 不会报错，只是勾选框点了没反应，最容易卡在这里空转。'
+                        },
+                        {
+                            title: '算保价费',
+                            text: 'TODO_B：没勾选保价就把 `insuredFee.value` 设成 0；勾选了就用 `info.value * 0.01`，算出来小于 1 元按 1 元收，其余用 `Math.round(值 * 100) / 100` 保留两位小数。',
+                            pit: '回调参数 `info` 就是新的 insured 对象，直接 `info.value` 取声明价值，别写成一串 `.value` 把自己绕晕；「不足 1 元按 1 元」这条最容易被漏掉。'
+                        },
+                        {
+                            title: '写审核提醒 + 自测',
+                            text: 'TODO_C：`info.value > 5000` 就把 `auditTip.value` 写成「声明价值超过 5000 元，需客服审核」，否则清空。自测：声明价值填 6000 看提示出现，填回 3000 看提示消失，取消勾选保价看保价费归 0。',
+                            pit: '只写 if 不写 else，提示会一直挂在面单上不消失；改完记得刷新页面看首屏状态是不是干净的。'
+                        }
+                    ]
+                },
+                2: {
+                    tag: '拓学二 · 多源侦听与 watchEffect',
+                    steps: [
+                        {
+                            title: '先分清谁算值、谁做提醒',
+                            text: '素材里重量和保价是两个 ref，面单上有「保价费」和「复核提示」两行。保价费已经用 computed 写好了——你改声明价值它自己就变；你要补的是那条汇总提示。想清楚这句：算出来的值归 computed，做提醒归 watch。',
+                            pit: '别把保价费搬进 watch 里重算一遍——那样两处都在算同一个值，很容易算出两个不一样的结果。'
+                        },
+                        {
+                            title: '一次盯两个来源',
+                            text: 'TODO_A：写 `watch([weight, insured], refreshReview, { deep: true })`。第一个参数是一个数组，数组里放两个 ref；`insured` 是对象，所以 deep 还得加。',
+                            pit: '写成 `watch(weight, insured, …)` 会把 insured 当成配置项，两路都盯不上；数组的方括号不能省。'
+                        },
+                        {
+                            title: '从新值数组里取数',
+                            text: 'TODO_B：第一个参数是数组时，回调拿到的是「新值数组」——`vals[0]` 是新重量，`vals[1]` 是新的 insured 对象，声明价值读 `vals[1].value`。',
+                            pit: '别写 `vals.weight` / `vals.insured`：数组只有下标，没有字段名，取出来是 undefined，提示永远不会出现。'
+                        },
+                        {
+                            title: '拼提示 + 自测',
+                            text: 'TODO_C：`vals[0] > 10 || vals[1].value > 5000` 成立就写「本单需人工复核」，否则清空。自测两条路各试一次：重量改 12、声明价值改 6000，再都改回正常值看提示消失。',
+                            pit: '这里用 `||` 不用 `&&`——任意一路超标就要复核；另外 watchEffect 虽然也会自动重跑，但拿不到新值、也加不了 deep，这个业务用数组源的 watch 更清楚。'
                         }
                     ]
                 }
@@ -1165,6 +1329,7 @@ function onInput(event) {
 
         function renderTasks() {
             var conf = {
+                'p3-2': { max: 2, names: { 1: '拓学一 · 保价实时提醒', 2: '拓学二 · 多源侦听与 watchEffect' } },
                 'p3-3': { max: 1, names: { 1: '拓学 · 草稿自动保存' } },
                 'p4-1': { max: 1, names: { 1: '拓学 · 驿站包裹寄存架' } },
                 'p4-2': { max: 1, names: { 1: '拓学 · 快递柜分区监控' } },
@@ -1268,7 +1433,7 @@ function onInput(event) {
         function greet() {
             if (state.booted) return;
             state.booted = true;
-            var bizMap = { 'p3-3': '生命周期', 'p4-1': '组件注册', 'p4-2': '组件切换', 'p4-3': '父向子传值', 'p4-4': '子向父通信', 'p4-5': '双向通信', 'p4-6': '组件插槽' };
+            var bizMap = { 'p3-2': '侦听器', 'p3-3': '生命周期', 'p4-1': '组件注册', 'p4-2': '组件切换', 'p4-3': '父向子传值', 'p4-4': '子向父通信', 'p4-5': '双向通信', 'p4-6': '组件插槽' };
             var biz = bizMap[SECTION_ID] || '计算属性';
             coachSay('同学你好，我是小智老师。这里是「' + biz + '」的答疑间：点下面的序号听单步讲解，或点「演示 4 步」连播；想问什么直接打字。');
         }

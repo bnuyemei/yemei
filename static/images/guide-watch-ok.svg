@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" font-family="Microsoft YaHei, PingFang SC, sans-serif">
+  <defs>
+    <linearGradient id="bgOk" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EDF3F2"/>
+      <stop offset="100%" stop-color="#F8FBFA"/>
+    </linearGradient>
+    <filter id="shOk" x="-8%" y="-8%" width="116%" height="126%">
+      <feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#3E8F83" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+  <rect width="640" height="400" rx="16" fill="url(#bgOk)"/>
+
+  <rect x="40" y="26" width="560" height="300" rx="14" fill="#FFFFFF" stroke="#CFE2DA" filter="url(#shOk)"/>
+  <rect x="40" y="26" width="560" height="38" rx="14" fill="#F1F9F6"/>
+  <rect x="40" y="50" width="560" height="14" fill="#F1F9F6"/>
+  <text x="62" y="51" font-size="13.5" font-weight="700" fill="#2F8578">寄件单 · 快件信息</text>
+  <text x="578" y="51" text-anchor="end" font-size="11.5" fill="#93A8A3">快递驿站</text>
+
+  <text x="62" y="103" font-size="12.5" fill="#3F4A4A">寄件重量</text>
+  <rect x="150" y="82" width="150" height="34" rx="8" fill="#FBFDFC" stroke="#B9CEC8"/>
+  <text x="166" y="105" font-size="15" font-weight="700" fill="#26364D">8</text>
+  <text x="314" y="104" font-size="12.5" fill="#6B807B">kg</text>
+  <text x="62" y="142" font-size="11.5" fill="#8A97A8">普快单件不超过 10kg，超过要提醒客户拆分包裹。</text>
+
+  <text x="62" y="185" font-size="12.5" fill="#3F4A4A">超重提醒</text>
+  <rect x="150" y="163" width="230" height="36" rx="8" fill="#F5F8F7" stroke="#E2EAE8" stroke-dasharray="4 3"/>
+  <text x="166" y="186" font-size="12.5" fill="#9FB2BD">重量正常，无需提醒</text>
+
+  <rect x="62" y="222" width="196" height="34" rx="8" fill="#FFFFFF" stroke="#3E8F83"/>
+  <text x="160" y="244" text-anchor="middle" font-size="12.5" fill="#2F8578">按上次记录填 12kg</text>
+  <text x="272" y="244" font-size="11" fill="#A6B7B2">客户自报重量回填</text>
+
+  <text x="320" y="358" text-anchor="middle" font-size="12.5" fill="#7D8F9B">改回 8kg：提醒自动消失，面单恢复干净</text>
+</svg>
