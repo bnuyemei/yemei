@@ -1746,6 +1746,24 @@ body.ethics-page {
 .quiz-body .topbar .quiz-prog-bar { background: rgba(255, 255, 255, .22); }
 .quiz-body .topbar .quiz-prog-txt { color: rgba(255, 255, 255, .88); }
 
+/* 思政页顶栏独立保持红色系，不被课程地图的深青绿色顶栏覆盖 */
+.course-page.ethics-page .topbar {
+    background:
+        radial-gradient(420px 120px at 84% -20%, rgba(255, 214, 205, .26), transparent 70%),
+        radial-gradient(300px 110px at 12% 130%, rgba(238, 139, 130, .34), transparent 70%),
+        linear-gradient(100deg, #8F2723 0%, #B03A36 48%, #D9534F 100%);
+    border-color: rgba(255, 214, 205, .24);
+    box-shadow: 0 10px 28px rgba(143, 39, 35, .24);
+}
+.course-page.ethics-page .topbar .course-name {
+    color: #fff;
+    background: linear-gradient(transparent 64%, rgba(255, 214, 205, .38) 64%);
+}
+.course-page.ethics-page .topbar .nav-tabs a.on {
+    color: #8F2723;
+    background: linear-gradient(120deg, #FFFFFF, #F6D3D0);
+}
+
 /* ---- 会话头部：深色渐变条，和浅色气泡形成深浅对比 ---- */
 .guide-body .chat-head,
 .quiz-body .study-chat .chat-head,
