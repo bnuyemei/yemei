@@ -88,12 +88,25 @@ const COURSE = [
 ];
 
 const MODULES = [
-    { key: 'guide', name: 'AI导学' },
-    { key: 'assist', name: 'AI助学' },
-    { key: 'train', name: 'AI助训' },
-    { key: 'extend', name: 'AI拓学' },
-    { key: 'ethics', name: '🚩 思政' }
+    { key: 'guide', name: 'AI导学', step: '01', desc: '情境案例 · 看懂知识' },
+    { key: 'assist', name: 'AI助学', step: '02', desc: '技能学习 · 测评查漏' },
+    { key: 'train', name: 'AI助训', step: '03', desc: '编码闯关 · 动手实操' },
+    { key: 'extend', name: 'AI拓学', step: '04', desc: '真实业务 · 实战迁移' },
+    { key: 'ethics', name: '🚩 思政', step: '05', desc: '真实事件 · 价值引领' }
 ];
+
+/* 当前项目的任务说明：让学生进入前先知道要解决什么业务问题 */
+const TASK_DESCS = {
+    'p3-1': '根据重量、保价等寄件数据，让面单费用自动联动计算。',
+    'p3-2': '监听寄件数据变化，及时给出超重与保价提醒。',
+    'p3-3': '在页面创建、更新等阶段完成寄件初始化、营业计时与清理。',
+    'p4-1': '把重复的运单卡片封装成结构清晰、可独立复用的组件。',
+    'p4-2': '使用动态组件在不同运单详情视图之间灵活切换。',
+    'p4-3': '通过 props 把运单数据从父组件传递给卡片子组件。',
+    'p4-4': '通过自定义事件把签收状态从子组件上报给父组件。',
+    'p4-5': '实现面单备注在父子组件之间的双向同步。',
+    'p4-6': '利用插槽定制弹窗内容和列表操作区域。'
+};
 
 /* 各小节的闯关关卡数：和后端 SECTION_MODULE_COUNTS 保持一致，没有记录时也能显示正确的总关数 */
 const SECTION_LEVEL_TOTALS = {
@@ -156,44 +169,59 @@ function moduleUrl(taskKey, moduleKey) {
     return '';
 }
 
-function moduleChips(t) {
+function moduleCards(t) {
     let html = '';
     MODULES.forEach(function (m) {
         const on = t.ready && t.modules && t.modules[m.key];
-        let extra = '';
+        let progressText = on ? '开始学习' : '待开放';
         if (m.key === 'guide' && on) {
-            extra = localStorage.getItem(guideDoneKey(t.key)) === 'done' ? ' · 已完成' : '';
+            progressText = localStorage.getItem(guideDoneKey(t.key)) === 'done' ? '已完成' : '未完成';
         }
         if (m.key === 'train' && on && progress) {
             const at = (progress.attemptsBySection || {})[t.key];
             /* 关卡数以前端配置为准：服务端进程未重启时仍可能是旧值，不能让它把 3 关显示成 6 关 */
             const totalLv = SECTION_LEVEL_TOTALS[t.key] || (at && at.totalLevels) || 6;
-            extra = ' · ' + (at ? at.passedCount : 0) + '/' + totalLv + ' 关';
+            progressText = (at ? at.passedCount : 0) + '/' + totalLv + ' 关';
         }
         if (m.key === 'assist' && on && progress) {
             const qs = (progress.quizBySection || {})[t.key];
-            extra = (qs && qs.count) ? ' · ' + qs.best + ' 分' : ' · 未测评';
+            progressText = (qs && qs.count) ? qs.best + ' 分' : '未测评';
         }
+        if (m.key === 'extend' && on) progressText = '实战任务';
         if (m.key === 'ethics' && on && progress && progress.ethics) {
-            extra = progress.ethics.count
-                ? ' · ' + progress.ethics.best + ' 分'
-                : ' · 未测试';
+            progressText = progress.ethics.count ? progress.ethics.best + ' 分' : '未测试';
         }
-        html += '<span class="mod-chip' + (on ? ' on' : '') + (m.key === 'ethics' ? ' ethics' : '') + '"' +
-            (on ? ' data-task="' + t.key + '" data-module="' + m.key + '"' : '') +
-            ' title="' + (on ? m.name : '待开放') + '">' +
-            m.name + extra + '</span>';
+
+        const content =
+            '<span class="mod-step">' + m.step + '</span>' +
+            '<span class="mod-name">' + m.name + '</span>' +
+            '<span class="mod-desc">' + m.desc + '</span>' +
+            '<span class="mod-progress">' + progressText + '</span>' +
+            (on ? '<span class="mod-enter">进入 →</span>' : '');
+        if (on) {
+            html += '<button type="button" class="mod-card on' + (m.key === 'ethics' ? ' ethics' : '') + '"' +
+                ' data-task="' + t.key + '" data-module="' + m.key + '" title="进入' + m.name + '">' + content + '</button>';
+        } else {
+            html += '<div class="mod-card off' + (m.key === 'ethics' ? ' ethics' : '') + '">' + content + '</div>';
+        }
     });
     return html;
 }
 
 function taskRow(t, i) {
-    return '<div class="course-task-row' + (t.ready ? '' : ' off') + '">' +
+    return '<section class="course-task-card' + (t.ready ? '' : ' off') + '">' +
+        '<header class="course-task-head">' +
         '<span class="course-task-no">任务' + (i + 1) + '</span>' +
-        '<div class="course-task-name">' + t.title +
+        '<div class="course-task-heading">' +
+        '<div class="course-task-name"><h4>' + t.title + '</h4>' +
         (t.badge ? '<span class="course-task-highlight">' + t.badge + '</span>' : '') + '</div>' +
-        '<div class="course-task-mods">' + moduleChips(t) + '</div>' +
-        '</div>';
+        '<p class="course-task-desc">' + (TASK_DESCS[t.key] || '围绕任务目标，依次完成知识学习、编码实操与业务迁移。') + '</p>' +
+        '</div>' +
+        '<span class="course-task-state">' + (t.ready ? '已开放' : '待开放') + '</span>' +
+        '</header>' +
+        '<div class="task-stage-caption"><b>任务学习路径</b><span>建议按顺序学习，也可点击已开放环节直接进入</span></div>' +
+        '<div class="course-task-mods">' + moduleCards(t) + '</div>' +
+        '</section>';
 }
 
 /* 待开放的项目默认收起，点「展开任务」后记住状态 */
@@ -253,7 +281,7 @@ function render() {
     list.className = 'course-projects current-project';
     list.innerHTML = projBlock(currentProject);
 
-    list.querySelectorAll('.mod-chip.on').forEach(function (el) {
+    list.querySelectorAll('.mod-card.on').forEach(function (el) {
         el.addEventListener('click', function () {
             go(el.getAttribute('data-task'), el.getAttribute('data-module'));
         });
