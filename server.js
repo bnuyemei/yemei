@@ -1209,7 +1209,10 @@ app.use((req, res, next) => {
 // 构建产物优先：dist 存在就服务 dist，没有（本地未构建）就回退到 public 源码目录
 const DIST_DIR = path.join(__dirname, 'dist');
 const PUBLIC_DIR = path.join(__dirname, 'public');
-const STATIC_DIR = fs.existsSync(path.join(DIST_DIR, 'index.html')) ? DIST_DIR : PUBLIC_DIR;
+const STATIC_DIR = fs.existsSync(path.join(DIST_DIR, 'cover.html')) ? DIST_DIR : PUBLIC_DIR;
+
+/* 旧独立登录页已下线，统一回到课程封面，通过右上角弹窗登录 */
+app.get('/index.html', (req, res) => res.redirect('/'));
 
 app.use(express.static(STATIC_DIR, {
     index: false,
