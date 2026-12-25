@@ -19,6 +19,10 @@
             <span class="on">课程封面</span>
             <a href="/course.html">课程地图</a>
         </nav>
+        <div class="cv-auth-actions">
+            <button class="cv-auth-btn primary" id="coverLoginBtn" type="button">登录</button>
+            <a class="cv-auth-btn" href="/teacher">教师入口</a>
+        </div>
     </div>
 </header>
 
@@ -115,6 +119,39 @@
     </p>
 </main>
 
+<!-- 学生登录弹窗：封面保持公开，登录成功后再进入课程地图 -->
+<div class="mask cv-auth-mask" id="coverLoginMask" style="display:none" role="dialog" aria-modal="true" aria-labelledby="coverLoginTitle">
+    <div class="dialog cv-login-dialog">
+        <form id="coverLoginPanel">
+            <h3 id="coverLoginTitle">学生登录</h3>
+            <p>输入学号和密码进入课程，初始密码请向老师获取。</p>
+            <label for="coverLoginNo">学号</label>
+            <input id="coverLoginNo" placeholder="例如：0120250005" autocomplete="username" />
+            <label for="coverLoginPwd">密码</label>
+            <input id="coverLoginPwd" type="password" placeholder="请输入老师分配的密码" autocomplete="current-password" />
+            <div class="msg-err" id="coverLoginErr" role="alert"></div>
+            <div class="acts">
+                <button class="btn line" id="coverLoginCancel" type="button">取消</button>
+                <button class="btn primary" id="coverLoginSubmit" type="submit">进入课程</button>
+            </div>
+        </form>
+        <form id="coverForcePanel" style="display:none">
+            <h3>请先修改初始密码</h3>
+            <p>检测到你正在使用老师分配的初始密码，为了账号安全，必须修改密码后才能进入系统。</p>
+            <div class="pwd-form">
+                <input id="coverForceNew" type="password" placeholder="新密码（8~20位，含字母和数字）" autocomplete="new-password" />
+                <input id="coverForceConfirm" type="password" placeholder="再次输入新密码" autocomplete="new-password" />
+            </div>
+            <p style="font-size:12px;margin:8px 0 0;">不能包含学号或学号后六位，不能是常见弱密码、连续重复或顺序字符。</p>
+            <div class="msg-err" id="coverForceErr" role="alert"></div>
+            <div class="acts">
+                <button class="btn line" id="coverForceCancel" type="button">返回登录</button>
+                <button class="btn primary" id="coverForceSubmit" type="submit">确认修改并进入</button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <script type="module" src="/js/track.js"></script>
 <script>
 /* 小智悬浮球：封面导引 + 自由提问（普通脚本先于延迟执行的 module 脚本执行，保证 page-coach 初始化时读得到配置） */
@@ -125,15 +162,155 @@ window.PAGE_COACH = {
     placeholder: '问课程怎么学，按回车发送',
     footNote: '自由提问 · 每天 40 次 · 小智能看到你正在看的课程封面',
     hintTitle: '小智老师提示',
-    hint: '这里是课程封面：往下看 6 个项目，项目三、项目四已开放，点「进入」就可以去课程地图学习。',
+    hint: '这里是课程封面：先点右上角「登录」，在弹窗里输入学号和密码；登录后再从课程地图开始学习。',
     fabSub: '点我问课程怎么学',
-    greeting: '我是小智老师。这是我们这门课的总览：6 个项目、26 个任务，每个项目对应一组真实业务。目前项目三「快递驿站寄件业务办理」和项目四「运单卡片组件封装」已经开放，点课程地图就能开始。',
+    greeting: '我是小智老师。这是我们这门课的总览：6 个项目、26 个任务，每个项目对应一组真实业务。目前项目三「快递驿站寄件业务办理」和项目四「运单卡片组件封装」已经开放。先点右上角「登录」，登录成功后就能进入课程地图。',
     chips: [
         { q: '五个学习环节分别是什么？', a: '导学：看案例先看懂新知识；助学：知识测评 + 技能点学习查掌握程度；助训：编码闯关动手写代码；拓学：真实业务实战任务；思政：结合专业内容的价值思考。建议按顺序学。' },
         { q: '现在能学哪些内容？', a: '目前开放项目三（计算属性、侦听器、生命周期）和项目四（组件注册、切换、传值、通信、插槽），共 9 个任务，其余项目会逐步开放。' },
-        { q: '怎么进入课程地图？', a: '点页面里的「课程地图」入口卡片、项目三/项目四那一行，或右上角的「课程地图」都可以进入。' }
+        { q: '怎么进入课程地图？', a: '先点右上角「登录」，在弹窗里输入学号和密码。登录成功后会自动进入课程地图；之后也可以点页面里的课程地图入口卡片或项目三/项目四那一行。' }
     ]
 };
+</script>
+<script>
+/* 封面学生登录：沿用名单制登录与初始密码强制修改流程 */
+(function () {
+    var mask = document.getElementById('coverLoginMask');
+    var loginPanel = document.getElementById('coverLoginPanel');
+    var forcePanel = document.getElementById('coverForcePanel');
+    var noInput = document.getElementById('coverLoginNo');
+    var pwdInput = document.getElementById('coverLoginPwd');
+    var loginErr = document.getElementById('coverLoginErr');
+    var loginSubmit = document.getElementById('coverLoginSubmit');
+    var forceNew = document.getElementById('coverForceNew');
+    var forceConfirm = document.getElementById('coverForceConfirm');
+    var forceErr = document.getElementById('coverForceErr');
+    var forceSubmit = document.getElementById('coverForceSubmit');
+    var pending = null;
+
+    async function postJSON(url, body) {
+        try {
+            var res = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body || {})
+            });
+            return await res.json();
+        } catch (e) {
+            return { ok: false, message: '服务没有响应，请稍后重试' };
+        }
+    }
+
+    function openLogin() {
+        pending = null;
+        mask.style.display = 'flex';
+        loginPanel.style.display = 'block';
+        forcePanel.style.display = 'none';
+        noInput.value = '';
+        pwdInput.value = '';
+        loginErr.textContent = '';
+        forceErr.textContent = '';
+        loginSubmit.disabled = false;
+        loginSubmit.textContent = '进入课程';
+        document.body.style.overflow = 'hidden';
+        noInput.focus();
+    }
+
+    function closeLogin() {
+        mask.style.display = 'none';
+        pending = null;
+        document.body.style.overflow = '';
+    }
+
+    function showForcePwd(student, oldPwd) {
+        pending = { studentId: student.id, stuNo: student.stuNo, oldPwd: oldPwd };
+        loginPanel.style.display = 'none';
+        forcePanel.style.display = 'block';
+        forceNew.value = '';
+        forceConfirm.value = '';
+        forceErr.textContent = '';
+        forceSubmit.disabled = false;
+        forceSubmit.textContent = '确认修改并进入';
+        forceNew.focus();
+    }
+
+    document.getElementById('coverLoginBtn').addEventListener('click', openLogin);
+    document.getElementById('coverLoginCancel').addEventListener('click', closeLogin);
+    mask.addEventListener('click', function (e) {
+        if (e.target === mask && forcePanel.style.display === 'none') closeLogin();
+    });
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && mask.style.display !== 'none' && forcePanel.style.display === 'none') closeLogin();
+    });
+
+    loginPanel.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var stuNo = noInput.value.trim();
+        var pwd = pwdInput.value.trim();
+        if (!stuNo || !pwd) {
+            loginErr.textContent = '学号和密码都要填';
+            return;
+        }
+        loginErr.textContent = '';
+        loginSubmit.disabled = true;
+        loginSubmit.textContent = '正在进入…';
+        var r = await postJSON('/api/login', { stu_no: stuNo, pwd: pwd });
+        loginSubmit.disabled = false;
+        loginSubmit.textContent = '进入课程';
+        if (!r.ok) {
+            loginErr.textContent = r.message || '登录失败，稍后再试';
+            return;
+        }
+        if (r.student.mustChangePwd) {
+            showForcePwd(r.student, pwd);
+            return;
+        }
+        localStorage.setItem('wb_student', JSON.stringify(r.student));
+        location.href = '/course.html';
+    });
+
+    document.getElementById('coverForceCancel').addEventListener('click', function () {
+        pending = null;
+        forcePanel.style.display = 'none';
+        loginPanel.style.display = 'block';
+        pwdInput.value = '';
+        forceErr.textContent = '';
+        pwdInput.focus();
+    });
+
+    forcePanel.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        if (!pending) {
+            forceErr.textContent = '登录信息已失效，请返回重新登录';
+            return;
+        }
+        var newPwd = forceNew.value.trim();
+        if (newPwd !== forceConfirm.value.trim()) {
+            forceErr.textContent = '两次输入的新密码不一致';
+            return;
+        }
+        if (newPwd === pending.oldPwd) {
+            forceErr.textContent = '新密码不能与当前密码相同';
+            return;
+        }
+        forceErr.textContent = '';
+        forceSubmit.disabled = true;
+        forceSubmit.textContent = '提交中…';
+        var r = await postJSON('/api/student/change-pwd', {
+            studentId: pending.studentId,
+            oldPwd: pending.oldPwd,
+            newPwd: newPwd
+        });
+        forceSubmit.disabled = false;
+        forceSubmit.textContent = '确认修改并进入';
+        if (!r.ok) {
+            forceErr.textContent = r.message || '修改失败，请重试';
+            return;
+        }
+        localStorage.setItem('wb_student', JSON.stringify(r.student));
+        location.href = '/course.html';
+    });
+})();
 </script>
 <script type="module" src="/js/fab-drag.js"></script>
 <script type="module" src="/js/page-coach.js"></script>

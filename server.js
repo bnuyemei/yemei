@@ -1212,12 +1212,13 @@ const PUBLIC_DIR = path.join(__dirname, 'public');
 const STATIC_DIR = fs.existsSync(path.join(DIST_DIR, 'index.html')) ? DIST_DIR : PUBLIC_DIR;
 
 app.use(express.static(STATIC_DIR, {
+    index: false,
     setHeaders: (res, filePath) => {
         if (filePath.endsWith('.html')) res.setHeader('Cache-Control', 'no-store');
     }
 }));
 
-app.get('/', (req, res) => res.sendFile(path.join(STATIC_DIR, 'index.html')));
+app.get('/', (req, res) => res.sendFile(path.join(STATIC_DIR, 'cover.html')));
 app.get('/teacher', (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     res.sendFile(path.join(STATIC_DIR, 'teacher.html'));
