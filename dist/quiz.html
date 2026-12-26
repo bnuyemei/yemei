@@ -158,7 +158,7 @@
                 <div class="quiz-prog-bar"><i :style="{ width: (answeredCount / total * 100) + '%' }"></i></div>
                 <span class="quiz-prog-txt">{{ answeredCount }} / {{ total }}</span>
             </div>
-            <button class="link-btn" @click="goCourse">项目地图</button>
+
             <span class="who" v-if="student">{{ student.name }}<small>{{ student.stuNo }}</small></span>
         </div>
     </header>
@@ -430,8 +430,6 @@
     <footer class="quiz-foot" v-if="mode === 'quiz' && finished">
         <button class="btn-primary" @click="restart">再测一次</button>
         <button class="btn-primary" style="background:#C0504A;" @click="goWrong">去巩固题库 →</button>
-        <button class="btn-ghost" v-if="sectionId === 'p3-1'" @click="goTrain">返回助训</button>
-        <button class="btn-ghost" @click="goCourse">返回项目地图</button>
     </footer>
 </div>
 

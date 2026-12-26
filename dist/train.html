@@ -103,7 +103,7 @@
         <div class="right">
                 <span>已通关 <b>{{ progress.passedCount }}/{{ allLevels.length }}</b> · 累计 <b>{{ progress.totalStars }}</b> ⭐</span>
                 <div class="bar"><i :style="{ width: (progress.passedCount / allLevels.length * 100) + '%' }"></i></div>
-                <a class="link-btn" href="course.html">项目地图</a>
+
                 <button class="link-btn" @click="switchAccount">切换账号</button>
                 <button class="link-btn" @click="teacherOpen = true">教师入口</button>
                 <span class="who">{{ student.name }}<small>{{ student.stuNo }}</small></span>
