@@ -17,6 +17,7 @@ const acorn = require('acorn');
 const { createLimiter } = require('./lib/rate-limit');
 const studentPwd = require('./lib/student-pwd');
 const evaluation = require('./lib/evaluation');
+const extendRules = require('./lib/extend-rules');
 
 /* ==================== 可修改的配置区 ==================== */
 
@@ -6714,12 +6715,20 @@ app.get('/api/student/evaluation', ah(async (req, res) => {
    ② 迁移层（源码静态检查，acorn 解析 AST）在服务端做，防止「重抄/直接改 props 也能跑通」拿满分。
    仅作形成性诊断，不折算课程总分；不叫得分/星级，用「通过 / 未通过 + 迁移写法检查」。 */
 const EXTEND_SECTION_TITLES = {
+    'p1-1': '插值表达式 · 校园二手集市在售看板',
+    'p1-2': 'v-bind 属性绑定 · 商品详情轮播指示条',
+    'p1-3': '事件绑定 · 分类导航条点击切换',
+    'p2-1': 'v-for 列表渲染 · 订单商品清单',
+    'p2-2': '条件渲染 · 库存状态标签三态',
+    'p2-3': 'v-model 双向绑定 · 商品搜索与分类筛选',
     'p3-1': '计算属性 · 课后拓展',
+    'p3-2': '侦听器 · 课后拓展',
     'p3-3': '生命周期 · 草稿自动保存',
     'p4-1': '组件注册 · 驿站包裹寄存架',
     'p4-2': '组件切换 · 快递柜分区监控',
     'p4-3': '父向子传值 · 驿站取件码看板',
     'p4-4': '子向父通信 · 快递柜格口开柜',
+    'p4-5': '双向通信 · 驿站投递备注卡',
     'p4-6': '组件插槽 · 课程通知弹窗'
 };
 
@@ -6987,58 +6996,127 @@ function analyzeExtendP444(html) {
     return checks;
 }
 
+function extendRuleAnalyzer(sectionId, extendNo) {
+    return function (code) {
+        try {
+            return extendRules.analyze(sectionId, extendNo, code) || [];
+        } catch (e) {
+            return [{ key: 'rule_error', label: '写法检查', ok: false, detail: '源码检查出错：' + String(e && e.message || e).slice(0, 100) }];
+        }
+    };
+}
+
 const EXTEND_TASKS = {
-    'p4-4': { extendNo: 1, title: EXTEND_SECTION_TITLES['p4-4'], analyze: analyzeExtendP444 }
+    'p1-1': {
+        1: { extendNo: 1, title: EXTEND_SECTION_TITLES['p1-1'], analyze: extendRuleAnalyzer('p1-1', 1) }
+    },
+    'p1-2': {
+        1: { extendNo: 1, title: EXTEND_SECTION_TITLES['p1-2'], analyze: extendRuleAnalyzer('p1-2', 1) }
+    },
+    'p1-3': {
+        1: { extendNo: 1, title: EXTEND_SECTION_TITLES['p1-3'], analyze: extendRuleAnalyzer('p1-3', 1) }
+    },
+    'p2-1': {
+        1: { extendNo: 1, title: EXTEND_SECTION_TITLES['p2-1'], analyze: extendRuleAnalyzer('p2-1', 1) }
+    },
+    'p2-2': {
+        1: { extendNo: 1, title: EXTEND_SECTION_TITLES['p2-2'], analyze: extendRuleAnalyzer('p2-2', 1) }
+    },
+    'p2-3': {
+        1: { extendNo: 1, title: EXTEND_SECTION_TITLES['p2-3'], analyze: extendRuleAnalyzer('p2-3', 1) }
+    },
+    'p3-1': {
+        1: { extendNo: 1, title: '计算属性 · 体积重计费', analyze: extendRuleAnalyzer('p3-1', 1) },
+        2: { extendNo: 2, title: '计算属性 · 信息智能识别', analyze: extendRuleAnalyzer('p3-1', 2) }
+    },
+    'p3-2': {
+        1: { extendNo: 1, title: '侦听器 · 保价实时提醒', analyze: extendRuleAnalyzer('p3-2', 1) },
+        2: { extendNo: 2, title: '侦听器 · 多源侦听与 watchEffect', analyze: extendRuleAnalyzer('p3-2', 2) }
+    },
+    'p3-3': {
+        1: { extendNo: 1, title: EXTEND_SECTION_TITLES['p3-3'], analyze: extendRuleAnalyzer('p3-3', 1) }
+    },
+    'p4-1': {
+        1: { extendNo: 1, title: EXTEND_SECTION_TITLES['p4-1'], analyze: extendRuleAnalyzer('p4-1', 1) }
+    },
+    'p4-2': {
+        1: { extendNo: 1, title: EXTEND_SECTION_TITLES['p4-2'], analyze: extendRuleAnalyzer('p4-2', 1) }
+    },
+    'p4-3': {
+        1: { extendNo: 1, title: EXTEND_SECTION_TITLES['p4-3'], analyze: extendRuleAnalyzer('p4-3', 1) }
+    },
+    'p4-4': {
+        1: { extendNo: 1, title: EXTEND_SECTION_TITLES['p4-4'], analyze: analyzeExtendP444, behaviorFallback: [
+            '渲染出 3 张格口卡（A-01 / A-02 / A-03）',
+            '初始三张都是「待开柜」、开柜次数 0',
+            '三张卡上都有开柜按钮',
+            '点第 1 张（A-01）：只开这一张，次数 1，按钮消失',
+            '再点第 2 张（A-02）：第 2 张也开，计数变 2'
+        ] }
+    },
+    'p4-5': {
+        1: { extendNo: 1, title: EXTEND_SECTION_TITLES['p4-5'], analyze: extendRuleAnalyzer('p4-5', 1) }
+    },
+    'p4-6': {
+        1: { extendNo: 1, title: EXTEND_SECTION_TITLES['p4-6'], analyze: extendRuleAnalyzer('p4-6', 1) }
+    }
 };
 
-/* ---------- 拓学 p4-4：检查点加权计分（满分 100） ----------
-   能运行 10 分 + 页面跑对 5 项 × 8 分 = 40 分 + 写法检查 6 项共 50 分。
-   代码有语法错误跑不起来时，能解析的写法检查项仍独立计分，不直接判 0。 */
-const EXTEND_P44_RUN_NAME = '代码能正常运行';
-const EXTEND_P44_RUN_POINTS = 10;
-const EXTEND_P44_BEHAVIOR_POINTS = 8;
-const EXTEND_P44_TRANSFER_TOTAL = 50;
-const EXTEND_P44_BEHAVIOR_FALLBACK = [
-    '渲染出 3 张格口卡（A-01 / A-02 / A-03）',
-    '初始三张都是「待开柜」、开柜次数 0',
-    '三张卡上都有开柜按钮',
-    '点第 1 张（A-01）：只开这一张，次数 1，按钮消失',
-    '再点第 2 张（A-02）：第 2 张也开，计数变 2'
-];
+function getExtendTask(sectionId, extendNo) {
+    const bucket = EXTEND_TASKS[sectionId];
+    if (!bucket) return null;
+    const no = Number(extendNo) || 1;
+    return bucket[no] || null;
+}
 
-function scoreExtendP444(behaviorRaw, transferRaw) {
+/* ---------- 拓学检查点加权计分（满分 100） ----------
+   能运行 10 分 + 行为检查共 40 分（按实际检查项均分）+ 写法检查共 50 分（按实际检查项均分）。
+   代码有语法错误跑不起来时，能解析的写法检查项仍独立计分，不直接判 0。 */
+const EXTEND_RUN_NAME = '代码能正常运行';
+const EXTEND_RUN_POINTS = 10;
+const EXTEND_BEHAVIOR_TOTAL = 40;
+const EXTEND_TRANSFER_TOTAL = 50;
+const EXTEND_BEHAVIOR_FALLBACK = ['页面关键内容渲染正确', '页面交互效果正确'];
+
+function scoreExtendChecks(behaviorRaw, transferRaw, fallbackLabels) {
     const raw = (Array.isArray(behaviorRaw) ? behaviorRaw : []).filter(function (c) { return c && typeof c === 'object'; });
-    const run = raw.find(function (c) { return String(c.name || '') === EXTEND_P44_RUN_NAME; });
-    const rest = raw.filter(function (c) { return String(c.name || '') !== EXTEND_P44_RUN_NAME; }).slice(0, 5);
-    const behaviorChecks = [{
-        name: EXTEND_P44_RUN_NAME,
-        ok: !!(run && run.ok),
-        detail: run ? String(run.detail || '').slice(0, 200) : '页面没有成功挂载（可能是语法错误）',
-        points: EXTEND_P44_RUN_POINTS
-    }];
-    for (let i = 0; i < 5; i++) {
-        const c = rest[i];
-        behaviorChecks.push({
-            name: c ? String(c.name || '').slice(0, 80) : EXTEND_P44_BEHAVIOR_FALLBACK[i],
-            ok: !!(c && c.ok),
-            detail: c ? String(c.detail || '').slice(0, 200) : '页面没跑起来，这项检查没有执行',
-            points: EXTEND_P44_BEHAVIOR_POINTS
+    const run = raw.find(function (c) { return String(c.name || '') === EXTEND_RUN_NAME; });
+    let rest = raw.filter(function (c) { return String(c.name || '') !== EXTEND_RUN_NAME; }).slice(0, 8);
+    if (!rest.length) {
+        const labels = (Array.isArray(fallbackLabels) && fallbackLabels.length) ? fallbackLabels : EXTEND_BEHAVIOR_FALLBACK;
+        rest = labels.slice(0, 6).map(function (name) {
+            return { name: name, ok: false, detail: '页面没跑起来，这项检查没有执行' };
         });
     }
-    const transferList = (Array.isArray(transferRaw) ? transferRaw : []).slice(0, 6);
-    const per = EXTEND_P44_TRANSFER_TOTAL / (transferList.length || 6);
+    const perBehavior = rest.length ? (EXTEND_BEHAVIOR_TOTAL / rest.length) : 0;
+    const behaviorChecks = [{
+        name: EXTEND_RUN_NAME,
+        ok: !!(run && run.ok),
+        detail: run ? String(run.detail || '').slice(0, 200) : '页面没有成功挂载（可能是语法错误）',
+        points: EXTEND_RUN_POINTS
+    }];
+    rest.forEach(function (c) {
+        behaviorChecks.push({
+            name: String(c.name || '').slice(0, 80),
+            ok: !!c.ok,
+            detail: String(c.detail || '').slice(0, 200),
+            points: Math.round(perBehavior * 100) / 100
+        });
+    });
+    const transferList = (Array.isArray(transferRaw) ? transferRaw : []).slice(0, 8);
+    const perTransfer = transferList.length ? (EXTEND_TRANSFER_TOTAL / transferList.length) : 0;
     const transferChecks = transferList.map(function (c) {
         return {
             key: c.key,
             label: c.label,
             ok: !!c.ok,
             detail: String(c.detail || '').slice(0, 200),
-            points: Math.round(per * 100) / 100
+            points: Math.round(perTransfer * 100) / 100
         };
     });
     let score = 0;
     behaviorChecks.forEach(function (c) { if (c.ok) score += c.points; });
-    transferChecks.forEach(function (c) { if (c.ok) score += per; });
+    transferChecks.forEach(function (c) { if (c.ok) score += perTransfer; });
     return {
         behaviorChecks: behaviorChecks,
         transferChecks: transferChecks,
@@ -7056,7 +7134,7 @@ function extendPassModeOf(row) {
 function extendWeightedOf(row) {
     const stored = Number(row && row.weighted_score) || 0;
     if (stored > 0) return stored;
-    const scored = scoreExtendP444(row && row.checks, row && row.transfer_checks);
+    const scored = scoreExtendChecks(row && row.checks, row && row.transfer_checks);
     return scored.weightedScore;
 }
 
@@ -7082,11 +7160,12 @@ async function extendEventRows(studentId, sectionId, name) {
     }).catch(function () { return []; });
 }
 
-async function computeExtendStatus(studentId, sectionId) {
+async function computeExtendStatus(studentId, sectionId, extendNo) {
     const sid = Number(studentId);
-    const [attempts, enterRows, runRows, hintRows, ansRows, askRows] = await Promise.all([
+    const extNo = Number(extendNo) || 1;
+    const [allAttempts, enterRows, runRows, hintRows, ansRows, askRows] = await Promise.all([
         db.selectAll('extend_attempts', {
-            select: 'id,passed,behavior_passed,transfer_score,weighted_score,checks,transfer_checks,answer_viewed,pass_mode,created_at',
+            select: 'id,extend_no,passed,behavior_passed,transfer_score,weighted_score,checks,transfer_checks,answer_viewed,pass_mode,created_at',
             student_id: 'eq.' + sid,
             section_id: 'eq.' + sectionId,
             order: 'created_at.asc'
@@ -7097,6 +7176,10 @@ async function computeExtendStatus(studentId, sectionId) {
         extendEventRows(sid, sectionId, 'extend_view_answer'),
         extendEventRows(sid, sectionId, 'extend_ask')
     ]);
+    /* 同一小节可能有两张拓学卡片（p3-1 / p3-2），按 extend_no 区分各自的提交记录 */
+    const attempts = (allAttempts || []).filter(function (a) {
+        return (Number(a.extend_no) || 1) === extNo;
+    });
     const nowMs = Date.now();
     let firstEnterAt = enterRows.length ? enterRows[0].created_at : '';
     if (!firstEnterAt && attempts.length) firstEnterAt = attempts[0].created_at;
@@ -7240,17 +7323,19 @@ app.post('/api/extend/enter', ah(async (req, res) => {
     const stu = await mustStudent(b.studentId);
     if (!stu) return res.status(401).json({ ok: false, message: '学生不存在，请重新登录' });
     const sectionId = String(b.sectionId || '');
-    if (!EXTEND_TASKS[sectionId]) return res.status(400).json({ ok: false, message: '该任务的拓学检验还没有开放' });
+    const extendNo = Number(b.extendNo) || 1;
+    if (!getExtendTask(sectionId, extendNo)) return res.status(400).json({ ok: false, message: '该任务的拓学检验还没有开放' });
     await insertExtendEvent(stu.id, sectionId, 'extend_enter');
-    res.json({ ok: true, status: await computeExtendStatus(stu.id, sectionId) });
+    res.json({ ok: true, status: await computeExtendStatus(stu.id, sectionId, extendNo) });
 }));
 
 app.get('/api/extend/status', ah(async (req, res) => {
     const stu = await mustStudent(req.query.studentId);
     if (!stu) return res.status(401).json({ ok: false, message: '学生不存在，请重新登录' });
     const sectionId = String(req.query.sectionId || '');
-    if (!EXTEND_TASKS[sectionId]) return res.status(400).json({ ok: false, message: '该任务的拓学检验还没有开放' });
-    res.json({ ok: true, status: await computeExtendStatus(stu.id, sectionId) });
+    const extendNo = Number(req.query.extendNo) || 1;
+    if (!getExtendTask(sectionId, extendNo)) return res.status(400).json({ ok: false, message: '该任务的拓学检验还没有开放' });
+    res.json({ ok: true, status: await computeExtendStatus(stu.id, sectionId, extendNo) });
 }));
 
 /* 记录运行 / 展开思路提示（努力门槛与过程证据用） */
@@ -7259,13 +7344,14 @@ app.post('/api/extend/event', ah(async (req, res) => {
     const stu = await mustStudent(b.studentId);
     if (!stu) return res.status(401).json({ ok: false, message: '学生不存在，请重新登录' });
     const sectionId = String(b.sectionId || '');
-    if (!EXTEND_TASKS[sectionId]) return res.status(400).json({ ok: false, message: '该任务的拓学检验还没有开放' });
+    const extendNo = Number(b.extendNo) || 1;
+    if (!getExtendTask(sectionId, extendNo)) return res.status(400).json({ ok: false, message: '该任务的拓学检验还没有开放' });
     const name = String(b.name || '');
     if (name !== 'extend_run' && name !== 'extend_hint_view') {
         return res.status(400).json({ ok: false, message: '事件类型不正确' });
     }
     await insertExtendEvent(stu.id, sectionId, name);
-    res.json({ ok: true, status: await computeExtendStatus(stu.id, sectionId) });
+    res.json({ ok: true, status: await computeExtendStatus(stu.id, sectionId, extendNo) });
 }));
 
 /* 展开参考答案：服务端校验解锁条件并记录 answer_viewed（只记录、不封杀） */
@@ -7274,8 +7360,9 @@ app.post('/api/extend/view-answer', ah(async (req, res) => {
     const stu = await mustStudent(b.studentId);
     if (!stu) return res.status(401).json({ ok: false, message: '学生不存在，请重新登录' });
     const sectionId = String(b.sectionId || '');
-    if (!EXTEND_TASKS[sectionId]) return res.status(400).json({ ok: false, message: '该任务的拓学检验还没有开放' });
-    const before = await computeExtendStatus(stu.id, sectionId);
+    const extendNo = Number(b.extendNo) || 1;
+    if (!getExtendTask(sectionId, extendNo)) return res.status(400).json({ ok: false, message: '该任务的拓学检验还没有开放' });
+    const before = await computeExtendStatus(stu.id, sectionId, extendNo);
     if (!before.answerUnlocked) {
         return res.status(403).json({
             ok: false,
@@ -7284,7 +7371,7 @@ app.post('/api/extend/view-answer', ah(async (req, res) => {
         });
     }
     if (!before.answerViewed) await insertExtendEvent(stu.id, sectionId, 'extend_view_answer');
-    res.json({ ok: true, status: await computeExtendStatus(stu.id, sectionId) });
+    res.json({ ok: true, status: await computeExtendStatus(stu.id, sectionId, extendNo) });
 }));
 
 /* 学生：提交拓学验证（行为层结果来自浏览器整页直跑，迁移层在服务端做源码静态检查） */
@@ -7293,14 +7380,15 @@ app.post('/api/extend/submit', ah(async (req, res) => {
     const stu = await mustStudent(b.studentId);
     if (!stu) return res.status(401).json({ ok: false, message: '学生不存在，请重新登录' });
     const sectionId = String(b.sectionId || '');
-    const task = EXTEND_TASKS[sectionId];
+    const extendNo = Number(b.extendNo) || 1;
+    const task = getExtendTask(sectionId, extendNo);
     if (!task) return res.status(400).json({ ok: false, message: '该任务的拓学检验还没有开放' });
     const code = String(b.code || '').slice(0, 60000);
     if (code.trim().length < 50) {
         return res.status(400).json({ ok: false, message: '代码内容太短，先把素材页代码补完再提交' });
     }
     // 防连点：两次提交至少间隔 30 秒（以服务端记录的上次提交时间为准）
-    const statusBefore = await computeExtendStatus(stu.id, sectionId);
+    const statusBefore = await computeExtendStatus(stu.id, sectionId, extendNo);
     if (statusBefore.cooldownLeftSec > 0) {
         return res.status(429).json({
             ok: false,
@@ -7322,11 +7410,9 @@ app.post('/api/extend/submit', ah(async (req, res) => {
     try {
         transferRaw = task.analyze(code) || [];
     } catch (e) {
-        transferRaw = Object.keys(EXTEND_TRANSFER_LABELS).map(function (k) {
-            return { key: k, label: EXTEND_TRANSFER_LABELS[k], ok: false, detail: '源码检查出错：' + String(e && e.message || e).slice(0, 100) };
-        });
+        transferRaw = [{ key: 'analyze_error', label: '写法检查', ok: false, detail: '源码检查出错：' + String(e && e.message || e).slice(0, 100) }];
     }
-    const scored = scoreExtendP444(behaviorChecksRaw, transferRaw);
+    const scored = scoreExtendChecks(behaviorChecksRaw, transferRaw, task.behaviorFallback);
     const behaviorChecks = scored.behaviorChecks;
     const transferChecks = scored.transferChecks;
     const okCount = transferChecks.filter(function (c) { return c.ok; }).length;
@@ -7364,7 +7450,7 @@ app.post('/api/extend/submit', ah(async (req, res) => {
             return res.status(503).json({ ok: false, message: '拓学提交表还没建，请先执行 db/schema.sql 里的 extend_attempts 建表语句' });
         }
     }
-    const fresh = await computeExtendStatus(stu.id, sectionId);
+    const fresh = await computeExtendStatus(stu.id, sectionId, extendNo);
     res.json({
         ok: true,
         behaviorPassed: behaviorPassed,

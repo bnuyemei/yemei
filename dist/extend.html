@@ -119,7 +119,7 @@
     }
     .extend-ans[data-locked="1"] summary { color: #93a8a3; }
 </style>
-  <script type="module" crossorigin src="/assets/extend-Dj4P802T.js"></script>
+  <script type="module" crossorigin src="/assets/extend-BKE5Xi7p.js"></script>
   <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-B5Qt9EMX.js">
   <link rel="modulepreload" crossorigin href="/assets/fab-drag-DYyxxy4e.js">
   <link rel="modulepreload" crossorigin href="/assets/runner-CqN5FUWv.js">
@@ -146,7 +146,7 @@
     </header>
 
     <div class="extend-lead" id="extendLead">
-        本模块是<b>课后拓展</b>，课上只做展示。两个任务都建立在助训的快递面单上，
+        本模块是<b>课后拓展</b>，可直接在页面下方在线编辑区补完代码并运行、提交。两个任务都建立在助训的快递面单上，
         素材里页面、表单、面单、费用明细全部已经写好并可以运行，你只需要把标着 <b>TODO</b> 的计算属性补完。
         共同点：<b>计算属性引用计算属性</b>——后一个只负责拿前一个的结果，不许把公式再写一遍。
     </div>
@@ -576,51 +576,7 @@ const PickupCard = {
                 <a class="btn primary" href="/materials/extend-p4-4-locker.html" download>下载素材</a>
             </div>
 
-            <div class="ew-work">
-                <div class="ew-note">
-                    在下方<b>在线编辑区</b>直接补完素材代码，分两步检查：<br>
-                    ① 点「运行」——真实运行页面，看格口开柜效果对不对（页面跑得对不对）；<br>
-                    ② 点「提交」——再检查代码写法，是不是让子组件用 <b>emit</b> 把格口号报给父组件、由父组件改数据（写法检查）。
-                    两项都通过才算达标，得分按检查点加权计算（满分 100）。<br>
-                    参考答案按<b>努力门槛</b>解锁：失败提交 ≥ 2 次且进入满 3 分钟，或失败 ≥ 1 次且向小智提问 ≥ 2 次，或运行 ≥ 2 次且停留满 8 分钟；通过后也可随时展开核对。
-                </div>
-                <details class="ew-hint" id="ewHint">
-                    <summary>💡 思路提示（1 级，只指方向不给完整答案）</summary>
-                    <div class="ew-hint-body">
-                        <ul>
-                            <li><code>①</code> 在 <code>CellCard</code> 里先声明事件：<code>emits: ['open']</code>。</li>
-                            <li><code>②</code> 点击处理函数不要自己改状态，调用 <code>context.emit('open', 格口号)</code>，把格口号报给父组件。</li>
-                            <li><code>③</code> 父组件循环渲染时监听事件：<code>&lt;cell-card ... @open="onOpen"&gt;&lt;/cell-card&gt;</code>。</li>
-                            <li><code>④</code> <code>onOpen(no)</code> 里用 for 循环按格口号找到目标格口，只改它；再更新开柜次数和最近开柜记录。</li>
-                            <li><code>⑤</code> 已开柜的按钮用 <code>v-if="cell.status !== '已开柜'"</code> 隐藏。</li>
-                        </ul>
-                    </div>
-                </details>
-                <div class="ew-toolbar">
-                    <button class="btn ghost" id="ewRunBtn" type="button">▶ 运行</button>
-                    <button class="btn primary" id="ewSubmitBtn" type="button">提交</button>
-                    <button class="btn ghost" id="ewRedoBtn" type="button" title="恢复素材原始模板，重新补完 TODO 后再提交">↺ 重做</button>
-                    <button class="btn ghost" id="ewMaxBtn" type="button" title="把代码编辑窗放大到大半屏">⤢ 放大</button>
-                    <span class="ew-status" id="ewStatus">正在载入素材...</span>
-                </div>
-                <div class="ew-code-wrap">
-                    <pre class="ew-highlight" id="ewHighlight" aria-hidden="true"><code id="ewHighlightCode"></code></pre>
-                    <textarea class="ew-editor" id="ewCode" spellcheck="false" autocomplete="off" wrap="off" aria-label="拓学素材代码编辑区"></textarea>
-                </div>
-                <div class="ew-section" id="ewBehaviorBox" style="display:none;">
-                    <h4>① 页面跑得对不对</h4>
-                    <ul class="ew-checks" id="ewBehaviorList"></ul>
-                </div>
-                <div class="ew-section" id="ewTransferBox" style="display:none;">
-                    <h4>② 写法检查 · 是不是用事件通信写的</h4>
-                    <ul class="ew-checks" id="ewTransferList"></ul>
-                    <div class="ew-summary" id="ewSummary" style="display:none;"></div>
-                </div>
-                <div class="ew-lock-tip" id="ewLockTip"></div>
-                <iframe id="ewFrame" style="display:none" title="拓学运行区"></iframe>
-            </div>
-
-            <details class="extend-ans" id="ewAnswer" data-locked="1">
+            <details class="extend-ans">
                 <summary>查看参考答案</summary>
 <pre>// ① 子组件声明事件
 emits: ['open']
