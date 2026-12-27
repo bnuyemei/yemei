@@ -100,7 +100,7 @@
                 <div class="bar"><i :style="{ width: (progress.passedCount / allLevels.length * 100) + '%' }"></i></div>
 
                 <button class="link-btn" @click="switchAccount">切换账号</button>
-                <button class="link-btn" @click="teacherOpen = true">教师入口</button>
+                <button class="link-btn" @click="teacherOpen = true; teacherPwdShow = false">教师入口</button>
                 <span class="who">{{ student.name }}<small>{{ student.stuNo }}</small></span>
             </div>
         </header>
@@ -382,7 +382,10 @@
         <div class="dialog">
             <h3>教师入口</h3>
             <p>请输入教师口令</p>
-            <input v-model="teacherPwd" type="password" placeholder="请输入口令" @keyup.enter="teacherLogin" />
+            <div class="pwd-wrap">
+                <input v-model="teacherPwd" :type="teacherPwdShow ? 'text' : 'password'" placeholder="请输入口令" @keyup.enter="teacherLogin" />
+                <button type="button" class="pwd-eye" @click="teacherPwdShow = !teacherPwdShow">{{ teacherPwdShow ? '隐藏' : '显示' }}</button>
+            </div>
             <div class="msg-err">{{ teacherErr }}</div>
             <div class="acts">
                 <button class="btn line" @click="teacherOpen = false">取消</button>

@@ -241,9 +241,6 @@ function projBlock(p) {
         '<span class="proj-state ' + (p.ready ? 'open' : 'wait') + '">' +
         (p.ready ? '已开放' : '待开放') + '</span>' +
         '</div>' +
-        '<div class="proj-meta">' +
-        (p.tag ? '<span>' + p.tag + '</span>' : '') +
-        '</div>' +
         '</div>' +
         '<div class="proj-head-side">' +
         '<span class="proj-task-count">共 ' + tasks.length + ' 个任务</span>' +

@@ -114,7 +114,10 @@
             <label for="coverLoginNo">学号</label>
             <input id="coverLoginNo" placeholder="例如：0120250005" autocomplete="username" />
             <label for="coverLoginPwd">密码</label>
-            <input id="coverLoginPwd" type="password" placeholder="请输入老师分配的密码" autocomplete="current-password" />
+            <div class="pwd-wrap">
+                <input id="coverLoginPwd" type="password" placeholder="请输入老师分配的密码" autocomplete="current-password" />
+                <button type="button" class="pwd-eye" id="coverLoginPwdEye">显示</button>
+            </div>
             <div class="msg-err" id="coverLoginErr" role="alert"></div>
             <div class="acts">
                 <button class="btn line" id="coverLoginCancel" type="button">取消</button>
@@ -166,6 +169,7 @@ window.PAGE_COACH = {
     var forcePanel = document.getElementById('coverForcePanel');
     var noInput = document.getElementById('coverLoginNo');
     var pwdInput = document.getElementById('coverLoginPwd');
+    var pwdEye = document.getElementById('coverLoginPwdEye');
     var loginErr = document.getElementById('coverLoginErr');
     var loginSubmit = document.getElementById('coverLoginSubmit');
     var forceNew = document.getElementById('coverForceNew');
@@ -195,6 +199,8 @@ window.PAGE_COACH = {
         forcePanel.style.display = 'none';
         noInput.value = '';
         pwdInput.value = '';
+        pwdInput.type = 'password';
+        pwdEye.textContent = '显示';
         loginErr.textContent = '';
         forceErr.textContent = '';
         loginSubmit.disabled = false;
@@ -225,6 +231,13 @@ window.PAGE_COACH = {
         forceSubmit.textContent = '确认修改并进入';
         forceNew.focus();
     }
+
+    pwdEye.addEventListener('click', function () {
+        var show = pwdInput.type === 'password';
+        pwdInput.type = show ? 'text' : 'password';
+        pwdEye.textContent = show ? '隐藏' : '显示';
+        pwdInput.focus();
+    });
 
     document.getElementById('coverLoginBtn').addEventListener('click', function () {
         targetProject = null;

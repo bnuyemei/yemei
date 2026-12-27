@@ -1602,6 +1602,7 @@
             /* ---------- 教师入口 ---------- */
             const teacherOpen = ref(false);
             const teacherPwd = ref('');
+            const teacherPwdShow = ref(false);
             const teacherErr = ref('');
             const teacherCaptchaNeeded = ref(false);
             const teacherCaptchaSvg = ref('');
@@ -1893,7 +1894,7 @@
                 hintOpen, takeHint, hintName, maxHint, answerCopyAllowed, hintCopyGuard, hintContext,
                 tab, submit, diagnose, nextLevel, switchTab, taskCardOpen,
                 editorMax, toggleEditorMax,
-                teacherOpen, teacherPwd, teacherErr, teacherLogin,
+                teacherOpen, teacherPwd, teacherPwdShow, teacherErr, teacherLogin,
                 teacherCaptchaNeeded, teacherCaptchaSvg, teacherCaptchaCode, loadTeacherCaptcha,
                 menuCollapsed, chatCollapsed, chatWidth, toggleMenu,
                 startDrag, resetChatWidth,
