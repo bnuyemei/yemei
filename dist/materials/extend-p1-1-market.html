@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>拓学素材 · 校园二手集市在售看板</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            background: linear-gradient(135deg, #EAF7F2 0%, #EDF4FD 100%);
+            padding: 24px 16px 40px;
+            color: #3F4A4A;
+        }
+        .wrap { max-width: 480px; margin: 0 auto; }
+        .page-title { text-align: center; margin-bottom: 16px; }
+        .page-title h1 { font-size: 21px; letter-spacing: 1px; }
+        .page-title p { margin-top: 8px; font-size: 13px; color: #6B807B; line-height: 1.8; }
+        .page-title .warn { display: block; margin-top: 8px; font-size: 12px; color: #C0504A; }
+
+        .board {
+            background: #fff; border: 1px solid #DFEDE8; border-radius: 14px;
+            padding: 16px 18px; box-shadow: 0 6px 20px rgba(63, 120, 110, .10);
+        }
+        .board-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+        .board-head h2 { font-size: 17px; color: #2F6BFF; letter-spacing: 1px; min-height: 22px; }
+        .board-head .state {
+            padding: 3px 12px; border-radius: 999px; background: #E9F7EF; color: #2E7D46;
+            font-size: 12px; font-weight: 700;
+        }
+        .board-head .state:empty { display: none; }
+        .board-head .state.cold { background: #EEF2F6; color: #7A8B99; }
+
+        .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+        .stat { background: #F5FBF9; border: 1px solid #DFEDE8; border-radius: 10px; padding: 12px 6px; text-align: center; }
+        .stat .num { font-size: 22px; font-weight: 700; color: #3B7DDD; min-height: 30px; line-height: 30px; }
+        .stat .label { margin-top: 4px; font-size: 11.5px; color: #93A8A3; }
+
+        .cats { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+        .cat { padding: 5px 13px; border-radius: 999px; background: #EAF4FF; border: 1px solid #C7DDF8; color: #3B6FB0; font-size: 12.5px; }
+
+        .btn {
+            padding: 8px 16px; border: none; border-radius: 8px; background: #3E8F83;
+            color: #fff; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+        }
+        .btn:hover { background: #337C71; }
+        .hint { margin-top: 12px; font-size: 12px; color: #93A8A3; line-height: 1.8; }
+    </style>
+</head>
+<body>
+    <div class="wrap" id="app">
+        <div class="page-title">
+            <h1>🛍️ 校园二手集市在售看板</h1>
+            <p>集市把在售好物和商品分类挂在首页看板上。样式和 setup 里的数据都已经写好了，
+            你只要在模板里用插值表达式（双大括号）把数据显示出来。</p>
+            <p class="warn">本文件共 4 处 TODO，把 TODO 里的内容补完，保存后刷新浏览器即可看到效果。如果页面空白，说明同目录缺 vue.global.js。</p>
+        </div>
+
+        <div class="board">
+            <div class="board-head">
+                <!-- TODO_C 用插值显示店铺名 shopName：{{ shopName }} -->
+                <h2></h2>
+                <span class="state" :class="{ cold: onSale < 50 }"><!-- TODO_D 用三元表达式显示状态：{{ onSale >= 50 ? '热卖中' : '冷清中' }} --></span>
+            </div>
+
+            <div class="stats">
+                <div class="stat">
+                    <!-- TODO_A 用插值显示在售数量 onSale：{{ onSale }} -->
+                    <div class="num"></div>
+                    <div class="label">在售好物（件）</div>
+                </div>
+                <div class="stat">
+                    <!-- TODO_B 用插值显示分类数量：{{ categories.length }} -->
+                    <div class="num"></div>
+                    <div class="label">商品分类（个）</div>
+                </div>
+            </div>
+
+            <div class="cats">
+                <span class="cat" v-for="c in categories" :key="c">{{ c }}</span>
+            </div>
+
+            <button class="btn" type="button" @click="toggleSale">🎲 模拟数据变化</button>
+            <p class="hint">点按钮把在售数量在 86 和 32 之间切换：数字和右上角状态都要跟着变，才算插值真正「活」起来。</p>
+        </div>
+    </div>
+
+    <script src="./vue.global.js"></script>
+    <script>
+        if (!window.Vue) {
+            document.write('<script src="../vue.global.js"><\/script>');
+        }
+    </script>
+    <script>
+        const { createApp, ref } = Vue;
+
+        const app = createApp({
+            setup() {
+                // 以下数据与函数已经写好，不用改
+                const shopName = ref('校园二手集市');
+                const onSale = ref(86);
+                const categories = ref(['数码配件', '图书教材', '生活好物', '运动户外']);
+
+                // 模拟经营数据变化：在 86 和 32 之间切换
+                function toggleSale() {
+                    onSale.value = onSale.value >= 50 ? 32 : 86;
+                }
+
+                return {
+                    shopName: shopName,
+                    onSale: onSale,
+                    categories: categories,
+                    toggleSale: toggleSale
+                };
+            }
+        });
+        app.mount('#app');
+    </script>
+</body>
+</html>

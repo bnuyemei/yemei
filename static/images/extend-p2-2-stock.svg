@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="300" viewBox="0 0 560 300" font-family="Microsoft YaHei, PingFang SC, sans-serif">
+  <defs>
+    <linearGradient id="bg22" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EAF7F2"/>
+      <stop offset="100%" stop-color="#EDF4FD"/>
+    </linearGradient>
+    <filter id="sh22" x="-8%" y="-8%" width="116%" height="126%">
+      <feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="#3E8F83" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+  <rect width="560" height="300" rx="16" fill="url(#bg22)"/>
+  <text x="280" y="34" text-anchor="middle" font-size="17" font-weight="700" fill="#2F4A45">🏷️ 库存状态标签三态</text>
+
+  <rect x="60" y="50" width="440" height="76" rx="12" fill="#FFFFFF" stroke="#CFE3DD" filter="url(#sh22)"/>
+  <text x="80" y="80" font-size="14" font-weight="700" fill="#3F4A4A">304 不锈钢保温杯</text>
+  <text x="80" y="102" font-size="12" fill="#93A8A3">库存：12 件</text>
+  <rect x="398" y="62" width="82" height="26" rx="13" fill="#E9F7EF" stroke="#BFE6D6"/>
+  <text x="439" y="79" text-anchor="middle" font-size="12" font-weight="700" fill="#2E7D46">库存充足</text>
+
+  <rect x="60" y="138" width="440" height="76" rx="12" fill="#FFFFFF" stroke="#CFE3DD" filter="url(#sh22)"/>
+  <text x="80" y="168" font-size="14" font-weight="700" fill="#3F4A4A">原木桌面收纳盒</text>
+  <text x="80" y="190" font-size="12" fill="#93A8A3">库存：3 件</text>
+  <rect x="398" y="150" width="82" height="26" rx="13" fill="#FFF4E0" stroke="#F3DDB4"/>
+  <text x="439" y="167" text-anchor="middle" font-size="12" font-weight="700" fill="#B7791F">仅剩少量</text>
+
+  <rect x="60" y="226" width="440" height="44" rx="12" fill="#FDF3F2" stroke="#F3CFCA" stroke-dasharray="5 4"/>
+  <text x="80" y="253" font-size="12" fill="#A9423D">库存降到 0：显示「已售罄」+ 补货提示</text>
+  <rect x="398" y="235" width="82" height="26" rx="13" fill="#FDECEA" stroke="#F3C4C0"/>
+  <text x="439" y="252" text-anchor="middle" font-size="12" font-weight="700" fill="#C0504A">已售罄</text>
+
+  <text x="280" y="291" text-anchor="middle" font-size="12.5" fill="#4F9B88">v-if / v-else-if / v-else 三选一 · 补货提示用 v-show 只隐藏不销毁</text>
+</svg>

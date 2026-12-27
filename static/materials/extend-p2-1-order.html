@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>拓学素材 · 订单商品清单渲染</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            background: linear-gradient(135deg, #EAF7F2 0%, #EDF4FD 100%);
+            padding: 24px 16px 40px;
+            color: #3F4A4A;
+        }
+        .wrap { max-width: 500px; margin: 0 auto; }
+        .page-title { text-align: center; margin-bottom: 16px; }
+        .page-title h1 { font-size: 21px; letter-spacing: 1px; }
+        .page-title p { margin-top: 8px; font-size: 13px; color: #6B807B; line-height: 1.8; }
+        .page-title .warn { display: block; margin-top: 8px; font-size: 12px; color: #C0504A; }
+
+        .card {
+            background: #fff; border: 1px solid #DFEDE8; border-radius: 14px;
+            padding: 16px 18px; box-shadow: 0 6px 20px rgba(63, 120, 110, .10);
+        }
+        .order-table { width: 100%; border-collapse: collapse; }
+        .order-table th {
+            background: #F3FAF7; color: #3E8F83; font-size: 12px; font-weight: 700;
+            padding: 9px 6px; text-align: center;
+        }
+        .order-table th:first-child { border-radius: 8px 0 0 8px; }
+        .order-table th:last-child { border-radius: 0 8px 8px 0; }
+        .order-table td {
+            padding: 11px 6px; border-bottom: 1px solid #F0F6F4;
+            font-size: 12.5px; text-align: center; color: #6B807B;
+        }
+        .order-table td.c-name { text-align: left; color: #3F4A4A; }
+        .order-table td.c-idx { color: #3B7DDD; font-weight: 700; }
+        .order-table td.c-sub { color: #3F4A4A; font-weight: 700; }
+        .order-table tbody tr:last-child td { border-bottom: none; }
+
+        .foot {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-top: 8px; padding: 10px 12px; background: #F7FBF9; border-radius: 9px;
+            font-size: 12.5px; color: #6B807B;
+        }
+        .foot b { font-size: 15px; color: #C0504A; }
+
+        .btn {
+            margin-top: 14px; padding: 8px 16px; border: none; border-radius: 8px;
+            background: #3E8F83; color: #fff; font: inherit; font-size: 13px;
+            font-weight: 700; cursor: pointer;
+        }
+        .btn:hover { background: #337C71; }
+        .hint { margin-top: 12px; font-size: 12px; color: #93A8A3; line-height: 1.8; }
+    </style>
+</head>
+<body>
+    <div class="wrap" id="app">
+        <div class="page-title">
+            <h1>🧾 订单商品清单渲染</h1>
+            <p>订单里存了 4 条商品，清单要按行全部列出来，每行带序号、单价、数量和小计，底部自动算合计。
+            数据和样式都已经写好了，你要用 v-for 把每一行渲染出来。</p>
+            <p class="warn">本文件共 3 处 TODO（都在清单行里），补完保存刷新即可看到效果。如果页面空白，说明同目录缺 vue.global.js。</p>
+        </div>
+
+        <div class="card">
+            <table class="order-table">
+                <thead>
+                    <tr>
+                        <th class="c-idx">序号</th>
+                        <th class="c-name">商品</th>
+                        <th class="c-price">单价</th>
+                        <th class="c-count">数量</th>
+                        <th class="c-sub">小计</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- TODO_A：在下面补一行 <tr> 并用 v-for="(item, index) in orders" 渲染每一行
+                         TODO_B：第一格用插值显示序号 {{ index + 1 }}
+                         TODO_C：给 tr 加 :key="item.id"；最后一格小计写 {{ (item.price * item.count).toFixed(2) }}
+                         参考结构（整段放进 tbody 里即可）：
+                         <tr v-for="(item, index) in orders" :key="item.id">
+                             <td class="c-idx">{{ index + 1 }}</td>
+                             <td class="c-name">{{ item.name }}</td>
+                             <td class="c-price">¥{{ item.price.toFixed(2) }}</td>
+                             <td class="c-count">×{{ item.count }}</td>
+                             <td class="c-sub">¥{{ (item.price * item.count).toFixed(2) }}</td>
+                         </tr>
+                    -->
+                </tbody>
+            </table>
+
+            <div class="foot">
+                <span>合计（{{ totalCount }} 件商品）</span>
+                <b>¥{{ totalPrice }}</b>
+            </div>
+
+            <button class="btn" type="button" @click="addOrder">🛒 再来一单（新增一条订单数据）</button>
+            <p class="hint">点「再来一单」：orders 数组里多出一条数据，清单应该自动多一行，序号和合计也跟着变——这就是 v-for 跟着数据走。</p>
+        </div>
+    </div>
+
+    <script src="./vue.global.js"></script>
+    <script>
+        if (!window.Vue) {
+            document.write('<script src="../vue.global.js"><\/script>');
+        }
+    </script>
+    <script>
+        const { createApp, ref, computed } = Vue;
+
+        const app = createApp({
+            setup() {
+                // 4 条订单数据已经写好，不用改
+                const orders = ref([
+                    { id: 1, name: '入门复古胶片相机', price: 268, count: 1 },
+                    { id: 2, name: '九成新《数据结构》教材', price: 22.5, count: 2 },
+                    { id: 3, name: '宿舍小台灯（暖光）', price: 39, count: 1 },
+                    { id: 4, name: '加厚瑜伽垫', price: 58, count: 1 }
+                ]);
+
+                // 合计已经写好，不用改
+                const totalCount = computed(function () {
+                    let n = 0;
+                    for (let i = 0; i < orders.value.length; i++) {
+                        n = n + orders.value[i].count;
+                    }
+                    return n;
+                });
+                const totalPrice = computed(function () {
+                    let s = 0;
+                    for (let i = 0; i < orders.value.length; i++) {
+                        s = s + orders.value[i].price * orders.value[i].count;
+                    }
+                    return s.toFixed(2);
+                });
+
+                // 「再来一单」已经写好，不用改：往 orders 数组里新增一条订单
+                const nextId = ref(5);
+                function addOrder() {
+                    const names = ['折叠收纳箱', '二手吉他', '羽毛球拍套装', '护眼台灯'];
+                    const name = names[(nextId.value - 5) % names.length];
+                    orders.value.push({ id: nextId.value, name: name, price: 45, count: 1 });
+                    nextId.value = nextId.value + 1;
+                }
+
+                return {
+                    orders: orders,
+                    totalCount: totalCount,
+                    totalPrice: totalPrice,
+                    addOrder: addOrder
+                };
+            }
+        });
+        app.mount('#app');
+    </script>
+</body>
+</html>

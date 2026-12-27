@@ -3273,3 +3273,1336 @@ window.STUDY_SECTIONS['p3-2'] = {
         }
     ]
 };
+
+/* ==================== 项目一、项目二 · 技能学习 ====================
+ * 案例：淘学集市首页与商品列表（p1-1 ~ p2-3）
+ * 知识点严格限定在对应小节：插值、v-bind、v-on、v-for、v-if / v-show、v-model。
+ * 写法：组合式 API（setup + ref），常规 function，不用箭头函数、不用 reduce。
+ */
+
+/* 淘学集市演示页公共样式（与系统整体绿色系一致） */
+function shopStudyStyle() {
+    return [
+        '*{margin:0;padding:0;box-sizing:border-box}',
+        'body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:linear-gradient(135deg,#eaf7f2 0%,#f7fcfa 100%);display:flex;justify-content:center;padding:24px 12px;color:#3f4a4a}',
+        '#app{width:100%;max-width:380px;background:#fff;border-radius:14px;box-shadow:0 8px 24px rgba(63,120,110,.12);padding:20px 22px}',
+        'h1{font-size:18px;margin-bottom:4px}',
+        '.sub{font-size:12px;color:#93a8a3;margin-bottom:12px;line-height:1.6}',
+        '.board{display:flex;gap:10px;margin-top:6px}',
+        '.stat{flex:1;background:#F4FBF8;border:1px solid #E0F1EB;border-radius:10px;padding:12px 10px;text-align:center}',
+        '.stat .label{display:block;font-size:12px;color:#7c918c;margin-bottom:6px}',
+        '.stat .num{font-size:24px;font-weight:700;color:#3e8f83}',
+        '.stat .unit{font-size:12px;color:#93a8a3;margin-left:2px}',
+        '.card{margin-top:8px;background:#F7FCFA;border:1px solid #E4F4EF;border-radius:12px;padding:14px 16px}',
+        '.card h3{font-size:15px;color:#3e8f83;margin-bottom:8px}',
+        '.card .num{font-size:20px;font-weight:700;color:#3e8f83}',
+        '.card .num span{font-size:12px;font-weight:400;color:#93a8a3;margin-left:2px}',
+        '.badge{display:inline-block;margin-top:8px;padding:4px 12px;border-radius:999px;background:#E4F4EF;color:#2f8f6f;font-size:12.5px;font-weight:700}',
+        '.tip{margin-top:8px;font-size:13px;color:#5c6b68}',
+        '.banner{position:relative;height:120px;border-radius:12px;overflow:hidden;margin-top:8px;background:linear-gradient(135deg,#3e8f83,#6bbfa5)}',
+        '.banner img{display:block;width:100%;height:100%;object-fit:cover}',
+        '.banner-cap{position:absolute;left:14px;bottom:12px;color:#fff;font-size:15px;font-weight:700;letter-spacing:1px}',
+        '.dots{display:flex;justify-content:center;gap:8px;margin-top:10px}',
+        '.dots span{width:8px;height:8px;border-radius:50%;background:#D6E6E1;cursor:pointer;transition:.2s}',
+        '.dots span.active{width:20px;border-radius:4px;background:#3e8f83}',
+        '.pname{font-size:14px;font-weight:700;margin-bottom:6px}',
+        '.stock{font-size:13px;font-weight:700;margin:4px 0 8px}',
+        '.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}',
+        '.tabs button{flex:1;min-width:62px;padding:8px 0;border:none;border-radius:8px;background:#F2F7F5;color:#7c8798;font:inherit;font-size:13px;cursor:pointer;transition:.2s}',
+        '.tabs button.active{background:#3e8f83;color:#fff;font-weight:700}',
+        '.now{margin-top:12px;font-size:13px;color:#5c6b68}',
+        '.now b{color:#3e8f83}',
+        '.jump-tip{margin-top:8px;font-size:13px;color:#3e8f83;font-weight:700;min-height:20px}',
+        '.list{margin-top:6px}',
+        '.item{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px dashed #E6EFEC;font-size:13.5px}',
+        '.item:last-child{border-bottom:none}',
+        '.item .no{width:20px;height:20px;border-radius:50%;background:#E4F4EF;color:#3e8f83;font-size:11.5px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}',
+        '.item .name{flex:1}',
+        '.item .cat{font-size:11.5px;color:#93a8a3;background:#F2F7F5;padding:2px 7px;border-radius:999px}',
+        '.item .price{color:#e8574f;font-weight:700}',
+        '.tag{display:inline-block;margin-top:8px;padding:4px 12px;border-radius:999px;font-size:12.5px;font-weight:700}',
+        '.tag.ok{background:#E4F4EF;color:#2f8f6f}',
+        '.tag.warn{background:#FFF6E5;color:#d18b1f}',
+        '.tag.bad{background:#FDEEEC;color:#e8574f}',
+        '.soldout{display:inline-block;margin-top:10px;padding:8px 16px;border-radius:8px;background:#FDEEEC;color:#e8574f;font-size:13px;font-weight:700;vertical-align:middle}',
+        '.btn{margin-top:10px;margin-right:8px;padding:8px 14px;border:none;border-radius:8px;background:#3e8f83;color:#fff;font:inherit;font-size:13px;font-weight:700;cursor:pointer;vertical-align:middle}',
+        '.btn.ghost{background:#E4F4EF;color:#3e8f83}',
+        '.ops{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}',
+        '.ops .btn{margin:0}',
+        '.hint{margin-top:12px;font-size:12px;line-height:1.7;color:#3e8f83;background:#E4F4EF;border-radius:8px;padding:8px 10px}',
+        '.card input,.card select{display:block;width:100%;margin-bottom:8px;padding:9px 10px;border:1px solid #dbe3ef;border-radius:8px;font:inherit;font-size:13px;outline:none;background:#fff;box-sizing:border-box}',
+        '.echo{margin-top:4px;font-size:13px;color:#5c6b68}',
+        '.echo b{color:#3e8f83}',
+        '.empty{margin-top:12px;padding:14px;text-align:center;font-size:13px;color:#93a8a3;background:#F7FCFA;border:1px dashed #CDE6DF;border-radius:10px}'
+    ].join('\n');
+}
+
+/* 轮播占位图：内联 SVG 数据，不依赖外部图片 */
+function shopBannerImg() {
+    return 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg"><rect width="100%" height="100%" fill="%233e8f83"/></svg>';
+}
+
+/* 把演示片段拼成完整可运行页面 */
+function taoxuePage(title, body, script) {
+    return [
+        '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">',
+        '<title>' + title + '</title>',
+        '<style>' + shopStudyStyle() + '</style></head><body>',
+        '<div id="app">',
+        body,
+        '</div>',
+        '<script src="vue.global.js"><\/script>',
+        '<script>',
+        script,
+        '<\/script>',
+        '</body></html>'
+    ].join('\n');
+}
+
+/* 项目一 · 插值表达式（p1-1） */
+function buildP11Demo1() {
+    const body = [
+        '  <h1>🛒 淘学集市</h1>',
+        '  <p class="sub">首页在售看板 · 插值表达式</p>',
+        '  <div class="board">',
+        '    <div class="stat"><span class="label">在售商品</span><span class="num">{{ onSale }}</span><span class="unit">件</span></div>',
+        '    <div class="stat"><span class="label">商品分类</span><span class="num">{{ categories.length }}</span><span class="unit">个</span></div>',
+        '  </div>'
+    ].join('\n');
+    const script = [
+        'const { createApp, ref } = Vue;',
+        'createApp({',
+        '  setup() {',
+        '    const onSale = ref(128);',
+        `    const categories = ref(['数码', '图书', '文具', '零食', '美妆', '家居']);`,
+        '    return { onSale, categories };',
+        '  }',
+        '}).mount("#app");'
+    ].join('\n');
+    return taoxuePage('淘学集市 · 首页在售看板', body, script);
+}
+
+function buildP11Demo2() {
+    const body = [
+        '  <h1>🛒 淘学集市</h1>',
+        '  <p class="sub">首页在售卡片 · 表达式</p>',
+        '  <div class="card">',
+        '    <h3>今日在售</h3>',
+        '    <p class="num">{{ onSale }} <span>件</span></p>',
+        `    <p class="badge">{{ onSale >= 100 ? '热卖中' : '补货中' }}</p>`,
+        `    <p class="tip">{{ '共 ' + categories.length + ' 个分类' }}</p>`,
+        '  </div>'
+    ].join('\n');
+    const script = [
+        'const { createApp, ref } = Vue;',
+        'createApp({',
+        '  setup() {',
+        '    const onSale = ref(128);',
+        `    const categories = ref(['数码', '图书', '文具', '零食', '美妆', '家居']);`,
+        '    return { onSale, categories };',
+        '  }',
+        '}).mount("#app");'
+    ].join('\n');
+    return taoxuePage('淘学集市 · 在售卡片', body, script);
+}
+
+/* 项目一 · v-bind（p1-2） */
+function buildP12Demo1(stepIdx) {
+    const fixed = stepIdx >= 2;
+    const body = [
+        '  <h1>🛒 淘学集市</h1>',
+        '  <p class="sub">首页轮播与商品图 · v-bind 属性绑定</p>',
+        '  <div class="banner">',
+        fixed ? `    <a :href="banner.link">` : `    <a href="banner.link">`,
+        fixed ? `      <img :src="banner.img" :alt="banner.alt" />` : `      <img src="banner.img" alt="banner.alt" />`,
+        '    </a>',
+        `    <span class="banner-cap">{{ banner.alt }}</span>`,
+        '  </div>'
+    ].join('\n');
+    const script = [
+        'const { createApp, ref } = Vue;',
+        'createApp({',
+        '  setup() {',
+        '    const banner = ref({',
+        `      img: '${shopBannerImg()}',`,
+        `      alt: '淘学集市 · 开学季轮播图',`,
+        `      link: '#sale'`,
+        '    });',
+        '    return { banner };',
+        '  }',
+        '}).mount("#app");'
+    ].join('\n');
+    return taoxuePage('淘学集市 · 首页轮播', body, script);
+}
+
+function buildP12Demo2() {
+    const body = [
+        '  <h1>🛒 淘学集市</h1>',
+        '  <p class="sub">首页轮播 · class 与 style 动态绑定</p>',
+        `  <div class="banner"><span class="banner-cap">{{ banners[current] }}</span></div>`,
+        '  <div class="card">',
+        '    <p class="pname">限量帆布包</p>',
+        '    <div class="dots">',
+        `      <span v-for="(b, i) in banners" :key="i" :class="{ active: current === i }" @click="current = i"></span>`,
+        '    </div>',
+        `    <p class="stock" :style="{ color: stock > 0 ? '#2f8f6f' : '#e8574f' }">库存：{{ stock }} 件</p>`,
+        `    <button class="btn" @click="stock = stock > 0 ? 0 : 6">切换库存</button>`,
+        '  </div>'
+    ].join('\n');
+    const script = [
+        'const { createApp, ref } = Vue;',
+        'createApp({',
+        '  setup() {',
+        `    const banners = ref(['开学季', '文具节', '零食周']);`,
+        '    const current = ref(0);',
+        '    const stock = ref(6);',
+        '    return { banners, current, stock };',
+        '  }',
+        '}).mount("#app");'
+    ].join('\n');
+    return taoxuePage('淘学集市 · 动态样式', body, script);
+}
+
+/* 项目一 · v-on（p1-3） */
+function buildP13Demo1() {
+    const body = [
+        '  <h1>🛒 淘学集市</h1>',
+        '  <p class="sub">首页分类跳转 · @click 绑定事件</p>',
+        '  <div class="tabs">',
+        `    <button :class="{ active: current === '全部' }" @click="current = '全部'">全部</button>`,
+        `    <button :class="{ active: current === '数码' }" @click="current = '数码'">数码</button>`,
+        `    <button :class="{ active: current === '图书' }" @click="current = '图书'">图书</button>`,
+        `    <button :class="{ active: current === '文具' }" @click="current = '文具'">文具</button>`,
+        '  </div>',
+        `  <p class="now">当前频道：<b>{{ current }}</b></p>`
+    ].join('\n');
+    const script = [
+        'const { createApp, ref } = Vue;',
+        'createApp({',
+        '  setup() {',
+        `    const current = ref('全部');`,
+        '    return { current };',
+        '  }',
+        '}).mount("#app");'
+    ].join('\n');
+    return taoxuePage('淘学集市 · 分类跳转', body, script);
+}
+
+function buildP13Demo2() {
+    const body = [
+        '  <h1>🛒 淘学集市</h1>',
+        '  <p class="sub">首页分类跳转 · 事件处理函数与传参</p>',
+        '  <div class="tabs">',
+        `    <button v-for="cat in categories" :key="cat.name" :class="{ active: current === cat.name }" @click="select(cat.name)">{{ cat.name }}</button>`,
+        '  </div>',
+        `  <p class="now">当前频道：<b>{{ current }}</b></p>`,
+        `  <p class="jump-tip">{{ jumpTip }}</p>`
+    ].join('\n');
+    const script = [
+        'const { createApp, ref } = Vue;',
+        'createApp({',
+        '  setup() {',
+        '    const categories = ref([',
+        `      { name: '数码' },`,
+        `      { name: '图书' },`,
+        `      { name: '文具' },`,
+        `      { name: '零食' }`,
+        '    ]);',
+        `    const current = ref('数码');`,
+        `    const jumpTip = ref('');`,
+        '    function select(name) {',
+        '      current.value = name;',
+        `      jumpTip.value = '正在前往：' + name + ' 频道';`,
+        '    }',
+        '    return { categories, current, jumpTip, select };',
+        '  }',
+        '}).mount("#app");'
+    ].join('\n');
+    return taoxuePage('淘学集市 · 分类跳转', body, script);
+}
+
+/* ---------- p1-1 插值表达式 · 淘学集市首页在售看板 ---------- */
+window.STUDY_SECTIONS['p1-1'] = {
+    skills: [
+        {
+            id: 'p11-basic',
+            name: '插值表达式基本写法 · 在售看板',
+            desc: 'ref 造数据，{{ }} 显示到页面，return 交给模板',
+            level: '重点',
+            script: {
+                fileTitle: 'index.html',
+                highlights: ['插值表达式', '{{ onSale }}', '{{ categories.length }}', '{{ }}', 'onSale', 'categories', 'ref', 'return'],
+                welcome: '导学里你已经看到：数字和分类写死在 HTML 里，数据一变就得回来改页面。这一节开始，让数据自己「流」到页面上。第一个要学的就是 **插值表达式**：一对双大括号，把 setup 里造的数据显示出来。跟着我一句一句敲，看一句点一次「下一步」。',
+                skeleton: {
+                    htmlTop: [
+                        '<div id="app">',
+                        '  <h1>🛒 淘学集市</h1>',
+                        '  <p class="sub">首页在售看板 · 插值表达式</p>',
+                        '  <div class="board">'
+                    ],
+                    htmlBottom: '  </div>\n</div>',
+                    jsTop: [
+                        '<script src="vue.global.js"></script>',
+                        '<script>',
+                        'const { createApp, ref } = Vue;',
+                        'createApp({',
+                        '  setup() {'
+                    ],
+                    jsBottom: '  }\n}).mount("#app");\n</script>'
+                },
+                buildDemo: function () { return buildP11Demo1(); },
+                steps: [
+                    /* ---------- 第1步 · 模板里的插值位 ---------- */
+                    {
+                        title: '模板里先摆两个插值位',
+                        intro: '先不管数据从哪来，在模板里把要显示的两个位置摆好：在售数量、分类数量。',
+                        lines: [
+                            { region: 'tags', lang: 'html', code: `    <div class="stat"><span class="label">在售商品</span><span class="num">{{ onSale }}</span><span class="unit">件</span></div>`, cls: 'i1', say: `第一张卡片显示在售商品数量。重点看这对双大括号：{{ onSale }} 就是插值表达式——双大括号里写一个表达式，Vue 会把算出来的结果放到页面上。这里先写名字 onSale，数据等会儿再造。` },
+                            { region: 'tags', lang: 'html', code: `    <div class="stat"><span class="label">商品分类</span><span class="num">{{ categories.length }}</span><span class="unit">个</span></div>`, cls: 'i1', say: '第二张卡片显示分类数量。双大括号里不只能写一个名字，还能写表达式：categories.length 就是取 categories 这个数组的长度，页面上会直接显示算出来的数字。' }
+                        ],
+                        recap: ['{{ }} 是插值表达式，把结果直接显示到页面', '双大括号里可以写名字，也可以写表达式', 'categories.length 取数组长度'],
+                        outro: '模板里已经写好了 onSale 和 categories 两个名字，可它们现在还不存在。数据没造出来，模板就取不到值。下一步进 setup 把数据造出来。'
+                    },
+                    /* ---------- 第2步 · setup 造数据 ---------- */
+                    {
+                        title: 'setup 里用 ref 造数据',
+                        intro: '在 setup 里造两样数据：在售数量 onSale、分类数组 categories。',
+                        lines: [
+                            { region: 'js', code: '    const onSale = ref(128);', cls: 'i2', ann: '用 ref 把数据包起来，初值是 128', say: '在售商品数量：用 ref 包起来，初值 128。**ref** 是 Vue 用来存响应式数据的工具，先记住：数据用 ref 造。' },
+                            { region: 'js', code: `    const categories = ref(['数码', '图书', '文具', '零食', '美妆', '家居']);`, cls: 'i2', say: '分类也用一个 ref 存，里面是一个数组，一共 6 项。模板里写 categories.length，算的就是这个数组的长度。' }
+                        ],
+                        recap: ['数据写在 setup 里，用 ref 包起来', 'onSale 存数量：128', 'categories 存数组：6 个分类'],
+                        outro: '两个数据造好了，但它们还关在 setup 里，外面看不见。最后一步把名字交出去。'
+                    },
+                    /* ---------- 第3步 · return 给模板 ---------- */
+                    {
+                        title: 'return 出去，模板才看得见',
+                        intro: 'setup 里造的东西，要通过 return 交出去，模板里的插值才拿得到。',
+                        lines: [
+                            { region: 'js', code: '    return { onSale, categories };', cls: 'i2', ann: '把模板要用到的名字都 return 出去', say: '**return** 把 onSale 和 categories 交出去，写法是对象简写：return { onSale, categories }。这一步千万别漏——setup 里的变量不会自动给模板，没 return，模板里写的 {{ onSale }} 就拿不到值。' }
+                        ],
+                        recap: ['setup 里造好的数据要 return 模板才用得上', 'return 用对象简写：{ onSale, categories }', '模板里只写名字，不写 .value'],
+                        outro: '点「运行看看」：在售商品显示 128，商品分类显示 6——两个数字都是从数据算出来的，不是写死在 HTML 里的。'
+                    }
+                ]
+            }
+        },
+        {
+            id: 'p11-expression',
+            name: '表达式与常见错误 · 在售卡片',
+            desc: '三元、拼接都能写；if / for / 赋值不能写在双大括号里',
+            level: '进阶',
+            script: {
+                fileTitle: 'index.html',
+                highlights: ['表达式', '三元表达式', '三元', 'if', 'for', '赋值', '字符串拼接', 'onSale', 'categories', '热卖中', '补货中', 'return'],
+                welcome: '上一节把 onSale 和 categories 显示出来了，但双大括号里只放了一个名字。这一节往里面放「会算的东西」：判断在售状态、拼分类文案。同时认清一条红线：双大括号里只能写**表达式**，不能写 if、for、赋值这些语句。',
+                skeleton: {
+                    htmlTop: [
+                        '<div id="app">',
+                        '  <h1>🛒 淘学集市</h1>',
+                        '  <p class="sub">首页在售卡片 · 表达式</p>',
+                        '  <div class="card">',
+                        '    <h3>今日在售</h3>',
+                        '    <p class="num">{{ onSale }} <span>件</span></p>'
+                    ],
+                    htmlBottom: '  </div>\n</div>',
+                    jsTop: [
+                        '<script src="vue.global.js"></script>',
+                        '<script>',
+                        'const { createApp, ref } = Vue;',
+                        'createApp({',
+                        '  setup() {'
+                    ],
+                    jsBottom: '  }\n}).mount("#app");\n</script>'
+                },
+                buildDemo: function () { return buildP11Demo2(); },
+                steps: [
+                    /* ---------- 第1步 · 数据 ---------- */
+                    {
+                        title: 'setup 里把数据备齐',
+                        intro: '在售数量和分类数组还是那两样，用 ref 造出来再 return。',
+                        lines: [
+                            { region: 'js', code: '    const onSale = ref(128);', cls: 'i2', say: '在售数量 128，用 ref 存。' },
+                            { region: 'js', code: `    const categories = ref(['数码', '图书', '文具', '零食', '美妆', '家居']);`, cls: 'i2', say: '分类数组 6 项，同样用 ref 存。' },
+                            { region: 'js', code: '    return { onSale, categories };', cls: 'i2', say: '两个都 return 出去，模板里的表达式才算得出结果。' }
+                        ],
+                        recap: ['onSale 存数量：128', 'categories 存 6 个分类', '两个都 return 出去'],
+                        outro: '数据就位。下一步回到模板，用三元表达式让状态跟着数量自动变。'
+                    },
+                    /* ---------- 第2步 · 三元表达式 ---------- */
+                    {
+                        title: '三元表达式：一行写出状态',
+                        intro: '在售数量 >= 100 显示「热卖中」，否则显示「补货中」。用三元表达式写进插值里。',
+                        lines: [
+                            { region: 'tags', lang: 'html', code: `    <p class="badge">{{ onSale >= 100 ? '热卖中' : '补货中' }}</p>`, cls: 'i1', ann: '三元表达式：条件 ? 成立的值 : 不成立的值', say: `状态不是固定写死的：128 的时候显示「热卖中」，不到 100 要显示「补货中」。用三元表达式：条件 ? 成立时的值 : 不成立时的值。onSale >= 100 成立，页面就显示热卖中。整段写在双大括号里，是一个表达式。千万别写成 "{{ if (onSale >= 100) { '热卖中' } }}"——if 是语句，不是表达式，插值里不能写。` }
+                        ],
+                        recap: ['三元表达式：条件 ? 值1 : 值2', '双大括号里放表达式，结果直接显示', 'if、for、赋值是语句，不能写进插值'],
+                        outro: '状态会自己判断了。再往下一行看：文字也能在插值里拼出来。'
+                    },
+                    /* ---------- 第3步 · 字符串拼接 ---------- */
+                    {
+                        title: '字符串拼接：拼出分类文案',
+                        intro: '把固定文字和分类数量拼成一句「共 6 个分类」。',
+                        lines: [
+                            { region: 'tags', lang: 'html', code: `    <p class="tip">{{ '共 ' + categories.length + ' 个分类' }}</p>`, cls: 'i1', ann: '字符串拼接也是表达式，可以写进双大括号', say: `想显示「共 6 个分类」，就用 + 把文字和数字拼起来：'共 ' + categories.length + ' 个分类'。这是一个能算出结果的表达式。像 onSale = 200 这种赋值也不行——赋值是改数据，不是算结果；要改数据请交给事件。运算、比较、三元、取属性、拼接都算表达式，记住这条线就行。` }
+                        ],
+                        recap: ['字符串拼接是表达式', '运算、比较、三元、取属性、拼接都可以写', '赋值、if、for 不能写进插值'],
+                        outro: '点「运行看看」：卡片上显示 128 件、热卖中、共 6 个分类。把 onSale 改成 80 再跑，状态会自动变成补货中——判断写在模板的表达式里，数据一变结果跟着变。'
+                    }
+                ]
+            }
+        }
+    ]
+};
+
+/* ---------- p1-2 v-bind · 首页轮播与商品图 ---------- */
+window.STUDY_SECTIONS['p1-2'] = {
+    skills: [
+        {
+            id: 'p12-attr',
+            name: 'v-bind 属性绑定 · 首页轮播图',
+            desc: 'src / alt / href 绑到数据上，冒号不能丢',
+            level: '重点',
+            script: {
+                fileTitle: 'index.html',
+                highlights: ['v-bind', 'v-bind:src', ':src', ':alt', ':href', 'banner', '普通字符串', '冒号', '属性绑定'],
+                welcome: '导学里图片地址、链接地址写死在标签上，换个活动就得回来改 HTML。这一节用 **v-bind** 把标签的属性和数据接起来：属性值不再写死，而是从 setup 里的 banner 对象取。关键就差一个冒号，我们边写边看它丢了的后果。',
+                skeleton: {
+                    htmlTop: [
+                        '<div id="app">',
+                        '  <h1>🛒 淘学集市</h1>',
+                        '  <p class="sub">首页轮播与商品图 · v-bind 属性绑定</p>',
+                        '  <div class="banner">'
+                    ],
+                    htmlBottom: '  </div>\n</div>',
+                    jsTop: [
+                        '<script src="vue.global.js"></script>',
+                        '<script>',
+                        'const { createApp, ref } = Vue;',
+                        'createApp({',
+                        '  setup() {'
+                    ],
+                    jsBottom: '  }\n}).mount("#app");\n</script>'
+                },
+                buildDemo: function (stepIdx) { return buildP12Demo1(stepIdx); },
+                runAfterStep: 1,
+                steps: [
+                    /* ---------- 第1步 · banner 对象 ---------- */
+                    {
+                        title: 'setup 里准备 banner 对象',
+                        intro: '轮播图有三项信息：图片地址、图片说明、跳转链接。用一个对象装起来，再用 ref 包住。',
+                        lines: [
+                            { region: 'js', code: '    const banner = ref({', cls: 'i2', say: '轮播图的信息不止一个：图片地址、图片说明、跳转链接。用一个对象装起来，外面再用 ref 包住。' },
+                            { region: 'js', code: "      img: '" + shopBannerImg() + "',", cls: 'i3', ann: 'img 存图片地址（这里用内联 SVG 数据当占位图）', say: 'img 存图片地址。这里用一段内联的 SVG 数据充当占位图，换成真实项目的图片路径也是同样的写法。重点不是这个值长什么样，而是它住在 banner 里。' },
+                            { region: 'js', code: `      alt: '淘学集市 · 开学季轮播图',`, cls: 'i3', say: 'alt 是图片的说明文字：图片没加载出来或读屏时，会显示这句话。' },
+                            { region: 'js', code: `      link: '#sale'`, cls: 'i3', say: 'link 是点击轮播图要跳的地址，这里先用页面锚点 #sale。' },
+                            { region: 'js', code: '    });', cls: 'i2', say: '' },
+                            { region: 'js', code: '    return { banner };', cls: 'i2', say: 'banner 要 return 出去，模板里的绑定才拿得到它。' }
+                        ],
+                        recap: ['一个对象装三项轮播信息', 'img / alt / link 都放在 banner 里', 'banner 也要 return'],
+                        outro: '数据准备好了。下一步先按普通 HTML 的写法把属性写死——然后运行看看哪里不对。'
+                    },
+                    /* ---------- 第2步 · 先踩坑 ---------- */
+                    {
+                        title: '先写普通属性：冒号没加',
+                        intro: '先不加冒号，按普通 HTML 写属性。',
+                        lines: [
+                            { id: 'p12-a', region: 'tags', lang: 'html', code: `    <a href="banner.link">`, cls: 'i1', ann: '没有冒号：banner.link 被当成普通字符串', say: '先按普通 HTML 的写法写：href="banner.link"。注意这里没有冒号——Vue 会把引号里的 banner.link 当成普通字符串，不会去 setup 里取值。' },
+                            { id: 'p12-img', region: 'tags', lang: 'html', code: `      <img src="banner.img" alt="banner.alt" />`, cls: 'i2', ann: 'src、alt 也没加冒号：拿到的是字面量字符串', say: 'img 的 src 和 alt 同样没有冒号，浏览器拿到的是字面上的 banner.img 和 banner.alt 两个字符串，图片路径并不存在，自然裂开。' },
+                            { region: 'tags', lang: 'html', code: `    </a>`, cls: 'i1', say: '' },
+                            { region: 'tags', lang: 'html', code: `    <span class="banner-cap">{{ banner.alt }}</span>`, cls: 'i1', say: '下面这行标题用插值，它没问题——因为它走的是双大括号，不是属性绑定。正好对比一下：标签里的文字用插值，属性值要靠 v-bind。' }
+                        ],
+                        recap: ['属性不加冒号 = 写死一个普通字符串', 'banner.link、banner.img 会被原样当成文字', '文字用插值，属性用 v-bind'],
+                        outro: '现在点「运行看看」：图片是裂的，链接也是错的。怎么修？给属性名前面加个冒号。'
+                    },
+                    /* ---------- 第3步 · 加冒号修正 ---------- */
+                    {
+                        title: '加冒号：v-bind 的简写',
+                        intro: '回到刚才那两行，在属性名前面加冒号。',
+                        lines: [
+                            { revise: 'p12-a', code: `    <a :href="banner.link">`, ann: ':href 是 v-bind:href 的简写，引号里变成表达式', say: '回到链接那一行，在 href 前面加冒号：:href="banner.link"。冒号就是 **v-bind** 的简写，完整写法是 v-bind:href="banner.link"，两者完全一样，平时都写简写。加了冒号，引号里的 banner.link 就变成表达式，会去 setup 里取链接。' },
+                            { revise: 'p12-img', code: `      <img :src="banner.img" :alt="banner.alt" />`, ann: 'src、alt 前面都加冒号', say: 'img 的 src 和 alt 也一样，各自前面加冒号：:src="banner.img"、:alt="banner.alt"。加完再运行，图片就出来了。记住：**冒号是属性绑定，不加冒号是普通字符串**。' }
+                        ],
+                        recap: [':属性名 是 v-bind:属性名的简写', ':src / :alt / :href 的值是表达式', '不加冒号就只是普通字符串'],
+                        outro: '再试一下：把 setup 里的 link 改成别的锚点，模板一行不用动，点链接就去新地址了——属性跟着数据走，这就是 v-bind。'
+                    }
+                ]
+            }
+        },
+        {
+            id: 'p12-class-style',
+            name: 'class 与 style 动态绑定 · 指示点与库存颜色',
+            desc: ':class 对象写法切换 active，:style 跟着库存变色',
+            level: '重点',
+            script: {
+                fileTitle: 'index.html',
+                highlights: [':class', ':style', 'active', 'current', 'stock', '对象写法', '三元表达式', 'v-for', '指示点', 'return'],
+                welcome: '图片和链接已经能跟着数据走了。这一节让样式也动起来：当前是第几张轮播，对应的指示点就高亮；库存大于 0 显示绿色，售罄变红色。用的还是 v-bind，只是这次绑的是 class 和 style。',
+                skeleton: {
+                    htmlTop: [
+                        '<div id="app">',
+                        '  <h1>🛒 淘学集市</h1>',
+                        '  <p class="sub">首页轮播 · class 与 style 动态绑定</p>',
+                        `  <div class="banner"><span class="banner-cap">{{ banners[current] }}</span></div>`,
+                        '  <div class="card">',
+                        '    <p class="pname">限量帆布包</p>'
+                    ],
+                    htmlBottom: '  </div>\n</div>',
+                    jsTop: [
+                        '<script src="vue.global.js"></script>',
+                        '<script>',
+                        'const { createApp, ref } = Vue;',
+                        'createApp({',
+                        '  setup() {'
+                    ],
+                    jsBottom: '  }\n}).mount("#app");\n</script>'
+                },
+                buildDemo: function () { return buildP12Demo2(); },
+                steps: [
+                    /* ---------- 第1步 · 数据 ---------- */
+                    {
+                        title: 'setup 里准备轮播和库存数据',
+                        intro: '三张轮播标题、当前是第几张、库存数量，都用 ref 准备好。',
+                        lines: [
+                            { region: 'js', code: `    const banners = ref(['开学季', '文具节', '零食周']);`, cls: 'i2', say: '三张轮播用一个数组装标题。current 指向哪一项，页面就显示哪一张的标题。' },
+                            { region: 'js', code: '    const current = ref(0);', cls: 'i2', say: 'current 记住当前第几张，从 0 开始，对应第一张「开学季」。' },
+                            { region: 'js', code: '    const stock = ref(6);', cls: 'i2', say: 'stock 是库存，先给 6，表示有货；等会儿切到 0 看颜色变化。' },
+                            { region: 'js', code: '    return { banners, current, stock };', cls: 'i2', say: '三个都 return 出去，模板里的 v-for、:class、:style 都靠它们。' }
+                        ],
+                        recap: ['banners 存轮播标题，current 记住当前第几张', 'stock 存库存：6 有货，0 售罄', '三个数据都要 return'],
+                        outro: '数据准备好了。下一步用 :class 把当前指示点点亮。'
+                    },
+                    /* ---------- 第2步 · :class ---------- */
+                    {
+                        title: ':class 对象写法：点亮当前指示点',
+                        intro: '三个指示点按 banners 生成，当前是第几张，第几个点就带上 active 类。',
+                        lines: [
+                            { region: 'tags', lang: 'html', code: `    <div class="dots">`, cls: 'i1', say: '指示点放在一个 .dots 容器里，方便横向排开。' },
+                            { region: 'tags', lang: 'html', code: `      <span v-for="(b, i) in banners" :key="i" :class="{ active: current === i }" @click="current = i"></span>`, cls: 'i2', ann: ':class 接对象：键 active 是类名，值 current === i 是条件', say: '这里先用 v-for 把三个指示点列出来（下一章会细讲），i 是下标。核心看 :class：后面接一个对象，键 active 是类名，值 current === i 是条件。条件成立，这个 span 就带上 active 类；不成立就不带。点一下执行 @click，把 current 改成对应的 i，高亮就跳过去了（@click 下一节会专门讲，这里先照着用）。:key 是列表项的身份，下一章也会讲，先照着写。' },
+                            { region: 'tags', lang: 'html', code: `    </div>`, cls: 'i1', say: '' }
+                        ],
+                        recap: [':class 对象写法：键是类名，值是条件', '条件成立加类，不成立不加', '点指示点改 current，高亮自动跟着换'],
+                        outro: '指示点能跟着 current 亮了。下一步给商品库存文字绑动态 style，让颜色随库存变。'
+                    },
+                    /* ---------- 第3步 · :style ---------- */
+                    {
+                        title: ':style 动态绑定：库存颜色跟着变',
+                        intro: '库存大于 0 用绿色，等于 0 用红色；再放一个按钮切换库存。',
+                        lines: [
+                            { region: 'tags', lang: 'html', code: `    <p class="stock" :style="{ color: stock > 0 ? '#2f8f6f' : '#e8574f' }">库存：{{ stock }} 件</p>`, cls: 'i1', ann: ':style 也是对象写法，color 的值是一个三元表达式', say: 'v-bind 绑 style 也是一样的对象写法：这里绑的是 color，值是一个三元表达式——stock 大于 0 用绿色 #2f8f6f，否则用红色 #e8574f。stock 从 6 变成 0，颜色自动从绿变红，不用手动改样式。' },
+                            { region: 'tags', lang: 'html', code: `    <button class="btn" @click="stock = stock > 0 ? 0 : 6">切换库存</button>`, cls: 'i1', say: '加个按钮切换库存：大于 0 就置 0，等于 0 就补回 6。点一下，看库存文字的颜色变不变。' }
+                        ],
+                        recap: [':style 对象写法：{ color: 条件 ? 颜色1 : 颜色2 }', 'style 的值可以是三元表达式', '数据变，绑定的样式自动更新'],
+                        outro: '点「运行看看」：点指示点，高亮会跳；点「切换库存」，库存文字在绿色和红色之间切换。class 和 style 都是属性，绑法和上一节的 src、href 一样，都是冒号加表达式。'
+                    }
+                ]
+            }
+        }
+    ]
+};
+
+/* ---------- p1-3 v-on · 首页分类跳转 ---------- */
+window.STUDY_SECTIONS['p1-3'] = {
+    skills: [
+        {
+            id: 'p13-click',
+            name: '@click 绑定事件 · 分类按钮高亮',
+            desc: 'v-on:click 的简写；行内语句直接改 current',
+            level: '重点',
+            script: {
+                fileTitle: 'index.html',
+                highlights: ['@click', 'v-on:click', 'v-on', '行内语句', 'current', 'active', '高亮', '事件绑定'],
+                welcome: '导学里点分类按钮，页面上的内容跟着换。这一节开始学事件绑定：**v-on** 用来监听用户在页面上的动作，比如点击。它有个更好写的简写 @click。我们先从最简单的行内语句开始：点击按钮，直接把 current 改成对应的分类。',
+                skeleton: {
+                    htmlTop: [
+                        '<div id="app">',
+                        '  <h1>🛒 淘学集市</h1>',
+                        '  <p class="sub">首页分类跳转 · @click 绑定事件</p>',
+                        '  <div class="tabs">'
+                    ],
+                    htmlBottom: '</div>',
+                    jsTop: [
+                        '<script src="vue.global.js"></script>',
+                        '<script>',
+                        'const { createApp, ref } = Vue;',
+                        'createApp({',
+                        '  setup() {'
+                    ],
+                    jsBottom: '  }\n}).mount("#app");\n</script>'
+                },
+                buildDemo: function () { return buildP13Demo1(); },
+                steps: [
+                    /* ---------- 第1步 · 数据 ---------- */
+                    {
+                        title: 'setup 里记住当前分类',
+                        intro: '先造一个 current，记住用户点的是哪个分类。',
+                        lines: [
+                            { region: 'js', code: `    const current = ref('全部');`, cls: 'i2', say: 'current 记住当前选中的分类，初值「全部」，表示一开始显示全部分类。' },
+                            { region: 'js', code: '    return { current };', cls: 'i2', say: 'return 出去，按钮的高亮和下面的「当前频道」才拿得到它。' }
+                        ],
+                        recap: ['current 存当前选中的分类', '初值「全部」', 'current 要 return'],
+                        outro: '数据有了。下一步给每个分类按钮绑点击事件。'
+                    },
+                    /* ---------- 第2步 · @click 行内语句 ---------- */
+                    {
+                        title: '按钮绑定 @click：行内语句',
+                        intro: '四个分类按钮，各自在 @click 里直接写一句赋值，点击就改 current。',
+                        lines: [
+                            { region: 'tags', lang: 'html', code: `    <button :class="{ active: current === '全部' }" @click="current = '全部'">全部</button>`, cls: 'i1', ann: '@click 是 v-on:click 的简写，引号里写行内语句', say: `看第一个按钮：前面 :class 是上一节学的动态 class——current 等于「全部」时加上 active 类，按钮就高亮。后面 @click 是今天的主角：@click 是 v-on:click 的简写，完整写法是 v-on:click="current = '全部'"。引号里直接写一句赋值语句，点击时执行——这叫行内语句。点它，current 变成「全部」，这个按钮就亮起来；其他按钮的 :class 条件不成立，自动熄灭。` },
+                            { region: 'tags', lang: 'html', code: `    <button :class="{ active: current === '数码' }" @click="current = '数码'">数码</button>`, cls: 'i1', say: `数码按钮同理：点击时执行 current = '数码'，高亮就切到数码。` },
+                            { region: 'tags', lang: 'html', code: `    <button :class="{ active: current === '图书' }" @click="current = '图书'">图书</button>`, cls: 'i1', say: `图书：点击时执行 current = '图书'。` },
+                            { region: 'tags', lang: 'html', code: `    <button :class="{ active: current === '文具' }" @click="current = '文具'">文具</button>`, cls: 'i1', say: `文具：点击时执行 current = '文具'。` }
+                        ],
+                        recap: ['@click 是 v-on:click 的简写', '引号里写行内语句，点击就执行', ':class 根据 current 自动高亮当前分类'],
+                        outro: '按钮都会响应点击了。最后加一行显示当前频道，把效果看全。'
+                    },
+                    /* ---------- 第3步 · 看效果 ---------- */
+                    {
+                        title: '加一行当前频道，看点击效果',
+                        intro: '把按钮区收个尾，下面用插值显示 current。',
+                        lines: [
+                            { region: 'tags', lang: 'html', code: '  </div>', say: '' },
+                            { region: 'tags', lang: 'html', code: `  <!-- @click 是 v-on:click 的简写：写法不同，效果一样 -->`, say: '这句话记在代码里：v-on:click 和 @click 完全等价，@ 就是为了少打字。' },
+                            { region: 'tags', lang: 'html', code: `  <p class="now">当前频道：<b>{{ current }}</b></p>`, say: '把 current 用插值显示出来。现在点哪个按钮，哪个变绿，下面「当前频道」也跟着变成对应分类——改一处数据 current，:class 和插值两处同时更新。' }
+                        ],
+                        recap: ['v-on:click 监听点击，@click 是它的简写', '行内语句适合只做一件小事', '数据一变，class 和插值一起更新'],
+                        outro: '点「运行看看」：点「数码」，数码按钮变绿、下面显示数码；再点「图书」，又跟着换。下一节把行内赋值换成事件处理函数，还能传参数、做多件事。'
+                    }
+                ]
+            }
+        },
+        {
+            id: 'p13-handler',
+            name: '事件处理函数与传参 · 分类跳转提示',
+            desc: '函数写在 setup 并 return；@click="select(cat.name)" 带括号传参',
+            level: '难点',
+            script: {
+                fileTitle: 'index.html',
+                highlights: ['select', 'function', 'select(cat.name)', 'cat.name', 'jumpTip', 'current', 'categories', '带括号', '不带括号', '传参', 'return'],
+                welcome: '上一节点一个按钮只改一个 current，用的是行内语句。可实际业务里点一下往往要做好几件事：记住分类、更新提示、以后还要跳转。这时候就该把逻辑写成一个函数。这一节写一个 select(name) 函数，再在 @click 里调用它、把分类名传进去。还要分清带括号和不带括号的区别。',
+                skeleton: {
+                    htmlTop: [
+                        '<div id="app">',
+                        '  <h1>🛒 淘学集市</h1>',
+                        '  <p class="sub">首页分类跳转 · 事件处理函数与传参</p>',
+                        '  <div class="tabs">'
+                    ],
+                    htmlBottom: '</div>',
+                    jsTop: [
+                        '<script src="vue.global.js"></script>',
+                        '<script>',
+                        'const { createApp, ref } = Vue;',
+                        'createApp({',
+                        '  setup() {'
+                    ],
+                    jsBottom: '  }\n}).mount("#app");\n</script>'
+                },
+                buildDemo: function () { return buildP13Demo2(); },
+                steps: [
+                    /* ---------- 第1步 · 数据 ---------- */
+                    {
+                        title: 'setup 里准备分类数组和两个数据',
+                        intro: '分类写成数组，每项有 name；current 记住当前频道，jumpTip 存跳转提示。',
+                        lines: [
+                            { region: 'js', code: '    const categories = ref([', cls: 'i2', say: '把四个分类写成数组，每个分类是一个对象，名字放在 name 里。后面按钮的 v-for 就是按这个数组生成的。' },
+                            { region: 'js', code: `      { name: '数码' },`, cls: 'i3', say: '' },
+                            { region: 'js', code: `      { name: '图书' },`, cls: 'i3', say: '' },
+                            { region: 'js', code: `      { name: '文具' },`, cls: 'i3', say: '' },
+                            { region: 'js', code: `      { name: '零食' }`, cls: 'i3', say: '' },
+                            { region: 'js', code: '    ]);', cls: 'i2', say: '' },
+                            { region: 'js', code: `    const current = ref('数码');`, cls: 'i2', say: 'current 记住当前频道，先停在「数码」。' },
+                            { region: 'js', code: `    const jumpTip = ref('');`, cls: 'i2', say: 'jumpTip 存跳转提示，初始空字符串。' }
+                        ],
+                        recap: ['categories 是分类数组，每项有 name', 'current 记住当前频道', 'jumpTip 存跳转提示，初始为空'],
+                        outro: '数据齐了。下一步写点击时要执行的函数 select。'
+                    },
+                    /* ---------- 第2步 · 写处理函数 ---------- */
+                    {
+                        title: '写 select 函数：改分类 + 出提示',
+                        intro: '用 function 定义一个 select(name)，把「改分类」和「出提示」两件事都放进去。',
+                        lines: [
+                            { region: 'js', code: '    function select(name) {', cls: 'i2', ann: 'name 是点击时传进来的分类名', say: '用 function 定义一个事件处理函数 select，它接收一个参数 name——也就是被点击的那个分类名。' },
+                            { region: 'js', code: '      current.value = name;', cls: 'i3', say: '第一件事：把当前频道改成传进来的分类。current 是 ref，在 JS 里要写 .value。' },
+                            { region: 'js', code: `      jumpTip.value = '正在前往：' + name + ' 频道';`, cls: 'i3', say: '第二件事：拼一句跳转提示。「正在前往：」加 name 再加「频道」，name 是数码，拼出来就是「正在前往：数码 频道」。' },
+                            { region: 'js', code: '    }', cls: 'i2', say: '' }
+                        ],
+                        recap: ['事件处理函数写成 function select(name) { ... }', '参数 name 是模板里传进来的', 'ref 在 JS 里要用 .value 读写'],
+                        outro: '函数写好了，但还没交出去。下一步在模板里调用它，把它和按钮接上。'
+                    },
+                    /* ---------- 第3步 · 模板调用 + return ---------- */
+                    {
+                        title: '模板：@click 调用并传参',
+                        intro: '按钮用 @click="select(cat.name)" 调用函数、把分类名传进去；最后把 select 也 return 出去。',
+                        lines: [
+                            { region: 'tags', lang: 'html', code: `    <button v-for="cat in categories" :key="cat.name" :class="{ active: current === cat.name }" @click="select(cat.name)">{{ cat.name }}</button>`, cls: 'i1', ann: '带括号 = 点击时调用 select，并把 cat.name 作为参数传进去', say: '按钮用 v-for 按 categories 生成（v-for 下一章会细讲，这里先照着用）。重点看 @click="select(cat.name)"：select 后面带括号，意思是点击时调用 select 这个函数，并把当前这一项的 cat.name 当作参数传进去。' },
+                            { region: 'tags', lang: 'html', code: '  </div>', say: '' },
+                            { region: 'tags', lang: 'html', code: `  <p class="now">当前频道：<b>{{ current }}</b></p>`, say: '把 current 显示出来，点按钮就能看到当前频道切换。' },
+                            { region: 'tags', lang: 'html', code: `  <p class="jump-tip">{{ jumpTip }}</p>`, say: '把 jumpTip 也显示出来。点一个分类，这句提示就会出现或更新。' },
+                            { region: 'js', code: '    return { categories, current, jumpTip, select };', cls: 'i2', ann: '函数和普通数据一样，也要 return，模板才用得上', say: '函数也要 return，和普通数据一样写进对象里。没 return select，模板里的 @click 就找不到这个函数。' }
+                        ],
+                        recap: ['函数要 return，模板才能调用', '@click="select(cat.name)" 带括号调用并传参', '不带括号是直接把函数交给事件，拿不到指定的分类名'],
+                        outro: '重点区分两种写法：写成 @click="select" 不带括号，Vue 会在点击时调用 select，但传进去的是事件对象，name 不是你想要的分类名；写成 @click="select(cat.name)" 带括号，才会先算出 cat.name 再传进去。点「运行看看」：点「图书」，按钮高亮切过去，提示变成「正在前往：图书 频道」。'
+                    }
+                ]
+            }
+        }
+    ]
+};
+
+/* 项目二 · v-for（p2-1） */
+function buildP21Demo1() {
+    const body = [
+        '  <h1>🛒 淘学集市</h1>',
+        '  <p class="sub">商品列表 · v-for 基本写法</p>',
+        '  <div class="list">',
+        '    <div class="item" v-for="item in goods">',
+        '      <span class="name">{{ item.name }}</span>',
+        '      <span class="price">￥{{ item.price }}</span>',
+        '    </div>',
+        '  </div>'
+    ].join('\n');
+    const script = [
+        'const { createApp, ref } = Vue;',
+        'createApp({',
+        '  setup() {',
+        '    const goods = ref([',
+        `      { id: 1, name: '保温杯', price: 59 },`,
+        `      { id: 2, name: '帆布包', price: 39 },`,
+        `      { id: 3, name: '错题本', price: 12.5 }`,
+        '    ]);',
+        '    return { goods };',
+        '  }',
+        '}).mount("#app");'
+    ].join('\n');
+    return taoxuePage('淘学集市 · 商品列表', body, script);
+}
+
+function buildP21Demo2() {
+    const body = [
+        '  <h1>🛒 淘学集市</h1>',
+        '  <p class="sub">商品列表 · index、key 与列表更新</p>',
+        '  <div class="list">',
+        `    <div class="item" v-for="(item, index) in goods" :key="item.id">`,
+        '      <span class="no">{{ index + 1 }}</span>',
+        '      <span class="name">{{ item.name }}</span>',
+        '      <span class="price">￥{{ item.price }}</span>',
+        '    </div>',
+        '  </div>',
+        `  <button class="btn" @click="addGood">上架新商品</button>`
+    ].join('\n');
+    const script = [
+        'const { createApp, ref } = Vue;',
+        'createApp({',
+        '  setup() {',
+        '    const goods = ref([',
+        `      { id: 1, name: '保温杯', price: 59 },`,
+        `      { id: 2, name: '帆布包', price: 39 },`,
+        `      { id: 3, name: '错题本', price: 12.5 }`,
+        '    ]);',
+        '    function addGood() {',
+        '      const id = goods.value.length + 1;',
+        `      goods.value.push({ id: id, name: '新品上架', price: 29 });`,
+        '    }',
+        '    return { goods, addGood };',
+        '  }',
+        '}).mount("#app");'
+    ].join('\n');
+    return taoxuePage('淘学集市 · 商品列表', body, script);
+}
+
+/* 项目二 · v-if / v-else（p2-2） */
+function buildP22Demo1() {
+    const body = [
+        '  <h1>🛒 淘学集市</h1>',
+        '  <p class="sub">商品在售状态 · v-if / v-else</p>',
+        '  <div class="card">',
+        `    <p class="pname">限量帆布包</p>`,
+        `    <p class="stock">库存：{{ stock }} 件</p>`,
+        `    <button v-if="stock > 0" class="btn" @click="stock = stock - 1">在售 · 购买一件</button>`,
+        `    <span v-else class="soldout">已售罄</span>`,
+        `    <button class="btn ghost" @click="stock = 3">补货 3 件</button>`,
+        '  </div>'
+    ].join('\n');
+    const script = [
+        'const { createApp, ref } = Vue;',
+        'createApp({',
+        '  setup() {',
+        '    const stock = ref(0);',
+        '    return { stock };',
+        '  }',
+        '}).mount("#app");'
+    ].join('\n');
+    return taoxuePage('淘学集市 · 在售状态', body, script);
+}
+
+function buildP22Demo2() {
+    const body = [
+        '  <h1>🛒 淘学集市</h1>',
+        '  <p class="sub">商品在售状态 · v-else-if 与 v-show</p>',
+        '  <div class="card">',
+        `    <p class="pname">限量帆布包</p>`,
+        `    <p class="stock">库存：{{ stock }} 件</p>`,
+        `    <p v-if="stock > 10" class="tag ok">库存充足</p>`,
+        `    <p v-else-if="stock > 0" class="tag warn">仅剩少量</p>`,
+        `    <p v-else class="tag bad">已售罄</p>`,
+        `    <button v-show="stock > 0" class="btn" @click="stock = stock - 1">立即购买</button>`,
+        '    <div class="ops">',
+        `      <button class="btn ghost" @click="stock = 15">充足 15</button>`,
+        `      <button class="btn ghost" @click="stock = 5">少量 5</button>`,
+        `      <button class="btn ghost" @click="stock = 0">售罄 0</button>`,
+        '    </div>',
+        '  </div>',
+        `  <p class="hint">打开浏览器 F12 的 Elements：库存为 0 时，v-show 的「立即购买」按钮还在 DOM 里，只是多了 display: none；v-if 的状态标签则是真正在 DOM 里替换。</p>`
+    ].join('\n');
+    const script = [
+        'const { createApp, ref } = Vue;',
+        'createApp({',
+        '  setup() {',
+        '    const stock = ref(15);',
+        '    return { stock };',
+        '  }',
+        '}).mount("#app");'
+    ].join('\n');
+    return taoxuePage('淘学集市 · 在售状态', body, script);
+}
+
+/* 项目二 · v-model（p2-3） */
+function buildP23Demo1() {
+    const body = [
+        '  <h1>🛒 淘学集市</h1>',
+        '  <p class="sub">搜索与分类筛选 · v-model 双向绑定</p>',
+        '  <div class="card">',
+        '    <input v-model="keyword" placeholder="搜索商品名称" />',
+        `    <p class="echo">关键词：<b>{{ keyword }}</b></p>`,
+        '    <select v-model="category">',
+        `      <option value="全部">全部分类</option>`,
+        `      <option value="数码">数码</option>`,
+        `      <option value="图书">图书</option>`,
+        `      <option value="文具">文具</option>`,
+        '    </select>',
+        `    <p class="echo">分类：<b>{{ category }}</b></p>`,
+        '  </div>'
+    ].join('\n');
+    const script = [
+        'const { createApp, ref } = Vue;',
+        'createApp({',
+        '  setup() {',
+        `    const keyword = ref('');`,
+        `    const category = ref('全部');`,
+        '    return { keyword, category };',
+        '  }',
+        '}).mount("#app");'
+    ].join('\n');
+    return taoxuePage('淘学集市 · v-model', body, script);
+}
+
+function buildP23Demo2() {
+    const body = [
+        '  <h1>🛒 淘学集市</h1>',
+        '  <p class="sub">搜索与分类筛选 · 组合过滤</p>',
+        '  <div class="card">',
+        '    <input v-model="keyword" placeholder="搜索商品名称" />',
+        '    <select v-model="category">',
+        `      <option value="全部">全部分类</option>`,
+        `      <option value="数码">数码</option>`,
+        `      <option value="图书">图书</option>`,
+        `      <option value="文具">文具</option>`,
+        '    </select>',
+        '    <div class="list">',
+        `      <div class="item" v-for="item in filterGoods()" :key="item.id">`,
+        '        <span class="name">{{ item.name }}</span>',
+        `        <span class="cat">{{ item.category }}</span>`,
+        '        <span class="price">￥{{ item.price }}</span>',
+        '      </div>',
+        '    </div>',
+        `    <p v-if="filterGoods().length === 0" class="empty">没有找到符合条件的商品</p>`,
+        '  </div>'
+    ].join('\n');
+    const script = [
+        'const { createApp, ref } = Vue;',
+        'createApp({',
+        '  setup() {',
+        '    const goods = ref([',
+        `      { id: 1, name: '蓝牙耳机', category: '数码', price: 129 },`,
+        `      { id: 2, name: '机械键盘', category: '数码', price: 199 },`,
+        `      { id: 3, name: '错题本', category: '文具', price: 12.5 },`,
+        `      { id: 4, name: '中性笔', category: '文具', price: 3 },`,
+        `      { id: 5, name: 'Vue 入门书', category: '图书', price: 45 },`,
+        `      { id: 6, name: '帆布包', category: '文具', price: 39 }`,
+        '    ]);',
+        `    const keyword = ref('');`,
+        `    const category = ref('全部');`,
+        '    function filterGoods() {',
+        '      const list = [];',
+        '      for (let i = 0; i < goods.value.length; i++) {',
+        '        const item = goods.value[i];',
+        '        const matchKeyword = item.name.indexOf(keyword.value) >= 0;',
+        `        const matchCategory = category.value === '全部' || item.category === category.value;`,
+        '        if (matchKeyword && matchCategory) {',
+        '          list.push(item);',
+        '        }',
+        '      }',
+        '      return list;',
+        '    }',
+        '    return { keyword, category, filterGoods };',
+        '  }',
+        '}).mount("#app");'
+    ].join('\n');
+    return taoxuePage('淘学集市 · 搜索与筛选', body, script);
+}
+
+/* ---------- p2-1 v-for · 商品列表渲染 ---------- */
+window.STUDY_SECTIONS['p2-1'] = {
+    skills: [
+        {
+            id: 'p21-basic',
+            name: 'v-for 基本写法 · 渲染商品列表',
+            desc: 'goods 数组 → 一行 v-for 生成一列商品卡',
+            level: '重点',
+            script: {
+                fileTitle: 'index.html',
+                highlights: ['v-for', 'item in goods', 'item.name', 'item.price', 'goods', '商品卡', 'return'],
+                welcome: '导学里商品卡一件一件手写，商品一多就写不完。这一节学 **v-for**：数组里有几项，就自动生成几个元素。我们拿 setup 里的 goods 数组来试，一个商品卡标签写一次，商品列表自己长出来。',
+                skeleton: {
+                    htmlTop: [
+                        '<div id="app">',
+                        '  <h1>🛒 淘学集市</h1>',
+                        '  <p class="sub">商品列表 · v-for 基本写法</p>',
+                        '  <div class="list">'
+                    ],
+                    htmlBottom: '  </div>\n</div>',
+                    jsTop: [
+                        '<script src="vue.global.js"></script>',
+                        '<script>',
+                        'const { createApp, ref } = Vue;',
+                        'createApp({',
+                        '  setup() {'
+                    ],
+                    jsBottom: '  }\n}).mount("#app");\n</script>'
+                },
+                buildDemo: function () { return buildP21Demo1(); },
+                runAfterStep: 1,
+                steps: [
+                    /* ---------- 第1步 · 商品数组 ---------- */
+                    {
+                        title: 'setup 里准备商品数组',
+                        intro: '商品列表的数据来自一个数组，每件商品有 id、名字和价格。',
+                        lines: [
+                            { region: 'js', code: '    const goods = ref([', cls: 'i2', say: '商品列表用一个 ref 数组来存。数组里每一项是一个对象，代表一件商品。' },
+                            { region: 'js', code: `      { id: 1, name: '保温杯', price: 59 },`, cls: 'i3', say: '第一件：保温杯 59 元。id 是商品的唯一编号，后面会用到。' },
+                            { region: 'js', code: `      { id: 2, name: '帆布包', price: 39 },`, cls: 'i3', say: '第二件：帆布包 39 元。' },
+                            { region: 'js', code: `      { id: 3, name: '错题本', price: 12.5 }`, cls: 'i3', say: '第三件：错题本 12.5 元。' },
+                            { region: 'js', code: '    ]);', cls: 'i2', say: '' },
+                            { region: 'js', code: '    return { goods };', cls: 'i2', say: '数组要 return 出去，模板里的 v-for 才拿得到它。' }
+                        ],
+                        recap: ['goods 是 ref 数组，每项是商品对象', '每件商品有 id / name / price', 'goods 要 return'],
+                        outro: '数据备好了。下一步用 v-for 让数组里的每一件商品自动变成一个商品卡，不用手写三遍。'
+                    },
+                    /* ---------- 第2步 · v-for 渲染 ---------- */
+                    {
+                        title: 'v-for：一个标签生成一列商品卡',
+                        intro: '在商品卡外层写 v-for="item in goods"，数组有几项就生成几个卡片。',
+                        lines: [
+                            { region: 'tags', lang: 'html', code: `    <div class="item" v-for="item in goods">`, cls: 'i1', ann: 'v-for="item in goods"：把 goods 的每一项依次取出来，叫 item', say: 'v-for="item in goods" 的意思是：把 goods 里的每一项依次取出来，临时起名叫 item；数组有几项，这个 div 就重复生成几次。不用手写三遍商品卡。' },
+                            { region: 'tags', lang: 'html', code: `      <span class="name">{{ item.name }}</span>`, cls: 'i2', say: '在循环体里，用 item.xxx 取当前这一项的字段。item.name 就是这件商品的名字。' },
+                            { region: 'tags', lang: 'html', code: `      <span class="price">￥{{ item.price }}</span>`, cls: 'i2', say: 'item.price 是这件商品的价格，前面加 ￥ 显示。' },
+                            { region: 'tags', lang: 'html', code: '    </div>', cls: 'i1', say: '' }
+                        ],
+                        recap: ['v-for="item in goods" 按数组逐项生成元素', '循环变量 item 代表当前这一项', '在循环体里用 item.name、item.price 取值'],
+                        outro: '点「运行看看」：数组里 3 件商品生成了 3 行商品卡。以后往 goods 里加一项，页面就自动多一行，模板一行都不用改。'
+                    }
+                ]
+            }
+        },
+        {
+            id: 'p21-index-key',
+            name: 'index、key 与列表更新 · 上架新商品',
+            desc: 'v-for 同时拿下标、绑定 key；push 新商品让列表自动更新',
+            level: '重点',
+            script: {
+                fileTitle: 'index.html',
+                highlights: ['v-for', '(item, index)', 'index', ':key', 'key', 'item.id', 'index + 1', 'push', 'addGood', 'return'],
+                welcome: '上一节用 v-for 把商品列出来了。这一节往前走两步：既要显示序号，又要在点按钮时往列表里加一件新商品。这里会碰到 v-for 的两个好搭档：index 和 key。',
+                skeleton: {
+                    htmlTop: [
+                        '<div id="app">',
+                        '  <h1>🛒 淘学集市</h1>',
+                        '  <p class="sub">商品列表 · index、key 与列表更新</p>',
+                        '  <div class="list">'
+                    ],
+                    htmlBottom: '</div>',
+                    jsTop: [
+                        '<script src="vue.global.js"></script>',
+                        '<script>',
+                        'const { createApp, ref } = Vue;',
+                        'createApp({',
+                        '  setup() {',
+                        '    const goods = ref([',
+                        `      { id: 1, name: '保温杯', price: 59 },`,
+                        `      { id: 2, name: '帆布包', price: 39 },`,
+                        `      { id: 3, name: '错题本', price: 12.5 }`,
+                        '    ]);'
+                    ],
+                    jsBottom: '  }\n}).mount("#app");\n</script>'
+                },
+                buildDemo: function () { return buildP21Demo2(); },
+                steps: [
+                    /* ---------- 第1步 · index 与 key ---------- */
+                    {
+                        title: 'v-for 同时拿序号和 key',
+                        intro: '在 v-for 里加上 (item, index) 拿到下标，再加 :key="item.id"，下面放一个上架按钮。',
+                        lines: [
+                            { region: 'tags', lang: 'html', code: `    <div class="item" v-for="(item, index) in goods" :key="item.id">`, cls: 'i1', ann: 'v-for="(item, index) in goods"：同时拿项和下标；:key 给每项一个身份', say: '在 v-for 里加一对括号，就能同时拿到两项：item 是当前商品，index 是它的下标（从 0 开始）。后面再加 :key="item.id"——key 是这一项的身份，等会儿专门说它。' },
+                            { region: 'tags', lang: 'html', code: `      <span class="no">{{ index + 1 }}</span>`, cls: 'i2', say: '下标从 0 开始，给人看的序号要从 1 开始，所以显示 index + 1。' },
+                            { region: 'tags', lang: 'html', code: `      <span class="name">{{ item.name }}</span>`, cls: 'i2', say: '' },
+                            { region: 'tags', lang: 'html', code: `      <span class="price">￥{{ item.price }}</span>`, cls: 'i2', say: '' },
+                            { region: 'tags', lang: 'html', code: '    </div>', cls: 'i1', say: '' },
+                            { region: 'tags', lang: 'html', code: '  </div>', say: '' },
+                            { region: 'tags', lang: 'html', code: `  <button class="btn" @click="addGood">上架新商品</button>`, say: '列表下面放一个「上架新商品」按钮：点击时调用 addGood，往数组里 push 一项。addGood 下一步写。' }
+                        ],
+                        recap: ['v-for="(item, index) in goods" 同时拿到项和下标', 'index 从 0 开始，显示序号用 index + 1', ':key 给每一项一个唯一身份'],
+                        outro: '模板里已经给每件商品排好序了。可按钮点下去还不会动——addGood 还没写。'
+                    },
+                    /* ---------- 第2步 · push 新商品 ---------- */
+                    {
+                        title: '写 addGood：往数组里 push',
+                        intro: '点击按钮时，算出新 id，用 push 把新商品加到数组末尾。',
+                        lines: [
+                            { region: 'js', code: '    function addGood() {', cls: 'i2', say: '写一个函数：每次点击，往 goods 数组末尾加一件新商品。' },
+                            { region: 'js', code: '      const id = goods.value.length + 1;', cls: 'i3', say: '先算一个不会重复的 id：当前数组长度加 1。goods 是 ref，在 JS 里要写 .value 才能拿到数组。' },
+                            { region: 'js', code: `      goods.value.push({ id: id, name: '新品上架', price: 29 });`, cls: 'i3', say: '用 push 把新商品对象追加到数组末尾。数组一变，Vue 会自动重新渲染列表——页面上就多出一行，序号也接着排上。' },
+                            { region: 'js', code: '    }', cls: 'i2', say: '' },
+                            { region: 'js', code: '    return { goods, addGood };', cls: 'i2', say: '把 addGood 也 return 出去，模板里的 @click 才找得到它；goods 也要一起 return。' }
+                        ],
+                        recap: ['数组在 ref 里，push 要写 goods.value.push', '数组一变，v-for 列表自动更新', '事件处理函数也要 return'],
+                        outro: '函数有了，按钮点下去就会往数组里加一项。最后说说那个 :key 到底干嘛用的。'
+                    },
+                    /* ---------- 第3步 · key 的作用 ---------- */
+                    {
+                        title: '为什么要有 key',
+                        intro: 'key 是列表项的身份证，要用唯一且稳定的值。',
+                        lines: [
+                            { region: 'tags', lang: 'html', code: '  <!-- :key 给每一项一个稳定身份：列表增删时 Vue 靠它认出谁是谁 -->', say: 'key 是列表项的身份证，要用唯一且稳定的值，比如商品的 id。为什么不能随便写？如果 key 用 index，列表前面插入或删除一项，后面每一项的下标都变了，Vue 会以为「人换了」，可能把内容错配；用 item.id 就稳定，新上架那项是一个新 id，前面几项 key 没变，Vue 直接复用原来的元素，只新增最后一行。所以 v-for 里习惯都写上 :key="item.id"。' }
+                        ],
+                        recap: ['key 必须唯一、稳定，优先用数据里的 id', '用 index 当 key，插入删除时容易错位', 'key 对了，列表更新只动变化的那几项'],
+                        outro: '点「运行看看」：点一次「上架新商品」，列表末尾多一行「新品上架」，序号接着 4、5 往下排。前面几项原地不动——这就是 key 帮 Vue 认清身份的结果。'
+                    }
+                ]
+            }
+        }
+    ]
+};
+
+/* ---------- p2-2 v-if / v-else · 商品在售状态 ---------- */
+window.STUDY_SECTIONS['p2-2'] = {
+    skills: [
+        {
+            id: 'p22-if-else',
+            name: 'v-if 与 v-else · 在售状态切换',
+            desc: '库存大于 0 显示在售按钮，否则显示已售罄标签',
+            level: '重点',
+            script: {
+                fileTitle: 'index.html',
+                highlights: ['v-if', 'v-else', 'stock', '紧挨', '紧邻', '在售', '已售罄', '渲染', 'return'],
+                welcome: '导学里你已经看到：商品有货和售罄，页面上显示的东西不一样。这一节学 **v-if** 和 **v-else**：条件成立显示一块，不成立显示另一块。还要记住一条硬规矩：v-else 必须紧挨着 v-if。',
+                skeleton: {
+                    htmlTop: [
+                        '<div id="app">',
+                        '  <h1>🛒 淘学集市</h1>',
+                        '  <p class="sub">商品在售状态 · v-if / v-else</p>',
+                        '  <div class="card">',
+                        '    <p class="pname">限量帆布包</p>',
+                        '    <p class="stock">库存：{{ stock }} 件</p>'
+                    ],
+                    htmlBottom: '  </div>\n</div>',
+                    jsTop: [
+                        '<script src="vue.global.js"></script>',
+                        '<script>',
+                        'const { createApp, ref } = Vue;',
+                        'createApp({',
+                        '  setup() {'
+                    ],
+                    jsBottom: '  }\n}).mount("#app");\n</script>'
+                },
+                buildDemo: function () { return buildP22Demo1(); },
+                steps: [
+                    /* ---------- 第1步 · 库存 ---------- */
+                    {
+                        title: 'setup 里准备库存',
+                        intro: '库存 stock 初始给 0，先看售罄状态。',
+                        lines: [
+                            { region: 'js', code: '    const stock = ref(0);', cls: 'i2', say: '库存 stock 先用 ref 包一个 0——一打开页面就是售罄状态，正好先看到 v-else 的效果。' },
+                            { region: 'js', code: '    return { stock };', cls: 'i2', say: 'return 出去，模板里的判断和插值才读得到它。' }
+                        ],
+                        recap: ['库存 stock 用 ref 存，初值 0', 'stock 要 return'],
+                        outro: '库存有了，初始是 0。下一步用 v-if / v-else 让页面根据库存显示不同内容。'
+                    },
+                    /* ---------- 第2步 · v-if / v-else ---------- */
+                    {
+                        title: 'v-if 与 v-else：二选一',
+                        intro: '库存大于 0 显示在售按钮，否则显示已售罄标签。',
+                        lines: [
+                            { region: 'tags', lang: 'html', code: `    <button v-if="stock > 0" class="btn" @click="stock = stock - 1">在售 · 购买一件</button>`, cls: 'i1', ann: 'v-if 后面写条件：成立才渲染这个按钮', say: '库存大于 0 时，显示在售按钮：v-if 后面跟条件表达式 stock > 0，条件成立这个按钮才真正渲染到页面上。顺手给按钮绑了 @click，点一下库存减 1，方便看状态切换。' },
+                            { region: 'tags', lang: 'html', code: `    <span v-else class="soldout">已售罄</span>`, cls: 'i1', ann: 'v-else 必须紧挨着 v-if，中间不能插别的元素', say: 'v-else 没有条件，意思是「上面那个不成立，就显示我」。重点：**v-else 必须紧挨着 v-if 的元素**，中间不能插别的标签或文字，不然 Vue 不知道它跟谁是一对，会报错。' }
+                        ],
+                        recap: ['v-if 条件成立才渲染元素', 'v-else 表示否则，必须紧跟在 v-if 后面', '两者是互斥的，同一时间只出现一个'],
+                        outro: '初始库存 0，所以现在页面上只有「已售罄」。下一步加个补货按钮，看两种状态怎么来回切。'
+                    },
+                    /* ---------- 第3步 · 切换状态 ---------- */
+                    {
+                        title: '补货按钮：看元素进出页面',
+                        intro: '加一个按钮把库存改回 3，再点购买把库存减到 0。',
+                        lines: [
+                            { region: 'tags', lang: 'html', code: `    <button class="btn ghost" @click="stock = 3">补货 3 件</button>`, cls: 'i1', say: '加一个补货按钮，点击把 stock 改成 3。库存一变，v-if 重新判断：条件成立，在售按钮出现，已售罄消失；点「在售」把库存买到 0，又自动切回已售罄。注意 v-if 是真正把元素加进来、移出去，页面 DOM 里只会留其中一个。' }
+                        ],
+                        recap: ['数据变化，v-if / v-else 自动重新判断', '同一时间只渲染其中一个元素', 'v-if 会真正插入或移除元素'],
+                        outro: '点「运行看看」：初始显示已售罄；点「补货 3 件」出现「在售」按钮；点三次「购买一件」，库存变 0，又变回已售罄。'
+                    }
+                ]
+            }
+        },
+        {
+            id: 'p22-elseif-show',
+            name: 'v-else-if 多分支与 v-show · 库存状态',
+            desc: '库存充足 / 仅剩少量 / 已售罄三分支；v-show 只切 display',
+            level: '难点',
+            script: {
+                fileTitle: 'index.html',
+                highlights: ['v-else-if', 'v-else', 'v-show', 'display', 'DOM', 'stock', '库存充足', '仅剩少量', '已售罄'],
+                welcome: '上一节是「有货 / 售罄」二选一。实际库存常常有三种情况：充足、仅剩少量、已售罄。这一节用 v-else-if 把多个条件串起来；再认识 v-show，看看它和 v-if 在 DOM 上的区别。',
+                skeleton: {
+                    htmlTop: [
+                        '<div id="app">',
+                        '  <h1>🛒 淘学集市</h1>',
+                        '  <p class="sub">商品在售状态 · v-else-if 与 v-show</p>',
+                        '  <div class="card">',
+                        '    <p class="pname">限量帆布包</p>',
+                        '    <p class="stock">库存：{{ stock }} 件</p>'
+                    ],
+                    htmlBottom: '  </div>\n</div>',
+                    jsTop: [
+                        '<script src="vue.global.js"></script>',
+                        '<script>',
+                        'const { createApp, ref } = Vue;',
+                        'createApp({',
+                        '  setup() {'
+                    ],
+                    jsBottom: '  }\n}).mount("#app");\n</script>'
+                },
+                buildDemo: function () { return buildP22Demo2(); },
+                steps: [
+                    /* ---------- 第1步 · 库存 ---------- */
+                    {
+                        title: 'setup 里准备库存',
+                        intro: '这次库存给 15，先看库存充足的状态。',
+                        lines: [
+                            { region: 'js', code: '    const stock = ref(15);', cls: 'i2', say: '这次库存给 15，页面一打开就是「库存充足」，等会儿用按钮切到 5 和 0，三种状态都能看到。' },
+                            { region: 'js', code: '    return { stock };', cls: 'i2', say: 'return 出去，模板里的判断和插值都读它。' }
+                        ],
+                        recap: ['stock 初始给 15', 'stock 要 return'],
+                        outro: '库存有了。下一步用 v-else-if 写三层判断。'
+                    },
+                    /* ---------- 第2步 · v-else-if ---------- */
+                    {
+                        title: 'v-else-if：接着上一个条件往下判断',
+                        intro: '库存大于 10 充足；1 到 10 仅剩少量；等于 0 已售罄。',
+                        lines: [
+                            { region: 'tags', lang: 'html', code: `    <p v-if="stock > 10" class="tag ok">库存充足</p>`, cls: 'i1', say: '第一层：库存大于 10，显示「库存充足」。' },
+                            { region: 'tags', lang: 'html', code: `    <p v-else-if="stock > 0" class="tag warn">仅剩少量</p>`, cls: 'i1', ann: 'v-else-if：上面的不成立，再判断这个条件', say: '第二层：v-else-if，表示「上面的不成立，再判断这个条件」。stock 不大于 10 但大于 0，也就是 1 到 10，显示「仅剩少量」。' },
+                            { region: 'tags', lang: 'html', code: `    <p v-else class="tag bad">已售罄</p>`, cls: 'i1', say: '最后一层：前面都不成立，也就是库存为 0，显示「已售罄」。这几个分支从上往下依次判断，只要有一个成立，下面的就不再看了；v-else-if、v-else 都要紧跟着前一个分支。' }
+                        ],
+                        recap: ['v-if → v-else-if → v-else 从上往下判断', '只显示第一个成立的分支', 'v-else-if / v-else 必须紧挨在前一个分支后面'],
+                        outro: '三种状态能按库存显示了，但还不会动。下一步加一个 v-show 的按钮做对比，再把切换库存的按钮补上。'
+                    },
+                    /* ---------- 第3步 · v-show + 切换 ---------- */
+                    {
+                        title: 'v-show 对比 + 切换库存',
+                        intro: '购买按钮用 v-show 绑定 stock > 0；再放三个按钮切换库存。',
+                        lines: [
+                            { region: 'tags', lang: 'html', code: `    <button v-show="stock > 0" class="btn" @click="stock = stock - 1">立即购买</button>`, cls: 'i1', ann: 'v-show 只切换 display: none，元素一直在 DOM 里', say: '这个按钮用 v-show 绑定 stock > 0。v-show 跟 v-if 不一样：元素一直留在页面里，条件不成立时只是给它加上 display: none 藏起来。你按 F12 打开 Elements 看，库存为 0 时这个按钮还在，只是被隐藏了。' },
+                            { region: 'tags', lang: 'html', code: '    <div class="ops">', cls: 'i1', say: '最后放三个切换按钮：把库存分别改成 15、5、0，三种状态和 v-show 的显隐都能一次看全。' },
+                            { region: 'tags', lang: 'html', code: `      <button class="btn ghost" @click="stock = 15">充足 15</button>`, cls: 'i2', say: '' },
+                            { region: 'tags', lang: 'html', code: `      <button class="btn ghost" @click="stock = 5">少量 5</button>`, cls: 'i2', say: '' },
+                            { region: 'tags', lang: 'html', code: `      <button class="btn ghost" @click="stock = 0">售罄 0</button>`, cls: 'i2', say: '' },
+                            { region: 'tags', lang: 'html', code: '    </div>', cls: 'i1', say: '' }
+                        ],
+                        recap: ['v-else-if 做多分支判断', 'v-show 只切 display，元素仍在 DOM 里', 'v-if 会真正添加/移除元素'],
+                        outro: '点「运行看看」：点「少量 5」，标签变成「仅剩少量」；点「售罄 0」，标签变成「已售罄」，「立即购买」按钮看不见了——但 F12 里它还在 DOM 里，只是 display: none。这就是 v-show 和 v-if 的最大区别。'
+                    }
+                ]
+            }
+        }
+    ]
+};
+
+/* ---------- p2-3 v-model · 搜索与分类筛选 ---------- */
+window.STUDY_SECTIONS['p2-3'] = {
+    skills: [
+        {
+            id: 'p23-model',
+            name: 'v-model 双向绑定 · 输入框与下拉框',
+            desc: 'input / select 用 v-model 绑定数据，两边同步更新',
+            level: '重点',
+            script: {
+                fileTitle: 'index.html',
+                highlights: ['v-model', 'keyword', 'category', '双向', '绑定值', '监听输入', 'input', 'select', 'return'],
+                welcome: '导学里输入关键词、选分类，页面要马上跟着变。这一节学 **v-model**：它把「把值显示到输入框」和「监听输入改数据」两件事合成一条指令，输入框和下拉框都能用。',
+                skeleton: {
+                    htmlTop: [
+                        '<div id="app">',
+                        '  <h1>🛒 淘学集市</h1>',
+                        '  <p class="sub">搜索与分类筛选 · v-model 双向绑定</p>',
+                        '  <div class="card">'
+                    ],
+                    htmlBottom: '  </div>\n</div>',
+                    jsTop: [
+                        '<script src="vue.global.js"></script>',
+                        '<script>',
+                        'const { createApp, ref } = Vue;',
+                        'createApp({',
+                        '  setup() {'
+                    ],
+                    jsBottom: '  }\n}).mount("#app");\n</script>'
+                },
+                buildDemo: function () { return buildP23Demo1(); },
+                steps: [
+                    /* ---------- 第1步 · 数据 ---------- */
+                    {
+                        title: 'setup 里准备两个绑定值',
+                        intro: 'keyword 存关键词，category 存分类，都用 ref 造出来。',
+                        lines: [
+                            { region: 'js', code: `    const keyword = ref('');`, cls: 'i2', say: 'keyword 存搜索关键词，初始空字符串——还没输入。' },
+                            { region: 'js', code: `    const category = ref('全部');`, cls: 'i2', say: 'category 存选中的分类，初始「全部」，表示不限制分类。' },
+                            { region: 'js', code: '    return { keyword, category };', cls: 'i2', say: '两个都 return 出去，输入框、下拉框和下面的显示都要用。' }
+                        ],
+                        recap: ['keyword 存关键词，初始空字符串', 'category 存分类，初始「全部」', '两个都要 return'],
+                        outro: '数据准备好了。下一步给输入框绑 v-model。'
+                    },
+                    /* ---------- 第2步 · input ---------- */
+                    {
+                        title: 'input 用 v-model 双向绑定',
+                        intro: '输入框绑 keyword，下面用插值把 keyword 显示出来。',
+                        lines: [
+                            { region: 'tags', lang: 'html', code: `    <input v-model="keyword" placeholder="搜索商品名称" />`, cls: 'i1', ann: 'v-model="keyword"：输入框的值和 keyword 双向同步', say: '搜索框用 v-model 绑到 keyword。v-model 看起来像一条指令，其实是「绑定值 + 监听输入」的合成写法：一方面把 keyword 的值显示到输入框里，另一方面监听输入事件，用户一打字就把 keyword 改掉。两个方向都通，所以叫**双向绑定**。' },
+                            { region: 'tags', lang: 'html', code: `    <p class="echo">关键词：<b>{{ keyword }}</b></p>`, cls: 'i1', say: '用插值把 keyword 显示出来。你在输入框里打字，下面这行立刻跟着变，不用写任何事件函数——这就是 v-model 帮你做的事：等价于给输入框绑上值，再监听输入事件手动改 keyword。' }
+                        ],
+                        recap: ['v-model="keyword" 把输入框和数据绑在一起', '输入 → 数据自动更新；数据 → 输入框自动更新', 'v-model = 绑定值 + 监听输入的合成写法'],
+                        outro: '输入框双向通了。下拉框也一样，下一步用 v-model 绑分类。'
+                    },
+                    /* ---------- 第3步 · select ---------- */
+                    {
+                        title: 'select 用 v-model 绑定分类',
+                        intro: '下拉框绑 category，选中的 option 的 value 会写进 category。',
+                        lines: [
+                            { region: 'tags', lang: 'html', code: `    <select v-model="category">`, cls: 'i1', say: '下拉框同样用 v-model，绑到 category。用户选了哪一项，这一项的 value 就会写进 category。' },
+                            { region: 'tags', lang: 'html', code: `      <option value="全部">全部分类</option>`, cls: 'i2', say: '每个 option 的 value 是选中时要写进 category 的值；「全部」表示不筛选分类。' },
+                            { region: 'tags', lang: 'html', code: `      <option value="数码">数码</option>`, cls: 'i2', say: '' },
+                            { region: 'tags', lang: 'html', code: `      <option value="图书">图书</option>`, cls: 'i2', say: '' },
+                            { region: 'tags', lang: 'html', code: `      <option value="文具">文具</option>`, cls: 'i2', say: '' },
+                            { region: 'tags', lang: 'html', code: '    </select>', cls: 'i1', say: '' },
+                            { region: 'tags', lang: 'html', code: `    <p class="echo">分类：<b>{{ category }}</b></p>`, cls: 'i1', say: '同样把 category 显示出来。切换下拉框，这一行立刻跟着变；反过来 category 的值变了，下拉框也会自动选中对应的项。' }
+                        ],
+                        recap: ['select 也用 v-model 绑定选中的值', 'option 的 value 决定选中时写进数据的内容', '下拉框和 category 双向同步'],
+                        outro: '点「运行看看」：在搜索框里打字，下面关键词同步显示；切换下拉框，分类同步显示。v-model 把绑值和听输入两步合成了一步，下一节就用它做真正的搜索和分类筛选。'
+                    }
+                ]
+            }
+        },
+        {
+            id: 'p23-filter',
+            name: '搜索与分类筛选联动 · 组合过滤',
+            desc: '普通 for 循环按关键词 + 分类筛商品，空结果给提示',
+            level: '难点',
+            script: {
+                fileTitle: 'index.html',
+                highlights: ['v-model', 'filterGoods', 'filterGoods()', 'for', 'indexOf', 'keyword', 'category', 'v-for', 'v-if', 'return', '空结果'],
+                welcome: '单独输入关键词、单独选分类都会了。这一节把两个条件合起来用：写一个 filterGoods 函数，按关键词和分类一起过滤商品；模板里用 v-for 渲染函数返回的数组，一件都没筛出来时用 v-if 显示提示。',
+                skeleton: {
+                    htmlTop: [
+                        '<div id="app">',
+                        '  <h1>🛒 淘学集市</h1>',
+                        '  <p class="sub">搜索与分类筛选 · 组合过滤</p>',
+                        '  <div class="card">'
+                    ],
+                    htmlBottom: '  </div>\n</div>',
+                    jsTop: [
+                        '<script src="vue.global.js"></script>',
+                        '<script>',
+                        'const { createApp, ref } = Vue;',
+                        'createApp({',
+                        '  setup() {',
+                        '    const goods = ref([',
+                        `      { id: 1, name: '蓝牙耳机', category: '数码', price: 129 },`,
+                        `      { id: 2, name: '机械键盘', category: '数码', price: 199 },`,
+                        `      { id: 3, name: '错题本', category: '文具', price: 12.5 },`,
+                        `      { id: 4, name: '中性笔', category: '文具', price: 3 },`,
+                        `      { id: 5, name: 'Vue 入门书', category: '图书', price: 45 },`,
+                        `      { id: 6, name: '帆布包', category: '文具', price: 39 }`,
+                        '    ]);'
+                    ],
+                    jsBottom: '  }\n}).mount("#app");\n</script>'
+                },
+                buildDemo: function () { return buildP23Demo2(); },
+                steps: [
+                    /* ---------- 第1步 · 条件绑定 ---------- */
+                    {
+                        title: '把搜索条件绑到输入框和下拉框',
+                        intro: 'keyword 和 category 两个数据用 v-model 绑到输入框和下拉框上。',
+                        lines: [
+                            { region: 'js', code: `    const keyword = ref('');`, cls: 'i2', say: 'keyword 存用户输入的关键词，初始空字符串；空字符串表示不按关键词过滤。' },
+                            { region: 'js', code: `    const category = ref('全部');`, cls: 'i2', say: 'category 存选中的分类，初始「全部」，表示不限制分类。' },
+                            { region: 'tags', lang: 'html', code: `    <input v-model="keyword" placeholder="搜索商品名称" />`, cls: 'i1', say: '搜索框用 v-model 绑 keyword，用户输入的字会自动写进 keyword。' },
+                            { region: 'tags', lang: 'html', code: `    <select v-model="category">`, cls: 'i1', say: '下拉框用 v-model 绑 category，选中项的 value 会自动写进 category。' },
+                            { region: 'tags', lang: 'html', code: `      <option value="全部">全部分类</option>`, cls: 'i2', say: 'option 的 value 会写进 category；「全部」表示不筛选分类。' },
+                            { region: 'tags', lang: 'html', code: `      <option value="数码">数码</option>`, cls: 'i2', say: '' },
+                            { region: 'tags', lang: 'html', code: `      <option value="图书">图书</option>`, cls: 'i2', say: '' },
+                            { region: 'tags', lang: 'html', code: `      <option value="文具">文具</option>`, cls: 'i2', say: '' },
+                            { region: 'tags', lang: 'html', code: '    </select>', cls: 'i1', say: '' }
+                        ],
+                        recap: ['keyword、category 两个条件用 v-model 绑定', '输入框和下拉框的值会实时写进数据', '「全部」和空关键词都表示不限'],
+                        outro: '输入条件有了，商品数据也已经在骨架里备好。下一步写过滤函数：按关键词和分类的组合把商品筛出来。'
+                    },
+                    /* ---------- 第2步 · filterGoods ---------- */
+                    {
+                        title: '写 filterGoods：组合过滤',
+                        intro: '用普通 for 循环逐个检查商品，关键词和分类都匹配才放进结果数组。',
+                        lines: [
+                            { region: 'js', code: '    function filterGoods() {', cls: 'i2', say: '写一个函数 filterGoods：根据当前的 keyword 和 category，把符合条件的商品挑出来，返回一个新数组。' },
+                            { region: 'js', code: '      const list = [];', cls: 'i3', say: '先准备一个空数组 list，用来装筛选结果。' },
+                            { region: 'js', code: '      for (let i = 0; i < goods.value.length; i++) {', cls: 'i3', say: '用普通 for 循环，一件一件检查 goods 里的商品。goods 是 ref，在 JS 里要用 goods.value 拿数组。' },
+                            { region: 'js', code: '        const item = goods.value[i];', cls: 'i4', say: '把当前这一项取出来，起名叫 item。' },
+                            { region: 'js', code: '        const matchKeyword = item.name.indexOf(keyword.value) >= 0;', cls: 'i4', ann: 'indexOf 找不到返回 -1；>= 0 说明名字里包含关键词', say: '检查关键词：indexOf 查找关键词在商品名里出现的位置，找不到返回 -1，大于等于 0 说明名字里包含关键词。关键词是空字符串时，任何名字都包含空字符串，所以这一条自动成立。keyword 是 ref，要写 keyword.value。' },
+                            { region: 'js', code: `        const matchCategory = category.value === '全部' || item.category === category.value;`, cls: 'i4', say: '检查分类：选的是「全部」就直接放行，否则要求商品的 category 和选中的分类一样。中间用 || 连接——两个条件满足一个就行。' },
+                            { region: 'js', code: '        if (matchKeyword && matchCategory) {', cls: 'i4', say: '关键词匹配而且分类也匹配（用 && 连接），两个条件都满足才要。' },
+                            { region: 'js', code: '          list.push(item);', cls: 'i4', say: '把这一项放进结果数组。' },
+                            { region: 'js', code: '        }', cls: 'i4', say: '' },
+                            { region: 'js', code: '      }', cls: 'i3', say: '' },
+                            { region: 'js', code: '      return list;', cls: 'i3', say: '循环结束，把装好的结果数组返回出去。' },
+                            { region: 'js', code: '    }', cls: 'i2', say: '' }
+                        ],
+                        recap: ['用普通 for 循环逐个检查商品', '关键词用 indexOf 判断名字包不包含', '分类是「全部」就放行，否则要求相等', '两个条件用 && 组合，满足才 push'],
+                        outro: '过滤函数写好了。最后回到模板：用 v-for 把函数返回的数组渲染出来，空结果给一句提示。'
+                    },
+                    /* ---------- 第3步 · 模板渲染与空结果 ---------- */
+                    {
+                        title: '模板：v-for 调用过滤函数，空结果给提示',
+                        intro: 'v-for 的数据源直接写 filterGoods()；一件都没筛出来时用 v-if 显示提示。',
+                        lines: [
+                            { region: 'tags', lang: 'html', code: '    <div class="list">', cls: 'i1', say: '' },
+                            { region: 'tags', lang: 'html', code: `      <div class="item" v-for="item in filterGoods()" :key="item.id">`, cls: 'i2', ann: 'v-for 的数据源写 filterGoods()：函数返回什么数组，就循环渲染什么', say: 'v-for 的数据源不一定是现成数组，写成 filterGoods() 也行——函数返回筛选后的数组，有几项就渲染几行。注意有括号，是在调用函数。输入关键词或切换分类，函数重新执行，列表跟着更新。' },
+                            { region: 'tags', lang: 'html', code: `        <span class="name">{{ item.name }}</span>`, cls: 'i3', say: '' },
+                            { region: 'tags', lang: 'html', code: `        <span class="cat">{{ item.category }}</span>`, cls: 'i3', say: '' },
+                            { region: 'tags', lang: 'html', code: `        <span class="price">￥{{ item.price }}</span>`, cls: 'i3', say: '' },
+                            { region: 'tags', lang: 'html', code: '      </div>', cls: 'i2', say: '' },
+                            { region: 'tags', lang: 'html', code: '    </div>', cls: 'i1', say: '' },
+                            { region: 'tags', lang: 'html', code: `    <p v-if="filterGoods().length === 0" class="empty">没有找到符合条件的商品</p>`, cls: 'i1', ann: '过滤结果长度为 0 时，才显示空结果提示', say: '如果一件商品都没筛出来，就显示这行提示：v-if 的条件直接调用 filterGoods() 取长度，等于 0 时成立。' },
+                            { region: 'js', code: '    return { keyword, category, filterGoods };', cls: 'i2', say: '最后记得 return：keyword、category 给 v-model 用，filterGoods 给模板调用。goods 不用交出去，它只在 filterGoods 里用，函数在 setup 里能直接访问到。' }
+                        ],
+                        recap: ['v-for="item in filterGoods()" 直接渲染函数返回的数组', '空结果用 v-if 显示提示', '模板调用的函数要 return，每次条件变化都会重新执行'],
+                        outro: '点「运行看看」：输入「书」，只剩 Vue 入门书；分类选「数码」再输入「耳机」，只剩蓝牙耳机；输入一个不存在的词，出现「没有找到符合条件的商品」。筛选逻辑就是普通 for 循环 + if + &&，关键词和分类两个条件一起用。'
+                    }
+                ]
+            }
+        }
+    ]
+};

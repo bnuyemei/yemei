@@ -3,23 +3,19 @@
 /* 课程结构配置：以后新增项目/任务，只需往这里加数据 */
 const COURSE = [
     {
-        key: 'p1', no: '项目1', noCn: '项目一', biz: 'Vue 初体验 · 「淘学集市」首页', tag: 'AI技能：AI编程工具选型', ready: false,
+        key: 'p1', no: '项目1', noCn: '项目一', biz: 'Vue 初体验 · 「淘学集市」首页', tag: 'AI技能：AI编程工具选型', ready: true,
         tasks: [
-            { key: 'p1-1', title: '用插值表达式渲染首页分类与在售数量', ready: false, modules: {} },
-            { key: 'p1-2', title: '用 v-bind 绑定首页轮播与商品图', ready: false, modules: {} },
-            { key: 'p1-3', title: '用事件绑定实现首页分类跳转', ready: false, modules: {} }
+            { key: 'p1-1', title: '用插值表达式渲染首页分类与在售数量', ready: true, modules: { guide: true, assist: true, train: true, extend: true } },
+            { key: 'p1-2', title: '用 v-bind 绑定首页轮播与商品图', ready: true, modules: { guide: true, assist: true, train: true, extend: true } },
+            { key: 'p1-3', title: '用事件绑定实现首页分类跳转', ready: true, modules: { guide: true, assist: true, train: true, extend: true } }
         ]
     },
     {
-        key: 'p2', no: '项目2', noCn: '项目二', biz: 'Vue 核心指令实战 · 「淘学集市」商品列表、购物车与订单', tag: 'AI技能：如何写好提示词', ready: false,
+        key: 'p2', no: '项目2', noCn: '项目二', biz: 'Vue 核心指令实战 · 「淘学集市」商品列表、购物车与订单', tag: 'AI技能：如何写好提示词', ready: true,
         tasks: [
-            { key: 'p2-1', title: '用 v-for 渲染商品列表', ready: false, modules: {} },
-            { key: 'p2-2', title: '用 v-if / v-else 呈现商品在售状态', ready: false, modules: {} },
-            { key: 'p2-3', title: '用 v-model 实现搜索与分类筛选', ready: false, modules: {} },
-            { key: 'p2-4', title: '用 v-on 与动态样式实现价格排序', ready: false, modules: {} },
-            { key: 'p2-5', title: '用 v-for 与 v-model 实现购物车加购与数量增减', ready: false, modules: {} },
-            { key: 'p2-6', title: '用 v-if / v-show 控制购物车空状态与结算栏显隐', ready: false, modules: {} },
-            { key: 'p2-7', title: '用动态样式与 v-if 标记订单状态', ready: false, modules: {} }
+            { key: 'p2-1', title: '用 v-for 渲染商品列表', ready: true, modules: { guide: true, assist: true, train: true, extend: true } },
+            { key: 'p2-2', title: '用 v-if / v-else 呈现商品在售状态', ready: true, modules: { guide: true, assist: true, train: true, extend: true } },
+            { key: 'p2-3', title: '用 v-model 实现搜索与分类筛选', ready: true, modules: { guide: true, assist: true, train: true, extend: true } }
         ]
     },
     {
@@ -97,6 +93,12 @@ const MODULES = [
 
 /* 当前项目的任务说明：让学生进入前先知道要解决什么业务问题 */
 const TASK_DESCS = {
+    'p1-1': '把首页写死的店铺名、在售数量和分类数换成插值表达式，数据变了页面自动跟着变。',
+    'p1-2': '用 v-bind 把轮播图地址、说明文字和跳转链接绑定到数据上，让属性跟着当前轮播走。',
+    'p1-3': '给分类按钮绑定点击事件，点击时调用函数切换当前分类并更新跳转提示。',
+    'p2-1': '用 v-for 让商品列表跟着数组自动生成，再配上序号和 key 标识每一项。',
+    'p2-2': '用 v-if / v-else-if / v-else 按库存显示库存充足、仅剩少量、已售罄三种状态。',
+    'p2-3': '用 v-model 把搜索框和分类下拉框连到数据上，列表按关键词和分类自动筛选。',
     'p3-1': '根据重量、保价等寄件数据，让面单费用自动联动计算。',
     'p3-2': '监听寄件数据变化，及时给出超重与保价提醒。',
     'p3-3': '在页面创建、更新等阶段完成寄件初始化、营业计时与清理。',
@@ -110,6 +112,12 @@ const TASK_DESCS = {
 
 /* 各小节的闯关关卡数：和后端 SECTION_MODULE_COUNTS 保持一致，没有记录时也能显示正确的总关数 */
 const SECTION_LEVEL_TOTALS = {
+    'p1-1': 2,
+    'p1-2': 2,
+    'p1-3': 2,
+    'p2-1': 2,
+    'p2-2': 2,
+    'p2-3': 2,
     'p3-1': 6,
     'p3-2': 5,
     'p3-3': 3,
@@ -153,6 +161,12 @@ function guideDoneKey(taskKey) {
 
 function moduleUrl(taskKey, moduleKey) {
     if (moduleKey === 'guide') {
+        if (taskKey === 'p1-1') return 'guide-basic.html?section=' + taskKey;
+        if (taskKey === 'p1-2') return 'guide-basic.html?section=' + taskKey;
+        if (taskKey === 'p1-3') return 'guide-basic.html?section=' + taskKey;
+        if (taskKey === 'p2-1') return 'guide-basic.html?section=' + taskKey;
+        if (taskKey === 'p2-2') return 'guide-basic.html?section=' + taskKey;
+        if (taskKey === 'p2-3') return 'guide-basic.html?section=' + taskKey;
         if (taskKey === 'p3-2') return 'guide-watch.html?section=' + taskKey;
         if (taskKey === 'p3-3') return 'guide-lifecycle.html?section=' + taskKey;
         if (taskKey === 'p4-1') return 'guide-component.html?section=' + taskKey;

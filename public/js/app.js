@@ -8,6 +8,66 @@
     const SECTION_ID = new URLSearchParams(location.search).get('section') || 'p3-1';
     /* 各任务小节的文案：助训页的标题、挖空说明都要跟着小节变，不能写死"计算属性" */
     const SECTION_UI = {
+        'p1-1': {
+            name: '插值表达式',
+            biz: '首页在售看板',
+            propLabel: '本关要写的代码',
+            propTip: '（双大括号插值 / 表达式）',
+            todoLabel: '插值代码',
+            component: true,
+            forceChallenge: true,
+            forceChallengeNote: '必须使用闯关模式：先把数据放进页面，再练表达式。'
+        },
+        'p1-2': {
+            name: 'v-bind 属性绑定',
+            biz: '首页轮播与商品图',
+            propLabel: '本关要写的代码',
+            propTip: '（:src / :alt / :href / :class）',
+            todoLabel: '绑定代码',
+            component: true,
+            forceChallenge: true,
+            forceChallengeNote: '必须使用闯关模式：先绑属性，再绑动态 class 与 style。'
+        },
+        'p1-3': {
+            name: '事件绑定',
+            biz: '首页分类跳转',
+            propLabel: '本关要写的代码',
+            propTip: '（@click / select 传参）',
+            todoLabel: '事件代码',
+            component: true,
+            forceChallenge: true,
+            forceChallengeNote: '必须使用闯关模式：先会绑点击，再学会传参调用函数。'
+        },
+        'p2-1': {
+            name: 'v-for 列表渲染',
+            biz: '商品列表渲染',
+            propLabel: '本关要写的代码',
+            propTip: '（v-for / index / :key）',
+            todoLabel: '列表代码',
+            component: true,
+            forceChallenge: true,
+            forceChallengeNote: '必须使用闯关模式：先渲染列表，再补序号与 key。'
+        },
+        'p2-2': {
+            name: '条件渲染',
+            biz: '商品在售状态',
+            propLabel: '本关要写的代码',
+            propTip: '（v-if / v-else-if / v-else / v-show）',
+            todoLabel: '条件代码',
+            component: true,
+            forceChallenge: true,
+            forceChallengeNote: '必须使用闯关模式：先二选一，再练三态判断。'
+        },
+        'p2-3': {
+            name: 'v-model 双向绑定',
+            biz: '搜索与分类筛选',
+            propLabel: '本关要写的代码',
+            propTip: '（v-model / 组合筛选）',
+            todoLabel: '双向绑定代码',
+            component: true,
+            forceChallenge: true,
+            forceChallengeNote: '必须使用闯关模式：先把输入连到数据，再做组合筛选。'
+        },
         'p3-1': {
             name: '计算属性',
             biz: '快递寄件单升级',

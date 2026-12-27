@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>拓学素材 · 分类导航条点击切换</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            background: linear-gradient(135deg, #EAF7F2 0%, #EDF4FD 100%);
+            padding: 24px 16px 40px;
+            color: #3F4A4A;
+        }
+        .wrap { max-width: 480px; margin: 0 auto; }
+        .page-title { text-align: center; margin-bottom: 16px; }
+        .page-title h1 { font-size: 21px; letter-spacing: 1px; }
+        .page-title p { margin-top: 8px; font-size: 13px; color: #6B807B; line-height: 1.8; }
+        .page-title .warn { display: block; margin-top: 8px; font-size: 12px; color: #C0504A; }
+
+        .nav-bar {
+            display: flex; gap: 6px; background: #fff; border: 1px solid #DFEDE8;
+            border-radius: 12px; padding: 8px; box-shadow: 0 6px 20px rgba(63, 120, 110, .10);
+        }
+        .nav-item {
+            flex: 1; padding: 9px 0; border: none; border-radius: 8px;
+            background: #F3FAF7; color: #6B807B; font: inherit; font-size: 13px;
+            cursor: pointer; transition: .2s;
+        }
+        .nav-item:hover { color: #3E8F83; }
+        .nav-item.active { background: #3E8F83; color: #fff; font-weight: 700; }
+
+        .panel {
+            margin-top: 14px; background: #fff; border: 1px solid #DFEDE8; border-radius: 12px;
+            padding: 14px 16px; min-height: 104px; box-shadow: 0 6px 20px rgba(63, 120, 110, .08);
+        }
+        .now { font-size: 14px; color: #3F4A4A; }
+        .now b { color: #3E8F83; }
+        .tip {
+            display: inline-block; margin-top: 12px; padding: 6px 16px; border-radius: 999px;
+            background: #EAF4FF; border: 1px solid #C7DDF8; color: #3B6FB0; font-size: 12.5px;
+        }
+        .tip.plain { background: #F6F9F8; border-color: #E3EEEA; color: #93A8A3; }
+        .hint { margin-top: 12px; font-size: 12px; color: #93A8A3; line-height: 1.8; }
+    </style>
+</head>
+<body>
+    <div class="wrap" id="app">
+        <div class="page-title">
+            <h1>🧭 分类导航条点击切换</h1>
+            <p>商城顶部有一排分类：首页、教材、数码、服饰、生活。点哪个分类，它就高亮，下面还会显示一句跳转提示。
+            分类数组和 current、jumpTip 已经写好了，你来绑定点击事件并写出处理函数。</p>
+            <p class="warn">本文件共 2 处 TODO，把 TODO 里的内容补完，保存后刷新浏览器即可看到效果。如果页面空白，说明同目录缺 vue.global.js。</p>
+        </div>
+
+        <nav class="nav-bar">
+            <!-- TODO_A 给按钮绑定 @click="select(item)" -->
+            <button v-for="item in categories" :key="item" type="button" class="nav-item" :class="{ active: item === current }">{{ item }}</button>
+        </nav>
+
+        <div class="panel">
+            <div class="now">当前频道：<b>{{ current }}</b></div>
+            <div class="tip" :class="{ plain: jumpTip === '' }">{{ jumpTip || '点一个分类试试～' }}</div>
+        </div>
+
+        <p class="hint">自测：点「数码」，按钮高亮移到「数码」，「当前频道」变成数码，提示变成「正在前往：数码 频道」；再点「教材」全部跟着换。</p>
+    </div>
+
+    <script src="./vue.global.js"></script>
+    <script>
+        if (!window.Vue) {
+            document.write('<script src="../vue.global.js"><\/script>');
+        }
+    </script>
+    <script>
+        const { createApp, ref } = Vue;
+
+        const app = createApp({
+            setup() {
+                // 分类数据与状态已经写好，不用改
+                const categories = ['首页', '教材', '数码', '服饰', '生活'];
+                const current = ref('首页');
+                const jumpTip = ref('');
+
+                // TODO_B 在这里写 function select(item)：
+                //   ① 把 current.value 改成 item
+                //   ② 把 jumpTip.value 改成 '正在前往：' + item + ' 频道'
+                // 写完后记得把 select 加进下面的 return
+
+                return { categories: categories, current: current, jumpTip: jumpTip };
+            }
+        });
+        app.mount('#app');
+    </script>
+</body>
+</html>

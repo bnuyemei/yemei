@@ -6,6 +6,8 @@
  * p4-1 只覆盖「组件注册与基本使用」：组件概念（复用/隔离）、定义组件（template + setup）、全局注册、
  *      局部注册对比（导入后讲解的注册方式区别）、使用标签，
  *      不含 props/事件/插槽等通信内容（后续任务）、工程化内容。
+ * p1-1 ~ p1-3 覆盖项目一「Vue 初体验」：插值表达式、v-bind、v-on 事件绑定，不含计算属性/侦听器/生命周期/组件/路由。
+ * p2-1 ~ p2-3 覆盖项目二前三个任务：v-for 列表渲染、v-if/v-else/v-show 条件渲染、v-model 双向绑定与筛选，不含计算属性/侦听器/生命周期/组件。
  * 答案与解析只留在服务端，不下发给前端（判分后按题返回）。
  */
 module.exports = {
@@ -2914,4 +2916,801 @@ module.exports = {
                 explain: '作用域插槽同样支持默认内容：父组件没填时显示 slot 标签中间的文字「未配置操作」；填了内容就用父组件提供的。'
             }
         ]
-    }};
+    },
+
+    /* ==================== 项目一 Vue 初体验（「淘学集市」首页） ==================== */
+    'p1-1': {
+        title: '插值表达式',
+        topics: {
+            A: '插值表达式基本写法',
+            B: '表达式与常见错误'
+        },
+        questions: [
+            /* ---------- A 插值表达式基本写法 ---------- */
+            {
+                id: 'A1', topic: 'A',
+                stem: '首页在售看板的数据 onSale 已经在 setup 末尾 return 出去，模板里要在页面上显示它的值，正确写法是？',
+                options: [
+                    '{{ onSale }}',
+                    '{ onSale }',
+                    '[[ onSale ]]',
+                    '<onSale></onSale>'
+                ],
+                answer: 0,
+                explain: '显示数据要用双大括号插值表达式 {{ }}；单大括号、双中括号、尖括号都不是 Vue 的插值写法。'
+            },
+            {
+                id: 'A2', topic: 'A',
+                stem: '模板里写 {{ onSale }} 就能取到在售数量，这个 onSale 是从哪里来的？',
+                options: [
+                    '浏览器自带的全局变量',
+                    'CSS 样式表里声明的',
+                    'setup 里定义，并且 return 出来的数据',
+                    'template 标签里写死的数字'
+                ],
+                answer: 2,
+                explain: 'Vue 3 的 setup 里用 ref 定义数据，必须 return 出去，模板里的 {{ }} 才能按名字取到它。'
+            },
+            {
+                id: 'A3', topic: 'A',
+                stem: 'setup 里定义了 const categories = ref(["数码", "图书"])，但忘了在 return 里写上 categories，模板写 {{ categories.length }} 会怎样？',
+                options: [
+                    '正常显示 2',
+                    '页面显示空白，控制台提示 categories 未定义',
+                    '原样显示 categories.length 这几个字',
+                    '自动从 ref 里取出数组，不受影响'
+                ],
+                answer: 1,
+                explain: 'setup 里定义的数据必须 return 才能给模板使用；漏了 return，模板就找不到 categories，一般显示空白并在控制台提示未定义。'
+            },
+            {
+                id: 'A4', topic: 'A',
+                stem: '在售看板要显示分类一共有几个，categories 是数组，插值表达式里怎么写？',
+                options: [
+                    '{{ categories.length }}',
+                    '{{ categories.count }}',
+                    '{{ count(categories) }}',
+                    '{{ categories -> length }}'
+                ],
+                answer: 0,
+                explain: '数组的个数用 length 属性；插值里可以直接写取值表达式，不需要额外调用 count 之类的函数，-> 也不是 JS 语法。'
+            },
+            {
+                id: 'A5', topic: 'A',
+                stem: 'onSale 的值是 12，模板里写 在售商品：{{ onSale }} 件，页面实际显示什么？',
+                options: [
+                    '在售商品：{{ onSale }} 件（原样显示）',
+                    '在售商品：0 件',
+                    '在售商品： 件（中间空白）',
+                    '在售商品：12 件'
+                ],
+                answer: 3,
+                explain: '双大括号里的内容会被替换成数据真正的值，两边的普通文字原样保留，所以显示成「在售商品：12 件」。'
+            },
+
+            /* ---------- B 表达式与常见错误 ---------- */
+            {
+                id: 'B1', topic: 'B',
+                stem: '双大括号里只能写 JS 表达式，下面哪种写法是不能放进 {{ }} 里的？',
+                options: [
+                    '{{ onSale + 1 }}',
+                    '{{ "共" + categories.length + " 类" }}',
+                    '{{ onSale > 0 ? "有货" : "无货" }}',
+                    '{{ if (onSale > 0) { "有货" } }}'
+                ],
+                answer: 3,
+                explain: '插值里只能写有返回值的表达式（运算、拼接、三元等）；if、for 这些都是语句，不能写进 {{ }}，要判断条件可以用三元表达式。'
+            },
+            {
+                id: 'B2', topic: 'B',
+                stem: '在售数量满 10 件时显示「热卖」，否则显示「正常」，插值表达式里正确的写法是？',
+                options: [
+                    '{{ if (onSale >= 10) { "热卖" } else { "正常" } }}',
+                    '{{ onSale >= 10 ? "热卖" : "正常" }}',
+                    '{{ onSale = 10 ? "热卖" : "正常" }}',
+                    '{{ "onSale >= 10 ? 热卖 : 正常" }}'
+                ],
+                answer: 1,
+                explain: '条件显示用三元表达式：条件 ? 条件成立时的值 : 不成立时的值。if 是语句不能写进插值；写成赋值 = 会改坏数据；整段加引号只会显示成普通文字。'
+            },
+            {
+                id: 'B3', topic: 'B',
+                stem: '模板里写 {{ onSaleAmount }}，但 setup 里定义的变量名叫 onSale，页面上会出现什么？',
+                options: [
+                    '该处显示空白，控制台提示 onSaleAmount 未定义',
+                    'Vue 会自动猜出是 onSale 并显示',
+                    '原样显示 onSaleAmount 这几个字',
+                    '自动显示成 0'
+                ],
+                answer: 0,
+                explain: '模板里的变量名必须和 setup return 的名字完全一致；写错了就拿不到值，通常显示空白并在控制台提示未定义。'
+            },
+            {
+                id: 'B4', topic: 'B',
+                stem: '首页轮播图想这样绑定图片地址：<img src="{{ banner }}">，这样写的问题是？',
+                options: [
+                    '没有问题，能正常显示图片',
+                    'banner 这个名字不能用，要换成 img',
+                    'HTML 属性里不能直接写 {{ }}，Vue 不会解析它，属性绑定要用 v-bind:src 或 :src',
+                    '图片地址必须写在 CSS 里'
+                ],
+                answer: 2,
+                explain: '双大括号只能放在标签中间输出文本；写在 src 这类 HTML 属性里不会生效，想让属性值跟着数据变要用 v-bind（简写是冒号）。'
+            },
+            {
+                id: 'B5', topic: 'B',
+                stem: '有同学在模板里写 {{ onSale = 20 }}，想借此显示 20。下面说法正确的是？',
+                options: [
+                    '这是推荐写法，还会顺手把 onSale 改成 20',
+                    '插值表达式只负责显示值，不应该在里面写赋值去改数据；要修改数据应放到事件处理函数里',
+                    '这样写页面会显示字符串 "onSale = 20"',
+                    '这样写 onSale 会变成字符串 "20"'
+                ],
+                answer: 1,
+                explain: '插值表达式是用来「显示值」的，正常只写有返回值的表达式；赋值（=）会悄悄改掉数据、引起意料之外的问题，规范做法是把修改数据写在 @click 这类事件处理函数里。'
+            }
+        ]
+    },
+    'p1-2': {
+        title: 'v-bind 属性绑定',
+        topics: {
+            A: 'v-bind 属性绑定基本写法',
+            B: 'class 与 style 动态绑定'
+        },
+        questions: [
+            /* ---------- A v-bind 属性绑定基本写法 ---------- */
+            {
+                id: 'A1', topic: 'A',
+                stem: '首页轮播图的图片地址存在 setup 的 banner 里，要让 img 的 src 跟着 banner 变化，正确写法是？',
+                options: [
+                    '<img v-bind:src="banner">',
+                    '<img src="{{ banner }}">',
+                    '<img src="banner">',
+                    '<img :="banner">'
+                ],
+                answer: 0,
+                explain: '属性绑定用 v-bind:src="banner"：把引号里的 banner 当表达式取值；src="{{ banner }}" 不会解析，src="banner" 只是写死字符串，:="banner" 语法不对。'
+            },
+            {
+                id: 'A2', topic: 'A',
+                stem: 'v-bind:src="banner" 的简写形式是？',
+                options: [
+                    '@src="banner"',
+                    '#src="banner"',
+                    ':src="banner"',
+                    'v-src="banner"'
+                ],
+                answer: 2,
+                explain: '冒号是 v-bind 的简写，:src 和 v-bind:src 等价；@ 是 v-on 事件绑定，不是绑定属性。'
+            },
+            {
+                id: 'A3', topic: 'A',
+                stem: '商品缩略图写成 <img src="imgUrl">（没写 v-bind 也没加冒号），页面会怎样？',
+                options: [
+                    '正常显示 imgUrl 变量里的图片',
+                    '会把字符串 "imgUrl" 当成图片地址去加载，图片显示不出来',
+                    '页面直接报语法错误打不开',
+                    'Vue 会自动给它补上 v-bind'
+                ],
+                answer: 1,
+                explain: '不加冒号时，src 的值就是一段普通字符串，所以浏览器会去找名叫 imgUrl 的图片；想用变量里的地址必须写 :src="imgUrl" 或 v-bind:src="imgUrl"。'
+            },
+            {
+                id: 'A4', topic: 'A',
+                stem: '下面哪种写法能把商品缩略图地址 imgUrl 绑定到 img 的 src 上？',
+                options: [
+                    '<img src=":imgUrl">',
+                    '<img v-bind:src=":imgUrl">',
+                    '<img v-bind="imgUrl">',
+                    '<img :src="imgUrl">'
+                ],
+                answer: 3,
+                explain: 'v-bind:src 和 :src 都可以，冒号后面的引号里写的是表达式（变量名），不能再给变量名加冒号；v-bind="对象" 是批量绑定属性的写法，传一个字符串地址不对。'
+            },
+            {
+                id: 'A5', topic: 'A',
+                stem: '轮播图模板里写 :src="banner"，这个 banner 可以在哪里定义？',
+                options: [
+                    '只能在 HTML 里写死',
+                    '在 setup 里用 ref 定义并 return，模板就能拿到它的值',
+                    '必须定义在 CSS 里',
+                    '必须放到图片的 alt 属性里'
+                ],
+                answer: 1,
+                explain: '模板里的数据都来自 setup 并 return 出来的内容；banner 用 ref 定义并 return 后，:src 就能按名字取到它的值。'
+            },
+
+            /* ---------- B class 与 style 动态绑定 ---------- */
+            {
+                id: 'B1', topic: 'B',
+                stem: '轮播图指示点要根据当前轮播下标 current 是否为 0 加上 active 类，下面写法正确的是？',
+                options: [
+                    '<span :class="{ active: current === 0 }"></span>',
+                    '<span class="{ active: current === 0 }"></span>',
+                    '<span :class="active: current === 0"></span>',
+                    '<span v-bind:class="{{ active: current === 0 }}"></span>'
+                ],
+                answer: 0,
+                explain: '对象语法是 :class="{ 类名: 条件 }"，条件为真才加这个类；不能漏掉冒号，不能漏掉花括号，也不能写成 {{ }}。'
+            },
+            {
+                id: 'B2', topic: 'B',
+                stem: '模板里写 :class="{ active: isCurrent }"，它表示什么？',
+                options: [
+                    '无条件给元素加上 active 类',
+                    '只有当 isCurrent 是字符串时才加 active 类',
+                    '当 isCurrent 为真（true）时给元素加上 active 类，为假时不加',
+                    '把 isCurrent 的值当成类名'
+                ],
+                answer: 2,
+                explain: '对象语法 { 类名: 条件 }：条件为真就加上这个类，为假就不加。类名 active 是固定的，冒号后面的 isCurrent 才是判断条件。'
+            },
+            {
+                id: 'B3', topic: 'B',
+                stem: '商品价格 price 低于 20 元时文字变红，否则用默认颜色。用 :style 动态绑定，正确写法是？',
+                options: [
+                    '<p :style="color: price < 20 ? \'red\' : \'\'">价格</p>',
+                    '<p style="{ color: price < 20 ? \'red\' : \'\' }">价格</p>',
+                    '<p :style="{{ color: price < 20 ? \'red\' : \'\' }}">价格</p>',
+                    '<p :style="{ color: price < 20 ? \'red\' : \'\' }">价格</p>'
+                ],
+                answer: 3,
+                explain: ':style 同样用对象语法 { 样式名: 值 }，颜色值是字符串要加引号；少了花括号 Vue 不知道这是样式对象，不加冒号的 style 只是普通字符串，写成 {{ }} 也解析不了。'
+            },
+            {
+                id: 'B4', topic: 'B',
+                stem: '下面哪一处是用 v-bind 动态绑定 class 或 style 的正确写法？',
+                options: [
+                    'class="box active"——两个类名写死，永远不会变',
+                    ':class="boxClass"——跟着 setup 里 boxClass 的值变化',
+                    'style="color"——把变量名当成了颜色值',
+                    'class="{{ boxClass }}"——在属性里写插值'
+                ],
+                answer: 1,
+                explain: ':class / :style 的值来自 setup 里的数据或表达式，会跟着数据变化；class="a b" 是写死的静态类名，style="color" 也是写死的无效样式，属性里写 {{ }} 不会被解析。'
+            },
+            {
+                id: 'B5', topic: 'B',
+                stem: '商品缩略图要从变量 imgUrl 取图片地址，下面的写法中哪一个是把变量的值绑定到 src？',
+                options: [
+                    '<img src="imgUrl">',
+                    '<img :src="\'imgUrl\'">',
+                    '<img :src="imgUrl">',
+                    '<img src="{{ imgUrl }}">'
+                ],
+                answer: 2,
+                explain: '加了冒号后引号里是表达式：imgUrl 不加引号表示取变量；给它加引号（\'imgUrl\'）就变成了固定字符串；不加冒号或写成 src="{{ }}" 都绑定不上变量。'
+            }
+        ]
+    },
+    'p1-3': {
+        title: 'v-on 事件绑定',
+        topics: {
+            A: '@click 事件绑定基本写法',
+            B: '事件处理函数与传参'
+        },
+        questions: [
+            /* ---------- A @click 事件绑定基本写法 ---------- */
+            {
+                id: 'A1', topic: 'A',
+                stem: '点击分类按钮时要调用 setup 里的 select 函数，下面写法正确的是？',
+                options: [
+                    '<button v-click="select(cat)">数码</button>',
+                    '<button onclick="select(cat)">数码</button>',
+                    '<button :click="select(cat)">数码</button>',
+                    '<button @click="select(cat)">数码</button>'
+                ],
+                answer: 3,
+                explain: '事件绑定用 v-on:click，简写是 @click；v-click 不是 Vue 指令，:click 是 v-bind 绑属性，onclick 是原生写法，不会自动找到 setup 里的 select。'
+            },
+            {
+                id: 'A2', topic: 'A',
+                stem: 'v-on:click 的简写形式是？',
+                options: [
+                    '@click',
+                    'v-click',
+                    ':click',
+                    '#click'
+                ],
+                answer: 0,
+                explain: '@ 是 v-on 的简写：@click 就等于 v-on:click；冒号是 v-bind，用来绑属性不是绑事件。'
+            },
+            {
+                id: 'A3', topic: 'A',
+                stem: '模板里写 @click="current = \'数码\'"，表示什么？',
+                options: [
+                    '点击时弹出提示框显示「数码」',
+                    '点击后调用 current 函数并传入「数码」',
+                    '点击后把 current 的值改成「数码」',
+                    '点击后把 current 和「数码」做比较'
+                ],
+                answer: 2,
+                explain: '引号里除了调用函数，也可以写简单语句；current = \'数码\' 是赋值，点击后数据变成「数码」，页面会跟着更新。'
+            },
+            {
+                id: 'A4', topic: 'A',
+                stem: '下面哪个事件绑定写法能做到「点击时给点赞数 count 加 1」？',
+                options: [
+                    '@click="count++"',
+                    '@click="count"',
+                    ':click="count++"',
+                    'v-on="count++"'
+                ],
+                answer: 0,
+                explain: '行内语句可以直接写 @click="count++"；@click="count" 只是拿到变量值，不是调用函数，点了没效果；:click 是 v-bind；v-on 后面必须跟事件名。'
+            },
+            {
+                id: 'A5', topic: 'A',
+                stem: '首页有 current 这个当前分类的数据，点击分类按钮时要切换到「数码」，最简洁的行内写法是？',
+                options: [
+                    '<button @on:click="current = \'数码\'">数码</button>',
+                    '<button @click="current = \'数码\'">数码</button>',
+                    '<button :click="current = \'数码\'">数码</button>',
+                    '<button click="current = \'数码\'">数码</button>'
+                ],
+                answer: 1,
+                explain: '事件绑定用 @click（v-on:click 的简写），引号里可以直接写赋值；@on:click 顺序写反了，:click 是绑定属性，只写 click 这个属性不会绑定事件。'
+            },
+
+            /* ---------- B 事件处理函数与传参 ---------- */
+            {
+                id: 'B1', topic: 'B',
+                stem: 'setup 里定义了 function select(cat) {...}，但忘了把它 return 出去，模板里写 @click="select(\'数码\')"，点击后会出现什么？',
+                options: [
+                    '分类正常切换成「数码」',
+                    '点击时找不到 select，控制台提示未定义，分类没有变化',
+                    '按钮直接变灰不能点',
+                    'Vue 会自动把 select 注册成全局函数'
+                ],
+                answer: 1,
+                explain: '模板里用到的数据、函数都要从 setup return 出去；漏了 return，模板里就拿不到 select，点击时只会提示未定义。'
+            },
+            {
+                id: 'B2', topic: 'B',
+                stem: '点击分类按钮时，要把当前分类 cat 传给 setup 里的 select 函数，下面写法正确的是？',
+                options: [
+                    '<button @click="select">数码</button>',
+                    '<button @click="select()">数码</button>',
+                    '<button @click="select" + cat>数码</button>',
+                    '<button @click="select(cat)">数码</button>'
+                ],
+                answer: 3,
+                explain: '@click="select(cat)" 才是「调 select 并把 cat 传进去」；@click="select" 只是把函数本身交出去，收到的是事件对象而不是 cat；@click="select()" 什么都没传；引号里也不能写 select" + cat 这种拼接。'
+            },
+            {
+                id: 'B3', topic: 'B',
+                stem: '写 @click="select"（不带括号）和 @click="select(cat)"（带括号）的区别，下面说法正确的是？',
+                options: [
+                    '不带括号时 Vue 会调用 select 并把原生事件对象 event 当第一个参数传进去；带括号时按括号里写的参数传，想拿事件对象要自己写 $event',
+                    '两者完全一样，Vue 都会自动把 cat 传进去',
+                    '带括号时不能传参数，只能写函数名',
+                    '不带括号时 select 根本不会被调用'
+                ],
+                answer: 0,
+                explain: '@click="select" 是直接把函数交给 Vue 调用，Vue 会把原生事件对象 event 当第一个参数；@click="select(cat)" 是自己调用，实参就是 cat，想同时拿事件对象就写 @click="select(cat, $event)"。'
+            },
+            {
+                id: 'B4', topic: 'B',
+                stem: '按钮上写 @click="selectCat(cat)"，但 setup 里的函数名其实是 select，点按钮会怎样？',
+                options: [
+                    '照常执行 select，名字多写一点没关系',
+                    '找不到 selectCat，点击没反应，控制台提示 selectCat 未定义',
+                    'Vue 会自动纠正成 select 并执行',
+                    '页面直接白屏'
+                ],
+                answer: 1,
+                explain: '引号里的函数名必须和 setup return 的函数名一字不差；写错名字点击时找不到函数，自然没反应。'
+            },
+            {
+                id: 'B5', topic: 'B',
+                stem: '一个分类按钮要把当前分类名字传给 select，另一个按钮要拿到原生事件对象。下面说法正确的是？',
+                options: [
+                    '只要写了 @click，不管带不带括号，参数都能同时拿到',
+                    '@click="select" 能传参数，@click="select(cat)" 反而拿不到事件对象',
+                    '带括号 @click="select(cat)" 按括号里写的参数传；不带括号 @click="select" 默认收到原生事件对象 event，要显式传事件对象可以写 $event',
+                    '@click="select(cat)" 里的 cat 会被自动替换成原生事件对象'
+                ],
+                answer: 2,
+                explain: '带括号是自己调用函数，参数就是括号里写的；不带括号是把函数交给 Vue 调用，Vue 会把原生事件对象当第一个参数传进去。想既带参数又拿事件对象，就写 @click="select(cat, $event)"。'
+            }
+        ]
+    },
+
+    /* ==================== 项目二 Vue 核心指令实战（「淘学集市」商品列表、购物车与订单） ==================== */
+    'p2-1': {
+        title: 'v-for 列表渲染',
+        topics: {
+            A: 'v-for 基本写法',
+            B: 'index、key 与列表更新'
+        },
+        questions: [
+            /* ---------- A v-for 基本写法 ---------- */
+            {
+                id: 'A1', topic: 'A',
+                stem: 'goods 数组已经在 setup 里定义并 return，要把它里面的每件商品渲染成一个 li，正确写法是？',
+                options: [
+                    '<li v-for="goods">{{ item.name }}</li>',
+                    '<li v-for="item in goods">{{ goods.name }}</li>',
+                    '<li v-for="item in goods">{{ item.name }}</li>',
+                    '<li v-for="{{ item }} in goods">{{ item.name }}</li>'
+                ],
+                answer: 2,
+                explain: 'v-for 的格式是 v-for="循环变量 in 数组名"，循环变量代表当前这一项，模板里用它取 name；指令引号里不能再套 {{ }}，也不能只写数组名。'
+            },
+            {
+                id: 'A2', topic: 'A',
+                stem: '在 v-for="item in goods" 里，item 表示什么？',
+                options: [
+                    '整个 goods 数组',
+                    '当前循环到的这一件商品',
+                    '商品的索引（下标）',
+                    'goods 数组的长度'
+                ],
+                answer: 1,
+                explain: 'item 是循环变量，每一轮代表数组里的当前那一项；goods 才是整个数组，索引要用 (item, index) 的第二个变量接。'
+            },
+            {
+                id: 'A3', topic: 'A',
+                stem: '商品列表里要显示每件商品的名称和价格，在 v-for="item in goods" 的 li 里，插值应该怎么写？',
+                options: [
+                    '{{ item.name }}、{{ item.price }}',
+                    '{{ goods.name }}、{{ goods.price }}',
+                    '{{ name }}、{{ price }}',
+                    '{{ goods[item].name }}、{{ goods[item].price }}'
+                ],
+                answer: 0,
+                explain: 'item 是当前商品对象，取属性写 item.name、item.price；goods 是整个数组没有 name 属性，直接写 name 模板里也没有这个变量。'
+            },
+            {
+                id: 'A4', topic: 'A',
+                stem: '用 v-for="(item, index) in goods" 渲染列表，第一次循环时 index 的值是多少？',
+                options: [
+                    '0',
+                    '1',
+                    '商品的总数',
+                    'undefined'
+                ],
+                answer: 0,
+                explain: 'index 是数组下标，从 0 开始：第一项是 0，第二项是 1；想显示「第 1 个」要给 index 加 1。'
+            },
+            {
+                id: 'A5', topic: 'A',
+                stem: '用 v-for="(item, index) in goods" 渲染列表，要在每项前面显示从 1 开始的序号，写法正确的是？',
+                options: [
+                    '{{ index }}. {{ item.name }}',
+                    '{{ index + 1 }}. {{ item.name }}',
+                    '{{ item.index }}. {{ item.name }}',
+                    '{{ item + 1 }}. {{ item.name }}'
+                ],
+                answer: 1,
+                explain: 'index 从 0 开始，显示 1、2、3 这种序号要写 index + 1；item.index 是商品对象上的属性，通常不存在，item + 1 则是把对象和数字相加。'
+            },
+
+            /* ---------- B index、key 与列表更新 ---------- */
+            {
+                id: 'B1', topic: 'B',
+                stem: 'v-for 渲染商品列表时，给每一项加 :key 的作用是？',
+                options: [
+                    '给列表每一项加边框样式',
+                    '决定商品显示的顺序',
+                    '就是数组的下标，可写可不写',
+                    '区分每一项的身份，列表增删时 Vue 靠它准确更新对应项，避免内容错乱'
+                ],
+                answer: 3,
+                explain: ':key 是给 Vue 的「身份证」：列表新增、删除、排序时，Vue 靠它认出每一项是谁；不写或写错，Vue 只能按位置复用，容易出现内容串位、输入框内容错乱。'
+            },
+            {
+                id: 'B2', topic: 'B',
+                stem: '每件商品都有唯一的 id，列表用 v-for="(item, index) in goods" 渲染，下面哪种 :key 写法最合适？',
+                options: [
+                    ':key="item.id"',
+                    'key="item.id"',
+                    ':key="index"',
+                    ':key="goods"'
+                ],
+                answer: 0,
+                explain: ':key 要写能唯一标识这一项的值，商品自己的 id 最合适；key="item.id" 没加冒号只是普通字符串；index 在列表增删时容易串位；key 也不能是整个数组。'
+            },
+            {
+                id: 'B3', topic: 'B',
+                stem: '商品列表已经渲染出来，之后往 goods 数组里 push 了一件新商品，页面会怎样？',
+                options: [
+                    '要手动刷新页面才会出现新商品',
+                    '列表自动多出一项，显示新商品',
+                    '页面报错，提示列表不能修改',
+                    '原来的商品会全部消失'
+                ],
+                answer: 1,
+                explain: 'goods 是 ref 响应式数据，往数组 push 新元素后 Vue 会自动重新渲染列表，不用手动操作 DOM，也不用刷新页面。'
+            },
+            {
+                id: 'B4', topic: 'B',
+                stem: '有同学写 v-for="(item, index) in goods" 后，在 li 里写 {{ item.index }} 想显示序号，会显示什么？',
+                options: [
+                    '正常显示 0、1、2……',
+                    '正常显示 1、2、3……',
+                    '显示不出来，因为商品对象上通常没有 index 属性，序号应该用括号里声明的 index 变量',
+                    '显示商品的总数'
+                ],
+                answer: 2,
+                explain: 'index 是 v-for 括号里声明的第二个循环变量，不是 item 身上的属性；要显示序号应该写 {{ index }}（或 {{ index + 1 }}）。'
+            },
+            {
+                id: 'B5', topic: 'B',
+                stem: '下面哪种 v-for 写法是错误的，渲染不出商品列表？',
+                options: [
+                    '<li v-for="item in goods" :key="item.id">{{ item.name }}</li>',
+                    '<li v-for="(item) in goods">{{ item.name }}</li>',
+                    '<li v-for="(item, index) in goods">{{ item.name }}</li>',
+                    '<li v-for="goods">{{ item.name }}</li>'
+                ],
+                answer: 3,
+                explain: 'v-for 要写清「循环变量 in 数组」，像 v-for="goods" 这种只写数组名、没有循环变量和 in 的写法是错的，渲染不出每一项。'
+            }
+        ]
+    },
+    'p2-2': {
+        title: 'v-if 与 v-show',
+        topics: {
+            A: 'v-if 与 v-else 条件渲染',
+            B: 'v-else-if 多分支与 v-show'
+        },
+        questions: [
+            /* ---------- A v-if 与 v-else 条件渲染 ---------- */
+            {
+                id: 'A1', topic: 'A',
+                stem: '商品有库存（stock > 0）时显示「立即购买」按钮，没库存时显示「已售罄」按钮，下面写法正确的是？',
+                options: [
+                    '<button v-show-if="stock > 0">立即购买</button><button v-else>已售罄</button>',
+                    '<button v-if="stock > 0">立即购买</button><button v-else>已售罄</button>',
+                    '<button v-if="stock > 0">立即购买</button><button v-else="stock <= 0">已售罄</button>',
+                    '<button v-if="stock > 0">立即购买</button><button v-else-if>已售罄</button>'
+                ],
+                answer: 1,
+                explain: '二选一用 v-if / v-else：条件写在 v-if 里，v-else 后面不写条件；v-show-if 不是 Vue 的指令；v-else-if 必须带条件，不写条件不合法。'
+            },
+            {
+                id: 'A2', topic: 'A',
+                stem: '模板里写 <p v-if="stock > 0">在售</p>，当 stock 为 0 时，这个 p 元素会怎样？',
+                options: [
+                    '还在 DOM 里，只是被隐藏起来',
+                    '还在 DOM 里，只是透明度变成 0',
+                    '还在 DOM 里，只是文字被清空',
+                    '整个元素不渲染，DOM 里找不到它'
+                ],
+                answer: 3,
+                explain: 'v-if 是「真渲染、假销毁」：条件不成立时这一块根本不生成 DOM 节点；只藏起来、DOM 里还在的是 v-show。'
+            },
+            {
+                id: 'A3', topic: 'A',
+                stem: '下面关于 v-if 和 v-else 的说法，正确的是？',
+                options: [
+                    'v-if 和 v-else 必须紧挨着写，中间不能夹别的元素，v-else 后面不写条件',
+                    'v-else 后面也要再写一遍条件',
+                    'v-if 和 v-else 之间可以随便夹一个 p 标签',
+                    'v-else 可以单独使用，不需要 v-if'
+                ],
+                answer: 0,
+                explain: 'v-if / v-else 是成对使用的：v-else 紧跟在 v-if（或 v-else-if）后面，中间不能插别的标签，自己也不写条件；单独写 v-else 不成立。'
+            },
+            {
+                id: 'A4', topic: 'A',
+                stem: '只在一行文字里显示「在售 / 已售罄」，用插值表达式里的三元写法，正确的是？',
+                options: [
+                    '{{ if (stock > 0) "在售" else "已售罄" }}',
+                    '{{ stock > 0 ? "在售" }}',
+                    '{{ stock > 0 ? "在售" : "已售罄" }}',
+                    '{{ stock ? "在售" : : "已售罄" }}'
+                ],
+                answer: 2,
+                explain: '三元表达式是 条件 ? 成立时的值 : 不成立时的值，适合只切换一小段文字；if 是语句不能写进插值，三元少了冒号后面那一段也不对。'
+            },
+            {
+                id: 'A5', topic: 'A',
+                stem: '想把整块商品卡片（图片、标题、按钮）在「有货 / 售罄」两种布局之间切换，为什么更适合用 v-if 而不是三元表达式？',
+                options: [
+                    '三元表达式只能产生文字，没法直接切换整块多个标签；v-if 可以按条件决定整块元素渲不渲染',
+                    '三元表达式不能写条件判断',
+                    'v-if 的执行速度一定比三元表达式快',
+                    '因为 v-if 可以直接修改 CSS 样式'
+                ],
+                answer: 0,
+                explain: '三元表达式适合在 {{ }} 里切换一段文字；一整个块、多个标签的切换交给 v-if / v-else，结构清晰也好维护。'
+            },
+
+            /* ---------- B v-else-if 多分支与 v-show ---------- */
+            {
+                id: 'B1', topic: 'B',
+                stem: '库存 stock 大于 10 显示「在售」，1~10 显示「仅剩少量」，等于 0 显示「已售罄」，下面写法正确的是？',
+                options: [
+                    '<p v-if="stock > 10">在售</p><p v-if="stock > 0">仅剩少量</p><p v-if="stock === 0">已售罄</p>',
+                    '<p v-if="stock > 10">在售</p><p v-else-if>已售罄</p><p v-else>仅剩少量</p>',
+                    '<p v-if="stock > 10">在售</p><p v-else-if="stock > 0">仅剩少量</p><p v-else>已售罄</p>',
+                    '<p v-if="stock > 10">在售</p><p v-else>仅剩少量</p><p v-else>已售罄</p>'
+                ],
+                answer: 2,
+                explain: '三个分支要连成一组：v-if → v-else-if → v-else，从上往下判断，前面条件成立就不再看后面。拆成多个 v-if 可能同时成立（比如 stock=20 时前两条都显示）；两个 v-else 不合法；v-else-if 必须写条件。'
+            },
+            {
+                id: 'B2', topic: 'B',
+                stem: 'v-if / v-else-if / v-else 这组多分支的判断顺序是？',
+                options: [
+                    '从上往下依次判断，遇到第一个成立的分支就渲染它，后面的不再判断',
+                    '从下往上依次判断',
+                    '所有成立的分支都会一起显示',
+                    '随机挑一个成立的分支显示'
+                ],
+                answer: 0,
+                explain: 'v-else-if 必须紧跟在上一个分支后面，按从上到下的顺序判断，命中第一个为真的分支后就停；所以条件范围要从大往小、或从特殊到一般写清楚。'
+            },
+            {
+                id: 'B3', topic: 'B',
+                stem: 'v-show 和 v-if 都能控制元素显示隐藏，下面说法正确的是？',
+                options: [
+                    'v-show 会把元素从 DOM 里删掉，v-if 只是加 display: none',
+                    'v-show 只切换 CSS 的 display 来显示隐藏，元素还在 DOM 里；v-if 条件为假时元素根本不渲染',
+                    '两者完全一样，没有区别',
+                    'v-show 不能写条件表达式'
+                ],
+                answer: 1,
+                explain: 'v-show 是「藏起来」：元素一直在页面里（DOM 里能找到），只是 display 变成 none；v-if 是「真销毁」：条件为假时节点不生成。'
+            },
+            {
+                id: 'B4', topic: 'B',
+                stem: '商品卡片要保留在页面上，只是售罄时隐藏购买按钮，而且隐藏后 DOM 里还能找到这个按钮，应该用？',
+                options: [
+                    'v-if="stock > 0"',
+                    'v-else-if="stock > 0"',
+                    'v-model="stock > 0"',
+                    'v-show="stock > 0"'
+                ],
+                answer: 3,
+                explain: 'v-show 只改 display，元素还留在 DOM 里；v-if 会把元素整个移除。题目要求隐藏后还能在 DOM 里找到，就选 v-show；v-model 是做双向绑定的，不是控制显隐。'
+            },
+            {
+                id: 'B5', topic: 'B',
+                stem: '模板这样写：<p v-if="stock > 0">在售</p><span>热卖推荐</span><p v-else>已售罄</p>。会有什么问题？',
+                options: [
+                    '没有问题，能正常显示已售罄',
+                    'v-else 和 v-if 中间夹了别的标签，v-else 配对不上、不生效（还会报警告），应该把中间的标签挪开或改成 v-else-if 并重写条件',
+                    '中间的 span 会被 Vue 自动删除',
+                    'v-if 的条件会被 span 覆盖'
+                ],
+                answer: 1,
+                explain: 'v-else 必须紧挨着对应的 v-if / v-else-if，中间不能夹任何元素；夹了标签就配不上，v-else 不起作用，控制台通常会给出警告。'
+            }
+        ]
+    },
+    'p2-3': {
+        title: 'v-model 双向绑定',
+        topics: {
+            A: 'v-model 双向绑定基本用法',
+            B: '搜索与分类筛选联动'
+        },
+        questions: [
+            /* ---------- A v-model 双向绑定基本用法 ---------- */
+            {
+                id: 'A1', topic: 'A',
+                stem: '搜索框输入的内容要存到 setup 里的 keyword，让输入框和 keyword 同步，正确写法是？',
+                options: [
+                    '<input value="keyword">',
+                    '<input v-model="keyword">',
+                    '<input :value="keyword">',
+                    '<input v-bind:model="keyword">'
+                ],
+                answer: 1,
+                explain: 'v-model 双向绑定：把 keyword 显示到输入框，同时把用户输入写回 keyword；value="keyword" 没加冒号只是写死字符串，:value 只是单向显示，v-bind:model 不是标准用法。'
+            },
+            {
+                id: 'A2', topic: 'A',
+                stem: '搜索框用了 v-model="keyword" 后，下面哪种描述正确？',
+                options: [
+                    '只能把 keyword 的值显示到输入框，用户输入不会影响 keyword',
+                    '只有用户输入会更新 keyword，keyword 变化不会反映到输入框',
+                    'v-model 和 CSS 样式有关，跟数据无关',
+                    '两边同步：用户输入时 keyword 自动更新，keyword 在代码里变化时输入框内容也跟着变'
+                ],
+                answer: 3,
+                explain: 'v-model 是双向绑定：用户输入 → 数据更新；数据变化 → 输入框显示最新值。只显示不回写的是单向的 :value。'
+            },
+            {
+                id: 'A3', topic: 'A',
+                stem: '分类下拉框要绑定 category：用户选中哪个分类，category 就存哪个分类值。下面写法正确的是？',
+                options: [
+                    '<select v-model="category"><option value="数码">数码</option><option value="图书">图书</option></select>',
+                    '<select :value="category"><option value="数码">数码</option><option value="图书">图书</option></select>',
+                    '<select value="category"><option value="数码">数码</option><option value="图书">图书</option></select>',
+                    '<select v-model="select"><option value="数码">数码</option><option value="图书">图书</option></select>'
+                ],
+                answer: 0,
+                explain: '下拉框用 v-model 绑定存放选中值的 ref（这里是 category），选中哪一项，该 option 的 value 就写进 category；:value 是单向的，value="category" 是写死字符串，v-model="select" 绑的名字在 setup 里不存在。'
+            },
+            {
+                id: 'A4', topic: 'A',
+                stem: '搜索框写成 <input :value="keyword">，用户打字时 keyword 不会更新，原因是？',
+                options: [
+                    'input 标签不支持 :value',
+                    'keyword 必须加 .value 才能绑定',
+                    ':value 只把 keyword 的值显示到输入框（单向），用户输入不会写回 keyword；要双向同步得用 v-model',
+                    '用户输入太快了，框架跟不上'
+                ],
+                answer: 2,
+                explain: ':value 只负责把数据渲染到输入框，是单向的；v-model 才同时监听输入并把值写回数据。模板里 ref 会自动解包，不用写 .value。'
+            },
+            {
+                id: 'A5', topic: 'A',
+                stem: '有同学在同一个输入框上写了 <input v-model="keyword" :value="keyword">，这样有什么问题？',
+                options: [
+                    '必须两个都写，少一个就不生效',
+                    'v-model 已经负责显示和回写，再写 :value 会重复绑定，可能把用户刚输入的内容覆盖回旧值，只写 v-model 就行',
+                    '会直接报语法错误，页面打不开',
+                    '两个写在一起会自动变成下拉框'
+                ],
+                answer: 1,
+                explain: 'v-model 本身就包含「把数据给输入框 + 把输入写回数据」，再写 :value 是重复绑定：手动绑的值可能盖住用户刚输入的内容，属于常见错误搭配。'
+            },
+
+            /* ---------- B 搜索与分类筛选联动 ---------- */
+            {
+                id: 'B1', topic: 'B',
+                stem: '商品页有搜索关键词 keyword、分类 category 和商品数组 goods，下面哪个筛选思路是正确的？',
+                options: [
+                    '只按 keyword 过滤，分类条件不管',
+                    '先把 goods 整个显示出来，让用户自己看哪条符合',
+                    '写一个函数：从 goods 里筛出「名称包含关键词 且 分类对得上」的商品，模板用 v-for 渲染这个函数的返回结果',
+                    '每次用户输入后手动操作 DOM，把不符合条件的行删掉'
+                ],
+                answer: 2,
+                explain: '筛选要同时满足两个条件：关键词匹配 + 分类相等；把过滤逻辑写在 setup 的函数里，模板 v-for 渲染返回的数组，数据变了页面会自动更新。直接删 DOM 既麻烦又容易被冲掉。'
+            },
+            {
+                id: 'B2', topic: 'B',
+                stem: '筛选函数写成 goods.value.filter(g => g.name.includes(keyword.value) && g.category === category.value)。用户把分类下拉改成「图书」时，还需要额外做什么才能让列表更新？',
+                options: [
+                    '什么都不用做：category 由 v-model 绑定，它变了筛选结果会跟着变，列表自动更新',
+                    '要手动调用一次渲染函数重建 DOM',
+                    '要把整个页面刷新一遍',
+                    '要手动把 goods 重新赋值一次'
+                ],
+                answer: 0,
+                explain: 'category 由 v-model 绑定，选了下拉框数据自动更新；筛选函数依赖的 keyword / category / goods 变了，Vue 会自动重新渲染并得到新的筛选结果，不需要手动操作 DOM 或刷新页面。'
+            },
+            {
+                id: 'B3', topic: 'B',
+                stem: '搜索关键词 keyword 和分类 category 同时存在，下面哪个筛选条件是「两个条件都要满足」？',
+                options: [
+                    'g.name.includes(keyword.value) || g.category === category.value',
+                    'g.name.includes(keyword.value)',
+                    'g.category === category.value',
+                    'g.name.includes(keyword.value) && g.category === category.value'
+                ],
+                answer: 3,
+                explain: '「同时满足」用逻辑与 &&：关键词对得上、分类也对得上才留下来；写成 || 是只要满足一个就留下，结果会混进不该出现的商品。'
+            },
+            {
+                id: 'B4', topic: 'B',
+                stem: '用户搜索「不存在的东西」后筛选结果为空，页面上最好怎么处理？',
+                options: [
+                    '什么都不显示，让页面一片空白',
+                    '用 v-if 判断筛选结果长度是否为 0，为空时显示「没有找到相关商品」提示',
+                    '把原始数据 goods 数组清空',
+                    '弹出浏览器 alert 提示'
+                ],
+                answer: 1,
+                explain: '结果为空是正常情况，用 v-if 判断筛选结果长度为 0 时显示一句空状态提示，体验更好；不要因为搜不到就把原始数据 goods 清掉，否则用户清空关键词后商品也回不来了。'
+            },
+            {
+                id: 'B5', topic: 'B',
+                stem: '下面哪种写法是 v-model 的常见错误，会导致筛选不生效？',
+                options: [
+                    '<select v-model="category.value">',
+                    '<input v-model="keyword">',
+                    '<select v-model="category"><option value="全部">全部</option></select>',
+                    '<input v-model="keyword" placeholder="搜商品">'
+                ],
+                answer: 0,
+                explain: '模板里的 ref 会自动解包，直接写 v-model="keyword"、v-model="category" 就行；写成 category.value 反而绑到了一个不存在的值上，用户选了也没反应。'
+            }
+        ]
+    }
+};

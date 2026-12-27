@@ -720,6 +720,206 @@ function onInput(event) {
 &lt;/notice-dialog&gt;</pre>
             </details>
         </article>
+
+        <!-- ============ 拓学 · 校园二手集市在售看板（插值表达式） ============ -->
+        <article class="extend-card" data-section="p1-1">
+            <img class="extend-preview" src="images/extend-p1-1-market.svg?v=1" alt="校园二手集市在售看板效果预览">
+
+            <h3>拓学 · 校园二手集市在售看板<span class="lv">⭐</span></h3>
+            <p class="scene">
+                校园二手集市的首页看板要展示店铺名、在售数量、商品分类数量和当前经营状态。
+                素材里样式、setup 数据和分类标签都写好了，只差你在模板里用插值表达式把数据填进去：
+                名字和数字用 <code>{{ }}</code> 直接取，状态用三元表达式算出来。
+            </p>
+            <ul class="extend-tasks">
+                <li data-n="①"><code>店铺名</code>：用 <code>{{ shopName }}</code> 显示店铺名「校园二手集市」</li>
+                <li data-n="②"><code>数量</code>：用 <code>{{ onSale }}</code> 显示在售数量，用 <code>{{ categories.length }}</code> 显示分类数量</li>
+                <li data-n="③"><code>三元表达式</code>：用 <code>{{ onSale &gt;= 50 ? '热卖中' : '冷清中' }}</code> 显示状态标签</li>
+                <li data-n="④"><code>自测</code>：点「🎲 模拟数据变化」把在售数量切到 32，数字变 32、状态变「冷清中」；再点切回 86 和「热卖中」</li>
+            </ul>
+            <div class="extend-acts">
+                <a class="btn primary" href="materials/extend-p1-1-market.html" download>下载素材</a>
+            </div>
+            <details class="extend-ans">
+                <summary>查看参考答案</summary>
+<pre>// ① 店铺名（TODO_C）：插值里直接写 setup return 出来的名字
+&lt;h2&gt;{{ shopName }}&lt;/h2&gt;
+
+// ② 在售数量（TODO_A）和分类数量（TODO_B）
+&lt;div class="num"&gt;{{ onSale }}&lt;/div&gt;
+&lt;div class="num"&gt;{{ categories.length }}&lt;/div&gt;
+
+// ③ 状态标签（TODO_D）：插值里可以写表达式，三元运算符最常用
+&lt;span class="state" :class="{ cold: onSale &lt; 50 }"&gt;
+    {{ onSale &gt;= 50 ? '热卖中' : '冷清中' }}
+&lt;/span&gt;</pre>
+            </details>
+        </article>
+
+        <!-- ============ 拓学 · 商品详情轮播指示条（v-bind） ============ -->
+        <article class="extend-card" data-section="p1-2">
+            <img class="extend-preview" src="images/extend-p1-2-slider.svg?v=1" alt="商品详情轮播指示条效果预览">
+
+            <h3>拓学 · 商品详情轮播指示条<span class="lv">⭐⭐</span></h3>
+            <p class="scene">
+                商品详情页顶部是轮播图：一次只显示一张，下面的指示点标出当前是第几张，点图片能跳到对应活动页。
+                素材里 slides 三条数据（img / alt / link）和上一张、下一张函数都写好了，
+                你要用 v-bind 把「当前这一张」的图片地址、提示文字、跳转链接绑到标签上，再让指示点跟着高亮。
+            </p>
+            <ul class="extend-tasks">
+                <li data-n="①"><code>:src</code>：给 img 绑定 <code>:src="slides[current].img"</code>，切换时图片跟着换</li>
+                <li data-n="②"><code>:alt / :href</code>：img 绑定 <code>:alt="slides[current].alt"</code>，外层 a 标签绑定 <code>:href="slides[current].link"</code></li>
+                <li data-n="③"><code>指示点高亮</code>：给指示点加 <code>:class="{ active: i === current }"</code>，当前这张对应的点才变长变蓝</li>
+                <li data-n="④"><code>自测</code>：点第 2 个指示点，图片、标题、链接一起换；点「›」逐张切换，最后一张再点回到第一张</li>
+            </ul>
+            <div class="extend-acts">
+                <a class="btn primary" href="materials/extend-p1-2-slider.html" download>下载素材</a>
+            </div>
+            <details class="extend-ans">
+                <summary>查看参考答案</summary>
+<pre>// ① 图片地址（TODO_A）+ ② 提示文字（TODO_B）
+&lt;img class="slide-img" :src="slides[current].img" :alt="slides[current].alt" /&gt;
+
+// ② 跳转链接（TODO_C）
+&lt;a class="slide-link" target="_blank" rel="noopener" :href="slides[current].link"&gt;...&lt;/a&gt;
+
+// ③ 指示点高亮（TODO_D）：i 是 v-for 的下标，和 current 相等才加 active
+&lt;span v-for="(s, i) in slides" :key="s.id" class="dot"
+      :class="{ active: i === current }" @click="current = i"&gt;&lt;/span&gt;</pre>
+            </details>
+        </article>
+
+        <!-- ============ 拓学 · 分类导航条点击切换（v-on） ============ -->
+        <article class="extend-card" data-section="p1-3">
+            <img class="extend-preview" src="images/extend-p1-3-nav.svg?v=1" alt="分类导航条点击切换效果预览">
+
+            <h3>拓学 · 分类导航条点击切换<span class="lv">⭐</span></h3>
+            <p class="scene">
+                商城顶部一排分类按钮：首页、教材、数码、服饰、生活。点哪个分类，它就高亮，下面显示「正在前往：xx 频道」的提示。
+                素材里分类数组、current、jumpTip 和高亮样式都写好了，你要用 v-on（@click）把点击接到 select 函数上，并写出这个函数。
+            </p>
+            <ul class="extend-tasks">
+                <li data-n="①"><code>绑定点击</code>：在分类按钮上写 <code>@click="select(item)"</code>，把当前这个分类名传过去</li>
+                <li data-n="②"><code>写 select 函数</code>：在 setup 里写 <code>function select(item)</code>，把 <code>current.value</code> 改成 item，把 <code>jumpTip.value</code> 写成「正在前往：」+ item + 「 频道」</li>
+                <li data-n="③"><code>return 出去</code>：把 <code>select</code> 加进 return，模板里的 @click 才找得到它；按钮上的 <code>:class="{ active: item === current }"</code> 已经写好，会自动高亮</li>
+                <li data-n="④"><code>自测</code>：点「数码」看高亮和提示一起变，再点「教材」看提示变成「正在前往：教材 频道」</li>
+            </ul>
+            <div class="extend-acts">
+                <a class="btn primary" href="materials/extend-p1-3-nav.html" download>下载素材</a>
+            </div>
+            <details class="extend-ans">
+                <summary>查看参考答案</summary>
+<pre>// ① 绑定点击事件（TODO_A）
+&lt;button v-for="item in categories" :key="item" type="button" class="nav-item"
+        :class="{ active: item === current }" @click="select(item)"&gt;{{ item }}&lt;/button&gt;
+
+// ② 写 select 函数并把 select 加进 return（TODO_B）
+function select(item) {
+    current.value = item;
+    jumpTip.value = '正在前往：' + item + ' 频道';
+}
+return { categories: categories, current: current, jumpTip: jumpTip, select: select };</pre>
+            </details>
+        </article>
+
+        <!-- ============ 拓学 · 订单商品清单渲染（v-for） ============ -->
+        <article class="extend-card" data-section="p2-1">
+            <img class="extend-preview" src="images/extend-p2-1-order.svg?v=1" alt="订单商品清单渲染效果预览">
+
+            <h3>拓学 · 订单商品清单渲染<span class="lv">⭐⭐</span></h3>
+            <p class="scene">
+                订单页要按行列出所有订单商品：序号、商品名、单价、数量、小计，底部自动合计。
+                素材里 4 条订单数据、合计和「再来一单」按钮都写好了，只差清单行：
+                用 v-for 让一行 tr 按 orders 重复，序号用 index + 1，:key 用商品唯一的 id。
+            </p>
+            <ul class="extend-tasks">
+                <li data-n="①"><code>v-for</code>：在 tbody 里写一行 <code>&lt;tr v-for="(item, index) in orders" ...&gt;</code>，里面放 5 个 td</li>
+                <li data-n="②"><code>序号</code>：第一格写 <code>{{ index + 1 }}</code>，让序号从 1 开始而不是 0</li>
+                <li data-n="③"><code>:key 与小计</code>：tr 上写 <code>:key="item.id"</code>，最后一格写 <code>¥{{ (item.price * item.count).toFixed(2) }}</code></li>
+                <li data-n="④"><code>自测</code>：刷新出现 4 行，底部合计 ¥410.00（5 件）；点「🛒 再来一单」，清单多出一行，序号和合计自动更新</li>
+            </ul>
+            <div class="extend-acts">
+                <a class="btn primary" href="materials/extend-p2-1-order.html" download>下载素材</a>
+            </div>
+            <details class="extend-ans">
+                <summary>查看参考答案</summary>
+<pre>// ① v-for 渲染每一行 + ② 序号用 index + 1 + ③ :key 用 item.id、小计用表达式（TODO_A / TODO_B / TODO_C）
+&lt;tr v-for="(item, index) in orders" :key="item.id"&gt;
+    &lt;td class="c-idx"&gt;{{ index + 1 }}&lt;/td&gt;
+    &lt;td class="c-name"&gt;{{ item.name }}&lt;/td&gt;
+    &lt;td class="c-price"&gt;¥{{ item.price.toFixed(2) }}&lt;/td&gt;
+    &lt;td class="c-count"&gt;×{{ item.count }}&lt;/td&gt;
+    &lt;td class="c-sub"&gt;¥{{ (item.price * item.count).toFixed(2) }}&lt;/td&gt;
+&lt;/tr&gt;</pre>
+            </details>
+        </article>
+
+        <!-- ============ 拓学 · 库存状态标签三态（v-if / v-else） ============ -->
+        <article class="extend-card" data-section="p2-2">
+            <img class="extend-preview" src="images/extend-p2-2-stock.svg?v=1" alt="库存状态标签三态效果预览">
+
+            <h3>拓学 · 库存状态标签三态<span class="lv">⭐⭐</span></h3>
+            <p class="scene">
+                商品卡要按库存数量显示三种标签：库存 ≥ 10 件是「库存充足」，1~9 件是「仅剩少量」，0 件是「已售罄」，售罄时还要出现补货提示。
+                素材里两件商品的数据和加减库存的按钮都写好了，你要用 v-if / v-else-if / v-else 写三选一，
+                再用 v-show 控制补货提示，并想清楚两者的区别。
+            </p>
+            <ul class="extend-tasks">
+                <li data-n="①"><code>v-if</code>：库存充足，<code>v-if="g.stock &gt;= 10"</code>，标签写「库存充足」</li>
+                <li data-n="②"><code>v-else-if</code>：仅剩少量，<code>v-else-if="g.stock &gt; 0"</code>，标签写「仅剩少量」</li>
+                <li data-n="③"><code>v-else</code>：剩下的情况（库存 ≤ 0）写「已售罄」；v-if / v-else-if / v-else 三个标签必须紧挨着，中间不能插入其他元素</li>
+                <li data-n="④"><code>v-show</code>：补货提示写 <code>v-show="g.stock &lt;= 0"</code>；想一想：v-show 只是加 display: none 隐藏（元素还在 DOM 里），v-if 是整块不渲染</li>
+            </ul>
+            <div class="extend-acts">
+                <a class="btn primary" href="materials/extend-p2-2-stock.html" download>下载素材</a>
+            </div>
+            <details class="extend-ans">
+                <summary>查看参考答案</summary>
+<pre>// ①②③ 三种库存状态三选一（TODO_A / TODO_B / TODO_C）
+&lt;span class="tag ok" v-if="g.stock &gt;= 10"&gt;库存充足&lt;/span&gt;
+&lt;span class="tag low" v-else-if="g.stock &gt; 0"&gt;仅剩少量&lt;/span&gt;
+&lt;span class="tag out" v-else&gt;已售罄&lt;/span&gt;
+
+// ④ 补货提示用 v-show 控制（TODO_D）：只隐藏不销毁，和 v-if 不同
+&lt;p class="restock" v-show="g.stock &lt;= 0"&gt;📦 商品已售罄，正在补货中…&lt;/p&gt;</pre>
+            </details>
+        </article>
+
+        <!-- ============ 拓学 · 商品搜索与分类筛选（v-model） ============ -->
+        <article class="extend-card" data-section="p2-3">
+            <img class="extend-preview" src="images/extend-p2-3-search.svg?v=1" alt="商品搜索与分类筛选效果预览">
+
+            <h3>拓学 · 商品搜索与分类筛选<span class="lv">⭐⭐⭐</span></h3>
+            <p class="scene">
+                商品列表上方有搜索框和分类下拉框：输入关键词只看名称匹配的商品，选分类只看该分类，两个条件要能同时生效；一个都没匹配上时显示空结果提示。
+                素材里 6 件商品、keyword、category 和空结果提示都写好了，你要补 v-model 和 filterGoods 里的组合条件。
+            </p>
+            <ul class="extend-tasks">
+                <li data-n="①"><code>搜索框</code>：给 input 写 <code>v-model="keyword"</code>，输入的关键词实时写进 keyword</li>
+                <li data-n="②"><code>下拉框</code>：给 select 写 <code>v-model="category"</code>，选中的分类实时写进 category</li>
+                <li data-n="③"><code>组合筛选</code>：在 <code>filterGoods</code> 的回调里写：关键词为空或商品名包含关键词、分类为「全部」或等于商品分类，两个条件用 <code>&amp;&amp;</code> 连起来</li>
+                <li data-n="④"><code>自测</code>：搜「教材」只剩 1 件；分类选「数码」只剩 2 件；关键词 + 分类同时用生效；输入不存在的词出现「没有找到匹配的商品」</li>
+            </ul>
+            <div class="extend-acts">
+                <a class="btn primary" href="materials/extend-p2-3-search.html" download>下载素材</a>
+            </div>
+            <details class="extend-ans">
+                <summary>查看参考答案</summary>
+<pre>// ①② 模板里用 v-model 双向绑定（TODO_A）
+&lt;input class="search" type="text" placeholder="搜索商品名称…" v-model="keyword" /&gt;
+&lt;select class="sel" v-model="category"&gt;
+    &lt;option v-for="c in categories" :key="c" :value="c"&gt;{{ c }}&lt;/option&gt;
+&lt;/select&gt;
+
+// ③ filterGoods 里的组合条件（TODO_B）
+const kw = keyword.value.trim();
+return goods.value.filter(function (item) {
+    const matchKw = kw === '' || item.name.indexOf(kw) !== -1;
+    const matchCat = category.value === '全部' || item.category === category.value;
+    return matchKw &amp;&amp; matchCat;
+});</pre>
+            </details>
+        </article>
     </div>
 
     <div class="extend-foot" id="extendFoot">
@@ -925,13 +1125,113 @@ function onInput(event) {
                     '③ 底部「稍后再说」「去完成」两个按钮，点了提示行分别显示「已设置稍后提醒」「正在前往作业页面」。';
                 var draft46 = document.getElementById('coachDraft');
                 if (draft46) draft46.placeholder = '有疑问随时问，例如：弹窗标题栏的插槽怎么填？';
+            } else if (SECTION_ID === 'p1-1') {
+                pageTitle.textContent = '拓学 · 插值表达式 · 课后拓展任务';
+                brandTitle.innerHTML = '插值表达式 · 课后拓展任务<small>一个进阶任务，做校园二手集市在售看板</small>';
+                lead.innerHTML =
+                    '本模块是<b>课后拓展</b>，课上只做展示。任务建立在助训的首页插值渲染上，' +
+                    '素材里样式、setup 数据和分类标签都已经写好并可以运行。' +
+                    '你要做三件事：用 <code>{{ shopName }}</code> 显示店铺名、用插值显示在售数量和分类数量、用三元表达式显示「热卖中 / 冷清中」状态。' +
+                    '点「模拟数据变化」数字和状态跟着变，就算通关。';
+                var foot11 = document.getElementById('extendFoot');
+                if (foot11) foot11.innerHTML =
+                    '<b>交作业前自查三件事：</b>' +
+                    '① 店铺名、在售 86 件、分类 4 个都显示出来；' +
+                    '② 右上角状态标签显示「热卖中」；' +
+                    '③ 点「模拟数据变化」，在售变 32、状态变「冷清中」，再点切回 86。';
+                var draft11 = document.getElementById('coachDraft');
+                if (draft11) draft11.placeholder = '有疑问随时问，例如：插值里能写哪些表达式？';
+            } else if (SECTION_ID === 'p1-2') {
+                pageTitle.textContent = '拓学 · v-bind 属性绑定 · 课后拓展任务';
+                brandTitle.innerHTML = 'v-bind 属性绑定 · 课后拓展任务<small>一个进阶任务，做商品详情轮播指示条</small>';
+                lead.innerHTML =
+                    '本模块是<b>课后拓展</b>，课上只做展示。任务建立在助训的首页轮播属性绑定上，' +
+                    '素材里三条轮播数据和切换函数都已经写好并可以运行。' +
+                    '你要做四件事：给图片绑定 <code>:src</code>、<code>:alt</code>，给外层链接绑定 <code>:href</code>，' +
+                    '再给指示点绑定 <code>:class="{ active: i === current }"</code>。' +
+                    '点指示点、点「›」，图片、标题、链接、高亮点一起换，就算通关。';
+                var foot12 = document.getElementById('extendFoot');
+                if (foot12) foot12.innerHTML =
+                    '<b>交作业前自查三件事：</b>' +
+                    '① 打开就显示第 1 张图「春季教材特惠」，第 1 个指示点高亮变长；' +
+                    '② 点第 2 个指示点，图片、标题、跳转链接一起换成第 2 条；' +
+                    '③ 点「›」逐张切换，在第 3 张再点回到第 1 张。';
+                var draft12 = document.getElementById('coachDraft');
+                if (draft12) draft12.placeholder = '有疑问随时问，例如：:src 和 src 有什么区别？';
+            } else if (SECTION_ID === 'p1-3') {
+                pageTitle.textContent = '拓学 · 事件绑定 · 课后拓展任务';
+                brandTitle.innerHTML = '事件绑定 · 课后拓展任务<small>一个进阶任务，做分类导航条点击切换</small>';
+                lead.innerHTML =
+                    '本模块是<b>课后拓展</b>，课上只做展示。任务建立在助训的首页分类点击跳转上，' +
+                    '素材里分类数组、current、jumpTip 和高亮样式都已经写好并可以运行。' +
+                    '你要做两件事：给按钮绑定 <code>@click="select(item)"</code>，' +
+                    '再在 setup 里写出 <code>select</code> 函数改 current 和 jumpTip，并 return 出去。' +
+                    '点哪个分类，高亮和提示跟着换，就算通关。';
+                var foot13 = document.getElementById('extendFoot');
+                if (foot13) foot13.innerHTML =
+                    '<b>交作业前自查三件事：</b>' +
+                    '① 打开时「首页」高亮，提示是「点一个分类试试～」；' +
+                    '② 点「数码」，高亮移到数码，「当前频道」变数码，提示变「正在前往：数码 频道」；' +
+                    '③ 再点「教材」，高亮、频道、提示三项一起换成教材。';
+                var draft13 = document.getElementById('coachDraft');
+                if (draft13) draft13.placeholder = '有疑问随时问，例如：@click 的函数怎么写？';
+            } else if (SECTION_ID === 'p2-1') {
+                pageTitle.textContent = '拓学 · v-for 列表渲染 · 课后拓展任务';
+                brandTitle.innerHTML = 'v-for 列表渲染 · 课后拓展任务<small>一个进阶任务，做订单商品清单</small>';
+                lead.innerHTML =
+                    '本模块是<b>课后拓展</b>，课上只做展示。任务建立在助训的商品列表渲染上，' +
+                    '素材里 4 条订单数据、合计和「再来一单」按钮都已经写好并可以运行。' +
+                    '你要做三件事：用 <code>v-for="(item, index) in orders"</code> 渲染每一行、' +
+                    '序号用 <code>{{ index + 1 }}</code>、给 tr 加上 <code>:key="item.id"</code> 并显示小计。' +
+                    '刷新出现 4 行、点「再来一单」自动多一行，就算通关。';
+                var foot21 = document.getElementById('extendFoot');
+                if (foot21) foot21.innerHTML =
+                    '<b>交作业前自查三件事：</b>' +
+                    '① 刷新出现 4 行商品，序号 1~4，底部合计 ¥410.00（5 件）；' +
+                    '② 第 2 行小计是 ¥45.00（22.50 × 2）；' +
+                    '③ 点「再来一单」，清单自动多出一行，序号、件数、合计一起更新。';
+                var draft21 = document.getElementById('coachDraft');
+                if (draft21) draft21.placeholder = '有疑问随时问，例如：v-for 里的 index 是什么？';
+            } else if (SECTION_ID === 'p2-2') {
+                pageTitle.textContent = '拓学 · 条件渲染 · 课后拓展任务';
+                brandTitle.innerHTML = '条件渲染 · 课后拓展任务<small>一个进阶任务，做库存状态标签三态</small>';
+                lead.innerHTML =
+                    '本模块是<b>课后拓展</b>，课上只做展示。任务建立在助训的商品在售状态上，' +
+                    '素材里两件商品的数据和加减库存的按钮都已经写好并可以运行。' +
+                    '你要做两件事：用 <code>v-if</code> / <code>v-else-if</code> / <code>v-else</code> ' +
+                    '按库存显示「库存充足 / 仅剩少量 / 已售罄」三态，再用 <code>v-show</code> 控制补货提示，' +
+                    '并想清楚 v-show 和 v-if 的区别。';
+                var foot22 = document.getElementById('extendFoot');
+                if (foot22) foot22.innerHTML =
+                    '<b>交作业前自查三件事：</b>' +
+                    '① 打开时保温杯（12 件）显示「库存充足」，收纳盒（3 件）显示「仅剩少量」；' +
+                    '② 收纳盒点「一键售罄」→ 变「已售罄」并出现补货提示；' +
+                    '③ 点「补货 +5」→ 变「仅剩少量」、提示消失，补到 10 件以上变「库存充足」。';
+                var draft22 = document.getElementById('coachDraft');
+                if (draft22) draft22.placeholder = '有疑问随时问，例如：v-if 和 v-show 有什么区别？';
+            } else if (SECTION_ID === 'p2-3') {
+                pageTitle.textContent = '拓学 · v-model 双向绑定 · 课后拓展任务';
+                brandTitle.innerHTML = 'v-model 双向绑定 · 课后拓展任务<small>一个进阶任务，做商品搜索与分类筛选</small>';
+                lead.innerHTML =
+                    '本模块是<b>课后拓展</b>，课上只做展示。任务建立在助训的搜索与筛选上，' +
+                    '素材里 6 件商品、keyword、category、分类选项和空结果提示都已经写好并可以运行。' +
+                    '你要做两件事：给搜索框和下拉框写 <code>v-model</code>，再在 <code>filterGoods</code> 里补上「关键词 + 分类」的组合筛选条件。' +
+                    '两个条件能同时生效、搜不到时出现空结果提示，就算通关。';
+                var foot23 = document.getElementById('extendFoot');
+                if (foot23) foot23.innerHTML =
+                    '<b>交作业前自查三件事：</b>' +
+                    '① 打开显示全部 6 件，右上角「共 6 件」；' +
+                    '② 输入「教材」只剩 1 件，清空后分类选「数码」只剩 2 件；' +
+                    '③ 关键词「台灯」+ 分类「生活」只剩 1 件；输入不存在的词出现「没有找到匹配的商品」。';
+                var draft23 = document.getElementById('coachDraft');
+                if (draft23) draft23.placeholder = '有疑问随时问，例如：v-model 是怎么实现双向绑定的？';
             } else {
                 /* p3-1 默认文案 */
                 pageTitle.textContent = '拓学 · 计算属性 · 课后拓展任务';
             }
 
             /* 单个任务的 section：提示语里不要再说"两个任务" */
-            if (SECTION_ID === 'p3-2' || SECTION_ID === 'p3-3' || SECTION_ID === 'p4-1' || SECTION_ID === 'p4-2' || SECTION_ID === 'p4-3' || SECTION_ID === 'p4-4' || SECTION_ID === 'p4-5' || SECTION_ID === 'p4-6') {
+            if (SECTION_ID === 'p3-2' || SECTION_ID === 'p3-3' || SECTION_ID === 'p4-1' || SECTION_ID === 'p4-2' || SECTION_ID === 'p4-3' || SECTION_ID === 'p4-4' || SECTION_ID === 'p4-5' || SECTION_ID === 'p4-6' || SECTION_ID === 'p1-1' || SECTION_ID === 'p1-2' || SECTION_ID === 'p1-3' || SECTION_ID === 'p2-1' || SECTION_ID === 'p2-2' || SECTION_ID === 'p2-3') {
                 var hintText = document.querySelector('.hint-text');
                 if (hintText) hintText.textContent = '拓学任务不知道从哪下手？点右下角问我，我带你一步一步改。';
             }
@@ -1084,6 +1384,168 @@ function onInput(event) {
                             title: '自测通关',
                             text: '填完名字、电话、地址，按 F5 刷新，三个字段自动恢复就通关；点「清空草稿」再刷，表单又变空。这三步都过了就 OK。',
                             pit: '刷新后没恢复先看控制台：onMounted 里有没有报错；再看 Application → Local Storage 里有没有 draftName 三个 key。'
+                        }
+                    ]
+                }
+            },
+            'p1-1': {
+                1: {
+                    tag: '拓学 · 校园二手集市在售看板',
+                    steps: [
+                        {
+                            title: '看清目标',
+                            text: '打开素材：看板框架、分类标签和「模拟数据变化」按钮都已经在了，但店铺名、数量、状态全是空的——因为模板里还没写插值。这一题和助训的首页分类渲染是同一个套路：setup 里 return 出什么名字，模板里就用 `{{ 名字 }}` 取什么值。',
+                            pit: '先别急着写，找到页面上 4 个空位置：店铺名、在售数量、分类数量、右上角状态。'
+                        },
+                        {
+                            title: '显示店铺名和数量',
+                            text: 'TODO_C 在 `<h2>` 里写 `{{ shopName }}`；TODO_A 在第一个 `.num` 里写 `{{ onSale }}`；TODO_B 在第二个 `.num` 里写 `{{ categories.length }}`。categories 是一个数组，`.length` 就是分类个数。',
+                            pit: '插值里写的是 `shopName`、`onSale`，千万别写成 `shopName.value`——模板里 ref 会自动去掉 .value；分类数量写 `categories.length`，只写 `categories` 会显示整串数组。'
+                        },
+                        {
+                            title: '用三元表达式显示状态',
+                            text: 'TODO_D 在 `.state` 标签里写 `{{ onSale >= 50 ? \'热卖中\' : \'冷清中\' }}`。插值的花括号里可以写表达式：条件 ? 真时的值 : 假时的值。外层 `:class="{ cold: onSale < 50 }"` 已经写好了，数值一变，样式也跟着切换。',
+                            pit: '三元表达式要用英文问号和冒号；字符串要用引号包起来，不写引号会把「热卖中」当成变量名去 setup 里找，找不到就报错。'
+                        },
+                        {
+                            title: '刷新自测数值变化',
+                            text: '保存刷新：店铺名、86、4 和「热卖中」都出来了。点一下「🎲 模拟数据变化」，onSale 变成 32，页面上的数量立刻变 32、状态变「冷清中」；再点一下又切回 86 和「热卖中」。',
+                            pit: '数字不会变，先检查是不是把 86 写死在模板里了，或者插值没写在 `.num` 里面；页面空白先看控制台报错。'
+                        }
+                    ]
+                }
+            },
+            'p1-2': {
+                1: {
+                    tag: '拓学 · 商品详情轮播指示条',
+                    steps: [
+                        {
+                            title: '看清目标',
+                            text: '打开素材：轮播框和指示点都在，但图片是空的、也不高亮——因为 src / alt / href / class 这几个属性还没绑定。轮播数据 slides 有三条，当前显示第几张由 `current` 决定，所以属性值都是 `slides[current].xxx`。这一题和助训的首页轮播绑定是同一个套路。',
+                            pit: '先分清：写死成 `slides[0].img` 只能显示第一张；要跟着 current 变，绑定值里必须出现 `current`。'
+                        },
+                        {
+                            title: '绑定图片和链接',
+                            text: 'TODO_A 给 img 加 `:src="slides[current].img"`；TODO_B 给同一个 img 加 `:alt="slides[current].alt"`；TODO_C 给外层 `<a>` 加 `:href="slides[current].link"`。冒号是 v-bind 的简写，引号里是 JS 表达式，不再当普通字符串。',
+                            pit: '最容易漏冒号：写成 `src="slides[current].img"` 浏览器会把它当相对路径去请求，图片当然出不来；alt 也要绑定，否则提示文字一直是空的。'
+                        },
+                        {
+                            title: '让指示点高亮',
+                            text: 'TODO_D 给指示点加 `:class="{ active: i === current }"`。v-for 里的 `i` 是当前点的下标，`current` 是当前第几张，两者相等就加 active 类；素材 CSS 已经写好 `.dot.active` 会变长变蓝。',
+                            pit: '写成 `:class="{ active: i = current }"` 就变成赋值了，必须用 `===` 比较；不加冒号会被当成普通 class 字符串，永远不高亮。'
+                        },
+                        {
+                            title: '点着自测',
+                            text: '保存刷新：默认显示第 1 张「春季教材特惠」，第 1 个点变长变蓝。点第 2 个点，图片、标题、下面「跳转链接」一行、高亮的点要一起换；点右侧「›」逐张切，第 3 张再点回到第 1 张；点「‹」往回切。',
+                            pit: '点了没反应，检查 `@click="current = i"` 有没有被误删；图片换了但点没动，就是 `i === current` 写错或漏了 :class 的冒号。'
+                        }
+                    ]
+                }
+            },
+            'p1-3': {
+                1: {
+                    tag: '拓学 · 分类导航条点击切换',
+                    steps: [
+                        {
+                            title: '看清目标',
+                            text: '打开素材：五个分类按钮都显示出来了，但点哪一个都没反应、高亮一直停在「首页」——因为按钮还没绑定点击事件，select 函数也还没写。这是 v-on / @click 的活：事件绑定 + 处理函数。',
+                            pit: '先看按钮上已经写好的 `:class="{ active: item === current }"`：高亮只看 current，只要把 current 改对，高亮自然跟着走。'
+                        },
+                        {
+                            title: '绑定 @click',
+                            text: 'TODO_A 给分类按钮加 `@click="select(item)"`。`@click` 是 v-on:click 的简写；引号里的 `select(item)` 表示点击时调用 select 函数，并把当前循环出来的分类名 `item` 传进去。',
+                            pit: '写成 `@click="select"` 只会把函数本身交出去、拿不到 item；写成 `@click="select()"` 则参数是 undefined，提示会变成「正在前往：undefined 频道」。'
+                        },
+                        {
+                            title: '写 select 函数并 return',
+                            text: 'TODO_B 在 setup 里写：`function select(item) { current.value = item; jumpTip.value = \'正在前往：\' + item + \' 频道\'; }`，再把 `select: select` 加进 return。setup 里改 ref 要写 `.value`，模板里才是直接写名字。',
+                            pit: '函数写了但没 return，点按钮会提示 select is not a function；setup 里漏写 `.value`，current 只是被改成普通变量，页面不会变。'
+                        },
+                        {
+                            title: '点击自测',
+                            text: '保存刷新：首页高亮、提示是「点一个分类试试～」。点「数码」，数码按钮高亮，「当前频道」变成数码，提示变成「正在前往：数码 频道」；再点「教材」，三处一起换。',
+                            pit: '点按钮后高亮动了但提示没变，回去看 jumpTip 那一行是不是多写了 .value 或少了字符串拼接；点了报错先看 select 有没有 return。'
+                        }
+                    ]
+                }
+            },
+            'p2-1': {
+                1: {
+                    tag: '拓学 · 订单商品清单渲染',
+                    steps: [
+                        {
+                            title: '看清目标',
+                            text: '打开素材：表头和底部合计都在，但中间清单是空的——因为 tbody 里还没写 v-for 行。这一题和助训的商品列表渲染是同一个套路：数据是数组，行只有一份写法，用 v-for 让这一行按数据重复。',
+                            pit: '一条 tr 要写 5 个 td，顺序和表头一致：序号、商品、单价、数量、小计。'
+                        },
+                        {
+                            title: '写 v-for 和序号',
+                            text: 'TODO_A 在 tbody 里写 `<tr v-for="(item, index) in orders">`，括号里的 `item` 是当前这条订单，`index` 是它从 0 开始的下标。TODO_B 第一格写 `{{ index + 1 }}`，序号就从 1 开始。',
+                            pit: '漏写 `(item, index)` 里的 index，模板里用 `index + 1` 会报错；序号显示 0、1、2、3 说明忘了 +1。'
+                        },
+                        {
+                            title: '加 :key 和小计',
+                            text: 'TODO_C 给同一个 tr 加 `:key="item.id"`，让 Vue 认得出每一行是谁；其余四格照数据取值：`{{ item.name }}`、`¥{{ item.price.toFixed(2) }}`、`×{{ item.count }}`，最后一格小计写 `¥{{ (item.price * item.count).toFixed(2) }}`。',
+                            pit: '`item.price` 是数字才能调 `.toFixed(2)`；另外 v-for 和 :key 要写在同一个 tr 上。'
+                        },
+                        {
+                            title: '新增一单自测',
+                            text: '保存刷新：清单出现 4 行、序号 1~4，底部合计 ¥410.00（5 件）。点「🛒 再来一单」，orders 数组多一条数据，清单自动多出第 5 行，序号、件数、合计一起更新。',
+                            pit: '点按钮没多行，检查 v-for 写的是不是 `orders`；行出现了但都长一样，检查每格是不是把 `item.xxx` 写成了固定文字。'
+                        }
+                    ]
+                }
+            },
+            'p2-2': {
+                1: {
+                    tag: '拓学 · 库存状态标签三态',
+                    steps: [
+                        {
+                            title: '看清目标',
+                            text: '打开素材：两件商品的卡片、库存数字和三个按钮都在，但标签栏是空的——因为三种状态的条件渲染还没写。这一题和助训的商品在售状态是同一个套路：同一个位置，用 v-if / v-else-if / v-else 三选一显示。',
+                            pit: '先想清楚两条分界线：库存 ≥ 10 是充足；1~9 是少量；0 是售罄。三条分支从上往下判断，前面的不成立才轮到后面。'
+                        },
+                        {
+                            title: '写三态分支',
+                            text: 'TODO_A 写 `<span class="tag ok" v-if="g.stock >= 10">库存充足</span>`；TODO_B 写 `<span class="tag low" v-else-if="g.stock > 0">仅剩少量</span>`；TODO_C 写 `<span class="tag out" v-else>已售罄</span>`。注意 `g` 是 v-for 循环出来的当前商品。',
+                            pit: '三个标签必须紧挨着，中间不能夹别的元素，否则 v-else-if / v-else 接不上；变量写 `g.stock` 而不是 `stock`（数据挂在每个商品对象上）。'
+                        },
+                        {
+                            title: 'v-show 控制补货提示',
+                            text: 'TODO_D 写 `<p class="restock" v-show="g.stock <= 0">📦 商品已售罄，正在补货中…</p>`。它与 v-if 的区别：v-if 在条件为假时整块不渲染（元素不在页面结构里），v-show 只是加 `display: none` 隐藏，元素始终在 DOM 里。',
+                            pit: '别把补货提示也写成 v-if——题目就是要你用 v-show 体会区别；小于等于是 `<=`，别写成 `=<`。'
+                        },
+                        {
+                            title: '加减库存自测',
+                            text: '保存刷新：保温杯（12 件）显示「库存充足」，收纳盒（3 件）显示「仅剩少量」，补货提示都不显示。把收纳盒点「一键售罄」→ 变「已售罄」、补货提示出现；点「补货 +5」→ 变「仅剩少量」、提示消失；再补货到 10 件以上 → 变「库存充足」。',
+                            pit: '点完售罄标签没变，先看是不是三个标签没有紧挨着；提示一直显示，检查 v-show 的条件是不是写反了。'
+                        }
+                    ]
+                }
+            },
+            'p2-3': {
+                1: {
+                    tag: '拓学 · 商品搜索与分类筛选',
+                    steps: [
+                        {
+                            title: '看清目标',
+                            text: '打开素材：6 件商品和「共 6 件」都显示了，但输入关键词没反应、换分类也没反应——因为输入框和下拉框还没用 v-model 绑上，filterGoods 里也还是「全部放行」。这一题和助训的搜索筛选是同一个套路。',
+                            pit: '两步走：先让输入框、下拉框把值写进 keyword / category，再让 filterGoods 按这两个值筛。'
+                        },
+                        {
+                            title: '给输入框和下拉框写 v-model',
+                            text: 'TODO_A：给 `<input>` 加 `v-model="keyword"`，给 `<select>` 加 `v-model="category"`。v-model 双向绑定：用户输入或选择会写回 setup 里的变量，变量的值也会反映到输入框和下拉框上。',
+                            pit: '下拉框的 `<option>` 上已经有 `:value="c"`，不能漏——没有 value，选中的文字对不上分类数据；另外别把 `v-model="keyword"` 写到外面的 div 上。'
+                        },
+                        {
+                            title: '补 filterGoods 的组合条件',
+                            text: 'TODO_B 在 filter 回调里写好两个条件：`const matchKw = kw === \'\' || item.name.indexOf(kw) !== -1;`、`const matchCat = category.value === \'全部\' || item.category === category.value;`，最后 `return matchKw && matchCat;`。两个条件都用 `||` 放行特殊情况（没输入关键词 / 选了全部），再用 `&&` 把两关串起来。',
+                            pit: '用 `&&` 写关键词条件的话，关键词为空时什么都不会匹配；过滤函数里取 ref 要写 `category.value`，而 `kw` 是已经 `.value` 取过的字符串。'
+                        },
+                        {
+                            title: '搜索切分类自测',
+                            text: '保存刷新：共 6 件。输入「教材」只剩 1 件；清空输入、分类选「数码」，只剩 2 件；输入「台灯」并把分类选「生活」，只剩 1 件；再输入一个不存在的词，页面出现「没有找到匹配的商品」的空结果提示。',
+                            pit: '输入后列表不变，检查 v-model 绑的是不是 keyword；切分类时关键词还在、结果比预期少，是正常的——那说明两个条件真的同时生效了。'
                         }
                     ]
                 }
@@ -1334,7 +1796,13 @@ function onInput(event) {
                 'p4-3': { max: 1, names: { 1: '拓学 · 驿站取件码看板' } },
                 'p4-4': { max: 1, names: { 1: '拓学 · 快递柜格口开柜' } },
                 'p4-5': { max: 1, names: { 1: '拓学 · 驿站投递备注卡' } },
-                'p4-6': { max: 1, names: { 1: '拓学 · 课程通知弹窗' } }
+                'p4-6': { max: 1, names: { 1: '拓学 · 课程通知弹窗' } },
+                'p1-1': { max: 1, names: { 1: '拓学 · 校园二手集市在售看板' } },
+                'p1-2': { max: 1, names: { 1: '拓学 · 商品详情轮播指示条' } },
+                'p1-3': { max: 1, names: { 1: '拓学 · 分类导航条点击切换' } },
+                'p2-1': { max: 1, names: { 1: '拓学 · 订单商品清单渲染' } },
+                'p2-2': { max: 1, names: { 1: '拓学 · 库存状态标签三态' } },
+                'p2-3': { max: 1, names: { 1: '拓学 · 商品搜索与分类筛选' } }
             }[SECTION_ID] || { max: 2, names: { 1: '拓学一 · 体积重', 2: '拓学二 · 智能识别' } };
             var names = conf.names;
             var max = conf.max;
@@ -1431,7 +1899,7 @@ function onInput(event) {
         function greet() {
             if (state.booted) return;
             state.booted = true;
-            var bizMap = { 'p3-2': '侦听器', 'p3-3': '生命周期', 'p4-1': '组件注册', 'p4-2': '组件切换', 'p4-3': '父向子传值', 'p4-4': '子向父通信', 'p4-5': '双向通信', 'p4-6': '组件插槽' };
+            var bizMap = { 'p3-2': '侦听器', 'p3-3': '生命周期', 'p4-1': '组件注册', 'p4-2': '组件切换', 'p4-3': '父向子传值', 'p4-4': '子向父通信', 'p4-5': '双向通信', 'p4-6': '组件插槽', 'p1-1': '插值表达式', 'p1-2': 'v-bind 属性绑定', 'p1-3': '事件绑定', 'p2-1': 'v-for 列表渲染', 'p2-2': '条件渲染', 'p2-3': 'v-model 双向绑定' };
             var biz = bizMap[SECTION_ID] || '计算属性';
             coachSay('同学你好，我是小智老师。这里是「' + biz + '」的答疑间：点下面的序号听单步讲解，或点「演示 4 步」连播；想问什么直接打字。');
         }

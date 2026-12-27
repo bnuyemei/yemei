@@ -4042,7 +4042,1661 @@ const P4_6_LEVELS = [
         }
     }
 ];
+/* ==================== p1-1：插值表达式（淘学集市首页看板） ====================
+ * 基础指令关卡同样走「整页直跑 + 真实 DOM 交互」判分：
+ *   kind = 'basic'，学生可以在 TODO 之外任意改写，判分只看渲染结果和点击后的变化。
+ * 挖空：模板里的 TODO_A / TODO_B / TODO_C 由学生替换成真正的插值表达式。
+ */
+const P1_1_LEVELS = [
+    {
+        no: 1,
+        title: '用插值显示在售数量',
+        kind: 'basic',
+        file: 'p1-1-1.html',
+        prop: '插值表达式',
+        holeTip: '在售数量写成插值 {{ onSale }}（TODO_A）、分类个数写成 {{ categories.length }}（TODO_B）、欢迎语的店名写成 {{ shopName }}（TODO_C）',
+        codeTemplate: `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>第 1 关 · 用插值显示在售数量</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 16px; }
+    #app { max-width: 420px; margin: 0 auto; }
+    h1 { font-size: 17px; color: #2F6F65; text-align: center; margin-bottom: 12px; }
+    .welcome { font-size: 14px; font-weight: 700; text-align: center; color: #2F6F65; margin-bottom: 10px; }
+    .card { background: #fff; border: 1px solid #DFEDE8; border-radius: 12px; padding: 14px 16px; box-shadow: 0 6px 18px rgba(62,143,131,.08); }
+    .line { font-size: 13.5px; padding: 6px 0; }
+    .line b { font-size: 17px; color: #3E8F83; margin: 0 3px; }
+    .btn { margin-top: 10px; padding: 8px 14px; border: none; border-radius: 8px; background: #3E8F83; color: #fff; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+    .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div id="app">
+    <h1>淘学集市 · 首页</h1>
+    <p class="welcome">欢迎来到 {{ TODO_C }}</p>
+    <div class="card">
+        <!-- TODO_A 在售数量：把 TODO_A 换成插值表达式（双大括号包住 setup 里的 onSale） -->
+        <p class="line">在售 <b class="on-sale">{{ TODO_A }}</b> 件</p>
+        <!-- TODO_B 分类个数：把 TODO_B 换成插值表达式（categories 数组的 length） -->
+        <p class="line">共 <b class="cat-count">{{ TODO_B }}</b> 个分类</p>
+        <button class="btn" @click="onSale = onSale + 1">补货一件</button>
+    </div>
+    <p class="tip">通关要点：双大括号里直接写 setup return 出来的数据名，不用写 .value；数组有几项用 .length 取。</p>
+</div>
+
+<script src="../vue.global.js"><\/script>
+<script>
+const { createApp, ref } = Vue;
+
+createApp({
+    setup: function () {
+        const shopName = ref('淘学集市');
+        const onSale = ref(128);
+        const categories = ref(['数码', '图书', '运动', '美妆', '家居', '食品']);
+        return { shopName, onSale, categories };
+    }
+}).mount('#app');
+<\/script>
+</body>
+</html>`,
+        goal: '把写死在页面上的在售数量、分类个数和店名改成插值表达式，让页面内容跟着 setup 里的数据走',
+        points: [
+            'TODO_A：在售数量改成插值表达式 {{ onSale }}',
+            'TODO_B：分类个数改成插值表达式 {{ categories.length }}',
+            'TODO_C：欢迎语里的店名改成插值表达式 {{ shopName }}',
+            '点「补货一件」后在售数量要从 128 变成 129，说明页面跟着数据变'
+        ],
+        hints: {
+            1: "这一关三处都是把写死的文字换成插值：① 在售数量在 setup 里叫 onSale，把 TODO_A 换成双大括号包住 onSale；② 分类个数是 categories 数组的长度，用 categories.length；③ 欢迎语的店名用 shopName。模板里直接写名字，不用写 .value。",
+            2: "在售数量：{{ onSale }}\n分类个数：{{ categories.length }}\n店名：{{ shopName }}",
+            3: "完整写法：\n在售 <b class=\"on-sale\">{{ onSale }}</b> 件\n共 <b class=\"cat-count\">{{ categories.length }}</b> 个分类\n欢迎来到 {{ shopName }}"
+        },
+        check: async function (win, doc, tick) {
+            const checks = [];
+            const pageText = function () {
+                return String(doc.body ? doc.body.textContent : '').replace(/\s+/g, ' ').trim();
+            };
+            const btnByText = function (txt) {
+                const list = doc.querySelectorAll('button');
+                for (let i = 0; i < list.length; i++) {
+                    if (String(list[i].textContent || '').indexOf(txt) !== -1) return list[i];
+                }
+                return null;
+            };
+
+            const t0 = pageText();
+            const okSale = /在售\s*128\s*件/.test(t0);
+            checks.push({
+                name: '在售数量显示 128',
+                ok: okSale,
+                detail: okSale ? '在售数量已绑定 onSale' : '页面上没看到「在售 128 件」：TODO_A 要写成插值表达式 {{ onSale }}，不能写死数字'
+            });
+            const okCat = /共\s*6\s*个分类/.test(t0);
+            checks.push({
+                name: '分类数量显示 6',
+                ok: okCat,
+                detail: okCat ? '分类数量已绑定 categories.length' : '页面上没看到「共 6 个分类」：TODO_B 要写成插值表达式 {{ categories.length }}（用 .length 数数组有几项）'
+            });
+            const okShop = /欢迎来到\s*淘学集市/.test(t0);
+            checks.push({
+                name: '欢迎语显示店名「淘学集市」',
+                ok: okShop,
+                detail: okShop ? '店名已绑定 shopName' : '页面上没看到「欢迎来到 淘学集市」：TODO_C 要写成插值表达式 {{ shopName }}'
+            });
+
+            const btn = btnByText('补货一件');
+            if (btn) btn.click();
+            await tick();
+            const t1 = pageText();
+            const okAfter = /在售\s*129\s*件/.test(t1);
+            checks.push({
+                name: '点「补货一件」后在售数量变成 129',
+                ok: okAfter,
+                detail: okAfter ? '数据变化后页面自动更新：插值生效' : '点了「补货一件」后在售数量没有变成 129：检查 TODO_A 是不是真的绑定了 onSale（写死数字不会跟着变）'
+            });
+
+            return { checks: checks };
+        }
+    },
+    {
+        no: 2,
+        title: '用表达式显示状态和文案',
+        kind: 'basic',
+        file: 'p1-1-2.html',
+        prop: '插值表达式与三元运算',
+        holeTip: "状态标签写成三元表达式 {{ onSale >= 100 ? '热卖中' : '补货中' }}（TODO_A），分类文案写成字符串拼接 {{ '共 ' + categories.length + ' 个分类' }}（TODO_B）",
+        codeTemplate: `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>第 2 关 · 用表达式显示状态和文案</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 16px; }
+    #app { max-width: 420px; margin: 0 auto; }
+    h1 { font-size: 17px; color: #2F6F65; text-align: center; margin-bottom: 12px; }
+    .card { background: #fff; border: 1px solid #DFEDE8; border-radius: 12px; padding: 14px 16px; box-shadow: 0 6px 18px rgba(62,143,131,.08); }
+    .line { font-size: 13.5px; padding: 6px 0; }
+    .line b { font-size: 17px; color: #3E8F83; margin: 0 3px; }
+    .state { display: inline-block; font-size: 12px; font-weight: 700; color: #2F8F6F; background: #E4F4EF; border-radius: 999px; padding: 2px 10px; }
+    .btn { margin-top: 10px; padding: 8px 14px; border: none; border-radius: 8px; background: #3E8F83; color: #fff; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+    .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div id="app">
+    <h1>淘学集市 · 首页看板</h1>
+    <div class="card">
+        <p class="line">在售 <b class="on-sale">{{ onSale }}</b> 件</p>
+        <!-- TODO_A 状态标签：把 TODO_A 换成三元表达式，onSale 大于等于 100 显示「热卖中」，否则显示「补货中」 -->
+        <p class="line">状态：<span class="state">{{ TODO_A }}</span></p>
+        <!-- TODO_B 分类文案：把 TODO_B 换成字符串拼接，显示「共 6 个分类」 -->
+        <p class="line">{{ TODO_B }}</p>
+        <button class="btn" @click="onSale = onSale - 80">售出 80 件</button>
+    </div>
+    <p class="tip">通关要点：双大括号里也能写表达式——三元判断、字符串拼接都可以，表达式里的数据一变，页面结果自动跟着变。</p>
+</div>
+
+<script src="../vue.global.js"><\/script>
+<script>
+const { createApp, ref } = Vue;
+
+createApp({
+    setup: function () {
+        const onSale = ref(128);
+        const categories = ref(['数码', '图书', '运动', '美妆', '家居', '食品']);
+        return { onSale, categories };
+    }
+}).mount('#app');
+<\/script>
+</body>
+</html>`,
+        goal: '用三元表达式和字符串拼接，让状态标签和分类文案随 onSale、categories 自动变化',
+        points: [
+            "TODO_A：状态标签改成三元表达式 {{ onSale >= 100 ? '热卖中' : '补货中' }}",
+            "TODO_B：分类文案改成字符串拼接 {{ '共 ' + categories.length + ' 个分类' }}",
+            '初始显示「热卖中」和「共 6 个分类」',
+            '点「售出 80 件」后数量变 48，状态自动变「补货中」'
+        ],
+        hints: {
+            1: "两处都是表达式：① 状态标签用三元表达式判断——onSale 大于等于 100 就显示「热卖中」，否则显示「补货中」，字符串要加引号，整个表达式放在双大括号里；② 分类文案用字符串拼接：'共 ' + categories.length + ' 个分类'，也放在双大括号里。",
+            2: "状态：{{ onSale >= 100 ? '热卖中' : '补货中' }}\n分类文案：{{ '共 ' + categories.length + ' 个分类' }}",
+            3: "完整写法：\n<p class=\"line\">状态：<span class=\"state\">{{ onSale >= 100 ? '热卖中' : '补货中' }}</span></p>\n<p class=\"line\">{{ '共 ' + categories.length + ' 个分类' }}</p>"
+        },
+        check: async function (win, doc, tick) {
+            const checks = [];
+            const pageText = function () {
+                return String(doc.body ? doc.body.textContent : '').replace(/\s+/g, ' ').trim();
+            };
+            const btnByText = function (txt) {
+                const list = doc.querySelectorAll('button');
+                for (let i = 0; i < list.length; i++) {
+                    if (String(list[i].textContent || '').indexOf(txt) !== -1) return list[i];
+                }
+                return null;
+            };
+
+            const t0 = pageText();
+            const okState0 = t0.indexOf('热卖中') !== -1 && t0.indexOf('补货中') === -1;
+            checks.push({
+                name: '初始状态显示「热卖中」',
+                ok: okState0,
+                detail: okState0 ? 'onSale=128 时三元表达式给出「热卖中」' : "初始（128 件）状态应该显示「热卖中」（现在读到：" + (okState0 ? '' : t0.slice(0, 60)) + "）：TODO_A 写成 {{ onSale >= 100 ? '热卖中' : '补货中' }}"
+            });
+            const okCat = /共\s*6\s*个分类/.test(t0);
+            checks.push({
+                name: '初始文案显示「共 6 个分类」',
+                ok: okCat,
+                detail: okCat ? '字符串拼接结果正确' : "初始应该显示「共 6 个分类」：TODO_B 写成 {{ '共 ' + categories.length + ' 个分类' }}"
+            });
+
+            const btn = btnByText('售出 80 件');
+            if (btn) btn.click();
+            await tick();
+            const t1 = pageText();
+            const okSale1 = /在售\s*48\s*件/.test(t1);
+            checks.push({
+                name: '点「售出 80 件」后在售数量变成 48',
+                ok: okSale1,
+                detail: okSale1 ? '数量随 onSale 更新为 48' : '点「售出 80 件」后在售数量不是 48：检查页面上是否真的绑定了 onSale，不要写死数字'
+            });
+            const okState1 = t1.indexOf('补货中') !== -1 && t1.indexOf('热卖中') === -1;
+            checks.push({
+                name: '点「售出 80 件」后状态变成「补货中」',
+                ok: okState1,
+                detail: okState1 ? 'onSale=48 时三元表达式给出「补货中」' : "售出后 onSale=48，状态应该变成「补货中」：检查 TODO_A 的三元条件是不是 onSale >= 100，且表达式真的引用了 onSale"
+            });
+
+            return { checks: checks };
+        }
+    }
+];
+
+/* ==================== p1-2：v-bind（首页轮播与动态样式） ==================== */
+const P1_2_LEVELS = [
+    {
+        no: 1,
+        title: '绑定轮播图与跳转链接',
+        kind: 'basic',
+        file: 'p1-2-1.html',
+        prop: 'v-bind 属性绑定',
+        holeTip: '图片地址 :src="slides[current].img"（TODO_A）、说明文字 :alt="slides[current].alt"（TODO_B）、跳转链接 :href="slides[current].link"（TODO_C）',
+        codeTemplate: `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>第 1 关 · 绑定轮播图与跳转链接</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 16px; }
+    #app { max-width: 420px; margin: 0 auto; }
+    h1 { font-size: 17px; color: #2F6F65; text-align: center; margin-bottom: 12px; }
+    .card { background: #fff; border: 1px solid #DFEDE8; border-radius: 12px; padding: 14px 16px; box-shadow: 0 6px 18px rgba(62,143,131,.08); }
+    .banner-title { font-size: 14px; font-weight: 700; color: #2F6F65; margin-bottom: 8px; }
+    .banner-img { width: 100%; height: 110px; border-radius: 8px; object-fit: cover; background: #EAF7F3; display: block; }
+    .banner-link { display: inline-block; margin-top: 8px; font-size: 12.5px; font-weight: 700; color: #3E8F83; text-decoration: none; }
+    .dots { display: flex; gap: 8px; justify-content: center; margin: 10px 0; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: #C8E3DA; }
+    .dot.active { background: #3E8F83; transform: scale(1.2); }
+    .btn { padding: 8px 14px; border: none; border-radius: 8px; background: #3E8F83; color: #fff; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+    .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div id="app">
+    <h1>淘学集市 · 首页轮播</h1>
+    <div class="card">
+        <p class="banner-title">{{ slides[current].title }}</p>
+        <!-- TODO_A 图片地址：把 :src="TODO_A" 里的 TODO_A 换成 slides[current].img -->
+        <!-- TODO_B 图片说明：把 :alt="TODO_B" 里的 TODO_B 换成 slides[current].alt -->
+        <img class="banner-img" :src="TODO_A" :alt="TODO_B" />
+        <!-- TODO_C 跳转链接：把 :href="TODO_C" 里的 TODO_C 换成 slides[current].link -->
+        <a class="banner-link" :href="TODO_C">查看活动 →</a>
+        <div class="dots">
+            <span class="dot" v-for="(s, i) in slides" :key="i" :class="{ active: current === i }"></span>
+        </div>
+        <button class="btn" @click="current = (current + 1) % slides.length">下一张</button>
+    </div>
+    <p class="tip">通关要点：属性绑定要加冒号（v-bind 的简写），冒号后面直接写表达式，不要加双大括号；不加冒号，传过去的就是普通字符串。</p>
+</div>
+
+<script src="../vue.global.js"><\/script>
+<script>
+const { createApp, ref } = Vue;
+
+createApp({
+    setup: function () {
+        const slides = ref([
+            { img: '/images/shop-banner-1.svg', alt: '开学季轮播图', link: '#banner-1', title: '淘学集市 · 开学季' },
+            { img: '/images/shop-banner-2.svg', alt: '限时秒杀轮播图', link: '#banner-2', title: '限时秒杀' }
+        ]);
+        const current = ref(0);
+        return { slides, current };
+    }
+}).mount('#app');
+<\/script>
+</body>
+</html>`,
+        goal: '用 v-bind（冒号简写）把轮播图的图片地址、说明文字、跳转链接绑定到当前轮播数据上',
+        points: [
+            'TODO_A：图片地址写成 :src="slides[current].img"',
+            'TODO_B：图片说明写成 :alt="slides[current].alt"',
+            'TODO_C：链接地址写成 :href="slides[current].link"',
+            '点「下一张」后图片、说明文字、链接都要跟着切到第 2 张'
+        ],
+        hints: {
+            1: "这一关是给属性绑定数据：图片地址、说明文字、链接地址都在 slides 数组的当前项 slides[current] 里。把 TODO_A 换成 slides[current].img、TODO_B 换成 slides[current].alt、TODO_C 换成 slides[current].link。注意属性前面的冒号不能丢，属性值里不要加双大括号。",
+            2: "图片：<img class=\"banner-img\" :src=\"slides[current].img\" :alt=\"slides[current].alt\" />\n链接：<a class=\"banner-link\" :href=\"slides[current].link\">查看活动 →</a>",
+            3: "完整写法：\n<img class=\"banner-img\" :src=\"slides[current].img\" :alt=\"slides[current].alt\" />\n<a class=\"banner-link\" :href=\"slides[current].link\">查看活动 →</a>"
+        },
+        check: async function (win, doc, tick) {
+            const checks = [];
+            const img = doc.querySelector('.banner-img');
+            const link = doc.querySelector('.banner-link');
+            const src0 = img ? String(img.getAttribute('src') || '') : '';
+            const alt0 = img ? String(img.getAttribute('alt') || '') : '';
+            const href0 = link ? String(link.getAttribute('href') || '') : '';
+
+            const okSrc0 = src0.indexOf('shop-banner-1') !== -1;
+            checks.push({
+                name: '初始图片地址指向第 1 张轮播图（banner-1）',
+                ok: okSrc0,
+                detail: okSrc0 ? 'src 已绑定 slides[current].img' : "初始图片地址不对（读到：" + (src0 || '空') + "）：TODO_A 写成 :src=\"slides[current].img\"，冒号不能漏，属性值不要加双大括号"
+            });
+            const okAltHref0 = alt0.indexOf('开学季') !== -1 && href0.indexOf('#banner-1') !== -1;
+            checks.push({
+                name: '初始图片说明和链接绑定正确',
+                ok: okAltHref0,
+                detail: okAltHref0 ? 'alt 绑定 slides[current].alt、href 绑定 slides[current].link' : "初始 alt / href 不对（读到 alt：" + (alt0 || '空') + "，href：" + (href0 || '空') + "）：TODO_B 写成 :alt=\"slides[current].alt\"，TODO_C 写成 :href=\"slides[current].link\""
+            });
+
+            const btn = (function () {
+                const list = doc.querySelectorAll('button');
+                for (let i = 0; i < list.length; i++) {
+                    if (String(list[i].textContent || '').indexOf('下一张') !== -1) return list[i];
+                }
+                return null;
+            })();
+            if (btn) btn.click();
+            await tick();
+            const img1 = doc.querySelector('.banner-img');
+            const link1 = doc.querySelector('.banner-link');
+            const src1 = img1 ? String(img1.getAttribute('src') || '') : '';
+            const alt1 = img1 ? String(img1.getAttribute('alt') || '') : '';
+            const href1 = link1 ? String(link1.getAttribute('href') || '') : '';
+
+            const okImg1 = src1.indexOf('shop-banner-2') !== -1 && alt1.indexOf('限时秒杀') !== -1;
+            checks.push({
+                name: '点「下一张」后图片地址和说明同步换成第 2 张',
+                ok: okImg1,
+                detail: okImg1 ? '图片跟着 current 切换' : "点「下一张」后图片没有换到第 2 张（读到 src：" + (src1 || '空') + "，alt：" + (alt1 || '空') + "）：检查 TODO_A / TODO_B 是否真的跟着 slides[current] 取值"
+            });
+            const okHref1 = href1.indexOf('#banner-2') !== -1;
+            checks.push({
+                name: '点「下一张」后链接同步换成第 2 张的活动',
+                ok: okHref1,
+                detail: okHref1 ? '链接跟着 current 切换' : "点「下一张」后链接没有变（读到 href：" + (href1 || '空') + "）：TODO_C 写成 :href=\"slides[current].link\"，冒号不能漏"
+            });
+
+            return { checks: checks };
+        }
+    },
+    {
+        no: 2,
+        title: '动态 class 与 style',
+        kind: 'basic',
+        file: 'p1-2-2.html',
+        prop: '动态 class 与 style',
+        holeTip: '指示点 :class="{ active: current === i }"（TODO_A）、库存标签 :style="{ color: item.stock > 0 ? \'#2f8f6f\' : \'#e8574f\' }"（TODO_B）',
+        codeTemplate: `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>第 2 关 · 动态 class 与 style</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 16px; }
+    #app { max-width: 420px; margin: 0 auto; }
+    h1 { font-size: 17px; color: #2F6F65; text-align: center; margin-bottom: 12px; }
+    .card { background: #fff; border: 1px solid #DFEDE8; border-radius: 12px; padding: 14px 16px; box-shadow: 0 6px 18px rgba(62,143,131,.08); }
+    .thumbs { display: flex; gap: 8px; }
+    .thumb { flex: 1; border: 2px solid #E3F0EC; border-radius: 8px; padding: 4px; cursor: pointer; }
+    .thumb.on { border-color: #3E8F83; background: #EAF7F3; }
+    .thumb img { width: 100%; height: 48px; object-fit: cover; border-radius: 5px; display: block; }
+    .current-name { font-size: 12.5px; color: #5C716C; margin: 8px 0 6px; }
+    .dots { display: flex; gap: 8px; justify-content: center; margin-bottom: 10px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: #C8E3DA; }
+    .dot.active { background: #3E8F83; transform: scale(1.2); }
+    .stock-row { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-top: 1px dashed #E3EEEA; font-size: 12.5px; }
+    .stock-name { flex: 1; font-weight: 700; }
+    .stock-tag { font-size: 12px; font-weight: 700; }
+    .soldout-btn { padding: 4px 10px; border: 1px solid #E3D2CF; border-radius: 6px; background: #fff; color: #C0504A; font: inherit; font-size: 12px; cursor: pointer; }
+    .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div id="app">
+    <h1>淘学集市 · 商品缩略图</h1>
+    <div class="card">
+        <div class="thumbs">
+            <div class="thumb" v-for="(item, i) in thumbs" :key="item.id" :class="{ on: current === i }" @click="current = i">
+                <img :src="item.img" :alt="item.name" />
+            </div>
+        </div>
+        <p class="current-name">{{ thumbs[current].name }}</p>
+        <div class="dots">
+            <!-- TODO_A 指示点高亮：把 :class="TODO_A" 里的 TODO_A 换成对象语法，current === i 时加上 active 类 -->
+            <span class="dot" v-for="(item, i) in thumbs" :key="item.id" :class="TODO_A"></span>
+        </div>
+        <div class="stock-list">
+            <div class="stock-row" v-for="item in thumbs" :key="item.id">
+                <span class="stock-name">{{ item.name }}</span>
+                <!-- TODO_B 库存标签颜色：把 :style="TODO_B" 里的 TODO_B 换成对象语法，item.stock > 0 用 #2f8f6f，否则用 #e8574f -->
+                <span class="stock-tag" :style="TODO_B">{{ item.stock > 0 ? '有货 ' + item.stock + ' 件' : '已售罄' }}</span>
+                <button class="soldout-btn" @click="item.stock = 0">售罄</button>
+            </div>
+        </div>
+    </div>
+    <p class="tip">通关要点：:class 用对象语法 { 类名: 条件 }，条件为真就加上这个类；:style 也用对象语法 { 样式属性: 值 }，值可以写三元表达式。</p>
+</div>
+
+<script src="../vue.global.js"><\/script>
+<script>
+const { createApp, ref } = Vue;
+
+createApp({
+    setup: function () {
+        const thumbs = ref([
+            { id: 1, img: '/images/shop-banner-1.svg', name: '无线鼠标', stock: 12 },
+            { id: 2, img: '/images/shop-banner-2.svg', name: '机械键盘', stock: 5 },
+            { id: 3, img: '/images/shop-banner-1.svg', name: '蓝牙耳机', stock: 8 }
+        ]);
+        const current = ref(0);
+        return { thumbs, current };
+    }
+}).mount('#app');
+<\/script>
+</body>
+</html>`,
+        goal: '用 :class 对象语法让指示点跟着 current 高亮，用 :style 对象语法让库存标签文字颜色随库存变化',
+        points: [
+            'TODO_A：指示点写成 :class="{ active: current === i }"，当前项带 active 类',
+            "TODO_B：库存标签写成 :style=\"{ color: item.stock > 0 ? '#2f8f6f' : '#e8574f' }\"",
+            '点第 2 张缩略图后 active 高亮跟着切换',
+            '点「售罄」把库存改成 0 后，标签文字颜色从绿色变红色'
+        ],
+        hints: {
+            1: "① 指示点用 :class 的对象语法：当前下标 current 和指示点下标 i 相等时加 active 类，写成 { active: current === i }；② 库存标签用 :style 的对象语法：库存大于 0 文字用绿色 #2f8f6f，否则用红色 #e8574f，值写三元表达式。注意两个都是对象 { } 包起来。",
+            2: "指示点：:class=\"{ active: current === i }\"\n库存标签：:style=\"{ color: item.stock > 0 ? '#2f8f6f' : '#e8574f' }\"",
+            3: "完整写法：\n<span class=\"dot\" v-for=\"(item, i) in thumbs\" :key=\"item.id\" :class=\"{ active: current === i }\"></span>\n\n<span class=\"stock-tag\" :style=\"{ color: item.stock > 0 ? '#2f8f6f' : '#e8574f' }\">{{ item.stock > 0 ? '有货 ' + item.stock + ' 件' : '已售罄' }}</span>"
+        },
+        check: async function (win, doc, tick) {
+            const checks = [];
+            const dots = function () { return doc.querySelectorAll('.dot'); };
+            const tags = function () { return doc.querySelectorAll('.stock-tag'); };
+            const thumbs = function () { return doc.querySelectorAll('.thumb'); };
+            const soldouts = function () { return doc.querySelectorAll('.soldout-btn'); };
+            const colorOf = function (el) {
+                if (!el) return '';
+                return String(win.getComputedStyle(el).color || '').replace(/\s+/g, '');
+            };
+            const GREEN = 'rgb(47,143,111)';
+            const RED = 'rgb(232,87,79)';
+
+            const d0 = dots();
+            const okDot0 = d0.length === 3 && d0[0].classList.contains('active') && !d0[1].classList.contains('active') && !d0[2].classList.contains('active');
+            checks.push({
+                name: '初始第 1 个指示点带 active 高亮',
+                ok: okDot0,
+                detail: okDot0 ? '第 1 个指示点带 active 类（初始 current 为 0）' : "指示点共 " + d0.length + " 个，初始第 1 个没有带上 active 类：TODO_A 写成 :class=\"{ active: current === i }\""
+            });
+
+            const t0 = tags();
+            let allGreen = t0.length === 3;
+            for (let i = 0; i < t0.length; i++) {
+                if (colorOf(t0[i]) !== GREEN) allGreen = false;
+            }
+            checks.push({
+                name: '库存大于 0 的标签文字为绿色 rgb(47, 143, 111)',
+                ok: allGreen,
+                detail: allGreen ? '库存大于 0 的标签颜色正确（#2f8f6f）' : "库存大于 0 时文字颜色应为 rgb(47, 143, 111)（#2f8f6f），现在读到 " + (t0.length ? colorOf(t0[0]) : '（没找到 .stock-tag）') + "：TODO_B 写成 :style=\"{ color: item.stock > 0 ? '#2f8f6f' : '#e8574f' }\""
+            });
+
+            const th = thumbs();
+            if (th[1]) th[1].click();
+            await tick();
+            const d1 = dots();
+            const okDot1 = d1.length === 3 && d1[1].classList.contains('active') && !d1[0].classList.contains('active');
+            checks.push({
+                name: '点第 2 张缩略图后 active 高亮跟着切换',
+                ok: okDot1,
+                detail: okDot1 ? 'active 类跟着 current 切换' : '点第 2 张缩略图后第 2 个指示点没有高亮：检查 TODO_A 的条件是不是 current === i（用 i 跟当前下标比）'
+            });
+
+            const so = soldouts();
+            if (so[0]) so[0].click();
+            await tick();
+            const t1 = tags();
+            const okRed = t1.length === 3 && colorOf(t1[0]) === RED;
+            checks.push({
+                name: '点「售罄」把库存改成 0 后标签文字变红 rgb(232, 87, 79)',
+                ok: okRed,
+                detail: okRed ? '库存变成 0 后颜色变红（#e8574f）' : "点第一行「售罄」后颜色应为 rgb(232, 87, 79)（#e8574f），现在读到 " + (t1.length ? colorOf(t1[0]) : '（没找到 .stock-tag）') + "：TODO_B 的三元条件要判断 item.stock > 0，为假时取 '#e8574f'"
+            });
+
+            return { checks: checks };
+        }
+    }
+];
+
+/* ==================== p1-3：事件绑定（首页分类导航） ==================== */
+const P1_3_LEVELS = [
+    {
+        no: 1,
+        title: '点击分类切换高亮',
+        kind: 'basic',
+        file: 'p1-3-1.html',
+        prop: '事件绑定 @click',
+        holeTip: '给分类按钮写 @click="current = item"（TODO_A），点哪个分类就把 current 改成哪个分类',
+        codeTemplate: `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>第 1 关 · 点击分类切换高亮</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 16px; }
+    #app { max-width: 420px; margin: 0 auto; }
+    h1 { font-size: 17px; color: #2F6F65; text-align: center; margin-bottom: 12px; }
+    .card { background: #fff; border: 1px solid #DFEDE8; border-radius: 12px; padding: 14px 16px; box-shadow: 0 6px 18px rgba(62,143,131,.08); }
+    .cats { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .cat-btn { padding: 7px 14px; border: none; border-radius: 8px; background: #EEF3F1; color: #5C716C; font: inherit; font-size: 12.5px; cursor: pointer; }
+    .cat-btn.active { background: #3E8F83; color: #fff; font-weight: 700; }
+    .line { font-size: 13.5px; padding: 6px 0; border-top: 1px dashed #E3EEEA; }
+    .line b { color: #3E8F83; }
+    .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div id="app">
+    <h1>淘学集市 · 分类导航</h1>
+    <div class="card">
+        <div class="cats">
+            <!-- TODO_A 给分类按钮绑定点击事件：把 @click="TODO_A" 里的 TODO_A 换成 current = item -->
+            <button class="cat-btn" v-for="item in categories" :key="item" :class="{ active: current === item }" @click="TODO_A">{{ item }}</button>
+        </div>
+        <p class="line">当前分类：<b class="cur">{{ current }}</b></p>
+    </div>
+    <p class="tip">通关要点：@click 是 v-on:click 的简写，等号后面可以直接写一句赋值，也可以调用 setup 里的函数。</p>
+</div>
+
+<script src="../vue.global.js"><\/script>
+<script>
+const { createApp, ref } = Vue;
+
+createApp({
+    setup: function () {
+        const categories = ref(['推荐', '数码', '图书', '运动']);
+        const current = ref('推荐');
+        return { categories, current };
+    }
+}).mount('#app');
+<\/script>
+</body>
+</html>`,
+        goal: '用 @click 给分类按钮绑定点击事件，点击后更新 current，让按钮高亮和「当前分类」同步切换',
+        points: [
+            'TODO_A：分类按钮上写 @click="current = item"',
+            '点哪个分类，哪个分类按钮就带 active 高亮',
+            '下方「当前分类」跟着显示被点的分类名'
+        ],
+        hints: {
+            1: "按钮上已经有 :class 高亮判断了，缺的是「点下去做什么」：点某个分类按钮时，把 current 改成这个按钮的分类名。分类名就是 v-for 里的 item，所以 @click 后面写一句赋值：current = item。",
+            2: "@click=\"current = item\"",
+            3: "完整写法：\n<button class=\"cat-btn\" v-for=\"item in categories\" :key=\"item\" :class=\"{ active: current === item }\" @click=\"current = item\">{{ item }}</button>"
+        },
+        check: async function (win, doc, tick) {
+            const checks = [];
+            const btns = function () { return doc.querySelectorAll('.cat-btn'); };
+            const btnByLabel = function (label) {
+                const list = btns();
+                for (let i = 0; i < list.length; i++) {
+                    if (String(list[i].textContent || '').trim() === label) return list[i];
+                }
+                return null;
+            };
+            const activeLabel = function () {
+                const list = btns();
+                for (let i = 0; i < list.length; i++) {
+                    if (list[i].classList.contains('active')) return String(list[i].textContent || '').trim();
+                }
+                return '';
+            };
+            const pageText = function () {
+                return String(doc.body ? doc.body.textContent : '').replace(/\s+/g, ' ');
+            };
+
+            const ok0 = btns().length === 4 && activeLabel() === '推荐' && /当前分类：\s*推荐/.test(pageText());
+            checks.push({
+                name: '初始高亮「推荐」并显示当前分类为推荐',
+                ok: ok0,
+                detail: ok0 ? '初始状态正确：推荐高亮、当前分类为推荐' : '初始应该高亮「推荐」且显示「当前分类：推荐」：检查模板里的高亮类、current 初值有没有被改坏'
+            });
+
+            const d = btnByLabel('数码');
+            if (d) d.click();
+            await tick();
+            const ok1 = activeLabel() === '数码' && /当前分类：\s*数码/.test(pageText());
+            checks.push({
+                name: '点「数码」后按钮高亮且当前分类变成数码',
+                ok: ok1,
+                detail: ok1 ? '点「数码」后按钮高亮、当前分类都变成数码' : "点「数码」后没有切换：TODO_A 写成 @click=\"current = item\"（item 是当前按钮的分类名），不要写死成推荐"
+            });
+
+            const s = btnByLabel('运动');
+            if (s) s.click();
+            await tick();
+            const ok2 = activeLabel() === '运动' && /当前分类：\s*运动/.test(pageText());
+            checks.push({
+                name: '点「运动」后按钮高亮且当前分类变成运动',
+                ok: ok2,
+                detail: ok2 ? '点「运动」后按钮高亮、当前分类都变成运动' : '点「运动」后没有切换：检查 TODO_A 的赋值是不是把当前按钮的 item 赋给了 current'
+            });
+
+            return { checks: checks };
+        }
+    },
+    {
+        no: 2,
+        title: '带参调用处理函数',
+        kind: 'basic',
+        file: 'p1-3-2.html',
+        prop: '带参事件处理函数',
+        holeTip: "在 setup 里写 function select(item) 更新 current 和 jumpTip（TODO_A），按钮上写 @click=\"select(item)\"（TODO_B）",
+        codeTemplate: `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>第 2 关 · 带参调用处理函数</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 16px; }
+    #app { max-width: 420px; margin: 0 auto; }
+    h1 { font-size: 17px; color: #2F6F65; text-align: center; margin-bottom: 12px; }
+    .card { background: #fff; border: 1px solid #DFEDE8; border-radius: 12px; padding: 14px 16px; box-shadow: 0 6px 18px rgba(62,143,131,.08); }
+    .cats { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .cat-btn { padding: 7px 14px; border: none; border-radius: 8px; background: #EEF3F1; color: #5C716C; font: inherit; font-size: 12.5px; cursor: pointer; }
+    .cat-btn.active { background: #3E8F83; color: #fff; font-weight: 700; }
+    .line { font-size: 13.5px; padding: 6px 0; border-top: 1px dashed #E3EEEA; }
+    .line b { color: #3E8F83; }
+    .jump-tip { color: #B7791F; font-weight: 700; min-height: 22px; }
+    .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div id="app">
+    <h1>淘学集市 · 分类跳转</h1>
+    <div class="card">
+        <div class="cats">
+            <!-- TODO_B 带参调用：把 @click="TODO_B" 里的 TODO_B 换成 select(item) -->
+            <button class="cat-btn" v-for="item in categories" :key="item" :class="{ active: current === item }" @click="TODO_B">{{ item }}</button>
+        </div>
+        <p class="line">当前分类：<b class="cur">{{ current }}</b></p>
+        <p class="line jump-tip">{{ jumpTip }}</p>
+    </div>
+    <p class="tip">通关要点：@click="select(item)" 会把当前分类作为参数传给 select；在 setup 里改 ref 要写 .value，函数写了才有人可调。</p>
+</div>
+
+<script src="../vue.global.js"><\/script>
+<script>
+const { createApp, ref } = Vue;
+
+createApp({
+    setup: function () {
+        const categories = ref(['推荐', '数码', '图书', '运动']);
+        const current = ref('推荐');
+        const jumpTip = ref('');
+        // TODO_A 在这里写 select 函数：接收分类名 item，把 current.value 改成 item，
+        // 并把 jumpTip.value 设成「正在前往：xxx 频道」（用字符串拼接）。
+        // TODO_A_END
+        // 下面的 return 已经帮你把 select 接好了：写完上面的 function select(item)，模板里的 select(item) 就能调用
+        return { categories, current, jumpTip, select: typeof select !== 'undefined' ? select : function () {} };
+    }
+}).mount('#app');
+<\/script>
+</body>
+</html>`,
+        goal: '在 setup 里写带参处理函数 select(item)，按钮上用 @click="select(item)" 传参调用，带动高亮和跳转提示一起更新',
+        points: [
+            "TODO_A：在 setup 里写 function select(item) { current.value = item; jumpTip.value = '正在前往：' + item + ' 频道'; }",
+            'TODO_B：分类按钮写 @click="select(item)"，把当前分类作为参数传进去',
+            '初始高亮推荐、提示为空；点「图书」后高亮图书且提示「正在前往：图书 频道」',
+            '再点「数码」，高亮和提示都跟着变成数码'
+        ],
+        hints: {
+            1: "这一关要自己写处理函数再带参调用：① 在 setup 的 TODO_A 处写 function select(item) { ... }，把 current.value 改成 item，再把 jumpTip.value 设成 '正在前往：' + item + ' 频道'；② 按钮上把 TODO_B 换成 select(item)，括号里传 item。函数不用你加进 return，下面已经接好了。",
+            2: "setup 里：\nfunction select(item) {\n    current.value = item;\n    jumpTip.value = '正在前往：' + item + ' 频道';\n}\n\n按钮上：\n@click=\"select(item)\"",
+            3: "完整写法：\n\nsetup 的 TODO_A 处：\nfunction select(item) {\n    current.value = item;\n    jumpTip.value = '正在前往：' + item + ' 频道';\n}\n\n按钮上：\n<button class=\"cat-btn\" v-for=\"item in categories\" :key=\"item\" :class=\"{ active: current === item }\" @click=\"select(item)\">{{ item }}</button>"
+        },
+        check: async function (win, doc, tick) {
+            const checks = [];
+            const btns = function () { return doc.querySelectorAll('.cat-btn'); };
+            const btnByLabel = function (label) {
+                const list = btns();
+                for (let i = 0; i < list.length; i++) {
+                    if (String(list[i].textContent || '').trim() === label) return list[i];
+                }
+                return null;
+            };
+            const activeLabel = function () {
+                const list = btns();
+                for (let i = 0; i < list.length; i++) {
+                    if (list[i].classList.contains('active')) return String(list[i].textContent || '').trim();
+                }
+                return '';
+            };
+            const pageText = function () {
+                return String(doc.body ? doc.body.textContent : '').replace(/\s+/g, ' ');
+            };
+            const tipText = function () {
+                const el = doc.querySelector('.jump-tip');
+                return el ? String(el.textContent || '').replace(/\s+/g, ' ').trim() : pageText().trim();
+            };
+
+            const ok0 = activeLabel() === '推荐' && tipText().indexOf('正在前往') === -1;
+            checks.push({
+                name: '初始高亮「推荐」且跳转提示为空',
+                ok: ok0,
+                detail: ok0 ? '初始状态正确：还没有跳转提示' : '初始状态不对：应该高亮「推荐」，且提示区为空（不要预先写死提示文字）'
+            });
+
+            const b = btnByLabel('图书');
+            if (b) b.click();
+            await tick();
+            const ok1 = activeLabel() === '图书' && /当前分类：\s*图书/.test(pageText());
+            checks.push({
+                name: '点「图书」后按钮高亮且当前分类变成图书',
+                ok: ok1,
+                detail: ok1 ? '高亮与当前分类都切到图书' : "点「图书」后高亮没变：TODO_B 写成 @click=\"select(item)\"，TODO_A 的 select 里写 current.value = item"
+            });
+            const ok2 = /正在前往：\s*图书\s*频道/.test(pageText());
+            checks.push({
+                name: '点「图书」后提示显示「正在前往：图书 频道」',
+                ok: ok2,
+                detail: ok2 ? '带参调用生效：提示文字正确' : "提示没有出现「正在前往：图书 频道」：TODO_A 里写 jumpTip.value = '正在前往：' + item + ' 频道'，TODO_B 写成 @click=\"select(item)\""
+            });
+
+            const s = btnByLabel('数码');
+            if (s) s.click();
+            await tick();
+            const ok3 = activeLabel() === '数码' && /正在前往：\s*数码\s*频道/.test(pageText()) && pageText().indexOf('正在前往：图书') === -1;
+            checks.push({
+                name: '再点「数码」提示更新为「正在前往：数码 频道」',
+                ok: ok3,
+                detail: ok3 ? '参数跟着按钮变化：提示更新为数码' : "再点「数码」后提示没有更新：检查 TODO_B 的 @click=\"select(item)\" 有没有把 item 传进去，以及 select 里是否用 item 拼接提示"
+            });
+
+            return { checks: checks };
+        }
+    }
+];
+
+/* ==================== p2-1：v-for（商品列表渲染） ==================== */
+const P2_1_LEVELS = [
+    {
+        no: 1,
+        title: '渲染商品列表',
+        kind: 'basic',
+        file: 'p2-1-1.html',
+        prop: 'v-for 列表渲染',
+        holeTip: '用 <li class="good" v-for="item in goods" :key="item.id"> 循环渲染商品（TODO_A），里面用插值显示 {{ item.name }} 和 ¥{{ item.price }}',
+        codeTemplate: `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>第 1 关 · 渲染商品列表</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 16px; }
+    #app { max-width: 420px; margin: 0 auto; }
+    h1 { font-size: 17px; color: #2F6F65; text-align: center; margin-bottom: 12px; }
+    .card { background: #fff; border: 1px solid #DFEDE8; border-radius: 12px; padding: 14px 16px; box-shadow: 0 6px 18px rgba(62,143,131,.08); }
+    .goods { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .good { background: #FBFEFD; border: 1px solid #DFEDE8; border-radius: 9px; padding: 10px 12px; display: flex; align-items: center; gap: 8px; font-size: 13px; }
+    .good-name { flex: 1; font-weight: 700; }
+    .good-price { color: #E8574F; font-weight: 700; }
+    .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div id="app">
+    <h1>淘学集市 · 商品列表</h1>
+    <div class="card">
+        <ul class="goods">
+            <!-- TODO_A 在这里写商品列表：
+                 li 上写 class="good"、v-for="item in goods"、:key="item.id"，
+                 li 里面用插值显示商品名 item.name 和价格 ¥{{ item.price }} -->
+            <!-- TODO_A_END -->
+        </ul>
+    </div>
+    <p class="tip">通关要点：v-for 写在要重复的标签上，写清「item in 数组」，并用 :key 给每一项一个唯一身份。</p>
+</div>
+
+<script src="../vue.global.js"><\/script>
+<script>
+const { createApp, ref } = Vue;
+
+createApp({
+    setup: function () {
+        const goods = ref([
+            { id: 1, name: '无线鼠标', price: 59 },
+            { id: 2, name: '机械键盘', price: 199 },
+            { id: 3, name: '蓝牙耳机', price: 99 }
+        ]);
+        return { goods };
+    }
+}).mount('#app');
+<\/script>
+</body>
+</html>`,
+        goal: '用 v-for 把 goods 数组循环渲染成商品列表，每条显示商品名和价格',
+        points: [
+            'TODO_A：用 <li class="good" v-for="item in goods" :key="item.id"> 循环渲染商品',
+            '每一项用插值显示商品名 {{ item.name }} 和价格 ¥{{ item.price }}',
+            '页面渲染出 3 个商品，名称和价格分别对应 goods 里的数据'
+        ],
+        hints: {
+            1: "商品在 goods 数组里，用 v-for 让一个 li 跟着数组重复：li 上写 v-for=\"item in goods\" 和 :key=\"item.id\"，class 用 good；li 里面用插值显示 item.name 和 ¥ 加 item.price。",
+            2: "<li class=\"good\" v-for=\"item in goods\" :key=\"item.id\">\n    <span class=\"good-name\">{{ item.name }}</span>\n    <span class=\"good-price\">¥{{ item.price }}</span>\n</li>",
+            3: "完整写法：\n<ul class=\"goods\">\n    <li class=\"good\" v-for=\"item in goods\" :key=\"item.id\">\n        <span class=\"good-name\">{{ item.name }}</span>\n        <span class=\"good-price\">¥{{ item.price }}</span>\n    </li>\n</ul>"
+        },
+        check: async function (win, doc, tick) {
+            const checks = [];
+            const rows = function () { return doc.querySelectorAll('.good'); };
+            const rowText = function (row) {
+                return String(row.textContent || '').replace(/\s+/g, ' ').trim();
+            };
+            const list = rows();
+            checks.push({
+                name: '列表渲染出 3 个商品',
+                ok: list.length === 3,
+                detail: list.length === 3 ? '3 个商品行都在' : '现在渲染出 ' + list.length + ' 个 .good 商品行：TODO_A 的 li 要写 class="good" 和 v-for="item in goods" :key="item.id"'
+            });
+
+            const names = ['无线鼠标', '机械键盘', '蓝牙耳机'];
+            const got = [];
+            let okNames = list.length === 3;
+            for (let i = 0; i < list.length; i++) {
+                const t = rowText(list[i]);
+                got.push(t);
+                if (i < names.length && t.indexOf(names[i]) === -1) okNames = false;
+            }
+            checks.push({
+                name: '三个商品名称都显示出来',
+                ok: okNames,
+                detail: okNames ? '商品名由 item.name 渲染' : '商品名称不对（读到：' + (got.join(' / ') || '空') + '）：TODO_A 的 li 里用插值显示 item.name'
+            });
+
+            const prices = ['59', '199', '99'];
+            let okPrices = list.length === 3;
+            for (let j = 0; j < list.length; j++) {
+                const t = rowText(list[j]);
+                if (j < prices.length && !(new RegExp('¥\\s*' + prices[j]).test(t))) okPrices = false;
+            }
+            checks.push({
+                name: '三个商品价格都显示出来（¥59 / ¥199 / ¥99）',
+                ok: okPrices,
+                detail: okPrices ? '价格由 item.price 渲染' : '商品价格不对（读到：' + (got.join(' / ') || '空') + '）：TODO_A 的 li 里用 ¥ 加插值显示 item.price'
+            });
+
+            return { checks: checks };
+        }
+    },
+    {
+        no: 2,
+        title: '序号、key 与列表更新',
+        kind: 'basic',
+        file: 'p2-1-2.html',
+        prop: 'v-for 序号与 key',
+        holeTip: 'v-for 改成 v-for="(item, index) in goods"（TODO_A），序号写 {{ index + 1 }}（TODO_B），上架新商品后列表要自动多一项',
+        codeTemplate: `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>第 2 关 · 序号、key 与列表更新</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 16px; }
+    #app { max-width: 420px; margin: 0 auto; }
+    h1 { font-size: 17px; color: #2F6F65; text-align: center; margin-bottom: 12px; }
+    .card { background: #fff; border: 1px solid #DFEDE8; border-radius: 12px; padding: 14px 16px; box-shadow: 0 6px 18px rgba(62,143,131,.08); }
+    .goods { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+    .good { background: #FBFEFD; border: 1px solid #DFEDE8; border-radius: 9px; padding: 10px 12px; display: flex; align-items: center; gap: 8px; font-size: 13px; }
+    .good-index { width: 20px; color: #93A8A3; font-size: 12px; font-weight: 700; }
+    .good-name { flex: 1; font-weight: 700; }
+    .good-price { color: #E8574F; font-weight: 700; }
+    .btn { padding: 8px 14px; border: none; border-radius: 8px; background: #3E8F83; color: #fff; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+    .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div id="app">
+    <h1>淘学集市 · 商品列表（带序号）</h1>
+    <div class="card">
+        <ul class="goods">
+            <!-- TODO_A 把下面 li 上的 v-for 改成带序号的写法：(item, index) in goods（:key 保留 item.id） -->
+            <li class="good" v-for="item in goods" :key="item.id">
+                <!-- TODO_B 在下面显示序号（从 1 开始）：把 TODO_B 换成插值表达式 -->
+                <span class="good-index">{{ TODO_B }}</span>
+                <span class="good-name">{{ item.name }}</span>
+                <span class="good-price">¥{{ item.price }}</span>
+            </li>
+        </ul>
+        <button class="btn" @click="addGood">上架新商品</button>
+    </div>
+    <p class="tip">通关要点：要拿下标写 (item, index) in 数组，index 从 0 开始，序号用 index + 1；:key 用唯一 id，列表更新才认得住每一项。</p>
+</div>
+
+<script src="../vue.global.js"><\/script>
+<script>
+const { createApp, ref } = Vue;
+
+createApp({
+    setup: function () {
+        const goods = ref([
+            { id: 1, name: '无线鼠标', price: 59 },
+            { id: 2, name: '机械键盘', price: 199 },
+            { id: 3, name: '蓝牙耳机', price: 99 }
+        ]);
+        function addGood() {
+            goods.value.push({ id: 4, name: '充电宝', price: 79 });
+        }
+        return { goods, addGood };
+    }
+}).mount('#app');
+<\/script>
+</body>
+</html>`,
+        goal: '在 v-for 里拿下标 index 显示序号，保留 :key，上架新商品后列表自动多出一项',
+        points: [
+            'TODO_A：把 v-for 写成 v-for="(item, index) in goods"，保留 :key="item.id"',
+            'TODO_B：序号位置写插值 {{ index + 1 }}，第一项显示 1',
+            '初始 3 项，序号依次为 1、2、3',
+            '点「上架新商品」后自动多出第 4 项，显示「充电宝」且序号为 4'
+        ],
+        hints: {
+            1: "这一关要两件事：① 把 v-for 改成能拿下标的写法 (item, index) in goods（index 从 0 开始），:key 保持 item.id；② 序号 span 里用插值写 index + 1，这样第一项显示 1。",
+            2: "li 上：v-for=\"(item, index) in goods\" :key=\"item.id\"\n序号：<span class=\"good-index\">{{ index + 1 }}</span>",
+            3: "完整写法：\n<li class=\"good\" v-for=\"(item, index) in goods\" :key=\"item.id\">\n    <span class=\"good-index\">{{ index + 1 }}</span>\n    <span class=\"good-name\">{{ item.name }}</span>\n    <span class=\"good-price\">¥{{ item.price }}</span>\n</li>"
+        },
+        check: async function (win, doc, tick) {
+            const checks = [];
+            const rows = function () { return doc.querySelectorAll('.good'); };
+            const idxOf = function (row) {
+                const el = row.querySelector('.good-index');
+                if (el) return String(el.textContent || '').trim();
+                const m = String(row.textContent || '').match(/^\s*(\d+)/);
+                return m ? m[1] : '';
+            };
+            const rowText = function (row) {
+                return String(row.textContent || '').replace(/\s+/g, ' ').trim();
+            };
+
+            const list0 = rows();
+            checks.push({
+                name: '初始渲染 3 个商品',
+                ok: list0.length === 3,
+                detail: list0.length === 3 ? '初始 3 个商品都在' : '现在渲染出 ' + list0.length + ' 个商品：检查模板里的 v-for 是否还在遍历 goods'
+            });
+            const idx0 = [];
+            for (let i = 0; i < list0.length; i++) idx0.push(idxOf(list0[i]));
+            const okIdx = list0.length === 3 && idx0[0] === '1' && idx0[1] === '2' && idx0[2] === '3';
+            checks.push({
+                name: '每项显示序号 1 / 2 / 3',
+                ok: okIdx,
+                detail: okIdx ? '序号从 1 开始依次显示' : '序号不对（读到：' + (idx0.join(' / ') || '空') + '）：TODO_A 把 v-for 写成 v-for="(item, index) in goods"，TODO_B 写成插值 index + 1'
+            });
+
+            const btn = (function () {
+                const bs = doc.querySelectorAll('button');
+                for (let i = 0; i < bs.length; i++) {
+                    if (String(bs[i].textContent || '').indexOf('上架新商品') !== -1) return bs[i];
+                }
+                return null;
+            })();
+            if (btn) btn.click();
+            await tick();
+            const list1 = rows();
+            checks.push({
+                name: '点「上架新商品」后列表多出第 4 项',
+                ok: list1.length === 4,
+                detail: list1.length === 4 ? '列表跟着数组更新为 4 项' : '点「上架新商品」后商品数量是 ' + list1.length + '：检查 v-for 是否遍历 goods（写死列表不会更新）'
+            });
+            const last = list1[3];
+            const lastText = last ? rowText(last) : '';
+            const lastIdx = last ? idxOf(last) : '';
+            const okLast = list1.length === 4 && lastText.indexOf('充电宝') !== -1 && lastIdx === '4';
+            checks.push({
+                name: '第 4 项显示「充电宝」且序号为 4',
+                ok: okLast,
+                detail: okLast ? '新商品和序号 4 都正确' : '第 4 项不对（读到：' + (lastText || '空') + '，序号：' + (lastIdx || '空') + '）：检查 :key 是否用 item.id，TODO_A 的 v-for 是否写成 (item, index) in goods，TODO_B 是否写 index + 1'
+            });
+
+            return { checks: checks };
+        }
+    }
+];
+
+/* ==================== p2-2：v-if / v-else（商品在售状态与三态库存提示） ==================== */
+const P2_2_LEVELS = [
+    {
+        no: 1,
+        title: '在售与已售罄二选一',
+        kind: 'basic',
+        file: 'p2-2-1.html',
+        prop: 'v-if 与 v-else',
+        holeTip: '库存大于 0 显示「在售」，否则显示「已售罄」（TODO_A），用 v-if / v-else 写两块紧挨着的兄弟标签',
+        codeTemplate: `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>第 1 关 · 在售与已售罄二选一</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 16px; }
+    #app { max-width: 420px; margin: 0 auto; }
+    h1 { font-size: 17px; color: #2F6F65; text-align: center; margin-bottom: 12px; }
+    .card { background: #fff; border: 1px solid #DFEDE8; border-radius: 12px; padding: 14px 16px; box-shadow: 0 6px 18px rgba(62,143,131,.08); }
+    .goods { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+    .good-card { background: #FBFEFD; border: 1px solid #DFEDE8; border-radius: 9px; padding: 10px 12px; }
+    .good-name { font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+    .state { display: inline-block; font-size: 11.5px; font-weight: 700; border-radius: 999px; padding: 2px 10px; border: none; }
+    .state.on { background: #E4F4EF; color: #2F8F6F; }
+    .state.off { background: #FDEDEB; color: #C0504A; }
+    .btn { padding: 8px 14px; border: none; border-radius: 8px; background: #3E8F83; color: #fff; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+    .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div id="app">
+    <h1>淘学集市 · 在售状态</h1>
+    <div class="card">
+        <div class="goods">
+            <div class="good-card" v-for="item in goods" :key="item.id">
+                <p class="good-name">{{ item.name }}（库存 {{ item.stock }}）</p>
+                <!-- TODO_A 在这里用 v-if / v-else 根据 item.stock 显示状态：
+                     库存大于 0 显示「在售」，否则显示「已售罄」，两块紧挨着写 -->
+                <!-- TODO_A_END -->
+            </div>
+        </div>
+        <button class="btn" @click="toggleStock">切换第 1 件库存</button>
+    </div>
+    <p class="tip">通关要点：v-if 和 v-else 必须紧挨着写在相邻的兄弟标签上，条件为真显示 v-if 那一块，否则显示 v-else 那一块。</p>
+</div>
+
+<script src="../vue.global.js"><\/script>
+<script>
+const { createApp, ref } = Vue;
+
+createApp({
+    setup: function () {
+        const goods = ref([
+            { id: 1, name: '无线鼠标', stock: 5 },
+            { id: 2, name: '机械键盘', stock: 0 }
+        ]);
+        function toggleStock() {
+            if (goods.value[0].stock > 0) {
+                goods.value[0].stock = 0;
+            } else {
+                goods.value[0].stock = 5;
+            }
+        }
+        return { goods, toggleStock };
+    }
+}).mount('#app');
+<\/script>
+</body>
+</html>`,
+        goal: '用 v-if / v-else 按 item.stock 决定显示「在售」还是「已售罄」，库存切换后状态跟着变',
+        points: [
+            'TODO_A：库存大于 0 显示「在售」（v-if="item.stock > 0"），否则显示「已售罄」（v-else）',
+            '两块内容紧挨着写在相邻的兄弟标签上',
+            '初始第 1 件显示「在售」，第 2 件显示「已售罄」',
+            '点「切换第 1 件库存」后，第 1 件在「在售」和「已售罄」之间切换'
+        ],
+        hints: {
+            1: "卡片里要根据 item.stock 二选一显示：库存大于 0 显示「在售」，否则显示「已售罄」。用两个紧挨着的兄弟标签：第一个写 v-if=\"item.stock > 0\"，第二个写 v-else，文字分别是「在售」和「已售罄」。",
+            2: "<span v-if=\"item.stock > 0\" class=\"state on\">在售</span>\n<span v-else class=\"state off\">已售罄</span>",
+            3: "完整写法：\n<div class=\"good-card\" v-for=\"item in goods\" :key=\"item.id\">\n    <p class=\"good-name\">{{ item.name }}（库存 {{ item.stock }}）</p>\n    <span v-if=\"item.stock > 0\" class=\"state on\">在售</span>\n    <span v-else class=\"state off\">已售罄</span>\n</div>"
+        },
+        check: async function (win, doc, tick) {
+            const checks = [];
+            const cards = function () { return doc.querySelectorAll('.good-card'); };
+            const cardText = function (i) {
+                const list = cards();
+                if (!list[i]) return '';
+                return String(list[i].textContent || '').replace(/\s+/g, ' ').trim();
+            };
+            const btn = (function () {
+                const list = doc.querySelectorAll('button');
+                for (let i = 0; i < list.length; i++) {
+                    if (String(list[i].textContent || '').indexOf('切换') !== -1) return list[i];
+                }
+                return null;
+            })();
+
+            const c0 = cardText(0);
+            const ok0 = cards().length === 2 && c0.indexOf('在售') !== -1 && c0.indexOf('已售罄') === -1;
+            checks.push({
+                name: '第 1 件（库存 5）显示「在售」',
+                ok: ok0,
+                detail: ok0 ? '第 1 件按库存大于 0 显示「在售」' : '第 1 件没有显示「在售」（读到：' + (c0 || '空') + '）：TODO_A 用 v-if="item.stock > 0" 显示「在售」、v-else 显示「已售罄」'
+            });
+            const c1 = cardText(1);
+            const ok1 = cards().length === 2 && c1.indexOf('已售罄') !== -1 && c1.indexOf('在售') === -1;
+            checks.push({
+                name: '第 2 件（库存 0）显示「已售罄」',
+                ok: ok1,
+                detail: ok1 ? '第 2 件按库存为 0 显示「已售罄」' : '第 2 件没有显示「已售罄」（读到：' + (c1 || '空') + '）：TODO_A 的 v-if 条件要判断 item.stock > 0（注意不是写死数字）'
+            });
+
+            if (btn) btn.click();
+            await tick();
+            const c0b = cardText(0);
+            const ok2 = c0b.indexOf('已售罄') !== -1 && c0b.indexOf('在售') === -1;
+            checks.push({
+                name: '点「切换第 1 件库存」后第 1 件变成「已售罄」',
+                ok: ok2,
+                detail: ok2 ? '库存变 0 后状态自动切到「已售罄」' : '点了切换按钮后第 1 件应显示「已售罄」（读到：' + (c0b || '空') + '）：检查 v-if 条件是否真的在判断 item.stock，而不是写死'
+            });
+
+            if (btn) btn.click();
+            await tick();
+            const c0c = cardText(0);
+            const ok3 = c0c.indexOf('在售') !== -1 && c0c.indexOf('已售罄') === -1;
+            checks.push({
+                name: '再点一次切回「在售」',
+                ok: ok3,
+                detail: ok3 ? '库存恢复后重新显示「在售」：v-if / v-else 跟着数据切换' : '再点一次切换后第 1 件应恢复「在售」（读到：' + (c0c || '空') + '）：检查 v-if 和 v-else 是否写在同一对紧挨着的兄弟标签上'
+            });
+
+            return { checks: checks };
+        }
+    },
+    {
+        no: 2,
+        title: '三态库存提示',
+        kind: 'basic',
+        file: 'p2-2-2.html',
+        prop: 'v-if / v-else-if / v-else 与 v-show',
+        holeTip: '库存充足（TODO_A，v-if）、仅剩少量（TODO_B，v-else-if）、已售罄（TODO_C，v-else），补货中提示用 v-show（TODO_D）',
+        codeTemplate: `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>第 2 关 · 三态库存提示</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 16px; }
+    #app { max-width: 420px; margin: 0 auto; }
+    h1 { font-size: 17px; color: #2F6F65; text-align: center; margin-bottom: 12px; }
+    .card { background: #fff; border: 1px solid #DFEDE8; border-radius: 12px; padding: 14px 16px; box-shadow: 0 6px 18px rgba(62,143,131,.08); }
+    .line { font-size: 13.5px; padding: 6px 0; }
+    .line b { font-size: 17px; color: #3E8F83; margin: 0 3px; }
+    .states { min-height: 26px; padding: 4px 0 8px; }
+    .state { display: inline-block; font-size: 11.5px; font-weight: 700; border-radius: 999px; padding: 2px 10px; }
+    .state.ok { background: #E4F4EF; color: #2F8F6F; }
+    .state.warn { background: #FFF4E3; color: #B7791F; }
+    .state.bad { background: #FDEDEB; color: #C0504A; }
+    .show-tip { font-size: 12px; font-weight: 700; color: #C0504A; padding: 2px 0 8px; }
+    .ops { display: flex; gap: 8px; }
+    .btn { padding: 8px 16px; border: none; border-radius: 8px; background: #3E8F83; color: #fff; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+    .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div id="app">
+    <h1>淘学集市 · 库存状态</h1>
+    <div class="card">
+        <p class="line">当前库存：<b class="stock-num">{{ stock }}</b> 件</p>
+        <p class="states">
+            <!-- 下面这个隐藏锚点保证三个分支没写全时页面也能正常编译，可以保留 -->
+            <span v-if="false" style="display: none"></span>
+            <!-- TODO_A 库存大于 10 显示「库存充足」：用 v-if，class 用 state ok -->
+            <!-- TODO_A_END -->
+            <!-- TODO_B 库存大于 0（且不超过 10）显示「仅剩少量」：用 v-else-if，class 用 state warn -->
+            <!-- TODO_B_END -->
+            <!-- TODO_C 其余情况显示「已售罄」：用 v-else，class 用 state bad -->
+            <!-- TODO_C_END -->
+        </p>
+        <!-- TODO_D 库存为 0 时显示补货提示：用 v-show（不是 v-if），class 用 show-tip，文字「补货中」 -->
+        <!-- TODO_D_END -->
+        <div class="ops">
+            <button class="btn" @click="stock = stock - 5">-5</button>
+            <button class="btn" @click="stock = stock + 5">+5</button>
+        </div>
+    </div>
+    <p class="tip">通关要点：v-if / v-else-if / v-else 要紧挨着写、按顺序判断，只命中一个；v-show 的元素一直留在页面里，只是用 display: none 藏起来。</p>
+</div>
+
+<script src="../vue.global.js"><\/script>
+<script>
+const { createApp, ref } = Vue;
+
+createApp({
+    setup: function () {
+        const stock = ref(15);
+        return { stock };
+    }
+}).mount('#app');
+<\/script>
+</body>
+</html>`,
+        goal: '用 v-if / v-else-if / v-else 显示三态库存提示，用 v-show 控制「补货中」的显示与隐藏',
+        points: [
+            'TODO_A：库存大于 10 显示「库存充足」：<span v-if="stock > 10" class="state ok">库存充足</span>',
+            'TODO_B：库存大于 0 显示「仅剩少量」：<span v-else-if="stock > 0" class="state warn">仅剩少量</span>',
+            'TODO_C：其余情况显示「已售罄」：<span v-else class="state bad">已售罄</span>',
+            'TODO_D：库存为 0 时用 v-show 显示「补货中」：<p v-show="stock === 0" class="show-tip">补货中</p>'
+        ],
+        hints: {
+            1: "三态提示按顺序判断：① 库存大于 10 显示「库存充足」，用 v-if；② 否则库存大于 0 显示「仅剩少量」，用 v-else-if；③ 都不满足显示「已售罄」，用 v-else。三个 span 必须紧挨着写，class 分别是 state ok / state warn / state bad。补货提示要用 v-show（元素还在页面里，只是隐藏），条件是 stock === 0，class 用 show-tip。",
+            2: "<span v-if=\"stock > 10\" class=\"state ok\">库存充足</span>\n<span v-else-if=\"stock > 0\" class=\"state warn\">仅剩少量</span>\n<span v-else class=\"state bad\">已售罄</span>\n\n<p v-show=\"stock === 0\" class=\"show-tip\">补货中</p>",
+            3: "完整写法：\n<p class=\"states\">\n    <span v-if=\"stock > 10\" class=\"state ok\">库存充足</span>\n    <span v-else-if=\"stock > 0\" class=\"state warn\">仅剩少量</span>\n    <span v-else class=\"state bad\">已售罄</span>\n</p>\n<p v-show=\"stock === 0\" class=\"show-tip\">补货中</p>"
+        },
+        check: async function (win, doc, tick) {
+            const checks = [];
+            const bodyText = function () {
+                return String(doc.body ? doc.body.textContent : '').replace(/\s+/g, ' ');
+            };
+            const shownStates = function () {
+                const t = bodyText();
+                const list = ['库存充足', '仅剩少量', '已售罄'];
+                const out = [];
+                for (let i = 0; i < list.length; i++) {
+                    if (t.indexOf(list[i]) !== -1) out.push(list[i]);
+                }
+                return out;
+            };
+            const tipEl = function () {
+                const el = doc.querySelector('.show-tip');
+                if (el) return el;
+                const list = doc.querySelectorAll('p, span, div');
+                for (let i = 0; i < list.length; i++) {
+                    if (String(list[i].textContent || '').trim() === '补货中' && !list[i].children.length) return list[i];
+                }
+                return null;
+            };
+            const isHidden = function (el) {
+                if (!el) return true;
+                const cs = win.getComputedStyle(el);
+                return cs.display === 'none' || cs.visibility === 'hidden';
+            };
+            const btnByText = function (txt) {
+                const list = doc.querySelectorAll('button');
+                for (let i = 0; i < list.length; i++) {
+                    if (String(list[i].textContent || '').trim() === txt) return list[i];
+                }
+                return null;
+            };
+
+            const s0 = shownStates().join('/');
+            checks.push({
+                name: '初始库存 15 显示「库存充足」',
+                ok: s0 === '库存充足',
+                detail: s0 === '库存充足' ? '初始三态判断正确' : '初始 stock 为 15，应该只显示「库存充足」（现在读到：' + (s0 || '空') + '）：TODO_A 写成 <span v-if="stock > 10" class="state ok">库存充足</span>，注意和 TODO_B、TODO_C 紧挨着写'
+            });
+
+            const tip0 = tipEl();
+            const okTip0 = !!tip0 && isHidden(tip0);
+            checks.push({
+                name: '「补货中」用 v-show 渲染：元素存在但初始隐藏',
+                ok: okTip0,
+                detail: okTip0 ? 'v-show 生效：元素在页面里，但被 display: none 藏起来了' : (!tip0 ? '页面里没找到「补货中」提示元素：TODO_D 要写 <p v-show="stock === 0" class="show-tip">补货中</p>（要用 v-show，元素才会一直在页面里）' : '库存在 15 时「补货中」不应该显示：检查 TODO_D 的 v-show 条件是不是 stock === 0')
+            });
+
+            const minus = btnByText('-5');
+            const plus = btnByText('+5');
+            if (minus) minus.click();
+            await tick();
+            const s1 = shownStates().join('/');
+            checks.push({
+                name: '点一次「-5」（库存 10）显示「仅剩少量」',
+                ok: s1 === '仅剩少量',
+                detail: s1 === '仅剩少量' ? '边界判断正确：10 不大于 10，显示仅剩少量' : '库存减到 10 时应该显示「仅剩少量」（现在读到：' + (s1 || '空') + '）：TODO_B 写成 <span v-else-if="stock > 0" class="state warn">仅剩少量</span>'
+            });
+
+            if (minus) minus.click();
+            await tick();
+            if (minus) minus.click();
+            await tick();
+            const s2 = shownStates().join('/');
+            const tip2 = tipEl();
+            const ok2 = s2 === '已售罄' && !!tip2 && !isHidden(tip2);
+            checks.push({
+                name: '库存减到 0 显示「已售罄」且「补货中」出现',
+                ok: ok2,
+                detail: ok2 ? '三态与 v-show 一起生效：已售罄 + 补货中可见' : '库存为 0 时应该只显示「已售罄」且「补货中」可见（现在读到：' + (s2 || '空') + '，补货中' + (!tip2 ? '元素不存在' : (isHidden(tip2) ? '仍隐藏' : '可见')) + '）：TODO_C 写成 <span v-else class="state bad">已售罄</span>，TODO_D 的 v-show 条件写成 stock === 0'
+            });
+
+            if (plus) plus.click();
+            await tick();
+            const s3 = shownStates().join('/');
+            const tip3 = tipEl();
+            const ok3 = s3 === '仅剩少量' && !!tip3 && isHidden(tip3);
+            checks.push({
+                name: '点「+5」（库存 5）变回「仅剩少量」且「补货中」隐藏',
+                ok: ok3,
+                detail: ok3 ? '库存回到 5：仅剩少量，补货中重新隐藏' : '库存回到 5 时应该显示「仅剩少量」且「补货中」隐藏（现在读到：' + (s3 || '空') + '）：检查 TODO_B 的 v-else-if 和 TODO_D 的 v-show 条件是否跟着 stock 变化'
+            });
+
+            return { checks: checks };
+        }
+    }
+];
+
+/* ==================== p2-3：v-model（关键词搜索与分类筛选） ==================== */
+const P2_3_LEVELS = [
+    {
+        no: 1,
+        title: '关键词搜索',
+        kind: 'basic',
+        file: 'p2-3-1.html',
+        prop: 'v-model 双向绑定',
+        holeTip: '搜索框写 v-model="keyword"（TODO_A），列表写 v-for="item in filterGoods()" :key="item.id"（TODO_B）',
+        codeTemplate: `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>第 1 关 · 关键词搜索</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 16px; }
+    #app { max-width: 420px; margin: 0 auto; }
+    h1 { font-size: 17px; color: #2F6F65; text-align: center; margin-bottom: 12px; }
+    .card { background: #fff; border: 1px solid #DFEDE8; border-radius: 12px; padding: 14px 16px; box-shadow: 0 6px 18px rgba(62,143,131,.08); }
+    .bar { display: flex; gap: 8px; margin-bottom: 10px; }
+    .search { flex: 1; padding: 8px 10px; border: 1px solid #CFE3DD; border-radius: 8px; font: inherit; font-size: 12.5px; background: #fff; outline: none; }
+    .goods { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .good { background: #FBFEFD; border: 1px solid #DFEDE8; border-radius: 9px; padding: 9px 12px; display: flex; align-items: center; gap: 8px; font-size: 13px; }
+    .gname { flex: 1; font-weight: 700; }
+    .cat { font-size: 11px; color: #93A8A3; background: #F1F6F4; border-radius: 999px; padding: 1px 8px; }
+    .empty { text-align: center; font-size: 12px; color: #93A8A3; padding: 10px 0 2px; }
+    .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div id="app">
+    <h1>淘学集市 · 商品搜索</h1>
+    <div class="card">
+        <div class="bar">
+            <!-- TODO_A 给搜索框双向绑定 keyword：把 v-model="TODO_A" 里的 TODO_A 换成 keyword -->
+            <input class="search" type="text" placeholder="输入关键词搜索" v-model="TODO_A" />
+        </div>
+        <ul class="goods">
+            <!-- TODO_B 在这里用 v-for 渲染筛选后的列表：
+                 li 上写 class="good"、v-for="item in filterGoods()"、:key="item.id"，
+                 里面用插值显示 item.name 和 item.cat -->
+            <!-- TODO_B_END -->
+        </ul>
+        <p class="empty" v-if="filterGoods().length === 0">没有找到商品</p>
+    </div>
+    <p class="tip">通关要点：v-model 把输入框和 keyword 双向连起来；列表用 v-for 遍历 filterGoods() 的返回值，关键词一变，筛选结果就跟着变。</p>
+</div>
+
+<script src="../vue.global.js"><\/script>
+<script>
+const { createApp, ref } = Vue;
+
+createApp({
+    setup: function () {
+        const keyword = ref('');
+        const goods = ref([
+            { id: 1, name: '苹果', cat: '水果' },
+            { id: 2, name: '香蕉', cat: '水果' },
+            { id: 3, name: '数学练习册', cat: '图书' },
+            { id: 4, name: '中性笔', cat: '文具' }
+        ]);
+        function filterGoods() {
+            const kw = keyword.value.trim();
+            const out = [];
+            for (let i = 0; i < goods.value.length; i++) {
+                const item = goods.value[i];
+                if (kw === '' || item.name.indexOf(kw) !== -1) {
+                    out.push(item);
+                }
+            }
+            return out;
+        }
+        return { keyword, goods, filterGoods };
+    }
+}).mount('#app');
+<\/script>
+</body>
+</html>`,
+        goal: '用 v-model 把搜索框和 keyword 连起来，再用 v-for 渲染 filterGoods() 的筛选结果',
+        points: [
+            'TODO_A：搜索框写 v-model="keyword"',
+            'TODO_B：列表写 <li class="good" v-for="item in filterGoods()" :key="item.id">，里面显示商品名和分类',
+            '初始显示 4 件商品；输入「苹果」只剩匹配项；清空后恢复 4 件',
+            '输入不存在的关键词时列表为空，并显示「没有找到商品」'
+        ],
+        hints: {
+            1: "两处：① 搜索框要和 keyword 双向绑定，把 TODO_A 换成 keyword（input 上用 v-model）；② 列表要按筛选结果循环，li 上写 v-for=\"item in filterGoods()\" 和 :key=\"item.id\"，class 用 good，里面显示 item.name 和 item.cat。注意 filterGoods 后面有括号。",
+            2: "搜索框：<input class=\"search\" v-model=\"keyword\" placeholder=\"输入关键词搜索\" />\n列表：<li class=\"good\" v-for=\"item in filterGoods()\" :key=\"item.id\">...</li>",
+            3: "完整写法：\n<input class=\"search\" type=\"text\" placeholder=\"输入关键词搜索\" v-model=\"keyword\" />\n\n<ul class=\"goods\">\n    <li class=\"good\" v-for=\"item in filterGoods()\" :key=\"item.id\">\n        <span class=\"gname\">{{ item.name }}</span>\n        <span class=\"cat\">{{ item.cat }}</span>\n    </li>\n</ul>"
+        },
+        check: async function (win, doc, tick) {
+            const checks = [];
+            const input = doc.querySelector('.search') || doc.querySelector('input');
+            const rows = function () { return doc.querySelectorAll('.good'); };
+            const rowTexts = function () {
+                const list = rows();
+                const out = [];
+                for (let i = 0; i < list.length; i++) {
+                    out.push(String(list[i].textContent || '').replace(/\s+/g, ' ').trim());
+                }
+                return out;
+            };
+            const pageText = function () {
+                return String(doc.body ? doc.body.textContent : '').replace(/\s+/g, ' ');
+            };
+            const typeIn = async function (v) {
+                if (!input) return;
+                input.focus();
+                input.value = v;
+                input.dispatchEvent(new Event('input', { bubbles: true }));
+                await tick();
+            };
+
+            const r0 = rowTexts();
+            checks.push({
+                name: '初始显示 4 件商品',
+                ok: r0.length === 4,
+                detail: r0.length === 4 ? '初始 4 件商品都在' : '初始应该显示 4 件商品（现在 ' + r0.length + ' 件）：TODO_B 的 li 要写 class="good" 和 v-for="item in filterGoods()" :key="item.id"'
+            });
+
+            await typeIn('苹果');
+            const r1 = rowTexts();
+            const j1 = r1.join(' | ');
+            const ok1 = r1.length === 1 && j1.indexOf('苹果') !== -1 && j1.indexOf('香蕉') === -1;
+            checks.push({
+                name: '输入「苹果」后只剩匹配的商品',
+                ok: ok1,
+                detail: ok1 ? '输入关键词后筛选生效：只剩苹果' : '输入「苹果」后应该只剩 1 件「苹果」（现在读到：' + (r1.join(' / ') || '空') + '）：TODO_A 写成 v-model="keyword"，TODO_B 的 v-for 要遍历 filterGoods()'
+            });
+
+            await typeIn('');
+            const r2 = rowTexts();
+            checks.push({
+                name: '清空关键词后恢复 4 件商品',
+                ok: r2.length === 4,
+                detail: r2.length === 4 ? '清空后列表恢复完整' : '清空搜索框后应该恢复 4 件商品（现在 ' + r2.length + ' 件）：检查 TODO_A 的 v-model 是否绑定了 keyword，清空时 keyword 也要跟着变空'
+            });
+
+            await typeIn('西瓜');
+            const r3 = rowTexts();
+            const ok3 = r3.length === 0 && pageText().indexOf('没有找到商品') !== -1;
+            checks.push({
+                name: '输入不存在的关键词显示空结果提示',
+                ok: ok3,
+                detail: ok3 ? '没有匹配时列表为空并显示「没有找到商品」' : '输入「西瓜」后应该没有商品且显示「没有找到商品」（现在读到：' + (r3.join(' / ') || '空') + '，提示' + (pageText().indexOf('没有找到商品') !== -1 ? '可见' : '不可见') + '）：检查关键词条件是否真的在读 keyword，以及空提示的 v-if 是否保留'
+            });
+
+            return { checks: checks };
+        }
+    },
+    {
+        no: 2,
+        title: '关键词 + 分类一起筛选',
+        kind: 'basic',
+        file: 'p2-3-2.html',
+        prop: 'v-model 组合筛选',
+        holeTip: '搜索框 v-model="keyword"（TODO_A）、下拉框 v-model="category"（TODO_B）、filterGoods 里用 && 写关键词和分类两个条件（TODO_C）',
+        codeTemplate: `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>第 2 关 · 关键词 + 分类一起筛选</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 16px; }
+    #app { max-width: 420px; margin: 0 auto; }
+    h1 { font-size: 17px; color: #2F6F65; text-align: center; margin-bottom: 12px; }
+    .card { background: #fff; border: 1px solid #DFEDE8; border-radius: 12px; padding: 14px 16px; box-shadow: 0 6px 18px rgba(62,143,131,.08); }
+    .bar { display: flex; gap: 8px; margin-bottom: 10px; }
+    .search { flex: 1; min-width: 0; padding: 8px 10px; border: 1px solid #CFE3DD; border-radius: 8px; font: inherit; font-size: 12.5px; background: #fff; outline: none; }
+    .cate { padding: 8px 8px; border: 1px solid #CFE3DD; border-radius: 8px; font: inherit; font-size: 12.5px; background: #fff; outline: none; }
+    .goods { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .good { background: #FBFEFD; border: 1px solid #DFEDE8; border-radius: 9px; padding: 9px 12px; display: flex; align-items: center; gap: 8px; font-size: 13px; }
+    .gname { flex: 1; font-weight: 700; }
+    .cat { font-size: 11px; color: #93A8A3; background: #F1F6F4; border-radius: 999px; padding: 1px 8px; }
+    .price { color: #E8574F; font-weight: 700; font-size: 12.5px; }
+    .empty { text-align: center; font-size: 12px; color: #93A8A3; padding: 10px 0 2px; }
+    .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div id="app">
+    <h1>淘学集市 · 搜索与分类筛选</h1>
+    <div class="card">
+        <div class="bar">
+            <!-- TODO_A 给搜索框双向绑定 keyword：把 v-model="TODO_A" 里的 TODO_A 换成 keyword -->
+            <input class="search" type="text" placeholder="输入关键词搜索" v-model="TODO_A" />
+            <!-- TODO_B 给下拉框双向绑定 category：把 v-model="TODO_B" 里的 TODO_B 换成 category -->
+            <select class="cate" v-model="TODO_B">
+                <option v-for="c in categories" :key="c" :value="c">{{ c }}</option>
+            </select>
+        </div>
+        <ul class="goods">
+            <li class="good" v-for="item in filterGoods()" :key="item.id">
+                <span class="gname">{{ item.name }}</span>
+                <span class="cat">{{ item.cat }}</span>
+                <span class="price">¥{{ item.price }}</span>
+            </li>
+        </ul>
+        <p class="empty" v-if="filterGoods().length === 0">没有找到商品</p>
+    </div>
+    <p class="tip">通关要点：两个条件要同时满足（&&）——关键词为空或商品名包含关键词，并且分类为「全部」或等于商品分类；输入框和下拉框都用 v-model 连到数据。</p>
+</div>
+
+<script src="../vue.global.js"><\/script>
+<script>
+const { createApp, ref } = Vue;
+
+createApp({
+    setup: function () {
+        const keyword = ref('');
+        const category = ref('全部');
+        const categories = ref(['全部', '水果', '图书', '文具']);
+        const goods = ref([
+            { id: 1, name: '红富士苹果', cat: '水果', price: 8.8 },
+            { id: 2, name: '烟台苹果礼盒', cat: '水果', price: 39 },
+            { id: 3, name: '香蕉', cat: '水果', price: 5.5 },
+            { id: 4, name: '数学练习册', cat: '图书', price: 26 },
+            { id: 5, name: 'Vue 入门图书', cat: '图书', price: 45 },
+            { id: 6, name: '中性笔套装', cat: '文具', price: 9 }
+        ]);
+        function filterGoods() {
+            const kw = keyword.value.trim();
+            const out = [];
+            for (let i = 0; i < goods.value.length; i++) {
+                const item = goods.value[i];
+                // TODO_C 在这里补组合条件：关键词为空或商品名包含关键词（indexOf），
+                // 并且分类为「全部」或等于 item.cat，两个条件都满足才 out.push(item)
+                // TODO_C_END
+            }
+            return out;
+        }
+        return { keyword, category, categories, goods, filterGoods };
+    }
+}).mount('#app');
+<\/script>
+</body>
+</html>`,
+        goal: '用 v-model 绑定关键词和分类，在 filterGoods 里用 && 组合两个条件，实现搜索与分类联合筛选',
+        points: [
+            'TODO_A：搜索框写 v-model="keyword"',
+            'TODO_B：下拉框写 v-model="category"',
+            'TODO_C：在 filterGoods 里补组合条件：关键词（为空或 indexOf 匹配）&& 分类（为「全部」或等于 item.cat），满足才 out.push(item)',
+            '选「水果」只剩水果；再输入「苹果」进一步收窄；切回「全部」搜「笔」只剩中性笔套装；输入不存在的词显示空提示'
+        ],
+        hints: {
+            1: "三处：① 搜索框用 v-model 绑定 keyword；② 下拉框用 v-model 绑定 category（option 的 v-for 已经写好了）；③ 在 filterGoods 的 TODO_C 处补组合条件：关键词为空或者商品名包含关键词（item.name.indexOf(kw) !== -1），并且分类为「全部」或者等于 item.cat，两个条件用 && 连起来，满足就 out.push(item)。",
+            2: "搜索框：v-model=\"keyword\"\n下拉框：v-model=\"category\"\n\nTODO_C 里：\nconst okKey = kw === '' || item.name.indexOf(kw) !== -1;\nconst okCat = category.value === '全部' || item.cat === category.value;\nif (okKey && okCat) {\n    out.push(item);\n}",
+            3: "完整写法：\n\n搜索框：<input class=\"search\" type=\"text\" placeholder=\"输入关键词搜索\" v-model=\"keyword\" />\n下拉框：<select class=\"cate\" v-model=\"category\">...</select>\n\nTODO_C 处：\nconst okKey = kw === '' || item.name.indexOf(kw) !== -1;\nconst okCat = category.value === '全部' || item.cat === category.value;\nif (okKey && okCat) {\n    out.push(item);\n}"
+        },
+        check: async function (win, doc, tick) {
+            const checks = [];
+            const input = doc.querySelector('.search') || doc.querySelector('input');
+            const select = doc.querySelector('.cate') || doc.querySelector('select');
+            const rows = function () { return doc.querySelectorAll('.good'); };
+            const rowTexts = function () {
+                const list = rows();
+                const out = [];
+                for (let i = 0; i < list.length; i++) {
+                    out.push(String(list[i].textContent || '').replace(/\s+/g, ' ').trim());
+                }
+                return out;
+            };
+            const pageText = function () {
+                return String(doc.body ? doc.body.textContent : '').replace(/\s+/g, ' ');
+            };
+            const setKeyword = async function (v) {
+                if (!input) return;
+                input.focus();
+                input.value = v;
+                input.dispatchEvent(new Event('input', { bubbles: true }));
+                await tick();
+            };
+            const setCategory = async function (v) {
+                if (!select) return;
+                select.value = v;
+                select.dispatchEvent(new Event('change', { bubbles: true }));
+                await tick();
+            };
+
+            const r0 = rowTexts();
+            checks.push({
+                name: '初始（全部 + 空关键词）显示 6 件商品',
+                ok: r0.length === 6,
+                detail: r0.length === 6 ? '初始 6 件商品都在' : '初始应该显示 6 件商品（现在 ' + r0.length + ' 件）：检查 TODO_C 的组合条件有没有写，关键词为空、分类为「全部」时应该返回全部商品'
+            });
+
+            await setCategory('水果');
+            const r1 = rowTexts();
+            const j1 = r1.join(' | ');
+            const ok1 = r1.length === 3 && j1.indexOf('红富士苹果') !== -1 && j1.indexOf('烟台苹果礼盒') !== -1 && j1.indexOf('香蕉') !== -1 && j1.indexOf('数学练习册') === -1 && j1.indexOf('中性笔套装') === -1;
+            checks.push({
+                name: '分类选「水果」后只剩 3 件水果',
+                ok: ok1,
+                detail: ok1 ? '分类筛选生效：只剩 3 件水果' : '选「水果」后应该只剩 3 件水果（现在读到：' + (r1.join(' / ') || '空') + '）：TODO_B 写成 v-model="category"，TODO_C 要判断 category.value 为「全部」或等于 item.cat'
+            });
+
+            await setKeyword('苹果');
+            const r2 = rowTexts();
+            const j2 = r2.join(' | ');
+            const ok2 = r2.length === 2 && j2.indexOf('红富士苹果') !== -1 && j2.indexOf('烟台苹果礼盒') !== -1 && j2.indexOf('香蕉') === -1;
+            checks.push({
+                name: '再输入「苹果」收窄为 2 件',
+                ok: ok2,
+                detail: ok2 ? '关键词和分类同时生效：只剩 2 件苹果' : '在「水果」下输入「苹果」应该只剩 2 件苹果（现在读到：' + (r2.join(' / ') || '空') + '）：TODO_A 写成 v-model="keyword"，TODO_C 里关键词和分类两个条件用 && 同时判断'
+            });
+
+            await setCategory('全部');
+            await setKeyword('笔');
+            const r3 = rowTexts();
+            const ok3 = r3.length === 1 && r3[0].indexOf('中性笔套装') !== -1;
+            checks.push({
+                name: '切回「全部」并搜「笔」后只剩「中性笔套装」',
+                ok: ok3,
+                detail: ok3 ? '分类「全部」不再限制分类，关键词生效' : '分类切回「全部」、关键词输入「笔」后应该只剩「中性笔套装」（现在读到：' + (r3.join(' / ') || '空') + '）：检查 TODO_C 里分类为「全部」时是否放行，以及关键词 indexOf 判断'
+            });
+
+            await setKeyword('西瓜');
+            const r4 = rowTexts();
+            const ok4 = r4.length === 0 && pageText().indexOf('没有找到商品') !== -1;
+            checks.push({
+                name: '输入不存在的关键词显示空结果提示',
+                ok: ok4,
+                detail: ok4 ? '没有匹配时列表为空并显示「没有找到商品」' : '输入「西瓜」后应该没有商品且显示「没有找到商品」（现在读到：' + (r4.join(' / ') || '空') + '，提示' + (pageText().indexOf('没有找到商品') !== -1 ? '可见' : '不可见') + '）：检查关键词条件是否真的在读 keyword，且空提示的 v-if 没被删掉'
+            });
+
+            return { checks: checks };
+        }
+    }
+];
+
 window.LEVELS_BY_SECTION = {
+    'p1-1': P1_1_LEVELS,
+    'p1-2': P1_2_LEVELS,
+    'p1-3': P1_3_LEVELS,
+    'p2-1': P2_1_LEVELS,
+    'p2-2': P2_2_LEVELS,
+    'p2-3': P2_3_LEVELS,
     'p3-1': P3_1_LEVELS,
     'p3-2': P3_2_LEVELS,
     'p3-3': P3_3_LEVELS,
@@ -4059,6 +5713,30 @@ window.LEVELS = window.LEVELS_BY_SECTION['p3-1'];
 
 /* ==================== 关卡开场白与鼓励语（按 section 分，避免串台） ==================== */
 window.LEVEL_TALK = {
+    'p1-1': [
+        '第 1 关：把首页上写死的「在售 0 件」「0 个分类」「欢迎来到淘学集市」换成插值表达式。模板里直接写 setup return 出来的数据名，不用写 .value，数组个数用 .length。',
+        '第 2 关：双大括号里还能写表达式：状态标签用三元表达式按 onSale 判断「热卖中」还是「补货中」，分类文案用字符串拼接。点「售出 80 件」看看状态会不会自己变。'
+    ],
+    'p1-2': [
+        '第 1 关：首页轮播的图片地址、说明文字、跳转链接都要跟着当前轮播走。用冒号简写（v-bind）把 src、alt、href 绑到 slides[current] 上，点「下一张」验证一下。',
+        '第 2 关：指示点用 :class 对象语法按 current === i 加 active 类；库存标签用 :style 对象语法配三元表达式，有货显示绿色 #2f8f6f，售罄显示红色 #e8574f。'
+    ],
+    'p1-3': [
+        '第 1 关：分类按钮点了没反应，是因为还没绑定点击事件。用 @click 写一句赋值，把当前分类名 item 赋给 current，按钮高亮和「当前分类」就会一起切换。',
+        '第 2 关：这次要自己写带参数的 select(item) 函数：在 setup 里更新 current 和 jumpTip，再在按钮上写 @click="select(item)" 把分类名传进去。'
+    ],
+    'p2-1': [
+        '第 1 关：把一条条手写的商品换成 v-for 循环：li 上写 class="good" 和 v-for="item in goods" :key="item.id"，里面用插值显示商品名和价格。',
+        '第 2 关：序号要拿下标：v-for 写成 (item, index) in goods，:key 继续用 item.id，序号写 index + 1。上架新商品后看看列表会不会自动多出第 4 项。'
+    ],
+    'p2-2': [
+        '第 1 关：按 item.stock 二选一：库存大于 0 显示「在售」，否则显示「已售罄」。v-if 和 v-else 要写在紧挨着的兄弟标签上，点切换按钮看状态会不会跟着变。',
+        '第 2 关：库存充足 / 仅剩少量 / 已售罄三种状态按顺序用 v-if、v-else-if、v-else 判断；「补货中」提示要用 v-show——元素还在页面里，只是被藏起来。'
+    ],
+    'p2-3': [
+        '第 1 关：搜索框用 v-model 和 keyword 双向绑定，列表用 v-for 遍历 filterGoods() 的返回值；输入「苹果」看看是不是只剩匹配项，清空后能不能恢复。',
+        '第 2 关：关键词和分类一起筛选：搜索框绑 keyword、下拉框绑 category，在 filterGoods 的 TODO_C 里用 && 同时判断两个条件，缺一个都筛不对。'
+    ],
     'p3-1': [
         '第 1 关来了！这关要解决一个很常见的问题：单选框拿到的是代号，面单上却要显示中文。',
         '第 2 关：把省份和详细地址拼成面单上的目的地。省份没选时，面单上也要显示详细地址；省份和地址都没填，才显示"未填写"。',

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" font-family="Microsoft YaHei,PingFang SC,sans-serif">
+  <rect width="640" height="360" rx="18" fill="#F2FAF8"/>
+  <rect x="24" y="20" width="592" height="44" rx="10" fill="#E3F3EF"/>
+  <text x="44" y="48" font-size="16" font-weight="700" fill="#2F4A45">淘学集市 · 搜索与分类筛选（输入即筛选）</text>
+  <rect x="24" y="82" width="360" height="42" rx="9" fill="#FFFFFF" stroke="#3E8F83"/>
+  <text x="42" y="109" font-size="13" fill="#2F4A45">苹果</text>
+  <rect x="400" y="82" width="216" height="42" rx="9" fill="#FFFFFF" stroke="#D8EBE6"/>
+  <text x="420" y="109" font-size="13" fill="#2F4A45">分类：水果</text>
+  <rect x="24" y="140" width="592" height="60" rx="10" fill="#EAF7F3" stroke="#BFE3D9"/><text x="46" y="176" font-size="14" font-weight="700" fill="#2F4A45">🍎 苹果　¥6.5　水果</text>
+  <rect x="24" y="214" width="592" height="56" rx="10" fill="#FFFFFF" stroke="#D8EBE6"/><text x="46" y="248" font-size="12" fill="#93A8A3">关键词变了 → filterGoods() 重新筛一遍 → 列表只剩匹配项</text>
+  <rect x="24" y="284" width="592" height="52" rx="12" fill="#FFFFFF" stroke="#D8EBE6"/>
+  <text x="48" y="316" font-size="13" fill="#3F4A4A">v-model="keyword"　v-model="category"　→　输入框和脚本数据双向同步</text>
+</svg>

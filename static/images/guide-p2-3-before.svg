@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" font-family="Microsoft YaHei,PingFang SC,sans-serif">
+  <rect width="640" height="360" rx="18" fill="#F2FAF8"/>
+  <rect x="24" y="20" width="592" height="44" rx="10" fill="#E3F3EF"/>
+  <text x="44" y="48" font-size="16" font-weight="700" fill="#2F4A45">淘学集市 · 搜索与分类筛选（输入没反应）</text>
+  <rect x="24" y="82" width="360" height="42" rx="9" fill="#FFFFFF" stroke="#D8EBE6"/>
+  <text x="42" y="109" font-size="13" fill="#A9BCB7">输入「苹果」… 列表完全没动</text>
+  <rect x="400" y="82" width="216" height="42" rx="9" fill="#FFFFFF" stroke="#D8EBE6"/>
+  <text x="420" y="109" font-size="13" fill="#A9BCB7">分类：全部</text>
+  <rect x="24" y="140" width="592" height="56" rx="10" fill="#FFFFFF" stroke="#D8EBE6"/><text x="46" y="174" font-size="13" fill="#3F4A4A">🍎 苹果　¥6.5　水果</text>
+  <rect x="24" y="204" width="592" height="56" rx="10" fill="#FFFFFF" stroke="#D8EBE6"/><text x="46" y="238" font-size="13" fill="#3F4A4A">🍌 香蕉　¥4.8　水果</text>
+  <rect x="24" y="268" width="592" height="66" rx="12" fill="#FDEDEB"/>
+  <text x="48" y="300" font-size="14" font-weight="700" fill="#C0504A">输入框和下拉框没有和数据连起来</text>
+  <text x="48" y="324" font-size="13" fill="#A9423D">需要 v-model 把输入的值同步进脚本里的数据</text>
+</svg>

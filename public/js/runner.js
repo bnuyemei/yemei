@@ -396,8 +396,8 @@ window.Runner = (function () {
      * 返回 { passed, checks, cases, failReason, stars }
      */
     async function evaluate(level, codeA, codeB, codeC, codeD, codeE, fullCode) {
-        // 组件关卡走单独的判定：没有模板绑定空，靠真实渲染结果判断
-        if (level.kind === 'component') {
+        // 组件关卡 / 基础语法关卡走整页直跑判定：靠真实渲染与交互结果判断
+        if (level.kind === 'component' || level.kind === 'basic') {
             return evaluateComponent(level, codeA, codeB, codeC, codeD, codeE, fullCode);
         }
 

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>拓学素材 · 商品详情轮播指示条</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            background: linear-gradient(135deg, #EAF7F2 0%, #EDF4FD 100%);
+            padding: 24px 16px 40px;
+            color: #3F4A4A;
+        }
+        .wrap { max-width: 480px; margin: 0 auto; }
+        .page-title { text-align: center; margin-bottom: 16px; }
+        .page-title h1 { font-size: 21px; letter-spacing: 1px; }
+        .page-title p { margin-top: 8px; font-size: 13px; color: #6B807B; line-height: 1.8; }
+        .page-title .warn { display: block; margin-top: 8px; font-size: 12px; color: #C0504A; }
+
+        .slider {
+            position: relative; background: #fff; border: 1px solid #DFEDE8; border-radius: 14px;
+            padding: 8px; box-shadow: 0 6px 20px rgba(63, 120, 110, .10);
+        }
+        .slide-link { display: block; border-radius: 10px; overflow: hidden; }
+        .slide-img {
+            display: block; width: 100%; height: 200px; object-fit: cover;
+            background: #EAF4FF; color: #93A8A3; font-size: 13px;
+        }
+        .arrow {
+            position: absolute; top: 50%; transform: translateY(-50%);
+            width: 34px; height: 34px; border: none; border-radius: 50%;
+            background: rgba(255, 255, 255, .88); color: #2F8578;
+            font-size: 22px; line-height: 30px; cursor: pointer;
+            box-shadow: 0 2px 8px rgba(47, 74, 69, .18);
+        }
+        .arrow:hover { background: #fff; }
+        .arrow.prev { left: 18px; }
+        .arrow.next { right: 18px; }
+
+        .dots { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 14px; }
+        .dot {
+            width: 10px; height: 10px; border-radius: 999px; background: #CDE0DA;
+            cursor: pointer; transition: all .2s;
+        }
+        .dot.active { width: 24px; background: #3B7DDD; }
+
+        .slide-info {
+            margin-top: 14px; background: #fff; border: 1px solid #DFEDE8; border-radius: 12px;
+            padding: 12px 14px;
+        }
+        .slide-title { font-size: 14px; font-weight: 700; color: #3F4A4A; }
+        .slide-link-text { margin-top: 6px; font-size: 12px; color: #93A8A3; word-break: break-all; }
+        .hint { margin-top: 12px; font-size: 12px; color: #93A8A3; line-height: 1.8; }
+    </style>
+</head>
+<body>
+    <div class="wrap" id="app">
+        <div class="page-title">
+            <h1>🖼️ 商品详情轮播指示条</h1>
+            <p>首页轮播一次只显示一张图，点指示点或左右箭头切换；点图片可以跳转到对应活动页。
+            轮播数据 slides 和切换函数都已经写好了，你只要把属性绑定补上。</p>
+            <p class="warn">本文件共 4 处 TODO，把 TODO 里的内容补完，保存后刷新浏览器即可看到效果。如果页面空白，说明同目录缺 vue.global.js。</p>
+        </div>
+
+        <div class="slider">
+            <!-- TODO_C 给 a 标签绑定 :href="slides[current].link" -->
+            <a class="slide-link" target="_blank" rel="noopener">
+                <!-- TODO_A 给 img 绑定 :src="slides[current].img" -->
+                <!-- TODO_B 给 img 绑定 :alt="slides[current].alt" -->
+                <img class="slide-img">
+            </a>
+            <button class="arrow prev" type="button" @click="prev" aria-label="上一张">‹</button>
+            <button class="arrow next" type="button" @click="next" aria-label="下一张">›</button>
+        </div>
+
+        <div class="dots">
+            <!-- TODO_D 给指示点加 :class="{ active: i === current }"，当前这张对应的点才高亮 -->
+            <span v-for="(s, i) in slides" :key="s.id" class="dot" @click="current = i"></span>
+        </div>
+
+        <div class="slide-info">
+            <div class="slide-title">{{ slides[current].title }}</div>
+            <div class="slide-link-text">跳转链接：{{ slides[current].link }}</div>
+        </div>
+
+        <p class="hint">自测：点第 2 个指示点，图片、标题、链接、高亮的点要一起换；点「›」切到下一张，最后一张再点回到第一张。</p>
+    </div>
+
+    <script src="./vue.global.js"></script>
+    <script>
+        if (!window.Vue) {
+            document.write('<script src="../vue.global.js"><\/script>');
+        }
+    </script>
+    <script>
+        const { createApp, ref } = Vue;
+
+        // 把一段文字画成一张简单的 SVG 图，转成 data URI 给 img 的 src 用（已写好，不用改）
+        function tile(bg, accent, title, sub) {
+            const svg =
+                '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="320">' +
+                '<rect width="640" height="320" fill="' + bg + '"/>' +
+                '<circle cx="560" cy="60" r="90" fill="' + accent + '" opacity="0.35"/>' +
+                '<circle cx="80" cy="280" r="70" fill="' + accent + '" opacity="0.25"/>' +
+                '<text x="320" y="160" font-size="40" font-weight="700" text-anchor="middle" fill="#FFFFFF" font-family="Microsoft YaHei, PingFang SC, sans-serif">' + title + '</text>' +
+                '<text x="320" y="212" font-size="22" text-anchor="middle" fill="' + accent + '" font-family="Microsoft YaHei, PingFang SC, sans-serif">' + sub + '</text>' +
+                '</svg>';
+            return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+        }
+
+        // 轮播数据：三条都有 img / alt / link（已写好，不用改）
+        const slides = [
+            {
+                id: 1,
+                title: '春季教材特惠',
+                link: 'https://example.com/textbook',
+                alt: '春季教材特惠：满 50 减 10',
+                img: tile('#2F8F83', '#D7F0E8', '春季教材特惠', '满 50 减 10 · 限时 3 天')
+            },
+            {
+                id: 2,
+                title: '数码配件专场',
+                link: 'https://example.com/digital',
+                alt: '数码配件专场：低至 5 折',
+                img: tile('#3B7DDD', '#DCEBFF', '数码配件专场', '耳机 / 充电器 / 支架 低至 5 折')
+            },
+            {
+                id: 3,
+                title: '毕业季清仓',
+                link: 'https://example.com/clearance',
+                alt: '毕业季清仓：闲置好物 0 元起拍',
+                img: tile('#4A6FA5', '#E3ECFA', '毕业季清仓', '闲置好物 0 元起拍')
+            }
+        ];
+
+        const app = createApp({
+            setup() {
+                const current = ref(0);
+
+                // 切换函数已经写好，不用改
+                function prev() {
+                    current.value = (current.value - 1 + slides.length) % slides.length;
+                }
+                function next() {
+                    current.value = (current.value + 1) % slides.length;
+                }
+
+                return { slides: slides, current: current, prev: prev, next: next };
+            }
+        });
+        app.mount('#app');
+    </script>
+</body>
+</html>

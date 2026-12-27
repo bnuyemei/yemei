@@ -183,6 +183,12 @@ function loadAttempts(studentId) {
 
 /* 闯关任务标题（成绩展示按任务归属），新任务开闯关时在这里补一行 */
 const TRAIN_SECTION_TITLES = {
+    'p1-1': '插值表达式 · 首页在售看板',
+    'p1-2': 'v-bind 属性绑定 · 首页轮播与商品图',
+    'p1-3': '事件绑定 · 首页分类跳转',
+    'p2-1': 'v-for 列表渲染 · 商品列表',
+    'p2-2': '条件渲染 · 商品在售状态',
+    'p2-3': 'v-model 双向绑定 · 搜索与分类筛选',
     'p3-1': '计算属性 · 面单费用自动核算',
     'p3-2': '侦听器 · 超重与保价实时提醒',
     'p3-3': '生命周期 · 寄件页初始化与营业时钟',
@@ -195,6 +201,12 @@ const TRAIN_SECTION_TITLES = {
 
 /* 每个 section 的关卡总数：用于解锁逻辑、进度统计、接口校验上限 */
 const SECTION_MODULE_COUNTS = {
+    'p1-1': 2,
+    'p1-2': 2,
+    'p1-3': 2,
+    'p2-1': 2,
+    'p2-2': 2,
+    'p2-3': 2,
     'p3-1': 6,
     'p3-2': 5,
     'p3-3': 3,
@@ -205,7 +217,10 @@ const SECTION_MODULE_COUNTS = {
     'p4-6': 3
 };
 /* 强制闯关的任务：关卡有严格前后时序，不开放自由通关，后端也按顺序校验防绕过 */
-const FORCE_CHALLENGE_SECTIONS = { 'p4-1': 1, 'p4-2': 1, 'p4-3': 1, 'p4-4': 1, 'p4-6': 1 };
+const FORCE_CHALLENGE_SECTIONS = {
+    'p1-1': 1, 'p1-2': 1, 'p1-3': 1, 'p2-1': 1, 'p2-2': 1, 'p2-3': 1,
+    'p4-1': 1, 'p4-2': 1, 'p4-3': 1, 'p4-4': 1, 'p4-6': 1
+};
 /* 报错后调试时长：只统计「上次失败提交 → 本次提交」间隔在 60 分钟内的，避免隔夜挂机污染均值 */
 const DEBUG_MS_MAX = 60 * 60 * 1000;
 /* 单关停留时长上限 4 小时：只防异常脏值，不做业务截断 */
@@ -517,6 +532,124 @@ const LIFECYCLE_LEVEL_META = {
     }
 };
 
+/* ==================== 项目一 / 项目二基础语法关卡元数据 ==================== */
+const BASIC_META = {
+    'p1-1': {
+        topic: '插值表达式', biz: '首页在售看板',
+        levels: [
+            { title: '用插值显示在售数量', goal: '把写死的店铺名、在售数量、分类数换成双大括号插值', point: '{{ shopName }}、{{ onSale }}、{{ categories.length }}；模板里直接用名字，不写 .value' },
+            { title: '用表达式显示状态和文案', goal: '在双大括号里写三元表达式与字符串拼接', point: "{{ onSale >= 100 ? '热卖中' : '补货中' }}、{{ '共 ' + categories.length + ' 个分类' }}；只能写表达式，不能写 if / for / 赋值" }
+        ],
+        extendName: '校园二手集市在售看板',
+        extendSteps: [
+            { title: '看清目标', point: '把写死的店铺名、在售数量、分类数量换成插值表达式' },
+            { title: '显示店铺名', point: '用 {{ shopName }} 把 setup 里的店铺名放进页面' },
+            { title: '显示数量与状态', point: '用 {{ onSale }}、{{ categories.length }} 和三元表达式显示在售数量、分类数与状态' },
+            { title: '刷新自测', point: '改一改 setup 里的数字刷新页面，数量、分类数、状态都跟着变' }
+        ],
+        ruleTip: '插值表达式就是双大括号里写变量名或表达式，把 setup 里 return 的数据显示到页面上；模板里直接用名字，不要写 .value，也不能写 if / for / 赋值语句。'
+    },
+    'p1-2': {
+        topic: 'v-bind 属性绑定', biz: '首页轮播与商品图',
+        levels: [
+            { title: '绑定轮播图与跳转链接', goal: '用 :src / :alt / :href 把图片、说明、链接绑到数据上', point: '属性前面加冒号就是 v-bind；冒号后面直接写表达式，不写双大括号' },
+            { title: '动态 class 与 style', goal: '用 :class 对象语法和 :style 对象语法让样式跟着数据变', point: ':class="{ active: 条件 }" 条件为真才加类；:style="{ color: 值 }" 里面是样式对象' }
+        ],
+        extendName: '商品详情轮播指示条',
+        extendSteps: [
+            { title: '看清目标', point: '轮播图地址、说明、链接和指示点高亮都要绑定到数据上' },
+            { title: '绑定图片属性', point: '用 :src、:alt、:href 绑定当前轮播数据' },
+            { title: '指示点高亮', point: '用 :class="{ active: i === current }" 让当前指示点变深色' },
+            { title: '切换自测', point: '点指示点或下一张，图片、说明、链接、高亮一起跟着换' }
+        ],
+        ruleTip: 'v-bind 用来把属性绑定到数据：完整写法 v-bind:src，简写 :src。加冒号才是读数据，不加冒号是普通字符串；属性里不要写双大括号。:class 和 :style 可以接收对象。'
+    },
+    'p1-3': {
+        topic: '事件绑定', biz: '首页分类跳转',
+        levels: [
+            { title: '点击分类切换高亮', goal: '给分类按钮绑定 @click，点击后更新当前分类', point: '@click 是 v-on:click 的简写；行内语句直接改 current，如 @click="current = item"' },
+            { title: '带参调用处理函数', goal: '点击时调用 setup 里的函数并把当前分类传进去', point: '@click="select(item)" 带括号传参；函数写在 setup 里并 return；函数里改 ref 要写 .value' }
+        ],
+        extendName: '分类导航条点击切换',
+        extendSteps: [
+            { title: '看清目标', point: '分类按钮点了没有反应，需要绑定点击事件并更新当前分类与跳转提示' },
+            { title: '绑定点击事件', point: '在按钮上写 @click="select(item)"，把当前分类作为参数传进去' },
+            { title: '写处理函数', point: '在 setup 里写 function select(item)，更新 current 和 jumpTip，并 return 出去' },
+            { title: '切换自测', point: '点不同分类，高亮、当前分类、跳转提示三处一起变化' }
+        ],
+        ruleTip: '事件绑定用 @click（v-on:click 的简写）。可以直接写一句赋值，也可以调用 setup 里 return 出来的函数；带参数调用要写括号，如 @click="select(item)"，函数里改 ref 要写 .value。'
+    },
+    'p2-1': {
+        topic: 'v-for 列表渲染', biz: '商品列表',
+        levels: [
+            { title: '渲染商品列表', goal: '用 v-for 让商品列表跟着数组自动生成', point: 'v-for="item in goods"；循环里用 {{ item.name }}、{{ item.price }} 取当前项数据' },
+            { title: '序号、key 与列表更新', goal: '给 v-for 加 index 和 :key，数组新增时列表自动多一项', point: 'v-for="(item, index) in goods" :key="item.id"；序号显示 index + 1' }
+        ],
+        extendName: '订单商品清单渲染',
+        extendSteps: [
+            { title: '看清目标', point: '订单清单每一行都要由 orders 数组自动生成，不再手写' },
+            { title: 'v-for 渲染每一行', point: '在 li 上写 v-for="(item, index) in orders" :key="item.id"' },
+            { title: '显示序号与字段', point: '序号写 {{ index + 1 }}，名称、单价取 item 上的字段' },
+            { title: '列表更新自测', point: '往数组里加一条数据，页面自动多一行' }
+        ],
+        ruleTip: 'v-for 写在要重复的标签上：v-for="(item, index) in 数组"。item 是当前项，index 是下标（从 0 开始）；:key 用唯一 id，数组加一项页面自动多一项。'
+    },
+    'p2-2': {
+        topic: '条件渲染', biz: '商品在售状态',
+        levels: [
+            { title: '在售与已售罄二选一', goal: '用 v-if / v-else 按库存显示在售或已售罄', point: 'v-if="item.stock > 0" 与 v-else 必须紧挨着写，中间不能夹别的元素' },
+            { title: '三态库存提示', goal: '用 v-if / v-else-if / v-else 处理三种库存状态，并了解 v-show', point: '按顺序判断，只命中一个；v-show 只是切换 display，元素仍在 DOM 里' }
+        ],
+        extendName: '库存状态标签三态',
+        extendSteps: [
+            { title: '看清目标', point: '同一个商品要按库存显示库存充足 / 仅剩少量 / 已售罄三种状态' },
+            { title: '写三态分支', point: 'v-if 判断 stock > 10、v-else-if 判断 stock > 0、v-else 兜底' },
+            { title: '补货提示 v-show', point: '用 v-show 控制「补货中」提示，理解它和 v-if 的区别' },
+            { title: '调库存自测', point: '点按钮把库存改到不同区间，状态标签自动切换' }
+        ],
+        ruleTip: 'v-if / v-else-if / v-else 按顺序判断，只显示命中的那一块，而且必须紧挨着写；v-show 通过 display 隐藏元素，元素还在页面里。条件里写数据，不要写死。'
+    },
+    'p2-3': {
+        topic: 'v-model 双向绑定', biz: '搜索与分类筛选',
+        levels: [
+            { title: '关键词搜索', goal: '用 v-model 把搜索框内容同步到 keyword，并让列表按关键词过滤', point: 'input 上写 v-model="keyword"；列表用 v-for="item in filterGoods()" :key="item.id"' },
+            { title: '关键词 + 分类一起筛选', goal: '给下拉框加 v-model，并补全组合筛选条件', point: 'select 上写 v-model="category"；筛选函数里关键词与分类两个条件用 && 同时判断' }
+        ],
+        extendName: '商品搜索与分类筛选',
+        extendSteps: [
+            { title: '看清目标', point: '搜索框、分类下拉框要和数据连起来，列表按两个条件一起筛选' },
+            { title: '绑定输入与下拉', point: 'input 写 v-model="keyword"，select 写 v-model="category"' },
+            { title: '补全筛选函数', point: '在 filterGoods 里同时判断关键词和分类，两个条件都满足才保留' },
+            { title: '筛选自测', point: '输入关键词、切换分类、输入不存在的词，看列表和空结果提示' }
+        ],
+        ruleTip: 'v-model 是双向绑定：控制台里输入框内容变、变量跟着变，变量变、输入框也跟着变。select 同样可以 v-model。筛选列表用 setup 里的函数按条件返回新数组，模板里 v-for 调用这个函数。'
+    }
+};
+
+/* 基础语法小节（项目一 / 项目二）的统一兜底问答：模型关闭时只给知识点提示 */
+function basicRuleReply(message, sectionId, context) {
+    const bm = BASIC_META[sectionId];
+    if (!bm) return '';
+    const t = String(message || '').toLowerCase();
+    const has = function (arr) { return arr.some(function (k) { return t.indexOf(k) !== -1; }); };
+    if (has(['报错', '错误', '白屏', '没反应', '不显示', '空白', 'undefined'])) {
+        return '先按这三步排查：① 填空或代码里引号、括号有没有配对；② 数据名、变量名有没有拼错；③ 模板里用到的数据有没有在 setup 里 return。改完刷新或再点一次运行看结果。';
+    }
+    if (context === 'extend') {
+        if (has(['直接给', '给代码', '给答案', '参考答案'])) {
+            return '参考答案就在卡片下方「查看参考答案」，点开对照。建议先自己按 TODO 改一遍，卡住了再对照差别。';
+        }
+        return '这道拓学考的是「' + bm.topic + '」：' + bm.ruleTip + ' 你现在卡在第几步？把现象或报错发我，我帮你定位。';
+    }
+    if (context === 'quiz') {
+        return '这节考的是「' + bm.topic + '」：' + bm.ruleTip + ' 结合题干的代码或场景，一步步判断哪条符合这个规则，再看哪个选项最接近。';
+    }
+    if (context === 'guide') {
+        return '这一页导学练的是「' + bm.topic + '」：' + bm.ruleTip + ' 看右边代码卡的空位注释，照提示填好再点「运行预览」。';
+    }
+    return '本关练的是「' + bm.topic + '」：' + bm.ruleTip + ' 先对照任务卡里的通关要点，看看哪一处和要点不符，改完再提交。';
+}
+
 /* ==================== 规则库问答（模型关闭时的回答） ==================== */
 function ruleReply(message, moduleNo) {
     const text = String(message || '').toLowerCase();
@@ -636,6 +769,19 @@ const GUIDE_STAGE_NAMES = {
 
 function buildGuidePrompt(step, sectionId) {
     const stepNo = Number(step) || 1;
+    const bm = BASIC_META[sectionId];
+    if (bm) {
+        return [
+            '你是"小智老师"，一位耐心、说大白话的 Vue 入门教练，正在带学生做「' + bm.topic + ' · ' + bm.biz + '」的导学体验。',
+            '这一页是代码动手型导学：右侧代码卡有若干空位，学生填完点「运行预览」，系统用真实运行结果判断对错。',
+            '当前导学阶段：第 ' + stepNo + ' 幕。',
+            '纪律：',
+            '1. 不要直接把所有空的标准答案一次性全贴出来；学生明确卡住时，先指出该看哪个数据名或哪条规则，再给最小示例。',
+            '2. 只围绕本小节知识点讲解：' + bm.ruleTip,
+            '3. 不要引入本项目还没学到的内容（如计算属性、侦听器、生命周期、组件、路由等）；学生问到时用一两句大白话带过并说后面会学。',
+            '4. 中文回答，150 字以内，先接住学生的话，再给一个可操作的最小提示。'
+        ].join('\n');
+    }
     if (sectionId === 'p4-6') {
         return [
             '你是"小智老师"，一位耐心、说大白话的 Vue 入门教练，正在带学生做「组件插槽 · 弹窗内容定制」的导学体验。',
@@ -666,6 +812,7 @@ function buildGuidePrompt(step, sectionId) {
 
 function guideRuleReply(message, sectionId) {
     const t = String(message || '').toLowerCase();
+    if (BASIC_META[sectionId]) return basicRuleReply(message, sectionId, 'guide');
     if (sectionId === 'p4-6') {
         if (/遮罩|黑幕|蒙层|背景压暗/.test(t)) {
             return '遮罩就是盖在整个页面上的一层半透明黑幕：它把后面的页面压暗，让你注意力集中在弹窗上，同时挡住后面的点击，让你必须先处理弹窗里的事。';
@@ -780,6 +927,22 @@ function getExtendMeta(sectionId, extendNo) {
 function buildExtendPrompt(sectionId, extendNo, step) {
     const no = extendNo === 2 ? 2 : 1;
     const stepNo = Math.min(Math.max(Number(step) || 1, 1), 4);
+    const bm = BASIC_META[sectionId];
+    if (bm) {
+        const stB = bm.extendSteps[stepNo - 1];
+        const titlesB = bm.extendSteps.map(function (s) { return s.title; }).join('、');
+        return [
+            '你是"小智老师"，一位耐心、说大白话的 Vue 入门教练，正在答疑学生的课后拓展任务。',
+            '任务：拓学 · ' + bm.extendName + '（' + bm.topic + '）。学生下载素材后在本地改代码。',
+            '学生当前步骤：第 ' + stepNo + ' 步 · ' + stB.title + '。这一步要点：' + stB.point + '。',
+            '四步标题依次是：' + titlesB + '。',
+            '纪律：',
+            '1. 参考答案已经公开在页面卡片下方的「查看参考答案」里，默认只讲思路给最小提示；学生明确要求"直接给代码 / 给答案"时，可以贴出对应这一步的参考代码。',
+            '2. 本题只考「' + bm.topic + '」：' + bm.ruleTip + ' 不要引入后续章节内容。',
+            '3. 中文回答，150 字以内，先接住学生的话，再给一个可操作的最小提示。',
+            '4. 不评价代码风格，语气鼓励轻松。'
+        ].join('\n');
+    }
     const meta = getExtendMeta(sectionId, no);
     const st = meta.steps[stepNo - 1];
     const titles = meta.steps.map(function (s) { return s.title; }).join('、');
@@ -818,6 +981,7 @@ function buildExtendPrompt(sectionId, extendNo, step) {
 function extendRuleReply(message, sectionId, extendNo) {
     const t = String(message || '').toLowerCase();
     const no = extendNo === 2 ? 2 : 1;
+    if (BASIC_META[sectionId]) return basicRuleReply(message, sectionId, 'extend');
     if (sectionId === 'p4-1') {
         if (/直接给|给代码|给答案|参考答案/.test(t)) {
             return '参考答案就在卡片下方「查看参考答案」里，点开对照。建议先自己写模板和 setup，卡住了再对照差别。';
@@ -900,6 +1064,23 @@ function extendRuleReply(message, sectionId, extendNo) {
 }
 
 function buildSystemPrompt(moduleNo, hintLevel, codeA, codeB, lastResult, sectionId) {
+    const bm = BASIC_META[sectionId];
+    if (bm) {
+        const metaB = bm.levels[moduleNo - 1] || bm.levels[0];
+        return [
+            '你是"小智老师"，一位耐心、鼓励、说大白话的编程教练，正在教学生 Vue 基础语法「' + bm.topic + '」。',
+            '当前第 ' + moduleNo + ' 关：' + metaB.title + '。本关目标：' + metaB.goal + '。通关要点：' + metaB.point + '。',
+            '学生当前整页代码（可能为空）：' + (codeA || '（还没填）'),
+            '最近一次评测结果：' + (lastResult || '（还没提交）'),
+            '纪律：',
+            '1. 不直接给完整答案；只有 hintLevel=3 时才允许给参考代码。当前 hintLevel=' + (hintLevel || 0) + '。',
+            '2. 不评价代码风格，常规 function 写法即可。',
+            '3. 不改变过关判定结论，判定以系统评测为准。',
+            '4. 中文回答，200 字以内，先讲思路再给最小提示。',
+            '5. 本关专题是「' + bm.topic + '」：' + bm.ruleTip,
+            '6. 不要引入本项目还没学到的后续内容（计算属性、侦听器、生命周期、组件、路由等）。'
+        ].join('\n');
+    }
     if (sectionId === 'p4-6') {
         const metas = {
             1: { title: '弹窗里装进不同内容', goal: '给弹窗外壳留默认插槽和默认内容；父组件往 base-modal 标签中间写确认删除的提示和按钮，空弹窗显示默认文字', point: "子组件 .modal-body 里写 <slot>暂无内容</slot>；注册 base-modal；父组件「确认删除」弹窗标签中间写提示段落和取消/删除按钮" },
@@ -943,7 +1124,11 @@ function buildSystemPrompt(moduleNo, hintLevel, codeA, codeB, lastResult, sectio
 }
 
 /* ==================== 测评答疑（助学 quiz 悬浮球） ==================== */
-const QUIZ_SECTION_TITLE = { 'p3-1': '计算属性', 'p3-2': '侦听器', 'p3-3': '生命周期函数', 'p4-6': '组件插槽' };
+const QUIZ_SECTION_TITLE = {
+    'p1-1': '插值表达式', 'p1-2': 'v-bind 属性绑定', 'p1-3': '事件绑定',
+    'p2-1': 'v-for 列表渲染', 'p2-2': '条件渲染', 'p2-3': 'v-model 双向绑定',
+    'p3-1': '计算属性', 'p3-2': '侦听器', 'p3-3': '生命周期函数', 'p4-6': '组件插槽'
+};
 const QUIZ_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
 
 function buildQuizPrompt(sectionId, ctx) {
@@ -987,6 +1172,7 @@ function buildQuizPrompt(sectionId, ctx) {
 function quizRuleReply(message, sectionId) {
     const t = String(message || '').toLowerCase();
     const has = function (arr) { return arr.some(function (k) { return t.includes(k); }); };
+    if (BASIC_META[sectionId]) return basicRuleReply(message, sectionId, 'quiz');
     const section = ['p3-1', 'p3-2', 'p3-3'].indexOf(sectionId) >= 0 ? sectionId : 'p3-1';
 
     if (has(['报错', '错误', 'error', '白屏', '崩'])) {
@@ -2477,7 +2663,8 @@ app.post('/api/chat', ah(async (req, res) => {
                         ? lifecycleRuleReply(message, moduleNo)
                         : (chatSectionId === 'p4-1'
                             ? componentRuleReply(message, moduleNo)
-                            : (chatSectionId === 'p4-6' ? slotRuleReply(message, moduleNo) : ruleReply(message, moduleNo))))));
+                            : (chatSectionId === 'p4-6' ? slotRuleReply(message, moduleNo)
+                                : (BASIC_META[chatSectionId] ? basicRuleReply(message, chatSectionId, 'train') : ruleReply(message, moduleNo)))))));
         await db.insert('usage_logs', {
             student_id: stu.id, module_no: moduleNo, source: 'rule',
             tokens: 0, latency_ms: 0, created_at: now()
@@ -5976,6 +6163,12 @@ function metricsFingerprint(m) {
 // 行动项归一化：模型给对象就校验 section/module/level；没给或给错就按文字关键词推断
 const ACTION_MODULES = { guide: 1, assist: 1, train: 1, extend: 1, ethics: 1, wrong: 1 };
 const ACTION_SECTION_HINTS = [
+    { key: 'p1-1', words: ['插值', '双大括号', '首页在售'] },
+    { key: 'p1-2', words: ['v-bind', '属性绑定', '轮播'] },
+    { key: 'p1-3', words: ['事件绑定', '分类跳转', '@click'] },
+    { key: 'p2-1', words: ['v-for', '商品列表', '列表渲染'] },
+    { key: 'p2-2', words: ['v-if', '条件渲染', '在售状态'] },
+    { key: 'p2-3', words: ['v-model', '搜索与分类', '双向绑定'] },
     { key: 'p4-3', words: ['父向子', 'props', '运单列表', '父传子'] },
     { key: 'p4-2', words: ['组件切换', '运单详情', '标签切换', 'keep-alive'] },
     { key: 'p4-1', words: ['组件注册', '运单卡片', '运单卡', '包裹卡'] },

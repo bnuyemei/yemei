@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>拓学素材 · 库存状态标签三态</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            background: linear-gradient(135deg, #EAF7F2 0%, #EDF4FD 100%);
+            padding: 24px 16px 40px;
+            color: #3F4A4A;
+        }
+        .wrap { max-width: 480px; margin: 0 auto; }
+        .page-title { text-align: center; margin-bottom: 16px; }
+        .page-title h1 { font-size: 21px; letter-spacing: 1px; }
+        .page-title p { margin-top: 8px; font-size: 13px; color: #6B807B; line-height: 1.8; }
+        .page-title .warn { display: block; margin-top: 8px; font-size: 12px; color: #C0504A; }
+
+        .goods-list { display: flex; flex-direction: column; gap: 14px; }
+        .goods-card {
+            background: #fff; border: 1px solid #DFEDE8; border-radius: 14px;
+            padding: 14px 16px; box-shadow: 0 6px 20px rgba(63, 120, 110, .10);
+        }
+        .g-head { display: flex; justify-content: space-between; align-items: center; }
+        .g-name { font-size: 14px; font-weight: 700; color: #3F4A4A; }
+        .g-stock { margin-top: 6px; font-size: 12px; color: #93A8A3; }
+        .tag-box { min-height: 24px; }
+
+        .tag {
+            display: inline-block; padding: 3px 12px; border-radius: 999px;
+            font-size: 12px; font-weight: 700; border: 1px solid transparent;
+        }
+        .tag.ok { background: #E9F7EF; color: #2E7D46; border-color: #BFE6D6; }
+        .tag.low { background: #FFF4E0; color: #B7791F; border-color: #F3DDB4; }
+        .tag.out { background: #FDECEA; color: #C0504A; border-color: #F3C4C0; }
+
+        .restock {
+            margin-top: 10px; padding: 8px 12px; border-radius: 8px;
+            background: #FDF3F2; border: 1px dashed #F3CFCA; color: #A9423D;
+            font-size: 12px;
+        }
+        .restock.normal {
+            background: #F7FBF9; border-color: #DFEDE8; color: #6B807B;
+        }
+
+        .acts { display: flex; gap: 8px; margin-top: 12px; }
+        .btn {
+            padding: 6px 13px; border: 1px solid #CFE3DD; border-radius: 7px;
+            background: #F5FAF8; color: #3E8F83; font: inherit; font-size: 12.5px;
+            cursor: pointer;
+        }
+        .btn:hover { background: #EAF7F2; }
+        .btn.warn { border-color: #F3DDB4; background: #FFF9EE; color: #B7791F; }
+
+        .hint { margin-top: 14px; font-size: 12px; color: #93A8A3; line-height: 1.8; }
+    </style>
+</head>
+<body>
+    <div class="wrap" id="app">
+        <div class="page-title">
+            <h1>🏷️ 库存状态标签三态</h1>
+            <p>商品卡要按库存数量显示三种标签：库存充足（≥ 10 件）、仅剩少量（1~9 件）、已售罄（0 件）；
+            售罄时还要出现补货提示。数据和加减库存的按钮都已经写好了，你来写条件渲染。</p>
+            <p class="warn">本文件共 4 处 TODO：三种状态用 v-if / v-else-if / v-else，补货提示用 v-show。补完保存刷新即可看到效果。如果页面空白，说明同目录缺 vue.global.js。</p>
+        </div>
+
+        <div class="goods-list">
+            <div class="goods-card" v-for="g in goods" :key="g.id">
+                <div class="g-head">
+                    <div class="g-name">{{ g.name }}</div>
+                    <div class="tag-box">
+                        <!-- TODO_A 库存充足：v-if="g.stock >= 10"，标签 <span class="tag ok">库存充足</span> -->
+                        <!-- TODO_B 仅剩少量：v-else-if="g.stock > 0"，标签 <span class="tag low">仅剩少量</span> -->
+                        <!-- TODO_C 已售罄：v-else，标签 <span class="tag out">已售罄</span> -->
+                    </div>
+                </div>
+                <div class="g-stock">库存：{{ g.stock }} 件</div>
+
+                <!-- TODO_D 用 v-show 控制补货提示：<p class="restock" v-show="g.stock <= 0">📦 商品已售罄，正在补货中…</p> -->
+                <!-- 也可以加一条对照：<p class="restock normal" v-show="g.stock > 0">✅ 有货，可正常下单</p> -->
+
+                <div class="acts">
+                    <button class="btn" type="button" @click="g.stock = g.stock - 1">售出 1 件</button>
+                    <button class="btn" type="button" @click="g.stock = g.stock + 5">补货 +5</button>
+                    <button class="btn warn" type="button" @click="g.stock = 0">一键售罄</button>
+                </div>
+            </div>
+        </div>
+
+        <p class="hint">
+            自测：把「原木桌面收纳盒」点「一键售罄」→ 标签变「已售罄」、补货提示出现；
+            再点「补货 +5」→ 标签变「仅剩少量」、补货提示消失；继续补到 10 件以上 → 标签变「库存充足」。
+            想清楚：补货提示为什么用 v-show 而不是 v-if？
+        </p>
+    </div>
+
+    <script src="./vue.global.js"></script>
+    <script>
+        if (!window.Vue) {
+            document.write('<script src="../vue.global.js"><\/script>');
+        }
+    </script>
+    <script>
+        const { createApp, ref } = Vue;
+
+        const app = createApp({
+            setup() {
+                // 两件商品的数据已经写好，不用改
+                const goods = ref([
+                    { id: 1, name: '304 不锈钢保温杯', stock: 12 },
+                    { id: 2, name: '原木桌面收纳盒', stock: 3 }
+                ]);
+                return { goods: goods };
+            }
+        });
+        app.mount('#app');
+    </script>
+</body>
+</html>

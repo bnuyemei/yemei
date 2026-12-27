@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>拓学素材 · 商品搜索与分类筛选</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            background: linear-gradient(135deg, #EAF7F2 0%, #EDF4FD 100%);
+            padding: 24px 16px 40px;
+            color: #3F4A4A;
+        }
+        .wrap { max-width: 480px; margin: 0 auto; }
+        .page-title { text-align: center; margin-bottom: 16px; }
+        .page-title h1 { font-size: 21px; letter-spacing: 1px; }
+        .page-title p { margin-top: 8px; font-size: 13px; color: #6B807B; line-height: 1.8; }
+        .page-title .warn { display: block; margin-top: 8px; font-size: 12px; color: #C0504A; }
+
+        .toolbar { display: flex; gap: 8px; margin-bottom: 14px; }
+        .search {
+            flex: 1; min-width: 0; height: 38px; padding: 0 12px;
+            border: 1px solid #CFE3DD; border-radius: 9px; outline: none;
+            font: inherit; font-size: 13px; color: #3F4A4A; background: #fff;
+        }
+        .search:focus { border-color: #3E8F83; box-shadow: 0 0 0 2px rgba(62, 143, 131, .12); }
+        .sel {
+            height: 38px; padding: 0 10px; border: 1px solid #CFE3DD; border-radius: 9px;
+            outline: none; font: inherit; font-size: 13px; color: #3F4A4A; background: #fff;
+        }
+        .count { align-self: center; font-size: 12px; color: #93A8A3; white-space: nowrap; }
+
+        .goods-list { display: flex; flex-direction: column; gap: 10px; }
+        .goods-item {
+            display: flex; align-items: center; gap: 10px;
+            background: #fff; border: 1px solid #DFEDE8; border-radius: 12px;
+            padding: 12px 14px; box-shadow: 0 4px 14px rgba(63, 120, 110, .07);
+        }
+        .g-name { flex: 1; font-size: 13px; color: #3F4A4A; }
+        .g-cat {
+            padding: 2px 10px; border-radius: 999px; background: #EAF4FF;
+            border: 1px solid #C7DDF8; color: #3B6FB0; font-size: 11px;
+        }
+        .g-price { font-size: 13px; font-weight: 700; color: #C0504A; }
+
+        .empty {
+            padding: 26px 12px; text-align: center; font-size: 13px; color: #93A8A3;
+            background: #FAFCFB; border: 1px dashed #DFEDE8; border-radius: 12px;
+        }
+        .hint { margin-top: 14px; font-size: 12px; color: #93A8A3; line-height: 1.8; }
+    </style>
+</head>
+<body>
+    <div class="wrap" id="app">
+        <div class="page-title">
+            <h1>🔍 商品搜索与分类筛选</h1>
+            <p>商品列表上方有搜索框和分类下拉框：输入关键词只留下名称匹配的商品，选分类只看该分类的商品，两个条件要能同时生效。
+            6 件商品、筛选结果变量和空结果提示都写好了，你来补 v-model 和筛选条件。</p>
+            <p class="warn">本文件共 2 处 TODO：模板里给搜索框和下拉框写 v-model，setup 里给 filterGoods 补组合筛选条件。补完保存刷新即可看到效果。如果页面空白，说明同目录缺 vue.global.js。</p>
+        </div>
+
+        <div class="toolbar">
+            <!-- TODO_A 给搜索框写 v-model="keyword"，给下拉框写 v-model="category" -->
+            <input class="search" type="text" placeholder="搜索商品名称…" />
+            <select class="sel">
+                <option v-for="c in categories" :key="c" :value="c">{{ c }}</option>
+            </select>
+            <span class="count">共 {{ filterGoods.length }} 件</span>
+        </div>
+
+        <div class="empty" v-if="filterGoods.length === 0">
+            😶 没有找到匹配的商品，换个关键词或分类试试
+        </div>
+        <div class="goods-list" v-else>
+            <div class="goods-item" v-for="item in filterGoods" :key="item.id">
+                <span class="g-name">{{ item.name }}</span>
+                <span class="g-cat">{{ item.category }}</span>
+                <span class="g-price">¥{{ item.price.toFixed(2) }}</span>
+            </div>
+        </div>
+
+        <p class="hint">
+            自测：输入「教材」只剩教材类商品；分类选「数码」只剩数码类；两者一起用时两个条件同时生效；
+            输入一个不存在的词，空结果提示出现。
+        </p>
+    </div>
+
+    <script src="./vue.global.js"></script>
+    <script>
+        if (!window.Vue) {
+            document.write('<script src="../vue.global.js"><\/script>');
+        }
+    </script>
+    <script>
+        const { createApp, ref, computed } = Vue;
+
+        const app = createApp({
+            setup() {
+                // 6 件商品、关键词、分类和分类选项都已经写好，不用改
+                const goods = ref([
+                    { id: 1, name: '九成新《数据结构》教材', category: '图书', price: 22.5 },
+                    { id: 2, name: '《计算机网络》第五版', category: '图书', price: 35 },
+                    { id: 3, name: '蓝牙耳机（半入耳）', category: '数码', price: 89 },
+                    { id: 4, name: '65W 快充充电器', category: '数码', price: 49 },
+                    { id: 5, name: '宿舍护眼台灯', category: '生活', price: 39 },
+                    { id: 6, name: '加厚防滑瑜伽垫', category: '运动', price: 58 }
+                ]);
+                const categories = ['全部', '图书', '数码', '生活', '运动'];
+                const keyword = ref('');
+                const category = ref('全部');
+
+                // TODO_B 在 filter 里补组合条件：
+                //   ① 关键词：kw 为空，或者 item.name 包含 kw
+                //   ② 分类：category.value 是 '全部'，或者等于 item.category
+                //   ③ 两个条件都满足才 return true
+                const filterGoods = computed(function () {
+                    const kw = keyword.value.trim();
+                    return goods.value.filter(function (item) {
+                        return true;
+                    });
+                });
+
+                return {
+                    goods: goods,
+                    categories: categories,
+                    keyword: keyword,
+                    category: category,
+                    filterGoods: filterGoods
+                };
+            }
+        });
+        app.mount('#app');
+    </script>
+</body>
+</html>

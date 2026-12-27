@@ -4,6 +4,12 @@
  */
 (function () {
     var GUIDE_PAGE = {
+        'p1-1': 'guide-basic.html',
+        'p1-2': 'guide-basic.html',
+        'p1-3': 'guide-basic.html',
+        'p2-1': 'guide-basic.html',
+        'p2-2': 'guide-basic.html',
+        'p2-3': 'guide-basic.html',
         'p3-1': 'guide.html',
         'p3-2': 'guide-watch.html',
         'p3-3': 'guide-lifecycle.html',
@@ -22,6 +28,12 @@
         'ethics.html': 'ethics'
     };
     var SECTION_AVAIL = {
+        'p1-1': { guide: true, assist: true, train: true, extend: true, ethics: false },
+        'p1-2': { guide: true, assist: true, train: true, extend: true, ethics: false },
+        'p1-3': { guide: true, assist: true, train: true, extend: true, ethics: false },
+        'p2-1': { guide: true, assist: true, train: true, extend: true, ethics: false },
+        'p2-2': { guide: true, assist: true, train: true, extend: true, ethics: false },
+        'p2-3': { guide: true, assist: true, train: true, extend: true, ethics: false },
         'p3-1': { guide: true, assist: true, train: true, extend: true, ethics: true },
         'p3-2': { guide: true, assist: true, train: true, extend: true, ethics: false },
         'p3-3': { guide: true, assist: true, train: true, extend: true, ethics: false },

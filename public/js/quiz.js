@@ -5,6 +5,36 @@ const LETTERS = ['A', 'B', 'C', 'D'];
 
 /* 各小节的页面文案与考点名称，按 ?section= 参数切换 */
 const SECTION_META = {
+    'p1-1': {
+        title: '插值表达式',
+        crumb: '项目1 Vue 初体验（「淘学集市」首页） › 任务1 用插值表达式渲染首页分类与在售数量 › 助学',
+        tagline: '{{ }} 插值 · JS 表达式 · 三元运算专项'
+    },
+    'p1-2': {
+        title: 'v-bind 属性绑定',
+        crumb: '项目1 Vue 初体验（「淘学集市」首页） › 任务2 用 v-bind 绑定首页轮播与商品图 › 助学',
+        tagline: 'v-bind 与 : 简写 · :class 对象语法 · :style 动态样式专项'
+    },
+    'p1-3': {
+        title: 'v-on 事件绑定',
+        crumb: '项目1 Vue 初体验（「淘学集市」首页） › 任务3 用事件绑定实现首页分类跳转 › 助学',
+        tagline: '@click 简写 · 事件处理函数 · 传参与事件对象专项'
+    },
+    'p2-1': {
+        title: 'v-for 列表渲染',
+        crumb: '项目2 Vue 核心指令实战（「淘学集市」商品列表、购物车与订单） › 任务1 用 v-for 渲染商品列表 › 助学',
+        tagline: 'v-for 基本写法 · index 下标 · :key 身份标识专项'
+    },
+    'p2-2': {
+        title: 'v-if 与 v-show',
+        crumb: '项目2 Vue 核心指令实战（「淘学集市」商品列表、购物车与订单） › 任务2 用 v-if / v-else 呈现商品在售状态 › 助学',
+        tagline: 'v-if / v-else 条件渲染 · v-else-if 多分支 · v-show 专项'
+    },
+    'p2-3': {
+        title: 'v-model 双向绑定',
+        crumb: '项目2 Vue 核心指令实战（「淘学集市」商品列表、购物车与订单） › 任务3 用 v-model 实现搜索与分类筛选 › 助学',
+        tagline: 'v-model 双向绑定 · 搜索与分类筛选联动专项'
+    },
     'p3-1': {
         title: '计算属性',
         crumb: '项目3 计算属性、侦听器、生命周期（快递驿站寄件业务办理） › 任务1 计算属性（面单费用自动核算） › 助学',
@@ -53,6 +83,30 @@ const SECTION_META = {
 };
 
 const TOPIC_NAMES = {
+    'p1-1': {
+        A: '插值表达式基本写法',
+        B: '表达式与常见错误'
+    },
+    'p1-2': {
+        A: 'v-bind 属性绑定基本写法',
+        B: 'class 与 style 动态绑定'
+    },
+    'p1-3': {
+        A: '@click 事件绑定基本写法',
+        B: '事件处理函数与传参'
+    },
+    'p2-1': {
+        A: 'v-for 基本写法',
+        B: 'index、key 与列表更新'
+    },
+    'p2-2': {
+        A: 'v-if 与 v-else 条件渲染',
+        B: 'v-else-if 多分支与 v-show'
+    },
+    'p2-3': {
+        A: 'v-model 双向绑定基本用法',
+        B: '搜索与分类筛选联动'
+    },
     'p3-1': {
         A: '基本写法与返回值',
         B: '缓存与依赖追踪',

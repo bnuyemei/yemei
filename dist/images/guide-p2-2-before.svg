@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" font-family="Microsoft YaHei,PingFang SC,sans-serif">
+  <rect width="640" height="360" rx="18" fill="#F2FAF8"/>
+  <rect x="24" y="20" width="592" height="44" rx="10" fill="#E3F3EF"/>
+  <text x="44" y="48" font-size="16" font-weight="700" fill="#2F4A45">淘学集市 · 商品在售状态（三张卡全显示在售）</text>
+  <rect x="24" y="84" width="184" height="130" rx="12" fill="#FFFFFF" stroke="#D8EBE6"/>
+  <text x="46" y="124" font-size="14" font-weight="700" fill="#3F4A4A">无线鼠标</text>
+  <text x="46" y="156" font-size="12" fill="#93A8A3">库存：12</text>
+  <rect x="46" y="174" width="74" height="26" rx="6" fill="#E4F4EF"/><text x="62" y="192" font-size="12" fill="#2F8F6F">在售</text>
+  <rect x="228" y="84" width="184" height="130" rx="12" fill="#FFFFFF" stroke="#D8EBE6"/>
+  <text x="250" y="124" font-size="14" font-weight="700" fill="#3F4A4A">机械键盘</text>
+  <text x="250" y="156" font-size="12" fill="#93A8A3">库存：3</text>
+  <rect x="250" y="174" width="74" height="26" rx="6" fill="#E4F4EF"/><text x="266" y="192" font-size="12" fill="#2F8F6F">在售</text>
+  <rect x="432" y="84" width="184" height="130" rx="12" fill="#FFFFFF" stroke="#D8EBE6"/>
+  <text x="454" y="124" font-size="14" font-weight="700" fill="#3F4A4A">蓝牙耳机</text>
+  <text x="454" y="156" font-size="12" fill="#93A8A3">库存：0</text>
+  <rect x="454" y="174" width="74" height="26" rx="6" fill="#E4F4EF"/><text x="470" y="192" font-size="12" fill="#2F8F6F">在售</text>
+  <rect x="24" y="230" width="592" height="100" rx="14" fill="#FDEDEB"/>
+  <text x="48" y="266" font-size="14" font-weight="700" fill="#C0504A">售罄了还在卖？</text>
+  <text x="48" y="296" font-size="13" fill="#A9423D">需要根据库存条件决定显示哪一块：库存够 / 只剩一点 / 卖光了</text>
+</svg>

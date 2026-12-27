@@ -119,12 +119,12 @@
     }
     .extend-ans[data-locked="1"] summary { color: #93a8a3; }
 </style>
-  <script type="module" crossorigin src="/assets/extend-4d0fi2Vh.js"></script>
+  <script type="module" crossorigin src="/assets/extend-Dj4P802T.js"></script>
   <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-B5Qt9EMX.js">
   <link rel="modulepreload" crossorigin href="/assets/fab-drag-DYyxxy4e.js">
-  <link rel="modulepreload" crossorigin href="/assets/runner-CJYZP7Cj.js">
+  <link rel="modulepreload" crossorigin href="/assets/runner-CqN5FUWv.js">
   <link rel="modulepreload" crossorigin href="/assets/track-QNYwSziz.js">
-  <link rel="modulepreload" crossorigin href="/assets/stage-nav-DNmDumS5.js">
+  <link rel="modulepreload" crossorigin href="/assets/stage-nav-BiYNS7Br.js">
   <link rel="stylesheet" crossorigin href="/assets/main-Bn5uP2SB.css">
 </head>
 <body class="extend-body">
@@ -723,6 +723,206 @@ function onInput(event) {
         &lt;button class="btn primary" @click="go"&gt;去完成&lt;/button&gt;
     &lt;/template&gt;
 &lt;/notice-dialog&gt;</pre>
+            </details>
+        </article>
+
+        <!-- ============ 拓学 · 校园二手集市在售看板（插值表达式） ============ -->
+        <article class="extend-card" data-section="p1-1">
+            <img class="extend-preview" src="images/extend-p1-1-market.svg?v=1" alt="校园二手集市在售看板效果预览">
+
+            <h3>拓学 · 校园二手集市在售看板<span class="lv">⭐</span></h3>
+            <p class="scene">
+                校园二手集市的首页看板要展示店铺名、在售数量、商品分类数量和当前经营状态。
+                素材里样式、setup 数据和分类标签都写好了，只差你在模板里用插值表达式把数据填进去：
+                名字和数字用 <code>{{ }}</code> 直接取，状态用三元表达式算出来。
+            </p>
+            <ul class="extend-tasks">
+                <li data-n="①"><code>店铺名</code>：用 <code>{{ shopName }}</code> 显示店铺名「校园二手集市」</li>
+                <li data-n="②"><code>数量</code>：用 <code>{{ onSale }}</code> 显示在售数量，用 <code>{{ categories.length }}</code> 显示分类数量</li>
+                <li data-n="③"><code>三元表达式</code>：用 <code>{{ onSale &gt;= 50 ? '热卖中' : '冷清中' }}</code> 显示状态标签</li>
+                <li data-n="④"><code>自测</code>：点「🎲 模拟数据变化」把在售数量切到 32，数字变 32、状态变「冷清中」；再点切回 86 和「热卖中」</li>
+            </ul>
+            <div class="extend-acts">
+                <a class="btn primary" href="materials/extend-p1-1-market.html" download>下载素材</a>
+            </div>
+            <details class="extend-ans">
+                <summary>查看参考答案</summary>
+<pre>// ① 店铺名（TODO_C）：插值里直接写 setup return 出来的名字
+&lt;h2&gt;{{ shopName }}&lt;/h2&gt;
+
+// ② 在售数量（TODO_A）和分类数量（TODO_B）
+&lt;div class="num"&gt;{{ onSale }}&lt;/div&gt;
+&lt;div class="num"&gt;{{ categories.length }}&lt;/div&gt;
+
+// ③ 状态标签（TODO_D）：插值里可以写表达式，三元运算符最常用
+&lt;span class="state" :class="{ cold: onSale &lt; 50 }"&gt;
+    {{ onSale &gt;= 50 ? '热卖中' : '冷清中' }}
+&lt;/span&gt;</pre>
+            </details>
+        </article>
+
+        <!-- ============ 拓学 · 商品详情轮播指示条（v-bind） ============ -->
+        <article class="extend-card" data-section="p1-2">
+            <img class="extend-preview" src="images/extend-p1-2-slider.svg?v=1" alt="商品详情轮播指示条效果预览">
+
+            <h3>拓学 · 商品详情轮播指示条<span class="lv">⭐⭐</span></h3>
+            <p class="scene">
+                商品详情页顶部是轮播图：一次只显示一张，下面的指示点标出当前是第几张，点图片能跳到对应活动页。
+                素材里 slides 三条数据（img / alt / link）和上一张、下一张函数都写好了，
+                你要用 v-bind 把「当前这一张」的图片地址、提示文字、跳转链接绑到标签上，再让指示点跟着高亮。
+            </p>
+            <ul class="extend-tasks">
+                <li data-n="①"><code>:src</code>：给 img 绑定 <code>:src="slides[current].img"</code>，切换时图片跟着换</li>
+                <li data-n="②"><code>:alt / :href</code>：img 绑定 <code>:alt="slides[current].alt"</code>，外层 a 标签绑定 <code>:href="slides[current].link"</code></li>
+                <li data-n="③"><code>指示点高亮</code>：给指示点加 <code>:class="{ active: i === current }"</code>，当前这张对应的点才变长变蓝</li>
+                <li data-n="④"><code>自测</code>：点第 2 个指示点，图片、标题、链接一起换；点「›」逐张切换，最后一张再点回到第一张</li>
+            </ul>
+            <div class="extend-acts">
+                <a class="btn primary" href="materials/extend-p1-2-slider.html" download>下载素材</a>
+            </div>
+            <details class="extend-ans">
+                <summary>查看参考答案</summary>
+<pre>// ① 图片地址（TODO_A）+ ② 提示文字（TODO_B）
+&lt;img class="slide-img" :src="slides[current].img" :alt="slides[current].alt" /&gt;
+
+// ② 跳转链接（TODO_C）
+&lt;a class="slide-link" target="_blank" rel="noopener" :href="slides[current].link"&gt;...&lt;/a&gt;
+
+// ③ 指示点高亮（TODO_D）：i 是 v-for 的下标，和 current 相等才加 active
+&lt;span v-for="(s, i) in slides" :key="s.id" class="dot"
+      :class="{ active: i === current }" @click="current = i"&gt;&lt;/span&gt;</pre>
+            </details>
+        </article>
+
+        <!-- ============ 拓学 · 分类导航条点击切换（v-on） ============ -->
+        <article class="extend-card" data-section="p1-3">
+            <img class="extend-preview" src="images/extend-p1-3-nav.svg?v=1" alt="分类导航条点击切换效果预览">
+
+            <h3>拓学 · 分类导航条点击切换<span class="lv">⭐</span></h3>
+            <p class="scene">
+                商城顶部一排分类按钮：首页、教材、数码、服饰、生活。点哪个分类，它就高亮，下面显示「正在前往：xx 频道」的提示。
+                素材里分类数组、current、jumpTip 和高亮样式都写好了，你要用 v-on（@click）把点击接到 select 函数上，并写出这个函数。
+            </p>
+            <ul class="extend-tasks">
+                <li data-n="①"><code>绑定点击</code>：在分类按钮上写 <code>@click="select(item)"</code>，把当前这个分类名传过去</li>
+                <li data-n="②"><code>写 select 函数</code>：在 setup 里写 <code>function select(item)</code>，把 <code>current.value</code> 改成 item，把 <code>jumpTip.value</code> 写成「正在前往：」+ item + 「 频道」</li>
+                <li data-n="③"><code>return 出去</code>：把 <code>select</code> 加进 return，模板里的 @click 才找得到它；按钮上的 <code>:class="{ active: item === current }"</code> 已经写好，会自动高亮</li>
+                <li data-n="④"><code>自测</code>：点「数码」看高亮和提示一起变，再点「教材」看提示变成「正在前往：教材 频道」</li>
+            </ul>
+            <div class="extend-acts">
+                <a class="btn primary" href="materials/extend-p1-3-nav.html" download>下载素材</a>
+            </div>
+            <details class="extend-ans">
+                <summary>查看参考答案</summary>
+<pre>// ① 绑定点击事件（TODO_A）
+&lt;button v-for="item in categories" :key="item" type="button" class="nav-item"
+        :class="{ active: item === current }" @click="select(item)"&gt;{{ item }}&lt;/button&gt;
+
+// ② 写 select 函数并把 select 加进 return（TODO_B）
+function select(item) {
+    current.value = item;
+    jumpTip.value = '正在前往：' + item + ' 频道';
+}
+return { categories: categories, current: current, jumpTip: jumpTip, select: select };</pre>
+            </details>
+        </article>
+
+        <!-- ============ 拓学 · 订单商品清单渲染（v-for） ============ -->
+        <article class="extend-card" data-section="p2-1">
+            <img class="extend-preview" src="images/extend-p2-1-order.svg?v=1" alt="订单商品清单渲染效果预览">
+
+            <h3>拓学 · 订单商品清单渲染<span class="lv">⭐⭐</span></h3>
+            <p class="scene">
+                订单页要按行列出所有订单商品：序号、商品名、单价、数量、小计，底部自动合计。
+                素材里 4 条订单数据、合计和「再来一单」按钮都写好了，只差清单行：
+                用 v-for 让一行 tr 按 orders 重复，序号用 index + 1，:key 用商品唯一的 id。
+            </p>
+            <ul class="extend-tasks">
+                <li data-n="①"><code>v-for</code>：在 tbody 里写一行 <code>&lt;tr v-for="(item, index) in orders" ...&gt;</code>，里面放 5 个 td</li>
+                <li data-n="②"><code>序号</code>：第一格写 <code>{{ index + 1 }}</code>，让序号从 1 开始而不是 0</li>
+                <li data-n="③"><code>:key 与小计</code>：tr 上写 <code>:key="item.id"</code>，最后一格写 <code>¥{{ (item.price * item.count).toFixed(2) }}</code></li>
+                <li data-n="④"><code>自测</code>：刷新出现 4 行，底部合计 ¥410.00（5 件）；点「🛒 再来一单」，清单多出一行，序号和合计自动更新</li>
+            </ul>
+            <div class="extend-acts">
+                <a class="btn primary" href="materials/extend-p2-1-order.html" download>下载素材</a>
+            </div>
+            <details class="extend-ans">
+                <summary>查看参考答案</summary>
+<pre>// ① v-for 渲染每一行 + ② 序号用 index + 1 + ③ :key 用 item.id、小计用表达式（TODO_A / TODO_B / TODO_C）
+&lt;tr v-for="(item, index) in orders" :key="item.id"&gt;
+    &lt;td class="c-idx"&gt;{{ index + 1 }}&lt;/td&gt;
+    &lt;td class="c-name"&gt;{{ item.name }}&lt;/td&gt;
+    &lt;td class="c-price"&gt;¥{{ item.price.toFixed(2) }}&lt;/td&gt;
+    &lt;td class="c-count"&gt;×{{ item.count }}&lt;/td&gt;
+    &lt;td class="c-sub"&gt;¥{{ (item.price * item.count).toFixed(2) }}&lt;/td&gt;
+&lt;/tr&gt;</pre>
+            </details>
+        </article>
+
+        <!-- ============ 拓学 · 库存状态标签三态（v-if / v-else） ============ -->
+        <article class="extend-card" data-section="p2-2">
+            <img class="extend-preview" src="images/extend-p2-2-stock.svg?v=1" alt="库存状态标签三态效果预览">
+
+            <h3>拓学 · 库存状态标签三态<span class="lv">⭐⭐</span></h3>
+            <p class="scene">
+                商品卡要按库存数量显示三种标签：库存 ≥ 10 件是「库存充足」，1~9 件是「仅剩少量」，0 件是「已售罄」，售罄时还要出现补货提示。
+                素材里两件商品的数据和加减库存的按钮都写好了，你要用 v-if / v-else-if / v-else 写三选一，
+                再用 v-show 控制补货提示，并想清楚两者的区别。
+            </p>
+            <ul class="extend-tasks">
+                <li data-n="①"><code>v-if</code>：库存充足，<code>v-if="g.stock &gt;= 10"</code>，标签写「库存充足」</li>
+                <li data-n="②"><code>v-else-if</code>：仅剩少量，<code>v-else-if="g.stock &gt; 0"</code>，标签写「仅剩少量」</li>
+                <li data-n="③"><code>v-else</code>：剩下的情况（库存 ≤ 0）写「已售罄」；v-if / v-else-if / v-else 三个标签必须紧挨着，中间不能插入其他元素</li>
+                <li data-n="④"><code>v-show</code>：补货提示写 <code>v-show="g.stock &lt;= 0"</code>；想一想：v-show 只是加 display: none 隐藏（元素还在 DOM 里），v-if 是整块不渲染</li>
+            </ul>
+            <div class="extend-acts">
+                <a class="btn primary" href="materials/extend-p2-2-stock.html" download>下载素材</a>
+            </div>
+            <details class="extend-ans">
+                <summary>查看参考答案</summary>
+<pre>// ①②③ 三种库存状态三选一（TODO_A / TODO_B / TODO_C）
+&lt;span class="tag ok" v-if="g.stock &gt;= 10"&gt;库存充足&lt;/span&gt;
+&lt;span class="tag low" v-else-if="g.stock &gt; 0"&gt;仅剩少量&lt;/span&gt;
+&lt;span class="tag out" v-else&gt;已售罄&lt;/span&gt;
+
+// ④ 补货提示用 v-show 控制（TODO_D）：只隐藏不销毁，和 v-if 不同
+&lt;p class="restock" v-show="g.stock &lt;= 0"&gt;📦 商品已售罄，正在补货中…&lt;/p&gt;</pre>
+            </details>
+        </article>
+
+        <!-- ============ 拓学 · 商品搜索与分类筛选（v-model） ============ -->
+        <article class="extend-card" data-section="p2-3">
+            <img class="extend-preview" src="images/extend-p2-3-search.svg?v=1" alt="商品搜索与分类筛选效果预览">
+
+            <h3>拓学 · 商品搜索与分类筛选<span class="lv">⭐⭐⭐</span></h3>
+            <p class="scene">
+                商品列表上方有搜索框和分类下拉框：输入关键词只看名称匹配的商品，选分类只看该分类，两个条件要能同时生效；一个都没匹配上时显示空结果提示。
+                素材里 6 件商品、keyword、category 和空结果提示都写好了，你要补 v-model 和 filterGoods 里的组合条件。
+            </p>
+            <ul class="extend-tasks">
+                <li data-n="①"><code>搜索框</code>：给 input 写 <code>v-model="keyword"</code>，输入的关键词实时写进 keyword</li>
+                <li data-n="②"><code>下拉框</code>：给 select 写 <code>v-model="category"</code>，选中的分类实时写进 category</li>
+                <li data-n="③"><code>组合筛选</code>：在 <code>filterGoods</code> 的回调里写：关键词为空或商品名包含关键词、分类为「全部」或等于商品分类，两个条件用 <code>&amp;&amp;</code> 连起来</li>
+                <li data-n="④"><code>自测</code>：搜「教材」只剩 1 件；分类选「数码」只剩 2 件；关键词 + 分类同时用生效；输入不存在的词出现「没有找到匹配的商品」</li>
+            </ul>
+            <div class="extend-acts">
+                <a class="btn primary" href="materials/extend-p2-3-search.html" download>下载素材</a>
+            </div>
+            <details class="extend-ans">
+                <summary>查看参考答案</summary>
+<pre>// ①② 模板里用 v-model 双向绑定（TODO_A）
+&lt;input class="search" type="text" placeholder="搜索商品名称…" v-model="keyword" /&gt;
+&lt;select class="sel" v-model="category"&gt;
+    &lt;option v-for="c in categories" :key="c" :value="c"&gt;{{ c }}&lt;/option&gt;
+&lt;/select&gt;
+
+// ③ filterGoods 里的组合条件（TODO_B）
+const kw = keyword.value.trim();
+return goods.value.filter(function (item) {
+    const matchKw = kw === '' || item.name.indexOf(kw) !== -1;
+    const matchCat = category.value === '全部' || item.category === category.value;
+    return matchKw &amp;&amp; matchCat;
+});</pre>
             </details>
         </article>
     </div>

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="300" viewBox="0 0 560 300" font-family="Microsoft YaHei, PingFang SC, sans-serif">
+  <defs>
+    <linearGradient id="bg11" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EAF7F2"/>
+      <stop offset="100%" stop-color="#EDF4FD"/>
+    </linearGradient>
+    <filter id="sh11" x="-8%" y="-8%" width="116%" height="126%">
+      <feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="#3B7DDD" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+  <rect width="560" height="300" rx="16" fill="url(#bg11)"/>
+  <text x="280" y="35" text-anchor="middle" font-size="17" font-weight="700" fill="#2F4A45">🛍️ 校园二手集市在售看板</text>
+  <rect x="44" y="52" width="472" height="208" rx="14" fill="#FFFFFF" stroke="#CFE3DD" filter="url(#sh11)"/>
+  <text x="64" y="86" font-size="16" font-weight="700" fill="#2F6BFF">校园二手集市</text>
+  <rect x="428" y="64" width="68" height="26" rx="13" fill="#E9F7EF" stroke="#BFE6D6"/>
+  <text x="462" y="81" text-anchor="middle" font-size="12" font-weight="700" fill="#2E7D46">热卖中</text>
+  <rect x="64" y="100" width="208" height="66" rx="10" fill="#F5FBF9" stroke="#DFEDE8"/>
+  <text x="168" y="133" text-anchor="middle" font-size="24" font-weight="700" fill="#3B7DDD">86</text>
+  <text x="168" y="154" text-anchor="middle" font-size="11.5" fill="#93A8A3">在售好物（件）</text>
+  <rect x="288" y="100" width="208" height="66" rx="10" fill="#F5FBF9" stroke="#DFEDE8"/>
+  <text x="392" y="133" text-anchor="middle" font-size="24" font-weight="700" fill="#3B7DDD">4</text>
+  <text x="392" y="154" text-anchor="middle" font-size="11.5" fill="#93A8A3">商品分类（个）</text>
+  <rect x="81" y="181" width="92" height="28" rx="14" fill="#EAF4FF" stroke="#C7DDF8"/>
+  <text x="127" y="200" text-anchor="middle" font-size="12" fill="#3B6FB0">数码配件</text>
+  <rect x="183" y="181" width="92" height="28" rx="14" fill="#EAF4FF" stroke="#C7DDF8"/>
+  <text x="229" y="200" text-anchor="middle" font-size="12" fill="#3B6FB0">图书教材</text>
+  <rect x="285" y="181" width="92" height="28" rx="14" fill="#EAF4FF" stroke="#C7DDF8"/>
+  <text x="331" y="200" text-anchor="middle" font-size="12" fill="#3B6FB0">生活好物</text>
+  <rect x="387" y="181" width="92" height="28" rx="14" fill="#EAF4FF" stroke="#C7DDF8"/>
+  <text x="433" y="200" text-anchor="middle" font-size="12" fill="#3B6FB0">运动户外</text>
+  <rect x="64" y="224" width="128" height="26" rx="8" fill="#3E8F83"/>
+  <text x="128" y="241" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">🎲 模拟数据变化</text>
+  <text x="204" y="241" font-size="11.5" fill="#93A8A3">点按钮切换在售数量，看数字和状态跟着变</text>
+  <text x="280" y="284" text-anchor="middle" font-size="12.5" fill="#4F9B88">插值表达式 {{ }} 把 setup 里的数据直接显示到页面上</text>
+</svg>

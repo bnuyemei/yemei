@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="300" viewBox="0 0 560 300" font-family="Microsoft YaHei, PingFang SC, sans-serif">
+  <defs>
+    <linearGradient id="bg21" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EAF7F2"/>
+      <stop offset="100%" stop-color="#EDF4FD"/>
+    </linearGradient>
+    <filter id="sh21" x="-8%" y="-8%" width="116%" height="126%">
+      <feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="#3B7DDD" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+  <rect width="560" height="300" rx="16" fill="url(#bg21)"/>
+  <text x="280" y="34" text-anchor="middle" font-size="17" font-weight="700" fill="#2F4A45">🧾 订单商品清单渲染</text>
+  <rect x="44" y="52" width="472" height="218" rx="14" fill="#FFFFFF" stroke="#CFE3DD" filter="url(#sh21)"/>
+  <rect x="44" y="52" width="472" height="34" rx="12" fill="#F3FAF7"/>
+  <text x="82" y="74" text-anchor="middle" font-size="12" font-weight="700" fill="#3E8F83">序号</text>
+  <text x="122" y="74" font-size="12" font-weight="700" fill="#3E8F83">商品</text>
+  <text x="316" y="74" text-anchor="middle" font-size="12" font-weight="700" fill="#3E8F83">单价</text>
+  <text x="386" y="74" text-anchor="middle" font-size="12" font-weight="700" fill="#3E8F83">数量</text>
+  <text x="462" y="74" text-anchor="middle" font-size="12" font-weight="700" fill="#3E8F83">小计</text>
+  <line x1="56" y1="86" x2="504" y2="86" stroke="#EEF5F2"/>
+
+  <text x="82" y="111" text-anchor="middle" font-size="12" font-weight="700" fill="#3B7DDD">1</text>
+  <text x="122" y="111" font-size="12" fill="#3F4A4A">入门复古胶片相机</text>
+  <text x="316" y="111" text-anchor="middle" font-size="12" fill="#6B807B">¥268.00</text>
+  <text x="386" y="111" text-anchor="middle" font-size="12" fill="#6B807B">×1</text>
+  <text x="462" y="111" text-anchor="middle" font-size="12" font-weight="700" fill="#3F4A4A">¥268.00</text>
+  <line x1="56" y1="126" x2="504" y2="126" stroke="#F3F8F6"/>
+
+  <text x="82" y="147" text-anchor="middle" font-size="12" font-weight="700" fill="#3B7DDD">2</text>
+  <text x="122" y="147" font-size="12" fill="#3F4A4A">九成新《数据结构》教材</text>
+  <text x="316" y="147" text-anchor="middle" font-size="12" fill="#6B807B">¥22.50</text>
+  <text x="386" y="147" text-anchor="middle" font-size="12" fill="#6B807B">×2</text>
+  <text x="462" y="147" text-anchor="middle" font-size="12" font-weight="700" fill="#3F4A4A">¥45.00</text>
+  <line x1="56" y1="162" x2="504" y2="162" stroke="#F3F8F6"/>
+
+  <text x="82" y="183" text-anchor="middle" font-size="12" font-weight="700" fill="#3B7DDD">3</text>
+  <text x="122" y="183" font-size="12" fill="#3F4A4A">宿舍小台灯（暖光）</text>
+  <text x="316" y="183" text-anchor="middle" font-size="12" fill="#6B807B">¥39.00</text>
+  <text x="386" y="183" text-anchor="middle" font-size="12" fill="#6B807B">×1</text>
+  <text x="462" y="183" text-anchor="middle" font-size="12" font-weight="700" fill="#3F4A4A">¥39.00</text>
+  <line x1="56" y1="198" x2="504" y2="198" stroke="#F3F8F6"/>
+
+  <text x="82" y="219" text-anchor="middle" font-size="12" font-weight="700" fill="#3B7DDD">4</text>
+  <text x="122" y="219" font-size="12" fill="#3F4A4A">加厚瑜伽垫</text>
+  <text x="316" y="219" text-anchor="middle" font-size="12" fill="#6B807B">¥58.00</text>
+  <text x="386" y="219" text-anchor="middle" font-size="12" fill="#6B807B">×1</text>
+  <text x="462" y="219" text-anchor="middle" font-size="12" font-weight="700" fill="#3F4A4A">¥58.00</text>
+
+  <rect x="44" y="238" width="472" height="32" rx="12" fill="#F3FAF7"/>
+  <text x="68" y="259" font-size="12" fill="#6B807B">合计（5 件商品）</text>
+  <text x="492" y="259" text-anchor="end" font-size="14" font-weight="700" fill="#C0504A">¥410.00</text>
+  <text x="280" y="290" text-anchor="middle" font-size="12.5" fill="#4F9B88">v-for 渲染每一行 · 序号用 index + 1 · :key 用 item.id</text>
+</svg>

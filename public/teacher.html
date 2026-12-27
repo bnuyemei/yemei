@@ -2299,7 +2299,10 @@ function showScoreFilters() {
 }
 
 /* 各任务的关卡总数：不同任务关数不同，取"全部任务"时按 6 兜底展示 */
-var SECTION_LV_TOTAL = { 'p3-1': 6, 'p3-3': 3 };
+var SECTION_LV_TOTAL = {
+    'p1-1': 2, 'p1-2': 2, 'p1-3': 2, 'p2-1': 2, 'p2-2': 2, 'p2-3': 2,
+    'p3-1': 6, 'p3-2': 5, 'p3-3': 3, 'p4-1': 3, 'p4-2': 3, 'p4-3': 2, 'p4-4': 3, 'p4-6': 3
+};
 function refreshAttemptModuleOptions() {
     var sel = $('scoreAttemptModule');
     var total = SECTION_LV_TOTAL[$('scoreAttemptSection').value] || 6;

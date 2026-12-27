@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>导学 · Vue 基础语法</title>
+<link rel="stylesheet" href="css/main.css">
+<script src="/vue.global.js"></script>
+<style>
+    /* 防止右侧空间不足时代码卡被 flex 压缩 */
+    .work-panel > .code-card { flex-shrink: 0; }
+    .code-lines .cl { white-space: pre; }
+    .preview { height: 270px; }
+    .cv-foot-links { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+</style>
+</head>
+<body class="guide-body">
+
+<div id="app" class="guide-shell" v-cloak>
+    <header class="topbar">
+        <div class="brand">
+            <span class="mark">导学</span>
+            <div class="title">
+                {{ title }}
+                <small>{{ subtitle }}</small>
+            </div>
+        </div>
+        <nav class="nav-tabs" data-stage-nav></nav>
+        <div class="right">
+            <a class="link-btn" href="/teacher.html">教师入口</a>
+            <span class="who" v-if="student">{{ student.name }}<small>{{ student.stuNo }}</small></span>
+        </div>
+    </header>
+
+    <div class="guide-main">
+        <!-- 左：小智对话 -->
+        <section class="panel chat guide-chat">
+            <div class="chat-head">
+                <div class="coach-avatar"><img src="images/coach-bot.png" alt="小智老师"></div>
+                <div class="who">
+                    <div class="name">小智老师</div>
+                    <div class="status"><span class="dot"></span>在线 · 入门教练</div>
+                </div>
+                <span class="step-badge">第 {{ actNo }} / {{ totalActs }} 幕</span>
+            </div>
+
+            <div class="chat-body" ref="chatBody">
+                <div v-for="m in messages" :key="m.id" class="msg" :class="{ mine: m.role === 'student' }">
+                    <div v-if="m.role !== 'student'" class="coach-avatar small"><img src="images/coach-bot.png" alt=""></div>
+                    <div v-if="m.kind === 'text'" class="bubble">
+                        <div class="msg-text" v-html="m.html"></div>
+                    </div>
+                    <div v-else-if="m.kind === 'image'" class="bubble img-card">
+                        <img class="case-img" :src="m.src" alt="案例效果图">
+                        <div v-if="m.caption" class="img-caption" v-html="m.caption"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="play-bar">
+                <span class="play-hint">{{ pending > 0 ? '按内容分段推进：点「下一步」，小智讲下一段' : (completed ? '导学内容已全部看完' : '按右边提示动手做，做完小智接着说') }}</span>
+                <button class="play-btn" :disabled="!student || pending === 0" @click="playNext">下一步</button>
+            </div>
+
+            <div class="chat-input">
+                <input v-model="draft" :disabled="!student || sending"
+                    :placeholder="chatPlaceholder"
+                    @keyup.enter="ask">
+                <button class="send-btn" :disabled="!student || sending || !draft.trim()" @click="ask">发送</button>
+            </div>
+        </section>
+
+        <!-- 右：动手区 -->
+        <section class="panel work-panel">
+            <div class="work-head">
+                <span class="work-title">动手区</span>
+                <span class="work-tip">{{ workTip }}</span>
+            </div>
+
+            <div class="code-card">
+                <div class="code-bar">
+                    <span class="code-name">{{ codeTitle }}</span>
+                </div>
+                <div class="code-lines">
+                    <div v-for="(line, li) in codeLines" :key="li" class="cl" :class="line.cls">
+                        <template v-for="(tok, ti) in line.tokens">
+                            <span v-if="tok.type === 'text'">{{ tok.text }}</span>
+                            <input v-else class="hole" v-model="holes[tok.index]" :disabled="!student"
+                                :placeholder="holeDef(tok.index).placeholder"
+                                :style="{ width: (holeDef(tok.index).width || '260px') }">
+                        </template>
+                    </div>
+                </div>
+            </div>
+
+            <div class="preview-head">
+                <span class="work-title">案例预览</span>
+                <span class="work-tip">点「运行预览」后在这里看真实运行结果</span>
+            </div>
+
+            <div class="preview-wrap">
+                <iframe class="preview" :srcdoc="previewHtml" sandbox="allow-scripts"></iframe>
+                <div v-if="!previewHtml" class="preview-empty">还没有运行过，先填完空再点「运行预览」</div>
+            </div>
+
+            <div class="work-foot">
+                <button class="btn-primary" :disabled="!student || running" @click="run">
+                    {{ running ? '运行中…' : '运行预览' }}
+                </button>
+                <button class="btn-ghost" :disabled="!student" @click="resetHoles">清空重填</button>
+            </div>
+        </section>
+    </div>
+
+    <div class="guide-foot" v-if="completed">
+        <span class="done-tag">导学已完成</span>
+        <div class="cv-foot-links">
+            <a class="btn primary" :href="'quiz.html?section=' + sectionId">去助学</a>
+            <a class="btn ghost" :href="'train.html?section=' + sectionId + '&module=train'">去助训</a>
+            <a class="btn line" href="course.html">返回课程地图</a>
+        </div>
+    </div>
+
+    <div v-if="!student" class="gate-mask">
+        <div class="login-card">
+            <h1>还没有登录</h1>
+            <p class="desc">请先在封面登录，再进入导学</p>
+            <button class="go" @click="goLogin">去登录</button>
+        </div>
+    </div>
+</div>
+
+<script type="module" src="js/track.js"></script>
+<script type="module" src="js/guide-basic.js?v=1"></script>
+<script type="module" src="js/fab-drag.js"></script>
+<script type="module" src="js/page-coach.js"></script>
+<script type="module" src="js/stage-nav.js"></script>
+</body>
+</html>
