@@ -526,14 +526,22 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
     border-radius: 8px; background: #F7FCFA; outline: none;
 }
 .dialog input:focus { border-color: var(--brand); background: #fff; }
-.dialog .pwd-wrap { position: relative; display: flex; align-items: center; }
-.dialog .pwd-wrap input { flex: 1; min-width: 0; padding-right: 52px; }
-.dialog .pwd-eye {
+/* 通用密码框：右侧眼睛图标切换显示/隐藏明文 */
+.pwd-wrap { position: relative; display: flex; align-items: center; }
+.pwd-wrap input { flex: 1; min-width: 0; padding-right: 44px; }
+.dialog .pwd-wrap input { padding-right: 44px; }
+.pwd-eye {
     position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 30px; height: 30px; padding: 0;
     border: none; background: transparent; color: var(--ink3);
-    font-size: 12px; padding: 4px 6px; border-radius: 6px; cursor: pointer;
+    border-radius: 6px; cursor: pointer;
 }
-.dialog .pwd-eye:hover { background: #F4EFEC; color: var(--brand); }
+.pwd-eye:hover { background: #F4EFEC; color: var(--brand); }
+.pwd-eye svg { width: 18px; height: 18px; display: block; }
+.pwd-eye .eye-off { display: none; }
+.pwd-eye.on .eye-on { display: none; }
+.pwd-eye.on .eye-off { display: block; }
 .dialog .pwd-form input + input { margin-top: 10px; }
 .dialog .acts { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 .dialog .msg-err { color: var(--accent); font-size: 12px; min-height: 16px; margin-top: 8px; }
