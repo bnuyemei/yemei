@@ -377,12 +377,14 @@ function moduleUrl(taskKey, moduleKey) {
     return '';
 }
 
+const MODULE_EMOJI = { guide: '🧭', assist: '📚', train: '🎯', extend: '🚀', ethics: '🚩' };
+
 function moduleCards(t) {
     let html = '';
     const taskModuleDescs = MODULE_DESCS[t.key] || {};
     MODULES.forEach(function (m) {
         const on = t.ready && t.modules && t.modules[m.key];
-        const desc = taskModuleDescs[m.key] || m.desc;
+        const desc = (MODULE_EMOJI[m.key] ? MODULE_EMOJI[m.key] + ' ' : '') + (taskModuleDescs[m.key] || m.desc);
         let progressText = on ? '开始学习' : '待开放';
         if (m.key === 'guide' && on) {
             progressText = localStorage.getItem(guideDoneKey(t.key)) === 'done' ? '已完成' : '未完成';
