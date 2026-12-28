@@ -99,6 +99,161 @@ const MODULES = [
     { key: 'ethics', name: '🚩 思政', step: '05', desc: '真实事件 · 价值引领' }
 ];
 
+/* 每个任务自己的四个 AI 环节说明：紧贴本任务业务与知识点，不套统一模板 */
+const MODULE_DESCS = {
+    'p1-1': {
+        guide: '首页数字写死的痛点，认识 {{ }} 插值',
+        assist: '插值写法与表达式易错点测评',
+        train: '2 关：显示数量 → 三元状态标签',
+        extend: '在线补完「校园二手集市在售看板」'
+    },
+    'p1-2': {
+        guide: '轮播图地址写死的痛点，认识 :src / :href',
+        assist: 'v-bind、:class 与 :style 动态绑定',
+        train: '2 关：绑定图片链接 → 动态样式',
+        extend: '在线补完「商品详情轮播指示条」'
+    },
+    'p1-3': {
+        guide: '分类按钮点了没反应，认识 @click 事件',
+        assist: '事件绑定与 select 传参写法',
+        train: '2 关：行内改分类 → 传参函数',
+        extend: '在线补完「分类导航条点击切换」'
+    },
+    'p2-1': {
+        guide: '一条条手写商品的痛点，认识 v-for',
+        assist: 'v-for、index 与 :key 用法测评',
+        train: '2 关：渲染列表 → 序号与新增商品',
+        extend: '在线补完「订单商品清单渲染」'
+    },
+    'p2-2': {
+        guide: '售罄还显示在售，认识 v-if / v-else',
+        assist: '条件分支与 v-show 对比测评',
+        train: '2 关：在售与售罄 → 库存三态',
+        extend: '在线补完「库存状态标签三态」'
+    },
+    'p2-3': {
+        guide: '搜索框输入没反应，认识 v-model',
+        assist: '双向绑定与关键词、分类组合筛选',
+        train: '2 关：关键词搜索 → 分类联动筛选',
+        extend: '在线补完「商品搜索与分类筛选」'
+    },
+    'p3-1': {
+        guide: '面单手算易出错，认识计算属性',
+        assist: 'computed 写法、依赖与缓存测评',
+        train: '6 关：体积重、计费重到运费核算',
+        extend: '实战：体积重计费、信息智能识别',
+        ethics: '结合快递计费真实事件思辨诚信'
+    },
+    'p3-2': {
+        guide: '超重与保价要实时提醒，认识 watch',
+        assist: '侦听器写法与深度侦听测评',
+        train: '5 关：保价费、超重提醒到多源侦听',
+        extend: '实战：保价实时提醒、多源 watchEffect'
+    },
+    'p3-3': {
+        guide: '寄件页初始化与营业时钟，认识生命周期',
+        assist: 'onMounted / onUpdated / onUnmounted',
+        train: '3 关：初始化、重绘守卫与清理',
+        extend: '在线补完「寄件草稿自动保存」'
+    },
+    'p4-1': {
+        guide: '三张运单卡片写三遍，认识组件注册',
+        assist: '全局 / 局部注册、模板外置与数据',
+        train: '3 关：注册组件、传数据、运单标签',
+        extend: '在线补完「驿站包裹寄存架」'
+    },
+    'p4-2': {
+        guide: '运单详情两种视图切换，认识动态组件',
+        assist: 'component :is 与 keep-alive 缓存',
+        train: '3 关：切换视图、标签数据化与缓存',
+        extend: '在线补完「快递柜分区监控」'
+    },
+    'p4-3': {
+        guide: '一张卡片配不同运单，认识 props',
+        assist: 'props 声明、传值与只读规则',
+        train: '2 关：传运单数据 → v-for 渲染列表',
+        extend: '在线补完「驿站取件码看板」'
+    },
+    'p4-4': {
+        guide: '子卡片如何通知父组件，认识 emit',
+        assist: 'emits 声明、事件上报与父监听',
+        train: '3 关：上报开启 → 计数 → 签收状态',
+        extend: '在线补完「快递柜格口开柜」'
+    },
+    'p4-5': {
+        guide: '备注在父子组件间同步，认识 v-model 组件',
+        assist: 'modelValue 与 update:modelValue',
+        train: '3 关：备注卡、输入同步与校验',
+        extend: '在线补完「驿站投递备注卡」'
+    },
+    'p4-6': {
+        guide: '同一外壳装不同内容，认识插槽',
+        assist: '默认 / 具名插槽与作用域插槽',
+        train: '3 关：默认内容、具名页脚、列表操作',
+        extend: '在线补完「课程通知弹窗」'
+    },
+    'p5-1': {
+        guide: '报名数据没来源，认识 Node 与数据接口',
+        assist: 'CommonJS、fs 读 JSON 与 JSON 接口',
+        train: '2 关：模块导出 → 读取并返回 JSON',
+        extend: '在线补完「活动报名数据接口」'
+    },
+    'p5-2': {
+        guide: '页面全靠手写难维护，认识 Vue CLI 工程',
+        assist: '工程目录、npm 脚本与单文件组件',
+        train: '2 关：serve / build 脚本 → SFC 报名卡',
+        extend: '在线补完「Vue CLI 活动报名页面」'
+    },
+    'p5-3': {
+        guide: '启动慢、结构旧，体验迁移到 Vite',
+        assist: 'vite.config、脚本与环境变量',
+        train: '2 关：Vite 配置 → 环境变量与构建',
+        extend: '在线补完「Vite 报名工程迁移构建」'
+    },
+    'p6-1': {
+        guide: '首页到点餐菜单要切页，认识路由跳转',
+        assist: 'createRouter、router-link 与 router-view',
+        train: '2 关：配置路由 → 导航与路由出口',
+        extend: '在线补完「首页到菜单路由跳转」'
+    },
+    'p6-2': {
+        guide: '每个桌号各进一份菜单，认识动态路由',
+        assist: ':tableNo、params 与 push 传参',
+        train: '2 关：动态路由 → 编程式跳不同桌号',
+        extend: '在线补完「按桌号进入点餐菜单」'
+    },
+    'p6-3': {
+        guide: '切分类要保留地址状态，认识 query 参数',
+        assist: 'query 读写与菜品列表筛选联动',
+        train: '2 关：写入 query → 按分类筛选菜品',
+        extend: '在线补完「query 切换菜品分类」'
+    },
+    'p6-4': {
+        guide: '未扫码不能直接看菜单，认识路由守卫',
+        assist: 'beforeEach、meta 与扫码状态拦截',
+        train: '2 关：前置守卫 → meta 与扫码回跳',
+        extend: '在线补完「未扫码访问路由拦截」'
+    },
+    'p7-1': {
+        guide: '菜单数据要从接口获取，认识 axios.get',
+        assist: 'axios 请求、res.data 与加载失败状态',
+        train: '2 关：拉取菜单 → 挂载加载与报错',
+        extend: '在线补完「axios 拉取菜单并渲染」'
+    },
+    'p7-2': {
+        guide: '请求都要带 token、报错要统一提示',
+        assist: 'axios 实例、请求与响应拦截器',
+        train: '2 关：请求拦截器 → 响应错误提示',
+        extend: '在线补完「axios 拦截器统一处理」'
+    },
+    'p7-3': {
+        guide: '下单后要看出餐进度，认识订单轮询',
+        assist: 'axios.post、轮询与定时器清理',
+        train: '2 关：提交订单 → 轮询直到已出餐',
+        extend: '在线补完「提交订单并轮询状态」'
+    }
+};
+
 /* 当前项目的任务说明：让学生进入前先知道要解决什么业务问题 */
 const TASK_DESCS = {
     'p1-1': '把首页写死的店铺名、在售数量和分类数换成插值表达式，数据变了页面自动跟着变。',
@@ -224,8 +379,10 @@ function moduleUrl(taskKey, moduleKey) {
 
 function moduleCards(t) {
     let html = '';
+    const taskModuleDescs = MODULE_DESCS[t.key] || {};
     MODULES.forEach(function (m) {
         const on = t.ready && t.modules && t.modules[m.key];
+        const desc = taskModuleDescs[m.key] || m.desc;
         let progressText = on ? '开始学习' : '待开放';
         if (m.key === 'guide' && on) {
             progressText = localStorage.getItem(guideDoneKey(t.key)) === 'done' ? '已完成' : '未完成';
@@ -248,7 +405,7 @@ function moduleCards(t) {
         const content =
             '<span class="mod-step">' + m.step + '</span>' +
             '<span class="mod-name">' + m.name + '</span>' +
-            '<span class="mod-desc">' + m.desc + '</span>' +
+            '<span class="mod-desc">' + desc + '</span>' +
             '<span class="mod-progress">' + progressText + '</span>' +
             (on ? '<span class="mod-enter">进入 →</span>' : '');
         if (on) {
