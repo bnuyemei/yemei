@@ -51,7 +51,7 @@ hljs.registerLanguage('css', cssLang);
                     '参考答案按<b>努力门槛</b>解锁：失败提交 ≥ 2 次且进入满 3 分钟，或失败 ≥ 1 次且向小智提问 ≥ 2 次，或运行 ≥ 2 次且停留满 8 分钟；通过后也可随时展开核对。' +
                 '</div>' +
                 '<details class="ew-hint">' +
-                    '<summary>💡 思路提示（1 级，只指方向不给完整答案）</summary>' +
+                    '<summary>💡 思路提示</summary>' +
                     '<div class="ew-hint-body"><ul>' + lis + '</ul></div>' +
                 '</details>' +
                 '<div class="ew-toolbar">' +
