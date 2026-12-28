@@ -119,12 +119,12 @@
     }
     .extend-ans[data-locked="1"] summary { color: #93a8a3; }
 </style>
-  <script type="module" crossorigin src="/assets/extend-C5VZCXLP.js"></script>
+  <script type="module" crossorigin src="/assets/extend-BPWGjnUl.js"></script>
   <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-B5Qt9EMX.js">
   <link rel="modulepreload" crossorigin href="/assets/fab-drag-DYyxxy4e.js">
   <link rel="modulepreload" crossorigin href="/assets/runner-CqN5FUWv.js">
   <link rel="modulepreload" crossorigin href="/assets/track-QNYwSziz.js">
-  <link rel="modulepreload" crossorigin href="/assets/stage-nav-BiYNS7Br.js">
+  <link rel="modulepreload" crossorigin href="/assets/stage-nav-BkqqS_st.js">
   <link rel="stylesheet" crossorigin href="/assets/main-Bn5uP2SB.css">
 </head>
 <body class="extend-body">
@@ -679,6 +679,487 @@ function onInput(event) {
         &lt;button class="btn primary" @click="go"&gt;去完成&lt;/button&gt;
     &lt;/template&gt;
 &lt;/notice-dialog&gt;</pre>
+            </details>
+        </article>
+
+        <!-- ============ 拓学 · 活动报名数据接口（Node 工程沙盘） ============ -->
+        <article class="extend-card" data-section="p5-1">
+            <img class="extend-preview" src="images/extend-p5-1-api.svg?v=1" alt="Node 活动报名数据接口效果预览">
+
+            <h3>拓学 · 活动报名数据接口<span class="lv">⭐⭐⭐</span></h3>
+            <p class="scene">
+                「拾光校园」活动报名平台需要一个后端数据接口：读取活动数据 JSON，对外提供 <code>GET /api/activities</code>。
+                素材是一个<b>浏览器内 Node 工程沙盘</b>：<code>data/activities.json</code>、<code>utils/response.js</code>、<code>server.js</code>
+                三个文件都在页面里，沙盘提供模拟的 <code>fs</code> / <code>http</code> 模块和迷你 CommonJS 加载器。
+                你要补全 4 处 TODO：CommonJS 导出、require 导入、fs 读取并解析 JSON、JSON 响应头与返回数据。
+                补完刷新页面，模拟终端会跑出 <code>node server.js</code> 与 <code>curl</code> 结果，下方自动渲染 3 张报名卡片。
+            </p>
+            <ul class="extend-tasks">
+                <li data-n="①"><code>CommonJS 导出（TODO_A）</code>：在 utils/response.js 末尾写 <code>module.exports = { jsonResponse };</code></li>
+                <li data-n="②"><code>require 导入（TODO_B）</code>：在 server.js 顶部用 <code>const { jsonResponse } = require("./utils/response");</code> 引入工具函数</li>
+                <li data-n="③"><code>fs 读取并解析（TODO_C）</code>：用 <code>fs.readFileSync("./data/activities.json", "utf8")</code> 读出文本，再 <code>JSON.parse(raw)</code> 得到 activities 数组</li>
+                <li data-n="④"><code>JSON 响应（TODO_D）</code>：在 jsonResponse 里用 <code>res.writeHead(statusCode, { "Content-Type": "application/json; charset=utf-8" })</code> 设响应头，再 <code>res.end(JSON.stringify(data))</code></li>
+            </ul>
+            <div class="extend-acts">
+                <a class="btn primary" href="materials/extend-p5-1-node-api.html" download>下载素材</a>
+            </div>
+            <details class="extend-ans">
+                <summary>查看参考答案</summary>
+<pre>// utils/response.js
+function jsonResponse(res, statusCode, data) {
+    // TODO_D：设置 JSON 响应头 + 返回 JSON 字符串
+    res.writeHead(statusCode, { "Content-Type": "application/json; charset=utf-8" });
+    res.end(JSON.stringify(data));
+}
+
+// TODO_A：用 CommonJS 导出 jsonResponse
+module.exports = { jsonResponse };
+
+
+// server.js
+const http = require("http");
+const fs = require("fs");
+
+// TODO_B：require 导入工具函数
+const { jsonResponse } = require("./utils/response");
+
+// TODO_C：fs 读取 JSON + JSON.parse 解析
+const raw = fs.readFileSync("./data/activities.json", "utf8");
+const activities = JSON.parse(raw);
+
+const server = http.createServer(function (req, res) {
+    if (req.method === "GET" && req.url === "/api/activities") {
+        jsonResponse(res, 200, { code: 0, message: "ok", data: activities });
+        return;
+    }
+    jsonResponse(res, 404, { code: 404, message: "接口不存在" });
+});
+
+server.listen(3000, function () {
+    console.log("活动报名数据接口已启动：http://localhost:3000");
+});</pre>
+            </details>
+        </article>
+
+        <!-- ============ 拓学 · Vue CLI 活动报名页面（沙盘） ============ -->
+        <article class="extend-card" data-section="p5-2">
+            <img class="extend-preview" src="images/extend-p5-2-cli.svg?v=1" alt="Vue CLI 活动报名页面效果预览">
+
+            <h3>拓学 · Vue CLI 活动报名页面<span class="lv">⭐⭐⭐</span></h3>
+            <p class="scene">
+                用 Vue CLI 创建「拾光校园」活动报名页：<code>npm run serve</code> 起本地开发服务，<code>src/main.js</code> 把根组件 App 挂到 <code>#app</code>，
+                <code>src/App.vue</code> 的模板用插值把活动名显示出来。素材是浏览器内工程沙盘：会解析 package.json、执行 main.js 里的 import 与挂载，
+                并用 Vue 真实编译 App.vue 的模板；补完 4 处 TODO 刷新，终端会跑出 serve / build 日志，浏览器预览出现 3 张活动卡。
+            </p>
+            <ul class="extend-tasks">
+                <li data-n="①"><code>serve 脚本（TODO_A）</code>：package.json 的 <code>scripts.serve</code> 写成 <code>"vue-cli-service serve"</code></li>
+                <li data-n="②"><code>build 脚本（TODO_B）</code>：package.json 的 <code>scripts.build</code> 写成 <code>"vue-cli-service build"</code></li>
+                <li data-n="③"><code>入口挂载（TODO_C）</code>：src/main.js 里写 <code>import App from "./App.vue";</code> 和 <code>createApp(App).mount("#app");</code></li>
+                <li data-n="④"><code>模板插值（TODO_D）</code>：src/App.vue 的 <code>&lt;div class="act-name"&gt;</code> 里写 <code>{{ item.title }}</code></li>
+            </ul>
+            <div class="extend-acts">
+                <a class="btn primary" href="materials/extend-p5-2-cli.html" download>下载素材</a>
+            </div>
+            <details class="extend-ans">
+                <summary>查看参考答案</summary>
+<pre>// ①② package.json：npm 脚本映射到 vue-cli-service
+"scripts": {
+    "serve": "vue-cli-service serve",
+    "build": "vue-cli-service build"
+}
+
+// ③ src/main.js：导入根组件 App，并挂载到 #app
+import { createApp } from "vue";
+import App from "./App.vue";
+
+createApp(App).mount("#app");
+
+// ④ src/App.vue：模板里用插值显示活动名
+&lt;div class="act-item" v-for="item in activities" :key="item.id"&gt;
+    &lt;div class="act-name"&gt;{{ item.title }}&lt;/div&gt;
+    &lt;div class="act-meta"&gt;{{ item.date }} · {{ item.place }}&lt;/div&gt;
+&lt;/div&gt;</pre>
+            </details>
+        </article>
+
+        <!-- ============ 拓学 · Vite 迁移并构建活动报名工程（沙盘） ============ -->
+        <article class="extend-card" data-section="p5-3">
+            <img class="extend-preview" src="images/extend-p5-3-vite.svg?v=1" alt="Vite 迁移并构建活动报名工程效果预览">
+
+            <h3>拓学 · Vite 迁移与构建<span class="lv">⭐⭐⭐</span></h3>
+            <p class="scene">
+                把「拾光校园」活动报名工程从 Vue CLI 迁到 Vite：<code>npm run dev</code> 秒起开发服务，<code>vite.config.js</code> 启用 Vue 插件，
+                <code>.env</code> 里的 <code>VITE_APP_TITLE</code> 通过 <code>import.meta.env</code> 注入页面标题，<code>npm run build</code> 产出 dist。
+                素材是浏览器内 Vite 工程沙盘：会加载 vite.config.js（模拟 defineConfig 与 vue 插件）、把 import.meta.env 替换成 .env 的值后执行 main.js；
+                补完 4 处 TODO 刷新，终端跑出 dev / build 日志，预览显示页面标题，dist 产物列出文件。
+            </p>
+            <ul class="extend-tasks">
+                <li data-n="①"><code>dev / build 脚本（TODO_A）</code>：package.json 里 <code>scripts.dev</code> 写成 <code>"vite"</code>，<code>scripts.build</code> 写成 <code>"vite build"</code></li>
+                <li data-n="②"><code>Vite 配置（TODO_B）</code>：vite.config.js 里写 <code>export default defineConfig({ plugins: [vue()] });</code></li>
+                <li data-n="③"><code>环境变量（TODO_C）</code>：.env 里补一行 <code>VITE_APP_TITLE=拾光校园 · 活动报名</code>（必须以 VITE_ 开头）</li>
+                <li data-n="④"><code>读取环境变量（TODO_D）</code>：src/main.js 里写 <code>const appTitle = import.meta.env.VITE_APP_TITLE;</code></li>
+            </ul>
+            <div class="extend-acts">
+                <a class="btn primary" href="materials/extend-p5-3-vite.html" download>下载素材</a>
+            </div>
+            <details class="extend-ans">
+                <summary>查看参考答案</summary>
+<pre>// ① package.json
+"scripts": {
+    "dev": "vite",
+    "build": "vite build"
+}
+
+// ② vite.config.js：defineConfig 包住配置，plugins 里启用 vue()
+import { defineConfig } from 'vite';
+import vue from '@vitejs/plugin-vue';
+
+export default defineConfig({
+    plugins: [vue()]
+});
+
+// ③ .env：VITE_ 开头的变量才会暴露给浏览器代码
+VITE_APP_TITLE=拾光校园 · 活动报名
+
+// ④ src/main.js：通过 import.meta.env 读取
+const appTitle = import.meta.env.VITE_APP_TITLE;
+document.title = appTitle;
+document.getElementById('app-title').textContent = appTitle;</pre>
+            </details>
+        </article>
+
+        <!-- ============ 拓学 · 路由首页跳转菜单 ============ -->
+        <article class="extend-card" data-section="p6-1">
+            <img class="extend-preview" src="images/extend-p6-1-route.svg?v=1" alt="首页跳转菜单路由效果预览">
+
+            <h3>拓学 · 首页跳转菜单<span class="lv">⭐⭐</span></h3>
+            <p class="scene">
+                智慧食堂扫码点餐的第一屏是首页，顶部有「首页」「去点餐」两个导航。点「去点餐」要切到菜单路由 <code>/menu</code>，
+                下方显示 4 道菜的菜单。素材用真实 Vue Router（预览用 createMemoryHistory，真实项目可换 createWebHashHistory），
+                页面骨架和组件都写好了，你要补路由表、安装路由、router-link 和 router-view 四处 TODO。
+            </p>
+            <ul class="extend-tasks">
+                <li data-n="①"><code>路由表（TODO_A）</code>：routes 里配 <code>{ path: '/', name: 'home', component: Home }</code> 和 <code>{ path: '/menu', name: 'menu', component: Menu }</code></li>
+                <li data-n="②"><code>安装路由（TODO_B）</code>：在 <code>app.mount('#app')</code> 之前写 <code>app.use(router);</code></li>
+                <li data-n="③"><code>跳转入口（TODO_C）</code>：在 nav-tabs 里写 <code>&lt;router-link to="/menu"&gt;去点餐&lt;/router-link&gt;</code></li>
+                <li data-n="④"><code>渲染出口（TODO_D）</code>：在 page-body 里写 <code>&lt;router-view&gt;&lt;/router-view&gt;</code></li>
+            </ul>
+            <div class="extend-acts">
+                <a class="btn primary" href="materials/extend-p6-1-route.html" download>下载素材</a>
+            </div>
+            <details class="extend-ans">
+                <summary>查看参考答案</summary>
+<pre>// ① routes：首页与菜单页各配一条路由
+const routes = [
+    { path: '/', name: 'home', component: Home },
+    { path: '/menu', name: 'menu', component: Menu }
+];
+
+// ② 安装路由（必须在 mount 之前）
+app.use(router);
+
+// ③ 导航里加 router-link：点击跳到 /menu
+&lt;router-link to="/menu"&gt;去点餐&lt;/router-link&gt;
+
+// ④ 页面里留 router-view：路由匹配到的页面显示在这里
+&lt;router-view&gt;&lt;/router-view&gt;</pre>
+            </details>
+        </article>
+
+        <!-- ============ 拓学 · 动态路由桌号 ============ -->
+        <article class="extend-card" data-section="p6-2">
+            <img class="extend-preview" src="images/extend-p6-2-table.svg?v=1" alt="动态路由桌号效果预览">
+
+            <h3>拓学 · 动态路由桌号<span class="lv">⭐⭐</span></h3>
+            <p class="scene">
+                扫码点餐要先知道是哪一桌：桌号放在路由参数里，<code>/menu/8</code> 是 8 号桌、<code>/menu/15</code> 是 15 号桌。
+                首页有「8 号桌」「15 号桌」两个按钮，点击后跳到对应桌的菜单页，菜单页顶部显示「N 号桌 · 点餐」。
+                素材里组件、样式和返回首页链接都写好了，你要补动态路由 path、router.push 传 params、useRoute 读 params 和模板插值。
+            </p>
+            <ul class="extend-tasks">
+                <li data-n="①"><code>动态路由（TODO_A）</code>：routes 里写 <code>{ path: '/menu/:tableNo', name: 'menu', component: Menu }</code></li>
+                <li data-n="②"><code>按钮跳转（TODO_B）</code>：在 <code>goTable(tableNo)</code> 里写 <code>router.push({ name: 'menu', params: { tableNo: tableNo } });</code></li>
+                <li data-n="③"><code>读取桌号（TODO_C）</code>：菜单页用 <code>const route = useRoute();</code> 后写 <code>const tableNo = computed(function () { return route.params.tableNo; });</code></li>
+                <li data-n="④"><code>显示桌号（TODO_D）</code>：在 .menu-title 里写 <code>{{ tableNo }} 号桌 · 点餐</code></li>
+            </ul>
+            <div class="extend-acts">
+                <a class="btn primary" href="materials/extend-p6-2-dynamic-route.html" download>下载素材</a>
+            </div>
+            <details class="extend-ans">
+                <summary>查看参考答案</summary>
+<pre>// ① 动态路由：:tableNo 是路径参数
+{ path: '/menu/:tableNo', name: 'menu', component: Menu }
+
+// ② 命名路由跳转，桌号放在 params 里
+function goTable(tableNo) {
+    router.push({ name: 'menu', params: { tableNo: tableNo } });
+}
+
+// ③ 菜单页读当前桌号
+const route = useRoute();
+const tableNo = computed(function () {
+    return route.params.tableNo;
+});
+
+// ④ 模板里插值显示桌号
+&lt;div class="menu-title"&gt;{{ tableNo }} 号桌 · 点餐&lt;/div&gt;</pre>
+            </details>
+        </article>
+
+        <!-- ============ 拓学 · query 分类切换 ============ -->
+        <article class="extend-card" data-section="p6-3">
+            <img class="extend-preview" src="images/extend-p6-3-category.svg?v=1" alt="query 切换菜品分类效果预览">
+
+            <h3>拓学 · query 分类切换<span class="lv">⭐⭐⭐</span></h3>
+            <p class="scene">
+                菜单页顶部有「全部 / 热菜 / 素菜 / 汤品」分类按钮：点一个分类，路由 query 的 <code>category</code> 跟着变，
+                下方只显示这个分类的菜品；默认展示全部 4 道菜。素材里菜单数据、分类按钮和样式都写好了，
+                你要补 router.push 带 query、读取 route.query.category、filteredDishes 按分类过滤，以及把模板列表换成过滤结果。
+            </p>
+            <ul class="extend-tasks">
+                <li data-n="①"><code>切分类（TODO_A）</code>：在 <code>goCategory(item)</code> 里写 <code>router.push({ path: '/menu', query: { category: item } });</code></li>
+                <li data-n="②"><code>读 query（TODO_B）</code>：在 category 的 computed 里写 <code>return route.query.category || '全部';</code></li>
+                <li data-n="③"><code>过滤菜品（TODO_C）</code>：category 为「全部」返回 dishes，否则 <code>dishes.filter(function (dish) { return dish.category === category.value; })</code></li>
+                <li data-n="④"><code>换渲染数据源（TODO_D）</code>：模板里把 <code>v-for="dish in dishes"</code> 的 dishes 换成 <code>filteredDishes</code></li>
+            </ul>
+            <div class="extend-acts">
+                <a class="btn primary" href="materials/extend-p6-3-query.html" download>下载素材</a>
+            </div>
+            <details class="extend-ans">
+                <summary>查看参考答案</summary>
+<pre>// ① 点分类按钮：路由仍是 /menu，query 带上 category
+function goCategory(item) {
+    router.push({ path: '/menu', query: { category: item } });
+}
+
+// ② 读取当前分类，没传 query 时默认「全部」
+const category = computed(function () {
+    return route.query.category || '全部';
+});
+
+// ③ 按分类过滤
+const filteredDishes = computed(function () {
+    if (category.value === '全部') {
+        return dishes;
+    }
+    return dishes.filter(function (dish) {
+        return dish.category === category.value;
+    });
+});
+
+// ④ 模板列表改用 filteredDishes
+&lt;div class="dish" v-for="dish in filteredDishes" :key="dish.id"&gt;</pre>
+            </details>
+        </article>
+
+        <!-- ============ 拓学 · 路由守卫扫码拦截 ============ -->
+        <article class="extend-card" data-section="p6-4">
+            <img class="extend-preview" src="images/extend-p6-4-guard.svg?v=1" alt="路由守卫扫码拦截效果预览">
+
+            <h3>拓学 · 路由守卫扫码拦截<span class="lv">⭐⭐⭐</span></h3>
+            <p class="scene">
+                食堂的桌贴二维码：没扫码之前不能直接进 <code>/menu/8</code> 菜单页，会被全局前置守卫拦到 <code>/scan</code> 扫码页；
+                扫码成功后把「已扫码」标记写进 localStorage，才放行到菜单页。素材里首页、扫码页、菜单页和读写标记的小工具都写好了，
+                你要补菜单路由 meta、beforeEach 守卫、扫码页写标记并跳转，以及菜单页显示桌号。
+            </p>
+            <ul class="extend-tasks">
+                <li data-n="①"><code>路由声明（TODO_A）</code>：给 <code>/menu/:tableNo</code> 路由补上 <code>meta: { requiresScan: true }</code></li>
+                <li data-n="②"><code>前置守卫（TODO_B）</code>：beforeEach 里判断 <code>to.meta.requiresScan &amp;&amp; !readScan()</code> 时 <code>next('/scan')</code> 并 return，否则 <code>next()</code></li>
+                <li data-n="③"><code>扫码成功（TODO_C）</code>：在 <code>confirmScan</code> 里写 <code>writeScan('8'); router.push('/menu/8');</code></li>
+                <li data-n="④"><code>显示桌号（TODO_D）</code>：在 .menu-title 里写 <code>{{ tableNo }} 号桌 · 点餐</code></li>
+            </ul>
+            <div class="extend-acts">
+                <a class="btn primary" href="materials/extend-p6-4-guard.html" download>下载素材</a>
+            </div>
+            <details class="extend-ans">
+                <summary>查看参考答案</summary>
+<pre>// ① 菜单路由声明需要先扫码
+{
+    path: '/menu/:tableNo',
+    name: 'menu',
+    component: Menu,
+    meta: { requiresScan: true }
+}
+
+// ② 全局前置守卫：没扫码就改道 /scan，否则放行
+router.beforeEach(function (to, from, next) {
+    if (to.meta.requiresScan && !readScan()) {
+        next('/scan');
+        return;
+    }
+    next();
+});
+
+// ③ 扫码页：写入已扫码标记，再跳到菜单页
+function confirmScan() {
+    writeScan('8');              // 等价于 localStorage.setItem('scan_table', '8')
+    router.push('/menu/8');
+}
+
+// ④ 菜单页模板插值显示桌号
+&lt;div class="menu-title"&gt;{{ tableNo }} 号桌 · 点餐&lt;/div&gt;</pre>
+            </details>
+        </article>
+
+        <!-- ============ 拓学 · axios 拉取菜单 ============ -->
+        <article class="extend-card" data-section="p7-1">
+            <img class="extend-preview" src="images/extend-p7-1-menu.svg?v=1" alt="axios 拉取菜单效果预览">
+
+            <h3>拓学 · axios 拉取菜单<span class="lv">⭐⭐</span></h3>
+            <p class="scene">
+                智慧食堂菜单页：一打开就用 axios 请求 <code>GET /api/menu</code>，把接口返回的 4 道菜渲染成卡片；请求失败时显示错误提示。
+                素材用真实 axios API，离线环境靠 <code>axios.defaults.adapter</code> 接上模拟后端，还能勾选「模拟接口失败」看 catch 的效果。
+                你要补 onMounted 加载、axios.get、res.data.dishes 赋值和 catch 错误提示。
+            </p>
+            <ul class="extend-tasks">
+                <li data-n="①"><code>挂载后加载（TODO_A）</code>：在 setup 里写 <code>onMounted(loadMenu);</code>，页面挂载后自动请求一次</li>
+                <li data-n="②"><code>发请求（TODO_B）</code>：在 loadMenu 里用 <code>axios.get('/api/menu')</code> 发起请求，后接 .then / .catch</li>
+                <li data-n="③"><code>取数据（TODO_C）</code>：then 里写 <code>dishes.value = res.data.dishes; loading.value = false;</code></li>
+                <li data-n="④"><code>错误提示（TODO_D）</code>：catch 里写 <code>errorMsg.value = '菜单加载失败，请稍后重试'; loading.value = false;</code></li>
+            </ul>
+            <div class="extend-acts">
+                <a class="btn primary" href="materials/extend-p7-1-menu.html" download>下载素材</a>
+            </div>
+            <details class="extend-ans">
+                <summary>查看参考答案</summary>
+<pre>// ① 页面挂载后自动加载
+onMounted(loadMenu);
+
+// ②③④ 发请求 → 取数据 → 兜错
+function loadMenu() {
+    loading.value = true;
+    errorMsg.value = '';
+    axios.get('/api/menu').then(function (res) {
+        // ③ axios 的响应对象里，接口数据在 res.data
+        dishes.value = res.data.dishes;
+        loading.value = false;
+    }).catch(function (err) {
+        // ④ 失败时给用户一个明确提示
+        errorMsg.value = '菜单加载失败，请稍后重试';
+        loading.value = false;
+    });
+}</pre>
+            </details>
+        </article>
+
+        <!-- ============ 拓学 · axios 拦截器 ============ -->
+        <article class="extend-card" data-section="p7-2">
+            <img class="extend-preview" src="images/extend-p7-2-interceptor.svg?v=1" alt="axios 拦截器效果预览">
+
+            <h3>拓学 · axios 拦截器<span class="lv">⭐⭐⭐</span></h3>
+            <p class="scene">
+                食堂点餐接口需要登录：每次请求自动带上 <code>Authorization: Bearer 令牌</code>；响应回来由拦截器统一剥壳、只留 data；
+                401 / 500 由错误拦截器统一翻译成提示语再继续抛错。素材里页面、模拟后端（会校验请求头令牌、可模拟 500）和按钮都写好了，
+                你要补 axios.create 实例、请求拦截器、响应拦截器成功剥壳和错误翻译。
+            </p>
+            <ul class="extend-tasks">
+                <li data-n="①"><code>创建实例（TODO_A）</code>：写 <code>const api = axios.create({ baseURL: '/api', timeout: 5000 });</code></li>
+                <li data-n="②"><code>请求拦截器（TODO_B）</code>：写 <code>config.headers.Authorization = 'Bearer ' + token.value;</code> 并 <code>return config;</code></li>
+                <li data-n="③"><code>响应拦截器（TODO_C）</code>：成功回调里 <code>return response.data;</code>，页面直接拿到接口数据</li>
+                <li data-n="④"><code>错误拦截器（TODO_D）</code>：按 <code>error.response.status</code> 给统一提示（401 → 登录已过期，请重新扫码；500 → 服务器开小差了，请稍后再试），并 <code>return Promise.reject(error);</code></li>
+            </ul>
+            <div class="extend-acts">
+                <a class="btn primary" href="materials/extend-p7-2-interceptor.html" download>下载素材</a>
+            </div>
+            <details class="extend-ans">
+                <summary>查看参考答案</summary>
+<pre>// ① 创建实例：统一 baseURL 与超时时间
+const api = axios.create({
+    baseURL: '/api',
+    timeout: 5000
+});
+
+// ② 请求拦截器：出门前自动带令牌
+api.interceptors.request.use(function (config) {
+    config.headers.Authorization = 'Bearer ' + token.value;
+    return config;
+}, function (error) {
+    return Promise.reject(error);
+});
+
+// ③ 成功响应拦截器 + ④ 错误拦截器
+api.interceptors.response.use(function (response) {
+    return response.data;
+}, function (error) {
+    var status = error.response && error.response.status;
+    if (status === 401) {
+        tip.value = '登录已过期，请重新扫码';
+    } else if (status === 500) {
+        tip.value = '服务器开小差了，请稍后再试';
+    } else {
+        tip.value = '请求失败，请稍后重试';
+    }
+    tipType.value = 'bad';
+    return Promise.reject(error);
+});</pre>
+            </details>
+        </article>
+
+        <!-- ============ 拓学 · axios 订单轮询 ============ -->
+        <article class="extend-card" data-section="p7-3">
+            <img class="extend-preview" src="images/extend-p7-3-order.svg?v=1" alt="提交订单并轮询出餐状态效果预览">
+
+            <h3>拓学 · axios 订单轮询<span class="lv">⭐⭐⭐</span></h3>
+            <p class="scene">
+                食堂点餐：点「提交订单」用 <code>POST /api/orders</code> 下单，拿到订单号后每 300ms 查一次订单状态；
+                看到「已出餐」就停止轮询，离开页面时也要把定时器清掉。模拟接口第 1 次查询返回「制作中」、第 2 次起返回「已出餐」。
+                素材里订单数据、模拟后端、stopPolling 工具和页面都写好了，你要补提交订单、保存 orderId 并开始轮询、setInterval 轮询、停止与卸载清理。
+            </p>
+            <ul class="extend-tasks">
+                <li data-n="①"><code>提交订单（TODO_A）</code>：在 submitOrder 里用 <code>axios.post('/api/orders', payload)</code> 下单</li>
+                <li data-n="②"><code>存订单号（TODO_B）</code>：then 里写 <code>orderId.value = res.data.orderId;</code>、<code>orderStatus.value = res.data.status;</code>，再调用 <code>startPolling()</code></li>
+                <li data-n="③"><code>轮询状态（TODO_C）</code>：在 startPolling 里写 <code>pollTimer = setInterval(function () { axios.get('/api/orders/' + orderId.value)... }, 300);</code></li>
+                <li data-n="④"><code>停止与清理（TODO_D）</code>：状态为「已出餐」时调用 <code>stopPolling()</code>；并在 <code>onUnmounted</code> 里也调用一次</li>
+            </ul>
+            <div class="extend-acts">
+                <a class="btn primary" href="materials/extend-p7-3-order.html" download>下载素材</a>
+            </div>
+            <details class="extend-ans">
+                <summary>查看参考答案</summary>
+<pre>// ①② 提交订单，成功后保存 orderId / status 并开始轮询
+function submitOrder() {
+    if (submitting.value) return;
+    submitting.value = true;
+    tip.value = '';
+    axios.post('/api/orders', payload).then(function (res) {
+        orderId.value = res.data.orderId;
+        orderStatus.value = res.data.status;
+        statusLog.value.push('订单已提交：' + orderId.value);
+        submitting.value = false;
+        startPolling();
+    }).catch(function () {
+        tip.value = '订单提交失败，请稍后重试';
+        submitting.value = false;
+    });
+}
+
+// ③④ 每 300ms 轮询一次，已出餐立刻停止
+function startPolling() {
+    stopPolling();
+    pollTimer = setInterval(function () {
+        axios.get('/api/orders/' + orderId.value).then(function (res) {
+            orderStatus.value = res.data.status;
+            pollCount.value = pollCount.value + 1;
+            statusLog.value.push('第 ' + pollCount.value + ' 次查询：' + res.data.status);
+            if (res.data.status === '已出餐') {
+                stopPolling();
+            }
+        });
+    }, 300);
+}
+
+// ④ 离开页面时清理定时器
+onUnmounted(function () {
+    stopPolling();
+});
+
+// 素材里已写好：clearInterval(pollTimer) 并把 pollTimer 置回 null
+function stopPolling() {
+    if (pollTimer) {
+        clearInterval(pollTimer);
+        pollTimer = null;
+    }
+}</pre>
             </details>
         </article>
 

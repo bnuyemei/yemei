@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>拓学素材 · 用 Vite 迁移并构建活动报名工程</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            background: linear-gradient(135deg, #eaf7f2 0%, #edf4fd 100%);
+            padding: 24px 16px 40px;
+            color: #3f4a4a;
+        }
+        .wrap { max-width: 760px; margin: 0 auto; }
+        .page-title { text-align: center; margin-bottom: 16px; }
+        .page-title h1 { font-size: 21px; letter-spacing: 1px; }
+        .page-title p { margin-top: 8px; font-size: 13px; color: #6b807b; line-height: 1.8; }
+        .page-title .warn { display: block; margin-top: 8px; font-size: 12px; color: #c0504a; }
+
+        .sandbox {
+            background: #fff; border: 1px solid #dfede8; border-radius: 14px;
+            padding: 14px 16px 16px; box-shadow: 0 6px 20px rgba(63, 120, 110, .10);
+        }
+        .sb-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+        .sb-title { font-size: 14px; font-weight: 700; color: #2f4a45; }
+        .sb-title span {
+            margin-left: 6px; font-size: 11px; font-weight: 400; color: #4f9b88;
+            background: #eaf7f2; border: 1px solid #cfe7e1; border-radius: 999px; padding: 1px 8px;
+        }
+        .btn {
+            padding: 7px 14px; border: none; border-radius: 8px; background: #3e8f83;
+            color: #fff; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;
+        }
+        .btn:hover { background: #337c71; }
+
+        .sb-grid { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 12px; align-items: stretch; }
+        @media (max-width: 620px) { .sb-grid { grid-template-columns: 1fr; } }
+
+        .tree { background: #f7fcfa; border: 1px solid #dfede8; border-radius: 10px; padding: 10px 12px; font-size: 12px; line-height: 1.95; color: #5c716c; }
+        .tree-title { font-size: 11.5px; font-weight: 700; color: #3e8f83; margin-bottom: 4px; }
+        .tree-item { white-space: nowrap; }
+        .tree-item em { font-style: normal; margin-left: 4px; font-size: 10.5px; color: #b07a2a; background: #fff6e3; border-radius: 4px; padding: 0 4px; }
+
+        .term-wrap { border-radius: 10px; overflow: hidden; border: 1px solid #1f3d38; background: #16201e; display: flex; flex-direction: column; }
+        .term-bar { display: flex; align-items: center; gap: 6px; padding: 8px 11px; background: #1d2b28; border-bottom: 1px solid #263a36; }
+        .term-bar .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+        .term-bar .dot.r { background: #e06c75; }
+        .term-bar .dot.y { background: #e5c07b; }
+        .term-bar .dot.g { background: #98c379; }
+        .term-title { margin-left: 6px; font-size: 11px; color: #8ba39d; }
+        .terminal {
+            margin: 0; padding: 10px 12px; height: 218px; overflow: auto;
+            font-family: Consolas, "Courier New", monospace; font-size: 11.5px; line-height: 1.7;
+            color: #d7e6e2; white-space: pre-wrap; word-break: break-all;
+        }
+        .t-line { display: block; }
+        .t-cmd { color: #7fd6c6; }
+        .t-err { color: #ff8a80; }
+        .t-warn { color: #ffd479; }
+        .t-ok { color: #98c379; }
+
+        .run-hint {
+            margin-top: 12px; padding: 9px 12px; border-radius: 9px; font-size: 12.5px; line-height: 1.75;
+            background: #f5fbf9; border: 1px solid #dfede8; color: #6b807b;
+        }
+        .run-hint.ok { background: #eef8f5; border-color: #bfe6d6; color: #2f7f6b; }
+        .run-hint.bad { background: #fdf1ef; border-color: #f3cfca; color: #a9423d; }
+
+        .result { margin-top: 14px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+        @media (max-width: 620px) { .result { grid-template-columns: 1fr; } }
+        .res-title { font-size: 12.5px; font-weight: 700; color: #3e8f83; margin: 0 0 8px; }
+        .res-title code { font-weight: 400; background: #eaf7f2; border-radius: 4px; padding: 1px 5px; color: #2f8578; }
+        .browser { border: 1px solid #dfede8; border-radius: 11px; overflow: hidden; background: #fff; }
+        .browser-bar { display: flex; align-items: center; gap: 6px; padding: 8px 11px; background: #f3faf7; border-bottom: 1px solid #e6f1ee; }
+        .browser-bar .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+        .browser-bar .dot.r { background: #e06c75; }
+        .browser-bar .dot.y { background: #e5c07b; }
+        .browser-bar .dot.g { background: #98c379; }
+        .browser-bar .url { margin-left: 6px; font-size: 11px; color: #93a8a3; font-family: Consolas, "Courier New", monospace; }
+        .browser-body { padding: 14px 16px 16px; }
+        .preview-note { font-size: 11px; color: #93a8a3; margin-bottom: 6px; }
+        .app-title { font-size: 18px; color: #2f4a45; min-height: 26px; line-height: 1.5; word-break: break-all; }
+        .app-sub { margin-top: 8px; font-size: 12px; color: #6b807b; line-height: 1.8; }
+        .signup-demo { margin-top: 12px; display: flex; align-items: center; gap: 10px; border: 1px solid #e6f1ee; border-radius: 10px; padding: 9px 11px; background: #fbfefd; }
+        .signup-demo .emoji { font-size: 21px; }
+        .signup-demo .name { font-size: 13px; font-weight: 700; color: #2f4a45; }
+        .signup-demo .meta { font-size: 11px; color: #93a8a3; margin-top: 2px; }
+        .signup-demo .tag { margin-left: auto; font-size: 11px; color: #3b7ddd; background: #eaf4ff; border: 1px solid #c7ddf8; border-radius: 999px; padding: 2px 8px; }
+
+        .dist-box { border: 1px solid #dfede8; border-radius: 11px; background: #f7fcfa; padding: 11px 13px; min-height: 150px; }
+        .dist-box:empty::after {
+            content: "（npm run build 成功后，这里显示 dist 构建产物）";
+            display: block; padding: 26px 8px; border: 1px dashed #cfe3dd; border-radius: 9px;
+            color: #93a8a3; font-size: 12px; text-align: center;
+        }
+        .dist-file { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px dashed #e2f0ec; font-size: 12px; color: #3f4a4a; font-family: Consolas, "Courier New", monospace; }
+        .dist-file:last-child { border-bottom: 0; }
+        .dist-file .size { color: #93a8a3; white-space: nowrap; }
+        .dist-file .extra { color: #2f8578; font-family: "Microsoft YaHei", sans-serif; }
+
+        .tip { margin-top: 14px; font-size: 12px; color: #93a8a3; line-height: 1.8; }
+        .tip code { background: #eef5f2; border-radius: 4px; padding: 0 4px; color: #4f9b88; }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <div class="page-title">
+            <h1>⚡ 用 Vite 迁移并构建活动报名工程</h1>
+            <p>把「拾光校园」活动报名页从 Vue CLI 迁到 Vite：<code>npm run dev</code> 秒起本地服务，<code>vite.config.js</code> 启用 Vue 插件，<code>.env</code> 里的 <code>VITE_APP_TITLE</code> 通过 <code>import.meta.env</code> 注入页面标题，<code>npm run build</code> 产出 dist。</p>
+            <p class="warn">本文件共 4 处 TODO（TODO_A ~ TODO_D）。浏览器不能真跑 vite，本页内置工程沙盘：读取 package.json、执行 vite.config.js（mock defineConfig / vue 插件）、把 import.meta.env 替换成 .env 里的值后执行 main.js。补完 TODO 后刷新本页，或点右上角「重新运行」。</p>
+        </div>
+
+        <div class="sandbox">
+            <div class="sb-head">
+                <div class="sb-title">📁 campus-signup-vite <span>Vite 工程沙盘</span></div>
+                <button class="btn" type="button" id="runBtn">▶ 重新运行 npm run dev / build</button>
+            </div>
+
+            <div class="sb-grid">
+                <div class="tree">
+                    <div class="tree-title">项目文件</div>
+                    <div class="tree-item">campus-signup-vite/</div>
+                    <div class="tree-item">├─ package.json <em>TODO_A</em></div>
+                    <div class="tree-item">├─ vite.config.js <em>TODO_B</em></div>
+                    <div class="tree-item">├─ .env <em>TODO_C</em></div>
+                    <div class="tree-item">└─ src/main.js <em>TODO_D</em></div>
+                </div>
+                <div class="term-wrap">
+                    <div class="term-bar">
+                        <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+                        <span class="term-title">模拟终端</span>
+                    </div>
+                    <pre class="terminal" id="term"></pre>
+                </div>
+            </div>
+
+            <div class="run-hint" id="runHint"></div>
+
+            <div class="result">
+                <div>
+                    <div class="res-title">浏览器预览 <code>http://localhost:5173/</code></div>
+                    <div class="browser">
+                        <div class="browser-bar">
+                            <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+                            <span class="url">http://localhost:5173/</span>
+                        </div>
+                        <div class="browser-body">
+                            <div class="preview-note">页面标题（由 import.meta.env.VITE_APP_TITLE 注入）</div>
+                            <div class="app-title" id="app-title">（标题待读取）</div>
+                            <div class="app-sub">拾光校园 · 活动报名与签到平台</div>
+                            <div class="signup-demo">
+                                <span class="emoji">🎤</span>
+                                <div>
+                                    <div class="name">校园歌手大赛</div>
+                                    <div class="meta">03-15 · 大学生活动中心 · 报名中</div>
+                                </div>
+                                <span class="tag">86/120</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="res-title">dist 构建产物</div>
+                    <div class="dist-box" id="distBox"></div>
+                </div>
+            </div>
+        </div>
+
+        <p class="tip">提示：Vite 只会把 <code>VITE_</code> 开头的环境变量暴露给浏览器代码（通过 <code>import.meta.env</code>）；沙盘在执行 <code>src/main.js</code> 前，会把 <code>import.meta.env.VITE_APP_TITLE</code> 替换成 <code>.env</code> 里配的值，和 Vite 构建时的行为一致。</p>
+    </div>
+
+    <!-- ============ 模拟项目文件：下面 data-file 的 script 块不会被浏览器执行，由沙盘读取并运行 ============ -->
+
+    <script type="text/x-json" data-file="package.json">
+{
+    "name": "campus-signup-vite",
+    "version": "1.0.0",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "dev": "TODO_A：写成 vite",
+        "build": "TODO_A：写成 vite build"
+    },
+    "dependencies": {
+        "vue": "^3.4.21"
+    },
+    "devDependencies": {
+        "vite": "^5.2.11",
+        "@vitejs/plugin-vue": "^5.0.4"
+    }
+}
+    </script>
+
+    <script type="text/x-vite-config" data-file="vite.config.js">
+import { defineConfig } from 'vite';
+import vue from '@vitejs/plugin-vue';
+
+// TODO_B：用 defineConfig 导出配置对象，并在 plugins 里启用 vue() 插件
+// 参考写法：
+// export default defineConfig({
+//     plugins: [vue()]
+// });
+    </script>
+
+    <script type="text/x-dotenv" data-file=".env">
+# TODO_C：在下面补一行 VITE_APP_TITLE=拾光校园 · 活动报名
+    </script>
+
+    <script type="text/x-project-js" data-file="src/main.js">
+// src/main.js —— Vite 会把 import.meta.env 里的变量在构建 / 启动时替换成真实值
+// TODO_D：用 import.meta.env.VITE_APP_TITLE 取出 .env 里配置的标题
+// 参考写法：const appTitle = import.meta.env.VITE_APP_TITLE;
+const appTitle = 'TODO：还没读取 VITE_APP_TITLE';
+
+// 下面不用改：把标题写进页面
+document.title = appTitle;
+const titleEl = document.getElementById('app-title');
+if (titleEl) titleEl.textContent = appTitle;
+    </script>
+
+    <script>
+    (function () {
+        'use strict';
+
+        var baseTitle = document.title;
+        var termEl = document.getElementById('term');
+        var hintEl = document.getElementById('runHint');
+        var runBtn = document.getElementById('runBtn');
+        var distBox = document.getElementById('distBox');
+        var titleEl = document.getElementById('app-title');
+
+        function log(text, kind) {
+            var span = document.createElement('span');
+            span.className = 't-line' + (kind ? ' t-' + kind : '');
+            span.textContent = String(text) + '\n';
+            termEl.appendChild(span);
+            termEl.scrollTop = termEl.scrollHeight;
+        }
+        function clearTerm() { termEl.innerHTML = ''; }
+        function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+        function setHint(text, ok) {
+            hintEl.textContent = text;
+            hintEl.className = 'run-hint ' + (ok ? 'ok' : 'bad');
+        }
+
+        function collectFiles() {
+            var files = {};
+            var blocks = document.querySelectorAll('script[data-file]');
+            for (var i = 0; i < blocks.length; i++) {
+                files[blocks[i].getAttribute('data-file')] = blocks[i].textContent;
+            }
+            return files;
+        }
+
+        function parseEnv(text) {
+            var env = {};
+            String(text || '').split(/\r?\n/).forEach(function (line) {
+                var t = line.trim();
+                if (!t || t.charAt(0) === '#') return;
+                var idx = t.indexOf('=');
+                if (idx <= 0) return;
+                var key = t.slice(0, idx).trim();
+                var val = t.slice(idx + 1).trim().replace(/^["']|["']$/g, '');
+                env[key] = val;
+            });
+            return env;
+        }
+
+        /* 迷你配置加载器：把 vite.config.js 的 import 和 export default 改写成可执行代码 */
+        function loadViteConfig(src) {
+            var out = String(src || '');
+            out = out.replace(/^[ \t]*import[ \t]*\{([^}]+)\}[ \t]*from[ \t]*['"]vite['"];?[ \t]*$/gm, function (m, names) {
+                return 'const {' + names + '} = __VITE__;';
+            });
+            out = out.replace(/^[ \t]*import[ \t]+([A-Za-z_$][\w$]*)[ \t]+from[ \t]*['"]@vitejs\/plugin-vue['"];?[ \t]*$/gm, function (m, name) {
+                return 'const ' + name + ' = __PLUGIN_VUE__;';
+            });
+            out = out.replace(/export[ \t]+default[ \t]+/, 'return ');
+            var mockVite = {
+                defineConfig: function (config) { return config; }
+            };
+            var vuePlugin = function () { return { name: 'vite:vue' }; };
+            var fn = new Function('__VITE__', '__PLUGIN_VUE__', out);
+            return fn(mockVite, vuePlugin);
+        }
+
+        function renderDist(env) {
+            var files = [
+                { name: 'dist/index.html', size: '0.46 kB' },
+                { name: 'dist/assets/index-a1b2c3.js', size: '4.21 kB' },
+                { name: 'dist/assets/index-d4e5f6.css', size: '1.08 kB' }
+            ];
+            distBox.innerHTML = '';
+            files.forEach(function (f) {
+                var row = document.createElement('div');
+                row.className = 'dist-file';
+                var left = document.createElement('span');
+                left.textContent = f.name;
+                var right = document.createElement('span');
+                right.className = 'size';
+                right.textContent = f.size;
+                row.appendChild(left);
+                row.appendChild(right);
+                distBox.appendChild(row);
+            });
+            if (env.VITE_APP_TITLE) {
+                var baked = document.createElement('div');
+                baked.className = 'dist-file';
+                baked.innerHTML = '<span>import.meta.env.VITE_APP_TITLE</span><span class="extra"></span>';
+                baked.querySelector('.extra').textContent = env.VITE_APP_TITLE;
+                distBox.appendChild(baked);
+            }
+        }
+
+        async function run() {
+            clearTerm();
+            hintEl.textContent = '';
+            hintEl.className = 'run-hint';
+            distBox.innerHTML = '';
+            titleEl.textContent = '（标题待读取）';
+            document.title = baseTitle;
+
+            var files = collectFiles();
+
+            log('$ npm run dev', 'cmd');
+            var pkg;
+            try {
+                pkg = JSON.parse(files['package.json'] || '');
+            } catch (e) {
+                log('✗ package.json 解析失败：' + e.message, 'err');
+                setHint('package.json 不是合法 JSON，检查 TODO_A 里的引号和逗号。', false);
+                return;
+            }
+            var scripts = pkg.scripts || {};
+            if (scripts.dev !== 'vite') {
+                if (!scripts.dev) log('npm ERR! Missing script: "dev"', 'err');
+                else log('✗ scripts.dev 现在是 "' + scripts.dev + '"，应为 "vite"', 'err');
+                setHint('TODO_A 还没补好：package.json 的 scripts.dev 要写成 vite、scripts.build 要写成 vite build。', false);
+                return;
+            }
+
+            log('');
+            log('> ' + pkg.name + '@' + pkg.version + ' dev');
+            log('> vite');
+            log('');
+
+            /* Vite 启动时先加载 vite.config.js */
+            var config;
+            try {
+                config = loadViteConfig(files['vite.config.js']);
+            } catch (e) {
+                log('✗ failed to load config from vite.config.js：' + (e && e.message ? e.message : e), 'err');
+                setHint('vite.config.js 加载失败：检查 TODO_B 里的 defineConfig 与 export default 写法。', false);
+                return;
+            }
+            if (!config || typeof config !== 'object') {
+                log('✗ vite.config.js 没有导出配置对象', 'err');
+                setHint('vite.config.js 还没有导出配置：TODO_B 写 export default defineConfig({ plugins: [vue()] })。', false);
+                return;
+            }
+            var pluginNames = Array.isArray(config.plugins)
+                ? config.plugins.map(function (p) { return p && p.name; }).filter(Boolean)
+                : [];
+            if (pluginNames.indexOf('vite:vue') === -1) {
+                log('✗ [vite] 没有启用 @vitejs/plugin-vue 插件，.vue 文件无法编译', 'err');
+                setHint('TODO_B 还没补好：vite.config.js 的 plugins 里要写 vue()。', false);
+                return;
+            }
+
+            await wait(80);
+            log('  VITE v5.2.11  ready in 412 ms', 'ok');
+            log('');
+            log('  ➜  Local:   http://localhost:5173/');
+            log('  ➜  Network: use --host to expose');
+            log('');
+
+            /* 读取 .env，执行 src/main.js（把 import.meta.env.X 替换成真实值） */
+            var env = parseEnv(files['.env']);
+            var mainSrc = String(files['src/main.js'] || '');
+            var transformed = mainSrc
+                .replace(/import\.meta\.env\.([A-Za-z_][A-Za-z0-9_]*)/g, function (m, key) {
+                    return '__ENV__[' + JSON.stringify(key) + ']';
+                })
+                .replace(/import\.meta\.env/g, '__ENV__');
+            try {
+                var consoleShim = {
+                    log: function () { log(Array.prototype.slice.call(arguments).join(' ')); },
+                    warn: function () { log(Array.prototype.slice.call(arguments).join(' '), 'warn'); },
+                    error: function () { log(Array.prototype.slice.call(arguments).join(' '), 'err'); }
+                };
+                new Function('__ENV__', 'console', transformed)(env, consoleShim);
+            } catch (e) {
+                log('✗ src/main.js 执行失败：' + (e && e.message ? e.message : e), 'err');
+                setHint('src/main.js 没能跑起来：检查 TODO_D 里 import.meta.env.VITE_APP_TITLE 的写法。', false);
+                return;
+            }
+
+            var shownTitle = String(titleEl.textContent || '').trim();
+            if (!env.VITE_APP_TITLE) {
+                setHint('TODO_C 还没补好：.env 里缺少 VITE_APP_TITLE=拾光校园 · 活动报名，import.meta.env 里取不到值。', false);
+                return;
+            }
+            if (shownTitle !== env.VITE_APP_TITLE) {
+                setHint('TODO_D 还没补好：src/main.js 里要写 const appTitle = import.meta.env.VITE_APP_TITLE;（现在页面标题是「' + shownTitle + '」）。', false);
+                return;
+            }
+
+            /* npm run build */
+            log('$ npm run build', 'cmd');
+            if (scripts.build !== 'vite build') {
+                if (!scripts.build) log('npm ERR! Missing script: "build"', 'err');
+                else log('✗ scripts.build 现在是 "' + scripts.build + '"，应为 "vite build"', 'err');
+                setHint('TODO_A 还没补完：package.json 的 scripts.build 也要写成 vite build。', false);
+                return;
+            }
+            log('');
+            log('> ' + pkg.name + '@' + pkg.version + ' build');
+            log('> vite build');
+            log('');
+            await wait(70);
+            log('vite v5.2.11 building for production...', 'ok');
+            log('✓ 12 modules transformed.');
+            log('dist/index.html                  0.46 kB │ gzip: 0.30 kB');
+            log('dist/assets/index-d4e5f6.css     1.08 kB │ gzip: 0.58 kB');
+            log('dist/assets/index-a1b2c3.js      4.21 kB │ gzip: 1.82 kB');
+            log('✓ built in 1.05s', 'ok');
+            renderDist(env);
+
+            setHint('✓ Vite 工程跑通了：npm run dev 启动开发服务、vite.config.js 启用了 vue 插件、import.meta.env.VITE_APP_TITLE 已注入页面标题（' + env.VITE_APP_TITLE + '）；npm run build 也产出了 dist。', true);
+        }
+
+        runBtn.addEventListener('click', run);
+        window.__sandbox = { run: run };
+        run();
+    })();
+    </script>
+</body>
+</html>

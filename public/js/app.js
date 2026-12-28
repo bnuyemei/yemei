@@ -8,6 +8,56 @@
     const SECTION_ID = new URLSearchParams(location.search).get('section') || 'p3-1';
     /* 各任务小节的文案：助训页的标题、挖空说明都要跟着小节变，不能写死"计算属性" */
     const SECTION_UI = {
+        'p5-1': {
+            name: 'Node 活动报名接口', biz: '拾光校园 · 活动报名数据接口',
+            propLabel: '本关要写的代码', propTip: '（Node / CommonJS / fs / 接口）', todoLabel: 'Node 代码',
+            component: true, forceChallenge: true, forceChallengeNote: '必须使用闯关模式：先会模块导出，再练读取数据并提供接口。'
+        },
+        'p5-2': {
+            name: 'Vue CLI 工程', biz: '拾光校园 · 活动报名页面',
+            propLabel: '本关要写的配置与代码', propTip: '（scripts / main.js / SFC）', todoLabel: '工程代码',
+            component: true, forceChallenge: true, forceChallengeNote: '必须使用闯关模式：先会启动脚本，再写单文件组件。'
+        },
+        'p5-3': {
+            name: 'Vite 工程迁移', biz: '拾光校园 · 活动报名工程',
+            propLabel: '本关要写的配置与代码', propTip: '（vite.config / scripts / 环境变量）', todoLabel: 'Vite 代码',
+            component: true, forceChallenge: true, forceChallengeNote: '必须使用闯关模式：先会配 Vite，再处理环境变量与构建。'
+        },
+        'p6-1': {
+            name: 'Vue Router 路由', biz: '智慧食堂 · 首页到菜单',
+            propLabel: '本关要写的路由代码', propTip: '（routes / use / router-link / router-view）', todoLabel: '路由代码',
+            component: true, forceChallenge: true, forceChallengeNote: '必须使用闯关模式：先会创建路由，再写导航与出口。'
+        },
+        'p6-2': {
+            name: '动态路由', biz: '智慧食堂 · 按桌号进入菜单',
+            propLabel: '本关要写的路由代码', propTip: '（:tableNo / params / push）', todoLabel: '动态路由代码',
+            component: true, forceChallenge: true, forceChallengeNote: '必须使用闯关模式：先定义参数路由，再练习传参与读取。'
+        },
+        'p6-3': {
+            name: 'query 参数', biz: '智慧食堂 · 切换菜品分类',
+            propLabel: '本关要写的路由代码', propTip: '（query / route.query / 筛选）', todoLabel: 'query 代码',
+            component: true, forceChallenge: true, forceChallengeNote: '必须使用闯关模式：先会切换 query，再让列表跟着筛选。'
+        },
+        'p6-4': {
+            name: '路由守卫', biz: '智慧食堂 · 拦截未扫码访问',
+            propLabel: '本关要写的守卫代码', propTip: '（beforeEach / meta / 扫码状态）', todoLabel: '守卫代码',
+            component: true, forceChallenge: true, forceChallengeNote: '必须使用闯关模式：先会写前置守卫，再结合 meta 做扫码拦截。'
+        },
+        'p7-1': {
+            name: 'axios 拉取菜单', biz: '智慧食堂 · 菜单接口对接',
+            propLabel: '本关要写的请求代码', propTip: '（axios.get / onMounted / 渲染）', todoLabel: '请求代码',
+            component: true, forceChallenge: true, forceChallengeNote: '必须使用闯关模式：先会发请求，再挂载后加载并渲染。'
+        },
+        'p7-2': {
+            name: 'axios 拦截器', biz: '智慧食堂 · 统一请求与错误提示',
+            propLabel: '本关要写的拦截器代码', propTip: '（axios.create / 请求拦截器 / 响应拦截器）', todoLabel: '拦截器代码',
+            component: true, forceChallenge: true, forceChallengeNote: '必须使用闯关模式：先配实例与请求拦截器，再统一处理错误。'
+        },
+        'p7-3': {
+            name: 'axios 订单与轮询', biz: '智慧食堂 · 提交订单与状态轮询',
+            propLabel: '本关要写的请求代码', propTip: '（axios.post / 轮询 / 清理定时器）', todoLabel: '订单代码',
+            component: true, forceChallenge: true, forceChallengeNote: '必须使用闯关模式：先会提交订单，再实现轮询与清理。'
+        },
         'p1-1': {
             name: '插值表达式',
             biz: '首页在售看板',

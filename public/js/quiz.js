@@ -79,6 +79,56 @@ const SECTION_META = {
         title: '组件插槽',
         crumb: '项目4 组件（运单卡片组件封装） › 任务6 组件插槽（弹窗内容与列表操作区定制） › 助学',
         tagline: '快递弹窗 · 运单列表 · 默认 / 具名 / 作用域插槽专项'
+    },
+    'p5-1': {
+        title: '用 Node 搭建活动报名数据接口',
+        crumb: '项目5 前端工程化 · 「拾光校园」活动报名与签到平台 › 任务1 用 Node 搭建活动报名数据接口 › 助学',
+        tagline: 'Node.js 运行环境 · CommonJS 模块 · fs 读写 JSON 与 HTTP 接口专项'
+    },
+    'p5-2': {
+        title: '用 Vue CLI 创建活动报名页面',
+        crumb: '项目5 前端工程化 · 「拾光校园」活动报名与签到平台 › 任务2 用 Vue CLI 创建活动报名页面 › 助学',
+        tagline: 'Vue CLI 工程创建 · SFC 单文件组件 · 入口启动与构建专项'
+    },
+    'p5-3': {
+        title: '用 Vite 迁移并构建活动报名工程',
+        crumb: '项目5 前端工程化 · 「拾光校园」活动报名与签到平台 › 任务3 用 Vite 迁移并构建活动报名工程 › 助学',
+        tagline: 'Vite 配置 · 开发服务器 · 构建与环境变量迁移专项'
+    },
+    'p6-1': {
+        title: '用路由跳转实现首页到菜单',
+        crumb: '项目6 Vue Router 路由 · 智慧食堂扫码点餐导航 › 任务1 用路由跳转实现首页到菜单 › 助学',
+        tagline: 'createRouter 创建挂载 · router-link 与 router-view 专项'
+    },
+    'p6-2': {
+        title: '用动态路由按桌号进入菜单',
+        crumb: '项目6 Vue Router 路由 · 智慧食堂扫码点餐导航 › 任务2 用动态路由按桌号进入菜单 › 助学',
+        tagline: '动态路由 :tableNo · useRoute / useRouter · params 传参专项'
+    },
+    'p6-3': {
+        title: '用 query 参数切换菜品分类',
+        crumb: '项目6 Vue Router 路由 · 智慧食堂扫码点餐导航 › 任务3 用 query 参数切换菜品分类 › 助学',
+        tagline: 'query 读写 · URL 驱动分类状态 · 刷新保留专项'
+    },
+    'p6-4': {
+        title: '用路由守卫拦截未扫码访问',
+        crumb: '项目6 Vue Router 路由 · 智慧食堂扫码点餐导航 › 任务4 用路由守卫拦截未扫码访问 › 助学',
+        tagline: 'beforeEach 前置守卫 · meta 元信息 · 扫码状态访问控制专项'
+    },
+    'p7-1': {
+        title: '用 axios 拉取菜单并渲染',
+        crumb: '项目7 axios 接口请求 · 点餐菜单与订单接口对接 › 任务1 用 axios 拉取菜单并渲染 › 助学',
+        tagline: 'axios.get · onMounted 请求 · ref 列表与 loading / error 专项'
+    },
+    'p7-2': {
+        title: '用 axios 拦截器统一请求与错误提示',
+        crumb: '项目7 axios 接口请求 · 点餐菜单与订单接口对接 › 任务2 用 axios 拦截器统一请求与错误提示 › 助学',
+        tagline: 'axios.create 实例 · 请求拦截器 · 响应拦截器统一错误处理专项'
+    },
+    'p7-3': {
+        title: '用 axios 提交订单并轮询状态',
+        crumb: '项目7 axios 接口请求 · 点餐菜单与订单接口对接 › 任务3 用 axios 提交订单并轮询状态 › 助学',
+        tagline: 'axios.post 提交订单 · 防重复提交 · 定时轮询与清理专项'
     }
 };
 
@@ -173,6 +223,46 @@ const TOPIC_NAMES = {
         A: '插槽是什么与默认插槽',
         B: '具名插槽',
         C: '作用域插槽'
+    },
+    'p5-1': {
+        A: 'Node.js 与 CommonJS 模块基础',
+        B: '用 Node 读写数据并提供接口'
+    },
+    'p5-2': {
+        A: 'Vue CLI 工程创建与脚本',
+        B: '单文件组件与入口启动'
+    },
+    'p5-3': {
+        A: 'Vite 与 Vue CLI 的差异和配置',
+        B: 'Vite 构建与环境变量'
+    },
+    'p6-1': {
+        A: '创建路由与挂载',
+        B: 'router-link 与 router-view'
+    },
+    'p6-2': {
+        A: '动态路由参数定义',
+        B: '读取与跳转动态参数'
+    },
+    'p6-3': {
+        A: 'query 参数读写',
+        B: 'query 驱动页面状态'
+    },
+    'p6-4': {
+        A: '全局前置守卫 beforeEach',
+        B: '扫码状态与访问控制'
+    },
+    'p7-1': {
+        A: 'axios 基本请求',
+        B: '挂载后请求并渲染列表'
+    },
+    'p7-2': {
+        A: 'axios.create 实例与请求拦截器',
+        B: '响应拦截器与统一错误处理'
+    },
+    'p7-3': {
+        A: '提交订单请求',
+        B: '轮询订单状态'
     }
 };
 

@@ -3712,5 +3712,1331 @@ module.exports = {
                 explain: '模板里的 ref 会自动解包，直接写 v-model="keyword"、v-model="category" 就行；写成 category.value 反而绑到了一个不存在的值上，用户选了也没反应。'
             }
         ]
+    },
+
+    /* ==================== 项目五 前端工程化 ·「拾光校园」活动报名与签到平台 ==================== */
+    'p5-1': {
+        title: '用 Node 搭建活动报名数据接口',
+        topics: {
+            A: 'Node.js 与 CommonJS 模块基础',
+            B: '用 Node 读写数据并提供接口'
+        },
+        questions: [
+            /* ---------- A Node.js 与 CommonJS 模块基础 ---------- */
+            {
+                id: 'A1', topic: 'A',
+                stem: '在「拾光校园」活动报名项目里，老师让大家用 Node 写一个数据接口。下面关于 Node.js 的说法，正确的是？',
+                options: [
+                    'Node.js 是一门和 JavaScript 不同的新编程语言',
+                    'Node.js 是让 JavaScript 脱离浏览器、在服务器或本机运行的运行时环境',
+                    'Node.js 只能用来写网页里的按钮点击效果',
+                    'Node.js 是浏览器自带的调试工具，不需要安装'
+                ],
+                answer: 1,
+                explain: 'Node.js 不是新语言，而是 JavaScript 的运行环境，它基于 V8 引擎，让 JS 能读写文件、启动 HTTP 服务。浏览器里的 JS 不能直接读本地文件、开端口，这正是要用 Node 的原因。'
+            },
+            {
+                id: 'A2', topic: 'A',
+                stem: '已经写好了一个入口文件 server.js，要在命令行里用 Node 运行它，正确的命令是？',
+                options: [
+                    'npm server.js',
+                    'run node server.js',
+                    'node -html server.js',
+                    'node server.js'
+                ],
+                answer: 3,
+                explain: 'node 命令后面直接跟要执行的文件路径，如 node server.js。npm 是用来装包、跑 scripts 的；node 后面跟文件名即可，不需要额外参数。'
+            },
+            {
+                id: 'A3', topic: 'A',
+                stem: 'package.json 里写了 "scripts": { "start": "node server.js", "dev": "node server.js" }，下面哪个命令可以启动服务？',
+                options: [
+                    'node start',
+                    'npm install start',
+                    'npm start（或 npm run start / npm run dev）',
+                    'package.json start'
+                ],
+                answer: 2,
+                explain: 'scripts 里的每条命令通过 npm run 脚本名执行，start 是特殊名字，可以直接 npm start；node start 会去找叫 start 的文件，不是执行脚本。'
+            },
+            {
+                id: 'A4', topic: 'A',
+                stem: 'data.js 里用 module.exports = users 导出了活动报名数组，server.js 在同一个项目目录里想拿到它，正确写法是？',
+                options: [
+                    'import users from "data.js"',
+                    'const users = require("data.js")',
+                    'const users = require("./data.js")',
+                    'const users = require("./data.js").module.exports'
+                ],
+                answer: 2,
+                explain: 'CommonJS 用 require 引入，路径要以 ./ 或 ../ 开头，省略 ./ 会被当成 npm 包名去找而报错；import 是 ESM 写法，默认 CommonJS 项目里直接用会报错。'
+            },
+            {
+                id: 'A5', topic: 'A',
+                stem: '同学在 CommonJS 项目里新建 hello.js，第一行写了 import users from "./data.js"，运行 node hello.js 报错 "Cannot use import statement outside a module"。下面哪种修改最对症？',
+                options: [
+                    '把文件名 hello.js 改成 hello.json',
+                    '在文件里删掉所有分号',
+                    '把 node 命令换成 npm start',
+                    '改成 const users = require("./data.js")，和 data.js 里的 module.exports 配对'
+                ],
+                answer: 3,
+                explain: '报错的意思是「这里不能用 import 语法」：CommonJS 默认用 require/module.exports。要么改用 require，要么在 package.json 里加 "type": "module" 并统一用 ESM，不能两种语法混着写。'
+            },
+
+            /* ---------- B 用 Node 读写数据并提供接口 ---------- */
+            {
+                id: 'B1', topic: 'B',
+                stem: 'server.js 里用 fs.readFileSync("./data/activities.json", "utf8") 读取活动数据，拿到的返回值是什么？',
+                options: [
+                    '已经解析好的 JavaScript 数组',
+                    '文件内容的字符串，还要用 JSON.parse 才能变成数组或对象',
+                    '数字类型的文件大小',
+                    '一个 Promise 对象，要用 await 等'
+                ],
+                answer: 1,
+                explain: 'readFileSync 读到的是文件里的原始文本（传了 utf8 得到字符串），不能直接当数组用；要先用 JSON.parse 解析成数组或对象。fs 同步读取不是 Promise，不需要 await。'
+            },
+            {
+                id: 'B2', topic: 'B',
+                stem: 'const raw = fs.readFileSync("./data/activities.json", "utf8"); const list = JSON.parse(raw); 这两行合起来完成了什么？',
+                options: [
+                    '把 JSON 字符串解析成可以在 JS 里遍历、取属性的数组或对象',
+                    '把 JS 数组重新写回 JSON 文件',
+                    '把活动文件删除并返回空数组',
+                    '把文件内容压缩成一行'
+                ],
+                answer: 0,
+                explain: 'JSON.parse 是「JSON 字符串 → JS 数据」；反过来把对象写回文件要 JSON.stringify。常见错误是忘了 JSON.parse 就去 list.length、list.map，结果拿到的是字符串长度或直接报错。'
+            },
+            {
+                id: 'B3', topic: 'B',
+                stem: '浏览器访问 http://localhost:3000/api/activities 时，希望服务端返回活动列表 JSON，下面哪种处理思路是对的？',
+                options: [
+                    '直接把 data/activities.json 的路径当字符串返回',
+                    '读 data/activities.json → JSON.parse 解析 → 设置 Content-Type: application/json → 用 JSON.stringify 写回响应',
+                    '返回一句「活动列表」，让浏览器自己去读文件',
+                    '只把活动打印到服务端终端，不写响应'
+                ],
+                answer: 1,
+                explain: '接口要按路由 /api/activities 找到对应处理逻辑：读文件、解析数据、设置 JSON 响应头、用 JSON.stringify 把数据序列化后写回响应。只 console.log 不写响应，浏览器会一直等结果。'
+            },
+            {
+                id: 'B4', topic: 'B',
+                stem: '服务启动时报错 Error: listen EADDRINUSE: address already in use :::3000，最可能的原因是？',
+                options: [
+                    '3000 端口已经被别的程序占用（比如上一次的服务还没关）',
+                    'data.json 文件不存在',
+                    '忘记写 JSON.parse',
+                    'Node 没有安装'
+                ],
+                answer: 0,
+                explain: 'EADDRINUSE 就是「地址已被占用」：同一台机器上一个端口只能被一个服务监听。可以关掉之前还在运行的服务，或换一个端口（如 3001）再启动。'
+            },
+            {
+                id: 'B5', topic: 'B',
+                stem: '用 node server.js 启动服务后，浏览器访问 localhost:3000 正常；现在改了 server.js 里的返回内容，又刷新浏览器却没变化，最可能的原因是？',
+                options: [
+                    '浏览器缓存把接口永久缓存了，只能重装 Node',
+                    '必须把端口改成 80 才会生效',
+                    'Node 不会自动监听代码变化，需要 Ctrl+C 停掉服务再重新 node server.js',
+                    '端口被占用，重启电脑才能解决'
+                ],
+                answer: 2,
+                explain: '直接 node server.js 启动的服务不会自动重启：改了代码要手动 Ctrl+C 停止再重新运行（也可以用 nodemon 这类工具自动重启）。改完代码没反应先检查是不是没重启。'
+            }
+        ]
+    },
+    'p5-2': {
+        title: '用 Vue CLI 创建活动报名页面',
+        topics: {
+            A: 'Vue CLI 工程创建与脚本',
+            B: '单文件组件与入口启动'
+        },
+        questions: [
+            /* ---------- A Vue CLI 工程创建与脚本 ---------- */
+            {
+                id: 'A1', topic: 'A',
+                stem: '用 Vue CLI 在「拾光校园」创建新工程 activity-signup，正确的命令是？',
+                options: [
+                    'npm install activity-signup',
+                    'vue new activity-signup',
+                    'node create activity-signup',
+                    'vue create activity-signup'
+                ],
+                answer: 3,
+                explain: 'Vue CLI 创建项目用 vue create 项目名；npm install 是安装已有依赖包，不会生成脚手架；vue new / node create 都不是 Vue CLI 的创建命令。'
+            },
+            {
+                id: 'A2', topic: 'A',
+                stem: '执行 vue create activity-signup 创建好项目后，要在本地开发调试页面，用哪个命令？',
+                options: [
+                    'npm run build',
+                    'npm publish',
+                    'npm run serve',
+                    'vue start'
+                ],
+                answer: 2,
+                explain: 'npm run serve 启动开发服务器（vue-cli-service serve），改代码会热更新，适合开发调试；npm run build 是打包上线用的，npm publish 是发布 npm 包。'
+            },
+            {
+                id: 'A3', topic: 'A',
+                stem: '活动报名页面开发完成后要打包部署到服务器，应该执行哪个命令？',
+                options: [
+                    'npm run serve',
+                    'npm install',
+                    'npm run build',
+                    'npm run preview-server'
+                ],
+                answer: 2,
+                explain: 'npm run build 调用 vue-cli-service build 把项目打包成静态文件输出到 dist；serve 是开发服务器，不是上线部署产物。'
+            },
+            {
+                id: 'A4', topic: 'A',
+                stem: 'Vue CLI 生成的目录里，public/index.html 里的 <div id="app"></div> 是做什么的？',
+                options: [
+                    '存放所有组件代码的地方',
+                    'Vue 应用挂载的容器，main.js 会把根组件挂载到它上面',
+                    '只是一个装饰用的空标签，可以删掉',
+                    '用来写 Node 接口的地方'
+                ],
+                answer: 1,
+                explain: 'index.html 是页面模板，<div id="app"> 是挂载点，main.js 里 mount("#app") 就是往这个容器里渲染根组件；把它改掉或删掉，页面就挂不上。'
+            },
+            {
+                id: 'A5', topic: 'A',
+                stem: 'package.json 里写着 "serve": "vue-cli-service serve"，这里的 vue-cli-service 是什么？',
+                options: [
+                    '一个 npm 包的仓库地址',
+                    '浏览器插件',
+                    'Vue CLI 提供的命令行工具，负责启动开发服务器、执行构建等',
+                    '后端 Node 服务器本身'
+                ],
+                answer: 2,
+                explain: 'vue-cli-service 是 Vue CLI 项目里的命令行工具，npm run serve 实际执行的就是 vue-cli-service serve 启动开发服务器，npm run build 执行 vue-cli-service build。'
+            },
+
+            /* ---------- B 单文件组件与入口启动 ---------- */
+            {
+                id: 'B1', topic: 'B',
+                stem: '下面哪个是 .vue 单文件组件的标准结构？',
+                options: [
+                    '一个文件里同时写 <template> 模板、<script> 逻辑、<style> 样式',
+                    '一个文件只能写 HTML，JS 必须另放 .js',
+                    '一个文件只能写 JS，样式必须写在 index.html 里',
+                    '必须写在一个 .json 文件里'
+                ],
+                answer: 0,
+                explain: '单文件组件（SFC）把一个组件的结构、逻辑、样式收在同一个 .vue 文件里，三段分别用 template、script、style 包起来；不需要把 HTML/JS 拆到别的文件。'
+            },
+            {
+                id: 'B2', topic: 'B',
+                stem: 'main.js 里写 createApp(App).mount("#app")，这行代码的含义是？',
+                options: [
+                    '把 index.html 里所有 div 替换成 App 的内容',
+                    '用 App 作为根组件创建 Vue 应用，并挂载到页面中 id 为 app 的元素上',
+                    '注册一个名字叫 app 的全局组件',
+                    '启动一个监听 app 端口的 Node 服务'
+                ],
+                answer: 1,
+                explain: 'createApp(App) 创建以 App.vue 为根组件的应用，mount("#app") 把它渲染到 index.html 的 <div id="app"> 里；不是注册组件也不是启后端服务。'
+            },
+            {
+                id: 'B3', topic: 'B',
+                stem: 'App.vue 的 <script setup> 里已经 import SignupForm from "./components/SignupForm.vue"。在模板里使用它，正确的写法是？',
+                options: [
+                    '直接写 <SignupForm />（模板里用对应标签）',
+                    '必须再写 app.component 注册一次，否则不能显示',
+                    '用 {{ SignupForm }} 插值显示组件',
+                    '写 <signup-form src="./components/SignupForm.vue" />'
+                ],
+                answer: 0,
+                explain: '在 <script setup> 里 import 的组件可以直接在模板里用（Vue 会按导入的名字识别），不需要手动全局注册；模板里也不能写 src 路径来加载组件。'
+            },
+            {
+                id: 'B4', topic: 'B',
+                stem: 'npm run build 打包后，构建产物默认输出到哪个目录？',
+                options: [
+                    'public 目录',
+                    'src 目录',
+                    'node_modules 目录',
+                    'dist 目录'
+                ],
+                answer: 3,
+                explain: 'Vue CLI 执行 build 后把压缩好的 index.html、js、css 等静态资源输出到 dist 目录，部署时把 dist 里的内容交给服务器；public 是源码里的静态模板目录，不是构建产物。'
+            },
+            {
+                id: 'B5', topic: 'B',
+                stem: '同学不小心把 public/index.html 里的 <div id="app"></div> 改成了 <div id="root"></div>，但 main.js 里还是 mount("#app")，打开页面会怎样？',
+                options: [
+                    '一切正常，Vue 会自动找页面里第一个 div',
+                    '页面空白，控制台提示找不到 #app 对应的元素',
+                    '页面会弹出提示框让用户输入新 id',
+                    '路由会自动跳转到首页'
+                ],
+                answer: 1,
+                explain: 'mount("#app") 是去页面里找 id="app" 的元素，id 改成 root 后找不到挂载点，组件渲染不出来，页面就空白并伴随警告。HTML 挂载点和 main.js 里的选择器必须一致。'
+            }
+        ]
+    },
+    'p5-3': {
+        title: '用 Vite 迁移并构建活动报名工程',
+        topics: {
+            A: 'Vite 与 Vue CLI 的差异和配置',
+            B: 'Vite 构建与环境变量'
+        },
+        questions: [
+            /* ---------- A Vite 与 Vue CLI 的差异和配置 ---------- */
+            {
+                id: 'A1', topic: 'A',
+                stem: '同样规模的 Vue 项目，用 Vite 启动开发服务器通常比 Vue CLI 快很多，主要原因是？',
+                options: [
+                    'Vite 不需要编译 .vue 文件，直接用浏览器跑',
+                    'Vite 开发时先用 esbuild 预构建依赖，其余按浏览器原生 ESM 按需编译，不用像 webpack 那样先把整个项目打包一遍',
+                    'Vite 会自动删掉所有依赖包',
+                    'Vite 只能用于没有组件的纯 HTML 项目'
+                ],
+                answer: 1,
+                explain: 'Vue CLI 基于 webpack，启动时要把整个应用先打包再跑；Vite 开发服务器基于浏览器原生 ESM，用 esbuild 预构建第三方依赖，源码按请求按需编译，所以冷启动快。它仍然要编译 .vue（靠插件）。'
+            },
+            {
+                id: 'A2', topic: 'A',
+                stem: '迁移到 Vite 后，vite.config.js 里要配好插件才能编译 .vue 文件，正确写法是？',
+                options: [
+                    'import { defineConfig } from "vite"; import vue from "@vitejs/plugin-vue"; export default defineConfig({ plugins: [vue()] })',
+                    'export default { plugins: ["vue"] }',
+                    'import Vue from "vue"; export default { vue: true }',
+                    'defineConfig({ vuePlugin: true })'
+                ],
+                answer: 0,
+                explain: 'Vite 本身不识别 .vue，需要安装 @vitejs/plugin-vue 并在 vite.config.js 的 plugins 数组里调用 vue() 注册；插件要 import 进来用函数调用，不能只写字符串名字。'
+            },
+            {
+                id: 'A3', topic: 'A',
+                stem: 'Vite 工程 package.json 里常见的脚本是 "dev": "vite"、"build": "vite build"、"preview": "vite preview"。本地开发启动项目应该用？',
+                options: [
+                    'npm run serve',
+                    'npm run dev',
+                    'npm run build',
+                    'npm run preview'
+                ],
+                answer: 1,
+                explain: 'Vite 开发服务器的脚本叫 dev（npm run dev），不是 Vue CLI 的 serve；build 是打包，preview 是用来预览打包产物的，不适合日常开发调试。'
+            },
+            {
+                id: 'A4', topic: 'A',
+                stem: '执行 npm run build 之后，想在本地先看看打包产物跑起来是什么效果，应该用哪个命令？',
+                options: [
+                    'npm run dev',
+                    'npm install',
+                    'node dist/index.html',
+                    'npm run preview'
+                ],
+                answer: 3,
+                explain: 'vite preview 会起一个本地静态服务器来预览 dist 里的构建结果；直接用 node 运行 dist/index.html 不行（它是 HTML 不是 Node 脚本），dev 启动的是开发服务器，看的不是打包产物。'
+            },
+            {
+                id: 'A5', topic: 'A',
+                stem: '在 Vite 项目里直接写 .vue 组件，但 vite.config.js 忘了配 @vitejs/plugin-vue，启动后最可能出现什么？',
+                options: [
+                    '页面样式全部丢失，但组件逻辑正常',
+                    '浏览器可以自动识别 .vue，只是慢一点',
+                    '解析 .vue 文件失败/报错，组件无法正常渲染',
+                    'Vite 会偷偷自动安装插件，不受影响'
+                ],
+                answer: 2,
+                explain: 'Vite 只认识 JS/TS/CSS 等原生格式，.vue 单文件组件必须靠 @vitejs/plugin-vue 编译；不配插件就会解析失败报错，页面无法正常渲染。'
+            },
+
+            /* ---------- B Vite 构建与环境变量 ---------- */
+            {
+                id: 'B1', topic: 'B',
+                stem: '执行 vite build 打包后，默认会把产物输出到哪个目录？',
+                options: [
+                    'public',
+                    'src',
+                    'dist',
+                    'build'
+                ],
+                answer: 2,
+                explain: 'Vite 的 build 默认输出目录是 dist（可在 vite.config.js 里用 build.outDir 修改）；src 是源码目录，public 是原样拷贝的静态资源目录，build 是 Vue CLI/webpack 风格的叫法，Vite 默认不是它。'
+            },
+            {
+                id: 'B2', topic: 'B',
+                stem: 'Vite 项目里在 .env 中定义了 VITE_API_BASE=/api，组件里读取它的正确写法是？',
+                options: [
+                    'process.env.VITE_API_BASE',
+                    'window.env.VITE_API_BASE',
+                    'this.vite.VITE_API_BASE',
+                    'import.meta.env.VITE_API_BASE'
+                ],
+                answer: 3,
+                explain: 'Vite 用 import.meta.env 读取环境变量，且只有 VITE_ 前缀的变量会暴露给前端代码；process.env.xxx 是 Node 环境或 Vue CLI 的读取方式，在 Vite 浏览器端拿不到。'
+            },
+            {
+                id: 'B3', topic: 'B',
+                stem: 'Vite 的 .env 文件里写了 VITE_API_BASE=/api 和 DB_PASSWORD=123456，为什么浏览器代码里只能用 import.meta.env.VITE_API_BASE，读不到 DB_PASSWORD？',
+                options: [
+                    'Vite 只把 VITE_ 前缀的变量注入前端代码，防止把数据库密码等服务端敏感信息打包进浏览器可见的 JS',
+                    '因为变量名太长了',
+                    '因为 DB_PASSWORD 是数字，无法读取',
+                    '因为 .env 里每行只能定义一个变量'
+                ],
+                answer: 0,
+                explain: '前端代码会原样发到用户浏览器，任何人打开源码都能看到。Vite 用 VITE_ 前缀做「白名单」，避免把密钥、数据库密码等不该公开的变量打进产物；不带前缀的变量只能在 vite.config.js 这类 Node 侧使用。'
+            },
+            {
+                id: 'B4', topic: 'B',
+                stem: '项目从 Vue CLI 迁移到 Vite，原来代码里写的是 process.env.VUE_APP_API_BASE，迁移后正确的改法是？',
+                options: [
+                    '保持原名，只需把 process 改成 window.process',
+                    '把 VUE_APP_API_BASE 改成 NODE_ENV',
+                    '把 .env 里的 VUE_APP_API_BASE 改成 VITE_API_BASE，代码改成 import.meta.env.VITE_API_BASE',
+                    '什么都不用改，Vite 兼容 VUE_APP_ 前缀'
+                ],
+                answer: 2,
+                explain: 'Vue CLI 用 VUE_APP_ 前缀 + process.env 读取环境变量；Vite 用 VITE_ 前缀 + import.meta.env，前缀和读取方式都变了，迁移时要一起改，否则拿到 undefined。'
+            },
+            {
+                id: 'B5', topic: 'B',
+                stem: '从 Vue CLI 迁移到 Vite 时，下面哪一项是必须调整的？',
+                options: [
+                    '把所有 .vue 组件改写成 .html 文件',
+                    '把入口 HTML 从 public/index.html 迁到项目根目录 index.html，并在 body 里用 <script type="module" src="/src/main.js"></script> 引入入口 JS',
+                    '删除 src/main.js，改用 node 直接启动页面',
+                    '把 package.json 删掉，Vite 不需要它'
+                ],
+                answer: 1,
+                explain: 'Vite 以项目根目录的 index.html 作为入口，脚本用 <script type="module"> 指向 /src/main.js；Vue CLI 的 public/index.html 只是模板，不会自动被当成入口。组件不用改成 HTML，package.json 也要保留来管理依赖和脚本。'
+            }
+        ]
+    },
+
+    /* ==================== 项目六 Vue Router 路由 · 智慧食堂扫码点餐导航 ==================== */
+    'p6-1': {
+        title: '用路由跳转实现首页到菜单',
+        topics: {
+            A: '创建路由与挂载',
+            B: 'router-link 与 router-view'
+        },
+        questions: [
+            /* ---------- A 创建路由与挂载 ---------- */
+            {
+                id: 'A1', topic: 'A',
+                stem: '在智慧食堂项目里创建路由器，下面写法正确的是？',
+                options: [
+                    'const router = createRouter({ history: createWebHashHistory(), routes: [...] })',
+                    'const router = new VueRouter({ mode: "hash", routes: [...] })',
+                    'const router = createRouter(routes)',
+                    'const router = createRoute({ path: "/", component: Home })'
+                ],
+                answer: 0,
+                explain: 'Vue Router 4 用 createRouter 创建路由器，参数里必须同时给 history（createWebHashHistory 或 createWebHistory）和 routes 数组；new VueRouter 是 Vue Router 3（Vue 2）的写法。'
+            },
+            {
+                id: 'A2', topic: 'A',
+                stem: '智慧食堂要部署到一个只能托管静态文件、不能配置服务端重写规则的服务器上，选哪种 history 更省事？',
+                options: [
+                    'createWebHistory()，地址栏没有 #，但刷新任何子路径都得服务端配置回退到 index.html，不然 404',
+                    'createWebHashHistory()，地址栏带 #（如 /#/menu），刷新不会 404，不需要服务端额外配置',
+                    '两种完全一样，随便选',
+                    'history 不用配置，createRouter 会自动判断'
+                ],
+                answer: 1,
+                explain: 'hash 模式用 # 后面的部分当路径，服务器只看得到 index.html，刷新不会 404，适合纯静态托管；web（history）模式地址更干净，但刷新 /menu 时服务器要能把请求回退到 index.html，否则 404。'
+            },
+            {
+                id: 'A3', topic: 'A',
+                stem: 'routes 数组里每一项最基本的两个属性是什么？',
+                options: [
+                    'path 和 component',
+                    'url 和 template',
+                    'name 和 props',
+                    'redirect 和 children'
+                ],
+                answer: 0,
+                explain: '每条路由至少要有 path（匹配的路径）和 component（匹配后渲染的组件）；name、redirect、children 都是可选项。'
+            },
+            {
+                id: 'A4', topic: 'A',
+                stem: 'main.js 里已经 import router 并创建好了路由器，要让整个应用用上路由，还需要做什么？',
+                options: [
+                    '在 App.vue 里写 <router-link to="router">',
+                    '调用 app.use(router)，再 app.mount("#app")',
+                    '把 router 挂到 window.router 上',
+                    '在 index.html 里加 <script src="router">'
+                ],
+                answer: 1,
+                explain: '创建好的路由器要通过 app.use(router) 安装到应用上，之后 router-link、router-view 和 useRoute/useRouter 才能用；忘了 app.use 会提示找不到 router-link / router-view。'
+            },
+            {
+                id: 'A5', topic: 'A',
+                stem: '路由配置里写 { path: "/menu", component: Menu }，这里的 Menu 应该是什么？',
+                options: [
+                    '字符串 "menu"',
+                    'HTML 文件路径 "./menu.html"',
+                    '一个返回 URL 的函数',
+                    '已经 import 进来的 Menu.vue 组件对象'
+                ],
+                answer: 3,
+                explain: 'component 要填组件对象（先 import Menu from "./views/Menu.vue" 再写 component: Menu），不是路径字符串也不是组件名；写成字符串 Vue 无法渲染该路由。'
+            },
+
+            /* ---------- B router-link 与 router-view ---------- */
+            {
+                id: 'B1', topic: 'B',
+                stem: '首页导航栏要放一个「菜单」入口，点击后切到 /menu，正确写法是？',
+                options: [
+                    '<a href="/menu">菜单</a>，只刷新整个页面',
+                    '<router-link to="/menu">菜单</router-link>',
+                    '<router-link href="/menu">菜单</router-link>',
+                    '<router-outlet path="/menu"></router-outlet>'
+                ],
+                answer: 1,
+                explain: 'router-link 用 to 指定目标路由，点击时由路由器切换组件、不刷新整页；href 是普通 a 标签的属性，整页刷新会丢掉 SPA 状态，router-link 也不用 href。'
+            },
+            {
+                id: 'B2', topic: 'B',
+                stem: '点击 <router-link to="/menu">菜单</router-link> 后，下面哪个标签负责把对应的菜单组件显示出来？',
+                options: [
+                    '<component :is="router">',
+                    '<slot name="router">',
+                    '<router-view></router-view>',
+                    '<router-link-view></router-link-view>'
+                ],
+                answer: 2,
+                explain: 'router-view 是路由出口，当前路径匹配到哪个组件，就把它渲染在这里；页面里没有 router-view，路由跳转后组件没有地方显示，内容区会一直空白。'
+            },
+            {
+                id: 'B3', topic: 'B',
+                stem: '首页 path 是 "/"，菜单 path 是 "/menu"，App.vue 里只有导航和 <router-view>。当浏览器地址是 /menu 时，router-view 里显示的是？',
+                options: [
+                    '同时显示首页和菜单两个组件',
+                    '首页组件，因为 /menu 以 / 开头',
+                    '什么都不显示，必须写 exact',
+                    '菜单组件，/menu 精确匹配菜单路由'
+                ],
+                answer: 3,
+                explain: 'Vue Router 4 按路径精确匹配：/menu 匹配菜单路由；/ 只匹配根路径，不会因为是前缀就同时显示首页组件（嵌套显示需要配置 children），也不需要额外写 exact。'
+            },
+            {
+                id: 'B4', topic: 'B',
+                stem: '点导航链接后地址栏已经变成 /menu，但页面内容区还是首页不动，下面哪个原因最可能？',
+                options: [
+                    'App.vue 里忘了写 <router-view>',
+                    'router-link 的 to 属性不能写 /menu',
+                    '路由模式必须是 history 才能显示',
+                    '菜单组件里没有写 style 样式'
+                ],
+                answer: 0,
+                explain: '地址变了但内容区没变，常见原因是模板里缺少 <router-view>（路由出口），组件根本没地方渲染；另外也可能是路由没注册到路由器或没 app.use(router)，但最常见的是漏了出口。'
+            },
+            {
+                id: 'B5', topic: 'B',
+                stem: '控制台出现警告 "Failed to resolve component: router-link"，页面导航链接直接变成了普通标签，最可能的原因是？',
+                options: [
+                    'router-link 组件名写错了，应该用 <router-view>',
+                    '创建路由时 routes 写错了',
+                    'main.js 里创建了 router 但忘了 app.use(router)',
+                    '没有给路由设置 name'
+                ],
+                answer: 2,
+                explain: 'router-link / router-view 是安装 router 插件时注册的组件，只创建 router 不 app.use(router)，Vue 不认识这些标签就会警告并当成普通标签处理；跟 routes 和 name 无关。'
+            }
+        ]
+    },
+    'p6-2': {
+        title: '用动态路由按桌号进入菜单',
+        topics: {
+            A: '动态路由参数定义',
+            B: '读取与跳转动态参数'
+        },
+        questions: [
+            /* ---------- A 动态路由参数定义 ---------- */
+            {
+                id: 'A1', topic: 'A',
+                stem: '智慧食堂菜单页要按桌号区分：/menu/3 是 3 号桌，/menu/8 是 8 号桌，但都用同一个 Menu.vue。routes 里 path 应该怎么写？',
+                options: [
+                    'path: "/menu"',
+                    'path: "/menu/:tableNo"',
+                    'path: "/menu/{tableNo}"',
+                    'path: "/menu?tableNo"'
+                ],
+                answer: 1,
+                explain: 'Vue Router 的动态路由用「:参数名」做占位符，写成 /menu/:tableNo；大括号 {} 不是 Vue Router 的语法，?tableNo 是 query 的写法，不是路径参数。'
+            },
+            {
+                id: 'A2', topic: 'A',
+                stem: '路由写成 path: "/menu/:tableNo" 后，访问 /menu/8 时，8 会被放到哪里？',
+                options: [
+                    '放在 route.params.tableNo 里，在组件里能读到',
+                    '放在 route.query.tableNo 里，变成 ?tableNo=8',
+                    '放在 route.path 的字符串里，只能用字符串截取',
+                    '直接丢弃，因为路径里的数字不会被匹配'
+                ],
+                answer: 0,
+                explain: '冒号开头的 :tableNo 是路径参数占位符，访问 /menu/8 时 Vue Router 会把对应那一段提取到 params.tableNo；不是 query，也不需要自己截字符串。'
+            },
+            {
+                id: 'A3', topic: 'A',
+                stem: '路由配置 { path: "/menu/:tableNo", component: Menu }，访问 /menu/3 和 /menu/8 时，Vue Router 渲染的是？',
+                options: [
+                    '3 号桌必须单独写一个 Menu3.vue，否则无法渲染',
+                    '只渲染第一个访问过的桌号，后面的不生效',
+                    '两个桌号都会渲染成空白页',
+                    '都渲染同一个 Menu.vue 组件，只是 route.params.tableNo 的值不同'
+                ],
+                answer: 3,
+                explain: '动态路由的意义就是「同一个组件，不同参数」：路径结构一样就共用 Menu.vue，组件里再用 route.params.tableNo 区分桌号，不用为每张桌复制一个组件。'
+            },
+            {
+                id: 'A4', topic: 'A',
+                stem: '路由只配置了 { path: "/menu/:tableNo", component: Menu }，用户直接访问 /menu（没带桌号）会发生什么？',
+                options: [
+                    'tableNo 自动变成 1，正常进入 1 号桌菜单',
+                    '自动跳转到 /menu/0',
+                    '匹配不上这条路由，页面没有对应组件可渲染（控制台通常会提示 No match found）',
+                    '会进入首页 /'
+                ],
+                answer: 2,
+                explain: '动态路由要求 :tableNo 这一段必须存在，/menu 少了这一段就匹配不上；如果希望 /menu 也能进，需要另外定义一条 /menu 的路由，或在跳转时始终带上桌号。'
+            },
+            {
+                id: 'A5', topic: 'A',
+                stem: '给菜单路由起名 { name: "menu", path: "/menu/:tableNo", component: Menu }，跳转时用 router.push({ name: "menu", params: { tableNo: 8 } }) 相比手拼字符串有什么好处？',
+                options: [
+                    '不用手拼 "/menu/" + tableNo，参数由路由器按 path 模板生成，后期改路径也不影响跳转代码',
+                    '用了 name 之后就不需要传 tableNo 了',
+                    '用 name 跳转可以跳过路由守卫',
+                    'name 只是为了好看，没有任何实际作用'
+                ],
+                answer: 0,
+                explain: '命名路由跳转时由路由器按 path 模板拼出地址，路径改了只要 name 不变，调用处不用改；params 仍然要传，否则会缺参数；守卫照常执行。'
+            },
+
+            /* ---------- B 读取与跳转动态参数 ---------- */
+            {
+                id: 'B1', topic: 'B',
+                stem: '在 Menu.vue 的 <script setup> 里想拿到当前桌号，正确写法是？',
+                options: [
+                    'const router = useRouter(); router.params.tableNo',
+                    'const route = useRoute(); route.tableNo',
+                    'const route = useRoute(); route.params.tableNo',
+                    '直接写 params.tableNo，不需要引入任何东西'
+                ],
+                answer: 2,
+                explain: 'useRoute() 返回当前路由信息对象，动态参数在 route.params 里，按定义时的名字取 route.params.tableNo；useRouter() 是路由器实例，没有 params 属性。'
+            },
+            {
+                id: 'B2', topic: 'B',
+                stem: '下面关于 useRoute() 和 useRouter() 的说法，正确的是？',
+                options: [
+                    '两者完全一样，随便用哪个都行',
+                    'useRoute() 拿到当前路由信息（params、query 等），useRouter() 拿到路由器实例，用来 push/replace 跳转',
+                    'useRoute() 用来跳转，useRouter() 用来读参数',
+                    '只能在 main.js 里用，组件里不能用'
+                ],
+                answer: 1,
+                explain: '口诀：Route 读信息，Router 做跳转。读桌号用 route.params.tableNo，点击按钮跳转用 router.push(...)；两个都是组合式 API，在 setup 里用。'
+            },
+            {
+                id: 'B3', topic: 'B',
+                stem: '首页每个桌号旁边有「开始点餐」按钮，点击后要跳到对应桌号的菜单页，下面哪种写法正确？',
+                options: [
+                    'const router = useRouter(); router.push({ name: "menu", params: { tableNo: 8 } })（或 router.push("/menu/8")）',
+                    'const route = useRoute(); route.push("/menu/8")',
+                    'window.location.href = "/menu/8"（推荐的标准做法）',
+                    'router.params.tableNo = 8'
+                ],
+                answer: 0,
+                explain: '编程式跳转用 useRouter() 拿路由器再 push；useRoute() 只有路由信息没有 push 方法；window.location 会整页刷新，相当于重新打开页面，不是 SPA 路由跳转；params 也不能直接赋值。'
+            },
+            {
+                id: 'B4', topic: 'B',
+                stem: '同学写 router.push({ path: "/menu/8", params: { tableNo: 8 } })，结果菜单页读到的 route.params.tableNo 是空的，为什么？',
+                options: [
+                    'params 里不能用数字，必须用字符串',
+                    '必须把 path 改成 url 属性',
+                    'Vue Router 不支持动态路由',
+                    '用 path 跳转时 params 会被忽略，要么把参数写在 path 里，要么改用 name + params'
+                ],
+                answer: 3,
+                explain: 'Vue Router 4 的规则：跳转对象写了 path 时，params 会被忽略。要么写 { name: "menu", params: { tableNo: 8 } }，要么直接 router.push("/menu/8")。'
+            },
+            {
+                id: 'B5', topic: 'B',
+                stem: '桌号是菜单页路径的一部分（/menu/8），菜品分类只是可选筛选条件（?category=主食）。下面说法正确的是？',
+                options: [
+                    '桌号和分类都应该用 query',
+                    '桌号和分类都应该用 params',
+                    '桌号用 params 放在路径里，分类用 query 放在 ? 后面',
+                    'params 只能传数字，query 只能传字符串，所以桌号不能放路径'
+                ],
+                answer: 2,
+                explain: 'params 是资源路径的一部分，用来定位「哪张桌的菜单」，刷新后仍在路径里；query 是可选的键值对筛选条件，写成 ?category=主食。分类可变可省略，放路径里不合适。'
+            }
+        ]
+    },
+    'p6-3': {
+        title: '用 query 参数切换菜品分类',
+        topics: {
+            A: 'query 参数读写',
+            B: 'query 驱动页面状态'
+        },
+        questions: [
+            /* ---------- A query 参数读写 ---------- */
+            {
+                id: 'A1', topic: 'A',
+                stem: '在菜单页点击「主食」分类按钮，希望地址变成 /menu?category=主食，下面哪种写法正确？',
+                options: [
+                    'router.push({ path: "/menu", query: { category: "主食" } })',
+                    'router.push({ path: "/menu", params: { category: "主食" } })',
+                    'route.query.category = "主食"',
+                    'router.push("/menu/" + "主食")'
+                ],
+                answer: 0,
+                explain: 'query 写在 router.push 的 query 对象里，路由器会自动拼成 ?category=主食；params 是路径参数，会被拼成 /menu/主食；route.query 是当前路由信息，不能直接赋值改地址。'
+            },
+            {
+                id: 'A2', topic: 'A',
+                stem: '地址是 /menu?category=主食，在 Menu.vue 的 setup 里读取当前分类，正确写法是？',
+                options: [
+                    'const router = useRouter(); router.query.category',
+                    'const route = useRoute(); route.query.category',
+                    'const route = useRoute(); route.params.category',
+                    'location.category'
+                ],
+                answer: 1,
+                explain: 'query 参数从 route.query 里取；useRouter() 是路由器实例，没有 query；params 对应路径里的 :参数，不是 ? 后面的键值对；location 是浏览器对象，跟 Vue Router 无关。'
+            },
+            {
+                id: 'A3', topic: 'A',
+                stem: '用户直接访问 /menu（地址里没有 ?category=...），此时 route.query.category 的值是什么？',
+                options: [
+                    '空字符串 ""',
+                    '数字 0',
+                    'undefined，可以在代码里用 || "全部" 兜底默认分类',
+                    '会直接报错，页面打不开'
+                ],
+                answer: 2,
+                explain: '没有这个 query 参数时 route.query.category 就是 undefined，不报错；直接拿它去比较会筛不出东西，通常会写成 route.query.category || "全部" 给个默认分类。注意不是空字符串。'
+            },
+            {
+                id: 'A4', topic: 'A',
+                stem: '下面哪种 URL 形态对应 query 参数 { category: "主食" }？',
+                options: [
+                    '/menu?category=主食',
+                    '/menu/主食',
+                    '/menu#主食',
+                    '/menu&category=主食'
+                ],
+                answer: 0,
+                explain: 'query 参数固定出现在 ? 后面，多个参数用 & 连接，如 /menu?category=主食&tableNo=8；/menu/主食 是路径参数（params）的样子；# 是 hash 不是 query。'
+            },
+            {
+                id: 'A5', topic: 'A',
+                stem: '同学写 router.push({ path: "/menu", params: { category: "主食" } })，地址栏没有出现 category，菜单也没有按分类筛选。原因是？',
+                options: [
+                    '分类名「主食」不能用中文，必须改成拼音',
+                    'query 和 params 不能同时出现在同一个对象里',
+                    'router.push 只能传字符串，不能传对象',
+                    '分类放在了 params 里，而 path 是固定路径 /menu，params 不会拼到 URL 上；应该放到 query 里'
+                ],
+                answer: 3,
+                explain: 'path 里没有 :category 占位时，传 params 会被忽略，地址栏看不到也读不到。分类这种 ? 后面的键值对要用 query: { category: "主食" }，才能出现在 URL 里。'
+            },
+
+            /* ---------- B query 驱动页面状态 ---------- */
+            {
+                id: 'B1', topic: 'B',
+                stem: '菜单页切换分类后刷新浏览器，刷新前后分类要保持一致。下面哪种做法能做到？',
+                options: [
+                    '把分类存在组件里的 ref 里，刷新后 ref 会保留',
+                    '把分类存在 setup 里的普通局部变量里',
+                    '把分类存进 URL 的 query（?category=...），页面用 route.query.category 来决定当前分类，刷新时从 URL 恢复',
+                    '每次刷新都弹窗让用户重新选一次'
+                ],
+                answer: 2,
+                explain: '组件里的 ref/局部变量刷新后就重置了；URL 里的 query 会保留，刷新时 route.query.category 还在，页面据此还原选中的分类。这也是用 query 管理筛选状态的核心好处。'
+            },
+            {
+                id: 'B2', topic: 'B',
+                stem: '点击分类按钮后，希望地址栏和页面同时更新，下面做法正确的是？',
+                options: [
+                    '只改当前组件的 currentCategory ref，不动地址栏',
+                    '调用 router.push({ query: { ...route.query, category: "主食" } })，让 URL 更新后页面再根据 route.query.category 重新筛选',
+                    '直接写 route.query.category = "主食"',
+                    '调用 router.push("/menu/主食")'
+                ],
+                answer: 1,
+                explain: '状态由 query 驱动时，切换分类就是改 URL：router.push 更新 query，route.query.category 变了，依赖它的 computed 自动重算。只改 ref 会和地址栏脱节（刷新、后退、分享都对不上）；route.query 直接赋值不生效。'
+            },
+            {
+                id: 'B3', topic: 'B',
+                stem: '页面里写了 const current = computed(() => route.query.category || "全部"); const list = computed(() => dishes.value.filter(d => current.value === "全部" || d.category === current.value))。点击分类按钮更新 query 后，列表会怎样？',
+                options: [
+                    '自动重新筛选并更新：route.query 是响应式的，current 和 list 会跟着重算',
+                    '不会更新，必须手动再调一次筛选函数',
+                    '只有刷新页面才会更新',
+                    '会报错，因为 computed 里不能访问 route'
+                ],
+                answer: 0,
+                explain: 'route 是响应式对象，computed 里读到的 route.query.category 会被追踪：query 变了，current 重新算，依赖 current 的 list 也跟着重算，模板自动更新，不用手动调函数或刷新。'
+            },
+            {
+                id: 'B4', topic: 'B',
+                stem: '同学在 onMounted 里写 current.value = route.query.category || "全部"，之后点击分类只改了 URL 的 query，页面上的选中分类和列表却不变，为什么？',
+                options: [
+                    'onMounted 里的代码不能给 ref 赋值',
+                    'query 改了之后浏览器不会通知任何代码',
+                    'current 不是 ref，不能重新赋值',
+                    'current 只是 onMounted 当时读到的快照，之后 query 变化不会再自动同步；应直接用 computed 读 route.query，或用 watch 监听 route.query.category 再更新 current'
+                ],
+                answer: 3,
+                explain: 'onMounted 只在挂载时执行一次，把 query 值复制进 ref 后就和 URL 断了联系。要么直接用 computed 派生（推荐），要么用 watch(() => route.query.category, v => current.value = v || "全部") 跟随变化。'
+            },
+            {
+                id: 'B5', topic: 'B',
+                stem: '把分类状态放进 URL query，相比只放在组件内 ref 里，下面哪项是额外的好处？',
+                options: [
+                    '可以少写一个变量，代码更短',
+                    '链接可以直接分享给同学，打开就是同一个分类；浏览器前进后退也能正确切回之前的分类',
+                    '接口请求会自动变得更快',
+                    '刷新页面会自动清空分类，避免看错'
+                ],
+                answer: 1,
+                explain: 'query 在地址栏里：复制链接发给同学能看到同一分类，刷新不丢，前进/后退也会按历史 URL 恢复状态。用组件内 ref，这些场景都会丢状态；它不会让接口变快，也不会帮你清空。'
+            }
+        ]
+    },
+    'p6-4': {
+        title: '用路由守卫拦截未扫码访问',
+        topics: {
+            A: '全局前置守卫 beforeEach',
+            B: '扫码状态与访问控制'
+        },
+        questions: [
+            /* ---------- A 全局前置守卫 beforeEach ---------- */
+            {
+                id: 'A1', topic: 'A',
+                stem: '要在进入菜单页之前判断用户是否已扫码，下面注册全局前置守卫的写法正确的是？',
+                options: [
+                    'router.beforeEach = (to, from, next) => { ... }',
+                    'router.beforeEach((to, from, next) => { ... })',
+                    'router.onBeforeEnter((to, from) => { ... })',
+                    'router.afterEach((to, from, next) => { ... })'
+                ],
+                answer: 1,
+                explain: '全局前置守卫通过 router.beforeEach(回调) 注册，回调接收 to（目标路由）、from（来源路由）、next（放行/重定向函数）；afterEach 是导航完成后执行的「后置」钩子，不适合拦截。'
+            },
+            {
+                id: 'A2', topic: 'A',
+                stem: '守卫回调里调用 next() 表示什么？',
+                options: [
+                    '放行，让导航继续进入 to 对应的页面',
+                    '拦截并取消当前导航',
+                    '跳转到登录页',
+                    '刷新整个页面'
+                ],
+                answer: 0,
+                explain: 'next() 不带参数是「放行」；next("/scan") 是重定向到别的地址；next(false) 是取消导航。守卫里必须作出决定，既不 next() 也不重定向，导航会卡住。'
+            },
+            {
+                id: 'A3', topic: 'A',
+                stem: 'router.beforeEach((to, from, next) => ...) 里的 to 和 from 分别代表？',
+                options: [
+                    'to 是路由表，from 是组件名',
+                    'to 是当前地址的 query，from 是 params',
+                    'to 是从哪个页面来，from 是要去哪个页面',
+                    'to 是即将进入的目标路由信息，from 是即将离开的来源路由信息'
+                ],
+                answer: 3,
+                explain: 'to 是「要去哪」，from 是「从哪来」，都是路由信息对象，可以读 to.path、to.fullPath、to.meta 等；不要把方向记反。'
+            },
+            {
+                id: 'A4', topic: 'A',
+                stem: '只有菜单页需要先扫码，扫码页 /scan 和首页 / 不需要。下面哪种做法最清晰？',
+                options: [
+                    '在守卫里写死 if (to.path === "/menu") ...，其他页面以后要加校验只能继续加 if',
+                    '给需要扫码的路由配置 meta: { requiresScan: true }，守卫里统一判断 if (to.meta.requiresScan) ...',
+                    '把需要扫码的页面从 routes 里删掉',
+                    '在每个组件里各写一遍是否扫码的判断'
+                ],
+                answer: 1,
+                explain: '用 meta 元信息给路由打标记（如 requiresScan: true），守卫里统一读 to.meta 判断，新增需要拦截的页面只要加标记，不用改守卫逻辑；比写死路径更清晰好维护。'
+            },
+            {
+                id: 'A5', topic: 'A',
+                stem: '用户未扫码访问 /menu，守卫里想把他重定向到扫码页 /scan，正确写法是？',
+                options: [
+                    'next() 之后紧接着再写一次 next("/scan")',
+                    '在守卫里直接 location.href = "/scan"（最推荐）',
+                    'if (需要拦截) { next("/scan"); return }，放行分支再 next()',
+                    'return "/scan"，不用调用 next'
+                ],
+                answer: 2,
+                explain: '重定向写 next("/scan")，并 return 结束，避免继续执行下面的 next() 被调用两次（多次调用 next 会导致导航异常）。守卫里一般不用 location.href 整页跳转，也不靠 return 字符串来重定向。'
+            },
+
+            /* ---------- B 扫码状态与访问控制 ---------- */
+            {
+                id: 'B1', topic: 'B',
+                stem: '用户扫码后进入菜单页，刷新浏览器不能又被打回扫码页。扫码状态最合适存在哪里？',
+                options: [
+                    '组件里的 ref 变量，刷新会自动保留',
+                    'setup 函数里的普通变量',
+                    'console 里打印一下就行',
+                    'localStorage（如 localStorage.setItem("hasScanned", "1")），刷新后还能读到'
+                ],
+                answer: 3,
+                explain: 'ref/普通变量刷新就清零，也活不过整页刷新；扫码状态要跨刷新保留，用 localStorage.setItem 存，守卫里用 localStorage.getItem 读。'
+            },
+            {
+                id: 'B2', topic: 'B',
+                stem: '下面哪段守卫逻辑能正确实现「需要扫码的路由，未扫码就跳 /scan，已扫码放行」？',
+                options: [
+                    'router.beforeEach((to, from, next) => { if (to.meta.requiresScan && !localStorage.getItem("hasScanned")) { next("/scan"); return } next() })',
+                    'if (to.meta.requiresScan || !localStorage.getItem("hasScanned")) next("/scan"); next()',
+                    'router.beforeEach((to, from, next) => { if (to.meta.requiresScan && localStorage.getItem("hasScanned")) next("/scan"); else next() })',
+                    'router.beforeEach((to, from, next) => { localStorage.getItem("hasScanned") ? next() : next("/scan") })（完全不判断 to.meta）'
+                ],
+                answer: 0,
+                explain: '条件要同时满足「这个路由需要扫码」且「本地还没有扫码记录」才拦截到 /scan，其余情况 next() 放行；用 || 会把不需要扫码的首页也拦掉，条件写反会把已扫码用户拦掉，不判断 to.meta 则所有页面都要扫码。'
+            },
+            {
+                id: 'B3', topic: 'B',
+                stem: '未扫码用户访问 /menu 时被重定向到 /scan，扫码成功后希望回到他原本想去的 /menu（以后可能有其他受保护页面）。下面哪种思路更通用？',
+                options: [
+                    '扫码页固定写死 router.push("/menu")，无法适配其他页面',
+                    '扫码成功后让用户自己手动重新输入地址',
+                    '拦截时带上来源地址：next({ path: "/scan", query: { redirect: to.fullPath } })，扫码成功后跳回 route.query.redirect（没有就跳默认页）',
+                    '把目标地址存进 console.log，让用户看着敲'
+                ],
+                answer: 2,
+                explain: '通用做法是把原目标写在 query 里带到扫码页（如 /scan?redirect=/menu），扫码成功后读 route.query.redirect 再 router.replace 回去；没有 redirect 时给个默认首页，避免跳到空地址。'
+            },
+            {
+                id: 'B4', topic: 'B',
+                stem: '守卫里写的是 if (to.meta.requiresScan && !localStorage.getItem("hasScanned")) { console.log("请先扫码") }，忘记调用 next("/scan") 也没调用 next()。用户点菜单会发生什么？',
+                options: [
+                    '自动放行进入菜单页',
+                    '导航卡住：既没有跳到扫码页，也没进入菜单页，页面像没反应一样',
+                    '自动跳回首页',
+                    '浏览器会弹出确认框询问是否扫码'
+                ],
+                answer: 1,
+                explain: '守卫回调必须明确调用 next()（放行）或 next(地址)（重定向）/next(false)（取消）。既不调用 next 又没有完成任何分支，导航会一直处于等待状态，表现为点了没反应。'
+            },
+            {
+                id: 'B5', topic: 'B',
+                stem: '同学给所有路由都配置了 meta: { requiresScan: true }，守卫里未扫码就 next("/scan")。未扫码用户打开 /scan 会出现什么情况？',
+                options: [
+                    '正常显示扫码页',
+                    '自动放行，因为 /scan 是扫码页',
+                    '页面白屏但不报警告',
+                    '进入 /scan 又被守卫拦回 /scan，形成无限重定向循环，浏览器报错'
+                ],
+                answer: 3,
+                explain: '如果 /scan 自己也要求扫码，未扫码用户永远进不去，守卫会不停把它重定向回 /scan，形成循环。扫码页、登录页这类「入口页」不能要求已扫码，应单独排除（不设 requiresScan，或在守卫里白名单放行）。'
+            }
+        ]
+    },
+
+    /* ==================== 项目七 axios 接口请求 · 点餐菜单与订单接口对接 ==================== */
+    'p7-1': {
+        title: '用 axios 拉取菜单并渲染',
+        topics: {
+            A: 'axios 基本请求',
+            B: '挂载后请求并渲染列表'
+        },
+        questions: [
+            /* ---------- A axios 基本请求 ---------- */
+            {
+                id: 'A1', topic: 'A',
+                stem: '用 axios 请求菜单接口 const res = await axios.get("/api/menu")，菜品数组应该从哪里取？',
+                options: [
+                    'res 本身就是菜品数组',
+                    'res.data 里（axios 把接口返回的内容放在响应对象的 data 属性里）',
+                    'res.body 里',
+                    'res.json() 里'
+                ],
+                answer: 1,
+                explain: 'axios.get 返回的是响应对象，包含 status、headers、data 等字段，后端返回的数据在 res.data。常见错误是直接把 res 当数组去 v-for，结果渲染不出来；res.json() 是 fetch 的写法。'
+            },
+            {
+                id: 'A2', topic: 'A',
+                stem: 'axios.get("/api/menu") 返回的是什么？',
+                options: [
+                    '菜品数组本身（同步返回）',
+                    '一个字符串',
+                    'undefined，必须用回调函数',
+                    'Promise 对象，要用 await 或 .then 才能拿到响应结果'
+                ],
+                answer: 3,
+                explain: 'axios 请求是异步的，axios.get 返回 Promise；写 await axios.get(...) 才能拿到响应对象，忘了 await 会把 Promise 当数据，拿到的是 "[object Promise]"。'
+            },
+            {
+                id: 'A3', topic: 'A',
+                stem: '在 async 函数里用 await axios.get 请求菜单，接口出错时希望不中断页面并给出提示，正确做法是？',
+                options: [
+                    '用 try { ... } catch (err) { ... } 包住请求，在 catch 里设置错误提示或提示用户',
+                    '不用管，接口永远不会出错',
+                    '把 await 删掉，出错就不会抛异常',
+                    '在 axios.get 后面加分号就能捕获错误'
+                ],
+                answer: 0,
+                explain: 'await 一个失败的 Promise 会抛异常，不捕获会中断后续代码；用 try/catch 包住，在 catch 里处理错误（给用户提示、记录日志）。删掉 await 只会让错误更隐蔽。'
+            },
+            {
+                id: 'A4', topic: 'A',
+                stem: '下面哪段 .then 写法和 const res = await axios.get("/api/menu"); const list = res.data 的效果等价？',
+                options: [
+                    'axios.get("/api/menu").then(res => { const list = res })',
+                    'axios.get("/api/menu").then(list => { list.data })',
+                    'axios.get("/api/menu").then(res => { const list = res.data }).catch(err => { ... })',
+                    'axios.get("/api/menu").then().data'
+                ],
+                answer: 2,
+                explain: '.then 的回调参数就是响应对象，要取 res.data；.then 里访问错属性或不 return 都拿不到数据。加 .catch 能处理失败，等价于 async/await 里的 try/catch。'
+            },
+            {
+                id: 'A5', topic: 'A',
+                stem: '菜单接口返回了 500 状态码，await axios.get("/api/menu") 之后会怎样？',
+                options: [
+                    '正常返回，res.data 里是错误页面，不用处理',
+                    'axios 会把 500 当成空数组返回',
+                    '浏览器会自动刷新页面',
+                    'axios 默认把非 2xx 当失败，会抛出错误进入 catch'
+                ],
+                answer: 3,
+                explain: 'axios 默认状态码不在 2xx 就 reject，500/404 会进 catch；只有 2xx 才会走成功分支。所以成功分支里不用担心拿到 500 的内容，但失败分支必须处理。'
+            },
+
+            /* ---------- B 挂载后请求并渲染列表 ---------- */
+            {
+                id: 'B1', topic: 'B',
+                stem: '进入菜单页后要自动请求菜单数据，最合适的写法是？',
+                options: [
+                    '在 setup 里用 onMounted(async () => { ... 发请求 ... })',
+                    '在 <style> 里发请求',
+                    '在 vite.config.js 里发请求',
+                    '在模板的插值 {{ axios.get("/api/menu") }} 里发请求'
+                ],
+                answer: 0,
+                explain: 'onMounted 是组件挂载完成时执行的生命周期钩子，适合做初始化数据请求；模板插值和样式里不能写请求逻辑，配置文件也不是干这个的。'
+            },
+            {
+                id: 'B2', topic: 'B',
+                stem: '要把请求到的菜品数组存起来给模板渲染，下面哪种写法符合 Vue 3 组合式 API 的常规做法？',
+                options: [
+                    'let menu = []，然后在 onMounted 里 menu = res.data',
+                    'const menu = ref([])，请求成功后 menu.value = res.data，模板里 v-for 直接用 menu',
+                    'const menu = window.menu = res.data',
+                    'const menu = reactive("")，赋值为数组'
+                ],
+                answer: 1,
+                explain: '列表数据用 ref([]) 初始化为空数组，setup 里用 menu.value 赋值，模板里 ref 会自动解包直接用 menu；普通 let 变量改了不会触发页面更新，reactive 传字符串也不是数组。'
+            },
+            {
+                id: 'B3', topic: 'B',
+                stem: 'menu 是菜品数组，每道菜有 id、name、price，在模板里渲染菜品列表的正确写法是？',
+                options: [
+                    '<li v-for="menu">{{ menu.name }}</li>',
+                    '<li v-for="menu in menus" :key="menu.id">{{ menu.name }}</li>',
+                    '<li v-for="dish in menu" :key="dish.id">{{ dish.name }} ￥{{ dish.price }}</li>',
+                    '<li v-for="dish in menu" src="dish">{{ name }}</li>'
+                ],
+                answer: 2,
+                explain: 'v-for 格式是「循环变量 in 数组」，循环变量 dish 代表当前菜，取 dish.name、dish.price；数组变量名要写对为 menu；:key 用唯一 id 最合适。'
+            },
+            {
+                id: 'B4', topic: 'B',
+                stem: '菜单请求比较慢，为了在加载时显示「加载中…」，应该怎么处理 loading 状态？',
+                options: [
+                    '请求前 loading.value = false，请求后 loading.value = true',
+                    '不需要 loading，用户会自己等',
+                    '把 loading 写在 style 里，用 CSS 控制请求',
+                    '请求前把 loading.value 设为 true，请求结束后（finally 里）设为 false，模板用 v-if="loading" 显示加载提示'
+                ],
+                answer: 3,
+                explain: 'loading 状态是「发出请求 → 加载中 → 请求结束（无论成功失败）→ 结束加载」。用 try/finally 保证失败时也能把 loading 关掉，否则接口报错后页面会一直卡在加载中。'
+            },
+            {
+                id: 'B5', topic: 'B',
+                stem: '菜单接口请求失败进入 catch 后，页面最好怎么处理？',
+                options: [
+                    '什么都不做，让页面保持空白',
+                    '设置 errorMsg 提示用户「菜单加载失败，请稍后重试」，同时让菜单列表保持为空数组，不要显示一堆报错',
+                    '把整个页面用 throw 抛出去，让浏览器白屏',
+                    '自动跳到首页并清空用户登录状态'
+                ],
+                answer: 1,
+                explain: '请求失败是常见情况，要给用户清晰提示（模板用 v-if 显示 errorMsg），并保证 menu 仍是数组，v-for 不会因为数据是 undefined 而报错；不要白屏、不要误清登录态。'
+            }
+        ]
+    },
+    'p7-2': {
+        title: '用 axios 拦截器统一请求与错误提示',
+        topics: {
+            A: 'axios.create 实例与请求拦截器',
+            B: '响应拦截器与统一错误处理'
+        },
+        questions: [
+            /* ---------- A axios.create 实例与请求拦截器 ---------- */
+            {
+                id: 'A1', topic: 'A',
+                stem: '项目里很多接口都要用同一个 baseURL 和超时时间，最合适的做法是？',
+                options: [
+                    '用 axios.create({ baseURL: "/api", timeout: 5000 }) 创建实例，后面都用这个实例发请求',
+                    '每次请求都把完整地址和超时时间写一遍',
+                    '直接改 axios.get 的默认超时长度',
+                    '把 baseURL 写进每个 .vue 的 CSS 里'
+                ],
+                answer: 0,
+                explain: 'axios.create 创建一个带公共配置的实例，baseURL、timeout、拦截器都挂在这个实例上，各接口调用更统一；每次手写容易漏、改地址要改很多处。'
+            },
+            {
+                id: 'A2', topic: 'A',
+                stem: '创建了 const request = axios.create({ baseURL: "/api" })，之后调用 request.get("/menu")，实际请求的地址是？',
+                options: [
+                    '/menu',
+                    '/api/menu',
+                    '/api/api/menu',
+                    'http://localhost/menu'
+                ],
+                answer: 1,
+                explain: 'baseURL 会自动拼在相对路径前面，/api + /menu 得到 /api/menu；传了完整 http 地址则不会被拼接。'
+            },
+            {
+                id: 'A3', topic: 'A',
+                stem: 'axios.create 里配置 timeout: 5000 是什么作用？',
+                options: [
+                    '限制每 5 秒才能发一次请求',
+                    '5 秒后自动重试一次请求',
+                    '请求超过 5000 毫秒还没返回就当失败处理，进入错误回调，避免页面一直等',
+                    '把响应时间控制在 5 秒内返回数据'
+                ],
+                answer: 2,
+                explain: 'timeout 是请求超时时间（毫秒）：等服务端响应超过 5 秒就中止并 reject，进入 catch / 错误拦截器；它不是重试，也不是限制发送频率。'
+            },
+            {
+                id: 'A4', topic: 'A',
+                stem: '要在每个请求头里自动带上登录 token，请求拦截器应该怎么写？',
+                options: [
+                    'request.interceptors.request.use(config => { config.headers.Authorization = "Bearer " + token })（不 return）',
+                    'request.interceptors.request.use(config => { config.token = token; return token })',
+                    '在响应拦截器里加 token 就行',
+                    'request.interceptors.request.use(config => { config.headers.Authorization = "Bearer " + token; return config })'
+                ],
+                answer: 3,
+                explain: '请求拦截器接收 config，改完请求头后必须 return config，axios 会用返回的 config 发请求；不 return 或 return 错的东西，请求配置会丢失导致报错。改请求头要在请求拦截器里做，响应拦截器是拿到响应之后才执行的。'
+            },
+            {
+                id: 'A5', topic: 'A',
+                stem: '请求拦截器里写了 config.headers.Authorization = token，但最后忘了 return config，会怎样？',
+                options: [
+                    '完全没影响，axios 会自己找到 config',
+                    '后续拿不到 config，请求配置变成 undefined，请求发不出去或报错',
+                    '只是少了一个请求头，请求仍能正常发出',
+                    '会自动变成响应拦截器，不影响请求'
+                ],
+                answer: 1,
+                explain: '请求拦截器是链式的：返回的 config 会交给下一个拦截器/真正发送请求。不 return config 就等于把配置丢了，axios 拿到 undefined 会报错；这是拦截器最常见的坑，不是「只少个请求头」那么轻。'
+            },
+
+            /* ---------- B 响应拦截器与统一错误处理 ---------- */
+            {
+                id: 'B1', topic: 'B',
+                stem: '响应拦截器里写 request.interceptors.response.use(res => res.data, err => { ... })，之后业务里 const data = await request.get("/menu") 拿到的 data 是？',
+                options: [
+                    '接口返回的数据本身（已经帮你剥掉了 response 外壳，不是 res.data.data）',
+                    '完整的响应对象',
+                    'undefined，因为拦截器不能改返回值',
+                    'Promise 对象'
+                ],
+                answer: 0,
+                explain: '响应拦截器成功回调的返回值就是业务代码 await 到的结果。返回 res.data 后，业务里直接拿到数据，不用再写 res.data.data；如果不 return，业务拿到的就是 undefined。'
+            },
+            {
+                id: 'B2', topic: 'B',
+                stem: '错误拦截器里想按状态给提示：const status = error.response.status，接口超时的时候会发生什么？',
+                options: [
+                    'status 会变成 "timeout" 字符串',
+                    'status 会是 408',
+                    '没有影响，超时也会返回 500',
+                    '超时时 error.response 是 undefined，直接取 .status 会再抛一个错误；要先判断 error.response 是否存在，再区分超时/网络错误'
+                ],
+                answer: 3,
+                explain: '只有服务端返回了响应才有 error.response；超时、断网时没有响应，error.response 是 undefined，直接取 .status 会让错误处理本身报错。应先用 if (!error.response) 处理超时/网络错误，再根据 status 判断 401、404、500。'
+            },
+            {
+                id: 'B3', topic: 'B',
+                stem: '错误拦截器里统一提示后，为什么还要 return Promise.reject(error)？',
+                options: [
+                    '不需要，提示完就够了，调用方不用知道出错',
+                    '把错误继续抛出去，调用方的 catch 才能感知失败、恢复 loading 状态并停止后续逻辑；只提示不 reject，调用方会以为请求成功了',
+                    '为了让错误信息打印到控制台',
+                    '为了让请求自动重试一次'
+                ],
+                answer: 1,
+                explain: '响应拦截器的错误回调相当于「拦住错误」：如果不 reject，Promise 会当作成功继续往下走，业务代码就会拿 undefined 当数据、也不进 catch。处理完提示后必须 return Promise.reject(error) 让调用方也能感知。'
+            },
+            {
+                id: 'B4', topic: 'B',
+                stem: '下面哪种错误统一处理方式最合理？',
+                options: [
+                    '401 提示登录已失效并清 token/跳登录页，404 提示接口不存在，超时提示网络超时，500 提示服务器开小差了，各页面不用重复写',
+                    '所有错误都只弹一句「请求失败」',
+                    '把错误全部吞掉不提示',
+                    '每个页面各自写一遍重复提示逻辑'
+                ],
+                answer: 0,
+                explain: '统一处理的价值是按类型给准确提示并做对应动作：401 清登录态跳登录、404 提示资源不存在、超时提示检查网络、500 提示服务异常；全用一句「失败」用户不知道怎么办，吞掉错误或每页重复写都不好。'
+            },
+            {
+                id: 'B5', topic: 'B',
+                stem: '响应拦截器的成功回调只写了 res => { console.log(res.data) }，没有 return，业务里 const list = await request.get("/menu") 得到什么？',
+                options: [
+                    '完整的响应对象',
+                    '接口返回的菜品数组',
+                    'undefined，后续 list.length、v-for 都会出错',
+                    '会自动返回 res.data'
+                ],
+                answer: 2,
+                explain: '拦截器回调不 return 就相当于返回 undefined，await 的结果也是 undefined；页面渲染时访问 list.length 或 v-for 就会报错或空白。成功回调记得 return res.data（或 return res）。'
+            }
+        ]
+    },
+    'p7-3': {
+        title: '用 axios 提交订单并轮询状态',
+        topics: {
+            A: '提交订单请求',
+            B: '轮询订单状态'
+        },
+        questions: [
+            /* ---------- A 提交订单请求 ---------- */
+            {
+                id: 'A1', topic: 'A',
+                stem: '提交订单接口 POST /api/orders 需要传桌号和菜品列表，下面 axios 写法正确的是？',
+                options: [
+                    'axios.post("/api/orders", { tableNo: 8, items: cart })',
+                    'axios.post("/api/orders", null, { tableNo: 8, items: cart })',
+                    'axios.post("/api/orders?tableNo=8", items)',
+                    'axios.get("/api/orders", { tableNo: 8, items: cart })'
+                ],
+                answer: 0,
+                explain: 'axios.post(url, data) 第二个参数才是请求体数据；第三参是配置对象（headers 等），把数据塞第三参会传到错误位置；提交订单应该用 POST，不是 GET。'
+            },
+            {
+                id: 'A2', topic: 'A',
+                stem: '购物车里有选好的菜品列表，提交订单时发给后端的请求体最合理的是？',
+                options: [
+                    '只传一个菜品名字符串',
+                    '把整个 DOM 页面 HTML 发给后端',
+                    '只传桌号，菜品让后端自己猜',
+                    '把桌号 tableNo 和选好的菜品信息（如菜品 id、数量）组装成对象 { tableNo, items: [...] } 作为第二个参数传给 axios.post'
+                ],
+                answer: 3,
+                explain: '后端需要知道哪张桌、点了哪些菜、各几份，所以要按接口约定组装成对象传过去；只传名字或不传菜品，后端没法生成订单。'
+            },
+            {
+                id: 'A3', topic: 'A',
+                stem: '用户连点「提交订单」按钮，可能会生成两笔重复订单。下面哪种做法能防重复提交？',
+                options: [
+                    '用 submitting ref：点击时先 if (submitting.value) return，再 submitting.value = true，请求结束后 finally 里恢复 false，并给按钮 :disabled="submitting"',
+                    '在按钮旁边写一句「请勿重复点击」文字就够了',
+                    '每次点击都直接再发一次请求，反正后端会处理',
+                    '把按钮文字改大一点，让用户不容易点到'
+                ],
+                answer: 0,
+                explain: '防重复提交要有状态锁：请求期间 submitting 为 true，重复点击直接 return，按钮也禁用；不管成功失败都要在 finally 里恢复 false，否则按钮会一直锁死。只写提示文字拦不住。'
+            },
+            {
+                id: 'A4', topic: 'A',
+                stem: '订单提交成功后，后端返回 { ok: true, orderId: "ORD20261228" }，页面接下来应该怎么做？',
+                options: [
+                    '再提交一次订单，看能不能拿到第二个订单号',
+                    '忽略 orderId，直接显示「下单成功」就结束',
+                    '从响应里取出 orderId（如 res.data.orderId，或拦截器剥壳后的 data.orderId），显示给用户并拿它去查询订单状态',
+                    '把 orderId 当成桌号使用'
+                ],
+                answer: 2,
+                explain: 'orderId 是后续查订单状态、取餐、退单的凭证；拿到后既展示给用户，也用来轮询状态。不能用它当桌号，也不要为了拿状态重复提交订单。'
+            },
+            {
+                id: 'A5', topic: 'A',
+                stem: '提交订单请求失败了（进入 catch / 错误拦截器），关于按钮状态和后续流程，正确做法是？',
+                options: [
+                    '保持 loading 状态不变，用户刷新页面才能再点',
+                    '恢复 submitting 为 false、按钮可点，提示失败原因，并且不要开始轮询订单状态',
+                    '照样开始轮询，说不定订单已经成功',
+                    '直接跳转到订单完成页假装成功'
+                ],
+                answer: 1,
+                explain: '提交失败就没有订单号，既不能轮询也不能假装成功；要把 loading/按钮状态恢复，让用户可以修改后重试，并把错误原因提示清楚。'
+            },
+
+            /* ---------- B 轮询订单状态 ---------- */
+            {
+                id: 'B1', topic: 'B',
+                stem: '提交订单拿到 orderId 后，每 2 秒查询一次订单状态。下面哪个停止轮询的条件最合理？',
+                options: [
+                    '查询 100 次后自动停止，中间状态不管',
+                    '永远不停，直到用户关闭浏览器',
+                    '第一次查到状态就停止，不管是什么状态',
+                    '查到终态（如「已出餐」「已完成」或「已取消/失败」）时 clearInterval 停止，并设置最大次数/超时兜底'
+                ],
+                answer: 3,
+                explain: '轮询要有明确的停止条件：业务终态（已出餐/已完成/失败取消）立刻停止；同时要有最大轮询次数或超时兜底，避免接口异常时无限请求下去。只看第一次状态或永远不停都不对。'
+            },
+            {
+                id: 'B2', topic: 'B',
+                stem: '用 const timer = setInterval(checkOrder, 2000) 开始轮询，要停止它，正确写法是？',
+                options: [
+                    'clearInterval(timer)',
+                    'clearInterval(checkOrder)',
+                    'timer.stop()',
+                    'clearTimeout(checkOrder)'
+                ],
+                answer: 0,
+                explain: 'setInterval 返回一个定时器 ID，必须用 clearInterval(同一个 ID) 才能清掉；传回调函数名清不掉，「停止」要用 clearInterval 不是 clearTimeout。'
+            },
+            {
+                id: 'B3', topic: 'B',
+                stem: '订单页在用 setInterval 轮询状态，用户点返回离开页面后，网络面板还看到请求一直发。最可能的原因和修复方式是？',
+                options: [
+                    '接口太快，属于正常现象，不用管',
+                    '路由器会自动清定时器，只是显示延迟',
+                    '组件卸载时没有清理定时器，应在 onUnmounted 里 clearInterval(timer)（或路由离开前清理）',
+                    '把轮询间隔改成 0 毫秒就不会再发了'
+                ],
+                answer: 2,
+                explain: 'setInterval 不会跟着组件销毁自动停止，组件卸载后回调还在跑，会不断发请求、操作已销毁的组件状态，造成泄漏。在 onUnmounted 里 clearInterval 清理；把间隔改小只会请求更频繁。'
+            },
+            {
+                id: 'B4', topic: 'B',
+                stem: '查询订单状态的接口有时候比较慢。下面关于 setInterval 和 setTimeout 递归轮询的说法，正确的是？',
+                options: [
+                    'setInterval 会等上一次请求完成再发下一次',
+                    'setInterval 固定间隔发请求，上一次没回来也会继续发，请求慢时可能堆积；用 setTimeout 在上一次查询完成后再安排下一次，可以避免堆积',
+                    'setTimeout 只能执行一次，不能用来做轮询',
+                    'setInterval 比 setTimeout 更省资源，任何场景都该用 setInterval'
+                ],
+                answer: 1,
+                explain: 'setInterval 按固定时间发，不考虑上一次是否完成，接口慢时会雪崩式堆积；setTimeout 递归写法是「查完 → 再等 2 秒 → 查下一次」，节奏更可控（同理，停止时用 clearTimeout 清掉保存的 ID）。'
+            },
+            {
+                id: 'B5', topic: 'B',
+                stem: '同学把 let timer = setInterval(checkOrder, 2000) 写在了一个普通函数 startPolling() 里面，结果在 onUnmounted 里没法 clearInterval(timer)。问题出在哪、怎么改？',
+                options: [
+                    'setInterval 不能写在函数里，只能写在 onMounted 顶层',
+                    'onUnmounted 里不能调用 clearInterval，只能用 clearTimeout',
+                    '需要在 onUnmounted 里重新调用一次 startPolling 才能停止',
+                    'timer 是函数内部局部变量，外面拿不到；应把 timer 声明在 setup 顶层（如 let timer = null），startPolling 里给它赋值，停止和 onUnmounted 就能拿到同一个 ID 清理'
+                ],
+                answer: 3,
+                explain: '清理定时器要用到 setInterval 返回的那个 ID，所以 timer 必须放在 setup 顶层或 ref 里，让启动函数、停止函数和 onUnmounted 共享；写成 startPolling 内部局部变量，外面根本拿不到，也就清不掉。'
+            }
+        ]
     }
 };

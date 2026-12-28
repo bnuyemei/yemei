@@ -5690,6 +5690,3772 @@ createApp({
     }
 ];
 
+/* ==================== p5-1：用 Node 搭建活动报名数据接口 ==================== */
+const P5_1_LEVELS = [
+    {
+        no: 1,
+        title: 'Node 模块导出活动数据',
+        kind: 'basic',
+        file: 'p5-1-1.html',
+        prop: 'Node 模块导出与 require',
+        holeTip: 'TODO_A：在 data/activities 里写 module.exports = { getActivities }; TODO_B：在 server.js 里把整个 \'TODO_B\'（连同引号）替换成 require(\'./data/activities\')',
+        codeTemplate: `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>第 1 关 · Node 模块导出活动数据</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 16px; line-height: 1.7; }
+    #app { max-width: 560px; margin: 0 auto; }
+    h1 { font-size: 17px; color: #2F6F65; text-align: center; margin-bottom: 10px; }
+    .task { font-size: 12.5px; background: #fff; border: 1px solid #DFEDE8; border-left: 4px solid #3E8F83; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; }
+    .panel { background: #fff; border: 1px solid #DFEDE8; border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; }
+    .panel h3 { font-size: 12.5px; color: #3E8F83; letter-spacing: 1px; margin-bottom: 8px; font-weight: 700; }
+    .term { background: #F7FCFA; border: 1px solid #DFEDE8; border-radius: 8px; padding: 10px 12px; font-family: Consolas, Monaco, monospace; font-size: 12px; color: #2F6F65; white-space: pre-wrap; word-break: break-all; line-height: 1.65; }
+    .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; }
+</style>
+</head>
+<body>
+<div id="app">
+    <h1>第 1 关 · Node 模块导出活动数据</h1>
+    <p class="task">任务说明：「拾光校园」活动报名平台要把活动数据拆成 Node 模块。请把 data/activities 里的 getActivities 通过 module.exports 导出，再在 server.js 里用 require 引入它。终端能成功启动并输出 3 条活动，就算通关。</p>
+
+    <div class="panel">
+        <h3>模拟 Node 终端</h3>
+        <pre class="term" id="term">{{ termText }}</pre>
+    </div>
+
+    <p class="tip">通关要点：Node 里一个文件就是一个模块。要给别人用的函数或数据，用 module.exports 导出；别的文件用 require('./data/activities') 引入后再调用。</p>
+</div>
+
+<script src="../vue.global.js"><\/script>
+<script>
+const { createApp, ref } = Vue;
+
+// ===== 模拟 data/activities.js =====
+const activityList = [
+    { id: 1001, name: '迎新志愿活动', date: '2026-09-05', place: '体育馆' },
+    { id: 1002, name: '校园读书分享会', date: '2026-09-12', place: '图书馆' },
+    { id: 1003, name: '环保公益跑', date: '2026-09-20', place: '操场' }
+];
+
+const getActivities = function () {
+    return activityList;
+};
+
+// ===== 模拟 Node 的模块环境 =====
+const module = { exports: {} };
+const exports = module.exports;
+const requireLog = [];
+const require = function (path) {
+    requireLog.push(String(path || ''));
+    if (String(path || '').indexOf('activities') !== -1) {
+        return { getActivities: getActivities };
+    }
+    return {};
+};
+
+// TODO_A 导出活动数据接口：在这里写 module.exports = { getActivities };
+// TODO_A_END
+
+// ② 把下面整个 'TODO_B'（连同两边的引号）替换成 require('./data/activities')
+const activities = 'TODO_B';
+
+function buildTerminal() {
+    const exp = module.exports || {};
+    let list = null;
+    if (typeof exp.getActivities === 'function') {
+        list = exp.getActivities();
+    } else if (exp.activities) {
+        list = exp.activities;
+    }
+    const exported = Array.isArray(list);
+    const loaded = requireLog.some(function (p) {
+        return p.indexOf('activities') !== -1;
+    });
+    const lines = ['$ node server.js'];
+    if (!exported) {
+        lines.push('[server] 启动失败：data/activities 还没有导出活动数据');
+        lines.push('[server] 在 data/activities.js 里写：module.exports = { getActivities };');
+    }
+    if (!loaded) {
+        lines.push('[server] 启动失败：server.js 还没有引入数据模块');
+        lines.push("[server] 在 server.js 里写：const activities = require('./data/activities');");
+    }
+    if (exported && loaded) {
+        lines.push('[server] 活动数据模块加载成功');
+        lines.push('[server] 已载入活动数：' + list.length);
+        lines.push('[server] 服务已启动：http://localhost:3000');
+        lines.push('');
+        lines.push('$ curl http://localhost:3000/api/activities');
+        lines.push('GET /api/activities -> 200 OK');
+        lines.push(JSON.stringify(list));
+    }
+    return lines.join('\\n');
+}
+
+createApp({
+    setup: function () {
+        const termText = buildTerminal();
+        return { termText };
+    }
+}).mount('#app');
+<\/script>
+</body>
+</html>`,
+        goal: '用 module.exports 导出活动数据接口，并在 server.js 里用 require 引入，让模拟终端能启动并输出 3 条活动',
+        points: [
+            'TODO_A：在 data/activities 模块里写 module.exports = { getActivities }; 把取活动的方法导出',
+            "TODO_B：在 server.js 里把整个 'TODO_B'（连同引号）替换成 require('./data/activities')，把数据模块引入进来",
+            '终端显示「已载入活动数：3」，说明导出和引入都成功了',
+            'GET /api/activities 输出的 JSON 里能看到「迎新志愿活动」等 3 个活动'
+        ],
+        hints: {
+            1: "Node 的模块默认是封闭的，文件里定义的东西别人看不到。想让别的文件拿到 getActivities，就要在 data/activities 模块里写 module.exports = { getActivities }；server.js 里再用 require('./data/activities') 把这个模块拿回来。两处都补上，终端才能启动。",
+            2: "TODO_A 处写：\nmodule.exports = { getActivities };\n\nTODO_B 处把整个 'TODO_B'（连同两边的引号）替换成：\nrequire('./data/activities')\n替换后这一行是 const activities = require('./data/activities');",
+            3: "完整写法：\n\n// TODO_A 处\nmodule.exports = { getActivities };\n\n// TODO_B 处\nconst activities = require('./data/activities');\n\n注意：require 的路径要写 './data/activities'，前面的点和斜杠不能少。"
+        },
+        check: async function (win, doc, tick) {
+            const checks = [];
+            const termEl = doc.querySelector('.term');
+            const term = termEl ? String(termEl.textContent || '') : '';
+            const okCount = term.indexOf('已载入活动数：3') !== -1;
+            checks.push({
+                name: '终端显示已载入活动数 3',
+                ok: okCount,
+                detail: okCount ? '活动数据模块导出并引入成功，共载入 3 条活动' : '终端没有显示「已载入活动数：3」：TODO_A 要写 module.exports = { getActivities };；第 2 处把整个 \'TODO_B\'（连同引号）替换成 require(\'./data/activities\')'
+            });
+
+            let list = null;
+            const termLines = term.split('\n');
+            for (let i = termLines.length - 1; i >= 0; i--) {
+                const line = termLines[i].trim();
+                if (line.charAt(0) === '[' && line.charAt(line.length - 1) === ']') {
+                    try { list = JSON.parse(line); } catch (e) { list = null; }
+                    break;
+                }
+            }
+            const names = Array.isArray(list) ? list.map(function (item) { return String(item && item.name); }) : [];
+            const okJson = Array.isArray(list) && list.length === 3 &&
+                names.indexOf('迎新志愿活动') !== -1 && names.indexOf('校园读书分享会') !== -1 && names.indexOf('环保公益跑') !== -1;
+            checks.push({
+                name: 'GET /api/activities 输出 3 条活动的 JSON',
+                ok: okJson,
+                detail: okJson ? '接口返回的 JSON 是 3 条活动，活动名齐全' : '终端没有输出 3 条活动的 JSON（现在解析到：' + (Array.isArray(list) ? list.length + ' 条' : '没有数组') + '）：检查数据模块是否用 module.exports 导出成功、server.js 是否 require 了数据模块'
+            });
+
+            const okFields = Array.isArray(list) && list.length > 0 && list.every(function (item) {
+                return item && item.id !== undefined && item.name !== undefined && item.date !== undefined;
+            });
+            checks.push({
+                name: '返回的每条活动都带 id、name、date 字段',
+                ok: okFields,
+                detail: okFields ? '活动字段完整' : '返回的活动数据不完整：getActivities 要把 data/activities 里的活动数组返回出去，不要在导出时丢掉字段'
+            });
+
+            return { checks: checks };
+        }
+    },
+    {
+        no: 2,
+        title: '用 fs 读取活动 JSON 并提供接口',
+        kind: 'basic',
+        file: 'p5-1-2.html',
+        prop: 'fs.readFileSync、JSON.parse 与响应头',
+        holeTip: "TODO_A：const raw = fs.readFileSync('./data/activities.json', 'utf8')；TODO_B：把占位替换成 JSON.parse(raw)；TODO_C：把 Content-Type 的值换成 application/json",
+        codeTemplate: `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>第 2 关 · 用 fs 读取活动 JSON 并提供接口</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 16px; line-height: 1.7; }
+    #app { max-width: 580px; margin: 0 auto; }
+    h1 { font-size: 17px; color: #2F6F65; text-align: center; margin-bottom: 10px; }
+    .task { font-size: 12.5px; background: #fff; border: 1px solid #DFEDE8; border-left: 4px solid #3E8F83; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; }
+    .panel { background: #fff; border: 1px solid #DFEDE8; border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; }
+    .panel h3 { font-size: 12.5px; color: #3E8F83; letter-spacing: 1px; margin-bottom: 8px; font-weight: 700; }
+    .term { background: #F7FCFA; border: 1px solid #DFEDE8; border-radius: 8px; padding: 10px 12px; font-family: Consolas, Monaco, monospace; font-size: 12px; color: #2F6F65; white-space: pre-wrap; word-break: break-all; line-height: 1.65; }
+    .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; }
+</style>
+</head>
+<body>
+<div id="app">
+    <h1>第 2 关 · 用 fs 读取活动 JSON 并提供接口</h1>
+    <p class="task">任务说明：活动数据现在放在 data/activities.json 文件里。请用 fs.readFileSync 读出来、用 JSON.parse 解析成数组，并在接口响应头里带上 Content-Type: application/json。终端会模拟启动服务并输出 GET /api/activities 的响应。</p>
+
+    <div class="panel">
+        <h3>模拟 Node 终端 · GET /api/activities</h3>
+        <pre class="term" id="term">{{ termText }}</pre>
+    </div>
+
+    <p class="tip">通关要点：fs.readFileSync(路径, 编码) 把文件读成字符串；JSON.parse 把字符串解析成数组；HTTP 返回 JSON 时，响应头要设置 Content-Type: application/json。</p>
+</div>
+
+<script src="../vue.global.js"><\/script>
+<script>
+const { createApp, ref } = Vue;
+
+// ===== 模拟 data/activities.json 文件内容 =====
+const activityJson = [
+    { id: 1001, name: '迎新志愿活动', date: '2026-09-05', place: '体育馆' },
+    { id: 1002, name: '校园读书分享会', date: '2026-09-12', place: '图书馆' },
+    { id: 1003, name: '环保公益跑', date: '2026-09-20', place: '操场' }
+];
+
+const fsLog = [];
+const fs = {
+    readFileSync: function (path, encoding) {
+        fsLog.push({ path: String(path || ''), encoding: String(encoding || '') });
+        if (String(path || '').indexOf('activities.json') !== -1) {
+            return JSON.stringify(activityJson);
+        }
+        return '[]';
+    }
+};
+
+createApp({
+    setup: function () {
+        const headers = {
+            // ③ 把下面这个响应头的值换成 application/json（保留引号）
+            'Content-Type': 'TODO_C'
+        };
+
+        const load = { raw: '', list: null, error: '' };
+        try {
+            // TODO_A 读取活动 JSON 文件：在这里写 const raw = fs.readFileSync('./data/activities.json', 'utf8');
+            // TODO_A_END
+            // ② 把下面引号里的占位连同两边的引号一起替换成 JSON.parse(raw)
+            const list = 'TODO_B';
+            load.raw = typeof raw !== 'undefined' ? raw : '';
+            load.list = list;
+        } catch (e) {
+            load.error = String(e && e.message ? e.message : e);
+        }
+
+        const listOk = Array.isArray(load.list) && load.list.length === 3;
+        const readOk = fsLog.some(function (log) {
+            return log.path.indexOf('activities.json') !== -1 && log.encoding === 'utf8';
+        });
+        const headerOk = headers['Content-Type'] === 'application/json';
+        const lines = ['$ node server.js'];
+        if (!readOk) {
+            lines.push('[fs] 还没有读取 data/activities.json');
+            lines.push("[fs] TODO_A：const raw = fs.readFileSync('./data/activities.json', 'utf8');");
+        } else {
+            lines.push('[fs] readFileSync ./data/activities.json，编码 utf8');
+        }
+        if (load.error) {
+            lines.push('[server] 解析失败：' + load.error);
+        } else if (!listOk) {
+            lines.push('[server] 解析结果不是 3 条活动数组：检查是否用 JSON.parse(raw) 解析出数组');
+        } else {
+            lines.push('[server] JSON.parse 解析出 ' + load.list.length + ' 条活动');
+        }
+        if (!headerOk) {
+            lines.push('[server] 响应头 Content-Type 还没有设置成 application/json');
+        }
+        lines.push('[server] 监听 http://localhost:3000');
+        lines.push('');
+        lines.push('$ GET /api/activities');
+        lines.push('HTTP/1.1 ' + (listOk ? '200 OK' : '500 Internal Server Error'));
+        lines.push('Content-Type: ' + (headers['Content-Type'] || '(未设置)'));
+        lines.push(listOk ? JSON.stringify(load.list) : '{"message":"活动数据读取失败"}');
+        const termText = lines.join('\\n');
+        return { termText };
+    }
+}).mount('#app');
+<\/script>
+</body>
+</html>`,
+        goal: '用 fs.readFileSync 读取 data/activities.json、用 JSON.parse 解析成数组，并返回带正确 Content-Type 的 200 JSON 响应',
+        points: [
+            "TODO_A：用 fs.readFileSync('./data/activities.json', 'utf8') 读取文件内容到 raw",
+            'TODO_B：把占位替换成 JSON.parse(raw)，把 JSON 字符串解析成活动数组',
+            "TODO_C：把响应头 Content-Type 的值换成 application/json（保留引号）",
+            '终端显示解析出 3 条活动、响应头为 application/json，并且接口返回 200 OK 与活动 JSON'
+        ],
+        hints: {
+            1: "这一关分三步：① 读文件：fs.readFileSync('./data/activities.json', 'utf8')，第二个参数不写 utf8 会拿到二进制；② 解析：JSON.parse(raw) 把字符串变成数组；③ 接口返回 JSON 前，响应头里要有 Content-Type: application/json。",
+            2: "TODO_A 处写：\nconst raw = fs.readFileSync('./data/activities.json', 'utf8');\n\nTODO_B 处：把整个 'TODO_B'（包括两边的引号）替换成 JSON.parse(raw)；替换后是 const list = JSON.parse(raw);\n\nTODO_C 处：把 'TODO_C' 换成 'application/json'（保留引号）。",
+            3: "完整写法：\n\nconst raw = fs.readFileSync('./data/activities.json', 'utf8');\nconst list = JSON.parse(raw);\n\nconst headers = {\n    'Content-Type': 'application/json'\n};"
+        },
+        check: async function (win, doc, tick) {
+            const checks = [];
+            const termEl = doc.querySelector('.term');
+            const term = termEl ? String(termEl.textContent || '') : '';
+
+            const okRead = term.indexOf('readFileSync ./data/activities.json，编码 utf8') !== -1 && term.indexOf('JSON.parse 解析出 3 条活动') !== -1;
+            checks.push({
+                name: '用 fs.readFileSync 读取 data/activities.json 并解析出 3 条活动',
+                ok: okRead,
+                detail: okRead ? '文件读取与 JSON 解析都成功，共 3 条活动' : '终端没有同时出现「readFileSync ./data/activities.json，编码 utf8」和「JSON.parse 解析出 3 条活动」：TODO_A 写 const raw = fs.readFileSync(\'./data/activities.json\', \'utf8\');，再把整个 \'TODO_B\'（连同引号）替换成 JSON.parse(raw)'
+            });
+
+            const okHeader = term.indexOf('Content-Type: application/json') !== -1;
+            checks.push({
+                name: '响应头 Content-Type 为 application/json',
+                ok: okHeader,
+                detail: okHeader ? '响应头设置正确' : '终端里的 Content-Type 不对：在 headers 对象里把 \'TODO_C\' 替换成 \'application/json\'（保留引号）'
+            });
+
+            const okStatus = term.indexOf('HTTP/1.1 200 OK') !== -1;
+            checks.push({
+                name: '接口返回 200 OK',
+                ok: okStatus,
+                detail: okStatus ? '解析成功，接口返回 200' : '接口没有返回 200 OK：先确认 JSON.parse(raw) 能解析出 3 条活动数组，然后再设置响应头'
+            });
+
+            let list = null;
+            const termLines = term.split('\n');
+            for (let i = termLines.length - 1; i >= 0; i--) {
+                const line = termLines[i].trim();
+                if (line.charAt(0) === '[' && line.charAt(line.length - 1) === ']') {
+                    try { list = JSON.parse(line); } catch (e) { list = null; }
+                    break;
+                }
+            }
+            const okJson = Array.isArray(list) && list.length === 3 &&
+                list.some(function (item) { return item && item.name === '迎新志愿活动'; }) &&
+                list.some(function (item) { return item && item.name === '环保公益跑'; });
+            checks.push({
+                name: '响应体 JSON 包含 3 条活动（迎新志愿活动等）',
+                ok: okJson,
+                detail: okJson ? '响应体是解析后的活动数组，活动名正确' : '响应体不是 3 条活动的 JSON（现在读到 ' + (Array.isArray(list) ? list.length + ' 条' : '非数组') + '）：检查 TODO_B 是否真的用 JSON.parse(raw) 解析出数组，而不是把 raw 原样返回'
+            });
+
+            return { checks: checks };
+        }
+    }
+];
+
+/* ==================== p5-2：用 Vue CLI 创建活动报名页面 ==================== */
+const P5_2_LEVELS = [
+    {
+        no: 1,
+        title: '补全 Vue CLI 工程脚本并启动',
+        kind: 'basic',
+        file: 'p5-2-1.html',
+        prop: 'package.json scripts 与 npm 命令',
+        holeTip: 'TODO_A：把 scripts.serve 引号里的占位替换成 vue-cli-service serve；TODO_B：把 scripts.build 引号里的占位替换成 vue-cli-service build',
+        codeTemplate: `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>第 1 关 · 补全 Vue CLI 工程脚本</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 16px; line-height: 1.7; }
+    #app { max-width: 580px; margin: 0 auto; }
+    h1 { font-size: 17px; color: #2F6F65; text-align: center; margin-bottom: 10px; }
+    .task { font-size: 12.5px; background: #fff; border: 1px solid #DFEDE8; border-left: 4px solid #3E8F83; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; }
+    .panel { background: #fff; border: 1px solid #DFEDE8; border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; }
+    .panel h3 { font-size: 12.5px; color: #3E8F83; letter-spacing: 1px; margin-bottom: 8px; font-weight: 700; }
+    .term { background: #F7FCFA; border: 1px solid #DFEDE8; border-radius: 8px; padding: 10px 12px; font-family: Consolas, Monaco, monospace; font-size: 12px; color: #2F6F65; white-space: pre-wrap; word-break: break-all; line-height: 1.65; }
+    .btn { padding: 8px 14px; border: none; border-radius: 8px; background: #3E8F83; color: #fff; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; margin: 8px 8px 0 0; }
+    .btn.ghost { background: #EAF5F3; color: #2F6F65; }
+    .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div id="app">
+    <h1>第 1 关 · 补全 Vue CLI 工程脚本</h1>
+    <p class="task">任务说明：「拾光校园」活动报名工程是用 Vue CLI 创建的，但 package.json 的 scripts 里还缺 serve 和 build 两条命令。请把引号里的占位补成正确的命令，然后点击按钮模拟运行 npm run serve 和 npm run build。</p>
+
+    <div class="panel">
+        <h3>模拟终端</h3>
+        <pre class="term" id="term">{{ termText }}</pre>
+        <button class="btn" id="run-serve" @click="runServe">运行 npm run serve</button>
+        <button class="btn ghost" id="run-build" @click="runBuild">运行 npm run build</button>
+    </div>
+
+    <p class="tip">通关要点：Vue CLI 工程靠 package.json 的 scripts 提供命令。npm run serve 启动本地开发服务（默认 http://localhost:8080），npm run build 把项目打包到 dist 目录。</p>
+</div>
+
+<script src="../vue.global.js"><\/script>
+<script>
+const { createApp, ref } = Vue;
+
+createApp({
+    setup: function () {
+        // ===== 模拟 package.json =====
+        const packageJson = {
+            name: 'shiguang-signup',
+            version: '0.1.0',
+            scripts: {
+                // 把下面两个引号里的占位分别替换成 vue-cli-service serve 和 vue-cli-service build（保留引号）
+                "serve": "TODO_A",
+                "build": "TODO_B"
+            }
+        };
+
+        const termText = ref('$ # 等待运行：先补全 package.json 的 scripts，再点下面的按钮');
+        const serveRan = ref(false);
+        const buildRan = ref(false);
+
+        const scriptOf = function (name) {
+            const value = packageJson.scripts && packageJson.scripts[name];
+            return value === undefined || value === null ? '' : String(value).trim();
+        };
+        const isPlaceholder = function (value) {
+            return !value || value.indexOf('TODO') !== -1;
+        };
+
+        const runServe = function () {
+            const lines = ['$ npm run serve'];
+            const value = scriptOf('serve');
+            if (isPlaceholder(value)) {
+                lines.push('npm ERR! Missing script: "serve"');
+                lines.push('npm ERR! 请在 scripts 里补上 "serve": "vue-cli-service serve"');
+            } else if (value !== 'vue-cli-service serve') {
+                lines.push('npm ERR! scripts.serve 写错了：当前是 "' + value + '"，应为 "vue-cli-service serve"');
+            } else {
+                lines.push(' INFO  Starting development server...');
+                lines.push(' DONE  Compiled successfully in 2141ms');
+                lines.push('');
+                lines.push('  App running at:');
+                lines.push('  - Local:   http://localhost:8080/');
+                lines.push('  - Network: http://192.168.1.8:8080/');
+            }
+            termText.value = lines.join('\\n');
+            serveRan.value = true;
+        };
+
+        const runBuild = function () {
+            const lines = ['$ npm run build'];
+            const value = scriptOf('build');
+            if (isPlaceholder(value)) {
+                lines.push('npm ERR! Missing script: "build"');
+                lines.push('npm ERR! 请在 scripts 里补上 "build": "vue-cli-service build"');
+            } else if (value !== 'vue-cli-service build') {
+                lines.push('npm ERR! scripts.build 写错了：当前是 "' + value + '"，应为 "vue-cli-service build"');
+            } else {
+                lines.push(' DONE  Build complete. The dist directory is ready to be deployed.');
+                lines.push('  dist/index.html');
+                lines.push('  dist/js/app.6f3a1c.js');
+                lines.push('  dist/css/app.2b9d4e.css');
+            }
+            termText.value = lines.join('\\n');
+            buildRan.value = true;
+        };
+
+        return { termText, runServe, runBuild, serveRan, buildRan };
+    }
+}).mount('#app');
+<\/script>
+</body>
+</html>`,
+        goal: '在 package.json 里补全 serve、build 两条脚本命令，让模拟的 npm run serve 能启动 8080 端口，npm run build 能产出 dist',
+        points: [
+            'TODO_A：把 scripts 里 "serve" 的值换成 vue-cli-service serve（保留引号）',
+            'TODO_B：把 scripts 里 "build" 的值换成 vue-cli-service build（保留引号）',
+            '点「运行 npm run serve」后终端出现 Local: http://localhost:8080',
+            '点「运行 npm run build」后终端出现 Build complete 与 dist 目录文件'
+        ],
+        hints: {
+            1: "package.json 的 scripts 就像项目的命令菜单：npm run 后面跟的名字，会去执行 scripts 里对应的命令。Vue CLI 工程的启动命令是 vue-cli-service serve，构建命令是 vue-cli-service build。把两个占位分别换掉即可。",
+            2: "scripts 里写成：\n\"serve\": \"vue-cli-service serve\",\n\"build\": \"vue-cli-service build\"\n\n注意是把引号里的 TODO_A / TODO_B 替换掉，两边的引号和每行末尾的逗号要保留。",
+            3: "完整写法：\n\n\"scripts\": {\n    \"serve\": \"vue-cli-service serve\",\n    \"build\": \"vue-cli-service build\"\n}\n\n补完后点「运行 npm run serve」，终端应出现 http://localhost:8080；点「运行 npm run build」，终端应出现 Build complete 和 dist 目录。"
+        },
+        check: async function (win, doc, tick) {
+            const checks = [];
+            const term = function () {
+                const el = doc.querySelector('.term');
+                return el ? String(el.textContent || '') : '';
+            };
+            const btnServe = doc.querySelector('#run-serve');
+            const btnBuild = doc.querySelector('#run-build');
+
+            if (btnServe) btnServe.click();
+            await tick();
+            const t1 = term();
+            const okServe = t1.indexOf('http://localhost:8080') !== -1 && t1.indexOf('App running at') !== -1;
+            let serveDetail = '点「运行 npm run serve」后终端没有出现 Local: http://localhost:8080';
+            if (t1.indexOf('Missing script: "serve"') !== -1) serveDetail = '终端提示 Missing script: "serve"：把 scripts 里 "serve" 引号里的占位替换成 vue-cli-service serve（保留引号）';
+            else if (t1.indexOf('scripts.serve 写错了') !== -1) serveDetail = 'scripts.serve 的值不对：应严格写成 vue-cli-service serve（注意中间是一个空格，不要写成 vue serve）';
+            checks.push({
+                name: '运行 npm run serve 后终端显示 Local: http://localhost:8080',
+                ok: okServe,
+                detail: okServe ? 'npm run serve 启动成功，本地地址是 http://localhost:8080' : serveDetail
+            });
+
+            if (btnBuild) btnBuild.click();
+            await tick();
+            const t2 = term();
+            const okBuild = t2.indexOf('Build complete') !== -1 && t2.indexOf('dist/index.html') !== -1 && t2.indexOf('dist/js/') !== -1;
+            let buildDetail = '点「运行 npm run build」后终端没有出现 Build complete 和 dist 目录';
+            if (t2.indexOf('Missing script: "build"') !== -1) buildDetail = '终端提示 Missing script: "build"：把 scripts 里 "build" 引号里的占位替换成 vue-cli-service build（保留引号）';
+            else if (t2.indexOf('scripts.build 写错了') !== -1) buildDetail = 'scripts.build 的值不对：应严格写成 vue-cli-service build';
+            checks.push({
+                name: '运行 npm run build 后终端显示 Build complete 与 dist 文件',
+                ok: okBuild,
+                detail: okBuild ? 'npm run build 构建完成，终端列出了 dist 目录里的文件' : buildDetail
+            });
+
+            const okFlags = win.__test__ && win.__test__.serveRan && win.__test__.serveRan.value === true &&
+                win.__test__.buildRan && win.__test__.buildRan.value === true;
+            checks.push({
+                name: '两个 npm 脚本都实际运行过',
+                ok: !!okFlags,
+                detail: okFlags ? 'serve 和 build 都已运行' : '按钮运行状态没有记录成功：检查 runServe / runBuild 是否正常执行（按钮是否被点击）'
+            });
+
+            return { checks: checks };
+        }
+    },
+    {
+        no: 2,
+        title: '单文件组件与入口挂载',
+        kind: 'basic',
+        file: 'p5-2-2.html',
+        prop: 'main.js 入口与 App.vue 模板',
+        holeTip: "TODO_A：在 main.js 引入 App from './App.vue'；TODO_B：写 createApp(App).mount('#app')；TODO_C：在 App.vue 模板里把占位换成插值 {{ eventName }}",
+        codeTemplate: `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>第 2 关 · 单文件组件与入口挂载</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 16px; line-height: 1.7; }
+    #app { max-width: 560px; margin: 0 auto; }
+    h1 { font-size: 17px; color: #2F6F65; text-align: center; margin-bottom: 10px; }
+    .task { font-size: 12.5px; background: #fff; border: 1px solid #DFEDE8; border-left: 4px solid #3E8F83; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; }
+    .panel { background: #fff; border: 1px solid #DFEDE8; border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; }
+    .panel h3 { font-size: 12.5px; color: #3E8F83; letter-spacing: 1px; margin-bottom: 8px; font-weight: 700; }
+    .pending { font-size: 12.5px; color: #93A8A3; background: #F7FCFA; border: 1px dashed #DFEDE8; border-radius: 8px; padding: 12px; }
+    .signup-card { background: #F7FCFA; border: 1px solid #DFEDE8; border-radius: 10px; padding: 14px 16px; }
+    .signup-card .event-name { font-size: 16px; color: #2F6F65; margin-bottom: 6px; }
+    .signup-card .desc { font-size: 12.5px; color: #7C918C; }
+    .signup-card .count { font-size: 12.5px; color: #3E8F83; margin: 8px 0; }
+    .signup-card .sign-btn { padding: 8px 16px; border: none; border-radius: 8px; background: #3E8F83; color: #fff; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+    .signup-card .signed { font-size: 12.5px; color: #2F8F6F; font-weight: 700; margin-top: 8px; }
+    .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div id="app">
+    <h1>第 2 关 · 单文件组件与入口挂载</h1>
+    <p class="task">任务说明：Vue CLI 工程的入口是 main.js，根组件是 App.vue。请补全 main.js 的引入与挂载语句，并在 App.vue 的 template 里用插值把活动名显示出来。右侧预览会按你写的代码渲染活动报名卡片。</p>
+
+    <div class="panel">
+        <h3>App.vue 渲染预览</h3>
+        <div v-if="mounted" id="sfc-preview"></div>
+        <p v-else class="pending">main.js 还没有把 App.vue 挂载到 #app，预览暂时出不来。</p>
+    </div>
+
+    <p class="tip">通关要点：单文件组件（.vue）由 template / script / style 三部分组成；main.js 用 import App from './App.vue' 引入根组件，再用 createApp(App).mount('#app') 挂到页面容器上；模板里用 {{ 数据名 }} 把 setup 返回的数据显示出来。</p>
+</div>
+
+<script src="../vue.global.js"><\/script>
+<script>
+const { createApp, ref } = Vue;
+
+// ===== 模拟 main.js 入口文件 =====
+const mainJsCode = \`
+import { createApp } from 'vue'
+TODO_A
+TODO_B
+\`;
+
+// ===== 模拟 App.vue 的 template 部分 =====
+const appVueTpl = \`
+<template>
+    <div class="signup-card">
+        <h2 class="event-name">TODO_C</h2>
+        <p class="desc">拾光校园 · 活动报名</p>
+        <p class="count">已报名 {{ signCount }} 人</p>
+        <button class="sign-btn" @click="signUp">立即报名</button>
+        <p class="signed" v-if="signed">已报名成功</p>
+    </div>
+</template>
+\`;
+
+// 模拟构建器执行 main.js：检查是否引入 App.vue 并挂载到 #app
+const mainSim = (function () {
+    const code = mainJsCode;
+    const hasImport = code.indexOf("import App from './App.vue'") !== -1 || code.indexOf('import App from "./App.vue"') !== -1;
+    const hasMount = code.indexOf("createApp(App).mount('#app')") !== -1 || code.indexOf('createApp(App).mount("#app")') !== -1;
+    return { hasImport: hasImport, hasMount: hasMount };
+})();
+
+const templateCode = appVueTpl.split('<template>').join('').split('</template>').join('');
+
+const app = createApp({
+    setup: function () {
+        const mounted = mainSim.hasImport && mainSim.hasMount;
+        return { mounted };
+    }
+});
+app.mount('#app');
+
+if (mainSim.hasImport && mainSim.hasMount) {
+    const previewApp = createApp({
+        template: templateCode,
+        setup: function () {
+            const eventName = ref('拾光校园 · 迎新志愿活动');
+            const signCount = ref(128);
+            const signed = ref(false);
+            const signUp = function () {
+                if (signed.value) return;
+                signed.value = true;
+                signCount.value = signCount.value + 1;
+            };
+            return { eventName, signCount, signed, signUp };
+        }
+    });
+    previewApp.mount('#sfc-preview');
+}
+<\/script>
+</body>
+</html>`,
+        goal: '补全 main.js 的引入与挂载，并在 App.vue 的模板里用插值显示活动名，让预览渲染出活动报名卡片并能点击报名',
+        points: [
+            "TODO_A：把 main.js 里的 TODO_A 那一行替换成 import App from './App.vue'",
+            "TODO_B：把 main.js 里的 TODO_B 那一行替换成 createApp(App).mount('#app')",
+            'TODO_C：把 App.vue 模板 h2 里的占位替换成 {{ eventName }}',
+            '预览卡片显示活动名「拾光校园 · 迎新志愿活动」，点「立即报名」后出现「已报名成功」'
+        ],
+        hints: {
+            1: "main.js 是入口：先 import 根组件 App.vue，再 createApp(App) 创建应用并 mount('#app') 挂到页面容器上。App.vue 的模板里，h2 现在写的是占位文字，要换成双大括号插值，把 setup 里提供的 eventName 显示出来。",
+            2: "main.js 两行：\nimport App from './App.vue'\ncreateApp(App).mount('#app')\n\nApp.vue 模板里 h2 写成：\n<h2 class=\"event-name\">{{ eventName }}</h2>",
+            3: "完整写法：\n\n// main.js\nimport { createApp } from 'vue'\nimport App from './App.vue'\ncreateApp(App).mount('#app')\n\n// App.vue template\n<h2 class=\"event-name\">{{ eventName }}</h2>\n\n注意：TODO_C 只替换占位文字本身，保留外面的 <h2> 标签与双大括号。"
+        },
+        check: async function (win, doc, tick) {
+            const checks = [];
+            const card = doc.querySelector('.signup-card');
+            checks.push({
+                name: 'main.js 引入 App.vue 并挂载，页面渲染出活动报名卡片',
+                ok: !!card,
+                detail: card ? '入口挂载成功，App.vue 的模板已经渲染出来' : "预览区没有出现报名卡片：TODO_A 在 main.js 里写 import App from './App.vue'；TODO_B 写 createApp(App).mount('#app')（注意引号和大小写）"
+            });
+
+            const nameEl = doc.querySelector('.signup-card .event-name');
+            const nameText = nameEl ? String(nameEl.textContent || '').replace(/\s+/g, ' ').trim() : '';
+            const okName = nameText.indexOf('拾光校园 · 迎新志愿活动') !== -1;
+            checks.push({
+                name: '卡片显示活动名「拾光校园 · 迎新志愿活动」',
+                ok: okName,
+                detail: okName ? '模板插值生效，活动名正确' : (nameText.indexOf('TODO_C') !== -1 ? '活动名位置还显示着占位文字：在 App.vue 的 <h2 class="event-name"> 里把 TODO_C 替换成 {{ eventName }}' : '活动名没有显示出来（现在读到：' + (nameText || '空') + '）：检查 TODO_C 是否替换成了插值 {{ eventName }}，不要写死文字')
+            });
+
+            if (!card) return { checks: checks };
+
+            const btn = doc.querySelector('.signup-card .sign-btn');
+            if (btn) btn.click();
+            await tick();
+            const signedEl = doc.querySelector('.signup-card .signed');
+            const signedText = signedEl ? String(signedEl.textContent || '') : '';
+            const okSigned = signedText.indexOf('已报名成功') !== -1;
+            checks.push({
+                name: '点击「立即报名」后提示「已报名成功」',
+                ok: okSigned,
+                detail: okSigned ? '点击事件生效，页面提示已报名成功' : '点「立即报名」后没有出现「已报名成功」：检查模板里的 @click="signUp" 是否被改坏，按钮和提示都要在 App.vue 的模板里'
+            });
+
+            const countEl = doc.querySelector('.signup-card .count');
+            const countText = countEl ? String(countEl.textContent || '') : '';
+            const okCount = countText.indexOf('129') !== -1;
+            checks.push({
+                name: '报名成功后人数从 128 变成 129',
+                ok: okCount,
+                detail: okCount ? '报名人数随数据更新为 129' : '报名后人数没有变成 129（现在读到：' + (countText || '空') + '）：检查模板里是否保留了 {{ signCount }} 插值，没有被改动'
+            });
+
+            return { checks: checks };
+        }
+    }
+];
+
+/* ==================== p5-3：用 Vite 迁移并构建活动报名工程 ==================== */
+const P5_3_LEVELS = [
+    {
+        no: 1,
+        title: 'Vite 配置与脚本',
+        kind: 'basic',
+        file: 'p5-3-1.html',
+        prop: 'vite 脚本与 vite.config.js 插件',
+        holeTip: 'TODO_A：scripts.dev 的值改为 vite；TODO_B：scripts.build 的值改为 vite build；TODO_C：把 plugins 的占位（连同引号）替换成 [vue()]',
+        codeTemplate: `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>第 1 关 · Vite 配置与脚本</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 16px; line-height: 1.7; }
+    #app { max-width: 580px; margin: 0 auto; }
+    h1 { font-size: 17px; color: #2F6F65; text-align: center; margin-bottom: 10px; }
+    .task { font-size: 12.5px; background: #fff; border: 1px solid #DFEDE8; border-left: 4px solid #3E8F83; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; }
+    .panel { background: #fff; border: 1px solid #DFEDE8; border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; }
+    .panel h3 { font-size: 12.5px; color: #3E8F83; letter-spacing: 1px; margin-bottom: 8px; font-weight: 700; }
+    .term { background: #F7FCFA; border: 1px solid #DFEDE8; border-radius: 8px; padding: 10px 12px; font-family: Consolas, Monaco, monospace; font-size: 12px; color: #2F6F65; white-space: pre-wrap; word-break: break-all; line-height: 1.65; }
+    .btn { padding: 8px 14px; border: none; border-radius: 8px; background: #3E8F83; color: #fff; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; margin: 8px 8px 0 0; }
+    .btn.ghost { background: #EAF5F3; color: #2F6F65; }
+    .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div id="app">
+    <h1>第 1 关 · Vite 配置与脚本</h1>
+    <p class="task">任务说明：活动报名工程要从 Vue CLI 迁移到 Vite。请把 package.json 的 dev / build 脚本换成 Vite 的命令，并在 vite.config.js 里配上 Vue 插件。点按钮模拟运行 npm run dev 与 npm run build。</p>
+
+    <div class="panel">
+        <h3>模拟终端</h3>
+        <pre class="term" id="term">{{ termText }}</pre>
+        <button class="btn" id="run-dev" @click="runDev">运行 npm run dev</button>
+        <button class="btn ghost" id="run-build" @click="runBuild">运行 npm run build</button>
+    </div>
+
+    <p class="tip">通关要点：Vite 工程的 dev 脚本是 vite（监听 5173 端口），build 脚本是 vite build（产物输出到 dist）；要让 Vite 认识 .vue 单文件组件，必须在 vite.config.js 的 plugins 里调用 vue() 插件。</p>
+</div>
+
+<script src="../vue.global.js"><\/script>
+<script>
+const { createApp, ref } = Vue;
+
+// 浏览器里模拟 Vite 的 vue 插件工厂函数
+const vue = function () {
+    return { name: 'vite:vue' };
+};
+
+createApp({
+    setup: function () {
+        // ===== 模拟 package.json =====
+        const packageJson = {
+            name: 'shiguang-signup-vite',
+            version: '0.1.0',
+            scripts: {
+                // 把下面两个引号里的占位分别替换成 vite 和 vite build（保留引号）
+                "dev": "TODO_A",
+                "build": "TODO_B"
+            }
+        };
+
+        // ===== 模拟 vite.config.js =====
+        const viteConfig = {
+            // ③ 把下面引号里的占位（连同两边的引号）替换成 [vue()]
+            plugins: 'TODO_C'
+        };
+
+        const termText = ref('$ # 等待运行：先补全 dev / build 脚本和 vite 的 vue 插件，再点下面的按钮');
+        const devRan = ref(false);
+        const buildRan = ref(false);
+
+        const scriptOf = function (name) {
+            const value = packageJson.scripts && packageJson.scripts[name];
+            return value === undefined || value === null ? '' : String(value).trim();
+        };
+        const isPlaceholder = function (value) {
+            return !value || value.indexOf('TODO') !== -1;
+        };
+        const pluginOk = Array.isArray(viteConfig.plugins) && viteConfig.plugins.some(function (plugin) {
+            return plugin && String(plugin.name || '').indexOf('vite:vue') === 0;
+        });
+
+        const runDev = function () {
+            const lines = ['$ npm run dev'];
+            const value = scriptOf('dev');
+            if (isPlaceholder(value)) {
+                lines.push('npm ERR! Missing script: "dev"');
+                lines.push('npm ERR! 请在 scripts 里补上 "dev": "vite"');
+            } else if (value !== 'vite') {
+                lines.push('npm ERR! scripts.dev 写错了：当前是 "' + value + '"，Vite 工程应为 "vite"');
+            }
+            if (!pluginOk) {
+                lines.push('[vite] 没有找到 Vue 插件：请在 vite.config.js 的 plugins 里写 plugins: [vue()]');
+            }
+            if (value === 'vite' && pluginOk) {
+                lines.push('  VITE v5.4.0  ready in 312 ms');
+                lines.push('');
+                lines.push('  ➜  Local:   http://localhost:5173/');
+                lines.push('  ➜  Network: use --host to expose');
+            } else if (value === 'vite' || pluginOk) {
+                lines.push('[vite] 启动失败：请先把 dev 脚本和 vue 插件都补全');
+            }
+            termText.value = lines.join('\\n');
+            devRan.value = true;
+        };
+
+        const runBuild = function () {
+            const lines = ['$ npm run build'];
+            const value = scriptOf('build');
+            if (isPlaceholder(value)) {
+                lines.push('npm ERR! Missing script: "build"');
+                lines.push('npm ERR! 请在 scripts 里补上 "build": "vite build"');
+            } else if (value !== 'vite build') {
+                lines.push('npm ERR! scripts.build 写错了：当前是 "' + value + '"，应为 "vite build"');
+            }
+            if (!pluginOk) {
+                lines.push('[vite] 构建失败：缺少 Vue 插件，vite.config.js 里要写 plugins: [vue()]');
+            }
+            if (value === 'vite build' && pluginOk) {
+                lines.push('vite v5.4.0 building for production...');
+                lines.push('✓ 32 modules transformed.');
+                lines.push('dist/index.html                  0.46 kB │ gzip:  0.30 kB');
+                lines.push('dist/assets/index-9f3a2c1d.js   98.21 kB │ gzip: 38.51 kB');
+                lines.push('dist/assets/index-3b7e9c2a.css   1.24 kB │ gzip:  0.65 kB');
+                lines.push('✓ built in 1.02s');
+            }
+            termText.value = lines.join('\\n');
+            buildRan.value = true;
+        };
+
+        return { termText, runDev, runBuild, devRan, buildRan };
+    }
+}).mount('#app');
+<\/script>
+</body>
+</html>`,
+        goal: '把 package.json 的 dev / build 脚本改成 Vite 命令，并在 vite.config.js 里配置 vue() 插件，让开发服务与构建产物都正常输出',
+        points: [
+            'TODO_A：scripts.dev 的值换成 vite（保留引号）',
+            'TODO_B：scripts.build 的值换成 vite build（保留引号）',
+            'TODO_C：vite.config.js 里把 plugins 的占位替换成 [vue()]',
+            '点「运行 npm run dev」终端出现 VITE ready 与 http://localhost:5173；点「运行 npm run build」终端列出 dist/index.html 和 dist/assets/index-xxx.js'
+        ],
+        hints: {
+            1: "Vite 的 package.json 脚本比 Vue CLI 简短：dev 直接运行 vite，build 运行 vite build。另外 Vite 默认只认 .js/.ts，要编译 .vue 文件得在 vite.config.js 的 plugins 数组里调用 vue() 插件。",
+            2: "scripts 写成：\n\"dev\": \"vite\",\n\"build\": \"vite build\"\n\nvite.config.js 写成：\nexport default defineConfig({\n    plugins: [vue()]\n})",
+            3: "完整写法：\n\n// package.json\n\"scripts\": {\n    \"dev\": \"vite\",\n    \"build\": \"vite build\"\n}\n\n// vite.config.js\nconst viteConfig = {\n    plugins: [vue()]\n};\n\n注意 ③ 处要把包括引号在内的 'TODO_C' 整个替换成 [vue()]。"
+        },
+        check: async function (win, doc, tick) {
+            const checks = [];
+            const term = function () {
+                const el = doc.querySelector('.term');
+                return el ? String(el.textContent || '') : '';
+            };
+            const btnDev = doc.querySelector('#run-dev');
+            const btnBuild = doc.querySelector('#run-build');
+
+            if (btnDev) btnDev.click();
+            await tick();
+            const t1 = term();
+            const okDev = t1.indexOf('VITE') !== -1 && t1.indexOf('ready') !== -1 && t1.indexOf('http://localhost:5173') !== -1;
+            let devDetail = '点「运行 npm run dev」后终端没有出现 VITE ready 与 http://localhost:5173';
+            if (t1.indexOf('Missing script: "dev"') !== -1) devDetail = '终端提示 Missing script: "dev"：把 scripts 里 "dev" 引号里的占位替换成 vite（保留引号）';
+            else if (t1.indexOf('scripts.dev 写错了') !== -1) devDetail = 'scripts.dev 的值不对：Vite 工程应严格写成 vite，不要写 vue-cli-service serve';
+            else if (t1.indexOf('没有找到 Vue 插件') !== -1) devDetail = '终端提示没有找到 Vue 插件：在 vite.config.js 里把 plugins 的占位替换成 [vue()]，这样 Vite 才能编译 .vue 文件';
+            checks.push({
+                name: '运行 npm run dev 后终端显示 VITE ready 与 http://localhost:5173',
+                ok: okDev,
+                detail: okDev ? 'Vite 开发服务启动成功，本地地址 http://localhost:5173' : devDetail
+            });
+
+            if (btnBuild) btnBuild.click();
+            await tick();
+            const t2 = term();
+            const okBuild = t2.indexOf('dist/index.html') !== -1 && t2.indexOf('dist/assets/index-') !== -1 && t2.indexOf('.js') !== -1 && t2.indexOf('built in') !== -1;
+            let buildDetail = '点「运行 npm run build」后终端没有列出 dist/index.html 与 dist/assets/index-xxx.js';
+            if (t2.indexOf('Missing script: "build"') !== -1) buildDetail = '终端提示 Missing script: "build"：把 scripts 里 "build" 引号里的占位替换成 vite build（保留引号）';
+            else if (t2.indexOf('scripts.build 写错了') !== -1) buildDetail = 'scripts.build 的值不对：应严格写成 vite build';
+            else if (t2.indexOf('缺少 Vue 插件') !== -1) buildDetail = "构建被拦下了：vite.config.js 的 plugins 要写成 [vue()]（把 'TODO_C' 连同引号整个替换掉）";
+            checks.push({
+                name: '运行 npm run build 后终端输出 dist/index.html 与 dist/assets/index-xxx.js',
+                ok: okBuild,
+                detail: okBuild ? 'Vite 构建成功，产物输出到 dist 目录' : buildDetail
+            });
+
+            const okFlags = win.__test__ && win.__test__.devRan && win.__test__.devRan.value === true &&
+                win.__test__.buildRan && win.__test__.buildRan.value === true;
+            checks.push({
+                name: 'dev 与 build 两个命令都实际运行过',
+                ok: !!okFlags,
+                detail: okFlags ? 'dev 和 build 都已运行' : '运行状态没有记录成功：检查 runDev / runBuild 是否正常执行（按钮是否被点击）'
+            });
+
+            return { checks: checks };
+        }
+    },
+    {
+        no: 2,
+        title: '用环境变量显示站点标题',
+        kind: 'basic',
+        file: 'p5-3-2.html',
+        prop: '.env 与 import.meta.env',
+        holeTip: "TODO_A：在 .env 的占位行写 VITE_APP_TITLE=拾光校园；TODO_B：把引号里的占位替换成 import.meta.env.VITE_APP_TITLE（保留引号）",
+        codeTemplate: `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>第 2 关 · 用环境变量显示站点标题</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 16px; line-height: 1.7; }
+    #app { max-width: 580px; margin: 0 auto; }
+    h1.page-title { font-size: 17px; color: #2F6F65; text-align: center; margin-bottom: 10px; }
+    .task { font-size: 12.5px; background: #fff; border: 1px solid #DFEDE8; border-left: 4px solid #3E8F83; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; }
+    .panel { background: #fff; border: 1px solid #DFEDE8; border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; }
+    .panel h3 { font-size: 12.5px; color: #3E8F83; letter-spacing: 1px; margin-bottom: 8px; font-weight: 700; }
+    .site-header { background: #F7FCFA; border: 1px solid #DFEDE8; border-radius: 8px; padding: 14px 16px; text-align: center; }
+    .site-title { font-size: 18px; color: #3E8F83; font-weight: 700; }
+    .env-note { font-size: 12px; color: #93A8A3; margin-top: 8px; }
+    .term { background: #F7FCFA; border: 1px solid #DFEDE8; border-radius: 8px; padding: 10px 12px; font-family: Consolas, Monaco, monospace; font-size: 12px; color: #2F6F65; white-space: pre-wrap; word-break: break-all; line-height: 1.65; }
+    .btn { padding: 8px 14px; border: none; border-radius: 8px; background: #3E8F83; color: #fff; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; margin-top: 8px; }
+    .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div id="app">
+    <h1 class="page-title">第 2 关 · 用环境变量显示站点标题</h1>
+    <p class="task">任务说明：给 Vite 工程加一个 .env 文件，写进 VITE_APP_TITLE=拾光校园，然后在代码里用 import.meta.env.VITE_APP_TITLE 读取这个标题。页面顶部标题会自动显示你读到的值。</p>
+
+    <div class="panel">
+        <h3>页面顶部标题预览</h3>
+        <header class="site-header">
+            <div class="site-title" id="site-title">{{ pageTitle }}</div>
+        </header>
+        <p class="env-note" id="env-note">{{ envNote }}</p>
+    </div>
+
+    <div class="panel">
+        <h3>模拟构建终端</h3>
+        <pre class="term" id="term">{{ termText }}</pre>
+        <button class="btn" id="run-build" @click="runBuild">运行 npm run build</button>
+    </div>
+
+    <p class="tip">通关要点：Vite 只把 .env 里以 VITE_ 开头的变量暴露给浏览器端代码，读取方式是 import.meta.env.VITE_APP_TITLE；浏览器端没有 process.env，不能像 Node 那样读环境变量。</p>
+</div>
+
+<script src="../vue.global.js"><\/script>
+<script>
+const { createApp, ref } = Vue;
+
+createApp({
+    setup: function () {
+        // ===== 模拟 .env 文件 =====
+        const envText = \`
+VITE_API_BASE=http://localhost:3000
+# 把下面这一行占位替换成：VITE_APP_TITLE=拾光校园
+TODO_A
+\`;
+
+        const parseEnv = function (text) {
+            const map = {};
+            String(text || '').split('\\n').forEach(function (line) {
+                const s = line.trim();
+                if (!s || s.charAt(0) === '#') return;
+                const i = s.indexOf('=');
+                if (i > 0) map[s.slice(0, i).trim()] = s.slice(i + 1).trim();
+            });
+            return map;
+        };
+        const envMap = parseEnv(envText);
+
+        // ② 把下面引号里的占位替换成 import.meta.env.VITE_APP_TITLE（保留引号）
+        const titleExpr = 'TODO_B';
+
+        const evalTitle = function () {
+            const expr = String(titleExpr || '').trim();
+            const usedProcess = expr.indexOf('process.env') !== -1;
+            const usedImportMeta = expr.indexOf('import.meta.env') !== -1;
+            if (!expr || expr.indexOf('TODO') !== -1) {
+                return { ok: false, text: '（标题待配置）', note: '还没有读取环境变量：把表达式占位替换成 import.meta.env.VITE_APP_TITLE', usedProcess: usedProcess, usedImportMeta: usedImportMeta };
+            }
+            if (usedProcess) {
+                return { ok: false, text: '（标题待配置）', note: 'Vite 浏览器端读不到 process.env，要用 import.meta.env.VITE_APP_TITLE', usedProcess: true, usedImportMeta: false };
+            }
+            if (expr.indexOf('import.meta.env') === -1) {
+                return { ok: false, text: '（标题待配置）', note: '读取方式不对：要在表达式里用 import.meta.env.VITE_APP_TITLE', usedProcess: false, usedImportMeta: false };
+            }
+            try {
+                const replaced = expr.split('import.meta.env').join('__env');
+                const fn = new Function('__env', 'return (' + replaced + ');');
+                const value = fn(envMap);
+                if (value === undefined || value === null || value === '') {
+                    return { ok: false, text: '（标题待配置）', note: '环境变量里还没有 VITE_APP_TITLE：检查 .env 里是否写了 VITE_APP_TITLE=拾光校园', usedProcess: false, usedImportMeta: true };
+                }
+                return { ok: true, text: String(value), note: '已从 import.meta.env 读取到标题：' + String(value), usedProcess: false, usedImportMeta: true };
+            } catch (e) {
+                return { ok: false, text: '（标题待配置）', note: '读取环境变量的表达式有误：' + String(e && e.message ? e.message : e), usedProcess: false, usedImportMeta: usedImportMeta };
+            }
+        };
+
+        const titleResult = evalTitle();
+        const pageTitle = ref(titleResult.text);
+        const envNote = ref(titleResult.note);
+        const titleOk = ref(titleResult.ok);
+        const usedProcess = ref(titleResult.usedProcess);
+        const usedImportMeta = ref(titleResult.usedImportMeta);
+        const envNameOk = ref(envMap.VITE_APP_TITLE === '拾光校园');
+        const termText = ref('$ # 点击下面的按钮模拟执行 npm run build');
+
+        const runBuild = function () {
+            const lines = ['$ npm run build', 'vite v5.4.0 building for production...', '✓ 32 modules transformed.'];
+            lines.push('dist/index.html                  0.46 kB │ gzip:  0.30 kB');
+            lines.push('dist/assets/index-9f3a2c1d.js   98.21 kB │ gzip: 38.51 kB');
+            lines.push('✓ built in 1.02s');
+            if (envMap.VITE_APP_TITLE) {
+                lines.push('[env] 注入 VITE_APP_TITLE = ' + envMap.VITE_APP_TITLE);
+            } else {
+                lines.push('[env] 没有找到 VITE_APP_TITLE，构建产物里的标题会是 undefined');
+            }
+            termText.value = lines.join('\\n');
+        };
+
+        return { pageTitle, envNote, termText, runBuild, titleOk, usedProcess, usedImportMeta, envNameOk };
+    }
+}).mount('#app');
+<\/script>
+</body>
+</html>`,
+        goal: '在 .env 里写 VITE_APP_TITLE=拾光校园，并用 import.meta.env.VITE_APP_TITLE 读取，让页面顶部标题显示「拾光校园」',
+        points: [
+            'TODO_A：在 .env 的占位行写 VITE_APP_TITLE=拾光校园',
+            'TODO_B：把引号里的占位替换成 import.meta.env.VITE_APP_TITLE（保留引号，不要用 process.env）',
+            '页面顶部标题显示「拾光校园」',
+            '运行 npm run build 时终端会注入 VITE_APP_TITLE = 拾光校园'
+        ],
+        hints: {
+            1: "Vite 从 .env 文件里读环境变量：只有以 VITE_ 开头的变量才会注入到浏览器端代码里。代码里用 import.meta.env.VITE_APP_TITLE 读取。注意浏览器端没有 process.env，别写成 process.env.VITE_APP_TITLE。",
+            2: "TODO_A 处：把 TODO_A 这一整行替换成\nVITE_APP_TITLE=拾光校园\n\nTODO_B 处：把引号里的 TODO_B 替换成\nimport.meta.env.VITE_APP_TITLE\n替换后是 const titleExpr = 'import.meta.env.VITE_APP_TITLE';",
+            3: "完整写法：\n\n// .env\nVITE_API_BASE=http://localhost:3000\nVITE_APP_TITLE=拾光校园\n\n// 代码里读取\nconst titleExpr = 'import.meta.env.VITE_APP_TITLE';\n\n注意 ② 处保留两边的单引号，只替换引号里面的文字。"
+        },
+        check: async function (win, doc, tick) {
+            const checks = [];
+            const t = win.__test__ || {};
+            const titleEl = doc.querySelector('#site-title');
+            const titleText = titleEl ? String(titleEl.textContent || '').trim() : '';
+            const okTitle = titleText === '拾光校园';
+            let titleDetail = '页面顶部标题没有显示「拾光校园」（现在读到：' + (titleText || '空') + '）';
+            if (titleText.indexOf('TODO_B') !== -1) titleDetail = "顶部标题还是占位：把 titleExpr 引号里的占位替换成 import.meta.env.VITE_APP_TITLE（保留引号）";
+            else if (titleText.indexOf('__env') !== -1 || titleText.indexOf('import.meta') !== -1) titleDetail = "标题显示成了表达式字符串：把整个 'TODO_B'（连同两边的引号）替换成 import.meta.env.VITE_APP_TITLE，不要保留多余引号";
+            else if (titleText.indexOf('待配置') !== -1) titleDetail = '顶部标题还是待配置状态：检查 .env 里是否写了 VITE_APP_TITLE=拾光校园，并且代码用 import.meta.env.VITE_APP_TITLE 读取';
+            checks.push({
+                name: '页面顶部标题显示「拾光校园」',
+                ok: okTitle,
+                detail: okTitle ? '环境变量读取成功，顶部标题显示拾光校园' : titleDetail
+            });
+
+            const envOk = t.envNameOk && t.envNameOk.value === true;
+            checks.push({
+                name: '.env 里写了 VITE_APP_TITLE=拾光校园',
+                ok: envOk,
+                detail: envOk ? '环境变量配置正确' : '没有解析到 VITE_APP_TITLE=拾光校园：在 .env 的占位行写 VITE_APP_TITLE=拾光校园（等号两边不要加空格和引号）'
+            });
+
+            const processUsed = t.usedProcess && t.usedProcess.value === true;
+            const importUsed = t.usedImportMeta && t.usedImportMeta.value === true;
+            const okMeta = !processUsed && importUsed;
+            let metaDetail = '读取方式不对：代码里要用 import.meta.env.VITE_APP_TITLE 读取环境变量';
+            if (processUsed) metaDetail = '用了 process.env 读取环境变量：Vite 浏览器端没有 process.env，要改成 import.meta.env.VITE_APP_TITLE';
+            else if (!importUsed) metaDetail = '表达式里没有出现 import.meta.env：把引号里的占位替换成 import.meta.env.VITE_APP_TITLE（保留引号）';
+            checks.push({
+                name: '用 import.meta.env 读取，没有使用 process.env',
+                ok: okMeta,
+                detail: okMeta ? '读取方式符合 Vite 规范' : metaDetail
+            });
+
+            const btn = doc.querySelector('#run-build');
+            if (btn) btn.click();
+            await tick();
+            const termEl = doc.querySelector('.term');
+            const term = termEl ? String(termEl.textContent || '') : '';
+            const okBuild = term.indexOf('注入 VITE_APP_TITLE = 拾光校园') !== -1;
+            checks.push({
+                name: '构建时注入 VITE_APP_TITLE = 拾光校园',
+                ok: okBuild,
+                detail: okBuild ? '构建终端显示注入的标题环境变量' : '点「运行 npm run build」后终端没有显示「注入 VITE_APP_TITLE = 拾光校园」：先确认 .env 里写了 VITE_APP_TITLE=拾光校园'
+            });
+
+            return { checks: checks };
+        }
+    }
+];
+
+/* ==================== p6-1：用路由跳转实现首页到菜单 ==================== */
+const P6_1_LEVELS = [
+    {
+        no: 1,
+        title: '创建路由并挂载',
+        kind: 'basic',
+        file: 'p6-1-1.html',
+        prop: 'createRouter 与 app.use(router)',
+        holeTip: "TODO_A：在 routes 里补 { path: '/', component: Home } 和 { path: '/menu', component: Menu }；TODO_B：在 mount 之前补 app.use(router);",
+        codeTemplate: `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>第 1 关 · 创建路由并挂载</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 16px; line-height: 1.7; }
+    #app { max-width: 560px; margin: 0 auto; }
+    h1 { font-size: 17px; color: #2F6F65; text-align: center; margin-bottom: 10px; }
+    .task { font-size: 12.5px; background: #fff; border: 1px solid #DFEDE8; border-left: 4px solid #3E8F83; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; }
+    .panel { background: #fff; border: 1px solid #DFEDE8; border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; }
+    .panel h3 { font-size: 12.5px; color: #3E8F83; letter-spacing: 1px; margin-bottom: 8px; font-weight: 700; }
+    .route-path { font-size: 12px; color: #3E8F83; background: #F7FCFA; border: 1px solid #DFEDE8; border-radius: 6px; padding: 6px 10px; margin-bottom: 10px; font-family: Consolas, Monaco, monospace; }
+    .stage { background: #F7FCFA; border: 1px solid #DFEDE8; border-radius: 8px; padding: 12px 14px; min-height: 90px; }
+    .page h2 { font-size: 15px; color: #2F6F65; margin-bottom: 6px; }
+    .page p { font-size: 12.5px; color: #5C716C; }
+    .dishes { margin: 8px 0 0 18px; font-size: 12.5px; color: #5C716C; }
+    .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div id="app">
+    <h1>第 1 关 · 创建路由并挂载</h1>
+    <p class="task">任务说明：智慧食堂点餐系统有首页 Home 和菜单页 Menu 两个视图。请先在 routes 里配置 / 和 /menu 两条路由，再把路由器通过 app.use(router) 装到应用上，让页面按当前路径渲染对应内容。</p>
+
+    <div class="panel">
+        <h3>应用视图</h3>
+        <p class="route-path">当前路径：{{ currentPath }}</p>
+        <div class="stage"><router-view></router-view></div>
+    </div>
+
+    <p class="tip">通关要点：createRouter 创建路由器，routes 数组里的每一项说明「哪个 path 显示哪个 component」；app.use(router) 安装路由器后，&lt;router-view&gt; 才会按当前地址渲染组件，router.currentRoute.value.path 是当前路径。</p>
+</div>
+
+<script src="/vue-router.global.js"><\/script>
+<script>
+if (typeof VueRouter === 'undefined') {
+    try {
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', '/vue-router.global.js', false);
+        xhr.send(null);
+        if (xhr.status === 200 || xhr.status === 0) window.eval(xhr.responseText);
+    } catch (e) { }
+}
+const { createApp, computed } = Vue;
+const { createRouter, createMemoryHistory } = VueRouter;
+
+const Home = { template: '<div class="page home"><h2>智慧食堂</h2><p>欢迎来到智慧食堂，扫码点餐更快捷</p></div>' };
+const Menu = { template: '<div class="page menu"><h2>今日菜单</h2><ul class="dishes"><li>宫保鸡丁盖饭</li><li>扬州炒饭</li><li>柠檬茶</li><li>炸鸡块</li></ul></div>' };
+
+const routes = [
+    // TODO_A 在这里配置两条路由：{ path: '/', component: Home } 和 { path: '/menu', component: Menu }
+    // TODO_A_END
+];
+
+const router = createRouter({
+    history: createMemoryHistory(),
+    routes: routes
+});
+
+const app = createApp({
+    setup: function () {
+        const currentPath = computed(function () {
+            return router.currentRoute.value.path;
+        });
+        return { router, currentPath };
+    }
+});
+
+// TODO_B 在这里把路由器装到应用上：app.use(router);
+// TODO_B_END
+
+app.mount('#app');
+<\/script>
+</body>
+</html>`,
+        goal: '在 routes 里配置首页与菜单两条路由，并用 app.use(router) 安装路由器，让 RouterView 能按路径显示对应页面',
+        points: [
+            "TODO_A：在 routes 里写 { path: '/', component: Home } 和 { path: '/menu', component: Menu }",
+            'TODO_B：在 app.mount 之前写 app.use(router); 安装路由器',
+            "初始路径为 /，页面通过 RouterView 显示首页内容「欢迎来到智慧食堂」",
+            "router.push('/menu') 后页面切换为菜单页「今日菜单」"
+        ],
+        hints: {
+            1: "这一关要连起三样东西：路由表（routes）、路由器（router）、应用（app）。routes 里每一项写 path 和 component 的对应关系；createRouter 已经写好了；最后要让 app 用上 router，RouterView 才知道该显示谁。",
+            2: "routes 数组里补：\n{ path: '/', component: Home },\n{ path: '/menu', component: Menu }\n\n在 mount 前补：\napp.use(router);",
+            3: "完整写法：\n\nconst routes = [\n    { path: '/', component: Home },\n    { path: '/menu', component: Menu }\n];\n\nconst app = createApp({ ... });\napp.use(router);\napp.mount('#app');\n\n注意：每个路由对象后面用逗号分隔，路径字符串要带引号。"
+        },
+        check: async function (win, doc, tick) {
+            const checks = [];
+            const t = win.__test__ || {};
+            const router = t.router;
+            if (!router) {
+                checks.push({ name: '路由器已创建', ok: false, detail: '页面没有拿到 router：检查 createRouter 和 createApp 的 setup 是否被改坏' });
+                return { checks: checks };
+            }
+            await tick();
+            await tick();
+
+            const paths = router.getRoutes().map(function (r) { return r.path; });
+            const okRoutes = paths.indexOf('/') !== -1 && paths.indexOf('/menu') !== -1;
+            checks.push({
+                name: '路由表配置了 / 和 /menu',
+                ok: okRoutes,
+                detail: okRoutes ? '两条路由都已配置' : '路由表现在只有 [' + paths.join(', ') + ']：TODO_A 要写 { path: \'/\', component: Home } 和 { path: \'/menu\', component: Menu }'
+            });
+
+            const stageEl = doc.querySelector('.stage');
+            const stageText = stageEl ? String(stageEl.textContent || '').replace(/\s+/g, ' ').trim() : '';
+            const okHome = !!doc.querySelector('.stage .home') && stageText.indexOf('欢迎来到智慧食堂') !== -1;
+            checks.push({
+                name: '初始显示首页内容',
+                ok: okHome,
+                detail: okHome ? 'RouterView 已把首页渲染出来' : (okRoutes ? '路由表有了，但页面没有显示首页：TODO_B 要写 app.use(router); 把路由器装到应用上，RouterView 才会生效' : '首页没有显示：先补 TODO_A 的路由配置，再检查 TODO_B 的 app.use(router);')
+            });
+
+            const path0 = router.currentRoute.value.path;
+            checks.push({
+                name: '初始路由路径是 /',
+                ok: path0 === '/',
+                detail: path0 === '/' ? '当前路由路径为 /' : '初始路径不是 /（现在读到：' + path0 + '）：检查 / 路由的 path 是否正确写成字符串 \'/\''
+            });
+
+            try { await router.push('/menu'); } catch (e) { }
+            await tick();
+            await tick();
+            const menuEl = doc.querySelector('.stage .menu');
+            const menuText = menuEl ? String(menuEl.textContent || '') : '';
+            const okMenu = !!menuEl && menuText.indexOf('今日菜单') !== -1 && !doc.querySelector('.stage .home');
+            checks.push({
+                name: '跳转到 /menu 后显示菜单页',
+                ok: okMenu,
+                detail: okMenu ? '路由切换生效，菜单页显示「今日菜单」' : 'router.push(\'/menu\') 后页面没有切到菜单页：检查 /menu 路由的 component 是否写成 Menu，以及 app.use(router) 是否执行'
+            });
+
+            return { checks: checks };
+        }
+    },
+    {
+        no: 2,
+        title: '用 RouterLink 和 RouterView 切换页面',
+        kind: 'basic',
+        file: 'p6-1-2.html',
+        prop: 'router-link 与 router-view',
+        holeTip: 'TODO_A：在首页模板里把占位换成 <router-link to="/menu">去点餐</router-link>；TODO_B：在页面舞台里把占位换成 <router-view></router-view>',
+        codeTemplate: `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>第 2 关 · 用 RouterLink 和 RouterView 切换页面</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 16px; line-height: 1.7; }
+    #app { max-width: 560px; margin: 0 auto; }
+    h1 { font-size: 17px; color: #2F6F65; text-align: center; margin-bottom: 10px; }
+    .task { font-size: 12.5px; background: #fff; border: 1px solid #DFEDE8; border-left: 4px solid #3E8F83; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; }
+    .panel { background: #fff; border: 1px solid #DFEDE8; border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; }
+    .panel h3 { font-size: 12.5px; color: #3E8F83; letter-spacing: 1px; margin-bottom: 8px; font-weight: 700; }
+    .route-path { font-size: 12px; color: #3E8F83; background: #F7FCFA; border: 1px solid #DFEDE8; border-radius: 6px; padding: 6px 10px; margin-bottom: 10px; font-family: Consolas, Monaco, monospace; }
+    .nav { display: flex; gap: 10px; margin-bottom: 10px; font-size: 13px; }
+    .nav a { color: #3E8F83; text-decoration: none; padding: 4px 10px; border-radius: 6px; background: #EAF5F3; }
+    .stage { background: #F7FCFA; border: 1px solid #DFEDE8; border-radius: 8px; padding: 12px 14px; min-height: 100px; }
+    .page h2 { font-size: 15px; color: #2F6F65; margin-bottom: 6px; }
+    .page p { font-size: 12.5px; color: #5C716C; }
+    .page a { display: inline-block; margin-top: 10px; padding: 7px 14px; background: #3E8F83; color: #fff; border-radius: 8px; font-size: 12.5px; font-weight: 700; text-decoration: none; }
+    .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div id="app">
+    <h1>第 2 关 · 用 RouterLink 和 RouterView 切换页面</h1>
+    <p class="task">任务说明：路由和路由器已经配好了。请给首页加一个跳转链接「去点餐」，并在页面舞台里放上路由出口，点击「去点餐」后菜单页要出现、首页要消失。</p>
+
+    <div class="panel">
+        <h3>应用视图</h3>
+        <p class="route-path">当前路径：{{ currentPath }}</p>
+        <nav class="nav">
+            <router-link to="/">首页</router-link>
+            <router-link to="/menu">菜单</router-link>
+        </nav>
+        <div class="stage">TODO_B</div>
+    </div>
+
+    <p class="tip">通关要点：&lt;router-link to="/menu"&gt; 会渲染成可点击的链接并让路由器切换地址；&lt;router-view&gt; 是路由出口，当前地址匹配到哪个组件，它就把哪个组件渲染在这里。</p>
+</div>
+
+<script src="/vue-router.global.js"><\/script>
+<script>
+if (typeof VueRouter === 'undefined') {
+    try {
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', '/vue-router.global.js', false);
+        xhr.send(null);
+        if (xhr.status === 200 || xhr.status === 0) window.eval(xhr.responseText);
+    } catch (e) { }
+}
+const { createApp, computed } = Vue;
+const { createRouter, createMemoryHistory } = VueRouter;
+
+const Home = {
+    template: '<div class="page home"><h2>智慧食堂</h2><p>欢迎来到智慧食堂，扫码点餐更快捷</p>TODO_A</div>'
+};
+const Menu = {
+    template: '<div class="page menu"><h2>今日菜单</h2><p>宫保鸡丁盖饭、扬州炒饭、柠檬茶、炸鸡块</p></div>'
+};
+
+const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [
+        { path: '/', component: Home },
+        { path: '/menu', component: Menu }
+    ]
+});
+
+const app = createApp({
+    setup: function () {
+        const currentPath = computed(function () {
+            return router.currentRoute.value.path;
+        });
+        return { router, currentPath };
+    }
+});
+app.use(router);
+app.mount('#app');
+<\/script>
+</body>
+</html>`,
+        goal: '在首页用 router-link 做跳转入口、在舞台里放 router-view 路由出口，实现首页与菜单页的真实切换',
+        points: [
+            'TODO_A：在首页模板里把 TODO_A 替换成 <router-link to="/menu">去点餐</router-link>',
+            'TODO_B：在页面舞台里把 TODO_B 替换成 <router-view></router-view>',
+            '初始显示首页内容与「去点餐」链接',
+            '点击「去点餐」后路径变 /menu，菜单页显示「今日菜单」，首页隐藏'
+        ],
+        hints: {
+            1: "首页模板里的 TODO_A 是文字占位，要换成 router-link 标签：to 属性写目标路径 /menu，标签中间写链接文字「去点餐」。页面舞台里的 TODO_B 换成 router-view 标签，它就是路由出口。",
+            2: "首页模板里写：\n<router-link to=\"/menu\">去点餐</router-link>\n\n舞台里写：\n<router-view></router-view>",
+            3: "完整写法：\n\n<!-- 首页组件模板 -->\n<div class=\"page home\">\n    <h2>智慧食堂</h2>\n    <p>欢迎来到智慧食堂，扫码点餐更快捷</p>\n    <router-link to=\"/menu\">去点餐</router-link>\n</div>\n\n<!-- 页面舞台 -->\n<div class=\"stage\">\n    <router-view></router-view>\n</div>"
+        },
+        check: async function (win, doc, tick) {
+            const checks = [];
+            const t = win.__test__ || {};
+            const router = t.router;
+            if (!router) {
+                checks.push({ name: '路由器已创建', ok: false, detail: '页面没有拿到 router：检查 createRouter 是否被改坏' });
+                return { checks: checks };
+            }
+            await tick();
+            await tick();
+
+            const homeEl = doc.querySelector('.stage .home');
+            const homeText = homeEl ? String(homeEl.textContent || '') : '';
+            const okHome = !!homeEl && homeText.indexOf('欢迎来到智慧食堂') !== -1;
+            checks.push({
+                name: '路由出口渲染出首页',
+                ok: okHome,
+                detail: okHome ? 'RouterView 已经把首页渲染在舞台里' : '舞台里没有出现首页内容：TODO_B 要把舞台里的占位整个替换成 <router-view></router-view>（标签要闭合）'
+            });
+
+            let goLink = null;
+            const clickables = doc.querySelectorAll('.home a, .home button');
+            for (let i = 0; i < clickables.length; i++) {
+                if (String(clickables[i].textContent || '').indexOf('去点餐') !== -1) goLink = clickables[i];
+            }
+            checks.push({
+                name: '首页出现「去点餐」链接',
+                ok: !!goLink,
+                detail: goLink ? '首页已经渲染出可点击的「去点餐」入口' : '首页没有找到文字为「去点餐」的链接：TODO_A 要替换成 <router-link to="/menu">去点餐</router-link>'
+            });
+
+            if (goLink) goLink.click();
+            await tick();
+            await tick();
+            const path1 = router.currentRoute.value.path;
+            const menuEl = doc.querySelector('.stage .menu');
+            const menuText = menuEl ? String(menuEl.textContent || '') : '';
+            const okGo = path1 === '/menu' && !!menuEl && menuText.indexOf('今日菜单') !== -1 && !doc.querySelector('.stage .home');
+            checks.push({
+                name: '点击「去点餐」后进入菜单页，首页隐藏',
+                ok: okGo,
+                detail: okGo ? '点击 router-link 后路径变为 /menu，舞台切换成菜单页' : '点击「去点餐」后没有切到菜单页（当前路径：' + path1 + '）：检查 router-link 的 to 是否写成 "/menu"，以及 RouterView 是否放好了'
+            });
+
+            let homeLink = null;
+            const navLinks = doc.querySelectorAll('.nav a');
+            for (let i = 0; i < navLinks.length; i++) {
+                if (String(navLinks[i].textContent || '').indexOf('首页') !== -1) homeLink = navLinks[i];
+            }
+            if (homeLink) homeLink.click();
+            await tick();
+            await tick();
+            const okBack = router.currentRoute.value.path === '/' && !!doc.querySelector('.stage .home') && !doc.querySelector('.stage .menu');
+            checks.push({
+                name: '点击顶部「首页」链接能回到首页',
+                ok: okBack,
+                detail: okBack ? '再次切换回首页，RouterView 正常切换组件' : '点击顶部「首页」后没有回到首页（当前路径：' + router.currentRoute.value.path + '）：确认 RouterView 能按路由切换，别把首页写死在舞台上'
+            });
+
+            return { checks: checks };
+        }
+    }
+];
+
+/* ==================== p6-2：用动态路由按桌号进入菜单 ==================== */
+const P6_2_LEVELS = [
+    {
+        no: 1,
+        title: '动态路由参数',
+        kind: 'basic',
+        file: 'p6-2-1.html',
+        prop: '动态路由 /menu/:tableNo 与 useRoute',
+        holeTip: "TODO_A：配置动态路由 { path: '/menu/:tableNo', component: Menu }；TODO_B：在 Menu 的 setup 里写 const route = VueRouter.useRoute(); return { route };",
+        codeTemplate: `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>第 1 关 · 动态路由参数</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 16px; line-height: 1.7; }
+    #app { max-width: 560px; margin: 0 auto; }
+    h1 { font-size: 17px; color: #2F6F65; text-align: center; margin-bottom: 10px; }
+    .task { font-size: 12.5px; background: #fff; border: 1px solid #DFEDE8; border-left: 4px solid #3E8F83; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; }
+    .panel { background: #fff; border: 1px solid #DFEDE8; border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; }
+    .panel h3 { font-size: 12.5px; color: #3E8F83; letter-spacing: 1px; margin-bottom: 8px; font-weight: 700; }
+    .route-path { font-size: 12px; color: #3E8F83; background: #F7FCFA; border: 1px solid #DFEDE8; border-radius: 6px; padding: 6px 10px; margin-bottom: 10px; font-family: Consolas, Monaco, monospace; }
+    .stage { background: #F7FCFA; border: 1px solid #DFEDE8; border-radius: 8px; padding: 12px 14px; min-height: 100px; }
+    .page h2 { font-size: 15px; color: #2F6F65; margin-bottom: 6px; }
+    .page p { font-size: 12.5px; color: #5C716C; margin: 4px 0; }
+    .table-no { color: #3E8F83; font-weight: 700; }
+    .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div id="app">
+    <h1>第 1 关 · 动态路由参数</h1>
+    <p class="task">任务说明：食堂每张桌子都有一个二维码，扫不同桌号都进入同一个菜单页，只是地址不同（如 /menu/8、/menu/12）。请把菜单路由改成动态路由 /menu/:tableNo，并在菜单组件里用 useRoute 读取 route.params.tableNo 显示桌号。</p>
+
+    <div class="panel">
+        <h3>应用视图</h3>
+        <p class="route-path">当前路径：{{ currentPath }}</p>
+        <div class="stage"><router-view></router-view></div>
+    </div>
+
+    <p class="tip">通关要点：动态路由在 path 里用 :参数名 占位，例如 /menu/:tableNo；组件里用 const route = useRoute() 拿到当前路由，再用 route.params.tableNo 取到地址里的桌号。</p>
+</div>
+
+<script src="/vue-router.global.js"><\/script>
+<script>
+if (typeof VueRouter === 'undefined') {
+    try {
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', '/vue-router.global.js', false);
+        xhr.send(null);
+        if (xhr.status === 200 || xhr.status === 0) window.eval(xhr.responseText);
+    } catch (e) { }
+}
+const { createApp, computed } = Vue;
+const { createRouter, createMemoryHistory } = VueRouter;
+
+const Home = {
+    template: '<div class="page home"><h2>智慧食堂</h2><p>欢迎来到智慧食堂，请扫描桌上的二维码点餐</p></div>'
+};
+
+const Menu = {
+    template: '<div class="page menu"><h2>今日菜单</h2><p class="table-no">当前桌号：{{ route.params.tableNo }} 号桌</p><p>今日推荐：宫保鸡丁盖饭、扬州炒饭、柠檬茶、炸鸡块</p></div>',
+    setup: function () {
+        // TODO_B 在这里读取当前路由并交给模板：const route = VueRouter.useRoute(); return { route };
+        // TODO_B_END
+    }
+};
+
+const routes = [
+    { path: '/', component: Home },
+    // TODO_A 在这里配置动态路由：{ path: '/menu/:tableNo', component: Menu }
+    // TODO_A_END
+];
+
+const router = createRouter({
+    history: createMemoryHistory(),
+    routes: routes
+});
+
+const app = createApp({
+    setup: function () {
+        const currentPath = computed(function () {
+            return router.currentRoute.value.path;
+        });
+        return { router, currentPath };
+    }
+});
+app.use(router);
+app.mount('#app');
+<\/script>
+</body>
+</html>`,
+        goal: '配置 /menu/:tableNo 动态路由，并在菜单组件里通过 useRoute 读取参数显示对应桌号',
+        points: [
+            "TODO_A：在 routes 里配置 { path: '/menu/:tableNo', component: Menu }",
+            'TODO_B：在 Menu 的 setup 里写 const route = VueRouter.useRoute(); 并 return { route };',
+            "访问 /menu/8 时页面显示「8 号桌」",
+            "再访问 /menu/12 时同一组件显示「12 号桌」，不需要新建组件"
+        ],
+        hints: {
+            1: "桌号是地址的一部分，所以路由 path 要写成 /menu/:tableNo，冒号后面的名字就是参数名。菜单组件里要通过 useRoute() 拿到当前路由对象，再用 route.params.tableNo 取参数。别忘了把 route 从 setup 里 return 出去，模板才能用。",
+            2: "routes 里补：\n{ path: '/menu/:tableNo', component: Menu }\n\nMenu 的 setup 里写：\nconst route = VueRouter.useRoute();\nreturn { route };",
+            3: "完整写法：\n\n// routes\n{ path: '/menu/:tableNo', component: Menu }\n\n// Menu setup\nsetup: function () {\n    const route = VueRouter.useRoute();\n    return { route };\n}\n\n// 模板\n<p class=\"table-no\">当前桌号：{{ route.params.tableNo }} 号桌</p>"
+        },
+        check: async function (win, doc, tick) {
+            const checks = [];
+            const t = win.__test__ || {};
+            const router = t.router;
+            if (!router) {
+                checks.push({ name: '路由器已创建', ok: false, detail: '页面没有拿到 router：检查 createRouter 是否被改坏' });
+                return { checks: checks };
+            }
+            await tick();
+
+            const paths = router.getRoutes().map(function (r) { return r.path; });
+            const okRoute = paths.indexOf('/menu/:tableNo') !== -1;
+            checks.push({
+                name: '路由配置包含动态段 /menu/:tableNo',
+                ok: okRoute,
+                detail: okRoute ? '动态路由已配置，参数名是 tableNo' : '路由表里没有 /menu/:tableNo（现在有：' + paths.join(', ') + '）：TODO_A 要写 { path: \'/menu/:tableNo\', component: Menu }'
+            });
+
+            try { await router.push('/menu/8'); } catch (e) { }
+            await tick();
+            await tick();
+            const el8 = doc.querySelector('.stage .menu .table-no');
+            const text8 = el8 ? String(el8.textContent || '').replace(/\s+/g, ' ').trim() : '';
+            const ok8 = !!el8 && /8\s*号桌/.test(text8) && router.currentRoute.value.path === '/menu/8';
+            let detail8 = '访问 /menu/8 后菜单页没有显示「8 号桌」（现在读到：' + (text8 || '空') + '）';
+            if (!okRoute) detail8 = '先补 TODO_A 的动态路由，否则 /menu/8 匹配不到菜单组件';
+            else if (doc.querySelector('.stage .menu') && text8.indexOf('8') === -1) detail8 = '菜单组件渲染了但没读到桌号：TODO_B 要写 const route = VueRouter.useRoute(); 并 return { route };，模板里用 route.params.tableNo 显示';
+            checks.push({
+                name: '访问 /menu/8 显示「8 号桌」',
+                ok: ok8,
+                detail: ok8 ? '动态参数 tableNo 读到 8，页面显示 8 号桌' : detail8
+            });
+
+            try { await router.push('/menu/12'); } catch (e) { }
+            await tick();
+            await tick();
+            const el12 = doc.querySelector('.stage .menu .table-no');
+            const text12 = el12 ? String(el12.textContent || '').replace(/\s+/g, ' ').trim() : '';
+            const ok12 = !!el12 && /12\s*号桌/.test(text12) && router.currentRoute.value.path === '/menu/12';
+            checks.push({
+                name: '访问 /menu/12 显示「12 号桌」',
+                ok: ok12,
+                detail: ok12 ? '同一个菜单组件按地址参数显示 12 号桌' : '访问 /menu/12 后没有显示「12 号桌」（现在读到：' + (text12 || '空') + '）：检查模板里是否真的用了 route.params.tableNo，而不是写死 8'
+            });
+
+            return { checks: checks };
+        }
+    },
+    {
+        no: 2,
+        title: '编程式导航传参',
+        kind: 'basic',
+        file: 'p6-2-2.html',
+        prop: 'router.push({ name, params })',
+        holeTip: "TODO_A：在 goMenu 里写 router.push({ name: 'menu', params: { tableNo: tableNo } });",
+        codeTemplate: `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>第 2 关 · 编程式导航传参</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 16px; line-height: 1.7; }
+    #app { max-width: 560px; margin: 0 auto; }
+    h1 { font-size: 17px; color: #2F6F65; text-align: center; margin-bottom: 10px; }
+    .task { font-size: 12.5px; background: #fff; border: 1px solid #DFEDE8; border-left: 4px solid #3E8F83; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; }
+    .panel { background: #fff; border: 1px solid #DFEDE8; border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; }
+    .panel h3 { font-size: 12.5px; color: #3E8F83; letter-spacing: 1px; margin-bottom: 8px; font-weight: 700; }
+    .route-path { font-size: 12px; color: #3E8F83; background: #F7FCFA; border: 1px solid #DFEDE8; border-radius: 6px; padding: 6px 10px; margin-bottom: 10px; font-family: Consolas, Monaco, monospace; }
+    .stage { background: #F7FCFA; border: 1px solid #DFEDE8; border-radius: 8px; padding: 12px 14px; min-height: 110px; }
+    .page h2 { font-size: 15px; color: #2F6F65; margin-bottom: 6px; }
+    .page p { font-size: 12.5px; color: #5C716C; margin: 4px 0; }
+    .scan-btn { margin: 8px 8px 0 0; padding: 8px 14px; border: none; border-radius: 8px; background: #3E8F83; color: #fff; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+    .table-no { color: #3E8F83; font-weight: 700; }
+    .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div id="app">
+    <h1>第 2 关 · 编程式导航传参</h1>
+    <p class="task">任务说明：扫码页不在这一关，首页直接给两个桌号按钮。点击按钮时不写 router-link，而是用 router.push 做编程式导航，并且用命名路由 name: 'menu' 配合 params 把桌号传过去。</p>
+
+    <div class="panel">
+        <h3>应用视图</h3>
+        <p class="route-path">当前路径：{{ currentPath }}</p>
+        <div class="stage"><router-view></router-view></div>
+    </div>
+
+    <p class="tip">通关要点：编程式导航用 router.push(...)；要传动态参数可以写对象：{ name: '路由名', params: { 参数名: 值 } }。对应路由配置里必须有 name 和动态段，例如 { path: '/menu/:tableNo', name: 'menu', component: Menu }。</p>
+</div>
+
+<script src="/vue-router.global.js"><\/script>
+<script>
+if (typeof VueRouter === 'undefined') {
+    try {
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', '/vue-router.global.js', false);
+        xhr.send(null);
+        if (xhr.status === 200 || xhr.status === 0) window.eval(xhr.responseText);
+    } catch (e) { }
+}
+const { createApp, computed } = Vue;
+const { createRouter, createMemoryHistory } = VueRouter;
+
+const Home = {
+    template: '<div class="page home"><h2>智慧食堂</h2><p>请选择你的桌号，点击后由路由器带你去菜单页</p><button class="scan-btn" @click="goMenu(8)">8 号桌扫码点餐</button><button class="scan-btn" @click="goMenu(15)">15 号桌扫码点餐</button></div>',
+    setup: function () {
+        const router = VueRouter.useRouter();
+        const goMenu = function (tableNo) {
+            // TODO_A 在这里用编程式导航带桌号跳到菜单页：router.push({ name: 'menu', params: { tableNo: tableNo } });
+            // TODO_A_END
+        };
+        return { goMenu };
+    }
+};
+
+const Menu = {
+    template: '<div class="page menu"><h2>今日菜单</h2><p class="table-no">当前桌号：{{ route.params.tableNo }} 号桌</p><p>今日推荐：宫保鸡丁盖饭、扬州炒饭、柠檬茶、炸鸡块</p></div>',
+    setup: function () {
+        const route = VueRouter.useRoute();
+        return { route };
+    }
+};
+
+const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [
+        { path: '/', component: Home },
+        { path: '/menu/:tableNo', name: 'menu', component: Menu }
+    ]
+});
+
+const app = createApp({
+    setup: function () {
+        const currentPath = computed(function () {
+            return router.currentRoute.value.path;
+        });
+        return { router, currentPath };
+    }
+});
+app.use(router);
+app.mount('#app');
+<\/script>
+</body>
+</html>`,
+        goal: '在首页按钮的点击处理里用 router.push 命名路由加 params 把桌号传给菜单页，不同按钮进入不同桌号的菜单',
+        points: [
+            "TODO_A：在 goMenu 里写 router.push({ name: 'menu', params: { tableNo: tableNo } });",
+            '点击「8 号桌扫码点餐」后路径变为 /menu/8，页面显示「8 号桌」',
+            '返回首页后点「15 号桌扫码点餐」，路径变为 /menu/15，页面显示「15 号桌」',
+            '用命名路由 name + params 传参，而不是在函数里写死某一个桌号'
+        ],
+        hints: {
+            1: "按钮的 @click 已经绑定了 goMenu(8) 和 goMenu(15)，参数 tableNo 会传进 goMenu。你只需要在里面调用 router.push，传一个对象：name 写路由名 'menu'，params 里写 tableNo: tableNo。",
+            2: "goMenu 里写：\nrouter.push({ name: 'menu', params: { tableNo: tableNo } });",
+            3: "完整写法：\n\nconst goMenu = function (tableNo) {\n    router.push({\n        name: 'menu',\n        params: { tableNo: tableNo }\n    });\n};\n\n注意：params 里的属性名要和路由 path 里的 :tableNo 对应；值要用传进来的 tableNo，不要写死。"
+        },
+        check: async function (win, doc, tick) {
+            const checks = [];
+            const t = win.__test__ || {};
+            const router = t.router;
+            if (!router) {
+                checks.push({ name: '路由器已创建', ok: false, detail: '页面没有拿到 router：检查 createRouter 是否被改坏' });
+                return { checks: checks };
+            }
+            await tick();
+            await tick();
+
+            const findBtn = function (text) {
+                const list = doc.querySelectorAll('.stage button, .stage a');
+                for (let i = 0; i < list.length; i++) {
+                    if (String(list[i].textContent || '').indexOf(text) !== -1) return list[i];
+                }
+                return null;
+            };
+            const btn8 = findBtn('8 号桌');
+            checks.push({
+                name: '首页显示 8 号桌与 15 号桌两个点餐按钮',
+                ok: !!btn8 && !!findBtn('15 号桌'),
+                detail: (btn8 && findBtn('15 号桌')) ? '首页两个桌号按钮都在' : '首页没有渲染出桌号按钮：检查 Home 模板是否被改坏，是否保留 @click="goMenu(8)" 和 @click="goMenu(15)"'
+            });
+
+            if (btn8) btn8.click();
+            await tick();
+            await tick();
+            const path8 = router.currentRoute.value.path;
+            const el8 = doc.querySelector('.stage .menu .table-no');
+            const text8 = el8 ? String(el8.textContent || '').replace(/\s+/g, ' ').trim() : '';
+            const ok8 = path8 === '/menu/8' && !!el8 && /8\s*号桌/.test(text8);
+            checks.push({
+                name: '点「8 号桌扫码点餐」后进入 /menu/8 并显示 8 号桌',
+                ok: ok8,
+                detail: ok8 ? '编程式导航传参成功，菜单页显示 8 号桌' : '点「8 号桌扫码点餐」后没有进入 /menu/8（当前路径：' + path8 + '，桌号显示：' + (text8 || '空') + '）：TODO_A 要写 router.push({ name: \'menu\', params: { tableNo: tableNo } });'
+            });
+
+            try { await router.push('/'); } catch (e) { }
+            await tick();
+            await tick();
+            const btn15 = findBtn('15 号桌');
+            if (btn15) btn15.click();
+            await tick();
+            await tick();
+            const path15 = router.currentRoute.value.path;
+            const el15 = doc.querySelector('.stage .menu .table-no');
+            const text15 = el15 ? String(el15.textContent || '').replace(/\s+/g, ' ').trim() : '';
+            const ok15 = path15 === '/menu/15' && !!el15 && /15\s*号桌/.test(text15);
+            checks.push({
+                name: '点「15 号桌扫码点餐」后进入 /menu/15 并显示 15 号桌',
+                ok: ok15,
+                detail: ok15 ? '同一个 goMenu 按传入的桌号跳转，15 号桌显示正确' : '点「15 号桌扫码点餐」后没有进入 /menu/15（当前路径：' + path15 + '，桌号显示：' + (text15 || '空') + '）：检查 goMenu 里 params.tableNo 是不是写成了固定值 8，应该用参数 tableNo'
+            });
+
+            return { checks: checks };
+        }
+    }
+];
+
+/* ==================== p6-3：用 query 参数切换菜品分类 ==================== */
+const P6_3_LEVELS = [
+    {
+        no: 1,
+        title: '读写 query 参数',
+        kind: 'basic',
+        file: 'p6-3-1.html',
+        prop: 'router.push({ query }) 与 route.query',
+        holeTip: "TODO_A：在 goCategory 里写 router.push({ path: '/menu', query: { category: item } });；TODO_B：把 current 的占位（连同引号）替换成 computed(function () { return route.query.category || '全部'; })",
+        codeTemplate: `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>第 1 关 · 读写 query 参数</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 16px; line-height: 1.7; }
+    #app { max-width: 560px; margin: 0 auto; }
+    h1 { font-size: 17px; color: #2F6F65; text-align: center; margin-bottom: 10px; }
+    .task { font-size: 12.5px; background: #fff; border: 1px solid #DFEDE8; border-left: 4px solid #3E8F83; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; }
+    .panel { background: #fff; border: 1px solid #DFEDE8; border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; }
+    .panel h3 { font-size: 12.5px; color: #3E8F83; letter-spacing: 1px; margin-bottom: 8px; font-weight: 700; }
+    .route-path { font-size: 12px; color: #3E8F83; background: #F7FCFA; border: 1px solid #DFEDE8; border-radius: 6px; padding: 6px 10px; margin-bottom: 10px; font-family: Consolas, Monaco, monospace; }
+    .stage { background: #F7FCFA; border: 1px solid #DFEDE8; border-radius: 8px; padding: 12px 14px; min-height: 120px; }
+    .page h2 { font-size: 15px; color: #2F6F65; margin-bottom: 8px; }
+    .page p { font-size: 12.5px; color: #5C716C; margin: 4px 0; }
+    .cats { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .cat-btn { padding: 6px 12px; border: none; border-radius: 999px; background: #EAF5F3; color: #2F6F65; font: inherit; font-size: 12px; cursor: pointer; }
+    .cat-btn.on { background: #3E8F83; color: #fff; font-weight: 700; }
+    .current { color: #3E8F83; font-weight: 700; }
+    .dishes { margin: 6px 0 0 18px; font-size: 12.5px; color: #5C716C; }
+    .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div id="app">
+    <h1>第 1 关 · 读写 query 参数</h1>
+    <p class="task">任务说明：菜单页要记住用户选的菜品分类，刷新后也能恢复。请把分类写进地址栏的 query 参数（如 /menu?category=主食），并在菜单页读取 route.query.category 显示当前分类；没有传参数时默认显示「全部」。</p>
+
+    <div class="panel">
+        <h3>应用视图</h3>
+        <p class="route-path">当前路径：{{ currentPath }}</p>
+        <div class="stage"><router-view></router-view></div>
+    </div>
+
+    <p class="tip">通关要点：写 query 用 router.push({ path: '/menu', query: { category: item } })；读 query 用 route.query.category。query 参数会出现在地址 ? 后面，刷新页面不会丢。</p>
+</div>
+
+<script src="/vue-router.global.js"><\/script>
+<script>
+if (typeof VueRouter === 'undefined') {
+    try {
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', '/vue-router.global.js', false);
+        xhr.send(null);
+        if (xhr.status === 200 || xhr.status === 0) window.eval(xhr.responseText);
+    } catch (e) { }
+}
+const { createApp, computed } = Vue;
+const { createRouter, createMemoryHistory } = VueRouter;
+
+const Home = {
+    template: '<div class="page home"><h2>智慧食堂</h2><p>欢迎来到智慧食堂</p></div>'
+};
+
+const Menu = {
+    template: '<div class="page menu"><h2>今日菜单</h2><div class="cats"><button v-for="c in categories" :key="c" class="cat-btn" :class="{ on: current === c }" @click="goCategory(c)">{{ c }}</button></div><p class="current">当前分类：{{ current }}</p><ul class="dishes"><li>宫保鸡丁盖饭</li><li>扬州炒饭</li><li>柠檬茶</li><li>炸鸡块</li></ul></div>',
+    setup: function () {
+        const route = VueRouter.useRoute();
+        const router = VueRouter.useRouter();
+        const categories = ['全部', '主食', '饮品', '小吃'];
+        const goCategory = function (item) {
+            // TODO_A 在这里切换分类并写进地址栏 query：router.push({ path: '/menu', query: { category: item } });
+            // TODO_A_END
+        };
+        // ② 把下面引号里的占位（连同两边的引号）替换成 computed(function () { return route.query.category || '全部'; })
+        const current = 'TODO_B';
+        return { categories, goCategory, current };
+    }
+};
+
+const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [
+        { path: '/', component: Home },
+        { path: '/menu', component: Menu }
+    ]
+});
+
+const app = createApp({
+    setup: function () {
+        const currentPath = computed(function () {
+            return router.currentRoute.value.path + (router.currentRoute.value.fullPath.indexOf('?') !== -1 ? '?' + router.currentRoute.value.fullPath.split('?')[1] : '');
+        });
+        return { router, currentPath };
+    }
+});
+app.use(router);
+app.mount('#app');
+<\/script>
+</body>
+</html>`,
+        goal: '点击分类按钮时用 router.push 把 category 写进 query，并在菜单页通过 route.query.category 计算当前分类（默认「全部」）',
+        points: [
+            "TODO_A：在 goCategory 里写 router.push({ path: '/menu', query: { category: item } });",
+            "TODO_B：把 current 的占位（连同引号）替换成 computed(function () { return route.query.category || '全部'; })",
+            '默认进入 /menu 时显示「当前分类：全部」',
+            '点击「主食」后地址 query 变成 category=主食，页面显示当前分类：主食，按钮高亮'
+        ],
+        hints: {
+            1: "分类按钮点击时调用 goCategory(item)，item 是当前分类名。你要做两件事：① 用 router.push 把分类写进 query，地址变成 /menu?category=主食；② 用 computed 读取 route.query.category，没有值就返回 '全部'，模板里的「当前分类」和按钮高亮都跟着它走。",
+            2: "goCategory 里写：\nrouter.push({ path: '/menu', query: { category: item } });\n\ncurrent 写成：\nconst current = computed(function () {\n    return route.query.category || '全部';\n});",
+            3: "完整写法：\n\nconst goCategory = function (item) {\n    router.push({ path: '/menu', query: { category: item } });\n};\n\nconst current = computed(function () {\n    return route.query.category || '全部';\n});\n\n注意：current 必须是 computed，route.query 变了它才会自动更新；写成普通变量点了按钮页面不会变。"
+        },
+        check: async function (win, doc, tick) {
+            const checks = [];
+            const t = win.__test__ || {};
+            const router = t.router;
+            if (!router) {
+                checks.push({ name: '路由器已创建', ok: false, detail: '页面没有拿到 router：检查 createRouter 是否被改坏' });
+                return { checks: checks };
+            }
+            try { await router.push('/menu'); } catch (e) { }
+            await tick();
+            await tick();
+
+            const currentText = function () {
+                const el = doc.querySelector('.stage .current');
+                return el ? String(el.textContent || '').replace(/\s+/g, ' ').trim() : '';
+            };
+            const catBtn = function (text) {
+                const list = doc.querySelectorAll('.stage .cat-btn');
+                for (let i = 0; i < list.length; i++) {
+                    if (String(list[i].textContent || '').trim() === text) return list[i];
+                }
+                return null;
+            };
+
+            const t0 = currentText();
+            const okDefault = t0.indexOf('当前分类：全部') !== -1;
+            checks.push({
+                name: '未传 query 时当前分类默认显示「全部」',
+                ok: okDefault,
+                detail: okDefault ? '默认分类是全部' : '进入 /menu 后没有显示「当前分类：全部」（现在读到：' + (t0 || '空') + '）：第 2 处把 current 的占位替换成 computed(function () { return route.query.category || \'全部\'; })'
+            });
+
+            const btnStaple = catBtn('主食');
+            if (btnStaple) btnStaple.click();
+            await tick();
+            await tick();
+            const route1 = router.currentRoute.value;
+            const okQuery = route1.path === '/menu' && String(route1.query.category || '') === '主食';
+            checks.push({
+                name: '点击「主食」后路由 query 的 category 变为 主食',
+                ok: okQuery,
+                detail: okQuery ? 'query 写入成功：/menu?category=主食' : '点击「主食」后地址栏没有出现 category=主食（当前路径：' + route1.fullPath + '）：TODO_A 要写 router.push({ path: \'/menu\', query: { category: item } });'
+            });
+
+            const t1 = currentText();
+            const btnOn = doc.querySelector('.stage .cat-btn.on');
+            const onText = btnOn ? String(btnOn.textContent || '').trim() : '';
+            const okShown = t1.indexOf('当前分类：主食') !== -1 && onText === '主食';
+            let showDetail = '页面没有跟着 query 显示「当前分类：主食」（现在读到：' + (t1 || '空') + '，高亮按钮：' + (onText || '无') + '）';
+            if (t1.indexOf('TODO_B') !== -1) showDetail = '当前分类还显示着占位文字：第 2 处要把 current 的占位（连同引号）替换成 computed(function () { return route.query.category || \'全部\'; })';
+            else if (t1.indexOf('全部') !== -1) showDetail = 'query 已经变成主食，但页面还显示全部：current 写成普通变量不会跟着路由变，要用 computed 读取 route.query.category';
+            checks.push({
+                name: '页面当前分类显示「主食」且「主食」按钮高亮',
+                ok: okShown,
+                detail: okShown ? 'route.query 驱动页面显示与按钮高亮' : showDetail
+            });
+
+            const btnDrink = catBtn('饮品');
+            if (btnDrink) btnDrink.click();
+            await tick();
+            await tick();
+            const okDrink = String(router.currentRoute.value.query.category || '') === '饮品' && currentText().indexOf('当前分类：饮品') !== -1;
+            checks.push({
+                name: '再点击「饮品」后 query 与页面同步变为 饮品',
+                ok: okDrink,
+                detail: okDrink ? '切换分类时 query 和页面显示同步更新' : '点击「饮品」后 query 或页面显示没同步（当前 query：' + String(router.currentRoute.value.query.category || '空') + '，页面：' + (currentText() || '空') + '）：检查按钮是否都绑定了 @click="goCategory(c)"，current 是否是基于 route.query 的 computed'
+            });
+
+            return { checks: checks };
+        }
+    },
+    {
+        no: 2,
+        title: '用 query 驱动菜品筛选',
+        kind: 'basic',
+        file: 'p6-3-2.html',
+        prop: 'query 驱动 computed 筛选列表',
+        holeTip: 'TODO_A：在 filterDishes 里按 current 筛选（全部返回所有，否则用 for 循环挑 dish.category === current.value）；TODO_B：把列表 v-for 里的占位替换成 filterDishes()',
+        codeTemplate: `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>第 2 关 · 用 query 驱动菜品筛选</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 16px; line-height: 1.7; }
+    #app { max-width: 560px; margin: 0 auto; }
+    h1 { font-size: 17px; color: #2F6F65; text-align: center; margin-bottom: 10px; }
+    .task { font-size: 12.5px; background: #fff; border: 1px solid #DFEDE8; border-left: 4px solid #3E8F83; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; }
+    .panel { background: #fff; border: 1px solid #DFEDE8; border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; }
+    .panel h3 { font-size: 12.5px; color: #3E8F83; letter-spacing: 1px; margin-bottom: 8px; font-weight: 700; }
+    .route-path { font-size: 12px; color: #3E8F83; background: #F7FCFA; border: 1px solid #DFEDE8; border-radius: 6px; padding: 6px 10px; margin-bottom: 10px; font-family: Consolas, Monaco, monospace; }
+    .stage { background: #F7FCFA; border: 1px solid #DFEDE8; border-radius: 8px; padding: 12px 14px; min-height: 140px; }
+    .page h2 { font-size: 15px; color: #2F6F65; margin-bottom: 8px; }
+    .page p { font-size: 12.5px; color: #5C716C; margin: 4px 0; }
+    .cats { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .cat-btn { padding: 6px 12px; border: none; border-radius: 999px; background: #EAF5F3; color: #2F6F65; font: inherit; font-size: 12px; cursor: pointer; }
+    .cat-btn.on { background: #3E8F83; color: #fff; font-weight: 700; }
+    .current { color: #3E8F83; font-weight: 700; }
+    .dish-list { list-style: none; margin-top: 6px; }
+    .dish { font-size: 12.5px; padding: 7px 10px; border: 1px solid #DFEDE8; border-radius: 8px; background: #fff; margin-bottom: 6px; }
+    .empty { font-size: 12px; color: #93A8A3; }
+    .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div id="app">
+    <h1>第 2 关 · 用 query 驱动菜品筛选</h1>
+    <p class="task">任务说明：上一关已经把分类写进了地址栏 query 并显示出来。这一关让分类真正驱动菜品列表：选「主食」只显示 2 道主食，选「饮品」只显示 1 道饮品，选「全部」恢复 4 道；直接改地址栏 query 也要能自动筛选。</p>
+
+    <div class="panel">
+        <h3>应用视图</h3>
+        <p class="route-path">当前路径：{{ currentPath }}</p>
+        <div class="stage"><router-view></router-view></div>
+    </div>
+
+    <p class="tip">通关要点：current 是根据 route.query.category 算出来的 computed；filterDishes 再根据 current 过滤 dishes。模板里用 v-for="item in filterDishes()" 遍历筛选结果，query 一变，列表自动更新。</p>
+</div>
+
+<script src="/vue-router.global.js"><\/script>
+<script>
+if (typeof VueRouter === 'undefined') {
+    try {
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', '/vue-router.global.js', false);
+        xhr.send(null);
+        if (xhr.status === 200 || xhr.status === 0) window.eval(xhr.responseText);
+    } catch (e) { }
+}
+const { createApp, ref, computed } = Vue;
+const { createRouter, createMemoryHistory } = VueRouter;
+
+const Home = {
+    template: '<div class="page home"><h2>智慧食堂</h2><p>欢迎来到智慧食堂</p></div>'
+};
+
+const Menu = {
+    template: '<div class="page menu"><h2>今日菜单</h2><div class="cats"><button v-for="c in categories" :key="c" class="cat-btn" :class="{ on: current === c }" @click="goCategory(c)">{{ c }}</button></div><p class="current">当前分类：{{ current }}</p><ul class="dish-list"><li class="dish" v-for="item in TODO_B" :key="item.id">{{ item.name }}（{{ item.category }}）</li></ul><p class="empty" v-if="filterDishes().length === 0">当前分类暂无菜品</p></div>',
+    setup: function () {
+        const route = VueRouter.useRoute();
+        const router = VueRouter.useRouter();
+        const categories = ['全部', '主食', '饮品', '小吃'];
+        const dishes = ref([
+            { id: 1, name: '宫保鸡丁盖饭', category: '主食' },
+            { id: 2, name: '扬州炒饭', category: '主食' },
+            { id: 3, name: '柠檬茶', category: '饮品' },
+            { id: 4, name: '炸鸡块', category: '小吃' }
+        ]);
+        const current = computed(function () {
+            return route.query.category || '全部';
+        });
+        const goCategory = function (item) {
+            router.push({ path: '/menu', query: { category: item } });
+        };
+        const filterDishes = function () {
+            // TODO_A 在这里按当前分类筛选：current.value 为「全部」返回全部菜品；否则用 for 循环挑出 dish.category === current.value 的菜品并 return
+            // TODO_A_END
+            return dishes.value;
+        };
+        return { categories, dishes, current, goCategory, filterDishes };
+    }
+};
+
+const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [
+        { path: '/', component: Home },
+        { path: '/menu', component: Menu }
+    ]
+});
+
+const app = createApp({
+    setup: function () {
+        const currentPath = computed(function () {
+            return router.currentRoute.value.path + (router.currentRoute.value.fullPath.indexOf('?') !== -1 ? '?' + router.currentRoute.value.fullPath.split('?')[1] : '');
+        });
+        return { router, currentPath };
+    }
+});
+app.use(router);
+app.mount('#app');
+<\/script>
+</body>
+</html>`,
+        goal: '在 filterDishes 里按 current 分类筛选菜品，并让模板用 v-for 遍历筛选结果，使 query 参数变化能自动驱动列表',
+        points: [
+            'TODO_A：在 filterDishes 里判断 current.value 是否为「全部」；不是就用 for 循环挑出 dish.category === current.value 的菜品返回',
+            'TODO_B：把列表 v-for="item in TODO_B" 里的占位替换成 filterDishes()',
+            '选「主食」只剩 2 道主食，选「饮品」只剩 1 道，选「全部」恢复 4 道',
+            "直接 router.push('/menu?category=饮品') 也能自动筛选，刷新保留状态"
+        ],
+        hints: {
+            1: "filterDishes 是列表的数据来源：如果 current.value 是「全部」就把 dishes.value 原样返回；否则准备一个空数组，用 for 循环遍历 dishes.value，把 dish.category === current.value 的菜 push 进结果数组，最后 return 结果。注意在 setup 的 JS 里读 computed 要写 current.value。模板里 v-for 要遍历 filterDishes() 的返回值。",
+            2: "filterDishes 里写：\nif (current.value === '全部') {\n    return dishes.value;\n}\nconst result = [];\nfor (let i = 0; i < dishes.value.length; i++) {\n    if (dishes.value[i].category === current.value) {\n        result.push(dishes.value[i]);\n    }\n}\nreturn result;\n\n模板列表写：\n<li class=\"dish\" v-for=\"item in filterDishes()\" :key=\"item.id\">",
+            3: "完整写法：\n\nconst filterDishes = function () {\n    if (current.value === '全部') {\n        return dishes.value;\n    }\n    const result = [];\n    for (let i = 0; i < dishes.value.length; i++) {\n        if (dishes.value[i].category === current.value) {\n            result.push(dishes.value[i]);\n        }\n    }\n    return result;\n};\n\n<li class=\"dish\" v-for=\"item in filterDishes()\" :key=\"item.id\">{{ item.name }}（{{ item.category }}）</li>"
+        },
+        check: async function (win, doc, tick) {
+            const checks = [];
+            const t = win.__test__ || {};
+            const router = t.router;
+            if (!router) {
+                checks.push({ name: '路由器已创建', ok: false, detail: '页面没有拿到 router：检查 createRouter 是否被改坏' });
+                return { checks: checks };
+            }
+            try { await router.push('/menu'); } catch (e) { }
+            await tick();
+            await tick();
+
+            const dishTexts = function () {
+                const list = doc.querySelectorAll('.stage .dish');
+                const out = [];
+                for (let i = 0; i < list.length; i++) out.push(String(list[i].textContent || '').replace(/\s+/g, ' ').trim());
+                return out;
+            };
+            const catBtn = function (text) {
+                const list = doc.querySelectorAll('.stage .cat-btn');
+                for (let i = 0; i < list.length; i++) {
+                    if (String(list[i].textContent || '').trim() === text) return list[i];
+                }
+                return null;
+            };
+
+            const d0 = dishTexts();
+            const okAll = d0.length === 4 && d0.join(' ').indexOf('宫保鸡丁盖饭') !== -1 && d0.join(' ').indexOf('柠檬茶') !== -1;
+            let allDetail = '选「全部」时应该显示 4 道菜（现在显示 ' + d0.length + ' 道）';
+            if (d0.length === 0) allDetail = '菜品列表是空的：TODO_B 要把 v-for 里的占位替换成 filterDishes()，并且 TODO_A 在「全部」时返回所有菜品';
+            else if (d0.length !== 4) allDetail = '「全部」时应该显示 4 道菜（现在显示 ' + d0.length + ' 道）：TODO_A 里 current.value 为「全部」时要 return dishes.value';
+            checks.push({
+                name: '当前分类为「全部」时显示 4 道菜',
+                ok: okAll,
+                detail: okAll ? '全部菜品都显示出来了' : allDetail
+            });
+
+            const btnStaple = catBtn('主食');
+            if (btnStaple) btnStaple.click();
+            await tick();
+            await tick();
+            const d1 = dishTexts();
+            const j1 = d1.join(' ');
+            const okStaple = d1.length === 2 && j1.indexOf('宫保鸡丁盖饭') !== -1 && j1.indexOf('扬州炒饭') !== -1 && j1.indexOf('柠檬茶') === -1 && j1.indexOf('炸鸡块') === -1;
+            checks.push({
+                name: '选「主食」后只剩 2 道主食',
+                ok: okStaple,
+                detail: okStaple ? '筛选生效：只剩宫保鸡丁盖饭和扬州炒饭' : '选「主食」后应只剩 2 道主食（现在读到：' + (d1.join(' / ') || '空') + '）：TODO_A 里判断 dish.category === current.value，等于主食的才放进结果数组'
+            });
+
+            const btnDrink = catBtn('饮品');
+            if (btnDrink) btnDrink.click();
+            await tick();
+            await tick();
+            const d2 = dishTexts();
+            const okDrink = d2.length === 1 && d2[0].indexOf('柠檬茶') !== -1;
+            checks.push({
+                name: '选「饮品」后只剩 1 道饮品',
+                ok: okDrink,
+                detail: okDrink ? '只剩柠檬茶' : '选「饮品」后应只剩 1 道柠檬茶（现在读到：' + (d2.join(' / ') || '空') + '）：检查过滤条件是不是写成了固定的分类，应该用 current.value 动态比较'
+            });
+
+            const btnAll = catBtn('全部');
+            if (btnAll) btnAll.click();
+            await tick();
+            await tick();
+            const d3 = dishTexts();
+            const okBack = d3.length === 4;
+            checks.push({
+                name: '切回「全部」后恢复 4 道菜',
+                ok: okBack,
+                detail: okBack ? '切回全部后 4 道菜都恢复显示' : '切回「全部」后没有恢复 4 道菜（现在显示 ' + d3.length + ' 道）：TODO_A 里要先判断 current.value === \'全部\' 时直接 return dishes.value'
+            });
+
+            try { await router.push('/menu?category=饮品'); } catch (e) { }
+            await tick();
+            await tick();
+            const d4 = dishTexts();
+            const okDirect = d4.length === 1 && d4[0].indexOf('柠檬茶') !== -1;
+            checks.push({
+                name: '直接访问 /menu?category=饮品 也能自动筛选',
+                ok: okDirect,
+                detail: okDirect ? '地址栏 query 直接驱动列表筛选（刷新也能保留状态）' : '直接 router.push(\'/menu?category=饮品\') 后列表没有自动变成 1 道柠檬茶（现在显示 ' + d4.length + ' 道）：筛选必须依赖 current（由 route.query.category 计算），不要用按钮点击时才改的普通变量'
+            });
+
+            return { checks: checks };
+        }
+    }
+];
+
+/* ==================== p6-4：用路由守卫拦截未扫码访问 ==================== */
+const P6_4_LEVELS = [
+    {
+        no: 1,
+        title: '全局前置守卫',
+        kind: 'basic',
+        file: 'p6-4-1.html',
+        prop: 'router.beforeEach 全局前置守卫',
+        holeTip: 'TODO_A：在 router 创建后写 router.beforeEach(scanGuard); 注册全局前置守卫；TODO_B：在 scanGuard 里判断 to.meta.requiresScan 且 localStorage 没有 lunch_scan 时 next(\'/scan\')',
+        codeTemplate: `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>第 1 关 · 全局前置守卫</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 16px; line-height: 1.7; }
+    #app { max-width: 560px; margin: 0 auto; }
+    h1 { font-size: 17px; color: #2F6F65; text-align: center; margin-bottom: 10px; }
+    .task { font-size: 12.5px; background: #fff; border: 1px solid #DFEDE8; border-left: 4px solid #3E8F83; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; }
+    .panel { background: #fff; border: 1px solid #DFEDE8; border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; }
+    .panel h3 { font-size: 12.5px; color: #3E8F83; letter-spacing: 1px; margin-bottom: 8px; font-weight: 700; }
+    .route-path { font-size: 12px; color: #3E8F83; background: #F7FCFA; border: 1px solid #DFEDE8; border-radius: 6px; padding: 6px 10px; margin-bottom: 10px; font-family: Consolas, Monaco, monospace; }
+    .stage { background: #F7FCFA; border: 1px solid #DFEDE8; border-radius: 8px; padding: 12px 14px; min-height: 120px; }
+    .page h2 { font-size: 15px; color: #2F6F65; margin-bottom: 6px; }
+    .page p { font-size: 12.5px; color: #5C716C; margin: 4px 0; }
+    .btn { margin-top: 8px; padding: 8px 14px; border: none; border-radius: 8px; background: #3E8F83; color: #fff; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+    .table-no { color: #3E8F83; font-weight: 700; }
+    .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div id="app">
+    <h1>第 1 关 · 全局前置守卫</h1>
+    <p class="task">任务说明：智慧食堂要求先扫码再点餐。菜单路由已经标了 meta.requiresScan = true，现在请注册一个全局前置守卫 scanGuard：每次跳转前检查目标路由是否需要扫码、localStorage 里有没有 lunch_scan 标记，没有就拦回 /scan，有就放行。</p>
+
+    <div class="panel">
+        <h3>应用视图</h3>
+        <p class="route-path">当前路径：{{ currentPath }}</p>
+        <div class="stage"><router-view></router-view></div>
+    </div>
+
+    <p class="tip">通关要点：router.beforeEach(function (to, from, next) { ... }) 会在每次导航前执行；to 是即将进入的目标路由（to.meta 能读路由元信息），调用 next() 放行，调用 next('/scan') 会改道去扫码页。</p>
+</div>
+
+<script src="/vue-router.global.js"><\/script>
+<script>
+if (typeof VueRouter === 'undefined') {
+    try {
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', '/vue-router.global.js', false);
+        xhr.send(null);
+        if (xhr.status === 200 || xhr.status === 0) window.eval(xhr.responseText);
+    } catch (e) { }
+}
+const { createApp, computed } = Vue;
+const { createRouter, createMemoryHistory } = VueRouter;
+
+const Home = {
+    template: '<div class="page home"><h2>智慧食堂</h2><p>{{ homeTip }}</p><button class="btn open-scan" @click="openScan">打开扫码页</button></div>',
+    setup: function () {
+        const router = VueRouter.useRouter();
+        const homeTip = '请先扫描桌上的二维码，再进入菜单点餐';
+        const openScan = function () {
+            router.push('/scan');
+        };
+        return { homeTip, openScan };
+    }
+};
+
+const Scan = {
+    template: '<div class="page scan"><h2>扫码点餐</h2><p>请扫描桌上的二维码完成扫码</p><button class="btn scan-btn" @click="markScan(8)">8 号桌确认扫码</button></div>',
+    setup: function () {
+        const router = VueRouter.useRouter();
+        const markScan = function (tableNo) {
+            localStorage.setItem('lunch_scan', tableNo);
+            router.push('/menu/' + tableNo);
+        };
+        return { markScan };
+    }
+};
+
+const Menu = {
+    template: '<div class="page menu"><h2>今日菜单</h2><p class="table-no">当前桌号：{{ tableText }}</p><p>宫保鸡丁盖饭、扬州炒饭、柠檬茶、炸鸡块</p></div>',
+    setup: function () {
+        const route = VueRouter.useRoute();
+        const tableText = computed(function () {
+            if (route.params.tableNo) return route.params.tableNo + ' 号桌';
+            const saved = localStorage.getItem('lunch_scan');
+            if (!saved) return '未扫码';
+            return saved;
+        });
+        return { tableText };
+    }
+};
+
+function scanGuard(to, from, next) {
+    // TODO_B 在这里判断：目标路由需要扫码（to.meta.requiresScan）且 localStorage 里没有 lunch_scan 时，next('/scan') 拦回去；否则放行
+    // TODO_B_END
+    next();
+}
+
+const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [
+        { path: '/', component: Home },
+        { path: '/scan', component: Scan },
+        { path: '/menu/:tableNo?', component: Menu, meta: { requiresScan: true } }
+    ]
+});
+
+// TODO_A 在这里注册全局前置守卫：router.beforeEach(scanGuard);
+// TODO_A_END
+
+const app = createApp({
+    setup: function () {
+        const currentPath = computed(function () {
+            return router.currentRoute.value.path;
+        });
+        return { router, currentPath };
+    }
+});
+app.use(router);
+app.mount('#app');
+<\/script>
+</body>
+</html>`,
+        goal: '注册全局前置守卫 scanGuard：需要扫码的页面在 localStorage 没有 lunch_scan 时拦回 /scan，有扫码标记时正常放行',
+        points: [
+            'TODO_A：在 router 创建之后写 router.beforeEach(scanGuard);',
+            "TODO_B：在 scanGuard 里判断 if (to.meta.requiresScan && !localStorage.getItem('lunch_scan')) { next('/scan'); return; }，最后 next() 放行",
+            '清掉 localStorage 后访问 /menu 会被拦回 /scan',
+            "localStorage 写入扫码标记 '8号桌' 后访问 /menu 能进入菜单并显示桌号"
+        ],
+        hints: {
+            1: "全局前置守卫是一个函数 (to, from, next)：to 是要去的路由，next 用来决定放不放行。菜单路由上已经写了 meta: { requiresScan: true }，所以守卫里读 to.meta.requiresScan 就能知道这页要不要扫码；扫码标记存在 localStorage 的 lunch_scan 里。最后要用 router.beforeEach(scanGuard) 把守卫注册给路由器。",
+            2: "scanGuard 里写：\nif (to.meta.requiresScan && !localStorage.getItem('lunch_scan')) {\n    next('/scan');\n    return;\n}\n\nrouter 创建后写：\nrouter.beforeEach(scanGuard);",
+            3: "完整写法：\n\nfunction scanGuard(to, from, next) {\n    if (to.meta.requiresScan && !localStorage.getItem('lunch_scan')) {\n        next('/scan');\n        return;\n    }\n    next();\n}\n\nconst router = createRouter({ ... });\nrouter.beforeEach(scanGuard);\n\n注意：拦下后要 return，不要再执行后面的 next()；放行也要调用 next()，否则导航会一直停着。"
+        },
+        check: async function (win, doc, tick) {
+            const checks = [];
+            const t = win.__test__ || {};
+            const router = t.router;
+            if (!router) {
+                checks.push({ name: '路由器已创建', ok: false, detail: '页面没有拿到 router：检查 createRouter 是否被改坏' });
+                return { checks: checks };
+            }
+            const ls = win.localStorage;
+            try { ls.removeItem('lunch_scan'); } catch (e) { }
+            await tick();
+            await tick();
+
+            const openBtn = doc.querySelector('.open-scan');
+            if (openBtn) openBtn.click();
+            await tick();
+            await tick();
+            const okOpen = router.currentRoute.value.path === '/scan' && !!doc.querySelector('.stage .scan');
+            checks.push({
+                name: '点击「打开扫码页」按钮能进入 /scan',
+                ok: okOpen,
+                detail: okOpen ? '首页按钮成功跳到扫码页 /scan' : '点「打开扫码页」后没有进入 /scan（当前路径：' + router.currentRoute.value.path + '）：检查 Home 里的 openScan 与 /scan 路由是否被改坏'
+            });
+
+            try { ls.removeItem('lunch_scan'); } catch (e) { }
+            try { await router.push('/menu'); } catch (e) { }
+            await tick();
+            await tick();
+            const pathAfterBlock = router.currentRoute.value.path;
+            const okBlock = pathAfterBlock === '/scan' && !doc.querySelector('.stage .menu');
+            let blockDetail = '未扫码访问 /menu 没有被拦回 /scan（当前路径：' + pathAfterBlock + '）';
+            if (pathAfterBlock === '/menu') blockDetail = '守卫没有拦截：先确认 TODO_A 写了 router.beforeEach(scanGuard);；如果已注册，检查 TODO_B 里的判断：to.meta.requiresScan && !localStorage.getItem(\'lunch_scan\') 时一定要 next(\'/scan\') 并 return';
+            else if (pathAfterBlock === '/menu/undefined') blockDetail = '路径变成了 /menu/undefined：守卫里 next 的跳转目标要写字符串 \'/scan\'';
+            checks.push({
+                name: '未扫码访问 /menu 被守卫拦回 /scan',
+                ok: okBlock,
+                detail: okBlock ? '守卫在跳转前拦下了未扫码的请求' : blockDetail
+            });
+
+            try { ls.setItem('lunch_scan', '8号桌'); } catch (e) { }
+            try { await router.push('/menu'); } catch (e) { }
+            await tick();
+            await tick();
+            const pathAfterScan = router.currentRoute.value.path;
+            const menuEl = doc.querySelector('.stage .menu');
+            const tableEl = doc.querySelector('.stage .table-no');
+            const tableText = tableEl ? String(tableEl.textContent || '').replace(/\s+/g, ' ').trim() : '';
+            const okPass = pathAfterScan === '/menu' && !!menuEl && /8\s*号桌/.test(tableText);
+            let passDetail = '写入扫码标记后访问 /menu 仍然进不去（当前路径：' + pathAfterScan + '，桌号：' + (tableText || '空') + '）';
+            if (pathAfterScan === '/scan') passDetail = '有扫码标记了还是被拦回 /scan：检查 TODO_B 的判断是不是写成只要 requiresScan 就拦，应该同时判断 !localStorage.getItem(\'lunch_scan\') 才拦';
+            else if (pathAfterScan === '/menu' && !menuEl) passDetail = '进入了 /menu 但没有渲染菜单页：检查 /menu/:tableNo? 路由的 component 是否是 Menu';
+            checks.push({
+                name: '写入扫码标记后访问 /menu 能进入并显示桌号',
+                ok: okPass,
+                detail: okPass ? '有扫码标记时守卫放行，菜单页显示 localStorage 里的桌号' : passDetail
+            });
+
+            try { ls.removeItem('lunch_scan'); } catch (e) { }
+            try { await router.push('/'); } catch (e) { }
+            await tick();
+            await tick();
+            const okHome = router.currentRoute.value.path === '/' && !!doc.querySelector('.stage .home');
+            checks.push({
+                name: '不需要扫码的首页不会被拦截',
+                ok: okHome,
+                detail: okHome ? '首页没有 meta.requiresScan，守卫直接放行' : '清掉扫码标记后访问首页也被拦了（当前路径：' + router.currentRoute.value.path + '）：TODO_B 要先判断 to.meta.requiresScan，只有标记了需要扫码的路由才检查'
+            });
+
+            return { checks: checks };
+        }
+    },
+    {
+        no: 2,
+        title: 'meta 与扫码页回跳',
+        kind: 'basic',
+        file: 'p6-4-2.html',
+        prop: '路由 meta 与扫码后回跳',
+        holeTip: "TODO_A：给菜单路由加上 meta: { requiresScan: true }（把 'TODO_A': {} 整个替换掉）；TODO_B：在 confirmScan 里写 localStorage.setItem('lunch_scan', tableNo); router.push('/menu/' + tableNo);",
+        codeTemplate: `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>第 2 关 · meta 与扫码页回跳</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 16px; line-height: 1.7; }
+    #app { max-width: 560px; margin: 0 auto; }
+    h1 { font-size: 17px; color: #2F6F65; text-align: center; margin-bottom: 10px; }
+    .task { font-size: 12.5px; background: #fff; border: 1px solid #DFEDE8; border-left: 4px solid #3E8F83; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; }
+    .panel { background: #fff; border: 1px solid #DFEDE8; border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; }
+    .panel h3 { font-size: 12.5px; color: #3E8F83; letter-spacing: 1px; margin-bottom: 8px; font-weight: 700; }
+    .route-path { font-size: 12px; color: #3E8F83; background: #F7FCFA; border: 1px solid #DFEDE8; border-radius: 6px; padding: 6px 10px; margin-bottom: 10px; font-family: Consolas, Monaco, monospace; }
+    .stage { background: #F7FCFA; border: 1px solid #DFEDE8; border-radius: 8px; padding: 12px 14px; min-height: 120px; }
+    .page h2 { font-size: 15px; color: #2F6F65; margin-bottom: 6px; }
+    .page p { font-size: 12.5px; color: #5C716C; margin: 4px 0; }
+    .btn { margin-top: 8px; padding: 8px 14px; border: none; border-radius: 8px; background: #3E8F83; color: #fff; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+    .table-no { color: #3E8F83; font-weight: 700; }
+    .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div id="app">
+    <h1>第 2 关 · meta 与扫码页回跳</h1>
+    <p class="task">任务说明：守卫已经写好了，但菜单路由还没标记「需要扫码」，扫码页的确认按钮也还没写回跳逻辑。请给菜单路由加上 meta.requiresScan，并让「8 号桌确认扫码」按钮记录桌号后跳到 /menu/8。</p>
+
+    <div class="panel">
+        <h3>应用视图</h3>
+        <p class="route-path">当前路径：{{ currentPath }}</p>
+        <div class="stage"><router-view></router-view></div>
+    </div>
+
+    <p class="tip">通关要点：路由的 meta 是给路由附加自定义信息的地方，如 meta: { requiresScan: true }；全局守卫读 to.meta.requiresScan 就能统一判断。扫码页确认时把桌号写进 localStorage，再用 router.push('/menu/' + tableNo) 跳到对应桌号。</p>
+</div>
+
+<script src="/vue-router.global.js"><\/script>
+<script>
+if (typeof VueRouter === 'undefined') {
+    try {
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', '/vue-router.global.js', false);
+        xhr.send(null);
+        if (xhr.status === 200 || xhr.status === 0) window.eval(xhr.responseText);
+    } catch (e) { }
+}
+const { createApp, computed } = Vue;
+const { createRouter, createMemoryHistory } = VueRouter;
+
+const Home = {
+    template: '<div class="page home"><h2>智慧食堂</h2><p>{{ homeTip }}</p><button class="btn open-scan" @click="openScan">打开扫码页</button></div>',
+    setup: function () {
+        const router = VueRouter.useRouter();
+        const homeTip = '请先扫描桌上的二维码，再进入菜单点餐';
+        const openScan = function () {
+            router.push('/scan');
+        };
+        return { homeTip, openScan };
+    }
+};
+
+const Scan = {
+    template: '<div class="page scan"><h2>扫码点餐</h2><p>点击确认后记录桌号并进入菜单</p><button class="btn scan-btn" @click="confirmScan(8)">8 号桌确认扫码</button></div>',
+    setup: function () {
+        const router = VueRouter.useRouter();
+        const confirmScan = function (tableNo) {
+            // TODO_B 在这里记录扫码桌号并跳到对应桌号的菜单页：
+            // localStorage.setItem('lunch_scan', tableNo);
+            // router.push('/menu/' + tableNo);
+            // TODO_B_END
+        };
+        return { confirmScan };
+    }
+};
+
+const Menu = {
+    template: '<div class="page menu"><h2>今日菜单</h2><p class="table-no">当前桌号：{{ tableText }}</p><p>宫保鸡丁盖饭、扬州炒饭、柠檬茶、炸鸡块</p></div>',
+    setup: function () {
+        const route = VueRouter.useRoute();
+        const tableText = computed(function () {
+            if (route.params.tableNo) return route.params.tableNo + ' 号桌';
+            const saved = localStorage.getItem('lunch_scan');
+            if (!saved) return '未扫码';
+            return saved;
+        });
+        return { tableText };
+    }
+};
+
+function scanGuard(to, from, next) {
+    if (to.meta.requiresScan && !localStorage.getItem('lunch_scan')) {
+        next('/scan');
+        return;
+    }
+    next();
+}
+
+const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [
+        { path: '/', component: Home },
+        { path: '/scan', component: Scan },
+        // ① 把下面这个占位属性整个替换成 meta: { requiresScan: true }
+        { path: '/menu/:tableNo?', component: Menu, 'TODO_A': {} }
+    ]
+});
+router.beforeEach(scanGuard);
+
+const app = createApp({
+    setup: function () {
+        const currentPath = computed(function () {
+            return router.currentRoute.value.path;
+        });
+        return { router, currentPath };
+    }
+});
+app.use(router);
+app.mount('#app');
+<\/script>
+</body>
+</html>`,
+        goal: '给菜单路由加上 meta.requiresScan，并让扫码页确认按钮写入 localStorage 后跳到对应桌号的菜单页',
+        points: [
+            "TODO_A：把菜单路由里的 'TODO_A': {} 整个替换成 meta: { requiresScan: true }",
+            "TODO_B：在 confirmScan 里写 localStorage.setItem('lunch_scan', tableNo); 和 router.push('/menu/' + tableNo);",
+            '未扫码直接访问 /menu/8 会被守卫拦回 /scan',
+            '点「8 号桌确认扫码」后 localStorage 有标记、跳到 /menu/8、页面显示 8 号桌'
+        ],
+        hints: {
+            1: "守卫里读的是 to.meta.requiresScan，所以要在菜单路由对象上挂 meta: { requiresScan: true }。扫码确认函数 confirmScan(tableNo) 收到桌号后要做两件事：先把桌号存进 localStorage 的 lunch_scan，再用 router.push('/menu/' + tableNo) 跳到菜单页。",
+            2: "路由对象写成：\n{ path: '/menu/:tableNo?', component: Menu, meta: { requiresScan: true } }\n\nconfirmScan 里写：\nlocalStorage.setItem('lunch_scan', tableNo);\nrouter.push('/menu/' + tableNo);",
+            3: "完整写法：\n\n{ path: '/menu/:tableNo?', component: Menu, meta: { requiresScan: true } }\n\nconst confirmScan = function (tableNo) {\n    localStorage.setItem('lunch_scan', tableNo);\n    router.push('/menu/' + tableNo);\n};\n\n注意：① 处要把 'TODO_A': {} 整个属性替换成 meta: { requiresScan: true }，不要留下占位属性。"
+        },
+        check: async function (win, doc, tick) {
+            const checks = [];
+            const t = win.__test__ || {};
+            const router = t.router;
+            if (!router) {
+                checks.push({ name: '路由器已创建', ok: false, detail: '页面没有拿到 router：检查 createRouter 是否被改坏' });
+                return { checks: checks };
+            }
+            const ls = win.localStorage;
+
+            const menuRoute = router.getRoutes().find(function (r) {
+                return String(r.path || '').indexOf('/menu') === 0;
+            });
+            const okMeta = !!menuRoute && !!menuRoute.meta && menuRoute.meta.requiresScan === true;
+            checks.push({
+                name: '菜单路由带上了 meta.requiresScan = true',
+                ok: okMeta,
+                detail: okMeta ? '路由元信息配置正确，守卫能识别需要扫码的页面' : "菜单路由没有 meta.requiresScan：TODO_A 要把路由里的 'TODO_A': {} 整个替换成 meta: { requiresScan: true }"
+            });
+
+            try { ls.removeItem('lunch_scan'); } catch (e) { }
+            try { await router.push('/menu/8'); } catch (e) { }
+            await tick();
+            await tick();
+            const pathBlocked = router.currentRoute.value.path;
+            const okBlock = pathBlocked === '/scan' && !doc.querySelector('.stage .menu');
+            checks.push({
+                name: '未扫码直接访问 /menu/8 被守卫拦回 /scan',
+                ok: okBlock,
+                detail: okBlock ? '没有扫码标记时，菜单页被守卫拦下并跳到扫码页' : '未扫码访问 /menu/8 没有被拦回 /scan（当前路径：' + pathBlocked + '）：先确认 TODO_A 给菜单路由加了 meta: { requiresScan: true }，守卫才能识别到这是需要扫码的页面'
+            });
+
+            if (router.currentRoute.value.path !== '/scan') {
+                try { await router.push('/scan'); } catch (e) { }
+                await tick();
+                await tick();
+            }
+            const scanBtn = doc.querySelector('.stage .scan-btn');
+            if (scanBtn) scanBtn.click();
+            await tick();
+            await tick();
+            const pathAfterClick = router.currentRoute.value.path;
+            let saved = '';
+            try { saved = String(ls.getItem('lunch_scan') || ''); } catch (e) { saved = ''; }
+            const okJump = saved.indexOf('8') !== -1 && pathAfterClick === '/menu/8';
+            let jumpDetail = '点「8 号桌确认扫码」后没有写入扫码标记或没有跳到 /menu/8（标记：' + (saved || '空') + '，当前路径：' + pathAfterClick + '）';
+            if (scanBtn && saved === '' && pathAfterClick === '/scan') jumpDetail = '点击确认扫码没有任何反应：TODO_B 在 confirmScan 里写 localStorage.setItem(\'lunch_scan\', tableNo); 和 router.push(\'/menu/\' + tableNo);';
+            else if (saved === '' && pathAfterClick === '/menu/8') jumpDetail = '路径已经跳到 /menu/8，但没有写入 localStorage 标记：TODO_B 要先用 localStorage.setItem(\'lunch_scan\', tableNo) 记录扫码状态';
+            else if (saved !== '' && pathAfterClick !== '/menu/8') jumpDetail = '扫码标记写入了，但没有跳到 /menu/8（当前路径：' + pathAfterClick + '）：TODO_B 要用 router.push(\'/menu/\' + tableNo) 跳转';
+            checks.push({
+                name: '点击「8 号桌确认扫码」后记录标记并跳到 /menu/8',
+                ok: okJump,
+                detail: okJump ? '扫码标记已写入 localStorage，并跳转到 8 号桌菜单' : jumpDetail
+            });
+
+            const menuEl = doc.querySelector('.stage .menu');
+            const tableEl = doc.querySelector('.stage .table-no');
+            const tableText = tableEl ? String(tableEl.textContent || '').replace(/\s+/g, ' ').trim() : '';
+            const okShow = !!menuEl && /8\s*号桌/.test(tableText);
+            checks.push({
+                name: '菜单页显示「8 号桌」',
+                ok: okShow,
+                detail: okShow ? '菜单页通过动态参数显示 8 号桌' : '菜单页没有显示「8 号桌」（现在读到：' + (tableText || '空') + '）：检查是否跳到了 /menu/8，菜单组件是否从 route.params.tableNo 读取桌号'
+            });
+
+            return { checks: checks };
+        }
+    }
+];
+
+/* ==================== p7-1：用 axios 拉取菜单并渲染 ==================== */
+const P7_1_LEVELS = [
+    {
+        no: 1,
+        title: 'axios.get 拉取菜单并渲染',
+        kind: 'basic',
+        file: 'p7-1-1.html',
+        prop: 'axios.get 与响应数据渲染',
+        holeTip: "TODO_A：在 loadMenu 里写 const res = await axios.get('/api/menu');；TODO_B：把占位行替换成 dishes.value = res.data.dishes;",
+        codeTemplate: `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>第 1 关 · 用 axios 拉取菜单并渲染</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 16px; line-height: 1.7; }
+    #app { max-width: 560px; margin: 0 auto; }
+    h1 { font-size: 17px; color: #2F6F65; text-align: center; margin-bottom: 10px; }
+    .task { font-size: 12.5px; background: #fff; border: 1px solid #DFEDE8; border-left: 4px solid #3E8F83; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; }
+    .panel { background: #fff; border: 1px solid #DFEDE8; border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; }
+    .panel h3 { font-size: 12.5px; color: #3E8F83; letter-spacing: 1px; margin-bottom: 8px; font-weight: 700; }
+    .btn { padding: 8px 14px; border: none; border-radius: 8px; background: #3E8F83; color: #fff; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; margin-top: 8px; }
+    .btn:disabled { opacity: .55; cursor: not-allowed; }
+    .loading { font-size: 12px; color: #3E8F83; }
+    .error { font-size: 12px; color: #E8574F; background: #FDEDEB; border-radius: 6px; padding: 6px 10px; margin: 6px 0; }
+    .empty { font-size: 12px; color: #93A8A3; }
+    .dish-list { list-style: none; margin: 8px 0; }
+    .dish { display: flex; justify-content: space-between; font-size: 13px; padding: 7px 10px; border: 1px solid #DFEDE8; border-radius: 8px; background: #F7FCFA; margin-bottom: 6px; }
+    .dish-price { color: #3E8F83; font-weight: 700; }
+    .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div id="app">
+    <h1>第 1 关 · 用 axios 拉取菜单并渲染</h1>
+    <p class="task">任务说明：点餐页的菜单数据要从接口 /api/menu 获取。请用 axios.get 发起请求，把响应里的 res.data.dishes 交给 dishes，页面就会渲染出 4 道菜。本页内置了离线模拟接口，不需要真实后端。</p>
+
+    <div class="panel">
+        <h3>点餐菜单</h3>
+        <p class="loading" v-if="loading">加载中...</p>
+        <p class="error" v-if="error">{{ error }}</p>
+        <ul class="dish-list">
+            <li class="dish" v-for="item in dishes" :key="item.id">
+                <span class="dish-name">{{ item.name }}</span>
+                <span class="dish-price">¥{{ item.price }}</span>
+            </li>
+        </ul>
+        <p class="empty" v-if="!loading && !error && dishes.length === 0">还没有加载菜单</p>
+        <button class="btn" id="load-menu" :disabled="loading" @click="loadMenu">加载菜单</button>
+    </div>
+
+    <p class="tip">通关要点：axios.get(url) 返回的 Promise 结果是一个 response 对象，接口返回的数据在 res.data 里；把 res.data.dishes 放进响应式数组，v-for 就会把菜品渲染出来。</p>
+</div>
+
+<script src="/axios.min.js"><\/script>
+<script>
+if (typeof axios === 'undefined') {
+    try {
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', '/axios.min.js', false);
+        xhr.send(null);
+        if (xhr.status === 200 || xhr.status === 0) window.eval(xhr.responseText);
+    } catch (e) { }
+}
+const { createApp, ref } = Vue;
+
+// ===== 模拟后端接口（离线 adapter） =====
+const menuDishes = [
+    { id: 1, name: '宫保鸡丁', price: 22 },
+    { id: 2, name: '番茄炒蛋', price: 16 },
+    { id: 3, name: '扬州炒饭', price: 14 },
+    { id: 4, name: '柠檬茶', price: 6 }
+];
+const mockState = { mode: 'ok', menuCalls: 0, lastUrl: '' };
+
+const mockAdapter = function (config) {
+    const url = String(config && config.url ? config.url : '');
+    mockState.lastUrl = url;
+    return new Promise(function (resolve, reject) {
+        setTimeout(function () {
+            if (mockState.mode === 'fail') {
+                const err = new Error('Request failed with status code 500');
+                err.config = config;
+                err.response = { data: { message: '服务器开小差了' }, status: 500, statusText: 'Internal Server Error', headers: {}, config: config };
+                reject(err);
+                return;
+            }
+            if (url.indexOf('/menu') !== -1) {
+                mockState.menuCalls = mockState.menuCalls + 1;
+                resolve({ data: { dishes: menuDishes }, status: 200, statusText: 'OK', headers: { 'content-type': 'application/json' }, config: config, request: {} });
+                return;
+            }
+            const err404 = new Error('Request failed with status code 404');
+            err404.config = config;
+            err404.response = { data: { message: '接口不存在' }, status: 404, statusText: 'Not Found', headers: {}, config: config };
+            reject(err404);
+        }, 30);
+    });
+};
+axios.defaults.adapter = mockAdapter;
+
+createApp({
+    setup: function () {
+        const dishes = ref([]);
+        const loading = ref(false);
+        const error = ref('');
+
+        const loadMenu = async function () {
+            loading.value = true;
+            error.value = '';
+            try {
+                // TODO_A 用 axios 请求菜单接口：const res = await axios.get('/api/menu');
+                // TODO_A_END
+                // ② 把下面这一行整个替换成 dishes.value = res.data.dishes;
+                TODO_B
+            } catch (e) {
+                error.value = '菜单加载失败，请稍后重试';
+            } finally {
+                loading.value = false;
+            }
+        };
+
+        return { dishes, loading, error, loadMenu, mockState: mockState };
+    }
+}).mount('#app');
+<\/script>
+</body>
+</html>`,
+        goal: '点击「加载菜单」时用 axios.get 请求 /api/menu，把 res.data.dishes 赋给 dishes，页面渲染出 4 道菜',
+        points: [
+            "TODO_A：在 loadMenu 的 try 里写 const res = await axios.get('/api/menu');",
+            'TODO_B：把占位行替换成 dishes.value = res.data.dishes;',
+            '点击「加载菜单」后页面渲染出 4 道菜，包含「宫保鸡丁」',
+            '加载结束后 loading 恢复为 false，按钮恢复可点击'
+        ],
+        hints: {
+            1: "axios.get('/api/menu') 返回 Promise，用 await 等它拿到 response。接口的数据包在 res.data 里，菜品列表是 res.data.dishes；把这个数组赋给 dishes.value，模板的 v-for 就会渲染。",
+            2: "try 里写：\nconst res = await axios.get('/api/menu');\ndishes.value = res.data.dishes;",
+            3: "完整写法：\n\nconst res = await axios.get('/api/menu');\ndishes.value = res.data.dishes;\n\n注意：要写 res.data.dishes，不要写成 res.dishes；dishes 是 ref，赋值要写 dishes.value = ...。"
+        },
+        check: async function (win, doc, tick) {
+            const checks = [];
+            const btn = doc.querySelector('#load-menu');
+            checks.push({
+                name: '页面有「加载菜单」按钮',
+                ok: !!btn,
+                detail: btn ? '按钮正常渲染' : '页面没有找到「加载菜单」按钮：检查模板是否被改坏'
+            });
+            if (btn) btn.click();
+            await tick();
+            await tick();
+            await tick();
+
+            const names = [];
+            const items = doc.querySelectorAll('.dish .dish-name');
+            for (let i = 0; i < items.length; i++) names.push(String(items[i].textContent || '').trim());
+            const t = win.__test__ || {};
+            const loading = t.loading && typeof t.loading === 'object' ? t.loading.value : t.loading;
+            const mock = t.mockState || {};
+
+            const okCount = names.length === 4;
+            checks.push({
+                name: '点击「加载菜单」后渲染出 4 道菜',
+                ok: okCount,
+                detail: okCount ? '菜单渲染出 4 道菜' : '页面显示 ' + names.length + ' 道菜（应为 4）：检查 TODO_A 是否用 await axios.get(\'/api/menu\') 拿到 res，TODO_B 是否写 dishes.value = res.data.dishes'
+            });
+
+            const okName = names.indexOf('宫保鸡丁') !== -1 && names.indexOf('番茄炒蛋') !== -1 && names.indexOf('柠檬茶') !== -1;
+            checks.push({
+                name: '菜品包含「宫保鸡丁」等接口返回的数据',
+                ok: okName,
+                detail: okName ? '渲染的菜品来自接口数据' : '菜品列表里没有「宫保鸡丁」（现在读到：' + (names.join('、') || '空') + '）：确认 TODO_B 取的是 res.data.dishes，而不是自己写死的数据'
+            });
+
+            const okLoading = loading === false && !doc.querySelector('.loading');
+            checks.push({
+                name: '加载结束后 loading 恢复为 false',
+                ok: okLoading,
+                detail: okLoading ? '请求完成后 loading 已恢复，加载提示消失' : '加载完成后 loading 没有恢复为 false：检查 finally 里的 loading.value = false; 是否保留，以及 loadMenu 是否正常结束'
+            });
+
+            const okReq = mock.menuCalls === 1 && String(mock.lastUrl || '').indexOf('/api/menu') !== -1;
+            checks.push({
+                name: '确实发起了 GET /api/menu 请求',
+                ok: okReq,
+                detail: okReq ? '请求地址正确：/api/menu' : '没有发出 /api/menu 请求（记录到 ' + mock.menuCalls + ' 次）：TODO_A 要写 const res = await axios.get(\'/api/menu\');'
+            });
+
+            return { checks: checks };
+        }
+    },
+    {
+        no: 2,
+        title: '挂载后自动加载与错误提示',
+        kind: 'basic',
+        file: 'p7-1-2.html',
+        prop: 'onMounted 加载与 catch 错误提示',
+        holeTip: "TODO_A：在 onMounted 的回调里调用 loadMenu()；TODO_B：把 catch 里 error.value 的占位替换成 '菜单加载失败，请稍后重试'",
+        codeTemplate: `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>第 2 关 · 挂载后自动加载与错误提示</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 16px; line-height: 1.7; }
+    #app { max-width: 560px; margin: 0 auto; }
+    h1 { font-size: 17px; color: #2F6F65; text-align: center; margin-bottom: 10px; }
+    .task { font-size: 12.5px; background: #fff; border: 1px solid #DFEDE8; border-left: 4px solid #3E8F83; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; }
+    .panel { background: #fff; border: 1px solid #DFEDE8; border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; }
+    .panel h3 { font-size: 12.5px; color: #3E8F83; letter-spacing: 1px; margin-bottom: 8px; font-weight: 700; }
+    .btn { padding: 8px 14px; border: none; border-radius: 8px; background: #3E8F83; color: #fff; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; margin: 8px 8px 0 0; }
+    .btn:disabled { opacity: .55; cursor: not-allowed; }
+    .btn.warn { background: #E8574F; }
+    .loading { font-size: 12px; color: #3E8F83; }
+    .error { font-size: 12px; color: #E8574F; background: #FDEDEB; border-radius: 6px; padding: 6px 10px; margin: 6px 0; }
+    .empty { font-size: 12px; color: #93A8A3; }
+    .dish-list { list-style: none; margin: 8px 0; }
+    .dish { display: flex; justify-content: space-between; font-size: 13px; padding: 7px 10px; border: 1px solid #DFEDE8; border-radius: 8px; background: #F7FCFA; margin-bottom: 6px; }
+    .dish-price { color: #3E8F83; font-weight: 700; }
+    .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div id="app">
+    <h1>第 2 关 · 挂载后自动加载与错误提示</h1>
+    <p class="task">任务说明：点餐页一打开就应该自动加载菜单，而不是等用户点按钮。请在 onMounted 里调用 loadMenu()；另外接口出错时要在 catch 里给出友好提示「菜单加载失败，请稍后重试」。点「模拟接口出错」可以测试失败情况。</p>
+
+    <div class="panel">
+        <h3>点餐菜单</h3>
+        <p class="loading" v-if="loading">加载中...</p>
+        <p class="error" v-if="error">{{ error }}</p>
+        <ul class="dish-list">
+            <li class="dish" v-for="item in dishes" :key="item.id">
+                <span class="dish-name">{{ item.name }}</span>
+                <span class="dish-price">¥{{ item.price }}</span>
+            </li>
+        </ul>
+        <p class="empty" v-if="!loading && !error && dishes.length === 0">还没有加载菜单</p>
+        <button class="btn" id="load-menu" :disabled="loading" @click="loadMenu">重新加载</button>
+        <button class="btn warn" id="mock-error" :disabled="loading" @click="simulateError">模拟接口出错</button>
+    </div>
+
+    <p class="tip">通关要点：onMounted 是组件挂载完成后自动执行的钩子，适合做「页面一出来就请求数据」；请求可能失败，要用 try / catch 接住错误，在 catch 里把友好提示写进 error，最后在 finally 里关掉 loading。</p>
+</div>
+
+<script src="/axios.min.js"><\/script>
+<script>
+if (typeof axios === 'undefined') {
+    try {
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', '/axios.min.js', false);
+        xhr.send(null);
+        if (xhr.status === 200 || xhr.status === 0) window.eval(xhr.responseText);
+    } catch (e) { }
+}
+const { createApp, ref, onMounted } = Vue;
+
+// ===== 模拟后端接口（可切换成功/失败） =====
+const menuDishes = [
+    { id: 1, name: '宫保鸡丁', price: 22 },
+    { id: 2, name: '番茄炒蛋', price: 16 },
+    { id: 3, name: '扬州炒饭', price: 14 },
+    { id: 4, name: '柠檬茶', price: 6 }
+];
+const mockState = { mode: 'ok', menuCalls: 0 };
+
+const mockAdapter = function (config) {
+    return new Promise(function (resolve, reject) {
+        setTimeout(function () {
+            if (mockState.mode === 'fail') {
+                const err = new Error('Request failed with status code 500');
+                err.config = config;
+                err.response = { data: { message: '服务器开小差了' }, status: 500, statusText: 'Internal Server Error', headers: {}, config: config };
+                reject(err);
+                return;
+            }
+            mockState.menuCalls = mockState.menuCalls + 1;
+            resolve({ data: { dishes: menuDishes }, status: 200, statusText: 'OK', headers: { 'content-type': 'application/json' }, config: config, request: {} });
+        }, 30);
+    });
+};
+axios.defaults.adapter = mockAdapter;
+
+createApp({
+    setup: function () {
+        const dishes = ref([]);
+        const loading = ref(false);
+        const error = ref('');
+
+        const loadMenu = async function () {
+            loading.value = true;
+            error.value = '';
+            try {
+                const res = await axios.get('/api/menu');
+                dishes.value = res.data.dishes;
+            } catch (e) {
+                // ② 把下面引号里的占位替换成：菜单加载失败，请稍后重试
+                error.value = 'TODO_B';
+            } finally {
+                loading.value = false;
+            }
+        };
+
+        const simulateError = function () {
+            mockState.mode = 'fail';
+            loadMenu();
+        };
+
+        onMounted(function () {
+            // TODO_A 在这里调用 loadMenu()，让页面挂载后自动加载菜单
+            // TODO_A_END
+        });
+
+        return { dishes, loading, error, loadMenu, simulateError, mockState: mockState };
+    }
+}).mount('#app');
+<\/script>
+</body>
+</html>`,
+        goal: '在 onMounted 里自动调用 loadMenu()，并完善 catch 的错误提示，使页面挂载即显示 4 道菜、接口失败时给出友好提示',
+        points: [
+            'TODO_A：在 onMounted 的回调里写 loadMenu();',
+            "TODO_B：把 catch 里 error.value 的占位替换成 '菜单加载失败，请稍后重试'",
+            '页面加载完成后自动显示 4 道菜（不需要点按钮）',
+            '点「模拟接口出错」后显示「菜单加载失败，请稍后重试」，且 loading 恢复为 false'
+        ],
+        hints: {
+            1: "页面一打开就要加载数据，应该把 loadMenu() 放进 onMounted 的回调里，挂载完成后 Vue 会自动执行它。失败提示写在 catch 里：把 error.value 的占位换成「菜单加载失败，请稍后重试」。finally 已经帮你把 loading 关掉了。",
+            2: "onMounted 写成：\nonMounted(function () {\n    loadMenu();\n});\n\ncatch 里写成：\nerror.value = '菜单加载失败，请稍后重试';",
+            3: "完整写法：\n\nonMounted(function () {\n    loadMenu();\n});\n\nconst loadMenu = async function () {\n    loading.value = true;\n    error.value = '';\n    try {\n        const res = await axios.get('/api/menu');\n        dishes.value = res.data.dishes;\n    } catch (e) {\n        error.value = '菜单加载失败，请稍后重试';\n    } finally {\n        loading.value = false;\n    }\n};"
+        },
+        check: async function (win, doc, tick) {
+            const checks = [];
+            await tick();
+            await tick();
+            const t = win.__test__ || {};
+            const namesOf = function () {
+                const out = [];
+                const items = doc.querySelectorAll('.dish .dish-name');
+                for (let i = 0; i < items.length; i++) out.push(String(items[i].textContent || '').trim());
+                return out;
+            };
+
+            const n0 = namesOf();
+            const okAuto = n0.length === 4 && n0.indexOf('宫保鸡丁') !== -1;
+            checks.push({
+                name: '页面挂载后自动显示 4 道菜',
+                ok: okAuto,
+                detail: okAuto ? 'onMounted 自动调用 loadMenu()，首屏就加载出 4 道菜' : '页面打开后没有自动显示 4 道菜（现在显示 ' + n0.length + ' 道）：TODO_A 要在 onMounted(function () { ... }) 里调用 loadMenu();'
+            });
+
+            const loadingBefore = t.loading && typeof t.loading === 'object' ? t.loading.value : t.loading;
+            const okIdle = loadingBefore === false && !doc.querySelector('.loading');
+            checks.push({
+                name: '自动加载完成后 loading 为 false',
+                ok: okIdle,
+                detail: okIdle ? '首屏加载结束，loading 已关闭' : '自动加载结束后 loading 还是 true 或加载提示还在：检查 loadMenu 的 finally 是否保留 loading.value = false;'
+            });
+
+            const errBtn = doc.querySelector('#mock-error');
+            if (errBtn) errBtn.click();
+            await tick();
+            await tick();
+            await tick();
+            const errEl = doc.querySelector('.error');
+            const errText = errEl ? String(errEl.textContent || '').trim() : '';
+            const okErr = errText.indexOf('菜单加载失败，请稍后重试') !== -1;
+            let errDetail = '点「模拟接口出错」后没有显示「菜单加载失败，请稍后重试」（现在读到：' + (errText || '空') + '）';
+            if (errText.indexOf('TODO_B') !== -1) errDetail = '错误提示还是占位文字：TODO_B 处把 error.value 引号里的占位替换成 菜单加载失败，请稍后重试（保留引号）';
+            else if (errText === '') errDetail = '点「模拟接口出错」后页面没有任何错误提示：检查 TODO_A 是否已经让 loadMenu 正常工作，以及 catch 里是否给 error.value 赋值';
+            checks.push({
+                name: '接口出错时显示「菜单加载失败，请稍后重试」',
+                ok: okErr,
+                detail: okErr ? 'catch 里的友好提示生效' : errDetail
+            });
+
+            const loadingAfter = t.loading && typeof t.loading === 'object' ? t.loading.value : t.loading;
+            const okAfter = loadingAfter === false && !doc.querySelector('.loading');
+            checks.push({
+                name: '请求失败后 loading 也恢复为 false',
+                ok: okAfter,
+                detail: okAfter ? '失败后 loading 已关闭' : '请求失败后 loading 仍为 true 或加载提示还在：检查 loadMenu 的 finally 是否执行 loading.value = false;'
+            });
+
+            return { checks: checks };
+        }
+    }
+];
+
+/* ==================== p7-2：用 axios 拦截器统一请求与错误提示 ==================== */
+const P7_2_LEVELS = [
+    {
+        no: 1,
+        title: 'axios.create 与请求拦截器',
+        kind: 'basic',
+        file: 'p7-2-1.html',
+        prop: 'axios.create 与请求拦截器',
+        holeTip: "TODO_A：在 createService 里写 const service = axios.create({ baseURL: '/api', timeout: 5000 });；TODO_B：给 service 加请求拦截器，在 config.headers 上加 Authorization = 'Bearer lunch-token' 并 return config",
+        codeTemplate: `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>第 1 关 · axios.create 与请求拦截器</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 16px; line-height: 1.7; }
+    #app { max-width: 560px; margin: 0 auto; }
+    h1 { font-size: 17px; color: #2F6F65; text-align: center; margin-bottom: 10px; }
+    .task { font-size: 12.5px; background: #fff; border: 1px solid #DFEDE8; border-left: 4px solid #3E8F83; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; }
+    .panel { background: #fff; border: 1px solid #DFEDE8; border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; }
+    .panel h3 { font-size: 12.5px; color: #3E8F83; letter-spacing: 1px; margin-bottom: 8px; font-weight: 700; }
+    .btn { padding: 8px 14px; border: none; border-radius: 8px; background: #3E8F83; color: #fff; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; margin-top: 8px; }
+    .btn:disabled { opacity: .55; cursor: not-allowed; }
+    .result { font-size: 13px; color: #3E8F83; font-weight: 700; margin: 8px 0 4px; }
+    .auth { font-size: 12px; color: #5C716C; background: #F7FCFA; border: 1px solid #DFEDE8; border-radius: 8px; padding: 8px 10px; font-family: Consolas, Monaco, monospace; word-break: break-all; }
+    .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div id="app">
+    <h1>第 1 关 · axios.create 与请求拦截器</h1>
+    <p class="task">任务说明：点餐系统的接口都需要带上登录令牌 Authorization。与其每个请求手写，不如创建一个 axios 实例 service，再用请求拦截器统一在 config.headers 上补上 Authorization: Bearer lunch-token。点「发送请求」看模拟接口的校验结果。</p>
+
+    <div class="panel">
+        <h3>请求结果</h3>
+        <p class="result" id="result">{{ resultText }}</p>
+        <p class="auth">模拟接口收到的请求头 Authorization：<span id="auth-value">{{ authText }}</span></p>
+        <button class="btn" id="send-btn" :disabled="loading" @click="sendRequest">发送请求</button>
+    </div>
+
+    <p class="tip">通关要点：axios.create({ baseURL, timeout }) 创建一个带公共配置的实例；service.interceptors.request.use(function (config) { ... }) 会在每个请求发出前执行，你可以往 config.headers 上补请求头，但一定要 return config，否则请求发不出去。</p>
+</div>
+
+<script src="/axios.min.js"><\/script>
+<script>
+if (typeof axios === 'undefined') {
+    try {
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', '/axios.min.js', false);
+        xhr.send(null);
+        if (xhr.status === 200 || xhr.status === 0) window.eval(xhr.responseText);
+    } catch (e) { }
+}
+const { createApp, ref } = Vue;
+
+// ===== 模拟后端接口：读取请求头里的 Authorization 并校验 =====
+const mockState = { calls: 0, lastAuth: '' };
+const readAuth = function (config) {
+    const headers = (config && config.headers) || {};
+    let auth = '';
+    if (typeof headers.get === 'function') {
+        auth = headers.get('Authorization') || headers.get('authorization') || '';
+    } else {
+        auth = headers.Authorization || headers.authorization || '';
+    }
+    return auth ? String(auth) : '';
+};
+const mockAdapter = function (config) {
+    const url = String(config && config.url ? config.url : '');
+    const auth = readAuth(config);
+    mockState.calls = mockState.calls + 1;
+    mockState.lastAuth = auth;
+    const ok = auth.indexOf('Bearer lunch-token') !== -1;
+    return new Promise(function (resolve) {
+        setTimeout(function () {
+            resolve({
+                data: { ok: ok, receivedAuth: auth, message: ok ? 'token 校验通过' : '缺少或错误的 Authorization 请求头', path: url },
+                status: 200, statusText: 'OK', headers: { 'content-type': 'application/json' }, config: config, request: {}
+            });
+        }, 30);
+    });
+};
+axios.defaults.adapter = mockAdapter;
+
+function createService() {
+    // TODO_A 在这里创建 axios 实例：const service = axios.create({ baseURL: '/api', timeout: 5000 });
+    // TODO_A_END
+    // TODO_B 在这里给 service 加请求拦截器：在 config.headers.Authorization 上写 'Bearer lunch-token'，最后 return config
+    // TODO_B_END
+    return service;
+}
+
+createApp({
+    setup: function () {
+        let service = null;
+        let initError = '';
+        try {
+            service = createService();
+        } catch (e) {
+            initError = String(e && e.message ? e.message : e);
+        }
+        const resultText = ref('还没有发送请求');
+        const authText = ref('（空）');
+        const loading = ref(false);
+
+        const sendRequest = async function () {
+            resultText.value = '';
+            authText.value = '';
+            if (!service) {
+                resultText.value = 'axios 实例还没有创建成功：' + (initError || '请检查前面两处挖空是否补全');
+                return;
+            }
+            loading.value = true;
+            try {
+                const res = await service.get('/menu');
+                authText.value = res.data.receivedAuth || '（空）';
+                if (res.data.ok) {
+                    resultText.value = 'token 校验通过：已带上 token';
+                } else {
+                    resultText.value = 'token 校验失败：' + res.data.message;
+                }
+            } catch (e) {
+                resultText.value = '请求失败：' + String(e && e.message ? e.message : e);
+            } finally {
+                loading.value = false;
+            }
+        };
+
+        return { resultText, authText, loading, sendRequest, mockState: mockState };
+    }
+}).mount('#app');
+<\/script>
+</body>
+</html>`,
+        goal: '用 axios.create 创建带 baseURL 和 timeout 的实例，并通过请求拦截器统一给每个请求加上 Authorization 请求头',
+        points: [
+            "TODO_A：在 createService 里写 const service = axios.create({ baseURL: '/api', timeout: 5000 });",
+            "TODO_B：用 service.interceptors.request.use(function (config) { ... }) 在 config.headers.Authorization 上写 'Bearer lunch-token'，并 return config",
+            '点「发送请求」后页面显示 token 校验通过、已带上 token',
+            '模拟接口收到的请求头 Authorization 含 Bearer lunch-token'
+        ],
+        hints: {
+            1: "先用 axios.create 创建一个带公共配置的实例 service（baseURL 为 /api，timeout 为 5000）。然后调用 service.interceptors.request.use(...) 注册请求拦截器：拦截器收到 config，把 Authorization 加到 config.headers 上，值写 'Bearer lunch-token'，最后必须 return config。",
+            2: "createService 里写：\nconst service = axios.create({ baseURL: '/api', timeout: 5000 });\nservice.interceptors.request.use(function (config) {\n    config.headers.Authorization = 'Bearer lunch-token';\n    return config;\n});",
+            3: "完整写法：\n\nfunction createService() {\n    const service = axios.create({\n        baseURL: '/api',\n        timeout: 5000\n    });\n    service.interceptors.request.use(function (config) {\n        config.headers.Authorization = 'Bearer lunch-token';\n        return config;\n    });\n    return service;\n}\n\n注意：请求拦截器里 return config 不能少，也不要写成箭头函数以外漏 return 的写法。"
+        },
+        check: async function (win, doc, tick) {
+            const checks = [];
+            const btn = doc.querySelector('#send-btn');
+            if (btn) btn.click();
+            await tick();
+            await tick();
+            await tick();
+
+            const t = win.__test__ || {};
+            const resultEl = doc.querySelector('#result');
+            const resultText = resultEl ? String(resultEl.textContent || '').trim() : '';
+            const okResult = resultText.indexOf('token 校验通过') !== -1 && resultText.indexOf('已带上 token') !== -1;
+            let resultDetail = '点击「发送请求」后页面没有显示 token 校验通过（现在读到：' + (resultText || '空') + '）';
+            if (resultText.indexOf('实例还没有创建成功') !== -1) resultDetail = 'axios 实例没有创建成功（' + resultText + '）：TODO_A 要写 const service = axios.create({ baseURL: \'/api\', timeout: 5000 });，TODO_B 要给 service 正确注册请求拦截器';
+            else if (resultText.indexOf('token 校验失败') !== -1) resultDetail = '请求发出了但没有带 token：TODO_B 的请求拦截器里写 config.headers.Authorization = \'Bearer lunch-token\'; 并 return config';
+            checks.push({
+                name: '发送请求后页面显示 token 校验通过、已带上 token',
+                ok: okResult,
+                detail: okResult ? '请求拦截器生效，模拟接口校验通过' : resultDetail
+            });
+
+            const authEl = doc.querySelector('#auth-value');
+            const authText = authEl ? String(authEl.textContent || '').trim() : '';
+            const mock = t.mockState || {};
+            const okAuth = authText.indexOf('Bearer lunch-token') !== -1 && String(mock.lastAuth || '').indexOf('Bearer lunch-token') !== -1;
+            checks.push({
+                name: '请求头 Authorization 含 Bearer lunch-token',
+                ok: okAuth,
+                detail: okAuth ? '模拟接口收到的 Authorization 是 Bearer lunch-token' : '模拟接口没有收到正确的 Authorization（页面显示：' + (authText || '空') + '，接口收到：' + (mock.lastAuth || '空') + '）：TODO_B 要写 config.headers.Authorization = \'Bearer lunch-token\'; 并且 return config'
+            });
+
+            const okInstance = mock.calls >= 1 && !!t.mockState;
+            checks.push({
+                name: '请求通过 axios 实例发出',
+                ok: okInstance,
+                detail: okInstance ? '请求经 service 实例发出，共 ' + mock.calls + ' 次' : '没有记录到 axios 请求：先确认 TODO_A 用 axios.create 创建了 service，按钮是否真的触发了 sendRequest'
+            });
+
+            const loading = t.loading && typeof t.loading === 'object' ? t.loading.value : t.loading;
+            checks.push({
+                name: '请求结束后 loading 恢复为 false',
+                ok: loading === false,
+                detail: loading === false ? 'loading 已恢复' : '请求结束后 loading 仍为 true：检查 sendRequest 的 finally 是否保留 loading.value = false;'
+            });
+
+            return { checks: checks };
+        }
+    },
+    {
+        no: 2,
+        title: '响应拦截器统一错误提示',
+        kind: 'basic',
+        file: 'p7-2-2.html',
+        prop: '响应拦截器与统一错误处理',
+        holeTip: "TODO_A：在 response 成功回调里写 return response.data;；TODO_B：在错误回调里按 error.response.status 判断 401 / 500，用 Promise.reject(new Error(...)) 抛出统一中文提示",
+        codeTemplate: `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>第 2 关 · 响应拦截器统一错误提示</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 16px; line-height: 1.7; }
+    #app { max-width: 560px; margin: 0 auto; }
+    h1 { font-size: 17px; color: #2F6F65; text-align: center; margin-bottom: 10px; }
+    .task { font-size: 12.5px; background: #fff; border: 1px solid #DFEDE8; border-left: 4px solid #3E8F83; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; }
+    .panel { background: #fff; border: 1px solid #DFEDE8; border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; }
+    .panel h3 { font-size: 12.5px; color: #3E8F83; letter-spacing: 1px; margin-bottom: 8px; font-weight: 700; }
+    .btn { padding: 8px 14px; border: none; border-radius: 8px; background: #3E8F83; color: #fff; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; margin: 8px 8px 0 0; }
+    .btn:disabled { opacity: .55; cursor: not-allowed; }
+    .btn.ghost { background: #EAF5F3; color: #2F6F65; }
+    .btn.warn { background: #E8574F; }
+    .result { font-size: 13px; color: #3E8F83; font-weight: 700; margin: 8px 0 4px; min-height: 20px; }
+    .error { font-size: 12.5px; color: #E8574F; background: #FDEDEB; border-radius: 8px; padding: 8px 10px; margin: 6px 0; }
+    .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div id="app">
+    <h1>第 2 关 · 响应拦截器统一错误提示</h1>
+    <p class="task">任务说明：每个请求都要写一遍 res.data 和错误提示太麻烦。请在响应拦截器里统一处理：成功时直接返回 response.data，业务代码拿到的就是接口数据；失败时按状态码给出统一中文提示（401 登录已过期、500 服务器开小差），并继续 Promise.reject 把错误抛出去。</p>
+
+    <div class="panel">
+        <h3>接口测试</h3>
+        <p class="result" id="result">{{ resultText }}</p>
+        <p class="error" v-if="errorText" id="error">{{ errorText }}</p>
+        <button class="btn" id="send-ok" :disabled="loading" @click="sendOk">发送成功请求</button>
+        <button class="btn ghost" id="send-401" :disabled="loading" @click="send401">模拟 401 未登录</button>
+        <button class="btn warn" id="send-500" :disabled="loading" @click="send500">模拟 500 服务异常</button>
+    </div>
+
+    <p class="tip">通关要点：service.interceptors.response.use(成功回调, 失败回调)；成功回调里 return response.data 相当于帮业务代码先拆掉一层外壳；失败回调里用 error.response.status 判断状态码，统一换成友好提示后再 return Promise.reject(...) 继续把错误抛出，业务代码的 catch 就能拿到提示。</p>
+</div>
+
+<script src="/axios.min.js"><\/script>
+<script>
+if (typeof axios === 'undefined') {
+    try {
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', '/axios.min.js', false);
+        xhr.send(null);
+        if (xhr.status === 200 || xhr.status === 0) window.eval(xhr.responseText);
+    } catch (e) { }
+}
+const { createApp, ref } = Vue;
+
+// ===== 模拟后端接口：/ok 成功，/401 未登录，/500 服务器异常 =====
+const mockState = { calls: [] };
+const mockAdapter = function (config) {
+    const url = String(config && config.url ? config.url : '');
+    mockState.calls.push(url);
+    return new Promise(function (resolve, reject) {
+        setTimeout(function () {
+            if (url.indexOf('/ok') !== -1) {
+                resolve({ data: { code: 0, message: '菜单数据请求成功', list: ['宫保鸡丁', '番茄炒蛋'] }, status: 200, statusText: 'OK', headers: { 'content-type': 'application/json' }, config: config, request: {} });
+                return;
+            }
+            if (url.indexOf('/401') !== -1) {
+                const err = new Error('Request failed with status code 401');
+                err.config = config;
+                err.response = { data: { message: '未登录' }, status: 401, statusText: 'Unauthorized', headers: {}, config: config };
+                reject(err);
+                return;
+            }
+            if (url.indexOf('/500') !== -1) {
+                const err = new Error('Request failed with status code 500');
+                err.config = config;
+                err.response = { data: { message: '服务器异常' }, status: 500, statusText: 'Internal Server Error', headers: {}, config: config };
+                reject(err);
+                return;
+            }
+            const err404 = new Error('Request failed with status code 404');
+            err404.config = config;
+            err404.response = { data: {}, status: 404, statusText: 'Not Found', headers: {}, config: config };
+            reject(err404);
+        }, 30);
+    });
+};
+axios.defaults.adapter = mockAdapter;
+
+createApp({
+    setup: function () {
+        const resultText = ref('');
+        const errorText = ref('');
+        const loading = ref(false);
+
+        const service = axios.create({ baseURL: '/api', timeout: 5000 });
+
+        service.interceptors.response.use(
+            function (response) {
+                // TODO_A 在这里直接返回接口数据：return response.data;
+                // TODO_A_END
+                return response;
+            },
+            function (error) {
+                // TODO_B 在这里按 error.response.status 返回统一提示：
+                // 401 -> '登录已过期，请重新登录'，500 -> '服务器开小差了，请稍后再试'，并用 return Promise.reject(...) 抛出
+                // TODO_B_END
+                return Promise.reject(error);
+            }
+        );
+
+        const send = async function (url) {
+            loading.value = true;
+            errorText.value = '';
+            resultText.value = '';
+            try {
+                const res = await service.get(url);
+                if (res && res.message) {
+                    resultText.value = '接口返回：' + res.message + '（菜品：' + (res.list ? res.list.join('、') : '无') + '）';
+                } else if (res && res.data && res.data.message) {
+                    resultText.value = '拿到的是整个 response 外壳，还没有取 response.data';
+                } else {
+                    resultText.value = '返回的数据格式不对：' + JSON.stringify(res);
+                }
+            } catch (e) {
+                errorText.value = String(e && e.message ? e.message : e);
+            } finally {
+                loading.value = false;
+            }
+        };
+
+        const sendOk = function () { send('/ok'); };
+        const send401 = function () { send('/401'); };
+        const send500 = function () { send('/500'); };
+
+        return { resultText, errorText, loading, sendOk, send401, send500, mockState: mockState };
+    }
+}).mount('#app');
+<\/script>
+</body>
+</html>`,
+        goal: '在响应拦截器里统一处理：成功回调返回 response.data，失败回调按状态码把 401 / 500 转成统一中文提示并继续抛出',
+        points: [
+            'TODO_A：在响应成功回调里写 return response.data;',
+            "TODO_B：在错误回调里按 error.response.status 判断：401 用 Promise.reject(new Error('登录已过期，请重新登录'))，500 用 Promise.reject(new Error('服务器开小差了，请稍后再试'))，其它错误 return Promise.reject(error)",
+            '点「发送成功请求」后页面显示接口返回的「菜单数据请求成功」，不是整个 response 外壳',
+            '点「模拟 401」「模拟 500」分别显示对应的统一中文提示，且请求结束后 loading 为 false'
+        ],
+        hints: {
+            1: "响应拦截器的成功回调收到 response，如果不处理，业务代码拿到的就是整个 response 对象。写 return response.data 就能把外壳拆掉。失败回调收到 error，HTTP 状态码在 error.response.status 里：判断 401 和 500，分别 return Promise.reject(new Error('中文提示'))；其它情况保留原来的错误继续 Promise.reject(error)。",
+            2: "成功回调里写：\nreturn response.data;\n\n失败回调里写：\nif (error.response && error.response.status === 401) {\n    return Promise.reject(new Error('登录已过期，请重新登录'));\n}\nif (error.response && error.response.status === 500) {\n    return Promise.reject(new Error('服务器开小差了，请稍后再试'));\n}\nreturn Promise.reject(error);",
+            3: "完整写法：\n\nservice.interceptors.response.use(\n    function (response) {\n        return response.data;\n    },\n    function (error) {\n        if (error.response && error.response.status === 401) {\n            return Promise.reject(new Error('登录已过期，请重新登录'));\n        }\n        if (error.response && error.response.status === 500) {\n            return Promise.reject(new Error('服务器开小差了，请稍后再试'));\n        }\n        return Promise.reject(error);\n    }\n);"
+        },
+        check: async function (win, doc, tick) {
+            const checks = [];
+            const resultText = function () {
+                const el = doc.querySelector('#result');
+                return el ? String(el.textContent || '').trim() : '';
+            };
+            const errorText = function () {
+                const el = doc.querySelector('#error');
+                return el ? String(el.textContent || '').trim() : '';
+            };
+
+            const btnOk = doc.querySelector('#send-ok');
+            if (btnOk) btnOk.click();
+            await tick();
+            await tick();
+            await tick();
+            const r0 = resultText();
+            const okData = r0.indexOf('菜单数据请求成功') !== -1 && r0.indexOf('宫保鸡丁') !== -1;
+            checks.push({
+                name: '成功请求返回的是 response.data（不含 response 外壳）',
+                ok: okData,
+                detail: okData ? '响应拦截器已拆掉外壳，业务代码直接拿到接口数据' : '发送成功请求后没有显示「菜单数据请求成功」（现在读到：' + (r0 || '空') + '）：TODO_A 的成功回调要写 return response.data;，这样 res 才是接口数据本身'
+            });
+
+            const btn401 = doc.querySelector('#send-401');
+            if (btn401) btn401.click();
+            await tick();
+            await tick();
+            await tick();
+            const e401 = errorText();
+            const ok401 = e401.indexOf('登录已过期，请重新登录') !== -1;
+            checks.push({
+                name: '401 统一提示「登录已过期，请重新登录」',
+                ok: ok401,
+                detail: ok401 ? '401 被错误拦截器统一转换成了中文提示' : '点「模拟 401 未登录」后没有显示「登录已过期，请重新登录」（现在读到：' + (e401 || '空') + '）：TODO_B 里判断 error.response && error.response.status === 401 时 return Promise.reject(new Error(\'登录已过期，请重新登录\'))'
+            });
+
+            const btn500 = doc.querySelector('#send-500');
+            if (btn500) btn500.click();
+            await tick();
+            await tick();
+            await tick();
+            const e500 = errorText();
+            const ok500 = e500.indexOf('服务器开小差了，请稍后再试') !== -1;
+            checks.push({
+                name: '500 统一提示「服务器开小差了，请稍后再试」',
+                ok: ok500,
+                detail: ok500 ? '500 被错误拦截器统一转换成了中文提示' : '点「模拟 500 服务异常」后没有显示「服务器开小差了，请稍后再试」（现在读到：' + (e500 || '空') + '）：TODO_B 里判断 error.response && error.response.status === 500 时 return Promise.reject(new Error(\'服务器开小差了，请稍后再试\'))'
+            });
+
+            const t = win.__test__ || {};
+            const loading = t.loading && typeof t.loading === 'object' ? t.loading.value : t.loading;
+            const mock = t.mockState || {};
+            const okTail = loading === false && Array.isArray(mock.calls) && mock.calls.length === 3;
+            checks.push({
+                name: '三个请求都经拦截器发出，结束后 loading 为 false',
+                ok: okTail,
+                detail: okTail ? '请求记录完整（/api/ok、/api/401、/api/500），loading 正常恢复' : '请求记录或 loading 状态不对（请求次数：' + (Array.isArray(mock.calls) ? mock.calls.length : 0) + '，loading：' + loading + '）：检查 send 函数的 finally 与三个按钮的点击处理是否保留'
+            });
+
+            return { checks: checks };
+        }
+    }
+];
+
+/* ==================== p7-3：用 axios 提交订单并轮询状态 ==================== */
+const P7_3_LEVELS = [
+    {
+        no: 1,
+        title: '提交订单与防重复提交',
+        kind: 'basic',
+        file: 'p7-3-1.html',
+        prop: 'axios.post 提交订单',
+        holeTip: "TODO_A：在 submitOrder 里写 const res = await axios.post('/api/orders', { tableNo: 8, dishId: currentId });；TODO_B：把占位行替换成 orderId.value = res.data.orderId;",
+        codeTemplate: `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>第 1 关 · 提交订单与防重复提交</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 16px; line-height: 1.7; }
+    #app { max-width: 560px; margin: 0 auto; }
+    h1 { font-size: 17px; color: #2F6F65; text-align: center; margin-bottom: 10px; }
+    .task { font-size: 12.5px; background: #fff; border: 1px solid #DFEDE8; border-left: 4px solid #3E8F83; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; }
+    .panel { background: #fff; border: 1px solid #DFEDE8; border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; }
+    .panel h3 { font-size: 12.5px; color: #3E8F83; letter-spacing: 1px; margin-bottom: 8px; font-weight: 700; }
+    .dish-info { font-size: 13px; color: #5C716C; background: #F7FCFA; border: 1px solid #DFEDE8; border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; }
+    .dish-info b { color: #2F6F65; }
+    .btn { padding: 8px 14px; border: none; border-radius: 8px; background: #3E8F83; color: #fff; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; margin-top: 8px; }
+    .btn:disabled { opacity: .55; cursor: not-allowed; }
+    .tip-inline { font-size: 12px; color: #93A8A3; margin-top: 8px; }
+    .result-card { margin-top: 10px; background: #F7FCFA; border: 1px solid #DFEDE8; border-radius: 8px; padding: 10px 12px; font-size: 13px; color: #2F6F65; }
+    .order-id { color: #3E8F83; font-weight: 700; font-size: 14px; }
+    .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div id="app">
+    <h1>第 1 关 · 提交订单与防重复提交</h1>
+    <p class="task">任务说明：用户选好菜品后点击「提交订单」，要用 axios.post 把桌号 8 和菜品 ID 发给 /api/orders，并把接口返回的订单号显示出来。提交过程中按钮本来就是禁用的，你只要把请求和取订单号两处补全。</p>
+
+    <div class="panel">
+        <h3>确认订单</h3>
+        <div class="dish-info">
+            当前菜品：<b>{{ currentDish.name }}</b>（ID：{{ currentDish.id }}） · 桌号：<b>8 号桌</b>
+        </div>
+        <button class="btn" id="submit-order" :disabled="submitting" @click="submitOrder">{{ submitting ? '提交中...' : '提交订单' }}</button>
+        <p class="tip-inline" v-if="tip">{{ tip }}</p>
+        <div class="result-card" v-if="orderId">
+            <p>订单号：<span class="order-id" id="order-id">{{ orderId }}</span></p>
+            <p>订单状态：制作中</p>
+        </div>
+    </div>
+
+    <p class="tip">通关要点：axios.post(url, 请求体) 用来提交数据，请求体会被转成 JSON 发给后端；接口返回的新订单在 res.data.orderId 里。提交类按钮要防重复点击，本页已经用 submitting 控制禁用，提交结束后在 finally 里恢复。</p>
+</div>
+
+<script src="/axios.min.js"><\/script>
+<script>
+if (typeof axios === 'undefined') {
+    try {
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', '/axios.min.js', false);
+        xhr.send(null);
+        if (xhr.status === 200 || xhr.status === 0) window.eval(xhr.responseText);
+    } catch (e) { }
+}
+const { createApp, ref } = Vue;
+
+// ===== 模拟下单接口 =====
+const mockState = { orderCalls: 0, lastPayload: null };
+const mockAdapter = function (config) {
+    const url = String(config && config.url ? config.url : '');
+    const method = String(config && config.method ? config.method : '').toLowerCase();
+    let payload = config && config.data;
+    if (typeof payload === 'string') {
+        try { payload = JSON.parse(payload); } catch (e) { payload = null; }
+    }
+    if (url.indexOf('/orders') !== -1 && method === 'post') {
+        mockState.orderCalls = mockState.orderCalls + 1;
+        mockState.lastPayload = payload || {};
+        return new Promise(function (resolve) {
+            setTimeout(function () {
+                resolve({
+                    data: { orderId: 'OD2026001', status: '制作中', tableNo: payload && payload.tableNo ? payload.tableNo : null },
+                    status: 200, statusText: 'OK', headers: { 'content-type': 'application/json' }, config: config, request: {}
+                });
+            }, 80);
+        });
+    }
+    const err404 = new Error('Request failed with status code 404');
+    err404.config = config;
+    err404.response = { data: { message: '接口不存在' }, status: 404, statusText: 'Not Found', headers: {}, config: config };
+    return Promise.reject(err404);
+};
+axios.defaults.adapter = mockAdapter;
+
+createApp({
+    setup: function () {
+        const currentId = 1;
+        const currentDish = { id: 1, name: '宫保鸡丁', price: 22 };
+        const submitting = ref(false);
+        const orderId = ref('');
+        const tip = ref('');
+
+        const submitOrder = async function () {
+            if (submitting.value) return;
+            submitting.value = true;
+            tip.value = '';
+            try {
+                // TODO_A 用 axios.post 提交订单：const res = await axios.post('/api/orders', { tableNo: 8, dishId: currentId });
+                // TODO_A_END
+                // ② 把下面这一行整个替换成 orderId.value = res.data.orderId;
+                TODO_B
+                tip.value = '订单提交成功';
+            } catch (e) {
+                tip.value = '订单提交失败，请重试';
+            } finally {
+                submitting.value = false;
+            }
+        };
+
+        return { currentId, currentDish, submitting, orderId, tip, submitOrder, mockState: mockState };
+    }
+}).mount('#app');
+<\/script>
+</body>
+</html>`,
+        goal: '用 axios.post 把桌号 8 和菜品 ID 提交到 /api/orders，并把返回的订单号 OD2026001 显示在页面上，同时提交期间按钮保持禁用',
+        points: [
+            "TODO_A：在 submitOrder 的 try 里写 const res = await axios.post('/api/orders', { tableNo: 8, dishId: currentId });",
+            'TODO_B：把占位行替换成 orderId.value = res.data.orderId;',
+            '点击「提交订单」后页面显示订单号 OD2026001',
+            '提交期间按钮禁用、重复点击只发出一次请求，完成后按钮恢复「提交订单」'
+        ],
+        hints: {
+            1: "提交订单是 POST 请求：axios.post('/api/orders', 请求体)。请求体里要带 tableNo: 8 和 dishId: currentId，请求体中的 currentId 是页面提供的菜品 ID 数字，直接写 currentId 就行。拿到 res 后，订单号在 res.data.orderId，把它赋给 orderId.value，页面就会显示出来。",
+            2: "try 里写：\nconst res = await axios.post('/api/orders', { tableNo: 8, dishId: currentId });\norderId.value = res.data.orderId;",
+            3: "完整写法：\n\nconst res = await axios.post('/api/orders', {\n    tableNo: 8,\n    dishId: currentId\n});\norderId.value = res.data.orderId;\n\n注意：axios.post 的第二个参数是请求体对象；订单号要从 res.data.orderId 取。"
+        },
+        check: async function (win, doc, tick) {
+            const checks = [];
+            const btn = doc.querySelector('#submit-order');
+            if (!btn) {
+                checks.push({ name: '页面有「提交订单」按钮', ok: false, detail: '页面没有找到提交订单按钮：检查模板是否被改坏' });
+                return { checks: checks };
+            }
+            btn.click();
+            btn.click();
+            await tick();
+            const disabledDuring = btn.disabled === true;
+            await tick();
+            await tick();
+            await tick();
+
+            const t = win.__test__ || {};
+            const mock = t.mockState || {};
+            const orderEl = doc.querySelector('#order-id');
+            const orderText = orderEl ? String(orderEl.textContent || '').trim() : '';
+            const cardEl = doc.querySelector('.result-card');
+            const cardText = cardEl ? String(cardEl.textContent || '') : '';
+
+            const okCalls = mock.orderCalls === 1;
+            const okDisable = disabledDuring && okCalls;
+            checks.push({
+                name: '提交期间按钮禁用，重复点击只发出 1 次请求',
+                ok: okDisable,
+                detail: okDisable ? '提交中按钮处于禁用状态，两次点击只发出 1 次订单请求' : '防重复提交没有生效（提交中按钮禁用：' + (disabledDuring ? '是' : '否') + '，发出请求次数：' + (mock.orderCalls || 0) + '）：检查 TODO_A 是否真的用 await axios.post 发出了请求（请求没发出去会立刻进入 catch，按钮马上恢复）'
+            });
+
+            const payload = mock.lastPayload || {};
+            const okPayload = Number(payload.tableNo) === 8 && Number(payload.dishId) === 1;
+            checks.push({
+                name: '订单请求体包含 tableNo: 8 与 dishId: 1',
+                ok: okPayload,
+                detail: okPayload ? '请求体正确：桌号 8、菜品 ID 1' : '请求体不对（现在收到：' + JSON.stringify(payload) + '）：TODO_A 要写 axios.post(\'/api/orders\', { tableNo: 8, dishId: currentId })'
+            });
+
+            const okOrder = orderText === 'OD2026001' && cardText.indexOf('OD2026001') !== -1;
+            checks.push({
+                name: '提交成功后页面显示订单号 OD2026001',
+                ok: okOrder,
+                detail: okOrder ? '订单号已显示在页面上' : '页面没有显示订单号 OD2026001（现在订单号位置：' + (orderText || '空') + '）：TODO_B 要把占位行替换成 orderId.value = res.data.orderId;'
+            });
+
+            const okRecover = btn.disabled === false && String(btn.textContent || '').indexOf('提交订单') !== -1;
+            checks.push({
+                name: '提交结束后按钮恢复可点击',
+                ok: okRecover,
+                detail: okRecover ? '提交完成后按钮恢复「提交订单」可点击状态' : '提交结束后按钮没有恢复（disabled=' + btn.disabled + '，文案=' + String(btn.textContent || '').trim() + '）：检查 submitOrder 的 finally 是否保留 submitting.value = false;'
+            });
+
+            return { checks: checks };
+        }
+    },
+    {
+        no: 2,
+        title: '轮询订单状态并清理定时器',
+        kind: 'basic',
+        file: 'p7-3-2.html',
+        prop: 'setInterval 轮询与 onUnmounted 清理',
+        holeTip: 'TODO_A：在 startPolling 里写 timer = setInterval(checkStatus, 200)；TODO_B：把 clearInterval 引号里的占位替换成 timer（出餐后停止轮询）；TODO_C：在 onUnmounted 里把占位替换成 timer 清理定时器',
+        codeTemplate: `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>第 2 关 · 轮询订单状态并清理定时器</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 16px; line-height: 1.7; }
+    #app { max-width: 560px; margin: 0 auto; }
+    h1 { font-size: 17px; color: #2F6F65; text-align: center; margin-bottom: 10px; }
+    .task { font-size: 12.5px; background: #fff; border: 1px solid #DFEDE8; border-left: 4px solid #3E8F83; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; }
+    .panel { background: #fff; border: 1px solid #DFEDE8; border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; }
+    .panel h3 { font-size: 12.5px; color: #3E8F83; letter-spacing: 1px; margin-bottom: 8px; font-weight: 700; }
+    .order-no { font-size: 13px; color: #5C716C; }
+    .status { font-size: 14px; color: #3E8F83; font-weight: 700; margin: 8px 0; }
+    .poll-count { font-size: 12px; color: #93A8A3; }
+    .poll-hint { font-size: 12px; color: #3E8F83; margin-top: 4px; }
+    .btn { padding: 8px 14px; border: none; border-radius: 8px; background: #3E8F83; color: #fff; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; margin-top: 8px; }
+    .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div id="app">
+    <h1>第 2 关 · 轮询订单状态并清理定时器</h1>
+    <p class="task">任务说明：订单提交后要定时查询制作状态：第 1 次「制作中」、第 2 次「制作中」、第 3 次「已出餐」。请用 setInterval 每 200ms 查询一次（真实项目一般是 1000ms，这里为了好观察改成 200ms）；状态变成「已出餐」时要停止轮询；组件卸载时也要清掉定时器。</p>
+
+    <div class="panel">
+        <h3>订单状态</h3>
+        <p class="order-no">订单号：{{ orderId }}</p>
+        <p class="status">订单状态：<span id="order-status">{{ status }}</span></p>
+        <p class="poll-count">已查询 {{ queryCount }} 次</p>
+        <p class="poll-hint" v-if="polling">轮询中，每 200ms 查询一次订单状态...</p>
+        <button class="btn" id="start-polling" @click="startPolling">开始轮询</button>
+    </div>
+
+    <p class="tip">通关要点：setInterval(函数, 毫秒) 会按间隔反复执行，返回值是定时器 id，要存到 timer 变量里；状态达到终点或组件卸载时用 clearInterval(timer) 停掉并置空，否则定时器会在后台一直跑，造成内存泄漏。</p>
+</div>
+
+<script src="/axios.min.js"><\/script>
+<script>
+if (typeof axios === 'undefined') {
+    try {
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', '/axios.min.js', false);
+        xhr.send(null);
+        if (xhr.status === 200 || xhr.status === 0) window.eval(xhr.responseText);
+    } catch (e) { }
+}
+const { createApp, ref, onUnmounted } = Vue;
+
+// ===== 模拟订单状态接口：依次返回 制作中、制作中、已出餐 =====
+const mockState = { pollCalls: 0, cursor: 0, sequence: ['制作中', '制作中', '已出餐'] };
+const mockAdapter = function (config) {
+    const url = String(config && config.url ? config.url : '');
+    if (url.indexOf('/status') !== -1) {
+        mockState.pollCalls = mockState.pollCalls + 1;
+        const idx = mockState.cursor < mockState.sequence.length ? mockState.cursor : mockState.sequence.length - 1;
+        const currentStatus = mockState.sequence[idx];
+        mockState.cursor = mockState.cursor + 1;
+        return new Promise(function (resolve) {
+            setTimeout(function () {
+                resolve({ data: { orderId: 'OD2026001', status: currentStatus }, status: 200, statusText: 'OK', headers: { 'content-type': 'application/json' }, config: config, request: {} });
+            }, 30);
+        });
+    }
+    const err404 = new Error('Request failed with status code 404');
+    err404.config = config;
+    err404.response = { data: { message: '接口不存在' }, status: 404, statusText: 'Not Found', headers: {}, config: config };
+    return Promise.reject(err404);
+};
+axios.defaults.adapter = mockAdapter;
+
+const app = createApp({
+    setup: function () {
+        const orderId = ref('OD2026001');
+        const status = ref('未开始');
+        const polling = ref(false);
+        const queryCount = ref(0);
+        let timer = null;
+
+        const checkStatus = async function () {
+            try {
+                const res = await axios.get('/api/orders/' + orderId.value + '/status');
+                queryCount.value = queryCount.value + 1;
+                status.value = res.data.status;
+                if (status.value === '已出餐') {
+                    // ② 把下面整个 'TODO_B'（连同两边的引号）替换成 timer（出餐后停止轮询）
+                    clearInterval('TODO_B');
+                    timer = null;
+                }
+            } catch (e) {
+                status.value = '查询失败';
+            }
+        };
+
+        const startPolling = function () {
+            if (timer) return;
+            polling.value = true;
+            status.value = '制作中';
+            // TODO_A 启动定时轮询：timer = setInterval(checkStatus, 200);
+            // TODO_A_END
+        };
+
+        onUnmounted(function () {
+            // ③ 把下面整个 'TODO_C'（连同两边的引号）替换成 timer（组件卸载时清理定时器）
+            clearInterval('TODO_C');
+        });
+
+        const getTimer = function () {
+            return timer;
+        };
+
+        return { orderId, status, polling, queryCount, startPolling, getTimer, mockState: mockState };
+    }
+});
+app.mount('#app');
+window.__app__ = app;
+<\/script>
+</body>
+</html>`,
+        goal: '点击「开始轮询」后每 200ms 查询订单状态直到「已出餐」并停止轮询，组件卸载时清理定时器不留残留',
+        points: [
+            'TODO_A：在 startPolling 里写 timer = setInterval(checkStatus, 200);',
+            "TODO_B：在状态为「已出餐」时把 clearInterval 里的占位替换成 timer，停止轮询",
+            'TODO_C：在 onUnmounted 里把 clearInterval 里的占位替换成 timer，组件卸载时清理定时器',
+            '点「开始轮询」后状态依次变为制作中、已出餐；出餐后不再发请求；卸载组件后也没有残留定时器'
+        ],
+        hints: {
+            1: "轮询用 setInterval(checkStatus, 200) 启动，它返回的定时器 id 要存进 timer 变量，方便之后 clearInterval(timer) 停止。查询状态成功后，如果 status.value 是「已出餐」，就 clearInterval(timer) 并马上把 timer 置为 null（页面已经写了置空）。另外组件卸载时 onUnmounted 里也要 clearInterval(timer)。",
+            2: "startPolling 里写：\ntimer = setInterval(checkStatus, 200);\n\n已出餐分支里把 clearInterval 的引号占位换成 timer；onUnmounted 里同样把引号占位换成 timer。",
+            3: "完整写法：\n\nconst startPolling = function () {\n    if (timer) return;\n    polling.value = true;\n    status.value = '制作中';\n    timer = setInterval(checkStatus, 200);\n};\n\n// 已出餐时\nclearInterval(timer);\ntimer = null;\n\n// onUnmounted\nonUnmounted(function () {\n    clearInterval(timer);\n});\n\n注意：② ③ 两处要把整个 'TODO_B' / 'TODO_C'（连同两边的引号）替换成 timer，不要保留引号，否则会把字符串当成定时器 id，停不掉真正的定时器。"
+        },
+        check: async function (win, doc, tick) {
+            const checks = [];
+            const t = win.__test__ || {};
+            const mock = t.mockState;
+            const btn = doc.querySelector('#start-polling');
+            const statusEl = function () {
+                return doc.querySelector('#order-status');
+            };
+            if (!btn || !mock) {
+                checks.push({ name: '页面与轮询状态正常', ok: false, detail: '页面缺少开始轮询按钮或模拟接口状态：检查模板与脚本是否被改坏' });
+                return { checks: checks };
+            }
+            const wait = function (ms) {
+                return new Promise(function (resolve) { setTimeout(resolve, ms); });
+            };
+            const waitFor = async function (fn, timeout) {
+                const start = Date.now();
+                while (Date.now() - start < timeout) {
+                    if (fn()) return true;
+                    await wait(40);
+                }
+                return fn();
+            };
+
+            btn.click();
+            await tick();
+            const status0 = statusEl() ? String(statusEl().textContent || '').trim() : '';
+            checks.push({
+                name: '点击「开始轮询」后进入制作中状态',
+                ok: status0.indexOf('制作中') !== -1,
+                detail: status0.indexOf('制作中') !== -1 ? '开始轮询后订单状态显示制作中' : '点击「开始轮询」后状态没有变成制作中（现在读到：' + (status0 || '空') + '）：检查 startPolling 里的 status.value = \'制作中\'; 是否保留，以及 TODO_A 是否启动了定时器'
+            });
+
+            const reached = await waitFor(function () {
+                const el = statusEl();
+                return !!el && String(el.textContent || '').indexOf('已出餐') !== -1 && mock.pollCalls >= 3;
+            }, 2400);
+            const statusFinal = statusEl() ? String(statusEl().textContent || '').trim() : '';
+            checks.push({
+                name: '轮询若干次后状态变为「已出餐」',
+                ok: reached,
+                detail: reached ? '第 ' + mock.pollCalls + ' 次查询后状态变为已出餐' : '轮询 2.4 秒后状态仍没有变成「已出餐」（当前状态：' + (statusFinal || '空') + '，已查询 ' + mock.pollCalls + ' 次）：TODO_A 要写 timer = setInterval(checkStatus, 200);，这样 checkStatus 才会定时执行'
+            });
+
+            const timerAfter = t.getTimer ? t.getTimer() : 'no-getter';
+            const callsAtDone = mock.pollCalls;
+            await wait(500);
+            const stable = mock.pollCalls === callsAtDone;
+            const okStop = timerAfter === null && stable;
+            let stopDetail = '出餐后轮询没有停止（timer：' + (timerAfter === null ? 'null' : timerAfter) + '，又发出了 ' + (mock.pollCalls - callsAtDone) + ' 次请求）';
+            if (timerAfter !== null && stable) stopDetail = '出餐后 timer 还没置为 null：② 处要把 clearInterval 引号里的占位替换成 timer，并将定时器清掉';
+            checks.push({
+                name: '出餐后停止轮询，不再发请求',
+                ok: okStop,
+                detail: okStop ? '出餐后 clearInterval 生效，继续等 0.5 秒也没有新请求' : stopDetail
+            });
+
+            mock.sequence = ['制作中'];
+            mock.cursor = 0;
+            const callsBeforeRestart = mock.pollCalls;
+            btn.click();
+            await wait(360);
+            const activeCalls = mock.pollCalls - callsBeforeRestart;
+            const timerBeforeUnmount = t.getTimer ? t.getTimer() : null;
+            checks.push({
+                name: '重新开始轮询后定时器确实在运行',
+                ok: activeCalls >= 1 && timerBeforeUnmount !== null,
+                detail: (activeCalls >= 1 && timerBeforeUnmount !== null) ? '定时器正在按 200ms 间隔查询订单状态' : '重新点「开始轮询」后没有持续查询（间隔内请求数：' + activeCalls + '，timer：' + (timerBeforeUnmount === null ? 'null' : timerBeforeUnmount) + '）：确认 TODO_A 的 timer = setInterval(checkStatus, 200); 写对了，且出餐后 timer 已经置空可以重新启动'
+            });
+
+            let unmountError = '';
+            try {
+                if (win.__app__ && typeof win.__app__.unmount === 'function') win.__app__.unmount();
+            } catch (e) {
+                unmountError = String(e && e.message ? e.message : e);
+            }
+            const callsAtUnmount = mock.pollCalls;
+            await wait(560);
+            const afterUnmount = mock.pollCalls;
+            const cleanOk = !unmountError && timerBeforeUnmount !== null && afterUnmount === callsAtUnmount;
+            let cleanDetail = '组件卸载后定时器还在跑（卸载后又发出了 ' + (afterUnmount - callsAtUnmount) + ' 次请求）：TODO_C 要在 onUnmounted 里把引号里的占位替换成 timer，写 clearInterval(timer);';
+            if (unmountError) cleanDetail = '组件卸载时报错：' + unmountError;
+            else if (timerBeforeUnmount === null) cleanDetail = '卸载前定时器没有在运行，无法验证 onUnmounted 的清理：先确认重新开始轮询时 TODO_A 能正常创建定时器';
+            checks.push({
+                name: '组件卸载后定时器被清理，无残留请求',
+                ok: cleanOk,
+                detail: cleanOk ? 'onUnmounted 清理了定时器，卸载后再等 0.56 秒也没有新请求' : cleanDetail
+            });
+
+            try {
+                const left = t.getTimer ? t.getTimer() : null;
+                if (left !== null && left !== undefined) win.clearInterval(left);
+            } catch (e) { }
+
+            return { checks: checks };
+        }
+    }
+];
+
 window.LEVELS_BY_SECTION = {
     'p1-1': P1_1_LEVELS,
     'p1-2': P1_2_LEVELS,
@@ -5705,7 +9471,17 @@ window.LEVELS_BY_SECTION = {
     'p4-3': P4_3_LEVELS,
     'p4-4': P4_4_LEVELS,
     'p4-5': P4_5_LEVELS,
-    'p4-6': P4_6_LEVELS
+    'p4-6': P4_6_LEVELS,
+    'p5-1': P5_1_LEVELS,
+    'p5-2': P5_2_LEVELS,
+    'p5-3': P5_3_LEVELS,
+    'p6-1': P6_1_LEVELS,
+    'p6-2': P6_2_LEVELS,
+    'p6-3': P6_3_LEVELS,
+    'p6-4': P6_4_LEVELS,
+    'p7-1': P7_1_LEVELS,
+    'p7-2': P7_2_LEVELS,
+    'p7-3': P7_3_LEVELS
 };
 
 /* 向后兼容：默认指向 p3-1 */
@@ -5785,5 +9561,45 @@ window.LEVEL_TALK = {
         '第 1 关：把弹窗外壳抽成 base-modal 组件，外壳里用 <slot> 留一个默认插槽；父组件把提示文字和按钮写在 base-modal 标签中间，就会出现在弹窗里；没写内容的弹窗显示默认文字。',
         '第 2 关：给弹窗里的空位起名字：标题栏用 name="header"、底部按钮区用 name="footer"；父组件用 <template #header>、<template #footer> 把内容送到对应的位置。',
         '第 3 关：这一关是难点。任务数据在子组件里，子组件用 <slot name="actions" :item="item"> 把当前任务传出来；父组件用 #actions="{ item }" 接住，再按 item.status 决定显示「继续学习」按钮还是「已完成」标签。'
+    ],
+    'p5-1': [
+        '第 1 关：Node 里一个文件就是一个模块。要把活动数据给别的文件用，得用 module.exports 导出 getActivities；server.js 里再用 require 把它引进来。补好后运行模拟终端，看看能不能载入 3 条活动。',
+        '第 2 关：这次数据在 data/activities.json 文件里：用 fs.readFileSync 读成字符串，用 JSON.parse 解析成数组，最后别忘了给接口响应头设置 Content-Type: application/json。'
+    ],
+    'p5-2': [
+        '第 1 关：Vue CLI 工程的命令都写在 package.json 的 scripts 里：serve 对应 vue-cli-service serve，build 对应 vue-cli-service build。补完点两个按钮，看看终端有没有出现 8080 地址和 dist 构建结果。',
+        '第 2 关：main.js 负责引入 App.vue 并挂载到 #app，App.vue 的 template 负责用插值显示数据。把两处代码和模板插值补上，预览里就会渲染报名卡片。'
+    ],
+    'p5-3': [
+        '第 1 关：迁移到 Vite 后，dev 脚本是 vite、build 脚本是 vite build，另外 vite.config.js 里必须配上 plugins: [vue()]，否则 .vue 文件编译不了。点按钮模拟运行看看。',
+        '第 2 关：Vite 用 .env 管理环境变量，只有 VITE_ 开头的变量会暴露给浏览器端，读取方式是 import.meta.env.VITE_APP_TITLE。别写成 process.env，浏览器端读不到。'
+    ],
+    'p6-1': [
+        '第 1 关：先配路由表：/ 对应 Home，/menu 对应 Menu；再写 app.use(router) 把路由器装到应用上。这样 <router-view> 才能按当前地址渲染首页或菜单页。',
+        '第 2 关：首页模板里加一个 <router-link to="/menu">去点餐</router-link>，舞台里放上 <router-view></router-view> 路由出口。点「去点餐」看看路径和页面会不会一起切换。'
+    ],
+    'p6-2': [
+        '第 1 关：不同桌号共用一个菜单页，路由 path 要写成 /menu/:tableNo，冒号后面就是参数名。菜单组件里用 VueRouter.useRoute() 拿到当前路由，显示 route.params.tableNo，记得把它 return 给模板。',
+        '第 2 关：按钮点击时用编程式导航传参：router.push({ name: \'menu\', params: { tableNo: tableNo } })。8 号桌和 15 号桌都要能跳对。'
+    ],
+    'p6-3': [
+        '第 1 关：分类写进地址栏的 query：router.push({ path: \'/menu\', query: { category: item } })；菜单页用 computed 读 route.query.category，没有参数时默认「全部」。',
+        '第 2 关：让 query 真正驱动列表：filterDishes 按 current.value 过滤 dishes，模板用 v-for="item in filterDishes()"。选主食剩 2 道、饮品剩 1 道，直接改地址栏也能自动筛选。'
+    ],
+    'p6-4': [
+        '第 1 关：用 router.beforeEach(scanGuard) 注册全局前置守卫：to.meta.requiresScan 为真且 localStorage 里没有 lunch_scan 时，next(\'/scan\') 拦回扫码页；否则 next() 放行。',
+        '第 2 关：给菜单路由加上 meta: { requiresScan: true }，守卫才能识别它；扫码页确认时把桌号写进 localStorage，再用 router.push(\'/menu/\' + tableNo) 跳到对应桌号的菜单页。'
+    ],
+    'p7-1': [
+        '第 1 关：axios.get(\'/api/menu\') 拿到的 res 是一个 response 对象，菜品在 res.data.dishes 里；把它赋给 dishes.value，点「加载菜单」后页面就会渲染出 4 道菜。',
+        '第 2 关：把 loadMenu() 放进 onMounted 里让页面挂载后自动加载；再在 catch 里给 error.value 写上「菜单加载失败，请稍后重试」，点「模拟接口出错」验证失败提示。'
+    ],
+    'p7-2': [
+        '第 1 关：用 axios.create 创建带 baseURL 和 timeout 的实例 service，再给它的请求拦截器在 config.headers.Authorization 上补 \'Bearer lunch-token\'，记得 return config。',
+        '第 2 关：响应拦截器里统一处理：成功回调 return response.data 拆掉外壳；失败回调按 error.response.status 把 401、500 换成统一的中文提示，并继续 Promise.reject 抛出。'
+    ],
+    'p7-3': [
+        '第 1 关：提交订单用 axios.post(\'/api/orders\', { tableNo: 8, dishId: currentId })，再把 res.data.orderId 存到 orderId.value 显示出来。提交过程中按钮本来就是禁用的，可以顺手验证防重复提交。',
+        '第 2 关：用 timer = setInterval(checkStatus, 200) 启动轮询；状态变成「已出餐」时 clearInterval(timer) 停止；别忘了在 onUnmounted 里也清理定时器，否则组件卸载了它还在后台跑。'
     ]
 };

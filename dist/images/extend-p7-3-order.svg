@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="300" viewBox="0 0 560 300" font-family="Microsoft YaHei, PingFang SC, sans-serif">
+  <defs>
+    <linearGradient id="bg73" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EAF7F2"/>
+      <stop offset="100%" stop-color="#EDF4FD"/>
+    </linearGradient>
+    <filter id="sh73" x="-8%" y="-8%" width="116%" height="126%">
+      <feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="#3E8F83" flood-opacity="0.12"/>
+    </filter>
+    <marker id="ar73" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#3E8F83"/>
+    </marker>
+  </defs>
+  <rect width="560" height="300" rx="16" fill="url(#bg73)"/>
+  <text x="280" y="34" text-anchor="middle" font-size="17" font-weight="700" fill="#2F4A45">🔄 提交订单并轮询出餐状态</text>
+
+  <rect x="30" y="52" width="224" height="200" rx="14" fill="#FFFFFF" stroke="#CFE3DD" filter="url(#sh73)"/>
+  <text x="46" y="78" font-size="12.5" font-weight="700" fill="#2F4A45">🪑 8 号桌</text>
+  <text x="120" y="78" font-size="9.5" fill="#6B807B">宫保鸡丁 ×1 · 番茄炒蛋 ×1</text>
+  <line x1="46" y1="90" x2="238" y2="90" stroke="#EEF5F2"/>
+
+  <text x="46" y="110" font-size="9.5" fill="#6B807B">订单号</text>
+  <text x="238" y="110" text-anchor="end" font-size="10" font-weight="700" fill="#2F4A45" font-family="Consolas, Courier New, monospace">D20260315-008</text>
+  <text x="46" y="130" font-size="9.5" fill="#6B807B">订单状态</text>
+  <rect x="168" y="116" width="70" height="20" rx="10" fill="#E9F7EF" stroke="#BFE6D6"/>
+  <text x="203" y="130" text-anchor="middle" font-size="9.5" font-weight="700" fill="#2F8F6F">已出餐</text>
+  <text x="46" y="150" font-size="9.5" fill="#6B807B">已轮询次数</text>
+  <text x="238" y="150" text-anchor="end" font-size="10" font-weight="700" fill="#2F4A45">2</text>
+
+  <rect x="46" y="164" width="192" height="28" rx="9" fill="#3E8F83"/>
+  <text x="142" y="182" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFFFFF">✅ 提交订单（axios.post）</text>
+
+  <rect x="46" y="202" width="192" height="38" rx="9" fill="#F7FCFA" stroke="#DFEDE8"/>
+  <text x="56" y="217" font-size="8.5" fill="#93A8A3">状态流水</text>
+  <text x="56" y="232" font-size="9" fill="#3F4A4A">订单已提交 → 第 1 次查询：制作中 → 第 2 次：已出餐</text>
+
+  <rect x="276" y="58" width="254" height="56" rx="11" fill="#FFFFFF" stroke="#CFE3DD"/>
+  <text x="290" y="78" font-size="10.5" font-weight="700" fill="#2F8578" font-family="Consolas, Courier New, monospace">POST /api/orders</text>
+  <text x="290" y="95" font-size="9" fill="#93A8A3">返回 { orderId: 'D20260315-008', status: '制作中' }</text>
+  <text x="516" y="78" text-anchor="end" font-size="8.5" fill="#4F9B88">TODO_A / B</text>
+
+  <line x1="403" y1="114" x2="403" y2="130" stroke="#3E8F83" stroke-width="2" marker-end="url(#ar73)"/>
+
+  <rect x="276" y="136" width="254" height="56" rx="11" fill="#FFFFFF" stroke="#CFE3DD"/>
+  <text x="290" y="156" font-size="10.5" font-weight="700" fill="#2F8578" font-family="Consolas, Courier New, monospace">setInterval(..., 300)</text>
+  <text x="290" y="173" font-size="9" fill="#93A8A3">每 300ms GET /api/orders/:orderId 读 res.data.status</text>
+  <text x="516" y="156" text-anchor="end" font-size="8.5" fill="#4F9B88">TODO_C</text>
+
+  <line x1="403" y1="192" x2="403" y2="208" stroke="#3E8F83" stroke-width="2" marker-end="url(#ar73)"/>
+
+  <rect x="276" y="214" width="254" height="38" rx="11" fill="#FDF1EF" stroke="#F3CFCA"/>
+  <text x="290" y="231" font-size="10" font-weight="700" fill="#A9423D" font-family="Consolas, Courier New, monospace">status === '已出餐' → clearInterval + 置 null</text>
+  <text x="290" y="245" font-size="8.5" fill="#A9423D">onUnmounted 里也调用 stopPolling() 清理定时器</text>
+  <text x="516" y="231" text-anchor="end" font-size="8.5" fill="#C0504A">TODO_D</text>
+
+  <text x="280" y="282" text-anchor="middle" font-size="12.5" fill="#4F9B88">axios.post('/api/orders', payload) → 存 orderId → setInterval 300ms 轮询 → 已出餐 clearInterval 置空 → onUnmounted 清理</text>
+</svg>

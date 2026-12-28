@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" font-family="Microsoft YaHei,PingFang SC,sans-serif">
+  <rect width="640" height="360" rx="18" fill="#F2FAF8"/>
+  <rect x="24" y="20" width="592" height="44" rx="10" fill="#E3F3EF"/>
+  <text x="44" y="48" font-size="16" font-weight="700" fill="#2F4A45">Vue CLI 工程 · 单文件组件与开发服务器</text>
+  <rect x="24" y="80" width="306" height="150" rx="14" fill="#20302E"/>
+  <text x="42" y="108" font-family="Consolas,monospace" font-size="12" fill="#8FE3CF">$ npm run serve</text>
+  <text x="42" y="130" font-family="Consolas,monospace" font-size="11" fill="#8FA7A0"> INFO  Starting development server...</text>
+  <text x="42" y="152" font-family="Consolas,monospace" font-size="11" fill="#7FE3B4"> DONE  Compiled successfully</text>
+  <text x="42" y="174" font-family="Consolas,monospace" font-size="11" fill="#D8F3EB"> App running at:</text>
+  <text x="42" y="196" font-family="Consolas,monospace" font-size="11" fill="#7FE3B4"> - Local: http://localhost:8080/</text>
+  <text x="42" y="218" font-family="Consolas,monospace" font-size="10.5" fill="#8FA7A0">热更新已开启，改完自动刷新</text>
+  <rect x="346" y="80" width="270" height="150" rx="14" fill="#FFFFFF" stroke="#D8EBE6"/>
+  <text x="364" y="108" font-size="13" font-weight="700" fill="#2F4A45">activity-app 工程结构</text>
+  <text x="364" y="134" font-family="Consolas,monospace" font-size="11.5" fill="#5C716C">package.json   serve / build</text>
+  <text x="364" y="156" font-family="Consolas,monospace" font-size="11.5" fill="#5C716C">src/main.js    createApp(App).mount()</text>
+  <text x="364" y="178" font-family="Consolas,monospace" font-size="11.5" fill="#3E8F83">src/App.vue    单文件组件</text>
+  <text x="380" y="200" font-family="Consolas,monospace" font-size="11" fill="#93A8A3">&lt;template&gt; + &lt;script&gt; + &lt;style&gt;</text>
+  <rect x="24" y="246" width="592" height="94" rx="14" fill="#EAF7F3" stroke="#BFE3D9"/>
+  <text x="44" y="276" font-size="13" font-weight="700" fill="#2F4A45">浏览器打开 http://localhost:8080</text>
+  <text x="44" y="306" font-size="19" font-weight="800" fill="#3E8F83">拾光校园 · 活动报名</text>
+  <text x="44" y="328" font-size="12" fill="#6B807B">本周活动：校园读书节　｜　模板里 {{ activityName }} 从 data 取值</text>
+</svg>

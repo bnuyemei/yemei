@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="300" viewBox="0 0 560 300" font-family="Microsoft YaHei, PingFang SC, sans-serif">
+  <defs>
+    <linearGradient id="bg62" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EAF7F2"/>
+      <stop offset="100%" stop-color="#EDF4FD"/>
+    </linearGradient>
+    <filter id="sh62" x="-8%" y="-8%" width="116%" height="126%">
+      <feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="#3E8F83" flood-opacity="0.12"/>
+    </filter>
+    <marker id="ar62" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#3E8F83"/>
+    </marker>
+  </defs>
+  <rect width="560" height="300" rx="16" fill="url(#bg62)"/>
+  <text x="280" y="34" text-anchor="middle" font-size="17" font-weight="700" fill="#2F4A45">🍽️ 动态路由 /menu/:tableNo</text>
+
+  <rect x="30" y="66" width="164" height="150" rx="13" fill="#FFFFFF" stroke="#CFE3DD" filter="url(#sh62)"/>
+  <text x="112" y="96" text-anchor="middle" font-size="22">🪑</text>
+  <text x="112" y="120" text-anchor="middle" font-size="12" font-weight="700" fill="#2F4A45">请选择你的桌号</text>
+  <rect x="46" y="136" width="60" height="30" rx="9" fill="#F2FAF8" stroke="#3E8F83"/>
+  <text x="76" y="156" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2F8578">8 号桌</text>
+  <rect x="116" y="136" width="62" height="30" rx="9" fill="#F2FAF8" stroke="#3E8F83"/>
+  <text x="147" y="156" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2F8578">15 号桌</text>
+  <text x="112" y="192" text-anchor="middle" font-size="9.5" fill="#93A8A3">点击调用 goTable(tableNo)</text>
+
+  <line x1="202" y1="140" x2="258" y2="140" stroke="#3E8F83" stroke-width="2" marker-end="url(#ar62)"/>
+  <text x="232" y="126" text-anchor="middle" font-size="9.5" fill="#4F9B88">router.push</text>
+  <rect x="196" y="160" width="140" height="70" rx="10" fill="#FFFFFF" stroke="#BFE6D6"/>
+  <text x="266" y="180" text-anchor="middle" font-size="9.5" fill="#2F8578" font-family="Consolas, Courier New, monospace">name: 'menu'</text>
+  <text x="266" y="196" text-anchor="middle" font-size="9.5" fill="#2F8578" font-family="Consolas, Courier New, monospace">params: { tableNo }</text>
+  <text x="266" y="216" text-anchor="middle" font-size="10" fill="#93A8A3">8 / 15 → /menu/8 /menu/15</text>
+
+  <line x1="338" y1="140" x2="366" y2="140" stroke="#3E8F83" stroke-width="2" marker-end="url(#ar62)"/>
+  <text x="352" y="126" text-anchor="middle" font-size="9.5" fill="#4F9B88">path</text>
+
+  <rect x="370" y="58" width="160" height="188" rx="15" fill="#FFFFFF" stroke="#CFE3DD" filter="url(#sh62)"/>
+  <rect x="370" y="58" width="160" height="34" rx="15" fill="#F3FAF7"/>
+  <text x="382" y="80" font-size="11.5" font-weight="700" fill="#2F8578">🍱 智慧食堂</text>
+  <rect x="370" y="100" width="160" height="24" rx="0" fill="#FBFEFD"/>
+  <text x="382" y="116" font-size="9" fill="#93A8A3">当前路由：</text>
+  <text x="440" y="116" font-size="9.5" fill="#2F8578" font-family="Consolas, Courier New, monospace">/menu/8</text>
+  <rect x="382" y="134" width="136" height="26" rx="8" fill="#F7FCFA" stroke="#DFEDE8"/>
+  <text x="450" y="151" text-anchor="middle" font-size="12" font-weight="700" fill="#2F4A45">8 号桌 · 点餐</text>
+  <rect x="382" y="168" width="136" height="24" rx="7" fill="#FBFEFD" stroke="#E6F1EE"/>
+  <text x="392" y="184" font-size="12">🍗</text>
+  <text x="410" y="184" font-size="10" fill="#2F4A45">宫保鸡丁</text>
+  <text x="508" y="184" text-anchor="end" font-size="9.5" font-weight="700" fill="#3B7DDD">¥16</text>
+  <rect x="382" y="198" width="136" height="24" rx="7" fill="#FBFEFD" stroke="#E6F1EE"/>
+  <text x="392" y="214" font-size="12">🍅</text>
+  <text x="410" y="214" font-size="10" fill="#2F4A45">番茄炒蛋</text>
+  <text x="508" y="214" text-anchor="end" font-size="9.5" font-weight="700" fill="#3B7DDD">¥12</text>
+  <text x="450" y="238" text-anchor="middle" font-size="9" fill="#4F9B88">← 换一桌</text>
+
+  <text x="280" y="280" text-anchor="middle" font-size="12.5" fill="#4F9B88">路由 path: '/menu/:tableNo' → 按钮 router.push({ name:'menu', params:{ tableNo } }) → useRoute 读 params.tableNo</text>
+</svg>

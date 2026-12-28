@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>拓学素材 · 活动报名页面（Vue CLI 工程沙盘）</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            background: linear-gradient(135deg, #eaf7f2 0%, #edf4fd 100%);
+            padding: 24px 16px 40px;
+            color: #3f4a4a;
+        }
+        .wrap { max-width: 760px; margin: 0 auto; }
+        .page-title { text-align: center; margin-bottom: 16px; }
+        .page-title h1 { font-size: 21px; letter-spacing: 1px; }
+        .page-title p { margin-top: 8px; font-size: 13px; color: #6b807b; line-height: 1.8; }
+        .page-title .warn { display: block; margin-top: 8px; font-size: 12px; color: #c0504a; }
+
+        .sandbox {
+            background: #fff; border: 1px solid #dfede8; border-radius: 14px;
+            padding: 14px 16px 16px; box-shadow: 0 6px 20px rgba(63, 120, 110, .10);
+        }
+        .sb-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+        .sb-title { font-size: 14px; font-weight: 700; color: #2f4a45; }
+        .sb-title span {
+            margin-left: 6px; font-size: 11px; font-weight: 400; color: #4f9b88;
+            background: #eaf7f2; border: 1px solid #cfe7e1; border-radius: 999px; padding: 1px 8px;
+        }
+        .btn {
+            padding: 7px 14px; border: none; border-radius: 8px; background: #3e8f83;
+            color: #fff; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;
+        }
+        .btn:hover { background: #337c71; }
+
+        .sb-grid { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 12px; align-items: stretch; }
+        @media (max-width: 620px) { .sb-grid { grid-template-columns: 1fr; } }
+
+        .tree { background: #f7fcfa; border: 1px solid #dfede8; border-radius: 10px; padding: 10px 12px; font-size: 12px; line-height: 1.95; color: #5c716c; }
+        .tree-title { font-size: 11.5px; font-weight: 700; color: #3e8f83; margin-bottom: 4px; }
+        .tree-item { white-space: nowrap; }
+        .tree-item em { font-style: normal; margin-left: 4px; font-size: 10.5px; color: #b07a2a; background: #fff6e3; border-radius: 4px; padding: 0 4px; }
+
+        .term-wrap { border-radius: 10px; overflow: hidden; border: 1px solid #1f3d38; background: #16201e; display: flex; flex-direction: column; }
+        .term-bar { display: flex; align-items: center; gap: 6px; padding: 8px 11px; background: #1d2b28; border-bottom: 1px solid #263a36; }
+        .term-bar .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+        .term-bar .dot.r { background: #e06c75; }
+        .term-bar .dot.y { background: #e5c07b; }
+        .term-bar .dot.g { background: #98c379; }
+        .term-title { margin-left: 6px; font-size: 11px; color: #8ba39d; }
+        .terminal {
+            margin: 0; padding: 10px 12px; height: 214px; overflow: auto;
+            font-family: Consolas, "Courier New", monospace; font-size: 11.5px; line-height: 1.7;
+            color: #d7e6e2; white-space: pre-wrap; word-break: break-all;
+        }
+        .t-line { display: block; }
+        .t-cmd { color: #7fd6c6; }
+        .t-err { color: #ff8a80; }
+        .t-warn { color: #ffd479; }
+
+        .run-hint {
+            margin-top: 12px; padding: 9px 12px; border-radius: 9px; font-size: 12.5px; line-height: 1.75;
+            background: #f5fbf9; border: 1px solid #dfede8; color: #6b807b;
+        }
+        .run-hint.ok { background: #eef8f5; border-color: #bfe6d6; color: #2f7f6b; }
+        .run-hint.bad { background: #fdf1ef; border-color: #f3cfca; color: #a9423d; }
+
+        .result { margin-top: 14px; }
+        .res-title { font-size: 12.5px; font-weight: 700; color: #3e8f83; margin: 0 0 8px; }
+        .res-title code { font-weight: 400; background: #eaf7f2; border-radius: 4px; padding: 1px 5px; color: #2f8578; }
+        .browser { border: 1px solid #dfede8; border-radius: 11px; overflow: hidden; background: #fff; }
+        .browser-bar { display: flex; align-items: center; gap: 6px; padding: 8px 11px; background: #f3faf7; border-bottom: 1px solid #e6f1ee; }
+        .browser-bar .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+        .browser-bar .dot.r { background: #e06c75; }
+        .browser-bar .dot.y { background: #e5c07b; }
+        .browser-bar .dot.g { background: #98c379; }
+        .browser-bar .url { margin-left: 6px; font-size: 11px; color: #93a8a3; font-family: Consolas, "Courier New", monospace; }
+        .preview-root { padding: 14px; min-height: 150px; }
+        .preview-root:empty::after {
+            content: "（浏览器预览：main.js 还没把 App.vue 挂到 #app 上）";
+            display: block; padding: 36px 12px; border: 1px dashed #cfe3dd; border-radius: 9px;
+            color: #93a8a3; font-size: 12px; text-align: center;
+        }
+
+        /* App.vue 模板里用到的样式（沙盘挂载后直接生效） */
+        .app-card { border: 1px solid #dfede8; border-radius: 12px; padding: 14px 16px; background: #fbfefd; }
+        .app-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 12px; }
+        .app-title { font-size: 16px; color: #2f4a45; }
+        .app-sub { font-size: 11.5px; color: #4f9b88; background: #eaf7f2; border-radius: 999px; padding: 2px 9px; }
+        .act-list { display: flex; flex-direction: column; gap: 8px; }
+        .act-item { display: flex; align-items: center; gap: 10px; border: 1px solid #e6f1ee; border-radius: 10px; padding: 9px 11px; background: #fff; }
+        .act-item .act-emoji { font-size: 22px; }
+        .act-item .act-main { flex: 1 1 auto; min-width: 0; }
+        .act-item .act-name { font-size: 13.5px; font-weight: 700; color: #2f4a45; min-height: 19px; }
+        .act-item .act-meta { margin-top: 3px; font-size: 11.5px; color: #93a8a3; }
+        .act-item .act-tag { font-size: 11.5px; color: #3b7ddd; background: #eaf4ff; border: 1px solid #c7ddf8; border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
+        .app-btn {
+            margin-top: 12px; width: 100%; padding: 9px 0; border: none; border-radius: 9px;
+            background: #3e8f83; color: #fff; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+        }
+
+        .tip { margin-top: 14px; font-size: 12px; color: #93a8a3; line-height: 1.8; }
+        .tip code { background: #eef5f2; border-radius: 4px; padding: 0 4px; color: #4f9b88; }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <div class="page-title">
+            <h1>🛠️ 活动报名页面（Vue CLI 工程沙盘）</h1>
+            <p>「拾光校园」活动报名页用 Vue CLI 创建：<code>npm run serve</code> 起本地开发服务，<code>src/main.js</code> 把根组件 App 挂到 <code>#app</code>，<code>App.vue</code> 的模板用插值把活动名显示出来。</p>
+            <p class="warn">本文件共 4 处 TODO（TODO_A ~ TODO_D）。浏览器不能真跑 vue-cli-service，本页内置工程沙盘：按 Node 方式解析 package.json、执行 src/main.js 并用 Vue 真实编译 App.vue 的模板。补完 TODO 后刷新本页，或点右上角「重新运行」。</p>
+        </div>
+
+        <div class="sandbox">
+            <div class="sb-head">
+                <div class="sb-title">📁 campus-signup-cli <span>Vue CLI 工程沙盘</span></div>
+                <button class="btn" type="button" id="runBtn">▶ 重新运行 npm run serve / build</button>
+            </div>
+
+            <div class="sb-grid">
+                <div class="tree">
+                    <div class="tree-title">项目文件</div>
+                    <div class="tree-item">campus-signup-cli/</div>
+                    <div class="tree-item">├─ package.json <em>TODO_A / B</em></div>
+                    <div class="tree-item">├─ data/activities.json</div>
+                    <div class="tree-item">└─ src/</div>
+                    <div class="tree-item">&nbsp;&nbsp;├─ main.js <em>TODO_C</em></div>
+                    <div class="tree-item">&nbsp;&nbsp;└─ App.vue <em>TODO_D</em></div>
+                </div>
+                <div class="term-wrap">
+                    <div class="term-bar">
+                        <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+                        <span class="term-title">模拟终端</span>
+                    </div>
+                    <pre class="terminal" id="term"></pre>
+                </div>
+            </div>
+
+            <div class="run-hint" id="runHint"></div>
+
+            <div class="result">
+                <div class="res-title">浏览器预览 <code>http://localhost:8080/</code>（Vue 真实编译 App.vue 模板并挂载）</div>
+                <div class="browser">
+                    <div class="browser-bar">
+                        <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+                        <span class="url">http://localhost:8080/</span>
+                    </div>
+                    <!-- 学生写的 createApp(App).mount('#app') 会挂载到这个 #app -->
+                    <div id="app" class="preview-root"></div>
+                </div>
+            </div>
+        </div>
+
+        <p class="tip">提示：沙盘只取 <code>App.vue</code> 的 <code>&lt;template&gt;</code> 交给 Vue 编译，活动列表由 <code>data/activities.json</code> 注入到 App 的 setup；真实项目里 activities 写在 App.vue 的 <code>&lt;script&gt;</code> 中。</p>
+    </div>
+
+    <!-- ============ 模拟项目文件：下面 data-file 的 script 块不会被浏览器执行，由沙盘读取并运行 ============ -->
+
+    <script type="text/x-json" data-file="package.json">
+{
+    "name": "campus-signup-cli",
+    "version": "1.0.0",
+    "private": true,
+    "scripts": {
+        "serve": "TODO_A：写成 vue-cli-service serve",
+        "build": "TODO_B：写成 vue-cli-service build"
+    },
+    "dependencies": {
+        "vue": "^3.3.4"
+    },
+    "devDependencies": {
+        "@vue/cli-service": "~5.0.8"
+    }
+}
+    </script>
+
+    <script type="text/x-json" data-file="data/activities.json">
+[
+    { "id": 1, "title": "校园歌手大赛", "emoji": "🎤", "date": "03-15", "place": "大学生活动中心", "joined": 86, "quota": 120 },
+    { "id": 2, "title": "社团招新市集", "emoji": "🎪", "date": "03-22", "place": "东区风雨操场", "joined": 152, "quota": 200 },
+    { "id": 3, "title": "毕业季迷你马拉松", "emoji": "🏃", "date": "04-12", "place": "湖畔跑道", "joined": 300, "quota": 300 }
+]
+    </script>
+
+    <script type="text/x-project-js" data-file="src/main.js">
+// src/main.js —— 应用入口
+import { createApp } from "vue";
+
+// TODO_C：导入根组件 App，并把应用挂载到 #app 上
+// 参考写法：
+// import App from "./App.vue";
+// createApp(App).mount("#app");
+    </script>
+
+    <script type="text/x-vue-sfc" data-file="src/App.vue">
+<template>
+  <div class="app-card">
+    <div class="app-head">
+      <h2 class="app-title">「拾光校园」活动报名</h2>
+      <span class="app-sub">本周开放 3 场活动</span>
+    </div>
+    <div class="act-list">
+      <div class="act-item" v-for="item in activities" :key="item.id">
+        <div class="act-emoji">{{ item.emoji }}</div>
+        <div class="act-main">
+          <!-- TODO_D：用插值表达式显示活动名 item.title：{{ item.title }} -->
+          <div class="act-name"></div>
+          <div class="act-meta">{{ item.date }} · {{ item.place }}</div>
+        </div>
+        <span class="act-tag">已报名 {{ item.joined }}/{{ item.quota }}</span>
+      </div>
+    </div>
+    <button class="app-btn" type="button">立即报名</button>
+  </div>
+</template>
+    </script>
+
+    <script src="./vue.global.js"></script>
+    <script>
+        if (!window.Vue) {
+            document.write('<script src="../vue.global.js"><\/script>');
+        }
+    </script>
+    <script>
+    (function () {
+        'use strict';
+
+        var termEl = document.getElementById('term');
+        var hintEl = document.getElementById('runHint');
+        var runBtn = document.getElementById('runBtn');
+        var previewEl = document.getElementById('app');
+        var mountedApp = null;
+
+        function log(text, kind) {
+            var span = document.createElement('span');
+            span.className = 't-line' + (kind ? ' t-' + kind : '');
+            span.textContent = String(text) + '\n';
+            termEl.appendChild(span);
+            termEl.scrollTop = termEl.scrollHeight;
+        }
+        function clearTerm() { termEl.innerHTML = ''; }
+        function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+        function setHint(text, ok) {
+            hintEl.textContent = text;
+            hintEl.className = 'run-hint ' + (ok ? 'ok' : 'bad');
+        }
+
+        function collectFiles() {
+            var files = {};
+            var blocks = document.querySelectorAll('script[data-file]');
+            for (var i = 0; i < blocks.length; i++) {
+                files[blocks[i].getAttribute('data-file')] = blocks[i].textContent;
+            }
+            return files;
+        }
+
+        /* 迷你打包器：把 main.js 里的 ES import 改写成从 __IMPORTS__ 取模块 */
+        function transformModule(src) {
+            var out = String(src || '');
+            out = out.replace(/^[ \t]*import[ \t]*\{([^}]+)\}[ \t]*from[ \t]*['"]([^'"]+)['"];?[ \t]*$/gm, function (m, names, from) {
+                return 'const {' + names + '} = __IMPORTS__[' + JSON.stringify(from) + '];';
+            });
+            out = out.replace(/^[ \t]*import[ \t]+([A-Za-z_$][\w$]*)[ \t]+from[ \t]*['"]([^'"]+)['"];?[ \t]*$/gm, function (m, name, from) {
+                return 'const ' + name + ' = __IMPORTS__[' + JSON.stringify(from) + '];';
+            });
+            return out;
+        }
+
+        /* 给 Vue.createApp 包一层：记录挂载的实例，重跑前先卸载旧实例 */
+        function makeVueShim() {
+            var shim = {};
+            Object.keys(Vue).forEach(function (k) { shim[k] = Vue[k]; });
+            shim.createApp = function () {
+                var app = Vue.createApp.apply(Vue, arguments);
+                var origMount = app.mount;
+                app.mount = function (selector) {
+                    if (mountedApp && mountedApp !== app) {
+                        try { mountedApp.unmount(); } catch (e) { }
+                    }
+                    var container = typeof selector === 'string' ? document.querySelector(selector) : selector;
+                    if (container) container.innerHTML = '';
+                    mountedApp = app;
+                    return origMount.call(app, selector);
+                };
+                return app;
+            };
+            return shim;
+        }
+
+        async function run() {
+            clearTerm();
+            hintEl.textContent = '';
+            hintEl.className = 'run-hint';
+            if (mountedApp) {
+                try { mountedApp.unmount(); } catch (e) { }
+                mountedApp = null;
+            }
+            previewEl.innerHTML = '';
+
+            var files = collectFiles();
+
+            log('$ npm run serve', 'cmd');
+            var pkg;
+            try {
+                pkg = JSON.parse(files['package.json'] || '');
+            } catch (e) {
+                log('✗ package.json 解析失败：' + e.message, 'err');
+                setHint('package.json 不是合法 JSON，检查 TODO_A / TODO_B 里的引号和逗号。', false);
+                return;
+            }
+            var scripts = pkg.scripts || {};
+            if (scripts.serve !== 'vue-cli-service serve') {
+                if (!scripts.serve) {
+                    log('npm ERR! Missing script: "serve"', 'err');
+                } else {
+                    log('✗ scripts.serve 现在是 "' + scripts.serve + '"，应为 "vue-cli-service serve"', 'err');
+                }
+                setHint('TODO_A 还没补好：package.json 的 scripts.serve 要写成 vue-cli-service serve。', false);
+                return;
+            }
+
+            log('');
+            log('> ' + pkg.name + '@' + pkg.version + ' serve');
+            log('> vue-cli-service serve');
+            log('');
+            log(' INFO  Starting development server...');
+            await wait(80);
+            log(' DONE  Compiled successfully in 1280ms');
+            log('');
+            log('  App running at:');
+            log('  - Local:   http://localhost:8080/');
+            log('');
+
+            /* 编译 App.vue：只取 <template>，activities 由项目数据注入 */
+            var appVue = files['src/App.vue'] || '';
+            var tplMatch = appVue.match(/<template>([\s\S]*?)<\/template>/);
+            if (!tplMatch) {
+                log('✗ src/App.vue 里没有找到 <template>...</template>', 'err');
+                setHint('App.vue 的模板结构被改坏了：恢复 <template> 标签后重试。', false);
+                return;
+            }
+            var activities = [];
+            try {
+                activities = JSON.parse(files['data/activities.json'] || '[]');
+            } catch (e) {
+                log('✗ data/activities.json 解析失败：' + e.message, 'err');
+                return;
+            }
+            var App = {
+                template: tplMatch[1],
+                setup: function () {
+                    return { activities: activities };
+                }
+            };
+
+            /* 执行 src/main.js */
+            var mainSrc = files['src/main.js'] || '';
+            try {
+                var runMain = new Function('__IMPORTS__', transformModule(mainSrc));
+                runMain({
+                    'vue': makeVueShim(),
+                    './App.vue': App,
+                    './App': App,
+                    '@/App.vue': App
+                });
+            } catch (err) {
+                log('✗ src/main.js 执行失败：' + (err && err.message ? err.message : err), 'err');
+                setHint('main.js 没能跑起来：检查 TODO_C 的 import App from "./App.vue" 与 createApp(App).mount("#app") 写法。', false);
+                return;
+            }
+
+            await wait(80);
+            if (!document.querySelector('#app .app-card')) {
+                log('✗ 页面没有挂载：src/main.js 里没有把应用挂到 #app', 'err');
+                setHint('浏览器预览还是空的：TODO_C 要写 import App from "./App.vue" 和 createApp(App).mount("#app")。', false);
+                return;
+            }
+
+            var names = Array.prototype.map.call(document.querySelectorAll('#app .act-name'), function (el) {
+                return String(el.textContent || '').replace(/\s+/g, ' ').trim();
+            });
+            var expected = ['校园歌手大赛', '社团招新市集', '毕业季迷你马拉松'];
+            var namesOk = names.join('|') === expected.join('|');
+
+            /* npm run build */
+            log('$ npm run build', 'cmd');
+            if (scripts.build !== 'vue-cli-service build') {
+                if (!scripts.build) {
+                    log('npm ERR! Missing script: "build"', 'err');
+                } else {
+                    log('✗ scripts.build 现在是 "' + scripts.build + '"，应为 "vue-cli-service build"', 'err');
+                }
+                setHint('TODO_B 还没补好：package.json 的 scripts.build 要写成 vue-cli-service build。', false);
+                return;
+            }
+            log('');
+            log('> ' + pkg.name + '@' + pkg.version + ' build');
+            log('> vue-cli-service build');
+            log('');
+            await wait(60);
+            log(' DONE  Build complete. The dist directory is ready to be deployed.');
+            log('  dist/js/chunk-vendors.js   88.1 kB');
+            log('  dist/js/app.js             4.6 kB');
+            log('  dist/css/app.css           1.2 kB');
+            log('  dist/index.html            0.6 kB');
+
+            if (namesOk) {
+                setHint('✓ 工程跑通了：npm run serve 起了开发服务，main.js 把 App.vue 挂到 #app，3 个活动名都是插值显示出来的；npm run build 也产出了 dist。', true);
+            } else if (names.join('').indexOf('校园歌手大赛') >= 0) {
+                setHint('页面挂载成功，但活动名没显示完整：检查 TODO_D 是否在 .act-name 里写了插值 {{ item.title }}。', false);
+            } else {
+                setHint('页面挂载成功，但活动名还是空的：TODO_D 在 .act-name 里写插值 {{ item.title }}。', false);
+            }
+        }
+
+        runBtn.addEventListener('click', run);
+        window.__sandbox = { run: run };
+        run();
+    })();
+    </script>
+</body>
+</html>

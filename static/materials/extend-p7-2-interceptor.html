@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>拓学素材 · axios 拦截器：统一令牌与错误提示</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            background: linear-gradient(135deg, #eaf7f2 0%, #edf4fd 100%);
+            padding: 24px 16px 40px;
+            color: #3f4a4a;
+        }
+        .wrap { max-width: 480px; margin: 0 auto; }
+        .page-title { text-align: center; margin-bottom: 16px; }
+        .page-title h1 { font-size: 21px; letter-spacing: 1px; }
+        .page-title p { margin-top: 8px; font-size: 13px; color: #6b807b; line-height: 1.8; }
+        .page-title .warn { display: block; margin-top: 8px; font-size: 12px; color: #c0504a; }
+
+        .menu-card {
+            background: #fff; border: 1px solid #dfede8; border-radius: 14px;
+            padding: 14px 16px 16px; box-shadow: 0 6px 20px rgba(63, 120, 110, .10);
+        }
+        .menu-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+        .menu-title { font-size: 16px; font-weight: 700; color: #2f4a45; }
+        .menu-sub { margin-top: 3px; font-size: 11px; color: #93a8a3; font-family: Consolas, "Courier New", monospace; }
+        .token-chip {
+            font-size: 11.5px; font-weight: 700; color: #2f8f6f; background: #e9f7ef;
+            border: 1px solid #bfe6d6; border-radius: 999px; padding: 3px 10px; white-space: nowrap;
+        }
+        .token-chip.off { color: #c0504a; background: #fdf1ef; border-color: #f3cfca; }
+
+        .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+        .btn {
+            padding: 7px 13px; border: none; border-radius: 8px; background: #3e8f83;
+            color: #fff; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+        }
+        .btn:hover { background: #337c71; }
+        .btn.ghost { background: #fff; border: 1px solid #cfe3dd; color: #3e8f83; font-weight: 400; }
+        .btn.ghost:hover { background: #f5faf8; }
+
+        .tip-line {
+            margin-bottom: 10px; padding: 9px 12px; border-radius: 9px; font-size: 12.5px; line-height: 1.7;
+            background: #eef8f5; border: 1px solid #cfe7e1; color: #2f7f6b;
+        }
+        .tip-line.bad { background: #fdf1ef; border-color: #f3cfca; color: #a9423d; }
+        .state-line {
+            padding: 20px 10px; text-align: center; font-size: 12.5px; color: #4f9b88;
+            background: #f5fbf9; border: 1px solid #dfede8; border-radius: 10px;
+        }
+        .dish-list { display: flex; flex-direction: column; gap: 8px; }
+        .dish-list:empty::after {
+            content: "（还没有拉到菜单：补齐 TODO_A ~ TODO_D 后会自动加载 4 道菜）";
+            display: block; padding: 18px 10px; text-align: center; font-size: 12px; color: #93a8a3;
+            border: 1px dashed #cfe3dd; border-radius: 10px;
+        }
+        .dish {
+            display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+            border: 1px solid #dfede8; border-radius: 10px; background: #fbfefd;
+        }
+        .dish .emoji { font-size: 22px; }
+        .dish .dish-main { flex: 1 1 auto; min-width: 0; }
+        .dish .name { font-size: 13.5px; font-weight: 600; color: #2f4a45; }
+        .dish .meta { margin-top: 2px; font-size: 11.5px; color: #93a8a3; }
+        .dish .price { font-size: 14px; font-weight: 700; color: #3b7ddd; white-space: nowrap; }
+
+        .tip { margin-top: 14px; font-size: 12px; color: #93a8a3; line-height: 1.8; }
+        .tip code { background: #eef5f2; border-radius: 4px; padding: 0 4px; color: #4f9b88; }
+    </style>
+</head>
+<body>
+    <div class="wrap" id="app">
+        <div class="page-title">
+            <h1>🔗 axios 拦截器：统一令牌与错误提示</h1>
+            <p>食堂点餐接口需要登录：每次请求自动带上 <code>Authorization: Bearer 令牌</code>；响应回来由拦截器统一剥壳、只留 data；401 / 500 由错误拦截器统一翻译成提示语。</p>
+            <p class="warn">本文件共 4 处 TODO：axios.create 实例（TODO_A）、请求拦截器加令牌（TODO_B）、响应拦截器返回 response.data（TODO_C）、错误拦截器按 401/500 给提示并 reject（TODO_D）。补完保存刷新即可看到效果。</p>
+        </div>
+
+        <div class="menu-card">
+            <div class="menu-head">
+                <div>
+                    <div class="menu-title">🍱 今日菜单</div>
+                    <div class="menu-sub">api = axios.create({ baseURL: '/api', timeout: 5000 })</div>
+                </div>
+                <div class="token-chip" :class="{ off: !token }">{{ token ? '🔓 已带令牌' : '🔒 令牌为空' }}</div>
+            </div>
+
+            <div class="toolbar">
+                <button class="btn" type="button" @click="loadMenu">📋 拉取菜单</button>
+                <button class="btn ghost" type="button" @click="toggleToken">{{ token ? '清除令牌（模拟 401）' : '恢复令牌' }}</button>
+                <button class="btn ghost" type="button" @click="toggleMode">{{ mode === '500' ? '恢复接口正常' : '模拟 500 异常' }}</button>
+            </div>
+
+            <div class="tip-line" :class="tipType" v-if="tip">{{ tip }}</div>
+            <div class="state-line" v-if="loading">⏳ 请求中…</div>
+
+            <div class="dish-list" v-else>
+                <div class="dish" v-for="dish in dishes" :key="dish.id">
+                    <span class="emoji">{{ dish.emoji }}</span>
+                    <div class="dish-main">
+                        <div class="name">{{ dish.name }}</div>
+                        <div class="meta">{{ dish.category }} · ¥{{ dish.price }}</div>
+                    </div>
+                    <span class="price">×1</span>
+                </div>
+            </div>
+        </div>
+
+        <p class="tip">提示：请求拦截器负责「出门前加令牌」，响应拦截器负责「回来后统一拆包」，错误拦截器负责「出错时统一翻译并继续 reject」。模拟后端会校验请求头里的 <code>Authorization</code>，令牌为空或没带时返回 401。</p>
+    </div>
+
+    <script src="./vue.global.js"></script>
+    <script>
+        if (!window.Vue) {
+            document.write('<script src="../vue.global.js"><\/script>');
+        }
+    </script>
+    <script src="./axios.min.js"></script>
+    <script>
+        if (!window.axios && document.readyState === 'loading') {
+            document.write('<script src="../axios.min.js"><\/script>');
+        }
+    </script>
+    <script>
+    (function () {
+        'use strict';
+
+        function start() {
+            const { createApp, ref, onMounted } = Vue;
+
+            /* ---------- 页面状态（拦截器和页面共用） ---------- */
+            const TOKEN_VALUE = 'campus-token-2026';
+            const token = ref(TOKEN_VALUE);
+            const mode = ref('ok');      // ok | 500
+            const tip = ref('');
+            const tipType = ref('');
+            const dishes = ref([]);
+            const loading = ref(false);
+
+            /* ---------- 模拟后端接口（离线沙盘，不用联网） ---------- */
+            const menuData = [
+                { id: 1, name: '宫保鸡丁', category: '热菜', price: 16, emoji: '🍗' },
+                { id: 2, name: '番茄炒蛋', category: '热菜', price: 12, emoji: '🍅' },
+                { id: 3, name: '清炒时蔬', category: '素菜', price: 8, emoji: '🥬' },
+                { id: 4, name: '紫菜蛋花汤', category: '汤品', price: 5, emoji: '🥣' }
+            ];
+            function fullUrl(config) {
+                var base = config.baseURL || '';
+                var url = config.url || '';
+                if (!base) return url;
+                return String(base).replace(/\/+$/, '') + '/' + String(url).replace(/^\/+/, '');
+            }
+            function headerOf(config, name) {
+                var h = config.headers || {};
+                if (typeof h.get === 'function') {
+                    var v = h.get(name);
+                    if (v !== undefined && v !== null && v !== '') return String(v);
+                }
+                var lower = name.toLowerCase();
+                for (var k in h) {
+                    if (Object.prototype.hasOwnProperty.call(h, k) && k.toLowerCase() === lower) {
+                        return String(h[k]);
+                    }
+                }
+                return '';
+            }
+            function makeAxiosError(config, status, data) {
+                var statusMap = { 401: 'Unauthorized', 404: 'Not Found', 500: 'Internal Server Error' };
+                var err = new Error('Request failed with status code ' + status);
+                err.isAxiosError = true;
+                err.config = config;
+                err.response = {
+                    data: data, status: status, statusText: statusMap[status] || '',
+                    headers: {}, config: config
+                };
+                return err;
+            }
+            function mockAdapter(config) {
+                return new Promise(function (resolve, reject) {
+                    setTimeout(function () {
+                        var method = (config.method || 'get').toLowerCase();
+                        var path = fullUrl(config);
+                        if (mode.value === '500') {
+                            reject(makeAxiosError(config, 500, { code: 500, message: '服务器内部错误' }));
+                            return;
+                        }
+                        if (method === 'get' && path === '/api/menu') {
+                            var auth = headerOf(config, 'Authorization');
+                            if (auth !== 'Bearer ' + TOKEN_VALUE) {
+                                reject(makeAxiosError(config, 401, { code: 401, message: '未授权：缺少或无效的令牌' }));
+                                return;
+                            }
+                            resolve({
+                                data: { code: 0, message: 'ok', dishes: menuData },
+                                status: 200, statusText: 'OK',
+                                headers: { 'content-type': 'application/json' },
+                                config: config, request: {}
+                            });
+                            return;
+                        }
+                        reject(makeAxiosError(config, 404, { code: 404, message: '接口不存在：' + path }));
+                    }, 80);
+                });
+            }
+            /* 沙盘把模拟后端挂到 axios 默认 adapter 上，axios.create 出来的实例也会继承它 */
+            axios.defaults.adapter = mockAdapter;
+
+            // TODO_A：用 axios.create 创建 api 实例，配置 baseURL: '/api'、timeout: 5000
+            // 参考写法：
+            // const api = axios.create({
+            //     baseURL: '/api',
+            //     timeout: 5000
+            // });
+            const api = axios.create({
+                // TODO_A 在这里写 baseURL 和 timeout
+            });
+
+            // 请求拦截器：每次发请求前都会先经过这里
+            api.interceptors.request.use(function (config) {
+                // TODO_B：给请求头加上 Authorization: 'Bearer ' + token.value，再把 config 返回
+                // 参考写法：
+                // config.headers.Authorization = 'Bearer ' + token.value;
+                // return config;
+
+                return config;
+            }, function (error) {
+                return Promise.reject(error);
+            });
+
+            // 响应拦截器：接口返回后先经过这里
+            api.interceptors.response.use(function (response) {
+                // TODO_C：成功时统一返回 response.data（把 axios 的外壳剥掉，业务代码直接拿数据）
+                // 参考写法：return response.data;
+                return response;
+            }, function (error) {
+                // TODO_D：按状态码设置统一提示，并 return Promise.reject(error) 把错误继续抛出去
+                // 参考写法：
+                // var status = error.response && error.response.status;
+                // if (status === 401) { tip.value = '登录已过期，请重新扫码'; }
+                // else if (status === 500) { tip.value = '服务器开小差了，请稍后再试'; }
+                // else { tip.value = '请求失败，请稍后重试'; }
+                // tipType.value = 'bad';
+                // return Promise.reject(error);
+                return Promise.reject(error);
+            });
+
+            const app = createApp({
+                setup() {
+                    function loadMenu() {
+                        tip.value = '';
+                        tipType.value = '';
+                        loading.value = true;
+                        api.get('/menu').then(function (data) {
+                            loading.value = false;
+                            if (!data || !Array.isArray(data.dishes)) {
+                                dishes.value = [];
+                                tip.value = '返回结构不对：响应拦截器应该 return response.data，这里要能直接拿到 data.dishes';
+                                tipType.value = 'bad';
+                                return;
+                            }
+                            dishes.value = data.dishes;
+                            tip.value = '菜单加载成功，共 ' + dishes.value.length + ' 道菜（数据由响应拦截器剥壳后拿到）';
+                            tipType.value = 'ok';
+                        }).catch(function (error) {
+                            loading.value = false;
+                            dishes.value = [];
+                            // 错误提示由响应拦截器统一写好；如果 TODO_D 还没写，这里按状态码兜底提示
+                            if (!tip.value) {
+                                var status = error && error.response && error.response.status;
+                                tip.value = '请求失败（' + (status || '网络异常') + '）：检查 TODO_B / TODO_D 拦截器';
+                                tipType.value = 'bad';
+                            }
+                        });
+                    }
+
+                    function toggleToken() {
+                        token.value = token.value ? '' : TOKEN_VALUE;
+                    }
+                    function toggleMode() {
+                        mode.value = mode.value === '500' ? 'ok' : '500';
+                    }
+
+                    onMounted(function () { loadMenu(); });
+
+                    return {
+                        token: token, mode: mode, tip: tip, tipType: tipType,
+                        dishes: dishes, loading: loading,
+                        loadMenu: loadMenu, toggleToken: toggleToken, toggleMode: toggleMode
+                    };
+                }
+            });
+            app.mount('#app');
+        }
+
+        /* 兜底：srcdoc 整页直跑时外链脚本可能在离线页面加载失败，Vue 就绪后按顺序动态补加载 axios */
+        function ensureAxios() {
+            if (!window.Vue) { return; }
+            if (window.axios) { start(); return; }
+            var list = ['./axios.min.js', '../axios.min.js', '/axios.min.js'];
+            var tried = 0;
+            (function next() {
+                if (window.axios) { start(); return; }
+                if (tried >= list.length) { return; }
+                var s = document.createElement('script');
+                s.src = list[tried++];
+                s.onload = function () { if (window.axios) start(); else next(); };
+                s.onerror = function () { next(); };
+                document.head.appendChild(s);
+            })();
+        }
+
+        ensureAxios();
+    })();
+    </script>
+</body>
+</html>

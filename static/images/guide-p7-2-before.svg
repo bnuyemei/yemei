@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" font-family="Microsoft YaHei,PingFang SC,sans-serif">
+  <rect width="640" height="360" rx="18" fill="#F2FAF8"/>
+  <rect x="24" y="20" width="592" height="44" rx="10" fill="#E3F3EF"/>
+  <text x="44" y="48" font-size="16" font-weight="700" fill="#2F4A45">每个页面各写各的请求 · token 和报错到处复制</text>
+  <rect x="24" y="80" width="186" height="120" rx="14" fill="#FFFFFF" stroke="#D8EBE6"/>
+  <text x="40" y="108" font-size="13" font-weight="700" fill="#3F4A4A">菜单页</text>
+  <text x="40" y="134" font-family="Consolas,monospace" font-size="10.5" fill="#C0504A">忘了带 token</text>
+  <text x="40" y="156" font-family="Consolas,monospace" font-size="10.5" fill="#6B807B">catch → alert('失败')</text>
+  <text x="40" y="178" font-family="Consolas,monospace" font-size="10.5" fill="#6B807B">自己 res.data</text>
+  <rect x="226" y="80" width="186" height="120" rx="14" fill="#FFFFFF" stroke="#D8EBE6"/>
+  <text x="242" y="108" font-size="13" font-weight="700" fill="#3F4A4A">订单页</text>
+  <text x="242" y="134" font-family="Consolas,monospace" font-size="10.5" fill="#B7791F">手写 token</text>
+  <text x="242" y="156" font-family="Consolas,monospace" font-size="10.5" fill="#6B807B">catch → alert('出错')</text>
+  <text x="242" y="178" font-family="Consolas,monospace" font-size="10.5" fill="#6B807B">又复制一遍</text>
+  <rect x="428" y="80" width="188" height="120" rx="14" fill="#FFFFFF" stroke="#D8EBE6"/>
+  <text x="444" y="108" font-size="13" font-weight="700" fill="#3F4A4A">个人中心</text>
+  <text x="444" y="134" font-family="Consolas,monospace" font-size="10.5" fill="#C0504A">token 写法不一样</text>
+  <text x="444" y="156" font-family="Consolas,monospace" font-size="10.5" fill="#6B807B">catch → 没提示</text>
+  <text x="444" y="178" font-family="Consolas,monospace" font-size="10.5" fill="#6B807B">又抄一遍代码</text>
+  <rect x="24" y="216" width="290" height="120" rx="14" fill="#FDEDEB"/>
+  <text x="44" y="246" font-size="14" font-weight="700" fill="#C0504A">痛点 ① 公共逻辑重复</text>
+  <text x="44" y="274" font-size="12" fill="#A9423D">每个接口都要自己加 token</text>
+  <text x="44" y="298" font-size="12" fill="#A9423D">token 规则一改，要翻好几个文件</text>
+  <text x="44" y="322" font-size="12" fill="#A9423D">有的页面还会漏带</text>
+  <rect x="326" y="216" width="290" height="120" rx="14" fill="#FFFFFF" stroke="#D8EBE6"/>
+  <text x="346" y="246" font-size="14" font-weight="700" fill="#2F4A45">痛点 ② 错误提示不统一</text>
+  <text x="346" y="274" font-size="12" fill="#6B807B">401 有的弹窗、有的不提示</text>
+  <text x="346" y="298" font-size="12" fill="#6B807B">500 文案各写各的</text>
+  <text x="346" y="322" font-size="12" fill="#3E8F83">→ 用一个实例 + 两道拦截器收拢</text>
+</svg>

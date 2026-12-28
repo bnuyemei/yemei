@@ -65,20 +65,28 @@ const COURSE = [
         ]
     },
     {
-        key: 'p5', no: '项目5', noCn: '项目五', biz: 'Vue Router 路由 · 智慧食堂扫码点餐导航', tag: 'AI技能：配置生成与最佳实践', ready: false,
+        key: 'p5', no: '项目5', noCn: '项目五', biz: '前端工程化 · 「拾光校园」活动报名与签到平台', tag: 'AI技能：工程化配置与最佳实践', ready: true,
         tasks: [
-            { key: 'p5-1', title: '用路由跳转实现首页到菜单', ready: false, modules: {} },
-            { key: 'p5-2', title: '用动态路由按桌号进入菜单', ready: false, modules: {} },
-            { key: 'p5-3', title: '用 query 参数切换菜品分类', ready: false, modules: {} },
-            { key: 'p5-4', title: '用路由守卫拦截未扫码访问', ready: false, modules: {} }
+            { key: 'p5-1', title: '用 Node 搭建活动报名数据接口', ready: true, modules: { guide: true, assist: true, train: true, extend: true } },
+            { key: 'p5-2', title: '用 Vue CLI 创建活动报名页面', ready: true, modules: { guide: true, assist: true, train: true, extend: true } },
+            { key: 'p5-3', title: '用 Vite 迁移并构建活动报名工程', ready: true, modules: { guide: true, assist: true, train: true, extend: true } }
         ]
     },
     {
-        key: 'p6', no: '项目6', noCn: '项目六', biz: 'axios 接口请求 · 点餐菜单与订单接口对接', tag: 'AI技能：请求封装与最佳实践', ready: false,
+        key: 'p6', no: '项目6', noCn: '项目六', biz: 'Vue Router 路由 · 智慧食堂扫码点餐导航', tag: 'AI技能：配置生成与最佳实践', ready: true,
         tasks: [
-            { key: 'p6-1', title: '用 axios 拉取菜单并渲染', ready: false, modules: {} },
-            { key: 'p6-2', title: '用 axios 拦截器统一请求与错误提示', ready: false, modules: {} },
-            { key: 'p6-3', title: '用 axios 提交订单并轮询状态', ready: false, modules: {} }
+            { key: 'p6-1', title: '用路由跳转实现首页到菜单', ready: true, modules: { guide: true, assist: true, train: true, extend: true } },
+            { key: 'p6-2', title: '用动态路由按桌号进入菜单', ready: true, modules: { guide: true, assist: true, train: true, extend: true } },
+            { key: 'p6-3', title: '用 query 参数切换菜品分类', ready: true, modules: { guide: true, assist: true, train: true, extend: true } },
+            { key: 'p6-4', title: '用路由守卫拦截未扫码访问', ready: true, modules: { guide: true, assist: true, train: true, extend: true } }
+        ]
+    },
+    {
+        key: 'p7', no: '项目7', noCn: '项目七', biz: 'axios 接口请求 · 点餐菜单与订单接口对接', tag: 'AI技能：请求封装与最佳实践', ready: true,
+        tasks: [
+            { key: 'p7-1', title: '用 axios 拉取菜单并渲染', ready: true, modules: { guide: true, assist: true, train: true, extend: true } },
+            { key: 'p7-2', title: '用 axios 拦截器统一请求与错误提示', ready: true, modules: { guide: true, assist: true, train: true, extend: true } },
+            { key: 'p7-3', title: '用 axios 提交订单并轮询状态', ready: true, modules: { guide: true, assist: true, train: true, extend: true } }
         ]
     }
 ];
@@ -107,7 +115,17 @@ const TASK_DESCS = {
     'p4-3': '通过 props 把运单数据从父组件传递给卡片子组件。',
     'p4-4': '通过自定义事件把签收状态从子组件上报给父组件。',
     'p4-5': '实现面单备注在父子组件之间的双向同步。',
-    'p4-6': '利用插槽定制弹窗内容和列表操作区域。'
+    'p4-6': '利用插槽定制弹窗内容和列表操作区域。',
+    'p5-1': '用 Node 读取活动报名数据，并通过本地接口把报名信息返回给页面。',
+    'p5-2': '用 Vue CLI 创建活动报名工程，写单文件组件并在本地启动预览。',
+    'p5-3': '把活动报名工程迁移到 Vite，配置插件、环境变量并完成构建。',
+    'p6-1': '用 Vue Router 配置首页与菜单路由，在页面上切换两个视图。',
+    'p6-2': '用动态路由参数把桌号带进菜单页，不同桌号共用同一套点餐界面。',
+    'p6-3': '用 query 参数记录当前菜品分类，切换分类时同步更新页面与地址栏。',
+    'p6-4': '用全局路由守卫检查扫码状态，未扫码时拦截并跳转到扫码页。',
+    'p7-1': '用 axios 请求菜单接口，把返回的菜品数据渲染到页面上，并处理加载与失败状态。',
+    'p7-2': '用 axios 实例与拦截器统一加请求头、统一处理错误提示。',
+    'p7-3': '用 axios 提交点餐订单，并定时轮询订单状态直到出餐后停止。'
 };
 
 /* 各小节的闯关关卡数：和后端 SECTION_MODULE_COUNTS 保持一致，没有记录时也能显示正确的总关数 */
@@ -126,7 +144,17 @@ const SECTION_LEVEL_TOTALS = {
     'p4-3': 2,
     'p4-4': 3,
     'p4-5': 3,
-    'p4-6': 3
+    'p4-6': 3,
+    'p5-1': 2,
+    'p5-2': 2,
+    'p5-3': 2,
+    'p6-1': 2,
+    'p6-2': 2,
+    'p6-3': 2,
+    'p6-4': 2,
+    'p7-1': 2,
+    'p7-2': 2,
+    'p7-3': 2
 };
 
 let student = null;
@@ -175,6 +203,16 @@ function moduleUrl(taskKey, moduleKey) {
         if (taskKey === 'p4-4') return 'guide-sign.html?section=' + taskKey;
         if (taskKey === 'p4-5') return 'guide-remark.html?section=' + taskKey;
         if (taskKey === 'p4-6') return 'guide-slot.html?section=' + taskKey;
+        if (taskKey === 'p5-1') return 'guide-basic.html?section=' + taskKey;
+        if (taskKey === 'p5-2') return 'guide-basic.html?section=' + taskKey;
+        if (taskKey === 'p5-3') return 'guide-basic.html?section=' + taskKey;
+        if (taskKey === 'p6-1') return 'guide-basic.html?section=' + taskKey;
+        if (taskKey === 'p6-2') return 'guide-basic.html?section=' + taskKey;
+        if (taskKey === 'p6-3') return 'guide-basic.html?section=' + taskKey;
+        if (taskKey === 'p6-4') return 'guide-basic.html?section=' + taskKey;
+        if (taskKey === 'p7-1') return 'guide-basic.html?section=' + taskKey;
+        if (taskKey === 'p7-2') return 'guide-basic.html?section=' + taskKey;
+        if (taskKey === 'p7-3') return 'guide-basic.html?section=' + taskKey;
         return 'guide.html?section=' + taskKey;
     }
     if (moduleKey === 'train') return 'train.html?section=' + taskKey + '&module=train';

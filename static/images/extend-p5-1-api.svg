@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="300" viewBox="0 0 560 300" font-family="Microsoft YaHei, PingFang SC, sans-serif">
+  <defs>
+    <linearGradient id="bg51" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EAF7F2"/>
+      <stop offset="100%" stop-color="#EDF4FD"/>
+    </linearGradient>
+    <filter id="sh51" x="-8%" y="-8%" width="116%" height="126%">
+      <feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="#3E8F83" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+  <rect width="560" height="300" rx="16" fill="url(#bg51)"/>
+  <text x="280" y="34" text-anchor="middle" font-size="17" font-weight="700" fill="#2F4A45">🧭 活动报名数据接口（Node 工程沙盘）</text>
+
+  <rect x="30" y="52" width="152" height="196" rx="12" fill="#FFFFFF" stroke="#CFE3DD" filter="url(#sh51)"/>
+  <text x="44" y="76" font-size="11.5" font-weight="700" fill="#3E8F83">campus-activities-api</text>
+  <text x="44" y="102" font-size="11" fill="#93A8A3">data/</text>
+  <text x="58" y="121" font-size="11" fill="#3F4A4A">activities.json</text>
+  <text x="44" y="147" font-size="11" fill="#93A8A3">utils/</text>
+  <text x="58" y="166" font-size="11" fill="#3F4A4A">response.js</text>
+  <rect x="58" y="173" width="64" height="17" rx="8" fill="#FFF6E3" stroke="#F0DCB4"/>
+  <text x="90" y="185" text-anchor="middle" font-size="9" fill="#B07A2A">TODO_A / D</text>
+  <text x="44" y="206" font-size="11" fill="#3F4A4A">server.js</text>
+  <rect x="102" y="192" width="62" height="17" rx="8" fill="#FFF6E3" stroke="#F0DCB4"/>
+  <text x="133" y="204" text-anchor="middle" font-size="9" fill="#B07A2A">TODO_B / C</text>
+  <text x="44" y="234" font-size="10" fill="#93A8A3">CommonJS 导出 / require</text>
+
+  <rect x="196" y="52" width="334" height="102" rx="11" fill="#16201E"/>
+  <rect x="196" y="52" width="334" height="22" rx="11" fill="#1D2B28"/>
+  <circle cx="210" cy="63" r="4" fill="#E06C75"/>
+  <circle cx="222" cy="63" r="4" fill="#E5C07B"/>
+  <circle cx="234" cy="63" r="4" fill="#98C379"/>
+  <text x="250" y="67" font-size="10" fill="#8BA39D">模拟终端</text>
+  <text x="208" y="92" font-size="10.5" fill="#7FD6C6" font-family="Consolas, Courier New, monospace">$ node server.js</text>
+  <text x="208" y="108" font-size="10.5" fill="#D7E6E2">活动报名数据接口已启动：http://localhost:3000</text>
+  <text x="208" y="124" font-size="10.5" fill="#7FD6C6" font-family="Consolas, Courier New, monospace">$ curl -i /api/activities</text>
+  <text x="208" y="140" font-size="10.5" fill="#98C379" font-family="Consolas, Courier New, monospace">HTTP/1.1 200 OK · Content-Type: application/json</text>
+
+  <rect x="196" y="164" width="104" height="84" rx="10" fill="#FFFFFF" stroke="#CFE3DD"/>
+  <text x="207" y="183" font-size="10.5" font-weight="700" fill="#2F4A45">校园歌手大赛</text>
+  <text x="207" y="200" font-size="9" fill="#93A8A3">03-15 · 86/120</text>
+  <rect x="207" y="210" width="82" height="5" rx="2.5" fill="#E8F1EE"/>
+  <rect x="207" y="210" width="59" height="5" rx="2.5" fill="#3E8F83"/>
+  <text x="207" y="233" font-size="9.5" fill="#2F8578">● 报名中</text>
+
+  <rect x="311" y="164" width="104" height="84" rx="10" fill="#FFFFFF" stroke="#CFE3DD"/>
+  <text x="322" y="183" font-size="10.5" font-weight="700" fill="#2F4A45">社团招新市集</text>
+  <text x="322" y="200" font-size="9" fill="#93A8A3">03-22 · 152/200</text>
+  <rect x="322" y="210" width="82" height="5" rx="2.5" fill="#E8F1EE"/>
+  <rect x="322" y="210" width="62" height="5" rx="2.5" fill="#3E8F83"/>
+  <text x="322" y="233" font-size="9.5" fill="#2F8578">● 报名中</text>
+
+  <rect x="426" y="164" width="104" height="84" rx="10" fill="#FFFFFF" stroke="#CFE3DD"/>
+  <text x="437" y="183" font-size="10" font-weight="700" fill="#2F4A45">毕业季迷你马拉松</text>
+  <text x="437" y="200" font-size="9" fill="#93A8A3">04-12 · 300/300</text>
+  <rect x="437" y="210" width="82" height="5" rx="2.5" fill="#E8F1EE"/>
+  <rect x="437" y="210" width="82" height="5" rx="2.5" fill="#7A8B99"/>
+  <text x="437" y="233" font-size="9.5" fill="#7A8B99">● 已满员</text>
+
+  <text x="280" y="280" text-anchor="middle" font-size="12.5" fill="#4F9B88">导出 module.exports → require 导入 → fs.readFileSync + JSON.parse → 接口返回 200 与 3 个活动</text>
+</svg>

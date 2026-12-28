@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" font-family="Microsoft YaHei,PingFang SC,sans-serif">
+  <rect width="640" height="360" rx="18" fill="#F2FAF8"/>
+  <rect x="24" y="20" width="592" height="44" rx="10" fill="#E3F3EF"/>
+  <text x="44" y="48" font-size="16" font-weight="700" fill="#2F4A45">按桌号点餐旧做法 · 每张桌复制一条路由</text>
+  <rect x="24" y="80" width="330" height="260" rx="14" fill="#FFFFFF" stroke="#D8EBE6"/>
+  <text x="44" y="108" font-size="13" font-weight="700" fill="#3F4A4A">src/router.js</text>
+  <text x="44" y="138" font-family="Consolas,monospace" font-size="11.5" fill="#5C716C">{ path: '/menu/8',  component: Menu }</text>
+  <text x="44" y="162" font-family="Consolas,monospace" font-size="11.5" fill="#5C716C">{ path: '/menu/12', component: Menu }</text>
+  <text x="44" y="186" font-family="Consolas,monospace" font-size="11.5" fill="#5C716C">{ path: '/menu/18', component: Menu }</text>
+  <text x="44" y="210" font-family="Consolas,monospace" font-size="11.5" fill="#93A8A3">{ path: '/menu/26', component: Menu }</text>
+  <text x="44" y="234" font-family="Consolas,monospace" font-size="11.5" fill="#93A8A3">{ path: '/menu/...', 还有几十条 ... }</text>
+  <text x="44" y="268" font-size="12" fill="#93A8A3">同一套菜单页，却要为每张桌写一遍路由</text>
+  <text x="44" y="294" font-size="12" fill="#E8574F">新增一张桌 → 又要改路由表</text>
+  <text x="44" y="318" font-size="12" fill="#E8574F">复制粘贴越多，越容易写错桌号</text>
+  <rect x="374" y="80" width="242" height="118" rx="14" fill="#FDEDEB"/>
+  <text x="394" y="110" font-size="14" font-weight="700" fill="#C0504A">痛点</text>
+  <text x="394" y="138" font-size="12" fill="#A9423D">地址 /menu/8 和 /menu/12</text>
+  <text x="394" y="160" font-size="12" fill="#A9423D">显示的是同一个组件</text>
+  <text x="394" y="182" font-size="12" fill="#A9423D">只差一个桌号而已</text>
+  <rect x="374" y="214" width="242" height="126" rx="14" fill="#EAF7F3" stroke="#BFE3D9"/>
+  <text x="394" y="244" font-size="13" font-weight="700" fill="#2F8F6F">想要的效果</text>
+  <text x="394" y="272" font-size="12" fill="#3F4A4A">一个路由匹配任意桌号</text>
+  <text x="394" y="296" font-size="12" fill="#3F4A4A">桌号跟着地址传进菜单页</text>
+  <text x="394" y="320" font-size="12" fill="#3F4A4A">8 号桌 / 12 号桌标题自动变</text>
+</svg>

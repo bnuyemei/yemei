@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>拓学素材 · 活动报名数据接口（Node 工程沙盘）</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            background: linear-gradient(135deg, #eaf7f2 0%, #edf4fd 100%);
+            padding: 24px 16px 40px;
+            color: #3f4a4a;
+        }
+        .wrap { max-width: 760px; margin: 0 auto; }
+        .page-title { text-align: center; margin-bottom: 16px; }
+        .page-title h1 { font-size: 21px; letter-spacing: 1px; }
+        .page-title p { margin-top: 8px; font-size: 13px; color: #6b807b; line-height: 1.8; }
+        .page-title .warn { display: block; margin-top: 8px; font-size: 12px; color: #c0504a; }
+
+        .sandbox {
+            background: #fff; border: 1px solid #dfede8; border-radius: 14px;
+            padding: 14px 16px 16px; box-shadow: 0 6px 20px rgba(63, 120, 110, .10);
+        }
+        .sb-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+        .sb-title { font-size: 14px; font-weight: 700; color: #2f4a45; }
+        .sb-title span {
+            margin-left: 6px; font-size: 11px; font-weight: 400; color: #4f9b88;
+            background: #eaf7f2; border: 1px solid #cfe7e1; border-radius: 999px; padding: 1px 8px;
+        }
+        .btn {
+            padding: 7px 14px; border: none; border-radius: 8px; background: #3e8f83;
+            color: #fff; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;
+        }
+        .btn:hover { background: #337c71; }
+
+        .sb-grid { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 12px; align-items: stretch; }
+        @media (max-width: 620px) { .sb-grid { grid-template-columns: 1fr; } }
+
+        .tree { background: #f7fcfa; border: 1px solid #dfede8; border-radius: 10px; padding: 10px 12px; font-size: 12px; line-height: 1.95; color: #5c716c; }
+        .tree-title { font-size: 11.5px; font-weight: 700; color: #3e8f83; margin-bottom: 4px; }
+        .tree-item { white-space: nowrap; }
+        .tree-item em { font-style: normal; margin-left: 4px; font-size: 10.5px; color: #b07a2a; background: #fff6e3; border-radius: 4px; padding: 0 4px; }
+
+        .term-wrap { border-radius: 10px; overflow: hidden; border: 1px solid #1f3d38; background: #16201e; display: flex; flex-direction: column; }
+        .term-bar { display: flex; align-items: center; gap: 6px; padding: 8px 11px; background: #1d2b28; border-bottom: 1px solid #263a36; }
+        .term-bar .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+        .term-bar .dot.r { background: #e06c75; }
+        .term-bar .dot.y { background: #e5c07b; }
+        .term-bar .dot.g { background: #98c379; }
+        .term-title { margin-left: 6px; font-size: 11px; color: #8ba39d; }
+        .terminal {
+            margin: 0; padding: 10px 12px; height: 196px; overflow: auto;
+            font-family: Consolas, "Courier New", monospace; font-size: 11.5px; line-height: 1.7;
+            color: #d7e6e2; white-space: pre-wrap; word-break: break-all;
+        }
+        .t-line { display: block; }
+        .t-cmd { color: #7fd6c6; }
+        .t-err { color: #ff8a80; }
+        .t-warn { color: #ffd479; }
+
+        .run-hint {
+            margin-top: 12px; padding: 9px 12px; border-radius: 9px; font-size: 12.5px; line-height: 1.75;
+            background: #f5fbf9; border: 1px solid #dfede8; color: #6b807b;
+        }
+        .run-hint.ok { background: #eef8f5; border-color: #bfe6d6; color: #2f7f6b; }
+        .run-hint.bad { background: #fdf1ef; border-color: #f3cfca; color: #a9423d; }
+
+        .result { margin-top: 14px; }
+        .res-title { font-size: 12.5px; font-weight: 700; color: #3e8f83; margin: 12px 0 8px; }
+        .res-title code { font-weight: 400; background: #eaf7f2; border-radius: 4px; padding: 1px 5px; color: #2f8578; }
+        .json-out {
+            margin: 0; padding: 10px 12px; border-radius: 10px; border: 1px solid #dfede8; background: #f7fcfa;
+            font-family: Consolas, "Courier New", monospace; font-size: 11px; line-height: 1.65;
+            color: #2f4a45; white-space: pre-wrap; word-break: break-all; max-height: 150px; overflow: auto;
+        }
+        .act-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+        .act-cards:empty::after {
+            content: "（接口返回 data 后，这里会出现活动报名卡片）";
+            display: block; padding: 16px 12px; border: 1px dashed #cfe3dd; border-radius: 10px;
+            color: #93a8a3; font-size: 12px; text-align: center;
+        }
+        .act-card { border: 1px solid #dfede8; border-radius: 11px; padding: 11px 12px; background: #fbfefd; }
+        .act-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+        .act-title { font-size: 13.5px; font-weight: 700; color: #2f4a45; }
+        .act-status { font-size: 11px; font-weight: 700; color: #e8574f; background: #fdedeb; border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
+        .act-status.full { color: #7a8b99; background: #eef2f6; }
+        .act-meta { margin-top: 6px; font-size: 11.5px; color: #6b807b; }
+        .act-bar { height: 6px; border-radius: 999px; background: #e8f1ee; margin-top: 9px; overflow: hidden; }
+        .act-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #3e8f83, #6cc3b2); }
+        .act-num { margin-top: 6px; font-size: 11.5px; color: #93a8a3; }
+
+        .tip { margin-top: 14px; font-size: 12px; color: #93a8a3; line-height: 1.8; }
+        .tip code { background: #eef5f2; border-radius: 4px; padding: 0 4px; color: #4f9b88; }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <div class="page-title">
+            <h1>🧭 活动报名数据接口</h1>
+            <p>「拾光校园」活动报名平台的后端接口：用 Node 读取活动数据 JSON，再通过 <code>GET /api/activities</code> 返回给前端。</p>
+            <p class="warn">本文件共 4 处 TODO（TODO_A ~ TODO_D）。浏览器不能真正运行 Node，本页内置「工程沙盘」：把下面 data-file 脚本块里的代码按 Node 的方式执行，并提供模拟的 fs / http 模块。补完 TODO 后刷新本页，或点右上角「重新运行」。</p>
+        </div>
+
+        <div class="sandbox">
+            <div class="sb-head">
+                <div class="sb-title">📁 campus-activities-api <span>Node 工程沙盘</span></div>
+                <button class="btn" type="button" id="runBtn">▶ 重新运行 node server.js</button>
+            </div>
+
+            <div class="sb-grid">
+                <div class="tree">
+                    <div class="tree-title">项目文件</div>
+                    <div class="tree-item">campus-activities-api/</div>
+                    <div class="tree-item">├─ data/activities.json</div>
+                    <div class="tree-item">├─ utils/response.js <em>TODO_A / D</em></div>
+                    <div class="tree-item">└─ server.js <em>TODO_B / C</em></div>
+                </div>
+                <div class="term-wrap">
+                    <div class="term-bar">
+                        <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+                        <span class="term-title">模拟终端</span>
+                    </div>
+                    <pre class="terminal" id="term"></pre>
+                </div>
+            </div>
+
+            <div class="run-hint" id="runHint"></div>
+
+            <div class="result">
+                <div class="res-title">接口响应 <code>GET /api/activities</code></div>
+                <pre class="json-out" id="jsonOut"></pre>
+                <div class="res-title">用接口数据渲染的报名卡片</div>
+                <div class="act-cards" id="cards"></div>
+            </div>
+        </div>
+
+        <p class="tip">提示：沙盘用迷你 CommonJS 加载器执行你的文件——<code>require('./utils/response')</code> 会去找 <code>utils/response.js</code> 里 <code>module.exports</code> 导出的东西；<code>require('fs')</code>、<code>require('http')</code> 是沙盘提供的模拟模块，不用改。</p>
+    </div>
+
+    <!-- ============ 模拟项目文件：下面 data-file 的 script 块不会被浏览器执行，由沙盘读取并运行 ============ -->
+
+    <script type="text/x-json" data-file="data/activities.json">
+[
+    { "id": 1, "title": "校园歌手大赛", "date": "2026-03-15", "place": "大学生活动中心", "quota": 120, "joined": 86, "status": "报名中" },
+    { "id": 2, "title": "社团招新市集", "date": "2026-03-22", "place": "东区风雨操场", "quota": 200, "joined": 152, "status": "报名中" },
+    { "id": 3, "title": "毕业季迷你马拉松", "date": "2026-04-12", "place": "湖畔跑道", "quota": 300, "joined": 300, "status": "已满员" }
+]
+    </script>
+
+    <script type="text/x-nodejs" data-file="utils/response.js">
+// utils/response.js —— 统一的 JSON 响应工具
+// TODO_D：补完 jsonResponse：设置 JSON 响应头，并把 data 转成 JSON 字符串结束响应
+// 参考写法：
+// res.writeHead(statusCode, { "Content-Type": "application/json; charset=utf-8" });
+// res.end(JSON.stringify(data));
+function jsonResponse(res, statusCode, data) {
+
+}
+
+// TODO_A：用 CommonJS 语法把 jsonResponse 导出给 server.js 使用
+// 参考写法：module.exports = { jsonResponse };
+    </script>
+
+    <script type="text/x-nodejs" data-file="server.js">
+// server.js —— 活动报名数据接口入口
+const http = require("http");
+const fs = require("fs");
+
+// TODO_B：用 require 导入 ./utils/response.js 里的 jsonResponse
+// 参考写法：const { jsonResponse } = require("./utils/response");
+
+// TODO_C：用 fs.readFileSync 读取 ./data/activities.json（utf8 编码），再用 JSON.parse 解析成数组 activities
+// 参考写法：
+// const raw = fs.readFileSync("./data/activities.json", "utf8");
+// const activities = JSON.parse(raw);
+
+const server = http.createServer(function (req, res) {
+    if (req.method === "GET" && req.url === "/api/activities") {
+        jsonResponse(res, 200, { code: 0, message: "ok", data: activities });
+        return;
+    }
+    jsonResponse(res, 404, { code: 404, message: "接口不存在" });
+});
+
+server.listen(3000, function () {
+    console.log("活动报名数据接口已启动：http://localhost:3000");
+});
+    </script>
+
+    <script>
+    (function () {
+        'use strict';
+
+        var termEl = document.getElementById('term');
+        var jsonEl = document.getElementById('jsonOut');
+        var cardsEl = document.getElementById('cards');
+        var hintEl = document.getElementById('runHint');
+        var runBtn = document.getElementById('runBtn');
+        var currentServer = null;
+
+        function log(text, kind) {
+            var span = document.createElement('span');
+            span.className = 't-line' + (kind ? ' t-' + kind : '');
+            span.textContent = String(text) + '\n';
+            termEl.appendChild(span);
+            termEl.scrollTop = termEl.scrollHeight;
+        }
+        function clearTerm() { termEl.innerHTML = ''; }
+        function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+        function setHint(text, ok) {
+            hintEl.textContent = text;
+            hintEl.className = 'run-hint ' + (ok ? 'ok' : 'bad');
+        }
+        function esc(s) {
+            return String(s == null ? '' : s)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function collectFiles() {
+            var files = {};
+            var blocks = document.querySelectorAll('script[data-file]');
+            for (var i = 0; i < blocks.length; i++) {
+                files[blocks[i].getAttribute('data-file')] = blocks[i].textContent;
+            }
+            return files;
+        }
+
+        function normalizePath(p) {
+            var parts = String(p).replace(/\\/g, '/').split('/');
+            var out = [];
+            for (var i = 0; i < parts.length; i++) {
+                var seg = parts[i];
+                if (!seg || seg === '.') continue;
+                if (seg === '..') out.pop(); else out.push(seg);
+            }
+            return out.join('/');
+        }
+
+        /* 迷你 CommonJS 沙盘：require('fs') / require('http') 用模拟模块，其余按 data-file 找文件执行 */
+        function createSandbox(files) {
+            var cache = {};
+            var mockFs = {
+                readFileSync: function (filePath) {
+                    var key = normalizePath(filePath);
+                    if (!Object.prototype.hasOwnProperty.call(files, key)) {
+                        var err = new Error("ENOENT: no such file or directory, open '" + filePath + "'");
+                        err.code = 'ENOENT';
+                        throw err;
+                    }
+                    return files[key];
+                }
+            };
+            var mockHttp = {
+                createServer: function (handler) {
+                    return {
+                        __handler: handler,
+                        listen: function (port, cb) {
+                            currentServer = this;
+                            this.port = port;
+                            if (typeof cb === 'function') cb();
+                        }
+                    };
+                }
+            };
+            var mockConsole = {
+                log: function () { log(Array.prototype.slice.call(arguments).join(' ')); },
+                info: function () { mockConsole.log.apply(mockConsole, arguments); },
+                warn: function () { log(Array.prototype.slice.call(arguments).join(' '), 'warn'); },
+                error: function () { log(Array.prototype.slice.call(arguments).join(' '), 'err'); }
+            };
+            function makeRequire(fromFile) {
+                return function (id) {
+                    if (id === 'fs' || id === 'node:fs') return mockFs;
+                    if (id === 'http' || id === 'node:http') return mockHttp;
+                    var base = fromFile.indexOf('/') >= 0 ? fromFile.slice(0, fromFile.lastIndexOf('/') + 1) : '';
+                    var key = normalizePath(base + id);
+                    if (!/\.js$/.test(key)) key += '.js';
+                    if (cache[key]) return cache[key].exports;
+                    if (!Object.prototype.hasOwnProperty.call(files, key)) {
+                        throw new Error("Cannot find module '" + id + "'");
+                    }
+                    var mod = { exports: {} };
+                    cache[key] = mod;
+                    var fn = new Function('module', 'exports', 'require', '__filename', 'console', files[key]);
+                    fn(mod, mod.exports, makeRequire(key), key, mockConsole);
+                    return mod.exports;
+                };
+            }
+            return makeRequire('');
+        }
+
+        /* 模拟一次 HTTP 请求：调用 server.js 里的 handler，并收集 res.writeHead / res.end 的结果 */
+        function request(method, url, timeoutMs) {
+            return new Promise(function (resolve, reject) {
+                var finished = false;
+                var timer = null;
+                var res = {
+                    statusCode: 200,
+                    headers: {},
+                    body: '',
+                    writeHead: function (code, headers) {
+                        this.statusCode = code;
+                        if (headers) {
+                            for (var k in headers) {
+                                if (Object.prototype.hasOwnProperty.call(headers, k)) this.headers[k] = headers[k];
+                            }
+                        }
+                        return this;
+                    },
+                    setHeader: function (k, v) { this.headers[k] = v; },
+                    end: function (data) {
+                        if (data !== undefined && data !== null) this.body = String(data);
+                        if (finished) return;
+                        finished = true;
+                        clearTimeout(timer);
+                        resolve(res);
+                    }
+                };
+                timer = setTimeout(function () {
+                    if (finished) return;
+                    finished = true;
+                    reject(new Error('请求超时：接口没有调用 res.end() 返回数据'));
+                }, timeoutMs || 500);
+                try {
+                    currentServer.__handler({ method: method, url: url, headers: { host: 'localhost:' + currentServer.port } }, res);
+                } catch (err) {
+                    clearTimeout(timer);
+                    finished = true;
+                    reject(err);
+                }
+            });
+        }
+
+        function statusText(code) {
+            return { 200: 'OK', 404: 'Not Found', 500: 'Internal Server Error' }[code] || '';
+        }
+
+        function renderCards(list) {
+            cardsEl.innerHTML = '';
+            list.forEach(function (item) {
+                var quota = Number(item.quota) || 0;
+                var joined = Number(item.joined) || 0;
+                var pct = quota > 0 ? Math.min(100, Math.round(joined / quota * 100)) : 0;
+                var full = joined >= quota;
+                var div = document.createElement('div');
+                div.className = 'act-card';
+                div.innerHTML =
+                    '<div class="act-head">' +
+                        '<span class="act-title">' + esc(item.title) + '</span>' +
+                        '<span class="act-status' + (full ? ' full' : '') + '">' + esc(full ? '已满员' : item.status) + '</span>' +
+                    '</div>' +
+                    '<div class="act-meta">📅 ' + esc(item.date) + ' · 📍 ' + esc(item.place) + '</div>' +
+                    '<div class="act-bar"><i style="width:' + pct + '%"></i></div>' +
+                    '<div class="act-num">已报名 ' + esc(joined) + ' / ' + esc(quota) + ' 人</div>';
+                cardsEl.appendChild(div);
+            });
+        }
+
+        async function run() {
+            clearTerm();
+            jsonEl.textContent = '（等待请求…）';
+            cardsEl.innerHTML = '';
+            hintEl.textContent = '';
+            hintEl.className = 'run-hint';
+            currentServer = null;
+
+            var files = collectFiles();
+
+            log('$ node server.js', 'cmd');
+            try {
+                createSandbox(files)('./server.js');
+            } catch (err) {
+                log('✗ 启动失败：' + (err && err.message ? err.message : err), 'err');
+                setHint('server.js 没有跑起来：先看终端红字，把 TODO_B / TODO_C 补好再运行。', false);
+                return;
+            }
+            if (!currentServer || typeof currentServer.__handler !== 'function') {
+                log('✗ server.js 没有调用 http.createServer(...).listen(3000)', 'err');
+                setHint('server.js 里没有调用 listen：检查是否改动了 server.js 的骨架。', false);
+                return;
+            }
+
+            await wait(60);
+            log('');
+            log('$ curl -i http://localhost:' + currentServer.port + '/api/activities', 'cmd');
+            var res;
+            try {
+                res = await request('GET', '/api/activities', 500);
+            } catch (err) {
+                log('✗ 请求失败：' + (err && err.message ? err.message : err), 'err');
+                setHint('接口没有返回数据：看终端红字，多半是 TODO_A / TODO_B / TODO_C 还没补。', false);
+                return;
+            }
+
+            log('HTTP/1.1 ' + res.statusCode + ' ' + statusText(res.statusCode), res.statusCode === 200 ? '' : 'err');
+            var contentType = '';
+            Object.keys(res.headers).forEach(function (k) {
+                log(k + ': ' + res.headers[k]);
+                if (k.toLowerCase() === 'content-type') contentType = String(res.headers[k]).toLowerCase();
+            });
+            log(res.body || '（响应体为空）');
+            jsonEl.textContent = res.body || '（响应体为空）';
+
+            if (res.statusCode !== 200) {
+                setHint('接口状态码是 ' + res.statusCode + '，应为 200，检查 server.js 里返回的状态码。', false);
+                return;
+            }
+            if (contentType.indexOf('application/json') === -1) {
+                setHint('响应头里没有 Content-Type: application/json，检查 TODO_D 里的 res.writeHead。', false);
+                return;
+            }
+            var payload;
+            try {
+                payload = JSON.parse(res.body);
+            } catch (e) {
+                setHint('响应体不是合法 JSON：' + e.message + '，检查 TODO_D 里的 res.end(JSON.stringify(data))。', false);
+                return;
+            }
+            var list = payload && payload.data;
+            if (!Array.isArray(list)) {
+                setHint('响应体里没有 data 数组，检查 server.js 返回的数据和 TODO_C 的 JSON.parse。', false);
+                return;
+            }
+            renderCards(list);
+            if (list.length === 3) {
+                setHint('✓ 接口跑通了：GET /api/activities 返回 200 + Content-Type: application/json + 3 个活动，下面卡片就是接口数据渲染出来的。', true);
+            } else {
+                setHint('接口通了，但返回了 ' + list.length + ' 个活动，应为 3 个，检查 data/activities.json 是否读取完整。', false);
+            }
+        }
+
+        runBtn.addEventListener('click', run);
+        window.__sandbox = { run: run };
+        run();
+    })();
+    </script>
+</body>
+</html>

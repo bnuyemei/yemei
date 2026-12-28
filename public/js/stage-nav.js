@@ -18,7 +18,17 @@
         'p4-3': 'guide-props.html',
         'p4-4': 'guide-sign.html',
         'p4-5': 'guide-remark.html',
-        'p4-6': 'guide-slot.html'
+        'p4-6': 'guide-slot.html',
+        'p5-1': 'guide-basic.html',
+        'p5-2': 'guide-basic.html',
+        'p5-3': 'guide-basic.html',
+        'p6-1': 'guide-basic.html',
+        'p6-2': 'guide-basic.html',
+        'p6-3': 'guide-basic.html',
+        'p6-4': 'guide-basic.html',
+        'p7-1': 'guide-basic.html',
+        'p7-2': 'guide-basic.html',
+        'p7-3': 'guide-basic.html'
     };
     var PAGE_KIND = {
         'course.html': 'home',
@@ -42,7 +52,17 @@
         'p4-3': { guide: true, assist: true, train: true, extend: true, ethics: false },
         'p4-4': { guide: true, assist: true, train: true, extend: true, ethics: false },
         'p4-5': { guide: true, assist: true, train: true, extend: true, ethics: false },
-        'p4-6': { guide: true, assist: true, train: true, extend: true, ethics: false }
+        'p4-6': { guide: true, assist: true, train: true, extend: true, ethics: false },
+        'p5-1': { guide: true, assist: true, train: true, extend: true, ethics: false },
+        'p5-2': { guide: true, assist: true, train: true, extend: true, ethics: false },
+        'p5-3': { guide: true, assist: true, train: true, extend: true, ethics: false },
+        'p6-1': { guide: true, assist: true, train: true, extend: true, ethics: false },
+        'p6-2': { guide: true, assist: true, train: true, extend: true, ethics: false },
+        'p6-3': { guide: true, assist: true, train: true, extend: true, ethics: false },
+        'p6-4': { guide: true, assist: true, train: true, extend: true, ethics: false },
+        'p7-1': { guide: true, assist: true, train: true, extend: true, ethics: false },
+        'p7-2': { guide: true, assist: true, train: true, extend: true, ethics: false },
+        'p7-3': { guide: true, assist: true, train: true, extend: true, ethics: false }
     };
 
     function currentPage() {

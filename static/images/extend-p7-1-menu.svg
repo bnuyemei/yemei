@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="300" viewBox="0 0 560 300" font-family="Microsoft YaHei, PingFang SC, sans-serif">
+  <defs>
+    <linearGradient id="bg71" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EAF7F2"/>
+      <stop offset="100%" stop-color="#EDF4FD"/>
+    </linearGradient>
+    <filter id="sh71" x="-8%" y="-8%" width="116%" height="126%">
+      <feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="#3E8F83" flood-opacity="0.12"/>
+    </filter>
+    <marker id="ar71" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#3E8F83"/>
+    </marker>
+  </defs>
+  <rect width="560" height="300" rx="16" fill="url(#bg71)"/>
+  <text x="280" y="34" text-anchor="middle" font-size="17" font-weight="700" fill="#2F4A45">📥 axios 拉取今日菜单 GET /api/menu</text>
+
+  <rect x="30" y="54" width="252" height="196" rx="14" fill="#FFFFFF" stroke="#CFE3DD" filter="url(#sh71)"/>
+  <text x="46" y="80" font-size="12.5" font-weight="700" fill="#2F4A45">🍱 今日菜单</text>
+  <text x="46" y="95" font-size="9" fill="#93A8A3" font-family="Consolas, Courier New, monospace">GET /api/menu</text>
+  <rect x="200" y="68" width="68" height="18" rx="9" fill="#FDF1EF" stroke="#F3CFCA"/>
+  <text x="234" y="81" text-anchor="middle" font-size="8.5" fill="#C0504A">模拟接口失败</text>
+
+  <rect x="44" y="106" width="224" height="28" rx="8" fill="#FBFEFD" stroke="#E6F1EE"/>
+  <text x="56" y="125" font-size="13">🍗</text>
+  <text x="76" y="124" font-size="10.5" font-weight="700" fill="#2F4A45">宫保鸡丁</text>
+  <text x="140" y="124" font-size="8.5" fill="#93A8A3">热菜 · 月售 128</text>
+  <text x="256" y="124" text-anchor="end" font-size="10.5" font-weight="700" fill="#3B7DDD">¥16</text>
+
+  <rect x="44" y="140" width="224" height="28" rx="8" fill="#FBFEFD" stroke="#E6F1EE"/>
+  <text x="56" y="159" font-size="13">🍅</text>
+  <text x="76" y="158" font-size="10.5" font-weight="700" fill="#2F4A45">番茄炒蛋</text>
+  <text x="140" y="158" font-size="8.5" fill="#93A8A3">热菜 · 月售 96</text>
+  <text x="256" y="158" text-anchor="end" font-size="10.5" font-weight="700" fill="#3B7DDD">¥12</text>
+
+  <rect x="44" y="174" width="224" height="28" rx="8" fill="#FBFEFD" stroke="#E6F1EE"/>
+  <text x="56" y="193" font-size="13">🥬</text>
+  <text x="76" y="192" font-size="10.5" font-weight="700" fill="#2F4A45">清炒时蔬</text>
+  <text x="140" y="192" font-size="8.5" fill="#93A8A3">素菜 · 月售 74</text>
+  <text x="256" y="192" text-anchor="end" font-size="10.5" font-weight="700" fill="#3B7DDD">¥8</text>
+
+  <rect x="44" y="208" width="224" height="28" rx="8" fill="#FBFEFD" stroke="#E6F1EE"/>
+  <text x="56" y="227" font-size="13">🥣</text>
+  <text x="76" y="226" font-size="10.5" font-weight="700" fill="#2F4A45">紫菜蛋花汤</text>
+  <text x="148" y="226" font-size="8.5" fill="#93A8A3">汤品 · 月售 63</text>
+  <text x="256" y="226" text-anchor="end" font-size="10.5" font-weight="700" fill="#3B7DDD">¥5</text>
+
+  <rect x="300" y="60" width="230" height="42" rx="10" fill="#FFFFFF" stroke="#BFE6D6"/>
+  <text x="314" y="78" font-size="10.5" font-family="Consolas, Courier New, monospace" fill="#2F8578">axios.get('/api/menu')</text>
+  <text x="314" y="93" font-size="9" fill="#93A8A3">onMounted 页面挂载后自动发请求</text>
+
+  <line x1="415" y1="104" x2="415" y2="120" stroke="#3E8F83" stroke-width="2" marker-end="url(#ar71)"/>
+
+  <rect x="300" y="126" width="230" height="42" rx="10" fill="#FFFFFF" stroke="#BFE6D6"/>
+  <text x="314" y="144" font-size="10.5" font-family="Consolas, Courier New, monospace" fill="#2F8578">res.data.dishes → dishes.value</text>
+  <text x="314" y="159" font-size="9" fill="#93A8A3">4 道菜渲染成卡片，loading 关掉</text>
+
+  <line x1="415" y1="170" x2="415" y2="186" stroke="#3E8F83" stroke-width="2" marker-end="url(#ar71)"/>
+
+  <rect x="300" y="192" width="230" height="42" rx="10" fill="#FDF1EF" stroke="#F3CFCA"/>
+  <text x="314" y="210" font-size="10.5" font-family="Consolas, Courier New, monospace" fill="#A9423D">.catch(err =&gt; errorMsg = ...)</text>
+  <text x="314" y="225" font-size="9" fill="#A9423D">失败时显示「菜单加载失败，请稍后重试」</text>
+
+  <text x="280" y="280" text-anchor="middle" font-size="12.5" fill="#4F9B88">onMounted(loadMenu) + axios.get('/api/menu') + res.data.dishes 赋值 + catch 设置错误提示</text>
+</svg>

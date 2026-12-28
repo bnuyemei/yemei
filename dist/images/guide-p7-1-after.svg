@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" font-family="Microsoft YaHei,PingFang SC,sans-serif">
+  <rect width="640" height="360" rx="18" fill="#F2FAF8"/>
+  <rect x="24" y="20" width="592" height="44" rx="10" fill="#E3F3EF"/>
+  <text x="44" y="48" font-size="16" font-weight="700" fill="#2F4A45">axios 拉取菜单 · 加载中 → 渲染菜品列表</text>
+  <rect x="24" y="80" width="330" height="256" rx="14" fill="#FFFFFF" stroke="#D8EBE6"/>
+  <text x="44" y="108" font-size="13" font-weight="700" fill="#3F4A4A">智慧食堂 · 今日菜单</text>
+  <rect x="44" y="122" width="126" height="24" rx="999" fill="#E4F4EF"/>
+  <text x="107" y="139" text-anchor="middle" font-size="11" font-weight="700" fill="#2F8F6F">菜单加载中… → 成功</text>
+  <rect x="44" y="158" width="290" height="32" rx="8" fill="#F7FCFA" stroke="#DFEDE8"/>
+  <text x="56" y="179" font-size="12" fill="#3F4A4A">番茄牛腩饭</text>
+  <text x="322" y="179" text-anchor="end" font-size="12" font-weight="700" fill="#E8574F">¥18</text>
+  <rect x="44" y="196" width="290" height="32" rx="8" fill="#F7FCFA" stroke="#DFEDE8"/>
+  <text x="56" y="217" font-size="12" fill="#3F4A4A">香煎鸡排饭</text>
+  <text x="322" y="217" text-anchor="end" font-size="12" font-weight="700" fill="#E8574F">¥16</text>
+  <rect x="44" y="234" width="290" height="32" rx="8" fill="#F7FCFA" stroke="#DFEDE8"/>
+  <text x="56" y="255" font-size="12" fill="#3F4A4A">菌菇时蔬汤</text>
+  <text x="322" y="255" text-anchor="end" font-size="12" font-weight="700" fill="#E8574F">¥6</text>
+  <rect x="44" y="272" width="290" height="32" rx="8" fill="#F7FCFA" stroke="#DFEDE8"/>
+  <text x="56" y="293" font-size="12" fill="#3F4A4A">扬州炒饭</text>
+  <text x="322" y="293" text-anchor="end" font-size="12" font-weight="700" fill="#E8574F">¥12</text>
+  <rect x="370" y="80" width="246" height="256" rx="14" fill="#EAF7F3" stroke="#BFE3D9"/>
+  <text x="388" y="110" font-size="13" font-weight="700" fill="#2F8F6F">请求与状态</text>
+  <text x="388" y="138" font-family="Consolas,monospace" font-size="11" fill="#3F4A4A">axios.get('/api/menu')</text>
+  <text x="388" y="160" font-family="Consolas,monospace" font-size="11" fill="#3F4A4A">  → res.data 菜单数组</text>
+  <text x="388" y="182" font-family="Consolas,monospace" font-size="11" fill="#3F4A4A">onMounted(loadMenu)</text>
+  <text x="388" y="210" font-size="11.5" fill="#6B807B">loading：加载中提示</text>
+  <text x="388" y="232" font-size="11.5" fill="#6B807B">error：失败文案</text>
+  <text x="388" y="254" font-size="11.5" fill="#6B807B">finally：结束加载状态</text>
+  <text x="388" y="288" font-size="11.5" fill="#2F8F6F">点「重新加载」再走一遍</text>
+  <text x="388" y="312" font-size="11.5" fill="#6B807B">非 2xx 自动进 catch 统一提示</text>
+</svg>

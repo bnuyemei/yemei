@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>拓学素材 · 路由守卫扫码拦截</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            background: linear-gradient(135deg, #eaf7f2 0%, #edf4fd 100%);
+            padding: 24px 16px 40px;
+            color: #3f4a4a;
+        }
+        .wrap { max-width: 440px; margin: 0 auto; }
+        .page-title { text-align: center; margin-bottom: 16px; }
+        .page-title h1 { font-size: 21px; letter-spacing: 1px; }
+        .page-title p { margin-top: 8px; font-size: 13px; color: #6b807b; line-height: 1.8; }
+        .page-title .warn { display: block; margin-top: 8px; font-size: 12px; color: #c0504a; }
+
+        .phone {
+            background: #fff; border: 1px solid #dfede8; border-radius: 16px;
+            overflow: hidden; box-shadow: 0 8px 26px rgba(63, 120, 110, .12);
+        }
+        .phone-head {
+            padding: 12px 16px; background: #f3faf7; border-bottom: 1px solid #e6f1ee;
+            display: flex; justify-content: space-between; align-items: center; gap: 8px;
+        }
+        .phone-head .brand { font-size: 14px; font-weight: 700; color: #2f8578; }
+        .route-path {
+            font-size: 11.5px; color: #93a8a3; background: #fff; border: 1px solid #dfede8;
+            padding: 2px 8px; border-radius: 999px; font-family: Consolas, "Courier New", monospace;
+        }
+        .scan-bar {
+            display: flex; align-items: center; gap: 6px; padding: 8px 16px;
+            background: #fbfefd; border-bottom: 1px solid #eef5f2; font-size: 12px; color: #6b807b;
+        }
+        .scan-bar b { color: #c0504a; font-size: 12.5px; }
+        .scan-bar b.on { color: #2f8f6f; }
+        .page-body { padding: 16px; min-height: 290px; }
+
+        .home-card { text-align: center; padding: 8px 4px; }
+        .home-card .big { font-size: 38px; }
+        .home-card h2 { margin-top: 8px; font-size: 17px; color: #2f4a45; }
+        .home-card p { margin-top: 8px; font-size: 12.5px; color: #6b807b; line-height: 1.8; }
+        .btn-row { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+        .btn {
+            padding: 9px 16px; border: 1px solid #3e8f83; border-radius: 10px;
+            background: #3e8f83; color: #fff; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;
+        }
+        .btn.ghost { background: #fff; color: #3e8f83; }
+        .btn:hover { opacity: .9; }
+        .mini { margin-top: 14px; font-size: 11.5px; color: #93a8a3; line-height: 1.8; }
+
+        .menu-title { font-size: 16px; color: #2f4a45; margin-bottom: 12px; min-height: 22px; }
+        .dish {
+            display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+            border: 1px solid #dfede8; border-radius: 10px; margin-bottom: 8px; background: #fbfefd;
+        }
+        .dish .emoji { font-size: 22px; }
+        .dish .name { font-size: 13.5px; font-weight: 600; color: #2f4a45; }
+        .dish .meta { font-size: 11.5px; color: #93a8a3; margin-top: 2px; }
+        .dish .price { margin-left: auto; font-size: 14px; font-weight: 700; color: #3b7ddd; }
+        .back-row { margin-top: 12px; text-align: center; }
+        .back-row button {
+            padding: 5px 14px; border: 1px solid #cfe3dd; border-radius: 8px; background: #fff;
+            color: #4f9b88; font: inherit; font-size: 12px; cursor: pointer;
+        }
+
+        .tip { margin-top: 14px; font-size: 12px; color: #93a8a3; line-height: 1.8; }
+        .tip code { background: #eef5f2; border-radius: 4px; padding: 0 4px; color: #4f9b88; }
+    </style>
+</head>
+<body>
+    <div class="wrap" id="app">
+        <div class="page-title">
+            <h1>🛡️ 路由守卫 · 扫码拦截</h1>
+            <p>食堂的桌贴二维码：没扫码之前不能直接进 <code>/menu/8</code> 菜单页，会被全局前置守卫拦到 <code>/scan</code> 扫码页；扫码成功后写入「已扫码」标记，才会放行到菜单页。</p>
+            <p class="warn">本文件共 4 处 TODO：菜单路由 meta（TODO_A）、全局前置守卫（TODO_B）、扫码页写入标记并跳转（TODO_C）、菜单页显示桌号（TODO_D）。补完保存刷新即可看到效果。</p>
+        </div>
+
+        <div class="phone">
+            <div class="phone-head">
+                <div class="brand">🍱 智慧食堂</div>
+                <div class="route-path">当前路由：{{ routePath }}</div>
+            </div>
+            <div class="scan-bar">
+                <span>扫码状态：</span>
+                <b :class="{ on: !!scanState }">{{ scanState ? '已扫码 · ' + scanState + ' 号桌' : '未扫码' }}</b>
+            </div>
+            <div class="page-body">
+                <router-view></router-view>
+            </div>
+        </div>
+
+        <p class="tip">提示：守卫写在 <code>router.beforeEach((to, from, next) =&gt; { ... })</code> 里，<code>to.meta.requiresScan</code> 标记这个页面要不要先扫码；<code>next('/scan')</code> 是拦截改道，<code>next()</code> 是放行。</p>
+    </div>
+
+    <!-- 首页：两个入口，用来验证守卫拦不拦得住 -->
+    <template id="home-tpl">
+        <div class="home-card">
+            <div class="big">📷</div>
+            <h2>智慧食堂 · 扫码点餐</h2>
+            <p>8 号桌的桌贴二维码就在桌上。没扫码之前，直接进菜单页会被守卫拦住。</p>
+            <div class="btn-row">
+                <button class="btn ghost" type="button" @click="tryMenu">未扫码直接进 8 号桌</button>
+                <button class="btn" type="button" @click="goScan">📷 去扫码</button>
+            </div>
+        </div>
+    </template>
+
+    <!-- 扫码页 -->
+    <template id="scan-tpl">
+        <div class="home-card">
+            <div class="big">📱</div>
+            <h2>扫一扫桌上的二维码</h2>
+            <p>扫码成功后，系统会记住「已扫码的桌号」，再放行到菜单页。</p>
+            <div class="btn-row">
+                <button class="btn" type="button" @click="confirmScan">✅ 已扫码 · 8 号桌</button>
+                <button class="btn ghost" type="button" @click="clearScan">🧹 清除扫码状态</button>
+                <button class="btn ghost" type="button" @click="goHome">返回首页</button>
+            </div>
+            <p class="mini">当前 localStorage.scan_table：{{ scanMark || '（空）' }}</p>
+        </div>
+    </template>
+
+    <!-- 菜单页 -->
+    <template id="menu-tpl">
+        <div>
+            <div class="menu-title">
+                <!-- TODO_D 在下面用插值显示桌号和「点餐」：{{ tableNo }} 号桌 · 点餐 -->
+                <!-- TODO_D_END -->
+            </div>
+            <div class="dish" v-for="dish in dishes" :key="dish.id">
+                <span class="emoji">{{ dish.emoji }}</span>
+                <div>
+                    <div class="name">{{ dish.name }}</div>
+                    <div class="meta">{{ dish.category }} · 今日现做</div>
+                </div>
+                <span class="price">¥{{ dish.price }}</span>
+            </div>
+            <div class="back-row">
+                <button type="button" @click="goHome">← 返回首页（换一桌）</button>
+            </div>
+        </div>
+    </template>
+
+    <script src="./vue.global.js"></script>
+    <script>
+        if (!window.Vue) {
+            document.write('<script src="../vue.global.js"><\/script>');
+        }
+    </script>
+    <script src="./vue-router.global.js"></script>
+    <script>
+        if (!window.VueRouter && document.readyState === 'loading') {
+            document.write('<script src="../vue-router.global.js"><\/script>');
+        }
+    </script>
+    <script>
+    (function () {
+        'use strict';
+
+        function start() {
+            const { createApp, ref, computed } = Vue;
+            const { createRouter, createMemoryHistory, useRoute, useRouter } = VueRouter;
+
+            const dishes = [
+                { id: 1, name: '宫保鸡丁', category: '热菜', price: 16, emoji: '🍗' },
+                { id: 2, name: '番茄炒蛋', category: '热菜', price: 12, emoji: '🍅' },
+                { id: 3, name: '清炒时蔬', category: '素菜', price: 8, emoji: '🥬' },
+                { id: 4, name: '紫菜蛋花汤', category: '汤品', price: 5, emoji: '🥣' }
+            ];
+
+            /* 扫码标记：读写 localStorage.scan_table（存在里面就代表「已扫码」，值是桌号） */
+            function readScan() {
+                try { return localStorage.getItem('scan_table') || ''; } catch (e) { return ''; }
+            }
+            function writeScan(val) {
+                try {
+                    if (val) localStorage.setItem('scan_table', val);
+                    else localStorage.removeItem('scan_table');
+                } catch (e) { }
+            }
+
+            const scanState = ref(readScan());
+
+            const Home = {
+                template: '#home-tpl',
+                setup() {
+                    const router = useRouter();
+                    function tryMenu() { router.push('/menu/8'); }
+                    function goScan() { router.push('/scan'); }
+                    return { tryMenu: tryMenu, goScan: goScan };
+                }
+            };
+
+            const Scan = {
+                template: '#scan-tpl',
+                setup() {
+                    const router = useRouter();
+                    const scanMark = computed(function () { return scanState.value; });
+                    function confirmScan() {
+                        // TODO_C：把已扫码的桌号 8 写进 localStorage（键名 scan_table），再用 router.push 跳到菜单页 /menu/8
+                        // 参考写法：writeScan('8'); router.push('/menu/8');
+                    }
+                    function clearScan() {
+                        writeScan('');
+                        scanState.value = '';
+                    }
+                    function goHome() { router.push('/'); }
+                    return { confirmScan: confirmScan, clearScan: clearScan, goHome: goHome, scanMark: scanMark };
+                }
+            };
+
+            const Menu = {
+                template: '#menu-tpl',
+                setup() {
+                    const route = useRoute();
+                    const router = useRouter();
+                    const tableNo = computed(function () {
+                        return route.params.tableNo || '?';
+                    });
+                    function goHome() { router.push('/'); }
+                    return { dishes: dishes, tableNo: tableNo, goHome: goHome };
+                }
+            };
+
+            const routes = [
+                { path: '/', name: 'home', component: Home },
+                { path: '/scan', name: 'scan', component: Scan },
+                {
+                    path: '/menu/:tableNo',
+                    name: 'menu',
+                    component: Menu
+                    // TODO_A：给菜单路由补上 meta 要求扫码：meta: { requiresScan: true }
+                    // 参考写法：在 component: Menu 后面加一个逗号，再写 meta: { requiresScan: true }
+                }
+            ];
+
+            const router = createRouter({
+                // 预览环境用内存历史更稳定；真实项目里换成 createWebHashHistory()
+                history: createMemoryHistory(),
+                routes: routes
+            });
+
+            // TODO_B：全局前置守卫：目标路由需要扫码（to.meta.requiresScan）且 localStorage 里没有扫码标记（readScan() 为空）时，
+            //         改成 next('/scan') 拦截；否则 next() 放行
+            // 参考写法：
+            // router.beforeEach(function (to, from, next) {
+            //     if (to.meta.requiresScan && !readScan()) {
+            //         next('/scan');
+            //         return;
+            //     }
+            //     next();
+            // });
+            router.beforeEach(function (to, from, next) {
+                next();
+            });
+
+            const routePath = ref('/');
+            router.afterEach(function (to) {
+                routePath.value = to.fullPath;
+                scanState.value = readScan();
+            });
+
+            const app = createApp({
+                setup() {
+                    return { routePath: routePath, scanState: scanState };
+                }
+            });
+            app.use(router);
+            app.mount('#app');
+        }
+
+        /* 兜底：srcdoc 整页直跑时外链 vue-router 可能在 Vue 之前加载失败，Vue 就绪后按顺序动态补加载 */
+        function ensureRouter() {
+            if (!window.Vue) { return; }
+            if (window.VueRouter) { start(); return; }
+            var list = ['./vue-router.global.js', '../vue-router.global.js', '/vue-router.global.js'];
+            var tried = 0;
+            (function next() {
+                if (window.VueRouter) { start(); return; }
+                if (tried >= list.length) { return; }
+                var s = document.createElement('script');
+                s.src = list[tried++];
+                s.onload = function () { if (window.VueRouter) start(); else next(); };
+                s.onerror = function () { next(); };
+                document.head.appendChild(s);
+            })();
+        }
+
+        ensureRouter();
+    })();
+    </script>
+</body>
+</html>

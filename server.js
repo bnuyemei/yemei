@@ -197,7 +197,17 @@ const TRAIN_SECTION_TITLES = {
     'p4-2': '组件切换 · 运单详情标签切换',
     'p4-3': '父向子传值 · 运单列表渲染',
     'p4-4': '子向父通信 · 签收状态上报',
-    'p4-6': '组件插槽 · 弹窗内容与列表操作区定制'
+    'p4-6': '组件插槽 · 弹窗内容与列表操作区定制',
+    'p5-1': '前端工程化 · Node 活动报名数据接口',
+    'p5-2': '前端工程化 · Vue CLI 活动报名页面',
+    'p5-3': '前端工程化 · Vite 迁移与构建',
+    'p6-1': 'Vue Router · 首页到菜单路由跳转',
+    'p6-2': 'Vue Router · 动态路由按桌号进入菜单',
+    'p6-3': 'Vue Router · query 参数切换菜品分类',
+    'p6-4': 'Vue Router · 路由守卫拦截未扫码访问',
+    'p7-1': 'axios · 拉取菜单并渲染',
+    'p7-2': 'axios · 拦截器统一请求与错误提示',
+    'p7-3': 'axios · 提交订单并轮询状态'
 };
 
 /* 每个 section 的关卡总数：用于解锁逻辑、进度统计、接口校验上限 */
@@ -215,12 +225,18 @@ const SECTION_MODULE_COUNTS = {
     'p4-2': 3,
     'p4-3': 2,
     'p4-4': 3,
-    'p4-6': 3
+    'p4-6': 3,
+    'p5-1': 2, 'p5-2': 2, 'p5-3': 2,
+    'p6-1': 2, 'p6-2': 2, 'p6-3': 2, 'p6-4': 2,
+    'p7-1': 2, 'p7-2': 2, 'p7-3': 2
 };
 /* 强制闯关的任务：关卡有严格前后时序，不开放自由通关，后端也按顺序校验防绕过 */
 const FORCE_CHALLENGE_SECTIONS = {
     'p1-1': 1, 'p1-2': 1, 'p1-3': 1, 'p2-1': 1, 'p2-2': 1, 'p2-3': 1,
-    'p4-1': 1, 'p4-2': 1, 'p4-3': 1, 'p4-4': 1, 'p4-6': 1
+    'p4-1': 1, 'p4-2': 1, 'p4-3': 1, 'p4-4': 1, 'p4-6': 1,
+    'p5-1': 1, 'p5-2': 1, 'p5-3': 1,
+    'p6-1': 1, 'p6-2': 1, 'p6-3': 1, 'p6-4': 1,
+    'p7-1': 1, 'p7-2': 1, 'p7-3': 1
 };
 /* 报错后调试时长：只统计「上次失败提交 → 本次提交」间隔在 60 分钟内的，避免隔夜挂机污染均值 */
 const DEBUG_MS_MAX = 60 * 60 * 1000;
@@ -624,6 +640,156 @@ const BASIC_META = {
             { title: '筛选自测', point: '输入关键词、切换分类、输入不存在的词，看列表和空结果提示' }
         ],
         ruleTip: 'v-model 是双向绑定：控制台里输入框内容变、变量跟着变，变量变、输入框也跟着变。select 同样可以 v-model。筛选列表用 setup 里的函数按条件返回新数组，模板里 v-for 调用这个函数。'
+    },
+    'p5-1': {
+        topic: 'Node.js 与活动报名数据接口', biz: '拾光校园 · 活动报名数据接口',
+        levels: [
+            { title: 'Node 模块导出活动数据', goal: '用 CommonJS 的 module.exports 导出活动数据，并在入口用 require 引入', point: "package.json 的 scripts 用 node server.js 启动；CommonJS 用 require 引入、module.exports 导出；ESM 用 import/export" },
+            { title: '读取 JSON 并提供报名接口', goal: '用 fs 读取 activities.json、JSON.parse 解析，并返回 JSON 接口数据', point: "fs.readFileSync('./data/activities.json','utf8') 读文件、JSON.parse 解析；接口响应设置 Content-Type: application/json" }
+        ],
+        extendName: '活动报名数据接口模拟沙盘',
+        extendSteps: [
+            { title: '看清目标', point: '用 Node 把活动数据读出来，并能通过接口返回 JSON' },
+            { title: '补模块导出与引入', point: '用 module.exports 导出活动数据，入口用 require 引入' },
+            { title: '补文件读取与接口', point: "fs.readFileSync + JSON.parse 解析，响应头设 application/json" },
+            { title: '启动自测', point: '运行模拟终端，确认 node server.js 启动且 /api/activities 返回活动列表' }
+        ],
+        ruleTip: 'Node.js 可以直接运行 JS；CommonJS 用 require 引入、module.exports 导出；读 JSON 文件用 fs.readFileSync 加 JSON.parse；接口响应 JSON 时响应头要写 application/json。'
+    },
+    'p5-2': {
+        topic: 'Vue CLI 工程与单文件组件', biz: '拾光校园 · 活动报名页面',
+        levels: [
+            { title: 'Vue CLI 工程脚本与启动', goal: '认识 vue create 生成的工程结构与 package.json 的 serve/build 脚本', point: 'npm run serve 调用 vue-cli-service serve，npm run build 调用 vue-cli-service build' },
+            { title: '单文件组件与入口启动', goal: '在 App.vue 写 template/script/style，在 main.js 导入 App 并挂载', point: "main.js: import { createApp } from 'vue'; import App from './App.vue'; createApp(App).mount('#app')" }
+        ],
+        extendName: '活动报名页面工程沙盘',
+        extendSteps: [
+            { title: '看清目标', point: '补齐 Vue CLI 工程的启动脚本与页面入口，让活动报名页能启动' },
+            { title: '补齐 npm 脚本', point: 'package.json 里 serve 用 vue-cli-service serve、build 用 vue-cli-service build' },
+            { title: '写单文件组件与入口', point: 'App.vue 用 template/script/style 三段，main.js 导入 App 并挂载到 #app' },
+            { title: '启动自测', point: '运行模拟终端确认 npm run serve 启动、页面显示活动报名卡片' }
+        ],
+        ruleTip: 'Vue CLI 工程由 vue create 创建，npm run serve/build 调用 vue-cli-service；.vue 单文件组件包含 template、script、style 三段；入口 main.js 用 createApp(App).mount("#app") 挂载。'
+    },
+    'p5-3': {
+        topic: 'Vite 迁移与构建', biz: '拾光校园 · 活动报名工程',
+        levels: [
+            { title: 'Vite 配置与脚本', goal: '配置 vite.config.js 的 defineConfig 与 vue 插件，改用 dev/build 脚本', point: "vite.config.js: defineConfig({ plugins: [vue()] })；package.json 中 dev 用 vite、build 用 vite build" },
+            { title: '环境变量与构建产物', goal: '用 .env 的 VITE_ 前缀变量和 import.meta.env 读取，并完成 vite build', point: "只有 VITE_ 前缀会暴露给客户端；Vite 用 import.meta.env.VITE_APP_TITLE，Vue CLI 用 process.env.VUE_APP_xxx" }
+        ],
+        extendName: 'Vite 活动报名工程迁移',
+        extendSteps: [
+            { title: '看清目标', point: '把活动报名工程迁移到 Vite，能启动开发服务器并构建 dist' },
+            { title: '补 Vite 脚本与配置', point: 'package.json 用 vite / vite build，vite.config.js 加 vue 插件' },
+            { title: '补环境变量读取', point: '在 .env 写 VITE_ 前缀变量，页面用 import.meta.env 读取' },
+            { title: '启动与构建自测', point: '运行模拟终端确认 npm run dev 启动、npm run build 产出 dist' }
+        ],
+        ruleTip: 'Vite 用 vite.config.js + defineConfig + @vitejs/plugin-vue；脚本 dev 用 vite、build 用 vite build；环境变量必须有 VITE_ 前缀并通过 import.meta.env 读取，不能再用 process.env。'
+    },
+    'p6-1': {
+        topic: 'Vue Router 路由跳转', biz: '智慧食堂 · 首页到菜单',
+        levels: [
+            { title: '创建路由并挂载', goal: '用 createRouter 配置首页 / 与菜单 /menu 两条路由，并 app.use(router)', point: 'routes 数组每项有 path 和 component；createRouter 需要 history；app.use(router) 才生效' },
+            { title: 'router-link 与 router-view', goal: '用 router-link 生成跳转链接，用 router-view 显示当前路由组件', point: 'router-link 的 to 写目标路径；router-view 是路由出口，不能漏' }
+        ],
+        extendName: '食堂首页到菜单路由',
+        extendSteps: [
+            { title: '看清目标', point: '首页点「去点餐」跳到菜单页，页面由 router-view 切换' },
+            { title: '配置 routes 并挂载', point: 'routes 配好 / 与 /menu 的组件，app.use(router)' },
+            { title: '写导航与出口', point: '首页放 router-link to="/menu"，App 模板放 router-view' },
+            { title: '点击自测', point: '点击去点餐，路由切到 /menu 并显示菜单内容' }
+        ],
+        ruleTip: 'Vue Router 用 createRouter({ history, routes }) 创建路由，routes 每项有 path 和 component；必须 app.use(router)；RouterLink 负责跳转，RouterView 负责渲染匹配的组件。'
+    },
+    'p6-2': {
+        topic: '动态路由参数', biz: '智慧食堂 · 按桌号进入菜单',
+        levels: [
+            { title: '定义动态路由参数', goal: '用 /menu/:tableNo 让不同桌号共用菜单组件，并在组件里读取桌号', point: 'path 里的 :tableNo 是占位参数；组件中 const route = useRoute(); route.params.tableNo' },
+            { title: '编程式导航传参', goal: '用 router.push({ name, params }) 或 push 字符串路径带上桌号', point: "push({ name: 'menu', params: { tableNo: 8 } }) 需要路由有 name；也可 push('/menu/8')" }
+        ],
+        extendName: '按桌号进入智慧食堂菜单',
+        extendSteps: [
+            { title: '看清目标', point: '8 号桌、15 号桌都进入同一个菜单页，但页面要显示对应桌号' },
+            { title: '定义动态路由', point: '路由 path 写成 /menu/:tableNo' },
+            { title: '编程式传参与读取', point: '按钮用 router.push 传 tableNo，菜单页用 useRoute().params.tableNo 读取' },
+            { title: '切换桌号自测', point: '点不同桌号按钮，页面桌号跟着变' }
+        ],
+        ruleTip: '动态路由在 path 里用冒号占位，如 /menu/:tableNo；组件用 useRoute().params.tableNo 读取；跳转用 useRouter().push({ name, params }) 或 push("/menu/8")。'
+    },
+    'p6-3': {
+        topic: 'query 参数与分类筛选', biz: '智慧食堂 · 切换菜品分类',
+        levels: [
+            { title: '读写 query 参数', goal: '切换分类时用 router.push({ path, query }) 写入查询参数，并用 route.query 读取', point: "query 显示在地址栏 ?category=主食；route.query.category 读取，默认给'全部'" },
+            { title: 'query 驱动列表筛选', goal: '筛选函数按 route.query.category 过滤菜品，直接访问带 query 的地址也能生效', point: '列表用函数按分类过滤，query 变化会自动触发重新渲染；切换分类要同步更新 query' }
+        ],
+        extendName: 'query 切换食堂菜品分类',
+        extendSteps: [
+            { title: '看清目标', point: '点分类按钮切换菜单列表，同时地址栏 query 跟着变、刷新后仍保留' },
+            { title: '写 query 跳转与读取', point: "router.push({ path:'/menu', query:{ category } })，菜单页读 route.query.category" },
+            { title: '补筛选逻辑', point: '分类为全部返回所有菜品，否则只保留 dish.category 相等的项' },
+            { title: '切换与刷新自测', point: '点主食/饮品看列表变化，直接带 query 访问也能正确筛选' }
+        ],
+        ruleTip: 'query 参数写在地址栏 ?key=value，用 router.push({ path, query }) 写入、useRoute().query 读取；选中的分类要写进 query，列表按 query 里的值筛选，页面刷新状态才不会丢。'
+    },
+    'p6-4': {
+        topic: '路由守卫与扫码拦截', biz: '智慧食堂 · 拦截未扫码访问',
+        levels: [
+            { title: '全局前置守卫', goal: '用 router.beforeEach 判断是否允许进入目标路由', point: 'beforeEach((to, from, next) => {...})：next() 放行、next("/scan") 重定向；别忘了调用 next' },
+            { title: 'meta 与扫码状态回跳', goal: '给路由加 meta.requiresScan，结合本地扫码标记放行或拦截', point: 'to.meta.requiresScan 表示需要扫码；localStorage 存扫码桌号，扫码成功后跳回目标菜单' }
+        ],
+        extendName: '未扫码访问路由拦截',
+        extendSteps: [
+            { title: '看清目标', point: '没扫码访问菜单要被拦到扫码页，扫码后能正常进入菜单' },
+            { title: '写全局前置守卫', point: 'beforeEach 判断 to.meta.requiresScan，未扫码 next("/scan")' },
+            { title: '补扫码状态与回跳', point: '扫码页写入 localStorage 标记并跳转菜单，菜单路由带上 meta' },
+            { title: '拦截与放行自测', point: '未扫码跳菜单被拦回扫码页；扫码后成功进入菜单' }
+        ],
+        ruleTip: '路由守卫用 router.beforeEach((to, from, next) => ...) 在跳转前拦截；放行调用 next()，重定向 next("/scan")；用 routes 里的 meta.requiresScan 标记需要扫码的页面，再结合 localStorage 的扫码状态判断。'
+    },
+    'p7-1': {
+        topic: 'axios 拉取菜单并渲染', biz: '智慧食堂 · 菜单接口对接',
+        levels: [
+            { title: 'axios.get 基本请求', goal: '用 axios.get 请求菜单接口并取出 response.data 里的菜品数组', point: 'axios.get 返回的响应对象里，接口数据在 res.data；用 async/await 或 .then 取，失败走 catch' },
+            { title: '挂载后加载与失败提示', goal: '在 onMounted 自动加载菜单，维护 loading/error 状态并渲染列表', point: 'onMounted 里调用加载函数；dishes 用 ref 存；失败时设置错误提示，别让页面白屏' }
+        ],
+        extendName: 'axios 拉取智慧食堂菜单',
+        extendSteps: [
+            { title: '看清目标', point: '页面加载后用 axios 拉取菜单并显示 4 道菜，失败时给出提示' },
+            { title: '写请求与赋值', point: "axios.get('/api/menu') 取 res.data.dishes 赋给菜品列表" },
+            { title: '挂载自动加载与错误', point: 'onMounted 调加载函数，catch 设置错误提示' },
+            { title: '加载与失败自测', point: '初始显示 4 道菜；切换到接口失败提示「菜单加载失败」' }
+        ],
+        ruleTip: 'axios.get(url) 返回的响应里，接口数据在 res.data；用 async/await 或 .then 拿到后赋给 ref 数组；在 onMounted 里发请求，用 loading/error 状态处理加载中和失败。'
+    },
+    'p7-2': {
+        topic: 'axios 拦截器统一处理', biz: '智慧食堂 · 请求与错误提示',
+        levels: [
+            { title: 'axios 实例与请求拦截器', goal: '用 axios.create 创建带 baseURL/timeout 的实例，并用请求拦截器统一加请求头', point: 'interceptors.request.use(function(config){ config.headers.Authorization = ...; return config; })' },
+            { title: '响应拦截器统一错误', goal: '响应拦截器成功时返回 response.data，失败时按状态码统一提示并 reject', point: "interceptors.response.use(resp => resp.data, err => { 按 err.response.status 提示; return Promise.reject(err); })" }
+        ],
+        extendName: 'axios 拦截器对接菜单接口',
+        extendSteps: [
+            { title: '看清目标', point: '所有请求自动带 token 头，失败时统一给出好懂的错误提示' },
+            { title: '创建实例与请求拦截器', point: 'axios.create({ baseURL, timeout })，请求拦截器加 Authorization' },
+            { title: '写响应拦截器', point: '成功返回 response.data；失败按 401/500 给统一提示并 Promise.reject' },
+            { title: '成功与错误自测', point: '成功请求直接拿到数据；401、500 显示对应提示' }
+        ],
+        ruleTip: '用 axios.create({ baseURL, timeout }) 创建实例；请求拦截器加请求头后必须 return config；响应拦截器成功时返回 response.data（或 response），失败时按 err.response.status 统一提示并 return Promise.reject(err)。'
+    },
+    'p7-3': {
+        topic: 'axios 提交订单并轮询状态', biz: '智慧食堂 · 提交订单与状态轮询',
+        levels: [
+            { title: '提交订单', goal: '用 axios.post 提交桌号与菜品，成功后保存返回的订单号', point: 'axios.post(url, payload) 的 payload 是请求体数据；返回订单号在 res.data.orderId' },
+            { title: '轮询状态与清理定时器', goal: '定时查询订单状态，出餐后停止轮询，组件卸载也清理定时器', point: "setInterval 存下 timer；状态为「已出餐」时 clearInterval(timer) 并置空；onUnmounted 同样清理" }
+        ],
+        extendName: '提交订单并轮询出餐状态',
+        extendSteps: [
+            { title: '看清目标', point: '提交订单后拿到订单号，并定时查询直到状态变为已出餐后停止' },
+            { title: '写提交订单请求', point: "axios.post('/api/orders', payload)，把 res.data.orderId 存起来，按钮防重复" },
+            { title: '写轮询与停止条件', point: 'setInterval 查状态，已出餐时 clearInterval 并置空 timer；onUnmounted 清理' },
+            { title: '提交与轮询自测', point: '点提交出现订单号，轮询后状态变已出餐且请求次数不再增加' }
+        ],
+        ruleTip: '提交订单用 axios.post(url, data)，返回结果在 res.data；轮询用 setInterval/setTimeout 定时查询，达到「已出餐」等终态时 clearInterval/clearTimeout 停止并置空 timer；组件卸载（onUnmounted）也要清理定时器。'
     }
 };
 
@@ -1128,7 +1294,10 @@ function buildSystemPrompt(moduleNo, hintLevel, codeA, codeB, lastResult, sectio
 const QUIZ_SECTION_TITLE = {
     'p1-1': '插值表达式', 'p1-2': 'v-bind 属性绑定', 'p1-3': '事件绑定',
     'p2-1': 'v-for 列表渲染', 'p2-2': '条件渲染', 'p2-3': 'v-model 双向绑定',
-    'p3-1': '计算属性', 'p3-2': '侦听器', 'p3-3': '生命周期函数', 'p4-6': '组件插槽'
+    'p3-1': '计算属性', 'p3-2': '侦听器', 'p3-3': '生命周期函数', 'p4-6': '组件插槽',
+    'p5-1': 'Node 活动报名数据接口', 'p5-2': 'Vue CLI 活动报名页面', 'p5-3': 'Vite 迁移与构建',
+    'p6-1': '路由跳转首页到菜单', 'p6-2': '动态路由按桌号进入菜单', 'p6-3': 'query 参数切换菜品分类', 'p6-4': '路由守卫拦截未扫码访问',
+    'p7-1': 'axios 拉取菜单并渲染', 'p7-2': 'axios 拦截器统一请求与错误提示', 'p7-3': 'axios 提交订单并轮询状态'
 };
 const QUIZ_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
 
@@ -6170,6 +6339,16 @@ const ACTION_SECTION_HINTS = [
     { key: 'p2-1', words: ['v-for', '商品列表', '列表渲染'] },
     { key: 'p2-2', words: ['v-if', '条件渲染', '在售状态'] },
     { key: 'p2-3', words: ['v-model', '搜索与分类', '双向绑定'] },
+    { key: 'p5-1', words: ['Node', 'CommonJS', 'require', 'module.exports', '报名数据接口'] },
+    { key: 'p5-2', words: ['Vue CLI', 'vue create', 'vue-cli-service', '单文件组件', '活动报名页面'] },
+    { key: 'p5-3', words: ['Vite', 'vite.config', 'defineConfig', 'import.meta.env', '工程迁移'] },
+    { key: 'p6-1', words: ['路由跳转', 'createRouter', 'router-link', 'router-view', '首页到菜单'] },
+    { key: 'p6-2', words: ['动态路由', 'tableNo', 'params', '桌号'] },
+    { key: 'p6-3', words: ['query', '分类', 'route.query'] },
+    { key: 'p6-4', words: ['路由守卫', 'beforeEach', 'meta', '扫码拦截'] },
+    { key: 'p7-1', words: ['axios', '拉取菜单', 'onMounted', '菜品渲染'] },
+    { key: 'p7-2', words: ['axios', '拦截器', 'interceptors', '统一错误提示'] },
+    { key: 'p7-3', words: ['axios', '提交订单', '轮询', 'setInterval'] },
     { key: 'p4-3', words: ['父向子', 'props', '运单列表', '父传子'] },
     { key: 'p4-2', words: ['组件切换', '运单详情', '标签切换', 'keep-alive'] },
     { key: 'p4-1', words: ['组件注册', '运单卡片', '运单卡', '包裹卡'] },
@@ -6575,9 +6754,17 @@ function evaluationConfig() {
         // 仅统计已上检查点的拓学任务（当前 p4-4）；其它拓学任务暂无可提交数据通道，不进分母
         extendSections: Object.keys(EXTEND_TASKS || {}),
         ethicsLayers: ethicsLayers,
-        // 与课程地图一致：已开放导学 6 个任务、已配置技能演示 5 个任务
-        guideSections: ['p3-1', 'p3-3', 'p4-1', 'p4-2', 'p4-3', 'p4-4', 'p4-6'],
-        studySections: ['p3-1', 'p4-1', 'p4-2', 'p4-3', 'p4-4', 'p4-6'],
+        // 与课程地图一致：已开放导学与技能学习的小节
+        guideSections: [
+            'p1-1', 'p1-2', 'p1-3', 'p2-1', 'p2-2', 'p2-3',
+            'p3-1', 'p3-3', 'p4-1', 'p4-2', 'p4-3', 'p4-4', 'p4-6',
+            'p5-1', 'p5-2', 'p5-3', 'p6-1', 'p6-2', 'p6-3', 'p6-4', 'p7-1', 'p7-2', 'p7-3'
+        ],
+        studySections: [
+            'p1-1', 'p1-2', 'p1-3', 'p2-1', 'p2-2', 'p2-3',
+            'p3-1', 'p4-1', 'p4-2', 'p4-3', 'p4-4', 'p4-6',
+            'p5-1', 'p5-2', 'p5-3', 'p6-1', 'p6-2', 'p6-3', 'p6-4', 'p7-1', 'p7-2', 'p7-3'
+        ],
         titles: titles
     };
 }
@@ -6729,7 +6916,17 @@ const EXTEND_SECTION_TITLES = {
     'p4-3': '父向子传值 · 驿站取件码看板',
     'p4-4': '子向父通信 · 快递柜格口开柜',
     'p4-5': '双向通信 · 驿站投递备注卡',
-    'p4-6': '组件插槽 · 课程通知弹窗'
+    'p4-6': '组件插槽 · 课程通知弹窗',
+    'p5-1': '前端工程化 · Node 活动报名数据接口',
+    'p5-2': '前端工程化 · Vue CLI 活动报名页面',
+    'p5-3': '前端工程化 · Vite 迁移与构建',
+    'p6-1': 'Vue Router · 首页到菜单路由跳转',
+    'p6-2': 'Vue Router · 动态路由按桌号进入菜单',
+    'p6-3': 'Vue Router · query 参数切换菜品分类',
+    'p6-4': 'Vue Router · 路由守卫拦截未扫码访问',
+    'p7-1': 'axios · 拉取菜单并渲染',
+    'p7-2': 'axios · 拦截器统一请求与错误提示',
+    'p7-3': 'axios · 提交订单并轮询状态'
 };
 
 const EXTEND_TRANSFER_LABELS = {
@@ -7059,6 +7256,36 @@ const EXTEND_TASKS = {
     },
     'p4-6': {
         1: { extendNo: 1, title: EXTEND_SECTION_TITLES['p4-6'], analyze: extendRuleAnalyzer('p4-6', 1) }
+    },
+    'p5-1': {
+        1: { extendNo: 1, title: EXTEND_SECTION_TITLES['p5-1'], analyze: extendRuleAnalyzer('p5-1', 1) }
+    },
+    'p5-2': {
+        1: { extendNo: 1, title: EXTEND_SECTION_TITLES['p5-2'], analyze: extendRuleAnalyzer('p5-2', 1) }
+    },
+    'p5-3': {
+        1: { extendNo: 1, title: EXTEND_SECTION_TITLES['p5-3'], analyze: extendRuleAnalyzer('p5-3', 1) }
+    },
+    'p6-1': {
+        1: { extendNo: 1, title: EXTEND_SECTION_TITLES['p6-1'], analyze: extendRuleAnalyzer('p6-1', 1) }
+    },
+    'p6-2': {
+        1: { extendNo: 1, title: EXTEND_SECTION_TITLES['p6-2'], analyze: extendRuleAnalyzer('p6-2', 1) }
+    },
+    'p6-3': {
+        1: { extendNo: 1, title: EXTEND_SECTION_TITLES['p6-3'], analyze: extendRuleAnalyzer('p6-3', 1) }
+    },
+    'p6-4': {
+        1: { extendNo: 1, title: EXTEND_SECTION_TITLES['p6-4'], analyze: extendRuleAnalyzer('p6-4', 1) }
+    },
+    'p7-1': {
+        1: { extendNo: 1, title: EXTEND_SECTION_TITLES['p7-1'], analyze: extendRuleAnalyzer('p7-1', 1) }
+    },
+    'p7-2': {
+        1: { extendNo: 1, title: EXTEND_SECTION_TITLES['p7-2'], analyze: extendRuleAnalyzer('p7-2', 1) }
+    },
+    'p7-3': {
+        1: { extendNo: 1, title: EXTEND_SECTION_TITLES['p7-3'], analyze: extendRuleAnalyzer('p7-3', 1) }
     }
 };
 

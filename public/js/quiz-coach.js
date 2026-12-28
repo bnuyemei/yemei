@@ -80,6 +80,66 @@
             '默认插槽和具名插槽有什么区别？',
             '弹窗的标题栏和按钮区怎么送进插槽？',
             '作用域插槽的 item 是从哪来的？'
+        ],
+        'p5-1': [
+            'Node.js 到底是什么？和浏览器里的 JS 有什么关系？',
+            'require 和 module.exports 怎么配合导出数据？',
+            'JSON.parse 为什么要配合 fs.readFileSync 用？',
+            'CommonJS 和 ESM 的 import/export 有什么区别？'
+        ],
+        'p5-2': [
+            'vue create 创建项目后怎么启动和打包？',
+            '.vue 文件里 template、script、style 各写什么？',
+            'main.js 里的 createApp(App).mount("#app") 是什么意思？',
+            'npm run build 之后的 dist 怎么用？'
+        ],
+        'p5-3': [
+            'Vite 为什么比 Vue CLI 启动快？',
+            'vite.config.js 里的 plugins 要配什么？',
+            'Vite 环境变量为什么只认 VITE_ 前缀？',
+            '从 Vue CLI 迁到 Vite 要改哪些地方？'
+        ],
+        'p6-1': [
+            'createRouter 和 app.use(router) 分别做什么？',
+            'router-link 和 router-view 怎么配合？',
+            'hash 模式和 history 模式怎么选？',
+            '为什么路由配好了页面还是空白？'
+        ],
+        'p6-2': [
+            'path 里的 :tableNo 是怎么匹配的？',
+            'useRoute 和 useRouter 有什么区别？',
+            '怎么用 router.push 带上桌号跳转？',
+            'params 和 query 有什么区别？'
+        ],
+        'p6-3': [
+            'router.push 里的 query 怎么写？',
+            '怎么从 useRoute().query 里取分类？',
+            '为什么刷新页面后分类状态就丢了？',
+            '切换分类时怎么同步更新地址栏？'
+        ],
+        'p6-4': [
+            'router.beforeEach 的 to、from、next 分别是什么？',
+            "next() 和 next('/scan') 有什么区别？",
+            '怎么判断某个路由需要先扫码？',
+            '为什么访问扫码页会无限重定向？'
+        ],
+        'p7-1': [
+            'axios.get 拿到的结果里数据在哪？',
+            'onMounted 里怎么发请求渲染菜单？',
+            '接口失败时怎么给用户提示？',
+            'async/await 的错误怎么用 try/catch 抓？'
+        ],
+        'p7-2': [
+            'axios.create 实例和直接 axios.get 有什么区别？',
+            '请求拦截器里为什么要 return config？',
+            '响应拦截器成功后返回 response.data 会怎样？',
+            '401、404、超时怎么统一提示？'
+        ],
+        'p7-3': [
+            'axios.post 的订单数据应该放在哪个参数？',
+            '怎么防止订单被重复提交？',
+            '订单状态轮询该怎么停止？',
+            '组件卸载时为什么一定要清定时器？'
         ]
     };
 
@@ -95,7 +155,17 @@
         'p3-3': '生命周期没看懂？直接问，例如：onMounted 什么时候执行？',
         'p4-1': '组件注册没看懂？直接问，例如：app.component 怎么用？',
         'p4-5': '双向通信没看懂？直接问，例如：v-model 到底是什么？',
-        'p4-6': '组件插槽没看懂？直接问，例如：弹窗内容是怎么进插槽的？'
+        'p4-6': '组件插槽没看懂？直接问，例如：弹窗内容是怎么进插槽的？',
+        'p5-1': 'Node.js 没看懂？直接问，例如：require 和 module.exports 怎么用？',
+        'p5-2': 'Vue CLI 没看懂？直接问，例如：vue create 创建后怎么启动？',
+        'p5-3': 'Vite 没看懂？直接问，例如：Vite 为什么比 Vue CLI 启动快？',
+        'p6-1': 'Vue Router 没看懂？直接问，例如：router-link 和 router-view 怎么配合？',
+        'p6-2': '动态路由没看懂？直接问，例如：路由里的 :tableNo 怎么取出来？',
+        'p6-3': 'query 参数没看懂？直接问，例如：router.push 里的 query 怎么写？',
+        'p6-4': '路由守卫没看懂？直接问，例如：beforeEach 里的 next() 是干嘛的？',
+        'p7-1': 'axios 请求没看懂？直接问，例如：axios.get 返回的数据在哪？',
+        'p7-2': '拦截器没看懂？直接问，例如：请求拦截器为什么要 return config？',
+        'p7-3': '订单提交与轮询没看懂？直接问，例如：订单状态轮询怎么停？'
     };
 
     var state = { sending: false, booted: false, greetMode: '' };

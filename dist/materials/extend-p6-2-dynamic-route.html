@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>拓学素材 · 动态路由桌号 /menu/:tableNo</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            background: linear-gradient(135deg, #eaf7f2 0%, #edf4fd 100%);
+            padding: 24px 16px 40px;
+            color: #3f4a4a;
+        }
+        .wrap { max-width: 440px; margin: 0 auto; }
+        .page-title { text-align: center; margin-bottom: 16px; }
+        .page-title h1 { font-size: 21px; letter-spacing: 1px; }
+        .page-title p { margin-top: 8px; font-size: 13px; color: #6b807b; line-height: 1.8; }
+        .page-title .warn { display: block; margin-top: 8px; font-size: 12px; color: #c0504a; }
+
+        .phone {
+            background: #fff; border: 1px solid #dfede8; border-radius: 16px;
+            overflow: hidden; box-shadow: 0 8px 26px rgba(63, 120, 110, .12);
+        }
+        .phone-head {
+            padding: 12px 16px; background: #f3faf7; border-bottom: 1px solid #e6f1ee;
+            display: flex; justify-content: space-between; align-items: center; gap: 8px;
+        }
+        .phone-head .brand { font-size: 14px; font-weight: 700; color: #2f8578; }
+        .route-path {
+            font-size: 11.5px; color: #93a8a3; background: #fff; border: 1px solid #dfede8;
+            padding: 2px 8px; border-radius: 999px; font-family: Consolas, "Courier New", monospace;
+        }
+        .page-body { padding: 16px; min-height: 300px; }
+
+        .home-card { text-align: center; padding: 10px 6px; }
+        .home-card .big { font-size: 38px; }
+        .home-card h2 { margin-top: 8px; font-size: 17px; color: #2f4a45; }
+        .home-card p { margin-top: 8px; font-size: 12.5px; color: #6b807b; line-height: 1.8; }
+        .table-btns { display: flex; justify-content: center; gap: 10px; margin-top: 16px; }
+        .table-btn {
+            padding: 10px 20px; border: 1px solid #3e8f83; border-radius: 10px;
+            background: #f2faf8; color: #2f8578; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer;
+        }
+        .table-btn:hover { background: #3e8f83; color: #fff; }
+
+        .menu-title { font-size: 16px; color: #2f4a45; margin-bottom: 12px; min-height: 22px; }
+        .dish {
+            display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+            border: 1px solid #dfede8; border-radius: 10px; margin-bottom: 8px; background: #fbfefd;
+        }
+        .dish .emoji { font-size: 22px; }
+        .dish .name { font-size: 13.5px; font-weight: 600; color: #2f4a45; }
+        .dish .meta { font-size: 11.5px; color: #93a8a3; margin-top: 2px; }
+        .dish .price { margin-left: auto; font-size: 14px; font-weight: 700; color: #3b7ddd; }
+        .back-row { margin-top: 12px; text-align: center; }
+        .back-row a { font-size: 12.5px; color: #4f9b88; text-decoration: none; }
+
+        .tip { margin-top: 14px; font-size: 12px; color: #93a8a3; line-height: 1.8; }
+        .tip code { background: #eef5f2; border-radius: 4px; padding: 0 4px; color: #4f9b88; }
+    </style>
+</head>
+<body>
+    <div class="wrap" id="app">
+        <div class="page-title">
+            <h1>🍽️ 动态路由 · 桌号</h1>
+            <p>扫码点餐要先知道是哪一桌：桌号放在路由参数里，<code>/menu/8</code> 就是 8 号桌、<code>/menu/15</code> 就是 15 号桌。</p>
+            <p class="warn">本文件共 4 处 TODO：动态路由 path（TODO_A）、router.push 传 params（TODO_B）、useRoute 读 params（TODO_C）、模板插值显示桌号（TODO_D）。补完保存刷新即可看到效果。</p>
+        </div>
+
+        <div class="phone">
+            <div class="phone-head">
+                <div class="brand">🍱 智慧食堂</div>
+                <div class="route-path">当前路由：{{ routePath }}</div>
+            </div>
+            <div class="page-body">
+                <router-view></router-view>
+            </div>
+        </div>
+
+        <p class="tip">提示：路由里用 <code>:tableNo</code> 占一个参数位；跳转时用 <code>{ name: 'menu', params: { tableNo: 8 } }</code> 传值，菜单页用 <code>useRoute().params.tableNo</code> 取出来。</p>
+    </div>
+
+    <!-- 首页：选择桌号 -->
+    <template id="home-tpl">
+        <div class="home-card">
+            <div class="big">🪑</div>
+            <h2>请选择你的桌号</h2>
+            <p>点桌号按钮进入对应桌的点餐页。</p>
+            <div class="table-btns">
+                <button class="table-btn" type="button" @click="goTable(8)">8 号桌</button>
+                <button class="table-btn" type="button" @click="goTable(15)">15 号桌</button>
+            </div>
+        </div>
+    </template>
+
+    <!-- 菜单页：顶部显示当前桌号 -->
+    <template id="menu-tpl">
+        <div>
+            <div class="menu-title">
+                <!-- TODO_D 在下面用插值显示桌号和「点餐」：{{ tableNo }} 号桌 · 点餐 -->
+                <!-- TODO_D_END -->
+            </div>
+            <div class="dish" v-for="dish in dishes" :key="dish.id">
+                <span class="emoji">{{ dish.emoji }}</span>
+                <div>
+                    <div class="name">{{ dish.name }}</div>
+                    <div class="meta">{{ dish.category }} · 今日现做</div>
+                </div>
+                <span class="price">¥{{ dish.price }}</span>
+            </div>
+            <div class="back-row"><router-link to="/">← 换一桌</router-link></div>
+        </div>
+    </template>
+
+    <script src="./vue.global.js"></script>
+    <script>
+        if (!window.Vue) {
+            document.write('<script src="../vue.global.js"><\/script>');
+        }
+    </script>
+    <script src="./vue-router.global.js"></script>
+    <script>
+        if (!window.VueRouter && document.readyState === 'loading') {
+            document.write('<script src="../vue-router.global.js"><\/script>');
+        }
+    </script>
+    <script>
+    (function () {
+        'use strict';
+
+        function start() {
+            const { createApp, ref, computed } = Vue;
+            const { createRouter, createMemoryHistory, useRoute, useRouter } = VueRouter;
+
+            const dishes = [
+                { id: 1, name: '宫保鸡丁', category: '热菜', price: 16, emoji: '🍗' },
+                { id: 2, name: '番茄炒蛋', category: '热菜', price: 12, emoji: '🍅' },
+                { id: 3, name: '清炒时蔬', category: '素菜', price: 8, emoji: '🥬' },
+                { id: 4, name: '紫菜蛋花汤', category: '汤品', price: 5, emoji: '🥣' }
+            ];
+
+            const Home = {
+                template: '#home-tpl',
+                setup() {
+                    const router = useRouter();
+                    function goTable(tableNo) {
+                        // TODO_B：用命名路由跳转到菜单页，并把桌号作为 params 传过去
+                        // 参考写法：router.push({ name: 'menu', params: { tableNo: tableNo } });
+                    }
+                    return { goTable: goTable };
+                }
+            };
+
+            const Menu = {
+                template: '#menu-tpl',
+                setup() {
+                    const route = useRoute();
+                    // TODO_C：从 route.params.tableNo 读出当前桌号
+                    // 参考写法：const tableNo = computed(function () { return route.params.tableNo; });
+                    const tableNo = computed(function () {
+                        return '';
+                    });
+                    return { dishes: dishes, tableNo: tableNo };
+                }
+            };
+
+            const routes = [
+                { path: '/', name: 'home', component: Home },
+                // TODO_A：配置动态路由 /menu/:tableNo，name 叫 menu，组件用 Menu
+                // 参考写法：{ path: '/menu/:tableNo', name: 'menu', component: Menu }
+            ];
+
+            const router = createRouter({
+                // 预览环境用内存历史更稳定；真实项目里换成 createWebHashHistory()
+                history: createMemoryHistory(),
+                routes: routes
+            });
+
+            const routePath = ref('/');
+            router.afterEach(function (to) {
+                routePath.value = to.fullPath;
+            });
+
+            const app = createApp({
+                setup() {
+                    return { routePath: routePath };
+                }
+            });
+            app.use(router);
+            app.mount('#app');
+        }
+
+        /* 兜底：srcdoc 整页直跑时外链 vue-router 可能在 Vue 之前加载失败，Vue 就绪后按顺序动态补加载 */
+        function ensureRouter() {
+            if (!window.Vue) { return; }
+            if (window.VueRouter) { start(); return; }
+            var list = ['./vue-router.global.js', '../vue-router.global.js', '/vue-router.global.js'];
+            var tried = 0;
+            (function next() {
+                if (window.VueRouter) { start(); return; }
+                if (tried >= list.length) { return; }
+                var s = document.createElement('script');
+                s.src = list[tried++];
+                s.onload = function () { if (window.VueRouter) start(); else next(); };
+                s.onerror = function () { next(); };
+                document.head.appendChild(s);
+            })();
+        }
+
+        ensureRouter();
+    })();
+    </script>
+</body>
+</html>

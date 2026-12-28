@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" font-family="Microsoft YaHei,PingFang SC,sans-serif">
+  <rect width="640" height="360" rx="18" fill="#F2FAF8"/>
+  <rect x="24" y="20" width="592" height="44" rx="10" fill="#E3F3EF"/>
+  <text x="44" y="48" font-size="16" font-weight="700" fill="#2F4A45">Vue Router · 首页 → 菜单，地址和页面一起切</text>
+  <rect x="24" y="80" width="360" height="170" rx="14" fill="#FFFFFF" stroke="#D8EBE6"/>
+  <rect x="40" y="94" width="328" height="26" rx="7" fill="#EAF7F3"/>
+  <text x="52" y="112" font-family="Consolas,monospace" font-size="11.5" fill="#3E8F83">localhost:5173/#/menu</text>
+  <text x="40" y="142" font-size="12.5" fill="#93A8A3">首页</text>
+  <text x="92" y="142" font-size="12.5" font-weight="700" fill="#3E8F83">去点餐</text>
+  <rect x="40" y="156" width="328" height="78" rx="9" fill="#F7FCFA" stroke="#DFEDE8"/>
+  <text x="54" y="180" font-size="13" font-weight="700" fill="#2F4A45">今日菜单</text>
+  <text x="54" y="200" font-size="11.5" fill="#6B807B">番茄牛腩饭 ¥18　·　香煎鸡排饭 ¥16</text>
+  <text x="54" y="220" font-size="11.5" fill="#6B807B">菌菇时蔬汤 ¥6</text>
+  <rect x="404" y="80" width="212" height="170" rx="14" fill="#EAF7F3" stroke="#BFE3D9"/>
+  <text x="424" y="108" font-size="13" font-weight="700" fill="#2F8F6F">路由四件套</text>
+  <text x="424" y="134" font-family="Consolas,monospace" font-size="11" fill="#3F4A4A">createRouter(...)</text>
+  <text x="424" y="156" font-family="Consolas,monospace" font-size="11" fill="#3F4A4A">app.use(router)</text>
+  <text x="424" y="178" font-family="Consolas,monospace" font-size="11" fill="#3F4A4A">&lt;router-link to="/menu"&gt;</text>
+  <text x="424" y="200" font-family="Consolas,monospace" font-size="11" fill="#3F4A4A">&lt;router-view&gt;</text>
+  <text x="424" y="230" font-size="11.5" fill="#6B807B">点链接 → 地址变 → 出口换页</text>
+  <rect x="24" y="264" width="592" height="76" rx="14" fill="#FFFFFF" stroke="#D8EBE6"/>
+  <text x="44" y="294" font-size="13" fill="#3F4A4A">首页：「智慧食堂」　→　点「去点餐」→　/menu 显示「今日菜单」</text>
+  <text x="44" y="322" font-size="12" fill="#93A8A3">真实项目常用 createWebHashHistory（地址带 #/）；刷新、前进、后退、分享链接都能回到对应页面</text>
+</svg>

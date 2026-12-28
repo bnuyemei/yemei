@@ -4606,3 +4606,2868 @@ window.STUDY_SECTIONS['p2-3'] = {
         }
     ]
 };
+
+/* ============================================================
+ * 项目五 / 六 / 七 · 工程化、路由与接口请求
+ * 项目五的 Node / Vue CLI / Vite 无法在浏览器里真跑，
+ * 演示页统一用「终端 + 模拟页面」呈现：真实写法的配置与代码照常展示，
+ * 运行区用 HTML/CSS 模拟终端输出与页面效果。
+ * ============================================================ */
+
+/* 业务演示页公共样式（终端、卡片、列表、按钮一套通用） */
+function studyBizStyle() {
+    return [
+        '*{margin:0;padding:0;box-sizing:border-box}',
+        'body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:#eef5f3;padding:20px 12px;color:#2f3b3a}',
+        '#app{width:100%;max-width:420px;margin:0 auto;display:flex;flex-direction:column;gap:12px}',
+        'h1{font-size:18px;text-align:center}',
+        '.sub{font-size:12px;text-align:center;color:#8aa19c;margin-top:-6px}',
+        '.term{background:#1e2a2a;border-radius:10px;padding:12px 14px;font-family:Consolas,Monaco,monospace;font-size:12px;line-height:1.9;color:#d8e6e1;white-space:pre-wrap;word-break:break-word}',
+        '.term .bar{display:flex;gap:6px;margin-bottom:6px}',
+        '.term .bar i{width:10px;height:10px;border-radius:50%;background:#4b5d5a;display:block}',
+        '.cmd{color:#7fd6a4}',
+        '.dim{color:#8fa39f}',
+        '.ok{color:#7fd6a4}',
+        '.warn{color:#f0c36b}',
+        '.panel,.card{background:#fff;border-radius:10px;padding:14px 16px;box-shadow:0 4px 14px rgba(40,70,64,.08)}',
+        '.panel h3,.card h3{font-size:14px;color:#2f7a6f;margin-bottom:8px}',
+        '.json{font-family:Consolas,Monaco,monospace;font-size:12px;line-height:1.7;color:#2f4a44;white-space:pre-wrap;word-break:break-word}',
+        '.row{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:8px 0;border-bottom:1px dashed #e6efec}',
+        '.row:last-child{border-bottom:none}',
+        '.row .k{color:#4a5c58}',
+        '.row .v{color:#3e8f83;font-weight:700}',
+        'button{padding:8px 14px;border:none;border-radius:8px;background:#3e8f83;color:#fff;font:inherit;font-size:12px;cursor:pointer}',
+        'button.ghost{background:#e6f1ee;color:#2f7a6f}',
+        'button:disabled{opacity:.5;cursor:not-allowed}',
+        '.btn-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}',
+        '.chips{display:flex;gap:8px;flex-wrap:wrap}',
+        '.chip{padding:6px 12px;border-radius:16px;background:#eef4f2;color:#5b7470;font-size:12px;cursor:pointer}',
+        '.chip.on{background:#3e8f83;color:#fff}',
+        '.addr{background:#fff;border:1px solid #dbe9e5;border-radius:16px;padding:7px 12px;font-size:12px;color:#5b7470;text-align:center;font-family:Consolas,Monaco,monospace}',
+        '.dish{display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:9px 0;border-bottom:1px dashed #e6efec}',
+        '.dish:last-child{border-bottom:none}',
+        '.price{color:#e07b39;font-weight:700}',
+        '.tip{font-size:12px;color:#8aa19c;text-align:center}',
+        '.msg{font-size:12px;color:#2f7a6f;background:#e9f5f1;border-radius:8px;padding:8px 10px;margin-top:8px}',
+        '.msg.err{color:#c0563b;background:#fbeee9}',
+        'input{width:100%;padding:9px 10px;border:1px solid #d6e4e0;border-radius:8px;font:inherit;font-size:13px;outline:none;margin:6px 0}',
+        '.log{font-family:Consolas,Monaco,monospace;font-size:12px;line-height:1.8;color:#4a5c58;white-space:pre-wrap}',
+        '.card a,.panel a{color:#2f7a6f;font-weight:700;text-decoration:none;margin-right:10px}'
+    ].join('\n');
+}
+
+/* ---------- p5-1 · 用 Node 搭建活动报名数据接口 ---------- */
+
+function buildP51Demo1() {
+    return [
+        '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">',
+        '<title>Node 活动数据服务 · 终端</title>',
+        '<style>' + studyBizStyle() + '</style></head><body>',
+        '<div id="app">',
+        '  <h1>🖥️ 拾光校园 · 活动数据服务</h1>',
+        '  <p class="sub">模拟终端 npm start 的输出</p>',
+        '  <div class="term">',
+        '    <div class="bar"><i></i><i></i><i></i></div>',
+        '    <div><span class="cmd">$ npm start</span></div>',
+        '    <div class="dim">&gt; activity-server@1.0.0 start</div>',
+        '    <div class="dim">&gt; node server.js</div>',
+        '    <div class="ok">活动条数：4</div>',
+        '    <div class="ok">第一条活动：迎新志愿招募</div>',
+        '  </div>',
+        '  <div class="panel">',
+        '    <h3>module.exports 导出的活动数组</h3>',
+        '    <div class="row" v-for="a in activities" :key="a.id">',
+        '      <span class="k">{{ a.title }}</span>',
+        '      <span class="v">{{ a.date }} · 名额 {{ a.quota }}</span>',
+        '    </div>',
+        '  </div>',
+        '</div>',
+        '<script src="vue.global.js"><\/script>',
+        '<script>',
+        'const { createApp, ref } = Vue;',
+        'createApp({',
+        '  setup() {',
+        '    const activities = ref([',
+        "      { id: 1, title: '迎新志愿招募', date: '2026-03-05', quota: 30 },",
+        "      { id: 2, title: '社团开放日', date: '2026-03-12', quota: 50 },",
+        "      { id: 3, title: '毕业季跳蚤市场', date: '2026-06-18', quota: 80 },",
+        "      { id: 4, title: '校园歌手大赛', date: '2026-04-20', quota: 120 }",
+        '    ]);',
+        '    return { activities: activities };',
+        '  }',
+        '}).mount("#app");',
+        '<\/script>',
+        '</body></html>'
+    ].join('\n');
+}
+
+function buildP51Demo2() {
+    return [
+        '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">',
+        '<title>报名数据接口 · 模拟请求</title>',
+        '<style>' + studyBizStyle() + '</style></head><body>',
+        '<div id="app">',
+        '  <h1>🖥️ 报名数据接口 · 模拟请求</h1>',
+        '  <p class="sub">模拟终端：node server.js 起服务，再按 url 返回 JSON</p>',
+        '  <div class="term">',
+        '    <div class="bar"><i></i><i></i><i></i></div>',
+        '    <div><span class="cmd">$ node server.js</span></div>',
+        '    <div class="ok">接口已启动：http://localhost:3000/api/activities</div>',
+        '    <div><span class="cmd">$ curl http://localhost:3000{{ path }}</span></div>',
+        '    <div :class="statusClass">{{ statusLine }}</div>',
+        '  </div>',
+        '  <div class="panel">',
+        '    <h3>响应 JSON（Content-Type: application/json）</h3>',
+        '    <div class="json">{{ bodyText }}</div>',
+        '  </div>',
+        '  <div class="btn-row">',
+        "    <button @click=\"request('/api/activities')\">请求 /api/activities</button>",
+        "    <button class=\"ghost\" @click=\"request('/api/unknown')\">请求 /api/unknown</button>",
+        '  </div>',
+        '</div>',
+        '<script src="vue.global.js"><\/script>',
+        '<script>',
+        'const { createApp, ref } = Vue;',
+        'createApp({',
+        '  setup() {',
+        "    const path = ref('/api/activities');",
+        "    const statusClass = ref('ok');",
+        "    const statusLine = ref('HTTP/1.1 200 OK');",
+        '    const activities = [',
+        "      { id: 1, title: '迎新志愿招募', date: '2026-03-05', quota: 30 },",
+        "      { id: 2, title: '社团开放日', date: '2026-03-12', quota: 50 },",
+        "      { id: 3, title: '毕业季跳蚤市场', date: '2026-06-18', quota: 80 },",
+        "      { id: 4, title: '校园歌手大赛', date: '2026-04-20', quota: 120 }",
+        '    ];',
+        '    const bodyText = ref(JSON.stringify({ code: 0, data: activities }, null, 2));',
+        '    function request(url) {',
+        '      path.value = url;',
+        "      if (url === '/api/activities') {",
+        "        statusClass.value = 'ok';",
+        "        statusLine.value = 'HTTP/1.1 200 OK';",
+        '        bodyText.value = JSON.stringify({ code: 0, data: activities }, null, 2);',
+        '      } else {',
+        "        statusClass.value = 'warn';",
+        "        statusLine.value = 'HTTP/1.1 404 Not Found';",
+        "        bodyText.value = JSON.stringify({ code: 404, message: '接口不存在' }, null, 2);",
+        '      }',
+        '    }',
+        '    return { path: path, statusClass: statusClass, statusLine: statusLine, bodyText: bodyText, request: request };',
+        '  }',
+        '}).mount("#app");',
+        '<\/script>',
+        '</body></html>'
+    ].join('\n');
+}
+
+window.STUDY_SECTIONS['p5-1'] = {
+    skills: [
+        {
+            id: 'p51-node-module',
+            name: 'Node 与模块导出 · 活动数据模块',
+            desc: 'package.json 配 start 脚本，module.exports 导出活动数组',
+            level: '重点',
+            script: {
+                fileTitle: 'activity-server',
+                highlights: ['Node', 'npm', 'package.json', 'scripts', 'start', 'node server.js', 'module.exports', 'CommonJS', 'require', '模块'],
+                welcome: '从这一节开始走出浏览器：打开终端，用 Node 跑 JavaScript。要给「拾光校园」活动报名平台准备一个本地数据接口，第一步很朴素——先把活动数据做成一个能导出的模块，再用 npm 脚本把启动命令固定下来。',
+                skeleton: {
+                    htmlTop: [
+                        '<div id="app">',
+                        '  <h1>🖥️ 拾光校园 · 活动数据服务</h1>',
+                        '  <div class="term">',
+                        '    <div class="bar"><i></i><i></i><i></i></div>'
+                    ],
+                    htmlBottom: '  </div>\n</div>',
+                    jsTop: [
+                        '// 项目目录：activity-server/',
+                        '// package.json 管启动方式，data/activities.js 存活动数据'
+                    ],
+                    jsBottom: ''
+                },
+                runAfterStep: 2,
+                buildDemo: function () { return buildP51Demo1(); },
+                steps: [
+                    {
+                        title: 'package.json：把启动命令交给 npm',
+                        intro: '先不管代码，先把「怎么启动」写进 package.json 的 scripts。',
+                        lines: [
+                            { region: 'js', code: '{', say: 'package.json 是项目的一张说明书，内容用 JSON 写法。' },
+                            { region: 'js', code: `  "name": "activity-server",`, cls: 'i1', say: '项目名字，叫 activity-server。' },
+                            { region: 'js', code: `  "scripts": {`, cls: 'i1', ann: 'scripts 里配的短命令，用 npm run 名字 或 npm 名字 执行', say: 'scripts 是 npm 的脚本区：在这里起一个短名字，后面写真正要敲的命令。' },
+                            { region: 'js', code: `    "start": "node server.js"`, cls: 'i2', ann: 'node 是 Node 的命令：node 文件名 = 用 Node 运行这个 JS 文件', say: '配一条 start，内容是 node server.js。以后在终端敲 npm start，就等于敲 node server.js，不用每次记那么长的命令。' },
+                            { region: 'js', code: '  }', cls: 'i1', say: '' },
+                            { region: 'js', code: '}', say: 'package.json 收口。启动方式先定下来，接下来写被启动的代码。' }
+                        ],
+                        recap: ['package.json 记录项目信息和 npm 脚本', 'scripts 里 "start": "node server.js" 把启动命令固定下来', '之后终端敲 npm start 就行'],
+                        outro: '启动方式定好了。可是 server.js 还没写、活动数据也还没有——下一步先把活动数组做成一个模块导出。'
+                    },
+                    {
+                        title: 'data/activities.js：module.exports 导出活动数组',
+                        intro: 'Node 里一个文件就是一个模块，想给别的文件用，就用 module.exports 把它交出去。',
+                        lines: [
+                            { region: 'js', code: 'const activities = [', say: '活动数据放在 data/activities.js 里，先定义一个数组。' },
+                            { region: 'js', code: `  { id: 1, title: '迎新志愿招募', date: '2026-03-05', quota: 30 },`, cls: 'i1', say: '第一条：迎新志愿招募，3 月 5 日，名额 30。' },
+                            { region: 'js', code: `  { id: 2, title: '社团开放日', date: '2026-03-12', quota: 50 },`, cls: 'i1', say: '第二条：社团开放日。' },
+                            { region: 'js', code: `  { id: 3, title: '毕业季跳蚤市场', date: '2026-06-18', quota: 80 }`, cls: 'i1', say: '第三条：毕业季跳蚤市场。' },
+                            { region: 'js', code: '];', say: '' },
+                            { region: 'js', code: 'module.exports = activities;', ann: 'module.exports：把这个文件的内容导出，别的文件 require 才能拿到', say: '这一行是 CommonJS 的导出写法：把 activities 这个数组交给 module.exports。别的文件 require 这个文件时，拿到的就是这个数组。' }
+                        ],
+                        recap: ['一个文件就是一个模块', 'module.exports 把要给别人用的东西导出', '导出什么，别人 require 到的就是什么'],
+                        outro: '数据模块写好了。最后在 server.js 里 require 进来，跑一次 npm start 看结果。'
+                    },
+                    {
+                        title: 'server.js + npm start：require 进来跑一次',
+                        intro: '用 require 把刚才导出的数组拿进来，在终端打印一下，确认导出成功。',
+                        lines: [
+                            { region: 'js', code: `const activities = require('./data/activities');`, ann: "require 路径用 ./ 开头表示当前目录，.js 后缀可以省略", say: 'require 把刚才导出的数组接进来。路径写 ./data/activities，./ 表示当前目录，.js 后缀 Node 会自己补上。' },
+                            { region: 'js', code: `console.log('活动条数：' + activities.length);`, say: 'console.log 在 Node 里就是往终端打印，和浏览器里一样。activities.length 是 4。' },
+                            { region: 'js', code: `console.log('第一条活动：' + activities[0].title);`, say: '再打印第一条活动的标题，确认数组里的数据也能拿到。' }
+                        ],
+                        recap: ['require 引入别的模块导出的内容', '路径用 ./ 开头表示当前目录', 'console.log 的输出出现在终端里'],
+                        outro: '点「运行看看」：左边终端模拟 npm start 的输出，下面列出导出的 4 条活动。模块导出这条路通了，下一步把它变成真正的接口。'
+                    }
+                ]
+            }
+        },
+        {
+            id: 'p51-http-api',
+            name: '用 Node 提供报名数据接口 · /api/activities',
+            desc: 'fs 读 JSON 文件、JSON.parse 解析、http.createServer 按 url 返回 JSON',
+            level: '重点',
+            script: {
+                fileTitle: 'server.js',
+                highlights: ['fs', 'readFileSync', 'JSON.parse', 'http', 'createServer', 'req.url', 'res.writeHead', 'res.end', 'Content-Type', 'application/json', '接口'],
+                welcome: '上一节把活动数组从模块里导出来了。真实项目里这份数据常常存成一个 JSON 文件 data/activities.json；这一节用 Node 自带的 fs 模块读它，再用自带的 http 模块起一个服务：浏览器一访问 /api/activities，就把活动列表 JSON 返回去。不用装任何第三方包。',
+                skeleton: {
+                    htmlTop: [
+                        '<div id="app">',
+                        '  <h1>🖥️ 报名数据接口 · 模拟请求</h1>',
+                        '  <div class="term">',
+                        '    <div class="bar"><i></i><i></i><i></i></div>'
+                    ],
+                    htmlBottom: '  </div>\n</div>',
+                    jsTop: [
+                        '// server.js',
+                        '// fs、http 都是 Node 自带的模块，require 直接用'
+                    ],
+                    jsBottom: ''
+                },
+                runAfterStep: 2,
+                buildDemo: function () { return buildP51Demo2(); },
+                steps: [
+                    {
+                        title: '用 fs 读 data/activities.json',
+                        intro: '数据存在 JSON 文件里，先把它读成字符串、再解析成数组。',
+                        lines: [
+                            { region: 'js', code: `const fs = require('fs');`, say: 'fs 是 Node 自带的文件模块，读文件全靠它，不用 npm install。' },
+                            { region: 'js', code: `const raw = fs.readFileSync('./data/activities.json', 'utf8');`, ann: 'readFileSync 同步读文件，第二个参数 utf8 让结果直接是字符串', say: 'readFileSync 同步读取文件内容。第二个参数写 utf8，读出来直接是字符串；不写的话是一串二进制数据，没法直接用。' },
+                            { region: 'js', code: 'const activities = JSON.parse(raw);', ann: 'JSON.parse：把 JSON 字符串变成 JS 数组', say: '文件里存的是 JSON 文本，不是 JS 数组，要用 JSON.parse 解析一下，才能用下标、length 这些数组操作。' }
+                        ],
+                        recap: ['fs.readFileSync(路径, "utf8") 读出文件文本', 'JSON.parse 把 JSON 字符串变成 JS 数组', 'fs 是 Node 自带模块，require("fs") 直接用'],
+                        outro: '数据读进来、也解析成数组了。接下来用 http 模块起一个服务，把这份数据按 url 返回出去。'
+                    },
+                    {
+                        title: 'http.createServer：按 url 返回 JSON',
+                        intro: '每来一个请求，服务函数就跑一次：看 req.url 是哪个地址，往 res 里写状态码、Content-Type 和数据。',
+                        lines: [
+                            { region: 'js', code: `const http = require('http');`, say: 'http 也是 Node 自带的模块，起服务器靠它。' },
+                            { region: 'js', code: 'const server = http.createServer(function (req, res) {', ann: '每个请求进来都会执行这个函数：req 是请求，res 是响应', say: 'createServer 创建一个服务器。括号里这个函数每来一个请求就跑一次：req 装着请求信息，res 用来往回写响应。' },
+                            { region: 'js', code: `  if (req.url === '/api/activities') {`, cls: 'i1', ann: 'req.url 就是请求的地址：/api/activities', say: 'req.url 是浏览器请求的地址。约定好：访问 /api/activities 就返回活动列表。' },
+                            { region: 'js', code: `    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });`, cls: 'i2', ann: '200 表示成功；Content-Type 告诉浏览器这是 JSON', say: 'writeHead 写响应头：200 状态码表示成功；Content-Type 写 application/json，告诉浏览器「返回的是 JSON 数据」，前端 axios 才知道怎么处理它。' },
+                            { region: 'js', code: '    res.end(JSON.stringify({ code: 0, data: activities }));', cls: 'i2', ann: 'JSON.stringify 把数组转回 JSON 字符串再发出去', say: 'res.end 把响应发回去。数组不能直接发，要用 JSON.stringify 转成 JSON 字符串。外面包一层 code 和 data，是接口常见的统一格式。' },
+                            { region: 'js', code: '    return;', cls: 'i2', say: '已经返回了就不用往下走，写个 return 结束这次处理。' },
+                            { region: 'js', code: '  }', cls: 'i1', say: '' },
+                            { region: 'js', code: `  res.writeHead(404, { 'Content-Type': 'application/json; charset=utf-8' });`, cls: 'i1', say: '别的地址一律 404，也照样返回 JSON。' },
+                            { region: 'js', code: `  res.end(JSON.stringify({ code: 404, message: '接口不存在' }));`, cls: 'i1', say: '' },
+                            { region: 'js', code: '});', say: '服务函数写完了：一个地址一个分支，末尾兜底 404。' }
+                        ],
+                        recap: ['http.createServer(函数)：每个请求都会执行这个函数', 'req.url 判断请求地址', 'res.writeHead 写状态码和 Content-Type', 'res.end(JSON.stringify(...)) 把 JSON 发回去'],
+                        outro: '接口逻辑写完了，但服务还没开起来。下一步 listen 监听端口，把它启动。'
+                    },
+                    {
+                        title: 'listen 启动，用地址验证',
+                        intro: '监听 3000 端口，服务就活了。',
+                        lines: [
+                            { region: 'js', code: 'server.listen(3000, function () {', ann: 'listen(端口, 回调)：服务在 3000 端口上等请求', say: 'listen 让服务在 3000 端口上等请求。第二个参数是回调，服务启动成功后执行一次。' },
+                            { region: 'js', code: `  console.log('接口已启动：http://localhost:3000/api/activities');`, cls: 'i1', say: '启动成功后打印一行提示，看到它就说明服务起来了。' },
+                            { region: 'js', code: '});', say: '' }
+                        ],
+                        recap: ['listen(3000) 启动服务，监听 3000 端口', '用 req.url 区分不同接口地址', '返回 JSON 要写 application/json 并用 JSON.stringify'],
+                        outro: '点「运行看看」：选「请求 /api/activities」，返回 code 0 和活动数组；选「请求 /api/unknown」，返回 404。这就是最朴素的 JSON 接口——下一节写了前端页面，就用 axios 来喊它。'
+                    }
+                ]
+            }
+        }
+    ]
+};
+
+/* ---------- p5-2 · 用 Vue CLI 创建活动报名页面 ---------- */
+
+function buildP52Demo1() {
+    return [
+        '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">',
+        '<title>Vue CLI 创建与启动 · 终端</title>',
+        '<style>' + studyBizStyle() + '</style></head><body>',
+        '<div id="app">',
+        '  <h1>🖥️ Vue CLI · 创建并启动工程</h1>',
+        '  <p class="sub">点下面的命令，看终端里跑出来的输出</p>',
+        '  <div class="btn-row">',
+        '    <button class="chip" :class="{ on: isCreate }" @click="showCreate">vue create signup-app</button>',
+        '    <button class="chip" :class="{ on: !isCreate }" @click="showServe">npm run serve</button>',
+        '  </div>',
+        '  <div class="term">',
+        '    <div class="bar"><i></i><i></i><i></i></div>',
+        '    <div v-for="(ln, i) in currentLines()" :key="i" :class="ln.cls">{{ ln.text }}</div>',
+        '  </div>',
+        '</div>',
+        '<script src="vue.global.js"><\/script>',
+        '<script>',
+        'const { createApp, ref } = Vue;',
+        'createApp({',
+        '  setup() {',
+        '    const isCreate = ref(false);',
+        '    const createLines = [',
+        "      { text: '$ vue create signup-app', cls: 'cmd' },",
+        "      { text: 'Vue CLI v5.0.8', cls: 'dim' },",
+        "      { text: '? Please pick a preset: Manually select features', cls: '' },",
+        "      { text: '? Check the features needed for your project: Babel, Linter', cls: '' },",
+        "      { text: '? Choose a version of Vue.js that you want to start: 3.x', cls: '' },",
+        "      { text: 'Scaffolding project in D:\\\\vue\\\\signup-app...', cls: 'dim' },",
+        "      { text: 'DONE  Project is successfully created.', cls: 'ok' },",
+        "      { text: '  cd signup-app', cls: '' },",
+        "      { text: '  npm run serve', cls: '' }",
+        '    ];',
+        '    const serveLines = [',
+        "      { text: '$ cd signup-app', cls: 'cmd' },",
+        "      { text: '$ npm run serve', cls: 'cmd' },",
+        "      { text: ' INFO  Starting development server...', cls: 'dim' },",
+        "      { text: ' DONE  Compiled successfully in 1832ms', cls: 'ok' },",
+        "      { text: '', cls: '' },",
+        "      { text: '  App running at:', cls: '' },",
+        "      { text: '  - Local:   http://localhost:8080/', cls: 'ok' },",
+        "      { text: '  - Network: http://192.168.1.10:8080/', cls: 'dim' },",
+        "      { text: '', cls: '' },",
+        "      { text: '  Note that the development build is not optimized.', cls: 'dim' }",
+        '    ];',
+        '    function currentLines() {',
+        '      if (isCreate.value) {',
+        '        return createLines;',
+        '      }',
+        '      return serveLines;',
+        '    }',
+        '    function showCreate() {',
+        '      isCreate.value = true;',
+        '    }',
+        '    function showServe() {',
+        '      isCreate.value = false;',
+        '    }',
+        '    return { isCreate: isCreate, currentLines: currentLines, showCreate: showCreate, showServe: showServe };',
+        '  }',
+        '}).mount("#app");',
+        '<\/script>',
+        '</body></html>'
+    ].join('\n');
+}
+
+function buildP52Demo2() {
+    return [
+        '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">',
+        '<title>活动报名 · 单文件组件</title>',
+        '<style>' + studyBizStyle() + '</style></head><body>',
+        '<div id="app">',
+        '  <h1>拾光校园 · 活动报名</h1>',
+        '  <p class="sub">App.vue 单文件组件渲染出来的报名卡片</p>',
+        '  <div class="card">',
+        '    <h3>社团开放日</h3>',
+        '    <p class="tip" style="text-align:left;margin-bottom:6px">2026-03-12 · 学生活动中心</p>',
+        '    <input v-model="name" placeholder="请输入姓名" />',
+        '    <button @click="signup">立即报名</button>',
+        '    <p class="msg" :class="{ err: isErr }" v-if="message">{{ message }}</p>',
+        '  </div>',
+        '</div>',
+        '<script src="vue.global.js"><\/script>',
+        '<script>',
+        'const { createApp, ref } = Vue;',
+        'createApp({',
+        '  setup() {',
+        "    const name = ref('');",
+        "    const message = ref('');",
+        '    const isErr = ref(false);',
+        '    function signup() {',
+        "      if (name.value === '') {",
+        '        isErr.value = true;',
+        "        message.value = '请先填写姓名';",
+        '        return;',
+        '      }',
+        '      isErr.value = false;',
+        "      message.value = '报名成功：' + name.value + '，请凭姓名到签到处签到';",
+        '    }',
+        '    return { name: name, message: message, isErr: isErr, signup: signup };',
+        '  }',
+        '}).mount("#app");',
+        '<\/script>',
+        '</body></html>'
+    ].join('\n');
+}
+
+window.STUDY_SECTIONS['p5-2'] = {
+    skills: [
+        {
+            id: 'p52-cli',
+            name: 'Vue CLI 工程创建与脚本 · signup-app',
+            desc: 'vue create 生成工程，npm run serve / build 由 vue-cli-service 干活',
+            level: '重点',
+            script: {
+                fileTitle: 'signup-app',
+                highlights: ['vue create', 'Vue CLI', '@vue/cli', 'package.json', 'scripts', 'vue-cli-service', 'npm run serve', 'npm run build', 'src/main.js', 'src/App.vue'],
+                welcome: '上一节用 Node 起了数据接口。前端页面这一半，以前是一个个 HTML 文件；工程化以后，一个命令就能拉起一整套 Vue 工程。这一节用 Vue CLI 创建「拾光校园」活动报名工程：先创建，再看目录和脚本，最后 npm run serve 启动预览。',
+                skeleton: {
+                    htmlTop: [
+                        '<div id="app">',
+                        '  <h1>🖥️ Vue CLI · 创建并启动工程</h1>',
+                        '  <div class="term">',
+                        '    <div class="bar"><i></i><i></i><i></i></div>'
+                    ],
+                    htmlBottom: '  </div>\n</div>',
+                    jsTop: [
+                        '// 在终端里操作，目录：signup-app/',
+                        '// 工程由 Vue CLI 生成，下面的命令和脚本都在这套工程里用'
+                    ],
+                    jsBottom: ''
+                },
+                runAfterStep: 2,
+                buildDemo: function () { return buildP52Demo1(); },
+                steps: [
+                    {
+                        title: 'vue create signup-app：把工程脚手架拉起来',
+                        intro: 'Vue CLI 是官方的脚手架工具：一条命令就把整套工程目录、依赖、配置生成好。',
+                        lines: [
+                            { region: 'js', code: '$ npm install -g @vue/cli', ann: '-g 是全局安装，装一次，终端里就有 vue 命令', say: '先全局装 Vue CLI：npm install -g @vue/cli，-g 表示装到全局，装一次以后终端里就能用 vue 命令。' },
+                            { region: 'js', code: '$ vue create signup-app', say: '然后创建项目：vue create 加项目名。终端会连着问你几个问题：选 preset（选手动 Manually select features）、勾特性（Babel、Linter）、选 Vue 版本（3.x）。' },
+                            { region: 'js', code: `  DONE  Project is successfully created.`, cls: 'ok', say: '看到这行 DONE，signup-app 这套工程就已经生成到硬盘上了。' }
+                        ],
+                        recap: ['@vue/cli 是脚手架工具，-g 全局装一次', 'vue create 项目名 生成整套工程', '生成完按提示 cd 进目录再启动'],
+                        outro: '工程目录已经躺在硬盘上了。里面长什么样、启动脚本写在哪儿？下一步看目录结构和 package.json。'
+                    },
+                    {
+                        title: '工程目录与 package.json 的 scripts',
+                        intro: '生成的工程里，真正要我们写代码的是 src 目录；启动方式写在 package.json 的 scripts 里。',
+                        lines: [
+                            { region: 'js', code: 'signup-app/', say: '看生成的工程结构。' },
+                            { region: 'js', code: '├─ package.json        npm 依赖与脚本', cls: 'i1', say: 'package.json：依赖和脚本都在这里。' },
+                            { region: 'js', code: '├─ public/index.html    页面模板', cls: 'i1', say: 'public/index.html：页面外壳，里面有个 id="app" 的容器。' },
+                            { region: 'js', code: '├─ src/main.js          入口文件', cls: 'i1', ann: 'src/main.js：整个应用的入口', say: 'src/main.js：入口，负责创建应用、挂载根组件。' },
+                            { region: 'js', code: '└─ src/App.vue          根组件', cls: 'i1', say: 'src/App.vue：根组件，页面长什么样主要写它——下一步会看到它是 .vue 单文件组件。' },
+                            { region: 'js', code: '  "scripts": {', cls: 'i1', say: '打开 package.json，看 scripts 这一块。' },
+                            { region: 'js', code: `    "serve": "vue-cli-service serve",`, cls: 'i2', ann: 'vue-cli-service 是 Vue CLI 工程的构建服务，serve 负责开发预览', say: 'serve 这一行的命令是 vue-cli-service serve，由 Vue CLI 提供，用来启动本地开发服务器。' },
+                            { region: 'js', code: `    "build": "vue-cli-service build"`, cls: 'i2', say: 'build 负责打包上线。两个命令的执行者都是 vue-cli-service。' },
+                            { region: 'js', code: '  }', cls: 'i1', say: '' }
+                        ],
+                        recap: ['src/main.js 是入口，src/App.vue 是根组件', '"serve": "vue-cli-service serve" 负责本地开发预览', '"build": "vue-cli-service build" 负责打包上线'],
+                        outro: '记住这两个脚本名字：serve 和 build。写页面之前，先确认它能跑起来——下一步 npm run serve。'
+                    },
+                    {
+                        title: 'npm run serve：本地启动预览',
+                        intro: '在工程目录里敲启动命令，看到本地地址就说明起来了。',
+                        lines: [
+                            { region: 'js', code: '$ npm run serve', ann: 'npm run 后面跟 scripts 里的名字', say: '在 signup-app 目录里敲 npm run serve。npm 会去 package.json 的 scripts 里找 serve，执行对应的 vue-cli-service serve。' },
+                            { region: 'js', code: ' DONE  Compiled successfully in 1832ms', cls: 'ok', say: 'DONE 表示编译成功：Vue 帮你把 .vue 文件编译成了浏览器能跑的代码。' },
+                            { region: 'js', code: '  - Local:   http://localhost:8080/', cls: 'ok', ann: '本地地址 http://localhost:8080/，浏览器打开就能看页面', say: '看到 Local 地址就说明开发服务器起来了，浏览器打开 http://localhost:8080/ 就能看到页面。改代码保存，页面还会自动刷新。' }
+                        ],
+                        recap: ['npm run serve 启动开发服务器', '默认地址 http://localhost:8080/', '改代码保存，页面自动刷新'],
+                        outro: '点「运行看看」：切到 vue create signup-app 看创建输出，再切到 npm run serve 看启动成功提示。下一步进 src，看看单文件组件怎么写。'
+                    }
+                ]
+            }
+        },
+        {
+            id: 'p52-sfc',
+            name: '单文件组件与入口 · App.vue 报名卡片',
+            desc: 'main.js 用 createApp 挂载 App.vue，一个 .vue 文件装下 template / script / style',
+            level: '重点',
+            script: {
+                fileTitle: 'App.vue',
+                highlights: ['main.js', 'import', 'createApp', 'App.vue', '单文件组件', '<template>', '<script>', '<style>', 'scoped', 'export default', 'setup'],
+                welcome: '工程起来了，页面到底写在哪？在 src/App.vue 里。它是单文件组件：一个文件里同时装下 template 结构、script 逻辑、style 样式，不用再像以前那样把模板塞进反引号。先从入口 main.js 看它怎么被挂上去，再写这张报名卡片。',
+                skeleton: {
+                    htmlTop: [
+                        '<div id="app">',
+                        '  <h1>拾光校园 · 活动报名</h1>',
+                        '  <p class="sub">App.vue 单文件组件渲染出来的报名卡片</p>',
+                        '  <div class="card">'
+                    ],
+                    htmlBottom: '  </div>\n</div>',
+                    jsTop: [
+                        '// src/main.js —— 入口文件',
+                        '// src/App.vue —— 根组件，一个文件分三段写'
+                    ],
+                    jsBottom: ''
+                },
+                runAfterStep: 2,
+                buildDemo: function () { return buildP52Demo2(); },
+                steps: [
+                    {
+                        title: 'src/main.js：应用的入口',
+                        intro: 'main.js 只干两件事：把根组件引进来，用 createApp 挂到页面上的 #app。',
+                        lines: [
+                            { region: 'js', code: `import { createApp } from 'vue';`, ann: 'import 是 ES 模块的导入写法，从 vue 里拿出 createApp', say: '从 vue 里引入 createApp。工程化项目里靠 import 引包，不再用 script 标签引 CDN 了。' },
+                            { region: 'js', code: `import App from './App.vue';`, ann: '.vue 后缀不能省：Vite/Vue CLI 遇到它会用插件编译', say: '把根组件 App.vue 引进来。.vue 文件能直接 import，是构建工具在背后帮忙编译。' },
+                            { region: 'js', code: `createApp(App).mount('#app');`, say: '用 App 作为根组件创建应用，挂到 public/index.html 里的 #app 容器上。一行就把整个页面跑起来了。' }
+                        ],
+                        recap: ['main.js 是入口：引入根组件、创建应用、挂载', 'import 引入 vue 和 App.vue', "createApp(App).mount('#app') 启动应用"],
+                        outro: '入口通了。真正的页面在 App.vue 里，它是一个「单文件组件」：一个文件里装 template、script、style 三段。'
+                    },
+                    {
+                        title: 'App.vue 的 template 段：报名卡片结构',
+                        intro: 'template 段写页面结构，和以前写 HTML 模板一样，指令照旧。',
+                        lines: [
+                            { region: 'tags', lang: 'html', code: '<template>', ann: '单文件组件的第一段：template，写页面结构', say: 'App.vue 的第一段是 template，写页面结构。外面没有 <div id="app"> 了——挂载容器在 public/index.html 里。' },
+                            { region: 'tags', lang: 'html', code: '  <div class="signup-card">', cls: 'i1', say: '报名卡片的外壳。' },
+                            { region: 'tags', lang: 'html', code: '    <h3>社团开放日</h3>', cls: 'i2', say: '活动标题。' },
+                            { region: 'tags', lang: 'html', code: '    <input v-model="name" placeholder="请输入姓名" />', cls: 'i2', say: '输入框用 v-model 绑 name，用户填的姓名会自动写进数据。' },
+                            { region: 'tags', lang: 'html', code: '    <button @click="signup">立即报名</button>', cls: 'i2', say: '按钮绑点击事件 signup，点一下调用报名函数。' },
+                            { region: 'tags', lang: 'html', code: '    <p class="msg" v-if="message">{{ message }}</p>', cls: 'i2', say: '提示文字：message 有内容才显示，用插值把内容显示出来。' },
+                            { region: 'tags', lang: 'html', code: '  </div>', cls: 'i1', say: '' },
+                            { region: 'tags', lang: 'html', code: '</template>', say: '' }
+                        ],
+                        recap: ['<template> 段写页面结构', 'v-model、@click、v-if 这些指令和以前完全一样', '模板写在 template 标签里，不再是反引号字符串'],
+                        outro: '结构摆好了，里面用到的 name、message、signup 还没造。下一步进 script 段用 setup 造出来，最后补上 style 样式。'
+                    },
+                    {
+                        title: 'script 段与 style 段：setup 造数据 + 样式',
+                        intro: 'script 段把组件对象导出；style 段写样式，scoped 让样式只作用当前组件。',
+                        lines: [
+                            { region: 'js', code: '<script>', say: '第二段：script，写数据和方法。' },
+                            { region: 'js', code: 'export default {', cls: 'i1', ann: '单文件组件的 script 要 export default 交出组件对象', say: 'script 段要用 export default 把组件对象交出去，main.js 里 import App 才能拿到它。' },
+                            { region: 'js', code: '  setup() {', cls: 'i2', say: '还是熟悉的 setup + ref，一点没变。' },
+                            { region: 'js', code: `    const name = ref('');`, cls: 'i3', say: 'name 存用户填的姓名，初始空字符串。' },
+                            { region: 'js', code: `    const message = ref('');`, cls: 'i3', say: 'message 存提示文字，初始空——没报名就不显示。' },
+                            { region: 'js', code: '    function signup() {', cls: 'i3', say: '写报名函数 signup。' },
+                            { region: 'js', code: `      if (name.value === '') {`, cls: 'i4', say: '先检查姓名：空字符串就提示填写，并直接 return 不再往下走。' },
+                            { region: 'js', code: `        message.value = '请先填写姓名';`, cls: 'i5', say: '' },
+                            { region: 'js', code: '        return;', cls: 'i5', say: '' },
+                            { region: 'js', code: '      }', cls: 'i4', say: '' },
+                            { region: 'js', code: `      message.value = '报名成功：' + name.value;`, cls: 'i4', say: '填了姓名，就把报名成功的提示拼出来写进 message。' },
+                            { region: 'js', code: '    }', cls: 'i3', say: '' },
+                            { region: 'js', code: '    return { name, message, signup };', cls: 'i3', say: '三个名字都 return 出去，模板才用得到；对象简写照旧。' },
+                            { region: 'js', code: '  }', cls: 'i2', say: '' },
+                            { region: 'js', code: '};', cls: 'i1', say: '' },
+                            { region: 'js', code: '</script>', say: '' },
+                            { region: 'js', code: '<style scoped>', say: '第三段：style。加个 scoped 属性，表示这些样式只作用于当前组件，不会污染别的组件。' },
+                            { region: 'js', code: '.signup-card { padding: 20px; border-radius: 12px; background: #fff; }', cls: 'i1', say: '给报名卡片加点内边距和圆角。到这里一个 .vue 文件的三段就齐了。' },
+                            { region: 'js', code: '</style>', say: '' }
+                        ],
+                        recap: ['script 段用 export default 交出组件对象', '数据和方法还是 setup + ref + function 那一套', 'style 段写样式，scoped 只作用于当前组件'],
+                        outro: '点「运行看看」：填上姓名点「立即报名」，卡片上出现报名成功提示；不填直接点，提示「请先填写姓名」。template、script、style 三段同住一个 .vue 文件，这就是 Vue CLI 工程里写页面的标准姿势。'
+                    }
+                ]
+            }
+        }
+    ]
+};
+
+/* ---------- p5-3 · 用 Vite 迁移并构建活动报名工程 ---------- */
+
+function buildP53Demo1() {
+    return [
+        '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">',
+        '<title>Vite 启动 · 终端</title>',
+        '<style>' + studyBizStyle() + '</style></head><body>',
+        '<div id="app">',
+        '  <h1>⚡ Vite · 启动活动报名工程</h1>',
+        '  <p class="sub">模拟终端 npm run dev 的输出</p>',
+        '  <div class="term">',
+        '    <div class="bar"><i></i><i></i><i></i></div>',
+        '    <div><span class="cmd">$ npm run dev</span></div>',
+        '    <div class="dim">&gt; signup-app@0.1.0 dev</div>',
+        '    <div class="dim">&gt; vite</div>',
+        '    <div>&nbsp;</div>',
+        '    <div class="ok">  VITE v5.2.0  ready in 412 ms</div>',
+        '    <div>&nbsp;</div>',
+        '    <div>  ➜  <span class="ok">Local</span>:   <span class="cmd">http://localhost:5173/</span></div>',
+        '    <div class="dim">  ➜  Network: use --host to expose</div>',
+        '    <div class="dim">  ➜  press h + enter to show help</div>',
+        '  </div>',
+        '  <div class="panel">',
+        '    <h3>迁移前后对比</h3>',
+        '    <div class="row"><span class="k">Vue CLI</span><span class="v">npm run serve · 8080</span></div>',
+        '    <div class="row"><span class="k">Vite</span><span class="v">npm run dev · 5173 · 秒起</span></div>',
+        '  </div>',
+        '</div>',
+        '<script src="vue.global.js"><\/script>',
+        '<script>',
+        'const { createApp } = Vue;',
+        'createApp({',
+        '  setup() {',
+        '    return {};',
+        '  }',
+        '}).mount("#app");',
+        '<\/script>',
+        '</body></html>'
+    ].join('\n');
+}
+
+function buildP53Demo2() {
+    return [
+        '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">',
+        '<title>Vite 构建与环境变量</title>',
+        '<style>' + studyBizStyle() + '</style></head><body>',
+        '<div id="app">',
+        '  <h1>📦 npm run build · 构建产物</h1>',
+        '  <p class="sub">模拟终端构建输出，下面看页面标题怎么读环境变量</p>',
+        '  <div class="term">',
+        '    <div class="bar"><i></i><i></i><i></i></div>',
+        '    <div><span class="cmd">$ npm run build</span></div>',
+        '    <div class="dim">&gt; signup-app@0.1.0 build</div>',
+        '    <div class="dim">&gt; vite build</div>',
+        '    <div>vite v5.2.0 building for production...</div>',
+        '    <div class="ok">✓ 24 modules transformed.</div>',
+        '    <div>dist/index.html                 0.46 kB │ gzip: 0.30 kB</div>',
+        '    <div>dist/assets/index-8f2a1c.css    2.15 kB │ gzip: 0.98 kB</div>',
+        '    <div>dist/assets/index-b7c9e2.js    68.42 kB │ gzip: 26.71 kB</div>',
+        '    <div class="ok">✓ built in 1.28s</div>',
+        '  </div>',
+        '  <div class="card">',
+        '    <h3 class="page-title">{{ envTitle }} · 活动报名</h3>',
+        '    <div class="row"><span class="k">.env 里的 VITE_APP_TITLE</span><span class="v">{{ envTitle }}</span></div>',
+        '    <div class="row"><span class="k">页面标题</span><span class="v">{{ pageTitle }}</span></div>',
+        '  </div>',
+        '  <div class="btn-row">',
+        '    <button @click="changeEnv">把 .env 改成 拾光校园2026 再构建</button>',
+        '  </div>',
+        '</div>',
+        '<script src="vue.global.js"><\/script>',
+        '<script>',
+        'const { createApp, ref } = Vue;',
+        'createApp({',
+        '  setup() {',
+        "    const envTitle = ref('拾光校园');",
+        "    const pageTitle = ref('拾光校园 · 活动报名');",
+        '    function changeEnv() {',
+        "      envTitle.value = '拾光校园2026';",
+        "      pageTitle.value = envTitle.value + ' · 活动报名';",
+        '    }',
+        '    return { envTitle: envTitle, pageTitle: pageTitle, changeEnv: changeEnv };',
+        '  }',
+        '}).mount("#app");',
+        '<\/script>',
+        '</body></html>'
+    ].join('\n');
+}
+
+window.STUDY_SECTIONS['p5-3'] = {
+    skills: [
+        {
+            id: 'p53-vite-config',
+            name: 'Vite 配置与脚本 · vite.config.js',
+            desc: '装入 @vitejs/plugin-vue，配置 plugins，scripts 换成 dev / build / preview',
+            level: '重点',
+            script: {
+                fileTitle: 'vite.config.js',
+                highlights: ['Vite', 'vite.config.js', 'defineConfig', '@vitejs/plugin-vue', 'plugins', 'vue()', 'scripts', 'dev', 'build', 'preview', 'npm run dev', '5173'],
+                welcome: 'Vue CLI 能干活，但改一行代码常常要等一两秒。这一节把活动报名工程迁到 Vite：启动只要几百毫秒。迁移第一步是装插件、写 vite.config.js；第二步把 package.json 的脚本换成 Vite 的；最后 npm run dev 看它起来。',
+                skeleton: {
+                    htmlTop: [
+                        '<div id="app">',
+                        '  <h1>⚡ Vite · 启动活动报名工程</h1>',
+                        '  <div class="term">',
+                        '    <div class="bar"><i></i><i></i><i></i></div>'
+                    ],
+                    htmlBottom: '  </div>\n</div>',
+                    jsTop: [
+                        '// vite.config.js 与 package.json',
+                        '// Vite 是新一代前端构建工具：开发时秒起，上线前打包'
+                    ],
+                    jsBottom: ''
+                },
+                runAfterStep: 2,
+                buildDemo: function () { return buildP53Demo1(); },
+                steps: [
+                    {
+                        title: '装插件，写 vite.config.js',
+                        intro: 'Vite 默认只认识 JS，要让 .vue 文件能编译，得装上官方 Vue 插件并写进配置。',
+                        lines: [
+                            { region: 'js', code: '$ npm install vite @vitejs/plugin-vue -D', ann: '-D 表示装成开发依赖：只在开发和构建时用', say: '先装两个包：vite 本体和 @vitejs/plugin-vue 插件。后面加 -D 表示装成开发依赖，只在开发和构建时用。' },
+                            { region: 'js', code: `import { defineConfig } from 'vite';`, say: 'Vite 的配置文件是 ES 模块写法，用 import 引入。defineConfig 只是为了让写配置时有提示。' },
+                            { region: 'js', code: `import vue from '@vitejs/plugin-vue';`, say: '引入 Vue 插件。' },
+                            { region: 'js', code: 'export default defineConfig({', say: '把配置对象导出，Vite 启动时就会自动读 vite.config.js。' },
+                            { region: 'js', code: '  plugins: [vue()]', cls: 'i1', ann: 'plugins 里放插件；vue() 是调用插件，让 Vite 能编译 .vue 文件', say: 'plugins 是插件列表。注意写的是 vue()，带括号——调用插件，把插件实例放进列表。有了它，Vite 才能把 .vue 单文件组件编译成浏览器认识的代码。' },
+                            { region: 'js', code: '});', say: '' }
+                        ],
+                        recap: ['装 vite 和 @vitejs/plugin-vue 两个包', 'vite.config.js 用 export default defineConfig({...}) 导出配置', 'plugins: [vue()] 让 Vite 支持 .vue 文件'],
+                        outro: '配置好了。接着把 package.json 里的命令从 vue-cli-service 换成 vite。'
+                    },
+                    {
+                        title: 'package.json：把 scripts 换成 Vite 的',
+                        intro: 'Vite 工程有三条常用脚本：dev 开发启动、build 打包、preview 本地预览打包结果。',
+                        lines: [
+                            { region: 'js', code: '  "scripts": {', say: '打开 package.json，改 scripts 这一块。' },
+                            { region: 'js', code: `    "dev": "vite",`, cls: 'i1', ann: 'npm run dev 启动开发服务器，对应 Vue CLI 的 serve', say: 'dev：执行 vite，启动开发服务器，对应以前 Vue CLI 的 serve。' },
+                            { region: 'js', code: `    "build": "vite build",`, cls: 'i1', say: 'build：执行 vite build，打包上线，产物放进 dist 目录。' },
+                            { region: 'js', code: `    "preview": "vite preview"`, cls: 'i1', say: 'preview：把 dist 里的产物在本地跑起来检查一下，上线前用。' },
+                            { region: 'js', code: '  }', cls: 'i1', say: '' }
+                        ],
+                        recap: ['npm run dev 启动开发服务器', 'npm run build 打包到 dist', 'npm run preview 本地预览打包结果'],
+                        outro: '脚本换完，vue-cli-service 就可以退场了。最后跑一次 npm run dev 看效果。'
+                    },
+                    {
+                        title: 'npm run dev：看 Vite 的启动输出',
+                        intro: '在工程目录敲启动命令，几百毫秒就起来了。',
+                        lines: [
+                            { region: 'js', code: '$ npm run dev', say: '在工程目录敲 npm run dev。' },
+                            { region: 'js', code: '  VITE v5.2.0  ready in 412 ms', cls: 'ok', ann: '看到 VITE 和 ready in 几百毫秒，就是启动成功了', say: '看到 VITE 和 ready in 412 ms，说明启动成功——只花了不到半秒，这就是 Vite 快的地方。' },
+                            { region: 'js', code: '  ➜  Local:   http://localhost:5173/', cls: 'ok', ann: 'Vite 默认端口是 5173', say: '本地地址是 http://localhost:5173/，和 Vue CLI 的 8080 不一样，端口也会在终端里明明白白打出来。' }
+                        ],
+                        recap: ['npm run dev 启动开发服务器', '终端里出现 VITE 标识表示启动成功', '默认地址 http://localhost:5173/'],
+                        outro: '点「运行看看」：终端里 npm run dev 的输出一眼就能认——VITE 标识、5173 端口。下一节用环境变量把标题「拾光校园」做成可配置的，再打包构建。'
+                    }
+                ]
+            }
+        },
+        {
+            id: 'p53-env-build',
+            name: '环境变量与构建 · .env 与 dist',
+            desc: 'VITE_ 开头的变量写进 .env，页面用 import.meta.env 读取，npm run build 出 dist',
+            level: '重点',
+            script: {
+                fileTitle: 'App.vue',
+                highlights: ['.env', 'VITE_', 'VITE_APP_TITLE', '环境变量', 'import.meta.env', 'npm run build', 'dist', '打包'],
+                welcome: '页面标题「拾光校园」以后可能换，硬编码在组件里每次都要改代码。这一节把它放进 .env 文件，用 Vite 的环境变量机制读进页面；最后 npm run build 打包，看 dist 里生成了什么。',
+                skeleton: {
+                    htmlTop: [
+                        '<div id="app">',
+                        '  <h1>📦 npm run build · 构建产物</h1>',
+                        '  <div class="term">',
+                        '    <div class="bar"><i></i><i></i><i></i></div>'
+                    ],
+                    htmlBottom: '  </div>\n</div>',
+                    jsTop: [
+                        '// 工程根目录：.env 存环境变量',
+                        '// 组件里：用 import.meta.env 读取'
+                    ],
+                    jsBottom: ''
+                },
+                runAfterStep: 2,
+                buildDemo: function () { return buildP53Demo2(); },
+                steps: [
+                    {
+                        title: '.env：以 VITE_ 开头的变量才给页面用',
+                        intro: '环境变量放在工程根目录的 .env 文件里，一行一个「名字=值」。',
+                        lines: [
+                            { region: 'js', code: 'VITE_APP_TITLE=拾光校园', ann: '变量名必须以 VITE_ 开头，Vite 才会把它暴露给页面代码', say: '在工程根目录建一个 .env 文件，写一行 VITE_APP_TITLE=拾光校园。注意：变量名必须以 VITE_ 开头，Vite 才会把它交给页面代码用，不然读不到，这是防止误把数据库密码之类的敏感信息暴露到浏览器。' }
+                        ],
+                        recap: ['.env 放在工程根目录', '变量名必须以 VITE_ 开头', '格式：名字=值，一行一个'],
+                        outro: '环境变量写好了。页面里怎么读它？下一步用 import.meta.env。'
+                    },
+                    {
+                        title: '页面里读 import.meta.env.VITE_APP_TITLE',
+                        intro: 'import.meta.env 里装着所有 VITE_ 开头的环境变量，直接点名字就能取。',
+                        lines: [
+                            { region: 'tags', lang: 'html', code: '    <h1>{{ title }} · 活动报名</h1>', cls: 'i2', say: '模板里用插值把 title 显示到标题上。' },
+                            { region: 'js', code: '    const title = import.meta.env.VITE_APP_TITLE;', cls: 'i2', ann: 'import.meta.env 是 Vite 提供的环境变量对象', say: '在 setup 里用 import.meta.env 读取环境变量，VITE_APP_TITLE 就对应 .env 里那一行。以后要改标题，只改 .env，组件代码一个字不用动。' },
+                            { region: 'js', code: '    return { title };', cls: 'i2', say: 'return 出去，模板里的 {{ title }} 才有值。' }
+                        ],
+                        recap: ['模板里用插值显示 title', 'import.meta.env.VITE_APP_TITLE 读取环境变量', '改 .env 里的值，页面标题跟着变'],
+                        outro: '标题能配置了。最后一步：npm run build 打包，看看 dist 里生成了什么。'
+                    },
+                    {
+                        title: 'npm run build：产物进 dist',
+                        intro: '构建命令把 .vue、JS、CSS 压缩合并成静态文件，放进 dist 目录。',
+                        lines: [
+                            { region: 'js', code: '$ npm run build', say: '敲 npm run build。' },
+                            { region: 'js', code: '✓ 24 modules transformed.', cls: 'ok', say: 'Vite 把 24 个模块转换并打包到了一起。' },
+                            { region: 'js', code: 'dist/index.html                 0.46 kB │ gzip: 0.30 kB', cls: 'ok', ann: 'dist 目录：index.html + 压缩后的 js、css', say: '看输出：dist 里生成了 index.html，以及 assets 下压缩好的 js 和 css，后面还标着 gzip 之后的大小。' },
+                            { region: 'js', code: 'dist/assets/index-b7c9e2.js    68.42 kB │ gzip: 26.71 kB', cls: 'ok', say: '把 dist 整个目录丢到静态服务器上，用户就能访问——不用再装 Node，也不用管 .vue 文件。' }
+                        ],
+                        recap: ['npm run build 打包生成 dist', 'dist 里是压缩好的 html / js / css', '产物可以直接部署到静态服务器'],
+                        outro: '点「运行看看」：终端是 npm run build 的产物清单，下面卡片的标题就是 .env 里配的「拾光校园」；点按钮把 .env 改成「拾光校园2026」再构建，标题跟着变。Vite 迁移、环境变量、构建三件事全部走完。'
+                    }
+                ]
+            }
+        }
+    ]
+};
+
+/* ============================================================
+ * 项目六 · Vue Router 路由「智慧食堂」扫码点餐导航
+ * 演示页加载根目录 vue-router.global.js（全局变量 VueRouter）。
+ * 说明：演示页跑在沙箱 iframe 里，地址栏被浏览器限制，所以运行区用
+ * createMemoryHistory() 跑同一套路由表；教学代码里写真实的 createWebHashHistory()。
+ * ============================================================ */
+
+/* ---------- p6-1 · 用路由跳转实现首页到菜单 ---------- */
+
+function buildP61Demo1() {
+    return [
+        '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">',
+        '<title>路由挂载 · 智慧食堂</title>',
+        '<style>' + studyBizStyle() + '</style></head><body>',
+        '<div id="app">',
+        '  <h1>🍱 智慧食堂 · 扫码点餐</h1>',
+        '  <p class="sub">路由已挂载 · 还没有放 router-view</p>',
+        '  <div class="card">',
+        '    <h3>路由表 routes</h3>',
+        '    <div class="row" v-for="r in routes" :key="r.path">',
+        '      <span class="k">{{ r.path }}</span>',
+        '      <span class="v">{{ r.name }} → {{ r.comp }}</span>',
+        '    </div>',
+        '  </div>',
+        '  <div class="card">',
+        '    <h3>当前路由（useRoute 读到的）</h3>',
+        '    <div class="row"><span class="k">route.path</span><span class="v">{{ route.path }}</span></div>',
+        '    <div class="row"><span class="k">route.name</span><span class="v">{{ route.name }}</span></div>',
+        '  </div>',
+        '  <p class="tip">app.use(router) 之后路由已经能工作，但还没有 router-view 当出口，页面内容暂时显示不出来</p>',
+        '</div>',
+        '<script src="vue.global.js"><\/script>',
+        '<script src="vue-router.global.js"><\/script>',
+        '<script>',
+        'const { createApp, ref } = Vue;',
+        'const { createRouter, createMemoryHistory, useRoute } = VueRouter;',
+        "const Home = { template: '<div class=\"card\"><h3>首页</h3><p class=\"tip\">欢迎光临智慧食堂</p></div>' };",
+        "const Menu = { template: '<div class=\"card\"><h3>今日菜单</h3><p class=\"tip\">番茄牛腩饭 · 香菇滑鸡饭</p></div>' };",
+        '// 演示页受沙箱限制，用 createMemoryHistory 跑；真实项目写 createWebHashHistory()',
+        'const router = createRouter({',
+        '  history: createMemoryHistory(),',
+        '  routes: [',
+        "    { path: '/', name: 'home', component: Home },",
+        "    { path: '/menu', name: 'menu', component: Menu }",
+        '  ]',
+        '});',
+        'createApp({',
+        '  setup() {',
+        '    const route = useRoute();',
+        '    const routes = ref([',
+        "      { path: '/', name: 'home', comp: 'Home' },",
+        "      { path: '/menu', name: 'menu', comp: 'Menu' }",
+        '    ]);',
+        '    return { route: route, routes: routes };',
+        '  }',
+        '}).use(router).mount("#app");',
+        '<\/script>',
+        '</body></html>'
+    ].join('\n');
+}
+
+function buildP61Demo2() {
+    return [
+        '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">',
+        '<title>路由跳转 · 智慧食堂</title>',
+        '<style>' + studyBizStyle() + '</style></head><body>',
+        '<div id="app">',
+        '  <h1>🍱 智慧食堂 · 扫码点餐</h1>',
+        '  <p class="addr">当前地址：#{{ route.fullPath }}</p>',
+        '  <router-view></router-view>',
+        '</div>',
+        '<script src="vue.global.js"><\/script>',
+        '<script src="vue-router.global.js"><\/script>',
+        '<script>',
+        'const { createApp } = Vue;',
+        'const { createRouter, createMemoryHistory, useRoute } = VueRouter;',
+        'const Home = {',
+        "  template: '<div class=\"card\"><h3>首页</h3><p class=\"tip\" style=\"text-align:left\">欢迎光临智慧食堂，扫码后可点餐</p><div class=\"btn-row\" style=\"margin-top:10px;justify-content:flex-start\"><router-link to=\"/menu\">去点餐</router-link></div></div>'",
+        '};',
+        'const Menu = {',
+        "  template: '<div class=\"card\"><h3>今日菜单</h3><div class=\"dish\"><span>番茄牛腩饭</span><span class=\"price\">￥18</span></div><div class=\"dish\"><span>香菇滑鸡饭</span><span class=\"price\">￥16</span></div><div class=\"dish\"><span>紫菜蛋花汤</span><span class=\"price\">￥5</span></div><div class=\"btn-row\" style=\"margin-top:10px;justify-content:flex-start\"><router-link to=\"/\">返回首页</router-link></div></div>'",
+        '};',
+        'const router = createRouter({',
+        '  history: createMemoryHistory(),',
+        '  routes: [',
+        "    { path: '/', name: 'home', component: Home },",
+        "    { path: '/menu', name: 'menu', component: Menu }",
+        '  ]',
+        '});',
+        'createApp({',
+        '  setup() {',
+        '    const route = useRoute();',
+        '    return { route: route };',
+        '  }',
+        '}).use(router).mount("#app");',
+        '<\/script>',
+        '</body></html>'
+    ].join('\n');
+}
+
+window.STUDY_SECTIONS['p6-1'] = {
+    skills: [
+        {
+            id: 'p61-router-setup',
+            name: '创建路由并挂载 · 首页与菜单的路由表',
+            desc: 'createRouter + createWebHashHistory + routes，app.use(router) 装上路由',
+            level: '重点',
+            script: {
+                fileTitle: 'index.html',
+                highlights: ['createRouter', 'createWebHashHistory', 'routes', 'path', 'component', 'app.use', '挂载', '路由表', 'useRoute'],
+                welcome: '「智慧食堂」小程序有两个页面：首页和菜单。以前切换页面要跳新地址、整页刷新；有了 Vue Router，页面还是同一个，只是「当前地址」变了，显示的内容跟着换。这一节先把路由器造出来、路由表配好、装到应用上。',
+                skeleton: {
+                    htmlTop: [
+                        '<div id="app">',
+                        '  <h1>🍱 智慧食堂 · 扫码点餐</h1>',
+                        '  <p class="addr">当前路由：{{ route.fullPath }}</p>'
+                    ],
+                    htmlBottom: '</div>',
+                    jsTop: [
+                        '<script src="vue.global.js"></script>',
+                        '<script src="vue-router.global.js"></script>',
+                        '<script>',
+                        'const { createApp, ref } = Vue;',
+                        'const { createRouter, createWebHashHistory, useRoute } = VueRouter;'
+                    ],
+                    jsBottom: '</script>'
+                },
+                runAfterStep: 1,
+                buildDemo: function () { return buildP61Demo1(); },
+                steps: [
+                    {
+                        title: 'createRouter：把路由表配出来',
+                        intro: '路由表就是「地址 → 组件」的对照表：访问 / 显示首页组件，访问 /menu 显示菜单组件。',
+                        lines: [
+                            { region: 'js', code: 'const router = createRouter({', ann: 'createRouter 创建路由器，参数里配 history 和 routes', say: '用 createRouter 创建路由器。它要两样东西：history 决定地址长什么样，routes 就是路由表。' },
+                            { region: 'js', code: '  history: createWebHashHistory(),', cls: 'i1', ann: 'hash 模式：地址带 #，比如 #/menu，刷新不会 404', say: 'history 写 createWebHashHistory()，地址会变成 http://localhost:8080/#/menu 这种带 # 的样子，刷新页面不会 404。也有 createWebHistory，地址更干净，但需要服务器端配合，新手先用 hash 模式。运行区受沙箱限制，用的是 createMemoryHistory，路由表一模一样。' },
+                            { region: 'js', code: '  routes: [', cls: 'i1', say: 'routes 是路由表，一个对象就是一条路线。' },
+                            { region: 'js', code: `    { path: '/', name: 'home', component: Home },`, cls: 'i2', say: '第一条：路径 / 对应 Home 组件，再起个名字 home 方便以后按名字跳。' },
+                            { region: 'js', code: `    { path: '/menu', name: 'menu', component: Menu }`, cls: 'i2', say: '第二条：路径 /menu 对应 Menu 组件。注意 path 和 component 是一一对应的。' },
+                            { region: 'js', code: '  ]', cls: 'i1', say: '' },
+                            { region: 'js', code: '});', say: '路由器造好了。' }
+                        ],
+                        recap: ['createRouter({ history, routes }) 创建路由器', 'routes 里每条写 path、name、component', 'createWebHashHistory() 让地址带 #，刷新不 404'],
+                        outro: '路由器有了，路由表也填好了，但它还没装到应用上。下一步 app.use(router)。'
+                    },
+                    {
+                        title: 'app.use(router)：把路由装到应用上',
+                        intro: '装好之后，应用里的组件才能用 useRoute 读当前路由，后面写的 router-link、router-view 也才能用。',
+                        lines: [
+                            { region: 'js', code: 'app.use(router);', ann: 'use 把路由插件装上：整个应用都能用路由功能了', say: 'app.use(router) 把路由器装到应用上。装完之后，组件里才能用 useRoute() 读当前路由，模板里的 router-link、router-view 才认识。' },
+                            { region: 'js', code: 'app.mount("#app");', say: '再 mount 挂载。顺序别乱：先 use 装路由，再 mount。' },
+                            { region: 'js', code: '    const route = useRoute();', cls: 'i2', ann: 'useRoute() 读取当前路由：route.path 是路径，route.name 是名字', say: '在组件的 setup 里，用 useRoute() 拿到当前路由。route.path 是当前路径，route.name 是当前路由名字。' }
+                        ],
+                        recap: ['先 app.use(router)，再 app.mount', '组件里 useRoute() 读当前路由', 'route.path / route.name 能看出当前在哪一页'],
+                        outro: '点「运行看看」：路由表两条都列出来了，当前路由是 /、名字 home——说明路由已经在工作。但页面内容还是空的，因为没有 router-view 给它当出口。下一步写 router-link 和 router-view。'
+                    }
+                ]
+            }
+        },
+        {
+            id: 'p61-router-link-view',
+            name: 'RouterLink 与 RouterView · 点「去点餐」进菜单',
+            desc: '首页放 <router-link to="/menu">，App 里放 <router-view>，点击切换视图',
+            level: '重点',
+            script: {
+                fileTitle: 'index.html',
+                highlights: ['<router-link>', 'router-link', '<router-view>', 'router-view', 'to="/menu"', 'to', '出口', '切换'],
+                welcome: '路由表配好、路由也挂上了，还差两样东西：一个「入口」让学生从首页走到菜单，一个「出口」告诉路由把当前组件渲染在哪儿。入口是 router-link，出口是 router-view，两步接上就能点了。',
+                skeleton: {
+                    htmlTop: [
+                        '<div id="app">',
+                        '  <h1>🍱 智慧食堂 · 扫码点餐</h1>',
+                        '  <p class="addr">当前地址：#{{ route.fullPath }}</p>'
+                    ],
+                    htmlBottom: '</div>',
+                    jsTop: [
+                        '<script src="vue.global.js"></script>',
+                        '<script src="vue-router.global.js"></script>',
+                        '<script>',
+                        'const { createApp } = Vue;',
+                        'const { createRouter, createWebHashHistory, useRoute } = VueRouter;'
+                    ],
+                    jsBottom: '</script>'
+                },
+                buildDemo: function () { return buildP61Demo2(); },
+                steps: [
+                    {
+                        title: '路由表照旧：两条路线 + 挂载',
+                        intro: '这一节换一个重点：路由表仍是首页和菜单两条，先摆好。',
+                        lines: [
+                            { region: 'js', code: 'const router = createRouter({', say: '创建路由器。' },
+                            { region: 'js', code: '  history: createWebHashHistory(),', cls: 'i1', say: 'hash 模式（演示页用 memory 模式跑同样的表）。' },
+                            { region: 'js', code: '  routes: [', cls: 'i1', say: '' },
+                            { region: 'js', code: `    { path: '/', name: 'home', component: Home },`, cls: 'i2', say: '首页。' },
+                            { region: 'js', code: `    { path: '/menu', name: 'menu', component: Menu }`, cls: 'i2', say: '菜单页。' },
+                            { region: 'js', code: '  ]', cls: 'i1', say: '' },
+                            { region: 'js', code: '});', say: '' },
+                            { region: 'js', code: 'app.use(router);', say: '装到应用上，后面两步都是在用路由给的件。' }
+                        ],
+                        recap: ['路由表仍是首页和菜单两条', 'app.use(router) 之后才能用 router-link / router-view'],
+                        outro: '路由表就绪。现在写入口：首页里的 router-link。'
+                    },
+                    {
+                        title: '首页放 router-link：点一下就跳到菜单',
+                        intro: 'router-link 就是路由世界里的超链接：to 写要去哪，点了只换路由，不刷新页面。',
+                        lines: [
+                            { region: 'js', code: 'const Home = {', say: '写首页组件。' },
+                            { region: 'js', code: '  template: `', cls: 'i1', say: '组件模板照旧。' },
+                            { region: 'js', lang: 'html', code: '    <div class="card">', cls: 'i2', say: '' },
+                            { region: 'js', lang: 'html', code: '      <h3>首页</h3>', cls: 'i3', say: '' },
+                            { region: 'js', lang: 'html', code: '      <router-link to="/menu">去点餐</router-link>', cls: 'i3', ann: 'router-link 的 to 写目标路径；点击只切换路由，不刷新页面', say: '这一行是入口：router-link 的 to 写目标路径 /menu，中间是文字「去点餐」。它最终会渲染成一个 <a> 标签，但点击时不会整页刷新，只是把当前路由切到 /menu。' },
+                            { region: 'js', lang: 'html', code: '    </div>', cls: 'i2', say: '' },
+                            { region: 'js', code: '  `', cls: 'i1', say: '' },
+                            { region: 'js', code: '};', say: '' }
+                        ],
+                        recap: ['router-link 的 to 指向目标路由', '点击只切换路由，不刷新整个页面', '它最终渲染成一个 <a> 标签'],
+                        outro: '首页有入口了。可点击之后，菜单组件要显示在页面哪个位置？下一步：给路由留一个出口 router-view。'
+                    },
+                    {
+                        title: 'App 里放 router-view：路由的出口 + Menu 组件',
+                        intro: 'router-view 是占位出口：当前路由匹配到哪个组件，就把那个组件渲染在这里。',
+                        lines: [
+                            { region: 'tags', lang: 'html', code: '  <router-view></router-view>', ann: 'router-view 是出口：当前路由匹配到哪个组件，就在这里渲染它', say: '在 #app 里、标题下面放一个 router-view。它是路由的出口：当前是 / 就渲染 Home，切到 /menu 就渲染 Menu，切换时只换这一块。' },
+                            { region: 'js', code: 'const Menu = {', say: '再补上菜单组件。' },
+                            { region: 'js', code: '  template: `', cls: 'i1', say: '' },
+                            { region: 'js', lang: 'html', code: '    <div class="card">', cls: 'i2', say: '' },
+                            { region: 'js', lang: 'html', code: '      <h3>今日菜单</h3>', cls: 'i3', say: '' },
+                            { region: 'js', lang: 'html', code: '      <router-link to="/">返回首页</router-link>', cls: 'i3', say: '菜单页也放一个 router-link，to 写 /，点了能回到首页。' },
+                            { region: 'js', lang: 'html', code: '    </div>', cls: 'i2', say: '' },
+                            { region: 'js', code: '  `', cls: 'i1', say: '' },
+                            { region: 'js', code: '};', say: '两个页面都写好了，router-view 出口也放好了。' }
+                        ],
+                        recap: ['router-view 是当前路由组件的渲染出口', 'Home 和 Menu 都放在 routes 里，显示哪个由路径决定', 'router-link 改路径，router-view 跟着换内容'],
+                        outro: '点「运行看看」：首页上有「去点餐」，点一下变成菜单页、地址变成 #/menu；再点「返回首页」又回来。全程没有刷新页面——这就是路由跳转。'
+                    }
+                ]
+            }
+        }
+    ]
+};
+
+/* ---------- p6-2 · 用动态路由按桌号进入菜单 ---------- */
+
+function buildP62Demo1() {
+    return [
+        '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">',
+        '<title>动态路由 · 智慧食堂</title>',
+        '<style>' + studyBizStyle() + '</style></head><body>',
+        '<div id="app">',
+        '  <h1>🍱 智慧食堂 · 动态路由</h1>',
+        '  <p class="sub">动态路由 /menu/:tableNo · 同一个菜单组件，桌号由地址决定</p>',
+        '  <p class="addr">地址：http://localhost:8080/#{{ route.fullPath }}</p>',
+        '  <router-view></router-view>',
+        '</div>',
+        '<script src="vue.global.js"><\/script>',
+        '<script src="vue-router.global.js"><\/script>',
+        '<script>',
+        'const { createApp } = Vue;',
+        'const { createRouter, createMemoryHistory, useRoute } = VueRouter;',
+        "const Home = { template: '<div class=\"card\"><h3>首页</h3><p class=\"tip\">请扫描桌上的二维码</p></div>' };",
+        'const Menu = {',
+        "  template: '<div class=\"card\"><h3>{{ route.params.tableNo }} 号桌 · 点餐</h3><p class=\"tip\" style=\"text-align:left\">route.params.tableNo = {{ route.params.tableNo }}</p><div class=\"dish\"><span>番茄牛腩饭</span><span class=\"price\">￥18</span></div><div class=\"dish\"><span>香菇滑鸡饭</span><span class=\"price\">￥16</span></div><div class=\"dish\"><span>紫菜蛋花汤</span><span class=\"price\">￥5</span></div></div>',",
+        '  setup() {',
+        '    const route = useRoute();',
+        '    return { route: route };',
+        '  }',
+        '};',
+        'const router = createRouter({',
+        '  history: createMemoryHistory(),',
+        '  routes: [',
+        "    { path: '/', name: 'home', component: Home },",
+        "    { path: '/menu/:tableNo', name: 'menu', component: Menu }",
+        '  ]',
+        '});',
+        'const app = createApp({',
+        '  setup() {',
+        '    const route = useRoute();',
+        '    return { route: route };',
+        '  }',
+        '});',
+        'app.use(router);',
+        'app.mount("#app");',
+        "router.push('/menu/8');",
+        '<\/script>',
+        '</body></html>'
+    ].join('\n');
+}
+
+function buildP62Demo2() {
+    return [
+        '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">',
+        '<title>编程式导航 · 智慧食堂</title>',
+        '<style>' + studyBizStyle() + '</style></head><body>',
+        '<div id="app">',
+        '  <h1>🍱 智慧食堂 · 扫码点餐</h1>',
+        '  <p class="sub">不用 router-link，在函数里用 router.push 跳转</p>',
+        '  <p class="addr">地址：http://localhost:8080/#{{ route.fullPath }}</p>',
+        '  <router-view></router-view>',
+        '</div>',
+        '<script src="vue.global.js"><\/script>',
+        '<script src="vue-router.global.js"><\/script>',
+        '<script>',
+        'const { createApp } = Vue;',
+        'const { createRouter, createMemoryHistory, useRoute, useRouter } = VueRouter;',
+        'const Home = {',
+        "  template: '<div class=\"card\"><h3>扫码点餐</h3><p class=\"tip\" style=\"text-align:left\">扫到桌号后，用代码跳到对应菜单</p><div class=\"btn-row\" style=\"margin-top:10px;justify-content:flex-start\"><button @click=\"goByName\">扫 8 号桌（对象写法）</button><button class=\"ghost\" @click=\"goByPath\">扫 12 号桌（路径拼接）</button></div></div>',",
+        '  setup() {',
+        '    const router = useRouter();',
+        '    function goByName() {',
+        "      router.push({ name: 'menu', params: { tableNo: 8 } });",
+        '    }',
+        '    function goByPath() {',
+        "      router.push('/menu/12');",
+        '    }',
+        '    return { goByName: goByName, goByPath: goByPath };',
+        '  }',
+        '};',
+        'const Menu = {',
+        "  template: '<div class=\"card\"><h3>{{ route.params.tableNo }} 号桌 · 点餐</h3><div class=\"dish\"><span>番茄牛腩饭</span><span class=\"price\">￥18</span></div><div class=\"dish\"><span>香菇滑鸡饭</span><span class=\"price\">￥16</span></div><div class=\"dish\"><span>紫菜蛋花汤</span><span class=\"price\">￥5</span></div><div class=\"btn-row\" style=\"margin-top:10px;justify-content:flex-start\"><button class=\"ghost\" @click=\"back\">换一桌</button></div></div>',",
+        '  setup() {',
+        '    const route = useRoute();',
+        '    const router = useRouter();',
+        '    function back() {',
+        "      router.push('/');",
+        '    }',
+        '    return { route: route, back: back };',
+        '  }',
+        '};',
+        'const router = createRouter({',
+        '  history: createMemoryHistory(),',
+        '  routes: [',
+        "    { path: '/', name: 'home', component: Home },",
+        "    { path: '/menu/:tableNo', name: 'menu', component: Menu }",
+        '  ]',
+        '});',
+        'const app = createApp({',
+        '  setup() {',
+        '    const route = useRoute();',
+        '    return { route: route };',
+        '  }',
+        '});',
+        'app.use(router);',
+        'app.mount("#app");',
+        '<\/script>',
+        '</body></html>'
+    ].join('\n');
+}
+
+window.STUDY_SECTIONS['p6-2'] = {
+    skills: [
+        {
+            id: 'p62-dynamic-route',
+            name: '定义动态路由 · /menu/:tableNo 读出桌号',
+            desc: 'path 里用 :tableNo 当动态段，组件里用 useRoute().params.tableNo 读桌号',
+            level: '重点',
+            script: {
+                fileTitle: 'index.html',
+                highlights: [':tableNo', '动态路由', 'path', 'useRoute', 'params', 'tableNo', 'route.params.tableNo', '同一个组件'],
+                welcome: '食堂有几十张桌子，总不能每张桌写一个页面。这一节学「动态路由」：地址里留一个可变的位置 :tableNo，8 号桌访问 /menu/8，12 号桌访问 /menu/12，用的还是同一个菜单组件，桌号从路由参数里取。',
+                skeleton: {
+                    htmlTop: [
+                        '<div id="app">',
+                        '  <h1>🍱 智慧食堂 · 动态路由</h1>',
+                        '  <p class="addr">地址：http://localhost:8080/#{{ route.fullPath }}</p>',
+                        '  <router-view></router-view>'
+                    ],
+                    htmlBottom: '</div>',
+                    jsTop: [
+                        '<script src="vue.global.js"></script>',
+                        '<script src="vue-router.global.js"></script>',
+                        '<script>',
+                        'const { createApp } = Vue;',
+                        'const { createRouter, createWebHashHistory, useRoute } = VueRouter;'
+                    ],
+                    jsBottom: '</script>'
+                },
+                buildDemo: function () { return buildP62Demo1(); },
+                steps: [
+                    {
+                        title: 'path 里留一个变量：/menu/:tableNo',
+                        intro: '在路径里用冒号开头写一个名字，这一小段就变成「动态段」，可以匹配任意桌号。',
+                        lines: [
+                            { region: 'js', code: 'const router = createRouter({', say: '创建路由器。' },
+                            { region: 'js', code: '  history: createWebHashHistory(),', cls: 'i1', say: 'hash 模式；演示页用 memory 模式跑同一张路由表。' },
+                            { region: 'js', code: '  routes: [', cls: 'i1', say: '' },
+                            { region: 'js', code: `    { path: '/', name: 'home', component: Home },`, cls: 'i2', say: '首页不变。' },
+                            { region: 'js', code: `    { path: '/menu/:tableNo', name: 'menu', component: Menu }`, cls: 'i2', ann: ':tableNo 是动态段：/menu/8、/menu/12 都匹配这一条', say: '看这条 path：/menu/:tableNo。冒号后面的 tableNo 是一个变量名，这一段写什么都能匹配——/menu/8、/menu/12、/menu/102 都走这个 Menu 组件。它同时还是这条路由的名字参数，等一下从 route.params 里取。' },
+                            { region: 'js', code: '  ]', cls: 'i1', say: '' },
+                            { region: 'js', code: '});', say: '路由表写好了。组件怎么知道自己被哪个桌号访问的？下一步取参数。' }
+                        ],
+                        recap: ['path: "/menu/:tableNo" 里的 :tableNo 是动态段', '任意桌号都匹配同一条路由、同一个组件', '不用为每张桌新建页面'],
+                        outro: '路由配好了。冒号后面那个名字 tableNo，就是在等组件来取它。'
+                    },
+                    {
+                        title: '组件里读桌号：useRoute().params.tableNo',
+                        intro: '路由参数放在 route.params 里，键名就是 path 里冒号后面的名字。',
+                        lines: [
+                            { region: 'js', code: 'const Menu = {', say: '写菜单组件。' },
+                            { region: 'js', code: '  template: `', cls: 'i1', say: '' },
+                            { region: 'js', lang: 'html', code: '    <div class="card">', cls: 'i2', say: '' },
+                            { region: 'js', lang: 'html', code: '      <h3>{{ route.params.tableNo }} 号桌 · 点餐</h3>', cls: 'i3', ann: '模板里直接写 route.params.tableNo：键名要和 path 里的 :tableNo 对上', say: '模板里把桌号显示在标题上。route.params.tableNo 的 tableNo，就是刚才 path 里冒号后面那个名字，必须一字不差。' },
+                            { region: 'js', lang: 'html', code: '    </div>', cls: 'i2', say: '' },
+                            { region: 'js', code: '  `,', cls: 'i1', say: '' },
+                            { region: 'js', code: '  setup() {', cls: 'i1', say: '数据从哪来？在 setup 里拿。' },
+                            { region: 'js', code: '    const route = useRoute();', cls: 'i2', ann: 'useRoute() 拿到当前路由，params 里装着动态段', say: '用 useRoute() 拿到当前路由对象，动态段的值都在 route.params 里。' },
+                            { region: 'js', code: '    return { route };', cls: 'i2', say: 'return 出去，模板里的 route.params.tableNo 才取得到。' },
+                            { region: 'js', code: '  }', cls: 'i1', say: '' },
+                            { region: 'js', code: '};', say: '' }
+                        ],
+                        recap: ['useRoute() 拿到当前路由', '动态段的值在 route.params 里，键名就是冒号后面的名字', 'return route 给模板用'],
+                        outro: '读参数通了。点「运行看看」：地址 /menu/8 时，标题显示「8 号桌 · 点餐」——组件只有一份，桌号是从地址里读出来的。'
+                    },
+                    {
+                        title: '同一个组件，换个桌号就是另一桌',
+                        intro: '演示里访问的是 #/menu/8。把地址换成 #/menu/12，同一份 Menu 组件读到的就是 12。',
+                        lines: [
+                            { region: 'js', code: `// #/menu/8   →  route.params.tableNo 是 '8'`, cls: 'cmt', say: '访问 #/menu/8 时，route.params.tableNo 的值是字符串 8。' },
+                            { region: 'js', code: `// #/menu/12  →  route.params.tableNo 是 '12'`, cls: 'cmt', say: '访问 #/menu/12 时，读到的是 12。后台用桌号去查这一桌的订单，也是靠这个值。' },
+                            { region: 'js', code: `// 组件只写一份 Menu，桌号由地址决定`, cls: 'cmt', say: '记住：页面组件只写一份，桌号交给地址，这就是动态路由的意义。' }
+                        ],
+                        recap: [':tableNo 是动态段，匹配任意桌号', '桌号用 route.params.tableNo 读', '一个 Menu 组件服务所有桌号'],
+                        outro: '点「运行看看」：地址栏显示 #/menu/8，卡片标题「8 号桌 · 点餐」。下一节学不用链接、在函数里主动跳转的编程式导航。'
+                    }
+                ]
+            }
+        },
+        {
+            id: 'p62-programmatic-nav',
+            name: '编程式导航 · useRouter().push 传桌号',
+            desc: "router.push({ name: 'menu', params: { tableNo: 8 } }) 与 router.push('/menu/8')",
+            level: '重点',
+            script: {
+                fileTitle: 'index.html',
+                highlights: ['useRouter', 'router.push', '编程式导航', 'params', 'name', '对象写法', '路径拼接', 'tableNo'],
+                welcome: '上一节用 router-link 点就行。可扫码以后桌号是程序读出来的，得在函数里主动跳：先拿桌号，再调用 router.push 跳到对应菜单。这一节两种写法都学：对象写法 params 传桌号，和字符串拼接路径。',
+                skeleton: {
+                    htmlTop: [
+                        '<div id="app">',
+                        '  <h1>🍱 智慧食堂 · 扫码点餐</h1>',
+                        '  <p class="addr">地址：http://localhost:8080/#{{ route.fullPath }}</p>',
+                        '  <router-view></router-view>'
+                    ],
+                    htmlBottom: '</div>',
+                    jsTop: [
+                        '<script src="vue.global.js"></script>',
+                        '<script src="vue-router.global.js"></script>',
+                        '<script>',
+                        'const { createApp } = Vue;',
+                        'const { createRouter, createWebHashHistory, useRoute, useRouter } = VueRouter;'
+                    ],
+                    jsBottom: '</script>'
+                },
+                runAfterStep: 1,
+                buildDemo: function () { return buildP62Demo2(); },
+                steps: [
+                    {
+                        title: 'useRouter + 两种 push 写法',
+                        intro: 'router-link 是声明式的入口；要是在函数里跳转，就用 useRouter() 拿到路由器，再 push。',
+                        lines: [
+                            { region: 'js', code: '    const router = useRouter();', cls: 'i2', ann: 'useRouter() 拿到路由器对象，它带 push、replace 等方法', say: '在 setup 里用 useRouter() 拿到路由器对象。注意和 useRoute 区分：useRoute 是读当前路由，useRouter 是操作跳转。' },
+                            { region: 'js', code: `    router.push({ name: 'menu', params: { tableNo: 8 } });`, cls: 'i2', ann: '对象写法：name 指定路由名，params 传给动态段', say: '第一种：对象写法。name 写路由表里起好的名字 menu，params 里写动态段要传的值，tableNo: 8。它会自动拼成 /menu/8。' },
+                            { region: 'js', code: `    router.push('/menu/12');`, cls: 'i2', ann: "字符串写法：直接拼出完整路径，适合参数简单的情况", say: '第二种：字符串写法，直接把路径拼出来 /menu/12。两种都能跳，对象写法在参数多的时候更不容易拼错。' }
+                        ],
+                        recap: ['useRouter() 拿路由器，useRoute() 读当前路由', "router.push({ name: 'menu', params: { tableNo: 8 } }) 对象写法", "router.push('/menu/12') 字符串路径写法"],
+                        outro: '路由器拿到了，两种跳法也写了。下一步把它们接到按钮上。'
+                    },
+                    {
+                        title: '按钮触发：扫码后调用 goByName / goByPath',
+                        intro: '把跳转包成函数，按钮的点击事件调用它，参数还能传进来。',
+                        lines: [
+                            { region: 'js', lang: 'html', code: '      <button @click="goByName">扫 8 号桌（对象写法）</button>', cls: 'i3', ann: '点击调用 goByName，里面用 router.push 对象写法跳转', say: '按钮绑点击事件 goByName。点了以后不是改本地的数据，而是请路由器把地址跳到菜单页。' },
+                            { region: 'js', code: '    function goByName() {', cls: 'i2', say: '写 goByName。' },
+                            { region: 'js', code: `      router.push({ name: 'menu', params: { tableNo: 8 } });`, cls: 'i3', say: '对象写法：名字 menu + 参数 tableNo: 8。' },
+                            { region: 'js', code: '    }', cls: 'i2', say: '' },
+                            { region: 'js', code: '    function goByPath() {', cls: 'i2', say: '再写 goByPath。' },
+                            { region: 'js', code: `      router.push('/menu/12');`, cls: 'i3', say: '字符串写法：直接跳 /menu/12。' },
+                            { region: 'js', code: '    }', cls: 'i2', say: '' },
+                            { region: 'js', code: '    return { goByName: goByName, goByPath: goByPath };', cls: 'i2', say: '两个函数 return 出去，按钮才调得到。' }
+                        ],
+                        recap: ['按钮点击调用函数，函数里 router.push 跳转', '对象写法 params 里的 tableNo 对应 /menu/:tableNo', 'return 出去函数，模板才能 @click 调用'],
+                        outro: '点「运行看看」：点「扫 8 号桌（对象写法）」，地址变 #/menu/8，菜单标题「8 号桌 · 点餐」；点「扫 12 号桌（路径拼接）」，标题变成「12 号桌」。点「换一桌」还能回首页再选——桌号就是这么带进菜单页的。'
+                    }
+                ]
+            }
+        }
+    ]
+};
+
+/* ---------- p6-3 · 用 query 参数切换菜品分类 ---------- */
+
+function buildP63Demo1() {
+    return [
+        '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">',
+        '<title>query 参数 · 智慧食堂</title>',
+        '<style>' + studyBizStyle() + '</style></head><body>',
+        '<div id="app">',
+        '  <h1>🍱 智慧食堂 · 菜品分类</h1>',
+        '  <p class="sub">分类写在地址的 ?category= 里：写进去用 push，读出来用 route.query</p>',
+        '  <p class="addr">地址：#{{ route.fullPath }}</p>',
+        '  <router-view></router-view>',
+        '</div>',
+        '<script src="vue.global.js"><\/script>',
+        '<script src="vue-router.global.js"><\/script>',
+        '<script>',
+        'const { createApp, ref } = Vue;',
+        'const { createRouter, createMemoryHistory, useRoute, useRouter } = VueRouter;',
+        'const Menu = {',
+        "  template: '<div class=\"card\"><h3>选一个分类</h3><div class=\"chips\"><button class=\"chip\" v-for=\"c in categories\" :key=\"c\" :class=\"{ on: queryText() === c }\" @click=\"setCategory(c)\">{{ c }}</button></div><div class=\"row\"><span class=\"k\">route.query.category</span><span class=\"v\">{{ queryText() }}</span></div><div class=\"row\"><span class=\"k\">route.fullPath</span><span class=\"v\">{{ route.fullPath }}</span></div></div>',",
+        '  setup() {',
+        '    const route = useRoute();',
+        '    const router = useRouter();',
+        "    const categories = ref(['主食', '小吃', '饮品']);",
+        '    function setCategory(c) {',
+        "      router.push({ path: '/menu', query: { category: c } });",
+        '    }',
+        '    function queryText() {',
+        '      if (route.query.category) {',
+        '        return route.query.category;',
+        '      }',
+        "      return '未传（undefined）';",
+        '    }',
+        '    return { route: route, categories: categories, setCategory: setCategory, queryText: queryText };',
+        '  }',
+        '};',
+        'const router = createRouter({',
+        '  history: createMemoryHistory(),',
+        '  routes: [',
+        "    { path: '/', name: 'home', component: Menu },",
+        "    { path: '/menu', name: 'menu', component: Menu }",
+        '  ]',
+        '});',
+        'const app = createApp({',
+        '  setup() {',
+        '    const route = useRoute();',
+        '    return { route: route };',
+        '  }',
+        '});',
+        'app.use(router);',
+        'app.mount("#app");',
+        "router.push('/menu');",
+        '<\/script>',
+        '</body></html>'
+    ].join('\n');
+}
+
+function buildP63Demo2() {
+    return [
+        '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">',
+        '<title>query 驱动筛选 · 智慧食堂</title>',
+        '<style>' + studyBizStyle() + '</style></head><body>',
+        '<div id="app">',
+        '  <h1>🍱 智慧食堂 · 今日菜单</h1>',
+        '  <p class="sub">点分类按钮改 query，列表用 filterDishes() 按 query 筛</p>',
+        '  <p class="addr">地址：#{{ route.fullPath }}</p>',
+        '  <router-view></router-view>',
+        '</div>',
+        '<script src="vue.global.js"><\/script>',
+        '<script src="vue-router.global.js"><\/script>',
+        '<script>',
+        'const { createApp, ref } = Vue;',
+        'const { createRouter, createMemoryHistory, useRoute, useRouter } = VueRouter;',
+        'const Menu = {',
+        "  template: '<div class=\"card\"><h3>今日菜单</h3><div class=\"chips\"><button class=\"chip\" v-for=\"c in categories\" :key=\"c\" :class=\"{ on: currentCategory() === c }\" @click=\"setCategory(c)\">{{ c }}</button></div><p class=\"tip\" style=\"text-align:left;margin:8px 0\">当前分类：{{ currentCategory() }} · 共 {{ filterDishes().length }} 道</p><div class=\"dish\" v-for=\"d in filterDishes()\" :key=\"d.name\"><span>{{ d.name }} <span class=\"tip\">· {{ d.category }}</span></span><span class=\"price\">￥{{ d.price }}</span></div><p class=\"tip\" v-if=\"filterDishes().length === 0\">这个分类还没有菜品</p></div>',",
+        '  setup() {',
+        '    const route = useRoute();',
+        '    const router = useRouter();',
+        "    const categories = ref(['全部', '主食', '小吃', '饮品']);",
+        '    const dishes = ref([',
+        "      { name: '番茄牛腩饭', category: '主食', price: 18 },",
+        "      { name: '香菇滑鸡饭', category: '主食', price: 16 },",
+        "      { name: '扬州炒饭', category: '主食', price: 14 },",
+        "      { name: '紫菜蛋花汤', category: '小吃', price: 5 },",
+        "      { name: '炸鸡块', category: '小吃', price: 12 },",
+        "      { name: '柠檬茶', category: '饮品', price: 8 },",
+        "      { name: '酸梅汤', category: '饮品', price: 6 }",
+        '    ]);',
+        '    function currentCategory() {',
+        '      if (route.query.category) {',
+        '        return route.query.category;',
+        '      }',
+        "      return '全部';",
+        '    }',
+        '    function filterDishes() {',
+        '      const list = [];',
+        '      for (let i = 0; i < dishes.value.length; i++) {',
+        '        const item = dishes.value[i];',
+        "        if (currentCategory() === '全部' || item.category === currentCategory()) {",
+        '          list.push(item);',
+        '        }',
+        '      }',
+        '      return list;',
+        '    }',
+        '    function setCategory(c) {',
+        "      if (c === '全部') {",
+        "        router.push({ path: '/menu' });",
+        '        return;',
+        '      }',
+        "      router.push({ path: '/menu', query: { category: c } });",
+        '    }',
+        '    return { route: route, categories: categories, currentCategory: currentCategory, filterDishes: filterDishes, setCategory: setCategory };',
+        '  }',
+        '};',
+        'const router = createRouter({',
+        '  history: createMemoryHistory(),',
+        '  routes: [',
+        "    { path: '/', name: 'home', component: Menu },",
+        "    { path: '/menu', name: 'menu', component: Menu }",
+        '  ]',
+        '});',
+        'const app = createApp({',
+        '  setup() {',
+        '    const route = useRoute();',
+        '    return { route: route };',
+        '  }',
+        '});',
+        'app.use(router);',
+        'app.mount("#app");',
+        "router.push('/menu');",
+        '<\/script>',
+        '</body></html>'
+    ].join('\n');
+}
+
+window.STUDY_SECTIONS['p6-3'] = {
+    skills: [
+        {
+            id: 'p63-query-read-write',
+            name: '读写 query 参数 · 分类写进地址',
+            desc: "router.push({ path: '/menu', query: { category: '主食' } }) 写，useRoute().query.category 读",
+            level: '重点',
+            script: {
+                fileTitle: 'index.html',
+                highlights: ['query', 'router.push', 'path', 'query: { category', 'route.query.category', 'useRoute', '?category=', '地址', 'undefined'],
+                welcome: '点「主食」和点「饮品」，页面要显示不同分类的菜。这个「当前选的是哪一类」写在哪儿最合适？写到地址里：/menu?category=主食。好处是刷新页面、把链接发给同学，分类都还在。这一节学用 router.push 写 query、用 route.query 读 query。',
+                skeleton: {
+                    htmlTop: [
+                        '<div id="app">',
+                        '  <h1>🍱 智慧食堂 · 菜品分类</h1>',
+                        '  <p class="addr">地址：#{{ route.fullPath }}</p>',
+                        '  <router-view></router-view>'
+                    ],
+                    htmlBottom: '</div>',
+                    jsTop: [
+                        '<script src="vue.global.js"></script>',
+                        '<script src="vue-router.global.js"></script>',
+                        '<script>',
+                        'const { createApp, ref } = Vue;',
+                        'const { createRouter, createWebHashHistory, useRoute, useRouter } = VueRouter;'
+                    ],
+                    jsBottom: '</script>'
+                },
+                buildDemo: function () { return buildP63Demo1(); },
+                steps: [
+                    {
+                        title: 'router.push 带 query：把分类写进地址',
+                        intro: '在跳转的对象里多写一个 query，路由就会把它拼到地址的 ? 后面。',
+                        lines: [
+                            { region: 'js', code: `    router.push({ path: '/menu', query: { category: '主食' } });`, cls: 'i2', ann: 'query 对象会被拼成地址里的 ?category=主食', say: '跳转时多带一个 query 对象：path 写 /menu，query 里写 category: 主食。路由器会把它拼到地址后面，变成 /menu?category=主食。' },
+                            { region: 'js', code: '// 地址栏变成：#/menu?category=主食', cls: 'cmt', ann: '中文会被编码成 %E5... ，读出来会自动还原，不用管', say: '地址栏变成这样。真实浏览器里中文会被编码成 %E9... 一串百分号，别慌——用 route.query 读出来会自动还原成「主食」。' }
+                        ],
+                        recap: ['router.push({ path, query }) 把参数写进地址', 'query 显示在地址的 ? 后面', '中文在地址栏会被编码，读出来是原文'],
+                        outro: '写进去了。怎么读出来？下一步用 route.query。'
+                    },
+                    {
+                        title: 'useRoute().query 把分类读出来',
+                        intro: 'route.query 是一个对象，里面装着地址 ? 后面的所有参数，键名就是 push 时写的键。',
+                        lines: [
+                            { region: 'js', code: '    const route = useRoute();', cls: 'i2', say: '用 useRoute() 拿到当前路由。' },
+                            { region: 'js', code: '    const category = route.query.category;', cls: 'i2', ann: 'route.query.category 就是地址里 ?category= 的值；没传就是 undefined', say: 'route.query 里装着 ? 后面的参数。category 就是刚才 push 时写的那个键。如果地址里没带 query，它的值就是 undefined。' },
+                            { region: 'js', code: '    return { route };', cls: 'i2', say: '把 route 交出去，模板里就能直接写 {{ route.query.category }}，地址一变它就跟着变。' }
+                        ],
+                        recap: ['route.query 装着地址 ? 后面的所有参数', 'route.query.category 读分类，没传是 undefined', '参数名要和 push 时的键一致'],
+                        outro: '读写都会了。点「运行看看」：一开始没带参数，分类显示「未传（undefined）」；点「主食」，地址变成 #/menu?category=主食，分类跟着变。'
+                    },
+                    {
+                        title: '没传 query 时，用函数兜个底',
+                        intro: 'route.query.category 可能是 undefined，直接拿去比较会出错，写个函数给个默认值「全部」。',
+                        lines: [
+                            { region: 'js', code: '    function currentCategory() {', cls: 'i2', say: '写一个函数 currentCategory：统一从这里拿当前分类。' },
+                            { region: 'js', code: '      if (route.query.category) {', cls: 'i3', say: '有值就用地址里的分类。' },
+                            { region: 'js', code: '        return route.query.category;', cls: 'i4', say: '' },
+                            { region: 'js', code: '      }', cls: 'i3', say: '' },
+                            { region: 'js', code: `      return '全部';`, cls: 'i3', ann: '没传 query 时兜底成「全部」', say: '没传 query 就返回「全部」——页面一进来就是全部分类，不会因为 undefined 显示空白。' },
+                            { region: 'js', code: '    }', cls: 'i2', say: '' }
+                        ],
+                        recap: ['route.query.category 可能不存在', '用函数兜底：有值用值，没值返回「全部」', '分类在地址里，刷新后不会丢'],
+                        outro: '点「运行看看」：一开始 route.query.category 是 undefined；点「小吃」，地址变成 #/menu?category=小吃，读出来就是「小吃」；再刷新页面，只要地址里还带着它，分类就还在。下一步用这个分类去筛菜品。'
+                    }
+                ]
+            }
+        },
+        {
+            id: 'p63-query-filter',
+            name: 'query 驱动筛选 · 分类按钮切换菜品列表',
+            desc: '按钮改 query，filterDishes() 按 route.query.category 筛菜品，列表跟着变',
+            level: '重点',
+            script: {
+                fileTitle: 'index.html',
+                highlights: ['query', 'filterDishes', 'for', 'v-for', 'route.query.category', 'router.push', '全部', '默认值', '刷新'],
+                welcome: '分类写进地址、也能读出来了。这一节让列表跟着 query 动：点分类按钮就改地址里的 query；写一个 filterDishes() 函数按 route.query.category 筛菜品；模板用 v-for 渲染函数返回的数组。分类在地址里，刷新页面列表也不会跳回全部。',
+                skeleton: {
+                    htmlTop: [
+                        '<div id="app">',
+                        '  <h1>🍱 智慧食堂 · 今日菜单</h1>',
+                        '  <p class="addr">地址：#{{ route.fullPath }}</p>',
+                        '  <router-view></router-view>'
+                    ],
+                    htmlBottom: '</div>',
+                    jsTop: [
+                        '<script src="vue.global.js"></script>',
+                        '<script src="vue-router.global.js"></script>',
+                        '<script>',
+                        'const { createApp, ref } = Vue;',
+                        'const { createRouter, createWebHashHistory, useRoute, useRouter } = VueRouter;'
+                    ],
+                    jsBottom: '</script>'
+                },
+                buildDemo: function () { return buildP63Demo2(); },
+                steps: [
+                    {
+                        title: '分类按钮：点一下就改地址里的 query',
+                        intro: '按钮不直接改列表，而是去改地址里的 query；列表只认 query。',
+                        lines: [
+                            { region: 'js', lang: 'html', code: '      <button class="chip" v-for="c in categories" :key="c" :class="{ on: currentCategory() === c }" @click="setCategory(c)">{{ c }}</button>', cls: 'i3', ann: '当前分类等于按钮文字时加 on 类高亮；点击调用 setCategory(c)', say: '分类按钮用 v-for 渲染：点哪个就调用 setCategory(c)，把分类名传进去。高亮判断用 currentCategory() 和按钮文字比对。' },
+                            { region: 'js', code: '    function setCategory(c) {', cls: 'i2', say: '写 setCategory。' },
+                            { region: 'js', code: `      if (c === '全部') {`, cls: 'i3', say: '选「全部」时特意不带 query，地址回到干净的 /menu。' },
+                            { region: 'js', code: `        router.push({ path: '/menu' });`, cls: 'i4', say: '' },
+                            { region: 'js', code: '        return;', cls: 'i4', say: '' },
+                            { region: 'js', code: '      }', cls: 'i3', say: '' },
+                            { region: 'js', code: `      router.push({ path: '/menu', query: { category: c } });`, cls: 'i3', ann: '其余分类：router.push 把分类写进 query', say: '其余分类用对象写法，把 c 写进 query.category。' },
+                            { region: 'js', code: '    }', cls: 'i2', say: '' }
+                        ],
+                        recap: ['按钮调用 setCategory，把分类名写进 query', '「全部」不带 query，地址保持干净', '列表只认地址里的 query，由它驱动'],
+                        outro: '按钮会改地址了。下一步写 filterDishes()：地址里的分类是什么，就筛什么菜。'
+                    },
+                    {
+                        title: 'filterDishes()：按 route.query.category 筛菜品',
+                        intro: '普通函数 + for 循环：分类是「全部」就全要，否则只留分类相同的。',
+                        lines: [
+                            { region: 'js', code: '    function currentCategory() {', cls: 'i2', say: '先写读分类的兜底函数：有 query 用 query，没有就返回「全部」。' },
+                            { region: 'js', code: '      if (route.query.category) {', cls: 'i3', say: '' },
+                            { region: 'js', code: '        return route.query.category;', cls: 'i4', say: '' },
+                            { region: 'js', code: '      }', cls: 'i3', say: '' },
+                            { region: 'js', code: `      return '全部';`, cls: 'i3', say: '' },
+                            { region: 'js', code: '    }', cls: 'i2', say: '' },
+                            { region: 'js', code: '    function filterDishes() {', cls: 'i2', say: '写筛选函数 filterDishes：每调用一次，按当前 query 现算一遍结果数组。' },
+                            { region: 'js', code: '      const list = [];', cls: 'i3', say: '准备空数组装结果。' },
+                            { region: 'js', code: '      for (let i = 0; i < dishes.value.length; i++) {', cls: 'i3', say: '普通 for 循环逐道检查菜品。dishes 是 ref，要用 dishes.value。' },
+                            { region: 'js', code: '        const item = dishes.value[i];', cls: 'i4', say: '' },
+                            { region: 'js', code: `        if (currentCategory() === '全部' || item.category === currentCategory()) {`, cls: 'i4', ann: '分类是「全部」直接要；否则要求菜品分类等于当前分类', say: '分类是「全部」就直接要，否则要求这道菜的 category 等于当前分类，中间用 || 连接。' },
+                            { region: 'js', code: '          list.push(item);', cls: 'i5', say: '满足条件就放进结果数组。' },
+                            { region: 'js', code: '        }', cls: 'i4', say: '' },
+                            { region: 'js', code: '      }', cls: 'i3', say: '' },
+                            { region: 'js', code: '      return list;', cls: 'i3', say: '循环结束，把筛好的数组返回出去。' },
+                            { region: 'js', code: '    }', cls: 'i2', say: '' }
+                        ],
+                        recap: ['currentCategory() 统一读 query，没传返回「全部」', '普通 for 循环 + if 拼出结果数组', '分类是「全部」放行，否则比较 category', 'query 变了，函数再调用一次结果就变了'],
+                        outro: '筛选逻辑好了。最后回到模板，把 filterDishes() 交给 v-for，再兜一个空结果提示。'
+                    },
+                    {
+                        title: '模板渲染：v-for 直接写 filterDishes()',
+                        intro: '列表数据源写函数调用，query 一变，函数重新执行，列表自动更新。',
+                        lines: [
+                            { region: 'js', lang: 'html', code: '      <div class="dish" v-for="d in filterDishes()" :key="d.name">', cls: 'i3', ann: 'v-for 的数据源写 filterDishes()，括号不能丢', say: 'v-for 的数据源写成 filterDishes()——调用函数，它返回什么数组就渲染什么。点分类按钮，query 变了，Vue 重新执行函数，列表跟着换。' },
+                            { region: 'js', lang: 'html', code: '        <span>{{ d.name }} <span class="tip">· {{ d.category }}</span></span>', cls: 'i4', say: '每一行显示菜名和它的分类。' },
+                            { region: 'js', lang: 'html', code: '        <span class="price">￥{{ d.price }}</span>', cls: 'i4', say: '右边是价格。' },
+                            { region: 'js', lang: 'html', code: '      </div>', cls: 'i3', say: '' },
+                            { region: 'js', lang: 'html', code: '      <p class="tip" v-if="filterDishes().length === 0">这个分类还没有菜品</p>', cls: 'i3', say: '如果某一类一道菜都没筛出来，用 v-if 显示这句话，别留一片空白。' },
+                            { region: 'js', code: '    return { route, categories, currentCategory, filterDishes, setCategory };', cls: 'i2', say: '最后 return：route 给地址显示用，categories、currentCategory、filterDishes、setCategory 给模板用。' }
+                        ],
+                        recap: ['v-for="d in filterDishes()" 渲染函数返回的数组', '空结果用 v-if 提示', '分类写在地址的 query 里，刷新后分类还在'],
+                        outro: '点「运行看看」：点「饮品」，只剩柠檬茶和酸梅汤，地址变成 #/menu?category=饮品；点「主食」，剩三道主食；点「全部」，地址回到 #/menu，七道菜全回来。把地址复制到新标签打开，分类还在——这就是 query 的作用：页面状态跟着地址走。'
+                    }
+                ]
+            }
+        }
+    ]
+};
+
+/* ---------- p6-4 · 用路由守卫拦截未扫码访问 ---------- */
+
+function buildP64Demo1() {
+    return [
+        '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">',
+        '<title>全局前置守卫 · 智慧食堂</title>',
+        '<style>' + studyBizStyle() + '</style></head><body>',
+        '<div id="app">',
+        '  <h1>🍱 智慧食堂 · 全局前置守卫</h1>',
+        '  <p class="sub">每次切换路由前，beforeEach 都会先跑一遍</p>',
+        '  <p class="addr">当前地址：#{{ route.fullPath }}</p>',
+        '  <router-view></router-view>',
+        '  <div class="panel">',
+        '    <h3>守卫日志（beforeEach 里打印）</h3>',
+        '    <div class="log" v-for="(ln, i) in guardLogs" :key="i">{{ ln }}</div>',
+        '  </div>',
+        '</div>',
+        '<script src="vue.global.js"><\/script>',
+        '<script src="vue-router.global.js"><\/script>',
+        '<script>',
+        'const { createApp, ref } = Vue;',
+        'const { createRouter, createMemoryHistory, useRoute } = VueRouter;',
+        'const guardLogs = ref([]);',
+        'const Home = {',
+        "  template: '<div class=\"card\"><h3>首页</h3><p class=\"tip\" style=\"text-align:left\">点下面去菜单，注意看守卫日志</p><div class=\"btn-row\" style=\"margin-top:10px;justify-content:flex-start\"><router-link to=\"/menu\">去点餐</router-link></div></div>'",
+        '};',
+        'const Menu = {',
+        "  template: '<div class=\"card\"><h3>今日菜单</h3><p class=\"tip\" style=\"text-align:left\">番茄牛腩饭 · 香菇滑鸡饭</p><div class=\"btn-row\" style=\"margin-top:10px;justify-content:flex-start\"><router-link to=\"/\">返回首页</router-link></div></div>'",
+        '};',
+        'const router = createRouter({',
+        '  history: createMemoryHistory(),',
+        '  routes: [',
+        "    { path: '/', name: 'home', component: Home },",
+        "    { path: '/menu', name: 'menu', component: Menu }",
+        '  ]',
+        '});',
+        'router.beforeEach(function (to, from, next) {',
+        '  if (guardLogs.value.length >= 6) {',
+        '    guardLogs.value.shift();',
+        '  }',
+        "  guardLogs.value.push('beforeEach：从 ' + from.path + ' 去 ' + to.path + ' → 调用 next() 放行');",
+        '  next();',
+        '});',
+        'createApp({',
+        '  setup() {',
+        '    const route = useRoute();',
+        '    return { route: route, guardLogs: guardLogs };',
+        '  }',
+        '}).use(router).mount("#app");',
+        '<\/script>',
+        '</body></html>'
+    ].join('\n');
+}
+
+function buildP64Demo2() {
+    return [
+        '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">',
+        '<title>路由守卫拦截 · 智慧食堂</title>',
+        '<style>' + studyBizStyle() + '</style></head><body>',
+        '<div id="app">',
+        '  <h1>🍱 智慧食堂 · 扫码点餐</h1>',
+        '  <p class="sub">未扫码不能进菜单：meta 标记 + beforeEach 拦截 + 扫码后跳回</p>',
+        '  <p class="addr">当前地址：#{{ route.fullPath }}</p>',
+        '  <router-view></router-view>',
+        '  <div class="panel">',
+        '    <h3>守卫日志</h3>',
+        '    <div class="log" v-for="(ln, i) in guardLogs" :key="i">{{ ln }}</div>',
+        '  </div>',
+        '</div>',
+        '<script src="vue.global.js"><\/script>',
+        '<script src="vue-router.global.js"><\/script>',
+        '<script>',
+        'const { createApp, ref } = Vue;',
+        'const { createRouter, createMemoryHistory, useRoute, useRouter } = VueRouter;',
+        '// 演示页跑在沙箱 iframe 里，直接读 localStorage 会被浏览器拦截，包一层兜底；',
+        '// 真实项目里直接用 localStorage.getItem / setItem，用法一模一样',
+        'const memStore = {};',
+        'const storage = {',
+        '  getItem: function (key) {',
+        '    try { return localStorage.getItem(key); } catch (e) { return memStore[key] || null; }',
+        '  },',
+        '  setItem: function (key, value) {',
+        '    try { localStorage.setItem(key, value); } catch (e) { memStore[key] = value; }',
+        '  },',
+        '  removeItem: function (key) {',
+        '    try { localStorage.removeItem(key); } catch (e) { delete memStore[key]; }',
+        '  }',
+        '};',
+        "const SCAN_KEY = 'canteen_scanned';",
+        "const scanned = ref(storage.getItem(SCAN_KEY) === '1');",
+        'const guardLogs = ref([]);',
+        'function pushLog(text) {',
+        '  if (guardLogs.value.length >= 6) {',
+        '    guardLogs.value.shift();',
+        '  }',
+        '  guardLogs.value.push(text);',
+        '}',
+        'const Home = {',
+        "  template: '<div class=\"card\"><h3>扫码点餐</h3><p class=\"tip\" style=\"text-align:left\">扫码状态：{{ scanText() }}</p><div class=\"btn-row\" style=\"margin-top:10px;justify-content:flex-start\"><button @click=\"goMenu\">去点餐（8 号桌）</button><button class=\"ghost\" @click=\"resetScan\">重置扫码状态</button></div></div>',",
+        '  setup() {',
+        '    const router = useRouter();',
+        '    function goMenu() {',
+        "      router.push('/menu/8');",
+        '    }',
+        '    function resetScan() {',
+        '      storage.removeItem(SCAN_KEY);',
+        '      scanned.value = false;',
+        "      pushLog('扫码状态已重置：本地标记已清除');",
+        '    }',
+        '    function scanText() {',
+        "      if (scanned.value) { return '已扫码'; }",
+        "      return '未扫码';",
+        '    }',
+        '    return { scanText: scanText, goMenu: goMenu, resetScan: resetScan };',
+        '  }',
+        '};',
+        'const Scan = {',
+        "  template: '<div class=\"card\"><h3>请先扫描桌上的二维码</h3><p class=\"tip\" style=\"text-align:left\">未扫码进不了菜单，已拦下并记下原地址</p><div class=\"row\"><span class=\"k\">扫码后要回到</span><span class=\"v\">{{ target() }}</span></div><div class=\"btn-row\" style=\"margin-top:10px\"><button @click=\"scanDone\">模拟扫码成功</button></div></div>',",
+        '  setup() {',
+        '    const route = useRoute();',
+        '    const router = useRouter();',
+        '    function target() {',
+        '      if (route.query.redirect) {',
+        '        return route.query.redirect;',
+        '      }',
+        "      return '/menu/8';",
+        '    }',
+        '    function scanDone() {',
+        "      storage.setItem(SCAN_KEY, '1');",
+        '      scanned.value = true;',
+        "      pushLog('扫码成功：写入本地标记，跳回 ' + target());",
+        '      router.push(target());',
+        '    }',
+        '    return { target: target, scanDone: scanDone };',
+        '  }',
+        '};',
+        'const Menu = {',
+        "  template: '<div class=\"card\"><h3>{{ route.params.tableNo }} 号桌 · 菜单</h3><p class=\"tip\" style=\"text-align:left\">已通过扫码校验，可以点餐了</p><div class=\"dish\"><span>番茄牛腩饭</span><span class=\"price\">￥18</span></div><div class=\"dish\"><span>香菇滑鸡饭</span><span class=\"price\">￥16</span></div><div class=\"btn-row\" style=\"margin-top:10px;justify-content:flex-start\"><button class=\"ghost\" @click=\"back\">回到首页</button></div></div>',",
+        '  setup() {',
+        '    const route = useRoute();',
+        '    const router = useRouter();',
+        '    function back() {',
+        "      router.push('/');",
+        '    }',
+        '    return { route: route, back: back };',
+        '  }',
+        '};',
+        'const router = createRouter({',
+        '  history: createMemoryHistory(),',
+        '  routes: [',
+        "    { path: '/', name: 'home', component: Home },",
+        "    { path: '/scan', name: 'scan', component: Scan },",
+        "    { path: '/menu/:tableNo', name: 'menu', component: Menu, meta: { requiresScan: true } }",
+        '  ]',
+        '});',
+        'router.beforeEach(function (to, from, next) {',
+        '  if (to.meta.requiresScan && storage.getItem(SCAN_KEY) !== \'1\') {',
+        "    pushLog('beforeEach：' + to.fullPath + ' 需要扫码 → next 到扫码页');",
+        "    next({ path: '/scan', query: { redirect: to.fullPath } });",
+        '    return;',
+        '  }',
+        "  pushLog('beforeEach：' + to.fullPath + ' 放行');",
+        '  next();',
+        '});',
+        'const app = createApp({',
+        '  setup() {',
+        '    const route = useRoute();',
+        '    return { route: route, guardLogs: guardLogs };',
+        '  }',
+        '});',
+        'app.use(router);',
+        'app.mount("#app");',
+        '<\/script>',
+        '</body></html>'
+    ].join('\n');
+}
+
+window.STUDY_SECTIONS['p6-4'] = {
+    skills: [
+        {
+            id: 'p64-before-each',
+            name: '全局前置守卫 · beforeEach 与 next',
+            desc: 'router.beforeEach((to, from, next) => {...}) 每次跳转前先过一遍，next() 放行',
+            level: '重点',
+            script: {
+                fileTitle: 'index.html',
+                highlights: ['beforeEach', '全局前置守卫', 'beforeEach(', 'next()', 'to', 'from', 'next', '放行', '每次跳转前'],
+                welcome: '有些页面不能随便进：没扫码就不该看到菜单。路由给了我们一个「关卡」——全局前置守卫 beforeEach：每次切换路由之前都会先跑一遍，守卫说放行才真的过去。这一节先认识 beforeEach 和 next。',
+                skeleton: {
+                    htmlTop: [
+                        '<div id="app">',
+                        '  <h1>🍱 智慧食堂 · 全局前置守卫</h1>',
+                        '  <p class="addr">当前地址：#{{ route.fullPath }}</p>',
+                        '  <router-view></router-view>',
+                        '  <div class="panel">',
+                        '    <h3>守卫日志</h3>',
+                        '    <div class="log" v-for="(ln, i) in guardLogs" :key="i">{{ ln }}</div>',
+                        '  </div>'
+                    ],
+                    htmlBottom: '</div>',
+                    jsTop: [
+                        '<script src="vue.global.js"></script>',
+                        '<script src="vue-router.global.js"></script>',
+                        '<script>',
+                        'const { createApp, ref } = Vue;',
+                        'const { createRouter, createWebHashHistory, useRoute } = VueRouter;'
+                    ],
+                    jsBottom: '</script>'
+                },
+                runAfterStep: 1,
+                buildDemo: function () { return buildP64Demo1(); },
+                steps: [
+                    {
+                        title: 'router.beforeEach：注册一个全局前置守卫',
+                        intro: 'beforeEach 挂在路由器上，每次跳转前都先执行它，参数 to 是去哪儿、from 是从哪儿来、next 是放行开关。',
+                        lines: [
+                            { region: 'js', code: 'router.beforeEach(function (to, from, next) {', ann: '全局前置守卫：任何一次路由跳转，都会先执行这个函数', say: 'router.beforeEach 注册一个全局前置守卫。每次路由要切换之前，它都会先跑一遍。三个参数：to 是即将去的路由，from 是当前路由，next 是「放行开关」。' },
+                            { region: 'js', code: `  console.log('即将进入：' + to.path);`, cls: 'i1', ann: 'to.path 就是准备去的地址', say: '这里先打印一下 to.path，也就是准备去的地址。真实项目里，这一行位置就是写拦截判断的地方。' },
+                            { region: 'js', code: '  next();', cls: 'i1', ann: '调用 next() 才真正放行；不调用 next()，导航就卡住', say: '最后调用 next()，表示放行。注意：守卫里一定要调用 next()，不调就卡在原地，页面永远不过去。' },
+                            { region: 'js', code: '});', say: '守卫注册完成。' }
+                        ],
+                        recap: ['router.beforeEach(函数) 注册全局前置守卫', '参数：to 去哪儿、from 从哪儿来、next 放行开关', '调用 next() 才会真正跳转'],
+                        outro: '点「运行看看」：页面一打开，日志里就有一条「去 /」；点「去点餐」跳到 /menu，日志又多一条——每次跳转前守卫都跑了一遍。下一步让守卫学会「说不」。'
+                    },
+                    {
+                        title: 'next 不只是放行：不调用、或传参数就是拦截',
+                        intro: 'next() 放行；next(false) 取消这次跳转；next/scan 重定向到扫码页。',
+                        lines: [
+                            { region: 'js', code: '// 放行：next()', cls: 'cmt', say: '最常见的是调用 next() 放行——上一节就是这么写的。' },
+                            { region: 'js', code: '// 取消：next(false)，地址停在原地不跳', cls: 'cmt', say: '如果不想让它去，可以 next(false) 取消这次跳转——就像按下闸机，人过不去。' },
+                            { region: 'js', code: `// 改道：next('/scan')，把这次跳转改成去扫码页`, cls: 'cmt', ann: 'next(地址) 会把导航重定向到新地址', say: '还可以把目的地改掉：给 next 传扫码页的地址，本来要去菜单的人被直接带到扫码页。这就是「拦截」的实现方式。' }
+                        ],
+                        recap: ['next() 放行', 'next(false) 取消跳转', 'next(地址) 重定向到别的页面'],
+                        outro: '守卫的三种结果懂了。下一节结合路由 meta 和扫码标记，把它变成真正的拦截。'
+                    }
+                ]
+            }
+        },
+        {
+            id: 'p64-meta-scan',
+            name: 'meta 与扫码状态拦截 · 未扫码先跳 /scan',
+            desc: '路由 meta.requiresScan 标记要扫码的页面，localStorage 记扫码状态，扫码后跳回原页面',
+            level: '难点',
+            script: {
+                fileTitle: 'index.html',
+                highlights: ['meta', 'requiresScan', 'beforeEach', 'localStorage', 'next(', '拦截', '/scan', 'redirect', '扫码', '跳回'],
+                welcome: '守卫会拦人了，可它怎么知道哪些页面要扫码、哪些不用？给路由加一个 meta 标记；扫码状态存在 localStorage 里；在 beforeEach 里做判断：需要扫码但没扫码，就 next 到扫码页，并把原来要去的地方记下来，扫完再跳回去。',
+                skeleton: {
+                    htmlTop: [
+                        '<div id="app">',
+                        '  <h1>🍱 智慧食堂 · 扫码点餐</h1>',
+                        '  <p class="addr">当前地址：#{{ route.fullPath }}</p>',
+                        '  <router-view></router-view>',
+                        '  <div class="panel">',
+                        '    <h3>守卫日志</h3>',
+                        '    <div class="log" v-for="(ln, i) in guardLogs" :key="i">{{ ln }}</div>',
+                        '  </div>'
+                    ],
+                    htmlBottom: '</div>',
+                    jsTop: [
+                        '<script src="vue.global.js"></script>',
+                        '<script src="vue-router.global.js"></script>',
+                        '<script>',
+                        'const { createApp, ref } = Vue;',
+                        'const { createRouter, createWebHashHistory, useRoute, useRouter } = VueRouter;'
+                    ],
+                    jsBottom: '</script>'
+                },
+                buildDemo: function () { return buildP64Demo2(); },
+                steps: [
+                    {
+                        title: '给菜单路由加 meta：这条路由需要扫码',
+                        intro: 'meta 是路由自带的「备注区」，可以放任何自定义信息；这里放一个 requiresScan: true。',
+                        lines: [
+                            { region: 'js', code: `    { path: '/menu/:tableNo', name: 'menu', component: Menu, meta: { requiresScan: true } }`, ann: 'meta.requiresScan = true：给这条路由贴一个「需要扫码」的标签', say: '在菜单路由后面加一个 meta 对象，写上 requiresScan: true。meta 就是路由的备注区，放什么名字都行；这样守卫里一眼就能看出这条路由要不要扫码，比写死路径判断灵活得多。' },
+                            { region: 'js', code: `    { path: '/scan', name: 'scan', component: Scan }`, say: '扫码页不需要扫码，所以不加 meta。' }
+                        ],
+                        recap: ['路由对象里可以加 meta 放自定义标记', 'meta: { requiresScan: true } 标记需要扫码的路由', '不需要拦截的路由不写这个标记'],
+                        outro: '标签贴好了。下一步在全局守卫里读这个标签，判断扫码状态。'
+                    },
+                    {
+                        title: 'beforeEach 里判断：需要扫码 + 没扫码 → 去 /scan',
+                        intro: '扫码状态存在 localStorage 里，键名 canteen_scanned，值是 1 表示已扫码。',
+                        lines: [
+                            { region: 'js', code: 'router.beforeEach(function (to, from, next) {', say: '写全局前置守卫。' },
+                            { region: 'js', code: `  if (to.meta.requiresScan && localStorage.getItem('canteen_scanned') !== '1') {`, cls: 'i1', ann: 'to.meta.requiresScan 为真，且本地没有扫码标记 → 拦住', say: '判断两个条件：to.meta.requiresScan 说明要去的地方需要扫码；localStorage.getItem 拿到本地的扫码标记，不等于 1 说明还没扫码。两个都成立就拦住。' },
+                            { region: 'js', code: `    next({ path: '/scan', query: { redirect: to.fullPath } });`, cls: 'i2', ann: '重定向到 /scan，并把原来要去的地址放进 query.redirect 带着', say: '拦下之后改道去扫码页，同时把原来要去的地址 to.fullPath 放进 query.redirect 一起带过去——扫码成功后好跳回来。' },
+                            { region: 'js', code: '    return;', cls: 'i2', say: '已经改道了，直接 return，别让后面的 next() 再放行一次。' },
+                            { region: 'js', code: '  }', cls: 'i1', say: '' },
+                            { region: 'js', code: '  next();', cls: 'i1', say: '其他情况一律放行：不需要扫码的页面，或者已经扫过码。' },
+                            { region: 'js', code: '});', say: '守卫写完了。' }
+                        ],
+                        recap: ['to.meta.requiresScan 判断目标路由要不要扫码', "localStorage.getItem('canteen_scanned') !== '1' 判断还没扫码", 'next({ path: "/scan", query: { redirect: ... } }) 改道并记下原地址', '拦完记得 return，别重复调用 next'],
+                        outro: '未扫码访问菜单会被拦到扫码页，还带着原地址。最后一步：扫码页把标记写上、跳回原页面。'
+                    },
+                    {
+                        title: '扫码页：写标记 + 跳回原页面',
+                        intro: '扫码成功后做两件事：把已扫码写进 localStorage，然后 router.push 回原来要去的地址。',
+                        lines: [
+                            { region: 'js', code: `      localStorage.setItem('canteen_scanned', '1');`, ann: '把已扫码写进本地存储：刷新页面也还在', say: '扫码成功，把 canteen_scanned 写成 1。localStorage 存在浏览器里，刷新页面、关掉重开都还在，下次进菜单就不用再扫。' },
+                            { region: 'js', code: `      const target = route.query.redirect || '/menu/8';`, cls: 'i1', say: '取出守卫带过来的原地址 route.query.redirect；没有就默认去 8 号桌。' },
+                            { region: 'js', code: '      router.push(target);', cls: 'i1', ann: '跳回原页面：这次守卫检查会发现已扫码，直接放行', say: '跳回原页面。这时候守卫再次检查：meta 需要扫码，但 localStorage 已经是 1，于是放行。' },
+                            { region: 'js', code: '// 退出/换桌时也可以清掉：localStorage.removeItem("canteen_scanned")', cls: 'cmt', say: '' }
+                        ],
+                        recap: ['扫码成功写 localStorage.setItem("canteen_scanned", "1")', '从 route.query.redirect 取回原地址再 push', '再次经过守卫时标记已存在，正常放行'],
+                        outro: '点「运行看看」：首页点「去点餐（8 号桌）」，被拦到扫码页并记下原地址；点「模拟扫码成功」，跳回「8 号桌 · 菜单」；点「回到首页」再点「去点餐」，这次直接进菜单不再被拦；点「重置扫码状态」又能重现拦截。这就是「守卫 + meta + 本地标记」的完整拦截闭环。'
+                    }
+                ]
+            }
+        }
+    ]
+};
+
+/* ============================================================
+ * 项目七 · axios 接口请求「智慧食堂」菜单与订单对接
+ * 演示页加载根目录 axios.min.js（全局变量 axios）。
+ * 说明：演示页离线，用 axios 的 adapter 模拟服务器返回；教学代码仍写真实的
+ * axios.get('/api/menu')、axios.create({ baseURL: '/api' }) 与拦截器写法。
+ * ============================================================ */
+
+/* 演示页公用的模拟接口：按 url / method 返回固定数据，带 200ms 延迟模拟网络 */
+function studyAxiosMockLines() {
+    return [
+        '// ↓ 演示页离线，用 axios 的 adapter 模拟服务器返回；真实项目不用写这一段，直接请求真实接口',
+        'const mockMenu = [',
+        "  { id: 1, name: '番茄牛腩饭', category: '主食', price: 18 },",
+        "  { id: 2, name: '香菇滑鸡饭', category: '主食', price: 16 },",
+        "  { id: 3, name: '柠檬茶', category: '饮品', price: 8 }",
+        '];',
+        'let mockFail = false;',
+        'let mockOrderSeq = 0;',
+        'let mockStatusPoll = 0;',
+        'function mockOk(config, data) {',
+        '  return new Promise(function (resolve) {',
+        '    setTimeout(function () {',
+        "      resolve({ data: data, status: 200, statusText: 'OK', headers: {}, config: config });",
+        '    }, 200);',
+        '  });',
+        '}',
+        'function mockFailRequest(config, status, data) {',
+        '  return new Promise(function (resolve, reject) {',
+        '    setTimeout(function () {',
+        "      const error = new Error('Request failed with status code ' + status);",
+        "      error.response = { data: data, status: status, statusText: 'Error', headers: {}, config: config };",
+        '      reject(error);',
+        '    }, 200);',
+        '  });',
+        '}',
+        'function mockAdapter(config) {',
+        "  const method = String(config.method || 'get').toLowerCase();",
+        "  const url = String(config.url || '');",
+        "  if (url.indexOf('/menu') >= 0 && method === 'get') {",
+        '    if (mockFail) {',
+        "      return mockFailRequest(config, 500, { code: 500, message: '服务器开小差了' });",
+        '    }',
+        "    return mockOk(config, { code: 0, message: 'ok', data: mockMenu });",
+        '  }',
+        "  if (url.indexOf('/orders/999') >= 0) {",
+        "    return mockFailRequest(config, 500, { code: 500, message: '服务器开小差了' });",
+        '  }',
+        "  if (url.indexOf('/profile') >= 0) {",
+        "    return mockFailRequest(config, 401, { code: 401, message: '登录已过期' });",
+        '  }',
+        "  if (method === 'post' && url.indexOf('/orders') >= 0) {",
+        '    mockOrderSeq++;',
+        "    return mockOk(config, { code: 0, message: '下单成功', data: { orderNo: '2026122800' + mockOrderSeq, status: '制作中' } });",
+        '  }',
+        "  if (url.indexOf('/status') >= 0) {",
+        '    mockStatusPoll++;',
+        '    if (mockStatusPoll === 1) {',
+        "      return mockOk(config, { code: 0, data: { status: '制作中' } });",
+        '    }',
+        "    return mockOk(config, { code: 0, data: { status: '已出餐' } });",
+        '  }',
+        "  return mockFailRequest(config, 404, { code: 404, message: '接口不存在' });",
+        '}',
+        'axios.defaults.adapter = mockAdapter;'
+    ];
+}
+
+/* ---------- p7-1 · 用 axios 拉取菜单并渲染 ---------- */
+
+function buildP71Demo1() {
+    const head = [
+        '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">',
+        '<title>axios.get · 拉取菜单</title>',
+        '<style>' + studyBizStyle() + '</style></head><body>',
+        '<div id="app">',
+        '  <h1>📡 axios.get · 拉取菜单数据</h1>',
+        '  <p class="sub">点按钮发一次 GET /api/menu</p>',
+        '  <div class="term">',
+        '    <div class="bar"><i></i><i></i><i></i></div>',
+        '    <div v-for="(ln, i) in logs" :key="i" :class="ln.cls">{{ ln.text }}</div>',
+        '  </div>',
+        '  <div class="btn-row">',
+        "    <button @click=\"loadMenu\">发送请求 axios.get('/api/menu')</button>",
+        '  </div>',
+        '  <div class="panel" v-if="responseText">',
+        '    <h3>接口返回的 response.data</h3>',
+        '    <div class="json">{{ responseText }}</div>',
+        '  </div>',
+        '</div>',
+        '<script src="vue.global.js"><\/script>',
+        '<script src="axios.min.js"><\/script>',
+        '<script>',
+        'const { createApp, ref } = Vue;'
+    ];
+    const tail = [
+        'createApp({',
+        '  setup() {',
+        "    const logs = ref([{ text: '点下面的按钮，发一次 GET /api/menu', cls: 'dim' }]);",
+        "    const responseText = ref('');",
+        '    async function loadMenu() {',
+        "      logs.value = [{ text: '$ GET /api/menu', cls: 'cmd' }];",
+        '      try {',
+        "        const response = await axios.get('/api/menu');",
+        "        logs.value.push({ text: '响应状态：' + response.status + ' ' + response.statusText, cls: 'ok' });",
+        "        logs.value.push({ text: 'response.data.data 共 ' + response.data.data.length + ' 道菜', cls: 'ok' });",
+        '        responseText.value = JSON.stringify(response.data, null, 2);',
+        '      } catch (error) {',
+        "        logs.value.push({ text: '请求失败：' + error.message, cls: 'warn' });",
+        '      }',
+        '    }',
+        '    return { logs: logs, responseText: responseText, loadMenu: loadMenu };',
+        '  }',
+        '}).mount("#app");',
+        '<\/script>',
+        '</body></html>'
+    ];
+    return head.concat(studyAxiosMockLines(), tail).join('\n');
+}
+
+function buildP71Demo2() {
+    const head = [
+        '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">',
+        '<title>onMounted 请求并渲染菜单</title>',
+        '<style>' + studyBizStyle() + '</style></head><body>',
+        '<div id="app">',
+        '  <h1>🍱 智慧食堂 · 今日菜单</h1>',
+        '  <p class="sub">onMounted 自动请求，loading / errorTip / 列表三种画面</p>',
+        '  <div class="card">',
+        '    <h3>今日菜单</h3>',
+        '    <p v-if="loading" class="tip">菜单加载中…</p>',
+        '    <p v-else-if="errorTip" class="msg err">{{ errorTip }}</p>',
+        '    <div v-else>',
+        '      <div class="dish" v-for="item in menu" :key="item.id">',
+        '        <span>{{ item.name }} <span class="tip">· {{ item.category }}</span></span>',
+        '        <span class="price">￥{{ item.price }}</span>',
+        '      </div>',
+        '    </div>',
+        '  </div>',
+        '  <div class="btn-row">',
+        '    <button @click="reload">重新加载菜单</button>',
+        '    <button class="ghost" @click="simulateFail">模拟接口异常</button>',
+        '  </div>',
+        '</div>',
+        '<script src="vue.global.js"><\/script>',
+        '<script src="axios.min.js"><\/script>',
+        '<script>',
+        'const { createApp, ref, onMounted } = Vue;'
+    ];
+    const tail = [
+        'createApp({',
+        '  setup() {',
+        '    const menu = ref([]);',
+        '    const loading = ref(false);',
+        "    const errorTip = ref('');",
+        '    async function fetchMenu() {',
+        '      loading.value = true;',
+        "      errorTip.value = '';",
+        '      try {',
+        "        const response = await axios.get('/api/menu');",
+        '        menu.value = response.data.data;',
+        '      } catch (error) {',
+        "        errorTip.value = '菜单加载失败：' + error.message;",
+        '      }',
+        '      loading.value = false;',
+        '    }',
+        '    function reload() {',
+        '      mockFail = false;',
+        '      fetchMenu();',
+        '    }',
+        '    function simulateFail() {',
+        '      mockFail = true;',
+        '      fetchMenu();',
+        '    }',
+        '    onMounted(function () {',
+        '      fetchMenu();',
+        '    });',
+        '    return { menu: menu, loading: loading, errorTip: errorTip, reload: reload, simulateFail: simulateFail };',
+        '  }',
+        '}).mount("#app");',
+        '<\/script>',
+        '</body></html>'
+    ];
+    return head.concat(studyAxiosMockLines(), tail).join('\n');
+}
+
+window.STUDY_SECTIONS['p7-1'] = {
+    skills: [
+        {
+            id: 'p71-axios-get',
+            name: 'axios.get 基本请求 · async / await 拿数据',
+            desc: 'axios.get 发请求，await 等结果，response.data 取数据，try/catch 兜错',
+            level: '重点',
+            script: {
+                fileTitle: 'index.html',
+                highlights: ['axios', 'axios.get', 'async', 'await', 'response.data', 'try', 'catch', '请求', '接口'],
+                welcome: '菜单数据不能再写死在页面里了，它住在后端接口里。这一节学最基础的请求：用 axios.get 发一个请求，用 async/await 等它回来，response.data 里就是接口返回的数据；请求可能失败，用 try/catch 兜住。',
+                skeleton: {
+                    htmlTop: [
+                        '<div id="app">',
+                        '  <h1>📡 axios.get · 拉取菜单数据</h1>',
+                        '  <div class="term">',
+                        '    <div class="bar"><i></i><i></i><i></i></div>'
+                    ],
+                    htmlBottom: '  </div>\n</div>',
+                    jsTop: [
+                        '<script src="vue.global.js"></script>',
+                        '<script src="axios.min.js"></script>',
+                        '<script>',
+                        'const { createApp, ref } = Vue;'
+                    ],
+                    jsBottom: '</script>'
+                },
+                buildDemo: function () { return buildP71Demo1(); },
+                steps: [
+                    {
+                        title: '先准备装数据的 ref：menu 和 errorTip',
+                        intro: '请求还没回来之前，页面得先有地方放菜单和错误提示。',
+                        lines: [
+                            { region: 'js', code: '    const menu = ref([]);', cls: 'i2', say: 'menu 存菜单数组，初始给空数组——请求还没回来，菜单当然是空的。' },
+                            { region: 'js', code: "    const errorTip = ref('');", cls: 'i2', say: 'errorTip 存错误提示，初始空字符串——没出错就不显示。' }
+                        ],
+                        recap: ['menu 用 ref 存菜单数组，初始空数组', 'errorTip 存错误提示，初始空字符串'],
+                        outro: '数据容器备好了。接下来写请求函数：发请求、等结果、把数据写进 menu。'
+                    },
+                    {
+                        title: 'async + await axios.get：把数据拿回来',
+                        intro: 'axios.get 是发请求的动作；await 让代码等它回来；response.data 才是接口返回的数据。',
+                        lines: [
+                            { region: 'js', code: '    async function fetchMenu() {', cls: 'i2', ann: '函数里要用 await，function 前面就要加 async', say: '写一个函数 fetchMenu。函数体里要用 await，所以 function 前面必须加 async。' },
+                            { region: 'js', code: '      try {', cls: 'i3', say: '先写 try，把可能出错的请求放进去，下一步再补 catch。' },
+                            { region: 'js', code: "        const response = await axios.get('/api/menu');", cls: 'i4', ann: 'await 等请求回来；response.data 才是接口返回的数据', say: 'axios.get 发一个 GET 请求，await 让代码在这儿等结果，不用写回调。等回来的 response 里有 status 状态码、response.data 数据——接口的数据藏在 response.data 里。' },
+                            { region: 'js', code: '        menu.value = response.data.data;', cls: 'i4', ann: '接口格式是 { code, message, data }，菜在 data 里；ref 要写 .value', say: '把菜单写进 menu。接口返回的格式是 { code, message, data }，菜在 data 里，所以是 response.data.data。menu 是 ref，在 JS 里必须写 .value。' }
+                        ],
+                        recap: ['async function 里才能用 await', "axios.get('/api/menu') 发 GET 请求", 'response.data 是接口返回的数据，里面 data 才是菜单数组'],
+                        outro: '请求和取值写好了，可 try 还缺一个 catch。下一步补上兜错的代码，再把函数调用一次。'
+                    },
+                    {
+                        title: 'catch 兜错 + 调用 fetchMenu',
+                        intro: 'try 里面任何一行出错（断网、接口 500），都会跳到 catch，页面给出提示而不是白屏。',
+                        lines: [
+                            { region: 'js', code: '      } catch (error) {', cls: 'i3', say: 'catch 接住 try 里的错误，参数 error 里带着错误信息。' },
+                            { region: 'js', code: "        errorTip.value = '菜单加载失败：' + error.message;", cls: 'i4', ann: 'error.message 是错误原因，写进 errorTip 页面就能提示用户', say: '把错误写进 errorTip：拼接 error.message（错误原因）。页面显示它，用户就知道是加载失败了，而不是一直转圈。' },
+                            { region: 'js', code: '      }', cls: 'i3', say: '' },
+                            { region: 'js', code: '    }', cls: 'i2', say: '' },
+                            { region: 'js', code: '    fetchMenu();', cls: 'i2', say: '函数写好要调用一次，请求才会真的发出去。下一节用 onMounted 让它自动调用。' },
+                            { region: 'js', code: '    return { menu, errorTip, fetchMenu };', cls: 'i2', say: '最后 return 出去：menu 和 errorTip 给模板显示，fetchMenu 留给需要重新请求的地方。' }
+                        ],
+                        recap: ['try 里放可能出错的请求，catch 接住错误', 'error.message 是错误原因，交给 errorTip 提示', '函数写好要调用一次，模板要用的记得 return'],
+                        outro: '点「运行看看」：点按钮发一次 GET /api/menu，终端里出现响应状态 200，下面就是 response.data 的 JSON，三道菜都在里面。'
+                    }
+                ]
+            }
+        },
+        {
+            id: 'p71-onmounted-render',
+            name: 'onMounted 请求并渲染 · 加载中 / 出错 / 列表三态',
+            desc: 'onMounted 自动调 fetchMenu，loading、errorTip 控制三种画面，v-for 渲染菜品',
+            level: '重点',
+            script: {
+                fileTitle: 'index.html',
+                highlights: ['onMounted', 'loading', 'errorTip', 'v-if', 'v-else-if', 'v-else', 'v-for', '自动请求', '状态', '渲染'],
+                welcome: '上一节点按钮才发请求，可真实页面一打开就该把菜单拉回来。这一节用生命周期钩子 onMounted 自动调用 fetchMenu；再用 loading 和 errorTip 两个状态控制页面三种画面：加载中、出错、菜单列表。这样用户打开页面就知道「它在忙、还是出事了、还是好了」。',
+                skeleton: {
+                    htmlTop: [
+                        '<div id="app">',
+                        '  <h1>🍱 智慧食堂 · 今日菜单</h1>',
+                        '  <p class="sub">onMounted 自动请求 + loading / errorTip 状态</p>',
+                        '  <div class="card">'
+                    ],
+                    htmlBottom: '  </div>\n</div>',
+                    jsTop: [
+                        '<script src="vue.global.js"></script>',
+                        '<script src="axios.min.js"></script>',
+                        '<script>',
+                        'const { createApp, ref, onMounted } = Vue;'
+                    ],
+                    jsBottom: '</script>'
+                },
+                buildDemo: function () { return buildP71Demo2(); },
+                steps: [
+                    {
+                        title: '三个状态：menu、loading、errorTip',
+                        intro: '列表数据、是否加载中、错误提示，三样都用 ref 管起来。',
+                        lines: [
+                            { region: 'js', code: '    const menu = ref([]);', cls: 'i2', say: 'menu 存菜单数组，初始空数组。' },
+                            { region: 'js', code: '    const loading = ref(false);', cls: 'i2', ann: 'loading 为 true 时，页面显示「加载中」', say: 'loading 记录「是不是正在加载」，初始 false，请求开始时改成 true。' },
+                            { region: 'js', code: "    const errorTip = ref('');", cls: 'i2', say: 'errorTip 存错误提示，有内容就显示错误画面。' }
+                        ],
+                        recap: ['menu 存列表', 'loading 管加载中状态', 'errorTip 管错误提示'],
+                        outro: '三个状态备齐。下一步写 fetchMenu：请求前后照顾好 loading。'
+                    },
+                    {
+                        title: 'fetchMenu：请求前开 loading，结束后关掉',
+                        intro: '请求开始设 loading 为 true，成功写 menu、失败写 errorTip，最后无论成败都把 loading 设回 false。',
+                        lines: [
+                            { region: 'js', code: '    async function fetchMenu() {', cls: 'i2', say: '写请求函数。' },
+                            { region: 'js', code: '      loading.value = true;', cls: 'i3', ann: '请求开始：loading 设 true，页面显示「加载中」', say: '请求一开始先把 loading 设成 true，页面马上显示「加载中…」，用户知道页面在干活。' },
+                            { region: 'js', code: "      errorTip.value = '';", cls: 'i3', say: '每次重新请求，先清掉上一次的错误提示。' },
+                            { region: 'js', code: '      try {', cls: 'i3', say: '' },
+                            { region: 'js', code: "        const response = await axios.get('/api/menu');", cls: 'i4', say: '发请求，等结果。' },
+                            { region: 'js', code: '        menu.value = response.data.data;', cls: 'i4', say: '成功：把菜单数组写进 menu。' },
+                            { region: 'js', code: '      } catch (error) {', cls: 'i3', say: '' },
+                            { region: 'js', code: "        errorTip.value = '菜单加载失败：' + error.message;", cls: 'i4', say: '失败：把错误原因写进 errorTip。' },
+                            { region: 'js', code: '      }', cls: 'i3', say: '' },
+                            { region: 'js', code: '      loading.value = false;', cls: 'i3', ann: '不管成功还是失败，最后都要把 loading 设回 false', say: '注意这一行在 try/catch 外面：不管成功还是失败，最后都要把 loading 设回 false，不然页面会永远卡在「加载中」。' },
+                            { region: 'js', code: '    }', cls: 'i2', say: '' }
+                        ],
+                        recap: ['请求开始 loading.value = true', '成功写 menu，失败写 errorTip', 'try/catch 之后统一 loading.value = false'],
+                        outro: '请求函数好了。最后让页面一打开就自动调用，并让模板按状态渲染三种画面。'
+                    },
+                    {
+                        title: 'onMounted 自动调用 + 模板三态渲染',
+                        intro: 'onMounted 在组件挂载完成后自动跑一次；模板用 v-if / v-else-if / v-else 分三种画面。',
+                        lines: [
+                            { region: 'js', code: '    onMounted(function () {', cls: 'i2', ann: 'onMounted：组件挂载完成后自动执行一次', say: 'onMounted 是生命周期钩子：组件挂载完成后自动执行一次，页面一打开就请求，不用用户点按钮。' },
+                            { region: 'js', code: '      fetchMenu();', cls: 'i3', say: '' },
+                            { region: 'js', code: '    });', cls: 'i2', say: '' },
+                            { region: 'tags', lang: 'html', code: '    <p v-if="loading" class="tip">菜单加载中…</p>', cls: 'i2', say: '模板先判断：loading 为真就显示「菜单加载中…」。' },
+                            { region: 'tags', lang: 'html', code: '    <p v-else-if="errorTip" class="msg err">{{ errorTip }}</p>', cls: 'i2', ann: 'v-else-if 接着判断 errorTip：有错误就显示错误提示', say: '不在加载中、但有 errorTip，就显示错误提示。v-else-if 必须紧跟在 v-if 后面。' },
+                            { region: 'tags', lang: 'html', code: '    <div v-else>', cls: 'i2', say: '既不在加载也没有错误，才渲染菜单列表。' },
+                            { region: 'tags', lang: 'html', code: '      <div class="dish" v-for="item in menu" :key="item.id">', cls: 'i3', ann: 'v-for 渲染 menu 数组，key 用唯一的 id', say: '用 v-for 把 menu 里的菜一道道渲染出来，key 绑唯一的 id。' },
+                            { region: 'tags', lang: 'html', code: '        <span>{{ item.name }} · {{ item.category }}</span>', cls: 'i4', say: '每一行显示菜名和分类。' },
+                            { region: 'tags', lang: 'html', code: '        <span class="price">￥{{ item.price }}</span>', cls: 'i4', say: '右边显示价格。' },
+                            { region: 'tags', lang: 'html', code: '      </div>', cls: 'i3', say: '' },
+                            { region: 'tags', lang: 'html', code: '    </div>', cls: 'i2', say: '' },
+                            { region: 'js', code: '    return { menu, loading, errorTip, fetchMenu };', cls: 'i2', say: '最后 return：menu、loading、errorTip 给模板用，fetchMenu 留给需要的地方。' }
+                        ],
+                        recap: ['onMounted 在组件挂载后自动执行一次', 'v-if 加载中、v-else-if 错误、v-else 列表', 'v-for 渲染 menu，key 用 id', '模板要用的状态和方法记得 return'],
+                        outro: '点「运行看看」：页面一打开先显示「菜单加载中…」，很快变成三道菜；点「重新加载菜单」再走一遍；点「模拟接口异常」，页面出现「菜单加载失败」。有 loading、有错误提示，用户就不会对着空白页面猜。'
+                    }
+                ]
+            }
+        }
+    ]
+};
+
+/* ---------- p7-2 · 用 axios 拦截器统一请求与错误提示 ---------- */
+
+function buildP72Demo1() {
+    const head = [
+        '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">',
+        '<title>axios 实例与请求拦截器</title>',
+        '<style>' + studyBizStyle() + '</style></head><body>',
+        '<div id="app">',
+        '  <h1>📡 axios 实例 · 请求拦截器</h1>',
+        '  <p class="sub">每次请求出发前，拦截器自动加上 token 请求头</p>',
+        '  <div class="card">',
+        '    <h3>api 实例配置</h3>',
+        '    <div class="row"><span class="k">baseURL</span><span class="v">/api</span></div>',
+        '    <div class="row"><span class="k">timeout</span><span class="v">5000 ms</span></div>',
+        '    <div class="row"><span class="k">token（登录后存下）</span><span class="v">demo-token-123</span></div>',
+        '  </div>',
+        '  <div class="term">',
+        '    <div class="bar"><i></i><i></i><i></i></div>',
+        '    <div v-for="(ln, i) in logs" :key="i" :class="ln.cls">{{ ln.text }}</div>',
+        '  </div>',
+        '  <div class="btn-row">',
+        '    <button @click="sendRequest">用实例发请求 api.get("/menu")</button>',
+        '  </div>',
+        '</div>',
+        '<script src="vue.global.js"><\/script>',
+        '<script src="axios.min.js"><\/script>',
+        '<script>',
+        'const { createApp, ref } = Vue;'
+    ];
+    const tail = [
+        'const reqLogs = ref([{ text: \'点下面的按钮发一次请求，看拦截器有没有加上 token\', cls: \'dim\' }]);',
+        'const api = axios.create({',
+        "  baseURL: '/api',",
+        '  timeout: 5000',
+        '});',
+        'api.interceptors.request.use(function (config) {',
+        '  // 演示页沙箱里读不到 localStorage，这里直接用固定 token；真实项目写 localStorage.getItem(\'token\')',
+        "  const token = 'demo-token-123';",
+        '  if (token) {',
+        "    config.headers.Authorization = 'Bearer ' + token;",
+        '  }',
+        '  if (reqLogs.value.length >= 8) {',
+        '    reqLogs.value.shift();',
+        '  }',
+        "  reqLogs.value.push({ text: '请求拦截器：已给 ' + config.method.toUpperCase() + ' ' + config.baseURL + config.url + ' 加上 Authorization: ' + config.headers.Authorization, cls: 'ok' });",
+        '  return config;',
+        '});',
+        'createApp({',
+        '  setup() {',
+        '    function sendRequest() {',
+        "      reqLogs.value = [{ text: '$ api.get(\\'/menu\\')  →  实际请求 GET /api/menu', cls: 'cmd' }];",
+        "      api.get('/menu').then(function (response) {",
+        "        reqLogs.value.push({ text: '接口返回 200，菜品数：' + response.data.data.length, cls: 'ok' });",
+        '      }).catch(function (error) {',
+        "        reqLogs.value.push({ text: '请求失败：' + error.message, cls: 'warn' });",
+        '      });',
+        '    }',
+        '    return { logs: reqLogs, sendRequest: sendRequest };',
+        '  }',
+        '}).mount("#app");',
+        '<\/script>',
+        '</body></html>'
+    ];
+    return head.concat(studyAxiosMockLines(), tail).join('\n');
+}
+
+function buildP72Demo2() {
+    const head = [
+        '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">',
+        '<title>axios 响应拦截器</title>',
+        '<style>' + studyBizStyle() + '</style></head><body>',
+        '<div id="app">',
+        '  <h1>📡 axios 响应拦截器 · 统一提示</h1>',
+        '  <p class="sub">成功统一取 data；失败按状态码统一提示，业务代码不再各写各的</p>',
+        '  <p class="msg" :class="{ err: isErr }" v-if="tip">{{ tip }}</p>',
+        '  <div class="term">',
+        '    <div class="bar"><i></i><i></i><i></i></div>',
+        '    <div v-for="(ln, i) in logs" :key="i" :class="ln.cls">{{ ln.text }}</div>',
+        '  </div>',
+        '  <div class="panel">',
+        '    <h3>业务代码拿到的菜单</h3>',
+        '    <div class="dish" v-for="item in menu" :key="item.id">',
+        '      <span>{{ item.name }}</span>',
+        '      <span class="price">￥{{ item.price }}</span>',
+        '    </div>',
+        '    <p class="tip" v-if="menu.length === 0">还没有拉取到数据</p>',
+        '  </div>',
+        '  <div class="btn-row">',
+        '    <button @click="loadMenu">GET /menu（成功）</button>',
+        '    <button class="ghost" @click="loadOrder500">GET /orders/999（500）</button>',
+        '    <button class="ghost" @click="loadProfile401">GET /profile（401）</button>',
+        '  </div>',
+        '</div>',
+        '<script src="vue.global.js"><\/script>',
+        '<script src="axios.min.js"><\/script>',
+        '<script>',
+        'const { createApp, ref } = Vue;'
+    ];
+    const tail = [
+        "const logs = ref([{ text: '点下面的按钮，看响应拦截器怎么走', cls: 'dim' }]);",
+        "const tip = ref('');",
+        'const isErr = ref(false);',
+        'const menu = ref([]);',
+        'const api = axios.create({',
+        "  baseURL: '/api',",
+        '  timeout: 5000',
+        '});',
+        'api.interceptors.response.use(function (response) {',
+        '  if (logs.value.length >= 6) { logs.value.shift(); }',
+        "  logs.value.push({ text: '响应拦截器（成功）：' + response.config.url + ' → 200，已取出 response.data', cls: 'ok' });",
+        '  return response.data;',
+        '}, function (error) {',
+        '  if (logs.value.length >= 8) { logs.value.shift(); }',
+        '  const status = error.response ? error.response.status : 0;',
+        "  logs.value.push({ text: '响应拦截器（失败）：HTTP ' + status + '，统一提示用户', cls: 'warn' });",
+        '  if (error.response) {',
+        '    if (status === 401) {',
+        "      tip.value = '登录已过期，请重新登录';",
+        '    } else if (status === 500) {',
+        "      tip.value = '服务器开小差了，请稍后再试';",
+        '    } else {',
+        "      tip.value = '请求失败（' + status + '）';",
+        '    }',
+        '  } else {',
+        "    tip.value = '网络异常，请检查网络';",
+        '  }',
+        '  isErr.value = true;',
+        '  return Promise.reject(error);',
+        '});',
+        'async function loadMenu() {',
+        "  tip.value = '';",
+        '  isErr.value = false;',
+        "  logs.value = [{ text: '$ api.get(\\'/menu\\')', cls: 'cmd' }];",
+        "  menu.value = [];",
+        '  try {',
+        "    const res = await api.get('/menu');",
+        '    menu.value = res.data;',
+        "    logs.value.push({ text: '业务代码拿到 res.data，共 ' + menu.value.length + ' 道菜', cls: 'ok' });",
+        '  } catch (error) {',
+        "    logs.value.push({ text: '业务代码 catch 到错误：提示已由拦截器统一给出', cls: 'warn' });",
+        '  }',
+        '}',
+        'async function loadOrder500() {',
+        "  tip.value = '';",
+        '  isErr.value = false;',
+        "  logs.value = [{ text: '$ api.get(\\'/orders/999\\')', cls: 'cmd' }];",
+        '  try {',
+        "    await api.get('/orders/999');",
+        '  } catch (error) {',
+        "    logs.value.push({ text: '业务代码 catch 到错误：提示已由拦截器统一给出', cls: 'warn' });",
+        '  }',
+        '}',
+        'async function loadProfile401() {',
+        "  tip.value = '';",
+        '  isErr.value = false;',
+        "  logs.value = [{ text: '$ api.get(\\'/profile\\')', cls: 'cmd' }];",
+        '  try {',
+        "    await api.get('/profile');",
+        '  } catch (error) {',
+        "    logs.value.push({ text: '业务代码 catch 到错误：提示已由拦截器统一给出', cls: 'warn' });",
+        '  }',
+        '}',
+        'createApp({',
+        '  setup() {',
+        '    return { tip: tip, isErr: isErr, menu: menu, logs: logs, loadMenu: loadMenu, loadOrder500: loadOrder500, loadProfile401: loadProfile401 };',
+        '  }',
+        '}).mount("#app");',
+        '<\/script>',
+        '</body></html>'
+    ];
+    return head.concat(studyAxiosMockLines(), tail).join('\n');
+}
+
+window.STUDY_SECTIONS['p7-2'] = {
+    skills: [
+        {
+            id: 'p72-create-interceptor',
+            name: 'axios.create 与请求拦截器 · 自动加 token',
+            desc: "baseURL、timeout 统一配；interceptors.request.use 每次请求前加 Authorization 头",
+            level: '重点',
+            script: {
+                fileTitle: 'index.html',
+                highlights: ['axios.create', 'baseURL', 'timeout', 'interceptors.request.use', '请求拦截器', 'config.headers', 'Authorization', 'Bearer', 'return config', 'token'],
+                welcome: '项目里接口一多，每个都写一遍 axios.get、每个都手动塞 token，迟早漏。这一节用 axios.create 造一个「专属实例」：统一 baseURL、统一超时时间；再用请求拦截器，在每次请求发出之前自动把 token 加到请求头里。',
+                skeleton: {
+                    htmlTop: [
+                        '<div id="app">',
+                        '  <h1>📡 axios 实例 · 请求拦截器</h1>',
+                        '  <div class="term">',
+                        '    <div class="bar"><i></i><i></i><i></i></div>'
+                    ],
+                    htmlBottom: '  </div>\n</div>',
+                    jsTop: [
+                        '<script src="vue.global.js"></script>',
+                        '<script src="axios.min.js"></script>',
+                        '<script>',
+                        'const { createApp, ref } = Vue;'
+                    ],
+                    jsBottom: '</script>'
+                },
+                buildDemo: function () { return buildP72Demo1(); },
+                steps: [
+                    {
+                        title: 'axios.create：造一个专属实例',
+                        intro: 'baseURL 统一拼地址，timeout 统一设超时，后面的请求都从这个实例发。',
+                        lines: [
+                            { region: 'js', code: 'const api = axios.create({', say: '用 axios.create 创建一个实例，起名 api。以后这个项目的接口都从它这里发。' },
+                            { region: 'js', code: "  baseURL: '/api',", cls: 'i1', ann: 'baseURL 会自动拼在每次请求的 url 前面', say: 'baseURL 写 /api：以后写 api.get("/menu") 就行，会自动拼成 /api/menu，不用每个请求都写前缀。' },
+                            { region: 'js', code: '  timeout: 5000', cls: 'i1', ann: 'timeout 超时时间，单位毫秒：超过 5000 毫秒没响应就算失败', say: 'timeout 写 5000：接口 5 秒还没响应就自动失败，不会让页面一直干等。' },
+                            { region: 'js', code: '});', say: '实例造好了。' }
+                        ],
+                        recap: ['axios.create({ baseURL, timeout }) 创建实例', 'baseURL 自动拼在每次请求的 url 前面', 'timeout 超时时间，单位毫秒'],
+                        outro: '实例有了。接下来给它装一个「出发前的安检」——请求拦截器。'
+                    },
+                    {
+                        title: '请求拦截器：每次请求前自动加 token',
+                        intro: 'interceptors.request.use 里的函数，会在每次请求真正发出前执行，config 就是这次请求的配置。',
+                        lines: [
+                            { region: 'js', code: 'api.interceptors.request.use(function (config) {', ann: '请求拦截器：请求发出之前一定会先走这里，config 是这次请求的配置', say: 'interceptors.request.use 注册请求拦截器：每次请求发出去之前都会先走这个函数。参数 config 里装着这次请求的地址、方法、请求头。' },
+                            { region: 'js', code: "  const token = localStorage.getItem('token');", cls: 'i1', say: '从本地存储里取出登录时存下的 token。' },
+                            { region: 'js', code: '  if (token) {', cls: 'i1', say: '有 token 才加请求头；没有就不加，避免把无效信息发出去。' },
+                            { region: 'js', code: "    config.headers.Authorization = 'Bearer ' + token;", cls: 'i2', ann: '把 token 放进 Authorization 请求头：Bearer + 空格 + token', say: '把 token 放进 config.headers 的 Authorization 里，格式是 Bearer 加一个空格再加 token。这样每个请求都自动带上身份，不用一个个接口手写。' },
+                            { region: 'js', code: '  }', cls: 'i1', say: '' },
+                            { region: 'js', code: '  return config;', cls: 'i1', ann: '拦截器最后必须 return config，否则请求发不出去', say: '最后一定要 return config。忘了 return，请求就发不出去——这是请求拦截器最常见的坑。' },
+                            { region: 'js', code: '});', say: '' }
+                        ],
+                        recap: ['interceptors.request.use 注册请求拦截器', '在 config.headers 上加请求头', '拦截器必须 return config'],
+                        outro: '拦截器装好了。下一步用这个实例发一次请求，看看请求头有没有被加上。'
+                    },
+                    {
+                        title: '用实例发请求：地址自动拼、请求头自动带',
+                        intro: 'api.get("/menu") 会按 baseURL 拼成 /api/menu，并且先经过请求拦截器。',
+                        lines: [
+                            { region: 'js', code: "const response = await api.get('/menu');", ann: '用实例发请求：实际地址 /api/menu，请求头里已经有拦截器加的 Authorization', say: '用实例 api.get("/menu") 发请求。它做了两件事：按 baseURL 拼成 /api/menu；发出前先经过请求拦截器，请求头里自动带上 Authorization。换成普通的 axios.get 可没有这个头。' },
+                            { region: 'js', code: '// 请求拦截器日志：GET /api/menu 已加请求头 Authorization: Bearer demo-token-123', cls: 'cmt', say: '看日志就能验证：请求拦截器先执行，加好请求头，请求才真正发出去。' }
+                        ],
+                        recap: ['用实例发请求，baseURL 自动拼接', '请求头里有拦截器加的 Authorization', 'token 存本地 + 请求拦截器 = 每个接口自动带身份'],
+                        outro: '点「运行看看」：点「用实例发请求」，终端里先出现「请求拦截器：已给 GET /api/menu 加上 Authorization」，接着接口返回 200 和 3 道菜。所有接口都走这个实例，token 就再也不会漏。'
+                    }
+                ]
+            }
+        },
+        {
+            id: 'p72-response-interceptor',
+            name: '响应拦截器 · 成功取 data，失败统一提示',
+            desc: 'interceptors.response.use：成功 return response.data；失败按 401 / 500 等状态统一提示并 Promise.reject',
+            level: '难点',
+            script: {
+                fileTitle: 'index.html',
+                highlights: ['interceptors.response.use', '响应拦截器', 'response.data', 'error.response', 'status', '401', '500', 'errorTip', 'Promise.reject', '统一提示'],
+                welcome: '请求拦截器管「出发」，响应拦截器管「回来」。这一节给实例装响应拦截器：成功时统一把 response.data 取出来，业务代码不用每次都写 .data；失败时按状态码统一提示用户——401 登录过期、500 服务器出错；最后还要 Promise.reject 把错误继续抛出去，业务代码的 catch 才接得到。',
+                skeleton: {
+                    htmlTop: [
+                        '<div id="app">',
+                        '  <h1>📡 axios 响应拦截器 · 统一提示</h1>',
+                        '  <div class="term">',
+                        '    <div class="bar"><i></i><i></i><i></i></div>'
+                    ],
+                    htmlBottom: '  </div>\n</div>',
+                    jsTop: [
+                        '<script src="vue.global.js"></script>',
+                        '<script src="axios.min.js"></script>',
+                        '<script>',
+                        'const { createApp, ref } = Vue;'
+                    ],
+                    jsBottom: '</script>'
+                },
+                runAfterStep: 2,
+                buildDemo: function () { return buildP72Demo2(); },
+                steps: [
+                    {
+                        title: '响应拦截器：成功分支统一取 response.data',
+                        intro: 'interceptors.response.use 接收两个函数：第一个处理成功响应，第二个处理失败。',
+                        lines: [
+                            { region: 'js', code: 'api.interceptors.response.use(function (response) {', say: '给实例注册响应拦截器，第一个函数处理成功响应。所有响应回来都先经过这里。' },
+                            { region: 'js', code: '  return response.data;', cls: 'i1', ann: '成功时直接 return response.data：调接口的地方拿到的就是接口数据', say: '成功时直接 return response.data。这样业务代码写 const res = await api.get("/menu")，res 就是接口返回的 { code, message, data }，不用每次再写 response.data。' },
+                            { region: 'js', code: '}, function (error) {', cls: 'i1', say: '第二个函数是失败分支，参数 error 里装着失败信息，下一步往里写提示。' }
+                        ],
+                        recap: ['interceptors.response.use(成功函数, 失败函数)', '成功分支 return response.data 统一脱壳', '失败分支拿到 error，下一步写提示'],
+                        outro: '成功分支写完了，失败分支还空着。下一步按状态码给出统一提示。'
+                    },
+                    {
+                        title: '失败分支：按 error.response.status 统一提示',
+                        intro: '有 error.response 说明服务器回应了、只是状态码不对；没有则说明断网或超时。',
+                        lines: [
+                            { region: 'js', code: '  if (error.response) {', cls: 'i1', ann: 'error.response 存在：服务器回应了，只是状态码不对', say: '先判断有没有 error.response。有，说明请求到服务器了，只是状态码不对（4xx、5xx）；没有，说明根本没连上服务器。' },
+                            { region: 'js', code: '    const status = error.response.status;', cls: 'i2', say: '把状态码取出来。' },
+                            { region: 'js', code: '    if (status === 401) {', cls: 'i2', ann: '401：没登录或登录已过期', say: '401 是「未认证」：没登录或者登录过期了。' },
+                            { region: 'js', code: "      errorTip.value = '登录已过期，请重新登录';", cls: 'i3', say: '把提示写进 errorTip，页面显示出来。' },
+                            { region: 'js', code: '    } else if (status === 500) {', cls: 'i2', say: '500 是「服务器内部错误」。' },
+                            { region: 'js', code: "      errorTip.value = '服务器开小差了，请稍后再试';", cls: 'i3', say: '' },
+                            { region: 'js', code: '    } else {', cls: 'i2', say: '其他状态码给一个通用的提示。' },
+                            { region: 'js', code: "      errorTip.value = '请求失败（' + status + '）';", cls: 'i3', say: '' },
+                            { region: 'js', code: '    }', cls: 'i2', say: '' },
+                            { region: 'js', code: '  } else {', cls: 'i1', say: '没有 error.response：断网、超时这类网络问题。' },
+                            { region: 'js', code: "    errorTip.value = '网络异常，请检查网络';", cls: 'i2', say: '' },
+                            { region: 'js', code: '  }', cls: 'i1', say: '' }
+                        ],
+                        recap: ['error.response.status 是 HTTP 状态码', '401 登录过期、500 服务器错误、其他给通用提示', '没有 error.response 说明断网或超时', '提示统一写在这里，各接口不用各写一遍'],
+                        outro: '提示都写进 errorTip 了。还差很关键的一行：把错误继续抛出去。'
+                    },
+                    {
+                        title: 'return Promise.reject(error)：让业务代码接得到',
+                        intro: '拦截器处理完提示后要把错误继续 reject，不然调用方会以为请求成功了。',
+                        lines: [
+                            { region: 'js', code: '  return Promise.reject(error);', cls: 'i1', ann: '处理完提示后一定要 Promise.reject 抛出，业务代码的 catch 才能接到', say: '处理完提示后，一定要 return Promise.reject(error) 把错误继续抛出去。不抛的话，调用方会以为请求成功了，接着去读不存在的数据，反而更糟。' },
+                            { region: 'js', code: '});', cls: 'i0', say: '' },
+                            { region: 'js', code: '// 业务代码：成功时 res 已经是 response.data，失败时走 catch', cls: 'cmt', say: '看业务代码怎么用。' },
+                            { region: 'js', code: 'async function loadOrder() {', say: '' },
+                            { region: 'js', code: '  try {', cls: 'i1', say: '' },
+                            { region: 'js', code: "    await api.get('/orders/999');", cls: 'i2', say: '发一个会 500 的请求。' },
+                            { region: 'js', code: '  } catch (error) {', cls: 'i1', say: '拦截器 reject 出来的错误在这里被接住。' },
+                            { region: 'js', code: "    console.log('提示拦截器已经统一给过了，这里只做自己的收尾');", cls: 'i2', say: '业务代码不用再判断状态码、拼提示——拦截器已经统一做过了，这里只做自己的收尾。' },
+                            { region: 'js', code: '  }', cls: 'i1', say: '' },
+                            { region: 'js', code: '}', say: '' }
+                        ],
+                        recap: ['处理完提示后要保持 Promise.reject(error) 抛出去', '业务代码的 try/catch 才能接到错误', '成功返 data、失败统一提示，业务代码只写一遍'],
+                        outro: '点「运行看看」：点「GET /menu（成功）」，日志显示拦截器取了 data、业务代码拿到 3 道菜；点「GET /orders/999（500）」，页面出现「服务器开小差了，请稍后再试」；点「GET /profile（401）」，提示「登录已过期，请重新登录」。所有接口共用一套提示，这就是响应拦截器的价值。'
+                    }
+                ]
+            }
+        }
+    ]
+};
+
+/* ---------- p7-3 · 用 axios 提交订单并轮询状态 ---------- */
+
+function buildP73Demo1() {
+    const head = [
+        '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">',
+        '<title>提交订单 · axios.post</title>',
+        '<style>' + studyBizStyle() + '</style></head><body>',
+        '<div id="app">',
+        '  <h1>🧾 提交订单 · axios.post</h1>',
+        '  <p class="sub">点「提交订单」发 POST /api/orders，成功后拿到订单号</p>',
+        '  <div class="card">',
+        '    <h3>8 号桌 · 订单</h3>',
+        '    <div class="dish"><span>番茄牛腩饭 × 1</span><span class="price">￥18</span></div>',
+        '    <div class="dish"><span>柠檬茶 × 2</span><span class="price">￥16</span></div>',
+        '    <div class="row"><span class="k">合计</span><span class="v">￥34</span></div>',
+        '  </div>',
+        '  <div class="btn-row">',
+        '    <button :disabled="submitting" @click="submitOrder">{{ submitText() }}</button>',
+        '  </div>',
+        '  <p class="msg" v-if="orderNo">下单成功，订单号：{{ orderNo }}</p>',
+        '  <div class="term">',
+        '    <div class="bar"><i></i><i></i><i></i></div>',
+        '    <div v-for="(ln, i) in logs" :key="i" :class="ln.cls">{{ ln.text }}</div>',
+        '  </div>',
+        '</div>',
+        '<script src="vue.global.js"><\/script>',
+        '<script src="axios.min.js"><\/script>',
+        '<script>',
+        'const { createApp, ref } = Vue;'
+    ];
+    const tail = [
+        'createApp({',
+        '  setup() {',
+        "    const submitting = ref(false);",
+        "    const orderNo = ref('');",
+        "    const logs = ref([{ text: '点「提交订单」，发一次 POST /api/orders', cls: 'dim' }]);",
+        '    function submitText() {',
+        "      if (submitting.value) { return '提交中…'; }",
+        "      return '提交订单';",
+        '    }',
+        '    async function submitOrder() {',
+        '      if (submitting.value) {',
+        '        return;',
+        '      }',
+        '      submitting.value = true;',
+        "      logs.value = [{ text: '$ POST /api/orders  { tableNo: 8, items: [...] }', cls: 'cmd' }];",
+        '      try {',
+        "        const response = await axios.post('/orders', { tableNo: 8, items: [{ name: '番茄牛腩饭', count: 1 }, { name: '柠檬茶', count: 2 }] });",
+        '        orderNo.value = response.data.data.orderNo;',
+        "        logs.value.push({ text: '下单成功：订单号 ' + orderNo.value + '，状态 ' + response.data.data.status, cls: 'ok' });",
+        '      } catch (error) {',
+        "        logs.value.push({ text: '下单失败：' + error.message, cls: 'warn' });",
+        '      }',
+        '      submitting.value = false;',
+        '    }',
+        '    return { submitting: submitting, orderNo: orderNo, logs: logs, submitOrder: submitOrder, submitText: submitText };',
+        '  }',
+        '}).mount("#app");',
+        '<\/script>',
+        '</body></html>'
+    ];
+    return head.concat(studyAxiosMockLines(), tail).join('\n');
+}
+
+function buildP73Demo2() {
+    const head = [
+        '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">',
+        '<title>提交订单并轮询状态</title>',
+        '<style>' + studyBizStyle() + '</style></head><body>',
+        '<div id="app">',
+        '  <h1>🧾 下单并轮询订单状态</h1>',
+        '  <p class="sub">提交订单 → 每隔 1 秒查一次状态 → 查到已出餐就停止轮询</p>',
+        '  <div class="card">',
+        '    <h3>8 号桌 · 订单</h3>',
+        '    <div class="dish"><span>番茄牛腩饭 × 1</span><span class="price">￥18</span></div>',
+        '    <div class="dish"><span>柠檬茶 × 2</span><span class="price">￥16</span></div>',
+        '    <div class="row"><span class="k">订单号</span><span class="v">{{ orderNoText() }}</span></div>',
+        '    <div class="row"><span class="k">订单状态</span><span class="v">{{ statusText() }}</span></div>',
+        '    <div class="row"><span class="k">轮询</span><span class="v">{{ pollingText() }}</span></div>',
+        '  </div>',
+        '  <div class="btn-row">',
+        '    <button :disabled="submitting" @click="submitOrder">{{ submitText() }}</button>',
+        '  </div>',
+        '  <div class="term">',
+        '    <div class="bar"><i></i><i></i><i></i></div>',
+        '    <div v-for="(ln, i) in logs" :key="i" :class="ln.cls">{{ ln.text }}</div>',
+        '  </div>',
+        '</div>',
+        '<script src="vue.global.js"><\/script>',
+        '<script src="axios.min.js"><\/script>',
+        '<script>',
+        'const { createApp, ref, onUnmounted } = Vue;'
+    ];
+    const tail = [
+        "const orderNo = ref('');",
+        "const orderStatus = ref('');",
+        'const submitting = ref(false);',
+        'const polling = ref(false);',
+        'let timer = null;',
+        "const logs = ref([{ text: '点「提交订单」下单，然后自动轮询状态', cls: 'dim' }]);",
+        'createApp({',
+        '  setup() {',
+        '    function pushLog(text, cls) {',
+        '      if (logs.value.length >= 10) {',
+        '        logs.value.shift();',
+        '      }',
+        '      logs.value.push({ text: text, cls: cls });',
+        '    }',
+        '    function submitText() {',
+        "      if (submitting.value) { return '提交中…'; }",
+        "      return '提交订单';",
+        '    }',
+        '    function orderNoText() {',
+        "      if (orderNo.value) { return orderNo.value; }",
+        "      return '未下单';",
+        '    }',
+        '    function statusText() {',
+        "      if (orderStatus.value) { return orderStatus.value; }",
+        "      return '—';",
+        '    }',
+        '    function pollingText() {',
+        "      if (polling.value) { return '查询中（每 1 秒一次）'; }",
+        "      return '未开始';",
+        '    }',
+        '    async function checkStatus(no) {',
+        '      try {',
+        "        const response = await axios.get('/orders/' + no + '/status');",
+        '        orderStatus.value = response.data.data.status;',
+        "        pushLog('查询订单 ' + no + '：当前状态 ' + orderStatus.value, orderStatus.value === '已出餐' ? 'ok' : '');",
+        "        if (orderStatus.value === '已出餐') {",
+        '          clearInterval(timer);',
+        '          timer = null;',
+        '          polling.value = false;',
+        "          pushLog('已出餐，clearInterval 停止轮询', 'ok');",
+        '        }',
+        '      } catch (error) {',
+        "        pushLog('查询失败：' + error.message, 'warn');",
+        '      }',
+        '    }',
+        '    function startPolling(no) {',
+        '      polling.value = true;',
+        '      timer = setInterval(function () {',
+        '        checkStatus(no);',
+        '      }, 800);',
+        '    }',
+        '    function stopTimer() {',
+        '      if (timer) {',
+        '        clearInterval(timer);',
+        '        timer = null;',
+        '      }',
+        '    }',
+        '    async function submitOrder() {',
+        '      if (submitting.value) {',
+        '        return;',
+        '      }',
+        '      submitting.value = true;',
+        '      stopTimer();',
+        '      polling.value = false;',
+        "      orderNo.value = '';",
+        "      orderStatus.value = '';",
+        '      mockStatusPoll = 0;',
+        "      logs.value = [{ text: '$ POST /api/orders  { tableNo: 8, items: [...] }', cls: 'cmd' }];",
+        '      try {',
+        "        const response = await axios.post('/orders', { tableNo: 8, items: [{ name: '番茄牛腩饭', count: 1 }, { name: '柠檬茶', count: 2 }] });",
+        '        orderNo.value = response.data.data.orderNo;',
+        '        orderStatus.value = response.data.data.status;',
+        "        pushLog('下单成功：订单号 ' + orderNo.value + '，状态 ' + orderStatus.value, 'ok');",
+        '        startPolling(orderNo.value);',
+        '      } catch (error) {',
+        "        pushLog('下单失败：' + error.message, 'warn');",
+        '      }',
+        '      submitting.value = false;',
+        '    }',
+        '    onUnmounted(function () {',
+        '      stopTimer();',
+        '    });',
+        '    return { submitting: submitting, logs: logs, submitOrder: submitOrder, submitText: submitText, orderNoText: orderNoText, statusText: statusText, pollingText: pollingText };',
+        '  }',
+        '}).mount("#app");',
+        '<\/script>',
+        '</body></html>'
+    ];
+    return head.concat(studyAxiosMockLines(), tail).join('\n');
+}
+
+window.STUDY_SECTIONS['p7-3'] = {
+    skills: [
+        {
+            id: 'p73-post-order',
+            name: '提交订单 · axios.post 与防重复提交',
+            desc: '把订单打包成 payload 用 axios.post 发出去，submitting 锁按钮，成功后拿订单号',
+            level: '重点',
+            script: {
+                fileTitle: 'index.html',
+                highlights: ['axios.post', 'post', 'payload', 'submitting', '防重复提交', '订单号', 'orderNo', 'await', 'try', 'catch'],
+                welcome: '菜单能看了，下一步把点好的菜提交给后端生成订单。这一节学 axios.post：把订单数据打包成一个对象发过去；再学一个容易被忽略的细节——请求还在飞的时候要把按钮锁住，防止用户手快连点下出两单。',
+                skeleton: {
+                    htmlTop: [
+                        '<div id="app">',
+                        '  <h1>🧾 提交订单 · axios.post</h1>',
+                        '  <div class="term">',
+                        '    <div class="bar"><i></i><i></i><i></i></div>'
+                    ],
+                    htmlBottom: '  </div>\n</div>',
+                    jsTop: [
+                        '<script src="vue.global.js"></script>',
+                        '<script src="axios.min.js"></script>',
+                        '<script>',
+                        'const { createApp, ref } = Vue;'
+                    ],
+                    jsBottom: '</script>'
+                },
+                runAfterStep: 1,
+                buildDemo: function () { return buildP73Demo1(); },
+                steps: [
+                    {
+                        title: '准备订单数据和 submitting 状态',
+                        intro: '订单数据打包成 payload，再用一个 submitting 标记「是不是正在提交」。',
+                        lines: [
+                            { region: 'js', code: "const orderNo = ref('');", say: 'orderNo 存下单成功后接口返回的订单号，初始空字符串。' },
+                            { region: 'js', code: 'const submitting = ref(false);', ann: 'submitting 标记「正在提交」：既锁按钮，也防重复提交', say: 'submitting 记录订单是不是正在提交，初始 false。它有两个用处：让按钮显示「提交中」并禁用；在函数里挡住第二次提交。' },
+                            { region: 'js', code: "const payload = { tableNo: 8, items: [{ name: '番茄牛腩饭', count: 1 }, { name: '柠檬茶', count: 2 }] };", say: '把这一桌点的菜打包成对象 payload：8 号桌，菜品是数组，每道菜有名字和份数。这就是要发给后端的订单数据。' }
+                        ],
+                        recap: ['orderNo 存返回的订单号', 'submitting 管「正在提交」：锁按钮、防重复', 'payload 是打包好的订单数据'],
+                        outro: '数据备好了。下一步写提交函数：先用 submitting 挡重复，再发 POST。'
+                    },
+                    {
+                        title: '防重复提交 + axios.post 发订单',
+                        intro: 'axios.post 第一个参数是地址，第二个参数就是要发出去的数据；无论成功失败，最后都要把 submitting 放开。',
+                        lines: [
+                            { region: 'js', code: 'async function submitOrder() {', say: '写提交函数 submitOrder，里面要用 await，所以加 async。' },
+                            { region: 'js', code: '  if (submitting.value) {', cls: 'i1', ann: '第一道防线：已经在提交中，直接 return，不再发第二次请求', say: '函数一开头先判断 submitting：正在提交就直接 return，这次点击什么都不做。这是防重复提交的第一道防线。' },
+                            { region: 'js', code: '    return;', cls: 'i2', say: '' },
+                            { region: 'js', code: '  }', cls: 'i1', say: '' },
+                            { region: 'js', code: '  submitting.value = true;', cls: 'i1', ann: '同时按钮绑 :disabled="submitting"，点不动——第二道防线', say: '把 submitting 设成 true。按钮绑了 :disabled="submitting"，会立刻变灰不能点——这是第二道防线。' },
+                            { region: 'js', code: '  try {', cls: 'i1', say: '' },
+                            { region: 'js', code: "    const response = await axios.post('/orders', payload);", cls: 'i2', ann: 'axios.post(地址, 要发送的数据)：第二个参数就是请求体', say: 'axios.post 发 POST 请求：第一个参数是接口地址 /orders，第二个参数 payload 就是要发给后端的数据，也就是请求体。同样用 await 等结果。' },
+                            { region: 'js', code: '    orderNo.value = response.data.data.orderNo;', cls: 'i2', say: '成功后从 response.data.data 里取出后端生成的订单号，存进 orderNo——订单号要显示给用户看。' },
+                            { region: 'js', code: '  } catch (error) {', cls: 'i1', say: '' },
+                            { region: 'js', code: "    console.log('下单失败：' + error.message);", cls: 'i2', say: '失败了打印原因，真实项目里这里换成页面提示。' },
+                            { region: 'js', code: '  }', cls: 'i1', say: '' },
+                            { region: 'js', code: '  submitting.value = false;', cls: 'i1', ann: '写在 try/catch 外面：不管成功失败，都要把按钮放开', say: '最后一定要把 submitting 设回 false，而且写在 try/catch 外面——不管成功还是失败，按钮都要恢复，不然用户再也没法重新提交。' },
+                            { region: 'js', code: '}', say: '' }
+                        ],
+                        recap: ['函数开头 if (submitting.value) return 挡住重复点击', '按钮 :disabled="submitting" 让用户点不动', "axios.post('/orders', payload) 第二个参数是请求体", '最后把 submitting 设回 false，写在 try/catch 外面'],
+                        outro: '点「运行看看」：点「提交订单」，按钮变「提交中…」并禁用，很快出现「下单成功，订单号：20261228001」。手快连点两下试试——只会下一单，第二下被 submitting 挡住了。'
+                    }
+                ]
+            }
+        },
+        {
+            id: 'p73-polling-status',
+            name: '轮询订单状态并清理 · 已出餐就停',
+            desc: 'setInterval 定时查状态，查到「已出餐」clearInterval，onUnmounted 再清一次兜底',
+            level: '难点',
+            script: {
+                fileTitle: 'index.html',
+                highlights: ['setInterval', 'clearInterval', '轮询', '订单状态', '已出餐', 'onUnmounted', '定时器', 'timer', '清理', '状态'],
+                welcome: '订单提交了，后厨在做菜。做菜不是一瞬间的事，页面得隔一会儿问一次「好了没」。这一节学轮询：用 setInterval 定时查订单状态；查到「已出餐」就 clearInterval 停掉；组件卸载时再用 onUnmounted 清一次，别让定时器偷偷留在浏览器里空转。',
+                skeleton: {
+                    htmlTop: [
+                        '<div id="app">',
+                        '  <h1>🧾 下单并轮询订单状态</h1>',
+                        '  <div class="term">',
+                        '    <div class="bar"><i></i><i></i><i></i></div>'
+                    ],
+                    htmlBottom: '  </div>\n</div>',
+                    jsTop: [
+                        '<script src="vue.global.js"></script>',
+                        '<script src="axios.min.js"></script>',
+                        '<script>',
+                        'const { createApp, ref, onUnmounted } = Vue;'
+                    ],
+                    jsBottom: '</script>'
+                },
+                buildDemo: function () { return buildP73Demo2(); },
+                steps: [
+                    {
+                        title: '定个闹钟：setInterval 定时查状态',
+                        intro: '先用一个变量存定时器编号，再写 startPolling：每隔 1 秒调一次 checkStatus。',
+                        lines: [
+                            { region: 'js', code: "const orderStatus = ref('制作中');", say: '订单状态用 ref 存，先给初始值「制作中」；提交订单成功后，后端返回的状态也会写到这里。' },
+                            { region: 'js', code: 'let timer = null;', say: '准备一个变量 timer 存定时器编号——后面要清掉它，就必须先记住它。' },
+                            { region: 'js', code: 'function startPolling(orderNo) {', say: '写 startPolling：把订单号传进来，开始定时查询。' },
+                            { region: 'js', code: '  timer = setInterval(function () {', cls: 'i1', ann: 'setInterval(函数, 毫秒)：每隔一段时间自动执行一次函数，返回值是定时器编号', say: 'setInterval 定时器：每隔 1000 毫秒（1 秒）就执行一次里面的函数，返回值存进 timer。' },
+                            { region: 'js', code: '    checkStatus(orderNo);', cls: 'i2', say: '每次触发就去查一次订单状态。' },
+                            { region: 'js', code: '  }, 1000);', cls: 'i1', say: '' },
+                            { region: 'js', code: '}', say: '' }
+                        ],
+                        recap: ['setInterval(函数, 毫秒) 定时重复执行', '用 timer 记住 setInterval 的返回值', '每次触发调用 checkStatus 查订单状态'],
+                        outro: '闹钟定好了，每秒会去调用一次 checkStatus。下一步写 checkStatus：查接口、更新状态，看到「已出餐」就停。'
+                    },
+                    {
+                        title: 'checkStatus：查到「已出餐」就 clearInterval',
+                        intro: '每查到一次就更新 orderStatus；状态变成「已出餐」说明查询目的已达成，立刻清掉定时器。',
+                        lines: [
+                            { region: 'js', code: 'async function checkStatus(orderNo) {', say: '写 checkStatus，里面用 await 查接口。' },
+                            { region: 'js', code: '  try {', cls: 'i1', say: '' },
+                            { region: 'js', code: "    const response = await axios.get('/orders/' + orderNo + '/status');", cls: 'i2', say: '按订单号查状态，地址是 /orders/订单号/status。' },
+                            { region: 'js', code: '    orderStatus.value = response.data.data.status;', cls: 'i2', say: '把接口返回的状态写进 orderStatus，页面就会从「制作中」变成「已出餐」。' },
+                            { region: 'js', code: "    if (orderStatus.value === '已出餐') {", cls: 'i2', ann: '状态变成「已出餐」：查询目的达成', say: '一旦状态是「已出餐」，说明查询目的已经达成。' },
+                            { region: 'js', code: '      clearInterval(timer);', cls: 'i3', ann: 'clearInterval(timer)：把定时器停掉，不然会一直查下去', say: '用 clearInterval(timer) 把定时器清掉。不清的话，订单都出餐了页面还在每秒发请求，白白浪费，用户退出页面也停不下来。' },
+                            { region: 'js', code: '    }', cls: 'i2', say: '' },
+                            { region: 'js', code: '  } catch (error) {', cls: 'i1', say: '' },
+                            { region: 'js', code: "    console.log('查询订单状态失败：' + error.message);", cls: 'i2', say: '查询出错就打印原因，别让定时器崩掉。' },
+                            { region: 'js', code: '  }', cls: 'i1', say: '' },
+                            { region: 'js', code: '}', say: '' }
+                        ],
+                        recap: ['每次触发查 /orders/订单号/status', '状态写进 orderStatus，页面跟着变', '查到「已出餐」立即 clearInterval(timer)'],
+                        outro: '查到「已出餐」能停掉了。还有一个最容易漏的：用户中途离开页面，定时器也得清。下一步用 onUnmounted 兜底。'
+                    },
+                    {
+                        title: 'onUnmounted 清理：离开页面别留尾巴',
+                        intro: '组件卸载时执行一次，把还没停的定时器清掉。',
+                        lines: [
+                            { region: 'js', code: 'onUnmounted(function () {', ann: 'onUnmounted：组件卸载（离开页面）时执行一次', say: 'onUnmounted 是生命周期钩子：组件卸载时执行一次。用户没等出餐就离开页面，组件被销毁了，但定时器还挂在浏览器里——所以在这里再清一次。' },
+                            { region: 'js', code: '  if (timer) {', cls: 'i1', say: '有定时器才清，避免对 null 调用 clearInterval。' },
+                            { region: 'js', code: '    clearInterval(timer);', cls: 'i2', say: '清掉定时器，组件卸载干净，不再偷偷发请求。' },
+                            { region: 'js', code: '  }', cls: 'i1', say: '' },
+                            { region: 'js', code: '});', say: '' }
+                        ],
+                        recap: ['轮询 = setInterval 定时查状态', '查到「已出餐」就 clearInterval 停止', 'onUnmounted 里再清一次，离开页面不留定时器'],
+                        outro: '点「运行看看」：点「提交订单」，先拿到订单号、状态「制作中」；每隔 1 秒查询一次，第二次查到「已出餐」，状态变绿、日志出现「已出餐，clearInterval 停止轮询」，轮询回到「未开始」——定时器清干净了。'
+                    }
+                ]
+            }
+        }
+    ]
+};

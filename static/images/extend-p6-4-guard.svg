@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="300" viewBox="0 0 560 300" font-family="Microsoft YaHei, PingFang SC, sans-serif">
+  <defs>
+    <linearGradient id="bg64" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EAF7F2"/>
+      <stop offset="100%" stop-color="#EDF4FD"/>
+    </linearGradient>
+    <filter id="sh64" x="-8%" y="-8%" width="116%" height="126%">
+      <feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="#3E8F83" flood-opacity="0.12"/>
+    </filter>
+    <marker id="ar64" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#3E8F83"/>
+    </marker>
+    <marker id="ar64r" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#C0504A"/>
+    </marker>
+  </defs>
+  <rect width="560" height="300" rx="16" fill="url(#bg64)"/>
+  <text x="280" y="34" text-anchor="middle" font-size="17" font-weight="700" fill="#2F4A45">🛡️ 路由守卫扫码拦截</text>
+
+  <rect x="24" y="64" width="104" height="72" rx="12" fill="#FFFFFF" stroke="#CFE3DD" filter="url(#sh64)"/>
+  <text x="76" y="88" text-anchor="middle" font-size="16">🏠</text>
+  <text x="76" y="106" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2F4A45">首页</text>
+  <text x="76" y="122" text-anchor="middle" font-size="8.5" fill="#93A8A3">点「未扫码进 8 号桌」</text>
+
+  <line x1="132" y1="100" x2="166" y2="100" stroke="#C0504A" stroke-width="2" marker-end="url(#ar64r)"/>
+  <text x="150" y="90" text-anchor="middle" font-size="8.5" fill="#C0504A">to /menu/8</text>
+
+  <rect x="172" y="56" width="130" height="88" rx="12" fill="#FDF1EF" stroke="#F3CFCA" filter="url(#sh64)"/>
+  <text x="237" y="78" text-anchor="middle" font-size="14">🛡️</text>
+  <text x="237" y="96" text-anchor="middle" font-size="10" font-weight="700" fill="#A9423D">beforeEach 守卫</text>
+  <text x="237" y="112" text-anchor="middle" font-size="8.5" fill="#A9423D">to.meta.requiresScan</text>
+  <text x="237" y="128" text-anchor="middle" font-size="8.5" fill="#A9423D">!localStorage.scan_table</text>
+
+  <path d="M237 148 L237 168" stroke="#C0504A" stroke-width="2" marker-end="url(#ar64r)" fill="none"/>
+  <text x="246" y="164" font-size="9" fill="#C0504A">next('/scan') 拦截</text>
+
+  <rect x="172" y="174" width="130" height="76" rx="12" fill="#FFFFFF" stroke="#CFE3DD" filter="url(#sh64)"/>
+  <text x="237" y="196" text-anchor="middle" font-size="16">📱</text>
+  <text x="237" y="214" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2F4A45">扫码页 /scan</text>
+  <text x="237" y="230" text-anchor="middle" font-size="8.5" fill="#93A8A3">点「已扫码 · 8 号桌」</text>
+  <text x="237" y="242" text-anchor="middle" font-size="8" fill="#4F9B88">scan_table = '8'</text>
+
+  <line x1="306" y1="212" x2="346" y2="212" stroke="#3E8F83" stroke-width="2" marker-end="url(#ar64)"/>
+  <text x="326" y="202" text-anchor="middle" font-size="8.5" fill="#4F9B88">next() 放行</text>
+
+  <rect x="352" y="160" width="184" height="104" rx="14" fill="#FFFFFF" stroke="#CFE3DD" filter="url(#sh64)"/>
+  <rect x="352" y="160" width="184" height="26" rx="14" fill="#F3FAF7"/>
+  <text x="366" y="177" font-size="10.5" font-weight="700" fill="#2F8578">🍱 智慧食堂</text>
+  <rect x="454" y="165" width="70" height="16" rx="8" fill="#FFFFFF" stroke="#DFEDE8"/>
+  <text x="489" y="176" text-anchor="middle" font-size="8" fill="#2F8578" font-family="Consolas, Courier New, monospace">/menu/8</text>
+  <text x="444" y="208" text-anchor="middle" font-size="12" font-weight="700" fill="#2F4A45">8 号桌 · 点餐</text>
+  <rect x="366" y="222" width="156" height="22" rx="7" fill="#FBFEFD" stroke="#E6F1EE"/>
+  <text x="376" y="237" font-size="11">🍗</text>
+  <text x="394" y="237" font-size="9.5" fill="#2F4A45">宫保鸡丁</text>
+  <text x="512" y="237" text-anchor="end" font-size="9" font-weight="700" fill="#3B7DDD">¥16</text>
+  <rect x="366" y="246" width="156" height="0" rx="0" fill="#FFFFFF"/>
+
+  <rect x="352" y="66" width="184" height="62" rx="12" fill="#FFFFFF" stroke="#CFE3DD"/>
+  <text x="366" y="86" font-size="10" font-weight="700" fill="#2F8578">菜单路由配置</text>
+  <text x="366" y="104" font-size="9" fill="#3F4A4A" font-family="Consolas, Courier New, monospace">meta: { requiresScan: true }</text>
+  <text x="366" y="119" font-size="8.5" fill="#93A8A3">只有带扫码标记才放行</text>
+
+  <text x="280" y="282" text-anchor="middle" font-size="12.5" fill="#4F9B88">守卫先看 to.meta.requiresScan 与 localStorage 标记：未扫码 next('/scan')，扫码后写入标记再放行</text>
+</svg>

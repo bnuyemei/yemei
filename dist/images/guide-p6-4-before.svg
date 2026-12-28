@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" font-family="Microsoft YaHei,PingFang SC,sans-serif">
+  <rect width="640" height="360" rx="18" fill="#F2FAF8"/>
+  <rect x="24" y="20" width="592" height="44" rx="10" fill="#E3F3EF"/>
+  <text x="44" y="48" font-size="16" font-weight="700" fill="#2F4A45">未扫码也能直接打开菜单 · 没人拦着</text>
+  <rect x="24" y="80" width="360" height="236" rx="14" fill="#FFFFFF" stroke="#D8EBE6"/>
+  <rect x="40" y="94" width="328" height="26" rx="7" fill="#FDEDEB"/>
+  <text x="52" y="112" font-family="Consolas,monospace" font-size="11.5" fill="#C0504A">直接输入 localhost:5173/#/menu/8</text>
+  <text x="40" y="150" font-size="15" font-weight="800" fill="#2F4A45">8 号桌 · 今日菜单</text>
+  <rect x="40" y="166" width="328" height="34" rx="8" fill="#F7FCFA" stroke="#DFEDE8"/>
+  <text x="54" y="188" font-size="12" fill="#3F4A4A">番茄牛腩饭</text>
+  <text x="352" y="188" text-anchor="end" font-size="11" fill="#E8574F">¥18</text>
+  <rect x="40" y="208" width="328" height="34" rx="8" fill="#F7FCFA" stroke="#DFEDE8"/>
+  <text x="54" y="230" font-size="12" fill="#3F4A4A">菌菇时蔬汤</text>
+  <text x="352" y="230" text-anchor="end" font-size="11" fill="#E8574F">¥6</text>
+  <rect x="40" y="258" width="100" height="30" rx="8" fill="#3E8F83"/>
+  <text x="90" y="278" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">提交订单</text>
+  <text x="152" y="278" font-size="12" fill="#C0504A">没扫码也下单成功了</text>
+  <rect x="404" y="80" width="212" height="236" rx="14" fill="#FDEDEB"/>
+  <text x="424" y="112" font-size="14" font-weight="700" fill="#C0504A">痛点</text>
+  <text x="424" y="142" font-size="12" fill="#A9423D">不知道地址就能直接进菜单</text>
+  <text x="424" y="168" font-size="12" fill="#A9423D">后厨不知道菜送到哪一桌</text>
+  <text x="424" y="194" font-size="12" fill="#A9423D">菜单页少了「先扫码」这道门</text>
+  <text x="424" y="232" font-size="12" fill="#6B807B">需要在每次路由跳转前</text>
+  <text x="424" y="256" font-size="12" fill="#6B807B">先检查扫码状态</text>
+  <text x="424" y="280" font-size="12" fill="#6B807B">没扫码就转去扫码页</text>
+</svg>

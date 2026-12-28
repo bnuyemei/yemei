@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" font-family="Microsoft YaHei,PingFang SC,sans-serif">
+  <rect width="640" height="360" rx="18" fill="#F2FAF8"/>
+  <rect x="24" y="20" width="592" height="44" rx="10" fill="#E3F3EF"/>
+  <text x="44" y="48" font-size="16" font-weight="700" fill="#2F4A45">动态路由 /menu/:tableNo · 一套菜单服务所有桌</text>
+  <rect x="24" y="80" width="592" height="64" rx="14" fill="#FFFFFF" stroke="#D8EBE6"/>
+  <text x="44" y="110" font-family="Consolas,monospace" font-size="12" fill="#3E8F83">{ path: '/menu/:tableNo', name: 'menu', component: Menu }</text>
+  <text x="44" y="132" font-size="11.5" fill="#93A8A3">:tableNo 是路径参数占位符，/menu/8、/menu/12 都匹配同一个 Menu 组件</text>
+  <rect x="24" y="160" width="288" height="102" rx="14" fill="#FFFFFF" stroke="#D8EBE6"/>
+  <rect x="40" y="172" width="256" height="22" rx="6" fill="#EAF7F3"/>
+  <text x="50" y="188" font-family="Consolas,monospace" font-size="10.5" fill="#3E8F83">localhost:5173/#/menu/8</text>
+  <text x="40" y="220" font-size="14" font-weight="800" fill="#2F4A45">8 号桌 · 今日菜单</text>
+  <text x="40" y="244" font-size="11.5" fill="#6B807B">番茄牛腩饭 ¥18　菌菇时蔬汤 ¥6</text>
+  <rect x="328" y="160" width="288" height="102" rx="14" fill="#FFFFFF" stroke="#D8EBE6"/>
+  <rect x="344" y="172" width="256" height="22" rx="6" fill="#EAF7F3"/>
+  <text x="354" y="188" font-family="Consolas,monospace" font-size="10.5" fill="#3E8F83">localhost:5173/#/menu/12</text>
+  <text x="344" y="220" font-size="14" font-weight="800" fill="#2F4A45">12 号桌 · 今日菜单</text>
+  <text x="344" y="244" font-size="11.5" fill="#6B807B">番茄牛腩饭 ¥18　菌菇时蔬汤 ¥6</text>
+  <rect x="24" y="278" width="592" height="62" rx="14" fill="#EAF7F3" stroke="#BFE3D9"/>
+  <text x="44" y="304" font-family="Consolas,monospace" font-size="11.5" fill="#2F8F6F">router.push({ name: 'menu', params: { tableNo } })</text>
+  <text x="44" y="326" font-family="Consolas,monospace" font-size="11.5" fill="#3F4A4A">const route = useRoute()　→　route.params.tableNo 取出桌号</text>
+</svg>

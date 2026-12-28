@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" font-family="Microsoft YaHei,PingFang SC,sans-serif">
+  <rect width="640" height="360" rx="18" fill="#F2FAF8"/>
+  <rect x="24" y="20" width="592" height="44" rx="10" fill="#E3F3EF"/>
+  <text x="44" y="48" font-size="16" font-weight="700" fill="#2F4A45">迁移后 · Vite 312ms 就绪 + 环境变量生效</text>
+  <rect x="24" y="80" width="310" height="164" rx="14" fill="#20302E"/>
+  <text x="42" y="108" font-family="Consolas,monospace" font-size="12" fill="#8FE3CF">$ npm run dev</text>
+  <text x="42" y="130" font-family="Consolas,monospace" font-size="11" fill="#7FE3B4">VITE v5.4.21  ready in 312 ms</text>
+  <text x="42" y="152" font-family="Consolas,monospace" font-size="11" fill="#D8F3EB">➜  Local: http://localhost:5173/</text>
+  <text x="42" y="180" font-family="Consolas,monospace" font-size="11" fill="#8FE3CF">$ npm run build</text>
+  <text x="42" y="202" font-family="Consolas,monospace" font-size="11" fill="#7FE3B4">✓ 12 modules transformed</text>
+  <text x="42" y="222" font-family="Consolas,monospace" font-size="11" fill="#7FE3B4">✓ built in 1.2s → dist/ 可部署</text>
+  <rect x="350" y="80" width="266" height="164" rx="14" fill="#FFFFFF" stroke="#D8EBE6"/>
+  <text x="370" y="108" font-size="13" font-weight="700" fill="#2F4A45">vite.config.js</text>
+  <text x="370" y="134" font-family="Consolas,monospace" font-size="11" fill="#5C716C">import vue from '@vitejs/plugin-vue'</text>
+  <text x="370" y="156" font-family="Consolas,monospace" font-size="11" fill="#3E8F83">export default defineConfig({</text>
+  <text x="386" y="178" font-family="Consolas,monospace" font-size="11" fill="#3E8F83">plugins: [vue()]</text>
+  <text x="370" y="200" font-family="Consolas,monospace" font-size="11" fill="#3E8F83">})</text>
+  <text x="370" y="226" font-size="11.5" fill="#93A8A3">defineConfig 包配置，vue() 认 .vue</text>
+  <rect x="24" y="260" width="592" height="80" rx="14" fill="#EAF7F3" stroke="#BFE3D9"/>
+  <text x="44" y="288" font-size="13" font-weight="700" fill="#2F4A45">页面读取 .env：VITE_APP_TITLE=拾光校园活动报名</text>
+  <text x="44" y="314" font-family="Consolas,monospace" font-size="12" fill="#2F8F6F">const title = import.meta.env.VITE_APP_TITLE</text>
+  <text x="420" y="314" font-size="12" fill="#6B807B">→ 页面标题「拾光校园活动报名」</text>
+</svg>

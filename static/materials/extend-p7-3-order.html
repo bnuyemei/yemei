@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>拓学素材 · 提交订单并轮询出餐状态</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            background: linear-gradient(135deg, #eaf7f2 0%, #edf4fd 100%);
+            padding: 24px 16px 40px;
+            color: #3f4a4a;
+        }
+        .wrap { max-width: 460px; margin: 0 auto; }
+        .page-title { text-align: center; margin-bottom: 16px; }
+        .page-title h1 { font-size: 21px; letter-spacing: 1px; }
+        .page-title p { margin-top: 8px; font-size: 13px; color: #6b807b; line-height: 1.8; }
+        .page-title .warn { display: block; margin-top: 8px; font-size: 12px; color: #c0504a; }
+
+        .order-card {
+            background: #fff; border: 1px solid #dfede8; border-radius: 14px;
+            padding: 14px 16px 16px; box-shadow: 0 6px 20px rgba(63, 120, 110, .10);
+        }
+        .order-head { display: flex; align-items: baseline; gap: 10px; padding-bottom: 10px; border-bottom: 1px dashed #e2f0ec; }
+        .order-head .table-no { font-size: 15px; font-weight: 700; color: #2f4a45; }
+        .order-head .order-sub { font-size: 12px; color: #6b807b; }
+
+        .order-info { padding: 10px 0 4px; }
+        .order-info .row {
+            display: flex; justify-content: space-between; align-items: center;
+            font-size: 12.5px; color: #6b807b; line-height: 2.2;
+        }
+        .order-info .row b { color: #2f4a45; font-size: 13px; font-family: Consolas, "Courier New", monospace; }
+        .status-pill {
+            display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 11px; border-radius: 999px;
+            color: #7a8b99; background: #eef2f6;
+        }
+        .status-pill.cooking { color: #b07a2a; background: #fff6e3; }
+        .status-pill.done { color: #2f8f6f; background: #e9f7ef; }
+
+        .btn {
+            margin-top: 8px; width: 100%; padding: 10px 0; border: none; border-radius: 10px;
+            background: #3e8f83; color: #fff; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+        }
+        .btn:hover { background: #337c71; }
+        .btn:disabled { background: #b8d6d0; cursor: not-allowed; }
+
+        .tip-line {
+            margin-top: 10px; padding: 8px 11px; border-radius: 9px; font-size: 12px; line-height: 1.7;
+            background: #fdf1ef; border: 1px solid #f3cfca; color: #a9423d;
+        }
+
+        .log-box { margin-top: 12px; background: #f7fcfa; border: 1px solid #dfede8; border-radius: 10px; padding: 10px 12px; }
+        .log-title { font-size: 11.5px; font-weight: 700; color: #3e8f83; margin-bottom: 4px; }
+        .log-item { font-size: 11.5px; color: #5c716c; line-height: 1.85; }
+        .log-item:first-child { color: #93a8a3; }
+
+        .tip { margin-top: 14px; font-size: 12px; color: #93a8a3; line-height: 1.8; }
+        .tip code { background: #eef5f2; border-radius: 4px; padding: 0 4px; color: #4f9b88; }
+    </style>
+</head>
+<body>
+    <div class="wrap" id="app">
+        <div class="page-title">
+            <h1>🔄 提交订单并轮询出餐状态</h1>
+            <p>食堂点餐：点「提交订单」用 <code>POST /api/orders</code> 下单，拿到订单号后每 300ms 查一次订单状态；看到「已出餐」就停止轮询，离开页面时也要把定时器清掉。</p>
+            <p class="warn">本文件共 4 处 TODO：axios.post 提交订单（TODO_A）、orderId 赋值并开始轮询（TODO_B）、setInterval 轮询（TODO_C）、已出餐停止轮询 + onUnmounted 清理（TODO_D）。补完保存刷新即可看到效果。</p>
+        </div>
+
+        <div class="order-card">
+            <div class="order-head">
+                <div class="table-no">🪑 8 号桌</div>
+                <div class="order-sub">宫保鸡丁 ×1 · 番茄炒蛋 ×1 · 合计 ¥28</div>
+            </div>
+
+            <div class="order-info">
+                <div class="row"><span>订单号</span><b id="orderIdText">{{ orderId || '（还没有下单）' }}</b></div>
+                <div class="row"><span>订单状态</span>
+                    <span id="orderStatus" class="status-pill" :class="{ done: orderStatus === '已出餐', cooking: orderStatus === '制作中' }">{{ orderStatus }}</span>
+                </div>
+                <div class="row"><span>已轮询次数</span><b id="pollCount">{{ pollCount }}</b></div>
+            </div>
+
+            <button class="btn" type="button" id="submitBtn" @click="submitOrder" :disabled="submitting || orderStatus === '已出餐'">
+                {{ submitting ? '提交中…' : (orderStatus === '已出餐' ? '已出餐' : '✅ 提交订单') }}
+            </button>
+            <div class="tip-line" v-if="tip">{{ tip }}</div>
+
+            <div class="log-box">
+                <div class="log-title">状态流水</div>
+                <div class="log-item" v-for="(line, i) in statusLog" :key="i">{{ line }}</div>
+            </div>
+        </div>
+
+        <p class="tip">提示：模拟接口第 1 次查询返回「制作中」，第 2 次起返回「已出餐」；轮询间隔设成 300ms，方便直接观察状态变化。已出餐后还会继续请求，说明 <code>clearInterval</code> 没写或没置空。</p>
+    </div>
+
+    <script src="./vue.global.js"></script>
+    <script>
+        if (!window.Vue) {
+            document.write('<script src="../vue.global.js"><\/script>');
+        }
+    </script>
+    <script src="./axios.min.js"></script>
+    <script>
+        if (!window.axios && document.readyState === 'loading') {
+            document.write('<script src="../axios.min.js"><\/script>');
+        }
+    </script>
+    <script>
+    (function () {
+        'use strict';
+
+        function start() {
+            const { createApp, ref, onUnmounted } = Vue;
+
+            /* ---------- 模拟后端接口（离线沙盘，不用联网） ---------- */
+            const mock = { pollCount: 0 };
+            function mockAdapter(config) {
+                return new Promise(function (resolve, reject) {
+                    setTimeout(function () {
+                        var method = (config.method || 'get').toLowerCase();
+                        var url = String((config.baseURL || '')).replace(/\/+$/, '') + '/' + String(config.url || '').replace(/^\/+/, '');
+                        if (method === 'post' && url === '/api/orders') {
+                            mock.pollCount = 0;
+                            resolve({
+                                data: { code: 0, orderId: 'D20260315-008', status: '制作中' },
+                                status: 200, statusText: 'OK', headers: {}, config: config, request: {}
+                            });
+                            return;
+                        }
+                        var m = /^\/api\/orders\/([\w-]+)$/.exec(url);
+                        if (method === 'get' && m) {
+                            mock.pollCount = mock.pollCount + 1;
+                            resolve({
+                                data: { code: 0, orderId: m[1], status: mock.pollCount === 1 ? '制作中' : '已出餐' },
+                                status: 200, statusText: 'OK', headers: {}, config: config, request: {}
+                            });
+                            return;
+                        }
+                        var err = new Error('Request failed with status code 404');
+                        err.isAxiosError = true;
+                        err.config = config;
+                        err.response = { data: { code: 404, message: '接口不存在' }, status: 404, statusText: 'Not Found', headers: {}, config: config };
+                        reject(err);
+                    }, 60);
+                });
+            }
+            /* 沙盘把模拟后端挂到 axios 默认 adapter 上，学生写的 axios.post / axios.get 依然走真实 axios API */
+            axios.defaults.adapter = mockAdapter;
+
+            // 下单请求体（已写好，不用改）
+            const payload = {
+                tableNo: 8,
+                items: [
+                    { id: 1, name: '宫保鸡丁', count: 1 },
+                    { id: 2, name: '番茄炒蛋', count: 1 }
+                ]
+            };
+
+            const app = createApp({
+                setup() {
+                    const orderId = ref('');
+                    const orderStatus = ref('待下单');
+                    const submitting = ref(false);
+                    const tip = ref('');
+                    const pollCount = ref(0);
+                    const statusLog = ref(['等待提交订单…']);
+
+                    let pollTimer = null;   // 定时器句柄
+
+                    // 停止轮询：清掉定时器并把句柄置空（已写好，不用改）
+                    function stopPolling() {
+                        if (pollTimer) {
+                            clearInterval(pollTimer);
+                            pollTimer = null;
+                        }
+                    }
+
+                    function submitOrder() {
+                        if (submitting.value) return;
+                        submitting.value = true;
+                        tip.value = '';
+                        // TODO_A：用 axios.post('/api/orders', payload) 提交订单
+                        // TODO_B：在 .then 里把 res.data.orderId 赋给 orderId、res.data.status 赋给 orderStatus，
+                        //         记一条流水并调用 startPolling()；.catch 里把 tip 设成「订单提交失败，请稍后重试」并关掉 submitting
+                    }
+
+                    function startPolling() {
+                        // TODO_C：用 setInterval 每 300ms 调用 axios.get('/api/orders/' + orderId.value)，
+                        //         把 res.data.status 写进 orderStatus、pollCount 加 1，并往 statusLog 里记一条
+                        // TODO_D：查到的状态是「已出餐」时调用 stopPolling() 停止轮询（否则会一直请求下去）
+                    }
+
+                    // TODO_D：组件卸载（离开页面）时同样要清理定时器，防止轮询在后台偷偷跑
+                    onUnmounted(function () {
+                        // 在这里调用 stopPolling()
+                    });
+
+                    return {
+                        orderId: orderId, orderStatus: orderStatus, submitting: submitting,
+                        tip: tip, pollCount: pollCount, statusLog: statusLog,
+                        submitOrder: submitOrder
+                    };
+                }
+            });
+            app.mount('#app');
+        }
+
+        /* 兜底：srcdoc 整页直跑时外链脚本可能在离线页面加载失败，Vue 就绪后按顺序动态补加载 axios */
+        function ensureAxios() {
+            if (!window.Vue) { return; }
+            if (window.axios) { start(); return; }
+            var list = ['./axios.min.js', '../axios.min.js', '/axios.min.js'];
+            var tried = 0;
+            (function next() {
+                if (window.axios) { start(); return; }
+                if (tried >= list.length) { return; }
+                var s = document.createElement('script');
+                s.src = list[tried++];
+                s.onload = function () { if (window.axios) start(); else next(); };
+                s.onerror = function () { next(); };
+                document.head.appendChild(s);
+            })();
+        }
+
+        ensureAxios();
+    })();
+    </script>
+</body>
+</html>

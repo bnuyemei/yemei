@@ -1649,5 +1649,1284 @@ window.EXTEND_ONLINE_CONFIG = {
 
             return { checks: checks };
         }
+    },
+
+    /* ============ p5-1:1 Node 活动报名数据接口（Node 工程沙盘） ============ */
+    'p5-1:1': {
+        material: '/materials/extend-p5-1-node-api.html',
+        behaviorCheck: async function (win, doc, tick) {
+            var checks = [];
+            function txt(el) {
+                return el ? String(el.textContent || '').replace(/\s+/g, ' ').trim() : '';
+            }
+            async function waitFor(cond, ms) {
+                var steps = Math.max(1, Math.ceil((ms || 600) / 40));
+                for (var i = 0; i < steps; i++) {
+                    if (cond()) return true;
+                    await tick();
+                }
+                return !!cond();
+            }
+            var termEl = doc.querySelector('#term');
+            var hintEl = doc.querySelector('#runHint');
+            function terminal() { return txt(termEl); }
+            function hintText() { return txt(hintEl); }
+            function hintOk() { return !!(hintEl && /(^|\s)ok(\s|$)/.test(hintEl.className || '')); }
+            function hintSettled() { return !!(hintEl && /(^|\s)(ok|bad)(\s|$)/.test(hintEl.className || '') && txt(hintEl)); }
+            function jsonText() { return String((doc.querySelector('#jsonOut') || {}).textContent || '').trim(); }
+            function cards() { return doc.querySelectorAll('#cards .act-card'); }
+
+            await waitFor(hintSettled, 1000);
+
+            var term = terminal();
+            var okStart = term.indexOf('$ node server.js') >= 0 && term.indexOf('活动报名数据接口已启动：http://localhost:3000') >= 0;
+            checks.push({
+                name: '模拟终端显示 node server.js 启动成功（3000 端口监听日志）',
+                ok: okStart,
+                detail: okStart
+                    ? '终端已出现 node server.js 与「活动报名数据接口已启动：http://localhost:3000」'
+                    : '终端现在是「' + (term.slice(0, 180) || '空') + '」；检查 server.js 顶部的 TODO_B（require 导入 jsonResponse）和 TODO_C（fs.readFileSync 读取并 JSON.parse 解析 activities），启动失败时终端红字会指出原因'
+            });
+
+            var okHeaders = term.indexOf('HTTP/1.1 200 OK') >= 0 && /content-type:\s*application\/json/i.test(term);
+            checks.push({
+                name: 'GET /api/activities 返回 200，且响应头 Content-Type 为 application/json',
+                ok: okHeaders,
+                detail: okHeaders
+                    ? 'curl 结果里状态码 200、响应头 Content-Type: application/json 都正确'
+                    : '终端现在没有同时出现「HTTP/1.1 200 OK」和「Content-Type: application/json」；检查 TODO_D 是否在 jsonResponse 里写了 res.writeHead(statusCode, { "Content-Type": "application/json; charset=utf-8" }) 和 res.end(JSON.stringify(data))，TODO_A 是否导出了 jsonResponse'
+            });
+
+            var payload = null;
+            try { payload = JSON.parse(jsonText()); } catch (e) { payload = null; }
+            var list = payload && Array.isArray(payload.data) ? payload.data : null;
+            var titles = list ? list.map(function (a) { return String(a.title || ''); }) : [];
+            var okJson = !!(list && list.length === 3 && payload.code === 0 &&
+                titles.indexOf('校园歌手大赛') >= 0 && titles.indexOf('社团招新市集') >= 0 && titles.indexOf('毕业季迷你马拉松') >= 0);
+            checks.push({
+                name: '接口响应 JSON 的 data 是 3 个活动（校园歌手大赛、社团招新市集、毕业季迷你马拉松）',
+                ok: okJson,
+                detail: okJson
+                    ? '接口返回 code=0、data 长度为 3，3 个活动标题齐全'
+                    : '接口响应区现在是「' + (jsonText().slice(0, 140) || '空') + '」；若为空或不是合法 JSON，检查 TODO_D 的 res.end(JSON.stringify(data)) 与 TODO_A 的 module.exports = { jsonResponse }；若 data 为空或不是 3 条，检查 TODO_C 的 fs.readFileSync("./data/activities.json", "utf8") 与 JSON.parse(raw)'
+            });
+
+            var cardEls = cards();
+            var cardText = txt(doc.querySelector('#cards'));
+            var okCards = cardEls.length === 3 &&
+                cardText.indexOf('校园歌手大赛') >= 0 && cardText.indexOf('社团招新市集') >= 0 && cardText.indexOf('毕业季迷你马拉松') >= 0 &&
+                cardText.indexOf('已满员') >= 0;
+            checks.push({
+                name: '页面用接口数据渲染出 3 张报名卡片，满员的「毕业季迷你马拉松」显示「已满员」',
+                ok: okCards,
+                detail: okCards
+                    ? '3 张活动报名卡片都由接口 data 渲染出来了'
+                    : '现在卡片区有 ' + cardEls.length + ' 张卡（内容「' + (cardText.slice(0, 120) || '空') + '」）；卡片由接口响应的 data 渲染，先让上面两条通过（响应里要有 3 个活动的 data 数组），并检查 TODO_C 解析出的 activities 是否完整 3 条'
+            });
+
+            var okHint = hintOk() && hintText().indexOf('接口跑通了') >= 0 && hintText().indexOf('3 个活动') >= 0;
+            checks.push({
+                name: '运行结果提示为成功态：返回 200 + application/json + 3 个活动',
+                ok: okHint,
+                detail: okHint
+                    ? '运行结果提示确认接口跑通并返回 3 个活动'
+                    : '运行提示现在是「' + (hintText() || '空') + '」' + (hintOk() ? '' : '（还不是成功态）') + '；按上面未通过的项依次补 TODO_A ~ TODO_D，提示变绿才算接口跑通'
+            });
+
+            return { checks: checks };
+        }
+    },
+
+    /* ============ p5-2:1 Vue CLI 活动报名页面（Vue CLI 工程沙盘） ============ */
+    'p5-2:1': {
+        material: '/materials/extend-p5-2-cli.html',
+        behaviorCheck: async function (win, doc, tick) {
+            var checks = [];
+            function txt(el) {
+                return el ? String(el.textContent || '').replace(/\s+/g, ' ').trim() : '';
+            }
+            async function waitFor(cond, ms) {
+                var steps = Math.max(1, Math.ceil((ms || 600) / 40));
+                for (var i = 0; i < steps; i++) {
+                    if (cond()) return true;
+                    await tick();
+                }
+                return !!cond();
+            }
+            var termEl = doc.querySelector('#term');
+            var hintEl = doc.querySelector('#runHint');
+            function terminal() { return txt(termEl); }
+            function hintText() { return txt(hintEl); }
+            function hintOk() { return !!(hintEl && /(^|\s)ok(\s|$)/.test(hintEl.className || '')); }
+            function hintSettled() { return !!(hintEl && /(^|\s)(ok|bad)(\s|$)/.test(hintEl.className || '') && txt(hintEl)); }
+            function appEl() { return doc.querySelector('#app'); }
+            function actNames() {
+                return Array.prototype.map.call(doc.querySelectorAll('#app .act-name'), function (el) { return txt(el); });
+            }
+
+            await waitFor(hintSettled, 1000);
+
+            var term = terminal();
+            var okServe = term.indexOf('$ npm run serve') >= 0 && term.indexOf('vue-cli-service serve') >= 0 &&
+                term.indexOf('Compiled successfully') >= 0 && term.indexOf('http://localhost:8080/') >= 0;
+            checks.push({
+                name: '模拟终端显示 npm run serve 启动成功（Compiled successfully、http://localhost:8080/）',
+                ok: okServe,
+                detail: okServe
+                    ? '终端已跑出 serve 日志并显示本地地址 http://localhost:8080/'
+                    : '终端现在是「' + (term.slice(0, 180) || '空') + '」；检查 package.json 的 TODO_A 是否把 scripts.serve 写成 "vue-cli-service serve"（写法一字不差，否则 npm 找不到脚本或直接报错）'
+            });
+
+            var cardExists = !!(appEl() && appEl().querySelector('.app-card'));
+            var itemCount = doc.querySelectorAll('#app .act-item').length;
+            var appTitle = txt(doc.querySelector('#app .app-title'));
+            var appSub = txt(doc.querySelector('#app .app-sub'));
+            var okMount = cardExists && itemCount === 3 && appTitle.indexOf('拾光校园') >= 0 && appTitle.indexOf('活动报名') >= 0 && appSub.indexOf('3 场活动') >= 0;
+            checks.push({
+                name: '浏览器预览成功挂载 App：「拾光校园」活动报名 + 3 张活动卡',
+                ok: okMount,
+                detail: okMount
+                    ? '预览区已挂载根组件，标题与 3 张活动卡都渲染出来了'
+                    : '预览区现在有 ' + itemCount + ' 张活动卡、标题「' + (appTitle || '空') + '」；检查 src/main.js 的 TODO_C 是否写了 import App from "./App.vue" 与 createApp(App).mount("#app")（挂载目标 #app 不能写错）'
+            });
+
+            var names = actNames();
+            var expected = ['校园歌手大赛', '社团招新市集', '毕业季迷你马拉松'];
+            var okNames = names.length === 3 && names[0] === expected[0] && names[1] === expected[1] && names[2] === expected[2];
+            checks.push({
+                name: '3 个活动名由插值显示：校园歌手大赛、社团招新市集、毕业季迷你马拉松',
+                ok: okNames,
+                detail: okNames
+                    ? '3 个活动名都正确显示出来了'
+                    : '现在 .act-name 里的内容是「' + (names.join('、') || '空') + '」；检查 src/App.vue 的 TODO_D 是否在 <div class="act-name"> 里写了插值 {{ item.title }}（要用 item.title，不能写死文字或留空）'
+            });
+
+            var okBuild = term.indexOf('$ npm run build') >= 0 && term.indexOf('Build complete') >= 0 &&
+                term.indexOf('dist/index.html') >= 0 && term.indexOf('dist/js/app.js') >= 0;
+            checks.push({
+                name: '模拟终端接着执行 npm run build 并列出 dist 构建产物',
+                ok: okBuild,
+                detail: okBuild
+                    ? 'build 日志与 dist 产物列表都出现了'
+                    : '终端现在是「' + (term.slice(0, 220) || '空') + '」；build 要等页面挂载成功才会执行——先确保 TODO_C / TODO_D 通过，并检查 TODO_B 是否把 scripts.build 写成 "vue-cli-service build"'
+            });
+
+            var okHint = hintOk() && hintText().indexOf('工程跑通了') >= 0 && hintText().indexOf('npm run build 也产出了 dist') >= 0;
+            checks.push({
+                name: '运行结果提示为成功态：serve 起服务、main.js 挂载、插值显示活动名、build 产出 dist',
+                ok: okHint,
+                detail: okHint
+                    ? '运行结果提示确认整个 Vue CLI 工程跑通'
+                    : '运行提示现在是「' + (hintText() || '空') + '」' + (hintOk() ? '' : '（还不是成功态）') + '；按终端红字与上面未通过项依次补 TODO_A ~ TODO_D'
+            });
+
+            return { checks: checks };
+        }
+    },
+
+    /* ============ p5-3:1 Vite 迁移与构建（Vite 工程沙盘） ============ */
+    'p5-3:1': {
+        material: '/materials/extend-p5-3-vite.html',
+        behaviorCheck: async function (win, doc, tick) {
+            var checks = [];
+            function txt(el) {
+                return el ? String(el.textContent || '').replace(/\s+/g, ' ').trim() : '';
+            }
+            async function waitFor(cond, ms) {
+                var steps = Math.max(1, Math.ceil((ms || 600) / 40));
+                for (var i = 0; i < steps; i++) {
+                    if (cond()) return true;
+                    await tick();
+                }
+                return !!cond();
+            }
+            var termEl = doc.querySelector('#term');
+            var hintEl = doc.querySelector('#runHint');
+            function terminal() { return txt(termEl); }
+            function hintText() { return txt(hintEl); }
+            function hintOk() { return !!(hintEl && /(^|\s)ok(\s|$)/.test(hintEl.className || '')); }
+            function hintSettled() { return !!(hintEl && /(^|\s)(ok|bad)(\s|$)/.test(hintEl.className || '') && txt(hintEl)); }
+
+            await waitFor(hintSettled, 1000);
+
+            var term = terminal();
+            var okDev = term.indexOf('$ npm run dev') >= 0 && term.indexOf('VITE v5') >= 0 &&
+                term.indexOf('ready in') >= 0 && term.indexOf('http://localhost:5173/') >= 0;
+            checks.push({
+                name: '模拟终端显示 npm run dev 启动 Vite，本地地址 http://localhost:5173/',
+                ok: okDev,
+                detail: okDev
+                    ? '终端出现 Vite ready 日志与 5173 地址，vite.config.js 已通过沙盘加载'
+                    : '终端现在是「' + (term.slice(0, 200) || '空') + '」；先看终端红字：scripts.dev 要写成 vite（TODO_A）；vite.config.js 要写 export default defineConfig({ plugins: [vue()] }) 启用 vue 插件（TODO_B），否则沙盘会在加载配置时报错'
+            });
+
+            var appTitle = txt(doc.querySelector('#app-title'));
+            var pageTitle = String(doc.title || '');
+            var okTitle = appTitle.indexOf('拾光校园') >= 0 && appTitle.indexOf('活动报名') >= 0 &&
+                appTitle.indexOf('待读取') === -1 && appTitle.indexOf('TODO') === -1 &&
+                pageTitle.indexOf('拾光校园') >= 0 && pageTitle.indexOf('活动报名') >= 0;
+            checks.push({
+                name: '页面标题通过 import.meta.env.VITE_APP_TITLE 显示「拾光校园 · 活动报名」',
+                ok: okTitle,
+                detail: okTitle
+                    ? '页面标题区与 document.title 都读到了环境变量里的「拾光校园 · 活动报名」'
+                    : '现在页面标题区是「' + (appTitle || '空') + '」、document.title 是「' + (pageTitle || '空') + '」；若还是「（标题待读取）」或 document.title 没变，检查 .env 的 TODO_C 是否补了一行 VITE_APP_TITLE=拾光校园 · 活动报名（必须以 VITE_ 开头）；若显示「TODO：还没读取 VITE_APP_TITLE」，检查 src/main.js 的 TODO_D 是否写了 const appTitle = import.meta.env.VITE_APP_TITLE'
+            });
+
+            var okBuild = term.indexOf('$ npm run build') >= 0 && term.indexOf('building for production') >= 0 &&
+                term.indexOf('dist/index.html') >= 0 && term.indexOf('dist/assets/index-a1b2c3.js') >= 0 &&
+                term.indexOf('built in') >= 0;
+            checks.push({
+                name: '模拟终端继续执行 npm run build，输出 dist/index.html、dist/assets 等构建产物',
+                ok: okBuild,
+                detail: okBuild
+                    ? 'build 日志里列出了 dist/index.html 与 dist/assets 产物'
+                    : '终端现在是「' + (term.slice(0, 240) || '空') + '」；build 在标题读取成功后才执行——先确保 TODO_B / TODO_C / TODO_D 通过，并检查 TODO_A 是否把 scripts.build 也写成 "vite build"'
+            });
+
+            var distEl = doc.querySelector('#distBox');
+            var distText = txt(distEl);
+            var distRows = distEl ? distEl.querySelectorAll('.dist-file').length : 0;
+            var okDist = distRows >= 4 && distText.indexOf('dist/index.html') >= 0 &&
+                distText.indexOf('dist/assets/index-d4e5f6.css') >= 0 &&
+                distText.indexOf('VITE_APP_TITLE') >= 0 && distText.indexOf('拾光校园') >= 0 && distText.indexOf('活动报名') >= 0;
+            checks.push({
+                name: 'dist 构建产物区列出 3 个产物文件，并把 VITE_APP_TITLE 的值烘焙进产物',
+                ok: okDist,
+                detail: okDist
+                    ? 'dist 产物 3 个文件齐全，且构建产物里记录了 VITE_APP_TITLE 的值'
+                    : 'dist 区现在有 ' + distRows + ' 行（内容「' + (distText.slice(0, 140) || '空') + '」）；检查 TODO_A 的 build 脚本与 TODO_B 的 vue 插件是否通过（build 才会执行到 renderDist），以及 TODO_C 的 .env 是否配置了 VITE_APP_TITLE'
+            });
+
+            var okHint = hintOk() && hintText().indexOf('Vite 工程跑通了') >= 0 && hintText().indexOf('npm run build 也产出了 dist') >= 0;
+            checks.push({
+                name: '运行结果提示为成功态：Vite 开发服务、vue 插件、环境变量注入与 build 全部跑通',
+                ok: okHint,
+                detail: okHint
+                    ? '运行结果提示确认 Vite 迁移与构建全部跑通'
+                    : '运行提示现在是「' + (hintText() || '空') + '」' + (hintOk() ? '' : '（还不是成功态）') + '；按终端红字与上面未通过项依次补 TODO_A ~ TODO_D'
+            });
+
+            return { checks: checks };
+        }
+    },
+
+    /* ============ p6-1:1 首页到菜单路由跳转（真实 Vue Router） ============ */
+    'p6-1:1': {
+        material: '/materials/extend-p6-1-route.html',
+        behaviorCheck: async function (win, doc, tick) {
+            var checks = [];
+            function txt(el) {
+                return el ? String(el.textContent || '').replace(/\s+/g, ' ').trim() : '';
+            }
+            async function waitFor(cond, ms) {
+                var steps = Math.max(1, Math.ceil((ms || 600) / 40));
+                for (var i = 0; i < steps; i++) {
+                    if (cond()) return true;
+                    await tick();
+                }
+                return !!cond();
+            }
+            function appEl() { return doc.querySelector('#app'); }
+            function mounted() {
+                try { return !!(appEl() && appEl().__vue_app__); } catch (e) { return false; }
+            }
+            function routePath() {
+                return txt(doc.querySelector('.route-path')).replace(/^当前路由：/, '').trim();
+            }
+            function navLink(label) {
+                var items = doc.querySelectorAll('.nav-tabs a, .nav-tabs router-link');
+                for (var i = 0; i < items.length; i++) {
+                    if (txt(items[i]).indexOf(label) >= 0) return items[i];
+                }
+                var all = doc.querySelectorAll('.nav-tabs *');
+                for (var j = 0; j < all.length; j++) {
+                    if (txt(all[j]) === label) return all[j];
+                }
+                return null;
+            }
+            function dishNames() {
+                return Array.prototype.map.call(doc.querySelectorAll('.page-body .dish .name'), function (el) { return txt(el); });
+            }
+
+            await waitFor(function () { return mounted() && txt(doc.querySelector('.route-path')).indexOf('{{') === -1; }, 1500);
+            await tick();
+            await tick();
+
+            var rp0 = routePath();
+            var homeHead = txt(doc.querySelector('.page-body .home-card h2'));
+            var okInit = rp0 === '/' && homeHead.indexOf('欢迎光临智慧食堂') >= 0;
+            checks.push({
+                name: '初始进入首页：当前路由显示 /，页面主体显示「欢迎光临智慧食堂」',
+                ok: okInit,
+                detail: okInit
+                    ? '路由与首页组件都正常渲染到 router-view 里'
+                    : '现在路由显示「' + (rp0 || '空') + '」、页面主体显示「' + (txt(doc.querySelector('.page-body')).slice(0, 100) || '空') + '」；检查 TODO_A 是否给 routes 配了 { path: "/", name: "home", component: Home }、TODO_B 是否在 app.mount 之前写 app.use(router)、TODO_D 是否在 .page-body 里写了 <router-view></router-view>'
+            });
+
+            var navHome = navLink('首页');
+            var navGo = navLink('去点餐');
+            var okNav = !!navHome && !!navGo && navHome.tagName === 'A' && navGo.tagName === 'A';
+            checks.push({
+                name: '顶部导航同时有「首页」「去点餐」两个可点击的 router-link 入口',
+                ok: okNav,
+                detail: okNav
+                    ? '两个导航入口都渲染成 router-link 的 a 标签'
+                    : '导航区现在是「' + (txt(doc.querySelector('.nav-tabs')) || '空') + '」，标签分别是 ' + (navHome ? navHome.tagName : '无') + ' / ' + (navGo ? navGo.tagName : '无') + '；检查 TODO_C 是否在 .nav-tabs 里写了 <router-link to="/menu">去点餐</router-link>，以及 TODO_B 是否 app.use(router)（没装路由时 router-link 不会变成可点击的 a 标签）'
+            });
+
+            if (navGo) {
+                navGo.click();
+                await waitFor(function () {
+                    return routePath().indexOf('/menu') >= 0 && doc.querySelectorAll('.page-body .dish').length === 4;
+                }, 600);
+            }
+            await tick();
+            var rp1 = routePath();
+            var menuTitle = txt(doc.querySelector('.page-body .menu-title'));
+            var names1 = dishNames();
+            var okJump = !!navGo && rp1.indexOf('/menu') >= 0 && menuTitle.indexOf('今日菜单') >= 0 &&
+                menuTitle.indexOf('4 道') >= 0 && names1.length === 4 && names1.indexOf('宫保鸡丁') >= 0;
+            checks.push({
+                name: '点「去点餐」后路由跳到 /menu，页面显示「今日菜单（4 道）」和 4 道菜',
+                ok: okJump,
+                detail: okJump
+                    ? '点「去点餐」后路由为 ' + rp1 + '，菜单页 4 道菜正常显示'
+                    : (!navGo
+                        ? '页面导航里没找到「去点餐」入口，先补 TODO_C 的 <router-link to="/menu">去点餐</router-link>'
+                        : (rp1.indexOf('/menu') < 0
+                            ? '点「去点餐」后路由还是「' + (rp1 || '空') + '」，没有跳到 /menu；检查 TODO_C 的 to="/menu" 是否写对、TODO_B 是否在 mount 前写了 app.use(router)'
+                            : '路由到了「' + rp1 + '」但菜单没显示完整（标题「' + (menuTitle || '空') + '」、菜品 ' + names1.length + ' 道）；检查 TODO_A 的 /menu 路由是否配了 component: Menu，TODO_D 是否在 .page-body 里写了 <router-view></router-view>'))
+            });
+
+            var goNow = navLink('去点餐');
+            var okActive = !!goNow && /(^|\s)router-link-active(\s|$)/.test(goNow.className || '');
+            checks.push({
+                name: '进入 /menu 后「去点餐」导航自动高亮（router-link-active）',
+                ok: okActive,
+                detail: okActive
+                    ? '当前在 /menu，「去点餐」导航高亮正确'
+                    : '当前路由「' + (routePath() || '空') + '」时「去点餐」导航 class 是「' + (goNow ? goNow.className : '没找到入口') + '」；若路由已经是 /menu，检查该入口是不是真正的 router-link（TODO_C）以及 /menu 路由是否匹配成功（TODO_A）'
+            });
+
+            var homeNow = navLink('首页');
+            if (homeNow) {
+                homeNow.click();
+                await waitFor(function () {
+                    return routePath() === '/' && !!doc.querySelector('.page-body .home-card');
+                }, 600);
+            }
+            await tick();
+            await tick();
+            var rp2 = routePath();
+            var homeHead2 = txt(doc.querySelector('.page-body .home-card h2'));
+            var dishLeft = doc.querySelectorAll('.page-body .dish').length;
+            var okBack = !!homeNow && rp2 === '/' && homeHead2.indexOf('欢迎光临智慧食堂') >= 0 && dishLeft === 0;
+            checks.push({
+                name: '点「首页」后路由回到 /，首页卡片重新显示、菜单列表消失',
+                ok: okBack,
+                detail: okBack
+                    ? '点「首页」成功返回 /，首页卡片与菜单切换正确'
+                    : '点「首页」后路由「' + (rp2 || '空') + '」、首页标题「' + (homeHead2 || '空') + '」、菜单菜品还有 ' + dishLeft + ' 道；检查 TODO_C 的首页 router-link to="/"、TODO_A 的 "/" 路由和 TODO_D 的 router-view'
+            });
+
+            return { checks: checks };
+        }
+    },
+
+    /* ============ p6-2:1 动态路由按桌号进入菜单 ============ */
+    'p6-2:1': {
+        material: '/materials/extend-p6-2-dynamic-route.html',
+        behaviorCheck: async function (win, doc, tick) {
+            var checks = [];
+            function txt(el) {
+                return el ? String(el.textContent || '').replace(/\s+/g, ' ').trim() : '';
+            }
+            async function waitFor(cond, ms) {
+                var steps = Math.max(1, Math.ceil((ms || 600) / 40));
+                for (var i = 0; i < steps; i++) {
+                    if (cond()) return true;
+                    await tick();
+                }
+                return !!cond();
+            }
+            function appEl() { return doc.querySelector('#app'); }
+            function mounted() {
+                try { return !!(appEl() && appEl().__vue_app__); } catch (e) { return false; }
+            }
+            function getRouter() {
+                try {
+                    var a = appEl();
+                    return (a && a.__vue_app__ && a.__vue_app__.config && a.__vue_app__.config.globalProperties && a.__vue_app__.config.globalProperties.$router) || null;
+                } catch (e) { return null; }
+            }
+            function routePath() {
+                return txt(doc.querySelector('.route-path')).replace(/^当前路由：/, '').trim();
+            }
+            function currentParams() {
+                try {
+                    var r = getRouter();
+                    return (r && r.currentRoute && r.currentRoute.value && r.currentRoute.value.params) || {};
+                } catch (e) { return {}; }
+            }
+            function tableBtn(label) {
+                var btns = doc.querySelectorAll('.table-btn');
+                for (var i = 0; i < btns.length; i++) {
+                    if (txt(btns[i]).indexOf(label) >= 0) return btns[i];
+                }
+                return null;
+            }
+            function dishNames() {
+                return Array.prototype.map.call(doc.querySelectorAll('.page-body .dish .name'), function (el) { return txt(el); });
+            }
+
+            await waitFor(function () { return mounted() && txt(doc.querySelector('.route-path')).indexOf('{{') === -1; }, 1500);
+            await tick();
+            await tick();
+
+            var b8 = tableBtn('8 号桌');
+            var b15 = tableBtn('15 号桌');
+            var okHome = routePath() === '/' && txt(doc.querySelector('.page-body .home-card h2')).indexOf('请选择你的桌号') >= 0 && !!b8 && !!b15;
+            checks.push({
+                name: '初始首页显示「请选择你的桌号」以及「8 号桌」「15 号桌」两个按钮',
+                ok: okHome,
+                detail: okHome
+                    ? '首页与两个桌号按钮都正常渲染'
+                    : '现在路由「' + (routePath() || '空') + '」、首页标题「' + (txt(doc.querySelector('.page-body .home-card h2')) || '空') + '」、8 号桌按钮' + (b8 ? '在' : '不在') + '、15 号桌按钮' + (b15 ? '在' : '不在') + '；检查路由表 "/" 是否配了 Home 组件、router-view 是否正常渲染（素材骨架已写好）'
+            });
+
+            if (b8) {
+                b8.click();
+                await waitFor(function () { return routePath() === '/menu/8' && !!doc.querySelector('.menu-title'); }, 700);
+            }
+            await tick();
+            await tick();
+            var rp2 = routePath();
+            var params2 = currentParams();
+            var tableParam = String(params2.tableNo === undefined || params2.tableNo === null ? '' : params2.tableNo);
+            var mt2 = txt(doc.querySelector('.menu-title'));
+            var ok8 = !!b8 && rp2 === '/menu/8' && tableParam === '8' && mt2.indexOf('8 号桌') >= 0 && mt2.indexOf('点餐') >= 0;
+            checks.push({
+                name: '点「8 号桌」跳到 /menu/8，route.params.tableNo 为 8，菜单标题显示「8 号桌 · 点餐」',
+                ok: ok8,
+                detail: ok8
+                    ? '动态路由参数与菜单标题都正确对应 8 号桌'
+                    : '点「8 号桌」后：路由「' + (rp2 || '空') + '」、route.params.tableNo「' + (tableParam || '空') + '」、菜单标题「' + (mt2 || '空') + '」；检查 TODO_A 是否写 path: "/menu/:tableNo"、name: "menu"、component: Menu；TODO_B 是否 router.push({ name: "menu", params: { tableNo: tableNo } })；TODO_D 菜单标题是否写 {{ tableNo }} 号桌 · 点餐'
+            });
+
+            var names3 = dishNames();
+            var okDish = names3.length === 4 && names3.indexOf('宫保鸡丁') >= 0 && names3.indexOf('紫菜蛋花汤') >= 0;
+            checks.push({
+                name: '进入桌号菜单页后正常显示 4 道菜（含宫保鸡丁）',
+                ok: okDish,
+                detail: okDish
+                    ? '桌号菜单页 4 道菜都渲染出来了'
+                    : '菜单页现在显示 ' + names3.length + ' 道菜（' + (names3.join('、') || '空') + '）；菜单页组件本身已写好，菜没出来说明还没真正进入 /menu/:tableNo 路由——回到 TODO_A 的动态路由配置与 TODO_B 的 router.push 检查'
+            });
+
+            var backLink = doc.querySelector('.page-body .back-row a, .page-body .back-row router-link');
+            if (backLink) {
+                backLink.click();
+                await waitFor(function () { return routePath() === '/' && !!doc.querySelector('.page-body .home-card'); }, 600);
+            }
+            await tick();
+            await tick();
+            var rp4 = routePath();
+            var homeHead4 = txt(doc.querySelector('.page-body .home-card h2'));
+            var okBack = !!backLink && rp4 === '/' && homeHead4.indexOf('请选择你的桌号') >= 0 && !!tableBtn('8 号桌') && !!tableBtn('15 号桌');
+            checks.push({
+                name: '点菜单页「← 换一桌」返回首页，两个桌号按钮重新出现',
+                ok: okBack,
+                detail: okBack
+                    ? '「← 换一桌」成功回到首页并重新显示桌号按钮'
+                    : '点「← 换一桌」后路由「' + (rp4 || '空') + '」、首页标题「' + (homeHead4 || '空') + '」；换一桌链接是素材写好的 router-link to="/"，回不去多半说明前面还没真正进入菜单页（TODO_A 的 /menu/:tableNo 路由配置或 TODO_B 的 router.push 没生效）'
+            });
+
+            var b15Now = tableBtn('15 号桌');
+            if (b15Now) {
+                b15Now.click();
+                await waitFor(function () { return routePath() === '/menu/15' && !!doc.querySelector('.menu-title'); }, 700);
+            }
+            await tick();
+            await tick();
+            var rp5 = routePath();
+            var params5 = currentParams();
+            var tableParam5 = String(params5.tableNo === undefined || params5.tableNo === null ? '' : params5.tableNo);
+            var mt5 = txt(doc.querySelector('.menu-title'));
+            var ok15 = !!b15Now && rp5 === '/menu/15' && tableParam5 === '15' && mt5.indexOf('15 号桌') >= 0 && mt5.indexOf('8 号桌') < 0;
+            checks.push({
+                name: '点「15 号桌」跳到 /menu/15，params.tableNo 为 15，标题显示「15 号桌 · 点餐」而不是 8 号桌',
+                ok: ok15,
+                detail: ok15
+                    ? '桌号参数随按钮切换，15 号桌标题与参数都正确'
+                    : '点「15 号桌」后：路由「' + (rp5 || '空') + '」、route.params.tableNo「' + (tableParam5 || '空') + '」、菜单标题「' + (mt5 || '空') + '」；检查 TODO_B 的 goTable 是否把传入的 tableNo 放进 params（而不是写死 8）、TODO_C 是否从 route.params.tableNo 读取、TODO_D 是否插值 {{ tableNo }}'
+            });
+
+            return { checks: checks };
+        }
+    },
+
+    /* ============ p6-3:1 query 切换菜品分类 ============ */
+    'p6-3:1': {
+        material: '/materials/extend-p6-3-query.html',
+        behaviorCheck: async function (win, doc, tick) {
+            var checks = [];
+            function txt(el) {
+                return el ? String(el.textContent || '').replace(/\s+/g, ' ').trim() : '';
+            }
+            async function waitFor(cond, ms) {
+                var steps = Math.max(1, Math.ceil((ms || 600) / 40));
+                for (var i = 0; i < steps; i++) {
+                    if (cond()) return true;
+                    await tick();
+                }
+                return !!cond();
+            }
+            function appEl() { return doc.querySelector('#app'); }
+            function mounted() {
+                try { return !!(appEl() && appEl().__vue_app__); } catch (e) { return false; }
+            }
+            function getRouter() {
+                try {
+                    var a = appEl();
+                    return (a && a.__vue_app__ && a.__vue_app__.config && a.__vue_app__.config.globalProperties && a.__vue_app__.config.globalProperties.$router) || null;
+                } catch (e) { return null; }
+            }
+            function routePath() {
+                return txt(doc.querySelector('.route-path')).replace(/^当前路由：/, '').trim();
+            }
+            function queryCategory() {
+                try {
+                    var r = getRouter();
+                    var q = r && r.currentRoute && r.currentRoute.value ? r.currentRoute.value.query : null;
+                    return q && q.category ? String(q.category) : '';
+                } catch (e) { return ''; }
+            }
+            function dishNames() {
+                return Array.prototype.map.call(doc.querySelectorAll('.page-body .dish .name'), function (el) { return txt(el); });
+            }
+            function catBtn(label) {
+                var btns = doc.querySelectorAll('.cat-btn');
+                for (var i = 0; i < btns.length; i++) {
+                    if (txt(btns[i]) === label) return btns[i];
+                }
+                for (var j = 0; j < btns.length; j++) {
+                    if (txt(btns[j]).indexOf(label) >= 0) return btns[j];
+                }
+                return null;
+            }
+            function isActive(btn) { return !!(btn && /(^|\s)active(\s|$)/.test(btn.className || '')); }
+            function countText() { return txt(doc.querySelector('.menu-count')); }
+
+            await waitFor(function () {
+                return mounted() && routePath().indexOf('/menu') >= 0 && !!doc.querySelector('.cat-btn');
+            }, 1500);
+            await tick();
+            await tick();
+
+            var allBtn = catBtn('全部');
+            var btnCount = doc.querySelectorAll('.cat-btn').length;
+            var names0 = dishNames();
+            var okDefault = routePath().indexOf('/menu') >= 0 && queryCategory() === '' && btnCount === 4 &&
+                isActive(allBtn) && names0.length === 4 && countText().indexOf('4 道') >= 0 &&
+                names0.indexOf('宫保鸡丁') >= 0 && names0.indexOf('紫菜蛋花汤') >= 0;
+            checks.push({
+                name: '默认进入菜单页显示全部 4 道菜，计数 4 道，「全部」分类高亮',
+                ok: okDefault,
+                detail: okDefault
+                    ? '默认分类「全部」下 4 道菜与计数都正确'
+                    : '初始菜单页：路由「' + (routePath() || '空') + '」、query.category「' + (queryCategory() || '无') + '」、菜品 ' + names0.length + ' 道、计数「' + (countText() || '空') + '」；检查 TODO_B 的 category 是否在没传 query 时默认「全部」、TODO_C 的 filteredDishes 在「全部」时返回 dishes、TODO_D 模板 v-for 是否换成 filteredDishes'
+            });
+
+            var hotBtn = catBtn('热菜');
+            if (hotBtn) {
+                hotBtn.click();
+                await waitFor(function () { return queryCategory() === '热菜'; }, 500);
+            }
+            await tick();
+            await tick();
+            var cat2 = queryCategory();
+            var names2 = dishNames();
+            var rp2 = routePath();
+            var okHot = !!hotBtn && cat2 === '热菜' && rp2.indexOf('category=热菜') >= 0 && names2.length === 2 &&
+                names2.indexOf('宫保鸡丁') >= 0 && names2.indexOf('番茄炒蛋') >= 0 &&
+                isActive(catBtn('热菜')) && countText().indexOf('2 道') >= 0;
+            checks.push({
+                name: '点「热菜」后 query.category=热菜，列表只剩 2 道热菜（宫保鸡丁、番茄炒蛋），计数 2 道',
+                ok: okHot,
+                detail: okHot
+                    ? '点「热菜」路由 query 与过滤列表、计数都正确'
+                    : '点「热菜」后：路由「' + (rp2 || '空') + '」、query.category「' + (cat2 || '空') + '」、菜品 ' + names2.length + ' 道（' + (names2.join('、') || '空') + '）、计数「' + (countText() || '空') + '」；检查 TODO_A goCategory 是否 router.push({ path: "/menu", query: { category: item } })、TODO_B 是否 return route.query.category || "全部"、TODO_C filteredDishes 是否按 dish.category === category.value 过滤、TODO_D 模板 v-for 是否换成 filteredDishes'
+            });
+
+            var soupBtn = catBtn('汤品');
+            if (soupBtn) {
+                soupBtn.click();
+                await waitFor(function () { return queryCategory() === '汤品'; }, 500);
+            }
+            await tick();
+            await tick();
+            var cat3 = queryCategory();
+            var names3 = dishNames();
+            var okSoup = !!soupBtn && cat3 === '汤品' && routePath().indexOf('category=汤品') >= 0 &&
+                names3.length === 1 && names3[0] === '紫菜蛋花汤' &&
+                isActive(catBtn('汤品')) && countText().indexOf('1 道') >= 0;
+            checks.push({
+                name: '点「汤品」后 query.category=汤品，列表只剩 1 道「紫菜蛋花汤」，计数 1 道',
+                ok: okSoup,
+                detail: okSoup
+                    ? '点「汤品」路由 query 与过滤列表、计数都正确'
+                    : '点「汤品」后：query.category「' + (cat3 || '空') + '」、菜品 ' + names3.length + ' 道（' + (names3.join('、') || '空') + '）、计数「' + (countText() || '空') + '」；若 query 仍是「' + (cat3 || '无') + '」检查 TODO_A 的 router.push 是否带上 query；若 query 对了但列表没变检查 TODO_C 的过滤条件与 TODO_D 的渲染数据源'
+            });
+
+            var catBefore = queryCategory();
+            var allBtn2 = catBtn('全部');
+            if (allBtn2) {
+                allBtn2.click();
+                await waitFor(function () { var c = queryCategory(); return c === '全部' || c === ''; }, 500);
+            }
+            await tick();
+            await tick();
+            var cat4 = queryCategory();
+            var names4 = dishNames();
+            var okAll = catBefore === '汤品' && !!allBtn2 && (cat4 === '全部' || cat4 === '') &&
+                routePath().indexOf('汤品') === -1 && names4.length === 4 && isActive(catBtn('全部')) && countText().indexOf('4 道') >= 0;
+            checks.push({
+                name: '点「全部」后恢复显示 4 道菜，计数 4 道，「全部」按钮重新高亮',
+                ok: okAll,
+                detail: okAll
+                    ? '点「全部」恢复 4 道菜与「全部」高亮'
+                    : (catBefore !== '汤品'
+                        ? '上一步「汤品」分类没生效（当前 query.category「' + (catBefore || '无') + '」），先让分类按钮的 router.push 与过滤生效；现在点「全部」后菜品 ' + names4.length + ' 道、query.category「' + (cat4 || '无') + '」'
+                        : '点「全部」后：query.category「' + (cat4 || '无') + '」、菜品 ' + names4.length + ' 道（' + (names4.join('、') || '空') + '）、计数「' + (countText() || '空') + '」；检查 TODO_C 在 category 为「全部」时是否 return dishes（不要继续 filter），TODO_B 是否把「全部」也识别为默认分类')
+            });
+
+            var r = getRouter();
+            var pushed = false;
+            if (r) {
+                try {
+                    var ret = r.push('/menu?category=素菜');
+                    if (ret && typeof ret.then === 'function') ret.then(function () { }, function () { });
+                    pushed = true;
+                } catch (e) { pushed = false; }
+            }
+            if (pushed) await waitFor(function () { return queryCategory() === '素菜'; }, 500);
+            await tick();
+            await tick();
+            var cat5 = queryCategory();
+            var names5 = dishNames();
+            var okUrl = pushed && cat5 === '素菜' && routePath().indexOf('category=素菜') >= 0 &&
+                names5.length === 1 && names5[0] === '清炒时蔬' &&
+                isActive(catBtn('素菜')) && countText().indexOf('1 道') >= 0;
+            checks.push({
+                name: '直接带 query 打开 /menu?category=素菜 时自动筛出 1 道「清炒时蔬」',
+                ok: okUrl,
+                detail: okUrl
+                    ? '地址栏带 query.category=素菜 时分类、列表、计数都自动同步'
+                    : '直接访问 /menu?category=素菜 后：query.category「' + (cat5 || '空') + '」、菜品 ' + names5.length + ' 道（' + (names5.join('、') || '空') + '）、计数「' + (countText() || '空') + '」；检查 TODO_B 是否写 return route.query.category || "全部"、TODO_C 是否按 dish.category === category.value 过滤、TODO_D 模板 v-for 是否改用 filteredDishes' + (pushed ? '' : '；另外没拿到 router 实例，请确认路由已安装（app.use(router)）')
+            });
+
+            return { checks: checks };
+        }
+    },
+
+    /* ============ p6-4:1 路由守卫拦截未扫码 ============ */
+    'p6-4:1': {
+        material: '/materials/extend-p6-4-guard.html',
+        behaviorCheck: async function (win, doc, tick) {
+            var checks = [];
+            function txt(el) {
+                return el ? String(el.textContent || '').replace(/\s+/g, ' ').trim() : '';
+            }
+            async function waitFor(cond, ms) {
+                var steps = Math.max(1, Math.ceil((ms || 600) / 40));
+                for (var i = 0; i < steps; i++) {
+                    if (cond()) return true;
+                    await tick();
+                }
+                return !!cond();
+            }
+            function appEl() { return doc.querySelector('#app'); }
+            function mounted() {
+                try { return !!(appEl() && appEl().__vue_app__); } catch (e) { return false; }
+            }
+            function getRouter() {
+                try {
+                    var a = appEl();
+                    return (a && a.__vue_app__ && a.__vue_app__.config && a.__vue_app__.config.globalProperties && a.__vue_app__.config.globalProperties.$router) || null;
+                } catch (e) { return null; }
+            }
+            function routePath() {
+                return txt(doc.querySelector('.route-path')).replace(/^当前路由：/, '').trim();
+            }
+            function storedScan() {
+                try { return win.localStorage.getItem('scan_table') || ''; } catch (e) { return ''; }
+            }
+            function scanBar() { return txt(doc.querySelector('.scan-bar b')); }
+            function pageHead() { return txt(doc.querySelector('.page-body .home-card h2')); }
+            function findButton(label) {
+                var btns = doc.querySelectorAll('button');
+                for (var i = 0; i < btns.length; i++) {
+                    if (txt(btns[i]).indexOf(label) >= 0) return btns[i];
+                }
+                return null;
+            }
+            async function goTo(path) {
+                var r = getRouter();
+                if (!r) return false;
+                try { await r.push(path); } catch (e) { return false; }
+                await tick();
+                await tick();
+                return true;
+            }
+
+            try { win.localStorage.removeItem('scan_table'); } catch (e) { }
+
+            await waitFor(function () { return mounted() && routePath() === '/' && !!doc.querySelector('.page-body .home-card'); }, 1500);
+            await tick();
+
+            var tryBtn = findButton('未扫码直接进 8 号桌');
+            if (tryBtn) {
+                tryBtn.click();
+                await waitFor(function () { return routePath() === '/scan'; }, 600);
+            }
+            await tick();
+            await tick();
+            var rp1 = routePath();
+            var okBlock = !!tryBtn && rp1 === '/scan' && pageHead().indexOf('扫一扫桌上的二维码') >= 0 &&
+                scanBar().indexOf('未扫码') >= 0 && storedScan() === '';
+            checks.push({
+                name: '清空扫码标记后点「未扫码直接进 8 号桌」被守卫拦到 /scan 扫码页',
+                ok: okBlock,
+                detail: okBlock
+                    ? '未扫码访问菜单被 beforeEach 成功改道 /scan'
+                    : '点「未扫码直接进 8 号桌」后：路由「' + (rp1 || '空') + '」、页面标题「' + (pageHead() || '空') + '」、扫码状态「' + (scanBar() || '空') + '」、localStorage.scan_table「' + (storedScan() || '空') + '」；检查 TODO_A 是否给 /menu/:tableNo 路由加上 meta: { requiresScan: true }，TODO_B 是否在 beforeEach 里写 if (to.meta.requiresScan && !readScan()) { next("/scan"); return; } next();'
+            });
+
+            await goTo('/scan');
+            var confirmBtn = findButton('已扫码 · 8 号桌');
+            if (confirmBtn) {
+                confirmBtn.click();
+                await waitFor(function () { return routePath() === '/menu/8'; }, 700);
+            }
+            await tick();
+            await tick();
+            var rp2 = routePath();
+            var mark2 = storedScan();
+            var mt2 = txt(doc.querySelector('.menu-title'));
+            var bar2 = scanBar();
+            var okScan = !!confirmBtn && mark2 === '8' && rp2 === '/menu/8' &&
+                mt2.indexOf('8 号桌') >= 0 && mt2.indexOf('点餐') >= 0 && bar2.indexOf('已扫码') >= 0;
+            checks.push({
+                name: '扫码页点「✅ 已扫码 · 8 号桌」写入 localStorage.scan_table=8，跳 /menu/8 并显示「8 号桌 · 点餐」',
+                ok: okScan,
+                detail: okScan
+                    ? '扫码后标记写入成功，守卫放行并进入 8 号桌菜单'
+                    : '点「✅ 已扫码 · 8 号桌」后：localStorage.scan_table「' + (mark2 || '空') + '」、路由「' + (rp2 || '空') + '」、菜单标题「' + (mt2 || '空') + '」、顶部扫码状态「' + (bar2 || '空') + '」；检查 TODO_C 的 confirmScan 是否先 writeScan("8") 再 router.push("/menu/8")；若停在 /scan 检查 TODO_A 的 meta 与 TODO_B 守卫是否放行已扫码；标题为空检查 TODO_D 的 {{ tableNo }} 号桌 · 点餐'
+            });
+
+            await goTo('/');
+            var tryBtn2 = findButton('未扫码直接进 8 号桌');
+            if (tryBtn2) {
+                tryBtn2.click();
+                await waitFor(function () { return routePath() === '/menu/8'; }, 600);
+            }
+            await tick();
+            await tick();
+            var rp3 = routePath();
+            var mt3 = txt(doc.querySelector('.menu-title'));
+            var mark3 = storedScan();
+            var bar3 = scanBar();
+            var okPass = !!tryBtn2 && rp3 === '/menu/8' && mt3.indexOf('8 号桌') >= 0 && mark3 === '8' && bar3.indexOf('已扫码') >= 0;
+            checks.push({
+                name: '已扫码后回首页再点「未扫码直接进 8 号桌」直接放行到 /menu/8，顶部显示已扫码 · 8 号桌',
+                ok: okPass,
+                detail: okPass
+                    ? '已扫码状态下守卫放行，直接进入菜单页'
+                    : '已扫码后回首页再点「未扫码直接进 8 号桌」：路由「' + (rp3 || '空') + '」、菜单标题「' + (mt3 || '空') + '」、scan_table「' + (mark3 || '空') + '」、扫码状态「' + (bar3 || '空') + '」；检查 TODO_C 是否把桌号 8 写进了 localStorage.scan_table，以及 TODO_B 守卫在 readScan() 有值时是否 next() 放行'
+            });
+
+            await goTo('/scan');
+            var preMark = storedScan();
+            var preBar = scanBar();
+            var clearBtn = findButton('清除扫码状态');
+            if (clearBtn) clearBtn.click();
+            await tick();
+            await tick();
+            var mark4 = storedScan();
+            var bar4 = scanBar();
+            var mini4 = txt(doc.querySelector('.mini'));
+            var okClear = preMark === '8' && preBar.indexOf('已扫码') >= 0 && !!clearBtn && routePath() === '/scan' &&
+                mark4 === '' && bar4.indexOf('未扫码') >= 0 && mini4.indexOf('（空）') >= 0;
+            checks.push({
+                name: '扫码页点「🧹 清除扫码状态」后 localStorage.scan_table 清空，扫码状态回到「未扫码」',
+                ok: okClear,
+                detail: okClear
+                    ? '清除后标记、顶部状态、页面提示都同步清空'
+                    : '点「清除扫码状态」前：scan_table「' + (preMark || '空') + '」、扫码状态「' + (preBar || '空') + '」；点后：scan_table「' + (mark4 || '空') + '」、扫码状态「' + (bar4 || '空') + '」、页面提示「' + (mini4 || '空') + '」、路由「' + (routePath() || '空') + '」；需要先扫码写入标记（TODO_C），再验证清除后界面与 localStorage 同步回未扫码'
+            });
+
+            var r5 = getRouter();
+            var tried = false;
+            if (r5) {
+                try {
+                    var ret5 = r5.push('/menu/8');
+                    if (ret5 && typeof ret5.then === 'function') ret5.then(function () { }, function () { });
+                    tried = true;
+                } catch (e) { tried = false; }
+            }
+            await waitFor(function () { return routePath() === '/scan' && pageHead().indexOf('扫一扫') >= 0; }, 300);
+            await tick();
+            await tick();
+            var rp5 = routePath();
+            var head5 = pageHead();
+            var mark5 = storedScan();
+            var okReBlock = tried && rp5 === '/scan' && head5.indexOf('扫一扫桌上的二维码') >= 0 && mark5 === '';
+            checks.push({
+                name: '清除扫码标记后再访问 /menu/8，又被守卫拦回 /scan（守卫实时读取标记）',
+                ok: okReBlock,
+                detail: okReBlock
+                    ? '清掉标记后再次访问菜单仍被拦回扫码页'
+                    : '清除标记后直接访问 /menu/8：路由「' + (rp5 || '空') + '」、页面「' + (head5 || '空') + '」、scan_table「' + (mark5 || '空') + '」；守卫必须实时读 localStorage：TODO_A 给 /menu/:tableNo 路由加 meta: { requiresScan: true }，TODO_B 在 beforeEach 里判断 to.meta.requiresScan && !readScan() 就 next("/scan") 并 return'
+            });
+
+            return { checks: checks };
+        }
+    },
+
+    /* ============ p7-1:1 axios 拉取菜单并渲染 ============ */
+    'p7-1:1': {
+        material: '/materials/extend-p7-1-menu.html',
+        behaviorCheck: async function (win, doc, tick) {
+            var checks = [];
+            function txt(el) {
+                return el ? String(el.textContent || '').replace(/\s+/g, ' ').trim() : '';
+            }
+            async function waitFor(cond, ms) {
+                var steps = Math.max(1, Math.ceil((ms || 600) / 40));
+                for (var i = 0; i < steps; i++) {
+                    if (cond()) return true;
+                    await tick();
+                }
+                return !!cond();
+            }
+            function dishEls() { return doc.querySelectorAll('.dish'); }
+            function dishNames() {
+                return Array.prototype.map.call(dishEls(), function (el) { return txt(el.querySelector('.name')); });
+            }
+            function loadingEl() { return doc.querySelector('.state-line'); }
+            function errorEl() { return doc.querySelector('.error-line'); }
+            function errorText() { return txt(errorEl()); }
+            function findButton(label) {
+                var btns = doc.querySelectorAll('button');
+                for (var i = 0; i < btns.length; i++) {
+                    if (txt(btns[i]).indexOf(label) >= 0) return btns[i];
+                }
+                return null;
+            }
+            function fireChange(cb, checked) {
+                if (!cb) return false;
+                cb.checked = checked;
+                try {
+                    cb.dispatchEvent(new win.Event('change', { bubbles: true }));
+                    return true;
+                } catch (e) {
+                    try {
+                        var legacy = doc.createEvent('HTMLEvents');
+                        legacy.initEvent('change', true, false);
+                        cb.dispatchEvent(legacy);
+                        return true;
+                    } catch (e2) { return false; }
+                }
+            }
+
+            await waitFor(function () { return dishEls().length === 4 || !!errorEl(); }, 600);
+            await tick();
+
+            var names0 = dishNames();
+            var loading0 = !!loadingEl();
+            var error0 = errorText();
+            var okAuto = dishEls().length === 4 && !loading0 && error0 === '' &&
+                names0.indexOf('宫保鸡丁') >= 0 && names0.indexOf('番茄炒蛋') >= 0 &&
+                names0.indexOf('清炒时蔬') >= 0 && names0.indexOf('紫菜蛋花汤') >= 0;
+            checks.push({
+                name: '页面一打开就自动用 axios 拉回 4 道菜（宫保鸡丁、番茄炒蛋、清炒时蔬、紫菜蛋花汤），loading 结束',
+                ok: okAuto,
+                detail: okAuto
+                    ? 'onMounted 自动加载成功，4 道菜渲染完成、加载状态已结束'
+                    : '首次加载后：显示 ' + dishEls().length + ' 道菜（' + (names0.join('、') || '空') + '）' +
+                        (loading0 ? '、还停在「' + txt(loadingEl()) + '」' : '') +
+                        (error0 ? '、错误提示「' + error0 + '」' : '') +
+                        '；检查 TODO_A 是否在 setup 里写 onMounted(loadMenu)、TODO_B 是否 axios.get("/api/menu") 后接 .then/.catch、TODO_C 是否把 res.data.dishes 赋给 dishes.value 并把 loading.value 置回 false'
+            });
+
+            var reloadBtn = findButton('重新加载菜单');
+            if (reloadBtn) reloadBtn.click();
+            await tick();
+            var loadingShown = !!loadingEl() && txt(loadingEl()).indexOf('加载中') >= 0;
+            await waitFor(function () { return dishEls().length === 4 && !loadingEl(); }, 500);
+            var names2 = dishNames();
+            var okReload = !!reloadBtn && loadingShown && dishEls().length === 4 && names2.indexOf('宫保鸡丁') >= 0;
+            checks.push({
+                name: '点「🔄 重新加载菜单」先出现「菜单加载中…」，请求结束后重新显示 4 道菜',
+                ok: okReload,
+                detail: okReload
+                    ? '重新加载时 loading 出现→消失，4 道菜再次渲染'
+                    : (reloadBtn ? '' : '页面里没找到「重新加载菜单」按钮；') +
+                        '点按钮后 ' + (loadingShown ? '能看到加载中状态' : '没有出现「菜单加载中…」加载态') +
+                        '，最终显示 ' + dishEls().length + ' 道菜' + (loadingEl() ? '（还卡在加载中）' : '') +
+                        '；检查 TODO_B 的 axios.get("/api/menu") 是否真的发出请求、TODO_C 的 then 里是否赋值 dishes.value = res.data.dishes 并 loading.value = false'
+            });
+
+            var cb = doc.querySelector('#failSwitch');
+            var fired = fireChange(cb, true);
+            await tick();
+            if (reloadBtn) reloadBtn.click();
+            await tick();
+            await waitFor(function () { return !!errorEl() && !loadingEl(); }, 500);
+            var err3 = errorText();
+            var okFail = fired && err3.indexOf('菜单加载失败，请稍后重试') >= 0 && !loadingEl() && dishEls().length === 0;
+            checks.push({
+                name: '勾选「模拟接口失败」后重新加载：显示错误提示「菜单加载失败，请稍后重试」，loading 结束且不显示菜品',
+                ok: okFail,
+                detail: okFail
+                    ? '接口 500 时 catch 正确给出错误提示并结束加载'
+                    : '勾选「模拟接口失败」并重新加载后：错误提示「' + (err3 || '空') + '」、加载状态' +
+                        (loadingEl() ? '还没结束（仍显示「' + txt(loadingEl()) + '」）' : '已结束') +
+                        '、菜品 ' + dishEls().length + ' 道；检查 TODO_D 的 catch 里是否写 errorMsg.value = "菜单加载失败，请稍后重试" 和 loading.value = false；若一直卡在加载中，先补 TODO_B 的 axios.get 请求'
+            });
+
+            fireChange(cb, false);
+            await tick();
+            if (reloadBtn) reloadBtn.click();
+            await tick();
+            await waitFor(function () { return dishEls().length === 4 && !loadingEl() && !errorEl(); }, 600);
+            var names4 = dishNames();
+            var okRecover = dishEls().length === 4 && names4.indexOf('宫保鸡丁') >= 0 && !loadingEl() && errorText() === '';
+            checks.push({
+                name: '取消勾选「模拟接口失败」再重新加载：错误提示消失，重新显示 4 道菜',
+                ok: okRecover,
+                detail: okRecover
+                    ? '从失败状态恢复后重新拉到 4 道菜，错误提示已清空'
+                    : '取消模拟失败并重新加载后：菜品 ' + dishEls().length + ' 道（' + (names4.join('、') || '空') + '）、错误提示「' + (errorText() || '空') + '」、加载状态' +
+                        (loadingEl() ? '还没结束' : '已结束') +
+                        '；检查 TODO_C 成功回调是否重新赋值 dishes.value 与 loading.value，以及 loadMenu 开头 errorMsg.value = "" 是否被执行（素材已写）；若一直卡在加载中，检查 TODO_B 的 axios.get 请求'
+            });
+
+            return { checks: checks };
+        }
+    },
+
+    /* ============ p7-2:1 axios 拦截器统一请求与错误提示 ============ */
+    'p7-2:1': {
+        material: '/materials/extend-p7-2-interceptor.html',
+        behaviorCheck: async function (win, doc, tick) {
+            var checks = [];
+            function txt(el) {
+                return el ? String(el.textContent || '').replace(/\s+/g, ' ').trim() : '';
+            }
+            async function waitFor(cond, ms) {
+                var steps = Math.max(1, Math.ceil((ms || 600) / 40));
+                for (var i = 0; i < steps; i++) {
+                    if (cond()) return true;
+                    await tick();
+                }
+                return !!cond();
+            }
+            function dishEls() { return doc.querySelectorAll('.dish'); }
+            function dishNames() {
+                return Array.prototype.map.call(dishEls(), function (el) { return txt(el.querySelector('.name')); });
+            }
+            function tokenChip() { return txt(doc.querySelector('.token-chip')); }
+            function tipEl() { return doc.querySelector('.tip-line'); }
+            function tipText() { return txt(tipEl()); }
+            function tipClassOk() {
+                var el = tipEl();
+                return !!(el && /(^|\s)ok(\s|$)/.test(el.className || ''));
+            }
+            function tipClassBad() {
+                var el = tipEl();
+                return !!(el && /(^|\s)bad(\s|$)/.test(el.className || ''));
+            }
+            function btnByText(label) {
+                var btns = doc.querySelectorAll('button');
+                for (var i = 0; i < btns.length; i++) {
+                    if (txt(btns[i]).indexOf(label) >= 0) return btns[i];
+                }
+                return null;
+            }
+
+            await waitFor(function () { return dishEls().length === 4 || !!tipEl(); }, 700);
+            await tick();
+
+            var names1 = dishNames();
+            var tip1 = tipText();
+            var okLoad = dishEls().length === 4 && names1.indexOf('宫保鸡丁') >= 0 && names1.indexOf('紫菜蛋花汤') >= 0 &&
+                tip1.indexOf('菜单加载成功') >= 0 && tip1.indexOf('4 道菜') >= 0 && tipClassOk() && tokenChip().indexOf('已带令牌') >= 0;
+            checks.push({
+                name: '页面初次打开自动成功拉取 4 道菜（含宫保鸡丁）：请求带上 Bearer 令牌、响应已剥壳为 data',
+                ok: okLoad,
+                detail: okLoad
+                    ? '自动加载成功：只有带 Authorization: Bearer campus-token-2026 的请求才会被模拟后端放行，说明请求拦截器与响应拦截器都生效'
+                    : '初次加载后：菜品 ' + dishEls().length + ' 道（' + (names1.join('、') || '空') + '）、提示「' + (tip1 || '空') + '」' +
+                        (tipClassOk() ? '' : '（提示不是成功态）') + '、令牌标签「' + (tokenChip() || '空') + '」；逐条检查 TODO_A 是否 axios.create({ baseURL: "/api", timeout: 5000 })、TODO_B 是否 config.headers.Authorization = "Bearer " + token.value 并 return config、TODO_C 是否 return response.data、TODO_D 是否按状态码给提示并 Promise.reject(error)'
+            });
+
+            var clearBtn = btnByText('清除令牌');
+            if (clearBtn) { clearBtn.click(); await tick(); }
+            var chip2 = tokenChip();
+            var fetchBtn2 = btnByText('拉取菜单');
+            if (fetchBtn2) fetchBtn2.click();
+            await tick();
+            await waitFor(function () { return !!tipEl() && !doc.querySelector('.state-line'); }, 500);
+            await tick();
+            var tip2 = tipText();
+            var ok401 = !!clearBtn && chip2.indexOf('令牌为空') >= 0 && tip2.indexOf('登录已过期，请重新扫码') >= 0 && tipClassBad() && dishEls().length === 0;
+            checks.push({
+                name: '点「清除令牌（模拟 401）」后拉取菜单：显示统一错误提示「登录已过期，请重新扫码」',
+                ok: ok401,
+                detail: ok401
+                    ? '401 被错误拦截器翻译成统一提示，列表已清空'
+                    : '清除令牌后拉取：令牌标签「' + (chip2 || '空') + '」、提示「' + (tip2 || '空') + '」' +
+                        (tipClassBad() ? '' : '（提示不是错误态）') + '、菜品 ' + dishEls().length + ' 道；检查 TODO_D 错误拦截器是否判断 error.response.status === 401 时设 tip.value = "登录已过期，请重新扫码"、tipType.value = "bad" 并 return Promise.reject(error)；若提示是「请求失败（401）...」兜底文案，说明拦截器 TODO_D 还没生效'
+            });
+
+            var restoreBtn = btnByText('恢复令牌');
+            if (restoreBtn) { restoreBtn.click(); await tick(); }
+            var chip3 = tokenChip();
+            var fetchBtn3 = btnByText('拉取菜单');
+            if (fetchBtn3) fetchBtn3.click();
+            await tick();
+            await waitFor(function () { return dishEls().length === 4 && !!tipEl() && !doc.querySelector('.state-line'); }, 600);
+            await tick();
+            var names3 = dishNames();
+            var tip3 = tipText();
+            var okRestore = !!restoreBtn && chip3.indexOf('已带令牌') >= 0 && dishEls().length === 4 && names3.indexOf('宫保鸡丁') >= 0 &&
+                tip3.indexOf('菜单加载成功') >= 0 && tipClassOk();
+            checks.push({
+                name: '点「恢复令牌」后再次拉取菜单：请求重新自动带上 Bearer 令牌并成功显示 4 道菜',
+                ok: okRestore,
+                detail: okRestore
+                    ? '恢复令牌后请求成功，说明每次请求都会经过请求拦截器重新加 Authorization 头'
+                    : '恢复令牌后拉取：令牌标签「' + (chip3 || '空') + '」、菜品 ' + dishEls().length + ' 道、提示「' + (tip3 || '空') + '」；若仍是 401/失败，检查 TODO_B 是否写 config.headers.Authorization = "Bearer " + token.value 并 return config（每次请求都要重新取 token.value）'
+            });
+
+            var modeBtn = btnByText('模拟 500');
+            if (modeBtn) { modeBtn.click(); await tick(); }
+            var fetchBtn4 = btnByText('拉取菜单');
+            if (fetchBtn4) fetchBtn4.click();
+            await tick();
+            await waitFor(function () {
+                var t = tipText();
+                return !!tipEl() && t.indexOf('菜单加载成功') < 0 && !doc.querySelector('.state-line');
+            }, 500);
+            await tick();
+            var tip4 = tipText();
+            var ok500 = !!modeBtn && tip4.indexOf('服务器开小差了，请稍后再试') >= 0 && tipClassBad() && dishEls().length === 0;
+            checks.push({
+                name: '点「模拟 500 异常」后拉取菜单：显示统一错误提示「服务器开小差了，请稍后再试」',
+                ok: ok500,
+                detail: ok500
+                    ? '500 被错误拦截器翻译成统一提示，列表已清空'
+                    : '模拟 500 后拉取：提示「' + (tip4 || '空') + '」' + (tipClassBad() ? '' : '（提示不是错误态）') + '、菜品 ' + dishEls().length + ' 道；检查 TODO_D 错误拦截器是否判断 status === 500 时设 tip.value = "服务器开小差了，请稍后再试"、tipType.value = "bad" 并 return Promise.reject(error)'
+            });
+
+            var normalBtn = btnByText('恢复接口正常');
+            if (normalBtn) { normalBtn.click(); await tick(); }
+            var fetchBtn5 = btnByText('拉取菜单');
+            if (fetchBtn5) fetchBtn5.click();
+            await tick();
+            await waitFor(function () { return dishEls().length === 4 && !!tipEl() && !doc.querySelector('.state-line'); }, 600);
+            await tick();
+            var names5 = dishNames();
+            var tip5 = tipText();
+            var body5 = txt(doc.querySelector('#app')) || txt(doc.body);
+            var okUnwrap = names5.length === 4 && names5.indexOf('宫保鸡丁') >= 0 && tip5.indexOf('菜单加载成功') >= 0 && tipClassOk() &&
+                body5.indexOf('[object Object]') === -1 && body5.indexOf('undefined') === -1;
+            checks.push({
+                name: '恢复接口正常后拉取成功：页面显示 4 道菜名而不是 [object Object]（响应已剥壳）',
+                ok: okUnwrap,
+                detail: okUnwrap
+                    ? '成功拿到剥壳后的 data.dishes，页面没有 [object Object] 或 undefined'
+                    : '恢复接口正常后拉取：菜品 ' + dishEls().length + ' 道（' + (names5.join('、') || '空') + '）、提示「' + (tip5 || '空') + '」、页面' +
+                        (body5.indexOf('[object Object]') >= 0 ? '出现 [object Object]' : '未出现 [object Object]') +
+                        (body5.indexOf('undefined') >= 0 ? '、出现 undefined' : '') +
+                        '；若提示「返回结构不对」，说明 TODO_C 响应拦截器还没 return response.data，页面拿到的仍是 axios 外壳'
+            });
+
+            return { checks: checks };
+        }
+    },
+
+    /* ============ p7-3:1 axios 提交订单并轮询状态 ============ */
+    'p7-3:1': {
+        material: '/materials/extend-p7-3-order.html',
+        behaviorCheck: async function (win, doc, tick) {
+            var checks = [];
+            function txt(el) {
+                return el ? String(el.textContent || '').replace(/\s+/g, ' ').trim() : '';
+            }
+            async function waitFor(cond, ms) {
+                var steps = Math.max(1, Math.ceil((ms || 600) / 40));
+                for (var i = 0; i < steps; i++) {
+                    if (cond()) return true;
+                    await tick();
+                }
+                return !!cond();
+            }
+            function btnEl() { return doc.querySelector('#submitBtn'); }
+            function orderIdText() { return txt(doc.querySelector('#orderIdText')); }
+            function statusText() { return txt(doc.querySelector('#orderStatus')); }
+            function pollCountText() { return txt(doc.querySelector('#pollCount')); }
+            function logLines() {
+                return Array.prototype.map.call(doc.querySelectorAll('.log-item'), function (el) { return txt(el); });
+            }
+
+            var origSetInterval = win.setInterval;
+            var origClearInterval = win.clearInterval;
+            var intervals = [];
+            var intervalTicks = 0;
+            try {
+                win.setInterval = function (fn, delay) {
+                    var rec = { delay: delay, cleared: false, ticks: 0, id: null };
+                    var id = origSetInterval.call(win, function () {
+                        rec.ticks++;
+                        intervalTicks++;
+                        if (typeof fn === 'function') fn();
+                    }, delay);
+                    rec.id = id;
+                    intervals.push(rec);
+                    return id;
+                };
+                win.clearInterval = function (id) {
+                    for (var i = 0; i < intervals.length; i++) {
+                        if (intervals[i].id === id) intervals[i].cleared = true;
+                    }
+                    return origClearInterval.call(win, id);
+                };
+            } catch (e) { }
+
+            var btn = btnEl();
+            if (btn) btn.click();
+            await tick();
+            var midDisabled = !!btn && btn.disabled && txt(btn).indexOf('提交中') >= 0;
+            await waitFor(function () {
+                return orderIdText().indexOf('D20260315-008') >= 0 || !!doc.querySelector('.tip-line');
+            }, 500);
+            await tick();
+            var idText = orderIdText();
+            var stText = statusText();
+            var btnText = txt(btnEl());
+            var btnEnabled = !!btnEl() && !btnEl().disabled;
+            var okSubmit = midDisabled && idText === 'D20260315-008' && stText === '制作中' && btnEnabled && btnText.indexOf('提交订单') >= 0;
+            checks.push({
+                name: '点「✅ 提交订单」先禁用并显示「提交中…」，接口返回后显示订单号 D20260315-008、状态「制作中」，按钮恢复可点',
+                ok: okSubmit,
+                detail: okSubmit
+                    ? '提交请求成功，订单号、状态与按钮恢复都正确'
+                    : '点提交后：按钮' + (midDisabled ? '先变成「提交中…」并禁用' : '没有进入提交中状态') +
+                        '，随后订单号「' + (idText || '空') + '」、状态「' + (stText || '空') + '」、按钮「' + (btnText || '空') + '」' + (btnEnabled ? '' : '（仍禁用）') +
+                        '、提示「' + (txt(doc.querySelector('.tip-line')) || '空') + '」；检查 TODO_A 是否 axios.post("/api/orders", payload)，TODO_B 的 then 里是否把 res.data.orderId 赋给 orderId.value、res.data.status 赋给 orderStatus.value、把 submitting.value 置回 false 并调用 startPolling()'
+            });
+
+            var lines2 = logLines();
+            var loggedSubmit = false;
+            for (var i2 = 0; i2 < lines2.length; i2++) {
+                if (lines2[i2].indexOf('订单已提交') >= 0 && lines2[i2].indexOf('D20260315-008') >= 0) { loggedSubmit = true; break; }
+            }
+            checks.push({
+                name: '状态流水里新增「订单已提交：D20260315-008」一条记录',
+                ok: loggedSubmit,
+                detail: loggedSubmit
+                    ? '状态流水正确记录了订单提交'
+                    : '状态流水现在是「' + (lines2.join(' / ') || '空') + '」；检查 TODO_B 的 then 里是否在保存 orderId 之后执行 statusLog.value.push("订单已提交：" + orderId.value)（注意拼接的是刚保存的 orderId.value）'
+            });
+
+            await waitFor(function () { return statusText() === '已出餐' && pollCountText() === '2'; }, 1400);
+            await tick();
+            var lines3 = logLines();
+            var hasFirst = false;
+            var hasSecond = false;
+            for (var i3 = 0; i3 < lines3.length; i3++) {
+                if (lines3[i3].indexOf('第 1 次查询') >= 0 && lines3[i3].indexOf('制作中') >= 0) hasFirst = true;
+                if (lines3[i3].indexOf('第 2 次查询') >= 0 && lines3[i3].indexOf('已出餐') >= 0) hasSecond = true;
+            }
+            var okPoll = statusText() === '已出餐' && pollCountText() === '2' && hasFirst && hasSecond &&
+                !!btnEl() && btnEl().disabled && txt(btnEl()) === '已出餐';
+            checks.push({
+                name: '轮询推进：第 1 次查询「制作中」、第 2 次查询「已出餐」，已轮询次数 2，按钮变禁用「已出餐」',
+                ok: okPoll,
+                detail: okPoll
+                    ? '300ms 轮询把状态从制作中推进到已出餐，流水记录两次查询，按钮自动禁用'
+                    : '现在状态「' + (statusText() || '空') + '」、已轮询次数「' + (pollCountText() || '空') + '」、按钮「' + (txt(btnEl()) || '空') + '」' + (btnEl() && btnEl().disabled ? '（已禁用）' : '（还可点）') +
+                        '、状态流水「' + (lines3.join(' / ') || '空') + '」；检查 TODO_C 是否在 startPolling 里写 pollTimer = setInterval(function () { axios.get("/api/orders/" + orderId.value)... }, 300)，并在 then 里更新 orderStatus.value = res.data.status、pollCount.value 加 1、push 一条「第 N 次查询：状态」；TODO_B 记得调用 startPolling()'
+            });
+
+            var tickBase = intervalTicks;
+            await waitFor(function () { return false; }, 800);
+            var handles300 = [];
+            for (var i4 = 0; i4 < intervals.length; i4++) {
+                if (intervals[i4].delay === 300) handles300.push(intervals[i4]);
+            }
+            var lastRec = handles300.length ? handles300[handles300.length - 1] : null;
+            var okStop = !!lastRec && lastRec.cleared === true && intervalTicks === tickBase &&
+                pollCountText() === '2' && statusText() === '已出餐' && logLines().length === lines3.length;
+            checks.push({
+                name: '状态变「已出餐」后停止轮询：300ms 定时器被 clearInterval 清掉，再等 800ms 不再请求',
+                ok: okStop,
+                detail: okStop
+                    ? '已出餐后轮询定时器已停止，轮询次数与流水都不再增长'
+                    : (lastRec
+                        ? '300ms 定时器' + (lastRec.cleared ? '已被 clearInterval 清掉' : '没有被 clearInterval 清掉') +
+                          '，随后 800ms 期间定时器回调次数从 ' + tickBase + ' 变成 ' + intervalTicks +
+                          '、已轮询次数「' + (pollCountText() || '空') + '」、状态流水条数 ' + lines3.length + ' → ' + logLines().length
+                        : '没有检测到 300ms 的 setInterval 轮询定时器') +
+                        '；检查 TODO_D 是否在 res.data.status === "已出餐" 时调用 stopPolling()（stopPolling 里 clearInterval 并把 pollTimer 置回 null，已写好）'
+            });
+
+            var t = (win && win.__test__) || {};
+            function setRef(name, val) {
+                try { if (t[name] && typeof t[name] === 'object') t[name].value = val; } catch (e) { }
+            }
+            setRef('orderId', '');
+            setRef('orderStatus', '待下单');
+            setRef('submitting', false);
+            setRef('tip', '');
+            setRef('pollCount', 0);
+            setRef('statusLog', ['等待提交订单…']);
+            await tick();
+            await tick();
+            var baseHandles = intervals.length;
+            var btn2 = doc.querySelector('#submitBtn');
+            if (btn2 && !btn2.disabled) btn2.click();
+            await waitFor(function () { return intervals.length > baseHandles; }, 600);
+            var newRec = intervals.length > baseHandles ? intervals[intervals.length - 1] : null;
+            var appHost = doc.querySelector('#app');
+            var app = appHost && appHost.__vue_app__;
+            var unmounted = false;
+            if (app && typeof app.unmount === 'function') {
+                try { app.unmount(); unmounted = true; } catch (e) { unmounted = false; }
+            }
+            await tick();
+            await tick();
+            var ticksAfterUnmount = intervalTicks;
+            await waitFor(function () { return false; }, 700);
+            var okUnmount = !!newRec && unmounted && newRec.cleared === true && intervalTicks === ticksAfterUnmount;
+            checks.push({
+                name: '组件卸载（离开页面）时清理轮询定时器：重新下单轮询中途卸载 #app，clearInterval 被调用且不再回调',
+                ok: okUnmount,
+                detail: okUnmount
+                    ? '卸载时 onUnmounted 调用 stopPolling 清掉定时器，之后定时器不再回调'
+                    : (newRec ? '重新下单后轮询定时器已创建' : '重新下单后没有创建轮询定时器（检查 TODO_A / TODO_B / TODO_C 是否都生效，或状态重置后按钮仍不可点）') +
+                        '；' + (unmounted ? '已执行 app.unmount()' : '没能拿到 #app.__vue_app__ 执行卸载') +
+                        '，' + (newRec && newRec.cleared ? '定时器被 clearInterval 清掉' : '定时器没有被 clearInterval 清掉') +
+                        '，随后 700ms 定时器回调次数从 ' + ticksAfterUnmount + ' 变成 ' + intervalTicks +
+                        '；检查 TODO_D 是否在 onUnmounted(function () { stopPolling(); }) 里清理定时器'
+            });
+
+            try { win.setInterval = origSetInterval; win.clearInterval = origClearInterval; } catch (e) { }
+
+            return { checks: checks };
+        }
     }
 };

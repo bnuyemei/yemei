@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" font-family="Microsoft YaHei,PingFang SC,sans-serif">
+  <rect width="640" height="360" rx="18" fill="#F2FAF8"/>
+  <rect x="24" y="20" width="592" height="44" rx="10" fill="#E3F3EF"/>
+  <text x="44" y="48" font-size="16" font-weight="700" fill="#2F4A45">拾光校园 · 活动报名页（数据读不进来）</text>
+  <rect x="24" y="80" width="330" height="150" rx="14" fill="#FFFFFF" stroke="#D8EBE6"/>
+  <text x="44" y="110" font-size="13" fill="#6B807B">浏览器 · 拾光校园活动报名页</text>
+  <rect x="44" y="124" width="290" height="52" rx="10" fill="#F5F8F7" stroke="#E1EEE9"/>
+  <text x="189" y="155" text-anchor="middle" font-size="13" fill="#93A8A3">暂无报名数据</text>
+  <text x="44" y="202" font-size="12" fill="#93A8A3">页面想显示报名名单，却拿不到数据</text>
+  <rect x="370" y="80" width="246" height="150" rx="14" fill="#20302E"/>
+  <text x="388" y="110" font-family="Consolas,monospace" font-size="12" fill="#8FE3CF">$ curl /api/signups</text>
+  <text x="388" y="136" font-family="Consolas,monospace" font-size="11" fill="#FF9B8E">curl: (7) Failed to connect</text>
+  <text x="388" y="160" font-family="Consolas,monospace" font-size="11" fill="#8FA7A0">→ 本地还没有服务在跑</text>
+  <text x="388" y="200" font-size="12" fill="#D8F3EB">没有接口，页面只能显示空白</text>
+  <rect x="24" y="246" width="280" height="94" rx="14" fill="#FFFFFF" stroke="#D8EBE6"/>
+  <text x="44" y="276" font-size="13" fill="#3F4A4A">报名数据就在 data/signups.json</text>
+  <text x="44" y="302" font-size="12" fill="#6B807B">林小满 · 校园读书节 · 已签到</text>
+  <text x="44" y="324" font-size="12" fill="#6B807B">陈知夏 · 迎新志愿行 · 待签到</text>
+  <rect x="316" y="246" width="300" height="94" rx="14" fill="#FDEDEB"/>
+  <text x="336" y="276" font-size="14" font-weight="700" fill="#C0504A">痛点</text>
+  <text x="336" y="302" font-size="12" fill="#A9423D">浏览器没有读写本地文件的权限</text>
+  <text x="336" y="324" font-size="12" fill="#A9423D">缺一个能读文件、把数据返回出去的接口</text>
+</svg>

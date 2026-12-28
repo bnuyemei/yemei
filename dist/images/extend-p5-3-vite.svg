@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="300" viewBox="0 0 560 300" font-family="Microsoft YaHei, PingFang SC, sans-serif">
+  <defs>
+    <linearGradient id="bg53" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EAF7F2"/>
+      <stop offset="100%" stop-color="#EDF4FD"/>
+    </linearGradient>
+    <filter id="sh53" x="-8%" y="-8%" width="116%" height="126%">
+      <feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="#3E8F83" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+  <rect width="560" height="300" rx="16" fill="url(#bg53)"/>
+  <text x="280" y="34" text-anchor="middle" font-size="17" font-weight="700" fill="#2F4A45">⚡ Vite 迁移并构建活动报名工程</text>
+
+  <rect x="30" y="52" width="252" height="196" rx="12" fill="#16201E"/>
+  <rect x="30" y="52" width="252" height="22" rx="12" fill="#1D2B28"/>
+  <circle cx="44" cy="63" r="4" fill="#E06C75"/>
+  <circle cx="56" cy="63" r="4" fill="#E5C07B"/>
+  <circle cx="68" cy="63" r="4" fill="#98C379"/>
+  <text x="84" y="67" font-size="10" fill="#8BA39D">模拟终端</text>
+  <text x="42" y="92" font-size="10" fill="#7FD6C6" font-family="Consolas, Courier New, monospace">$ npm run dev</text>
+  <text x="42" y="108" font-size="10" fill="#98C379" font-family="Consolas, Courier New, monospace">VITE v5.2.11  ready in 412 ms</text>
+  <text x="42" y="125" font-size="10" fill="#D7E6E2" font-family="Consolas, Courier New, monospace">➜  Local: http://localhost:5173/</text>
+  <line x1="42" y1="138" x2="270" y2="138" stroke="#263A36"/>
+  <text x="42" y="156" font-size="10" fill="#7FD6C6" font-family="Consolas, Courier New, monospace">$ npm run build</text>
+  <text x="42" y="172" font-size="10" fill="#98C379" font-family="Consolas, Courier New, monospace">vite v5.2.11 building for production...</text>
+  <text x="42" y="188" font-size="10" fill="#D7E6E2" font-family="Consolas, Courier New, monospace">✓ 12 modules transformed.</text>
+  <text x="42" y="204" font-size="10" fill="#D7E6E2" font-family="Consolas, Courier New, monospace">dist/assets/index-a1b2c3.js</text>
+  <text x="42" y="222" font-size="10" fill="#98C379" font-family="Consolas, Courier New, monospace">✓ built in 1.05s</text>
+
+  <rect x="296" y="52" width="234" height="88" rx="12" fill="#FFFFFF" stroke="#CFE3DD" filter="url(#sh53)"/>
+  <rect x="296" y="52" width="234" height="22" rx="12" fill="#F3FAF7"/>
+  <circle cx="309" cy="63" r="3.5" fill="#E06C75"/>
+  <circle cx="320" cy="63" r="3.5" fill="#E5C07B"/>
+  <circle cx="331" cy="63" r="3.5" fill="#98C379"/>
+  <text x="345" y="67" font-size="9" fill="#93A8A3" font-family="Consolas, Courier New, monospace">localhost:5173</text>
+  <text x="310" y="92" font-size="9.5" fill="#93A8A3">页面标题（import.meta.env.VITE_APP_TITLE）</text>
+  <text x="310" y="113" font-size="15" font-weight="700" fill="#2F4A45">拾光校园 · 活动报名</text>
+  <text x="310" y="130" font-size="9.5" fill="#4F9B88">VITE_APP_TITLE=拾光校园 · 活动报名</text>
+
+  <rect x="296" y="150" width="234" height="98" rx="12" fill="#FFFFFF" stroke="#CFE3DD"/>
+  <text x="310" y="171" font-size="11" font-weight="700" fill="#3E8F83">dist 构建产物</text>
+  <line x1="310" y1="179" x2="514" y2="179" stroke="#EEF5F2"/>
+  <text x="310" y="195" font-size="10" fill="#3F4A4A" font-family="Consolas, Courier New, monospace">dist/index.html</text>
+  <text x="500" y="195" text-anchor="end" font-size="9" fill="#93A8A3">0.46 kB</text>
+  <text x="310" y="213" font-size="10" fill="#3F4A4A" font-family="Consolas, Courier New, monospace">dist/assets/index-a1b2c3.js</text>
+  <text x="500" y="213" text-anchor="end" font-size="9" fill="#93A8A3">4.21 kB</text>
+  <text x="310" y="231" font-size="10" fill="#3F4A4A" font-family="Consolas, Courier New, monospace">dist/assets/index-d4e5f6.css</text>
+  <text x="500" y="231" text-anchor="end" font-size="9" fill="#93A8A3">1.08 kB</text>
+
+  <text x="280" y="280" text-anchor="middle" font-size="12.5" fill="#4F9B88">scripts dev/build + vite.config.js 的 defineConfig 与 plugins:[vue()] + import.meta.env 读取标题</text>
+</svg>

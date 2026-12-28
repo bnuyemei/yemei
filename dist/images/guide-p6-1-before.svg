@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" font-family="Microsoft YaHei,PingFang SC,sans-serif">
+  <rect width="640" height="360" rx="18" fill="#F2FAF8"/>
+  <rect x="24" y="20" width="592" height="44" rx="10" fill="#E3F3EF"/>
+  <text x="44" y="48" font-size="16" font-weight="700" fill="#2F4A45">智慧食堂 · 首页和菜单靠 v-if 藏在同一页</text>
+  <rect x="24" y="80" width="360" height="152" rx="14" fill="#FFFFFF" stroke="#D8EBE6"/>
+  <rect x="40" y="94" width="328" height="26" rx="7" fill="#EEF3F1"/>
+  <text x="52" y="112" font-family="Consolas,monospace" font-size="11.5" fill="#8A9E99">localhost:5173　地址栏一直不变</text>
+  <text x="40" y="144" font-size="12.5" fill="#3F4A4A">首页</text>
+  <text x="92" y="144" font-size="12.5" fill="#3E8F83" font-weight="700">去点餐（点了只是藏起首页）</text>
+  <rect x="40" y="158" width="328" height="58" rx="9" fill="#EAF7F3" stroke="#BFE3D9"/>
+  <text x="54" y="182" font-size="13" font-weight="700" fill="#2F4A45">今日菜单</text>
+  <text x="54" y="202" font-size="11.5" fill="#6B807B">番茄牛腩饭 ¥18 · 香煎鸡排饭 ¥16</text>
+  <rect x="404" y="80" width="212" height="152" rx="14" fill="#FDEDEB"/>
+  <text x="424" y="110" font-size="14" font-weight="700" fill="#C0504A">痛点</text>
+  <text x="424" y="138" font-size="12" fill="#A9423D">地址栏不会变</text>
+  <text x="424" y="162" font-size="12" fill="#A9423D">刷新永远回到首页</text>
+  <text x="424" y="186" font-size="12" fill="#A9423D">前进 / 后退失效</text>
+  <text x="424" y="210" font-size="12" fill="#A9423D">菜单链接发不出去</text>
+  <rect x="24" y="250" width="592" height="90" rx="14" fill="#FFFFFF" stroke="#D8EBE6"/>
+  <text x="44" y="280" font-size="13" font-weight="700" fill="#3F4A4A">一个模板里靠条件切换：</text>
+  <text x="44" y="306" font-family="Consolas,monospace" font-size="11.5" fill="#5C716C">&lt;div v-if="page === 'home'"&gt; 首页 &lt;/div&gt;　&lt;div v-else&gt; 菜单 &lt;/div&gt;</text>
+  <text x="44" y="328" font-size="12" fill="#93A8A3">两个页面挤在一起，需要给它们各自的地址，点链接就能整页切换</text>
+</svg>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" font-family="Microsoft YaHei,PingFang SC,sans-serif">
+  <rect width="640" height="360" rx="18" fill="#F2FAF8"/>
+  <rect x="24" y="20" width="592" height="44" rx="10" fill="#E3F3EF"/>
+  <text x="44" y="48" font-size="16" font-weight="700" fill="#2F4A45">路由守卫 beforeEach · 未扫码先拦到扫码页</text>
+  <rect x="24" y="80" width="592" height="62" rx="14" fill="#FFFFFF" stroke="#D8EBE6"/>
+  <text x="44" y="106" font-family="Consolas,monospace" font-size="11.5" fill="#3E8F83">访问 /menu/8 → router.beforeEach 检查</text>
+  <text x="44" y="128" font-family="Consolas,monospace" font-size="11.5" fill="#3F4A4A">to.meta.requiresScan &amp;&amp; !localStorage.getItem('tableNo')</text>
+  <rect x="24" y="156" width="278" height="116" rx="14" fill="#FDEDEB"/>
+  <rect x="42" y="168" width="242" height="22" rx="6" fill="#FFFFFF"/>
+  <text x="52" y="184" font-family="Consolas,monospace" font-size="10.5" fill="#C0504A">未扫码：#/scan（被拦下）</text>
+  <text x="42" y="216" font-size="15" font-weight="800" fill="#A9423D">扫码页</text>
+  <text x="42" y="240" font-size="11.5" fill="#A9423D">请扫描桌角二维码确认桌号</text>
+  <text x="42" y="260" font-size="11" fill="#C0504A">next('/scan') 拦到扫码页</text>
+  <rect x="330" y="156" width="286" height="116" rx="14" fill="#EAF7F3" stroke="#BFE3D9"/>
+  <rect x="348" y="168" width="250" height="22" rx="6" fill="#FFFFFF"/>
+  <text x="358" y="184" font-family="Consolas,monospace" font-size="10.5" fill="#2F8F6F">已扫码：#/menu/8（放行）</text>
+  <text x="348" y="216" font-size="15" font-weight="800" fill="#2F4A45">8 号桌 · 今日菜单</text>
+  <text x="348" y="240" font-size="11.5" fill="#3F4A4A">扫码页写入 localStorage.tableNo = 8</text>
+  <text x="348" y="260" font-size="11" fill="#2F8F6F">已有扫码记录 → next() 放行</text>
+  <rect x="24" y="286" width="592" height="54" rx="14" fill="#FFFFFF" stroke="#D8EBE6"/>
+  <text x="44" y="310" font-family="Consolas,monospace" font-size="11" fill="#5C716C">{ path: '/menu/:tableNo', meta: { requiresScan: true } }</text>
+  <text x="44" y="330" font-size="11.5" fill="#93A8A3">路由 meta 标记 + localStorage 扫码记录，两者一起判断是否拦截</text>
+</svg>

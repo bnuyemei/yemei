@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" font-family="Microsoft YaHei,PingFang SC,sans-serif">
+  <rect width="640" height="360" rx="18" fill="#F2FAF8"/>
+  <rect x="24" y="20" width="592" height="44" rx="10" fill="#E3F3EF"/>
+  <text x="44" y="48" font-size="16" font-weight="700" fill="#2F4A45">活动报名页 · 手写 HTML 版（一团乱）</text>
+  <rect x="24" y="80" width="320" height="260" rx="14" fill="#FFFFFF" stroke="#D8EBE6"/>
+  <text x="44" y="108" font-size="13" font-weight="700" fill="#3F4A4A">activity.html</text>
+  <text x="44" y="134" font-family="Consolas,monospace" font-size="11.5" fill="#5C716C">&lt;div id="app"&gt;</text>
+  <text x="44" y="156" font-family="Consolas,monospace" font-size="11.5" fill="#5C716C">  首页 + 报名 + 签到 全挤在一起</text>
+  <text x="44" y="178" font-family="Consolas,monospace" font-size="11.5" fill="#5C716C">&lt;style&gt; …样式… &lt;/style&gt;</text>
+  <text x="44" y="200" font-family="Consolas,monospace" font-size="11.5" fill="#5C716C">&lt;script src="vue.global.js"&gt;</text>
+  <text x="44" y="222" font-family="Consolas,monospace" font-size="11.5" fill="#5C716C">  const { createApp, ref } = Vue</text>
+  <text x="44" y="244" font-family="Consolas,monospace" font-size="11.5" fill="#5C716C">&lt;/script&gt;</text>
+  <text x="44" y="276" font-size="12" fill="#93A8A3">模板、逻辑、样式全在一个 HTML 里</text>
+  <text x="44" y="300" font-size="12" fill="#93A8A3">做个「我的报名」又复制一份文件</text>
+  <text x="44" y="324" font-size="12" fill="#E8574F">改完代码只能手动刷新浏览器</text>
+  <rect x="360" y="80" width="256" height="122" rx="14" fill="#FDEDEB"/>
+  <text x="380" y="110" font-size="14" font-weight="700" fill="#C0504A">痛点 ①</text>
+  <text x="380" y="136" font-size="12" fill="#A9423D">每多一个页面就复制一份 HTML</text>
+  <text x="380" y="160" font-size="12" fill="#A9423D">公共样式改了要翻好几个文件</text>
+  <text x="380" y="184" font-size="12" fill="#A9423D">页面之间没法统一管理</text>
+  <rect x="360" y="218" width="256" height="122" rx="14" fill="#FFFFFF" stroke="#D8EBE6"/>
+  <text x="380" y="248" font-size="14" font-weight="700" fill="#2F4A45">痛点 ②</text>
+  <text x="380" y="274" font-size="12" fill="#6B807B">没有本地开发服务器和热更新</text>
+  <text x="380" y="298" font-size="12" fill="#6B807B">没有统一打包上线的构建流程</text>
+  <text x="380" y="322" font-size="12" fill="#3E8F83">→ 需要一个规范的工程脚手架</text>
+</svg>

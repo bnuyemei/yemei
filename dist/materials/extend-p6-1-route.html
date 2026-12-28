@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>拓学素材 · 智慧食堂首页 → 菜单路由跳转</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            background: linear-gradient(135deg, #eaf7f2 0%, #edf4fd 100%);
+            padding: 24px 16px 40px;
+            color: #3f4a4a;
+        }
+        .wrap { max-width: 440px; margin: 0 auto; }
+        .page-title { text-align: center; margin-bottom: 16px; }
+        .page-title h1 { font-size: 21px; letter-spacing: 1px; }
+        .page-title p { margin-top: 8px; font-size: 13px; color: #6b807b; line-height: 1.8; }
+        .page-title .warn { display: block; margin-top: 8px; font-size: 12px; color: #c0504a; }
+
+        .phone {
+            background: #fff; border: 1px solid #dfede8; border-radius: 16px;
+            overflow: hidden; box-shadow: 0 8px 26px rgba(63, 120, 110, .12);
+        }
+        .phone-head {
+            padding: 12px 16px; background: #f3faf7; border-bottom: 1px solid #e6f1ee;
+            display: flex; justify-content: space-between; align-items: center; gap: 8px;
+        }
+        .phone-head .brand { font-size: 14px; font-weight: 700; color: #2f8578; }
+        .route-path {
+            font-size: 11.5px; color: #93a8a3; background: #fff; border: 1px solid #dfede8;
+            padding: 2px 8px; border-radius: 999px; font-family: Consolas, "Courier New", monospace;
+        }
+        .nav-tabs { display: flex; gap: 8px; padding: 10px 16px; border-bottom: 1px solid #eef5f2; }
+        .nav-tabs a {
+            text-decoration: none; font-size: 12.5px; padding: 5px 14px; border-radius: 999px;
+            background: #f2f7f6; color: #6b807b;
+        }
+        .nav-tabs a.router-link-active { background: #3e8f83; color: #fff; font-weight: 700; }
+        .page-body { padding: 16px; min-height: 280px; }
+
+        .home-card { text-align: center; padding: 12px 6px; }
+        .home-card .big { font-size: 38px; }
+        .home-card h2 { margin-top: 8px; font-size: 17px; color: #2f4a45; }
+        .home-card p { margin-top: 8px; font-size: 12.5px; color: #6b807b; line-height: 1.8; }
+        .home-card .home-btn {
+            display: inline-block; margin-top: 14px; padding: 8px 20px; background: #3e8f83;
+            color: #fff; border-radius: 9px; font-size: 13px; font-weight: 700; text-decoration: none;
+        }
+
+        .menu-title { font-size: 15.5px; color: #2f4a45; margin-bottom: 12px; }
+        .dish {
+            display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+            border: 1px solid #dfede8; border-radius: 10px; margin-bottom: 8px; background: #fbfefd;
+        }
+        .dish .emoji { font-size: 22px; }
+        .dish .name { font-size: 13.5px; font-weight: 600; color: #2f4a45; }
+        .dish .meta { font-size: 11.5px; color: #93a8a3; margin-top: 2px; }
+        .dish .price { margin-left: auto; font-size: 14px; font-weight: 700; color: #3b7ddd; }
+
+        .tip { margin-top: 14px; font-size: 12px; color: #93a8a3; line-height: 1.8; }
+        .tip code { background: #eef5f2; border-radius: 4px; padding: 0 4px; color: #4f9b88; }
+    </style>
+</head>
+<body>
+    <div class="wrap" id="app">
+        <div class="page-title">
+            <h1>🧭 首页 → 菜单路由跳转</h1>
+            <p>智慧食堂扫码点餐的第一屏是首页：顶部有「首页」「去点餐」两个导航，点「去点餐」要切到菜单路由 <code>/menu</code>，下面显示 4 道菜的菜单。</p>
+            <p class="warn">本文件共 4 处 TODO：路由表 TODO_A、安装路由 TODO_B、导航 router-link TODO_C、router-view 出口 TODO_D。补完保存刷新即可看到效果。</p>
+        </div>
+
+        <div class="phone">
+            <div class="phone-head">
+                <div class="brand">🍱 智慧食堂</div>
+                <div class="route-path">当前路由：{{ routePath }}</div>
+            </div>
+            <nav class="nav-tabs">
+                <router-link to="/">首页</router-link>
+                <!-- TODO_C 写一个 router-link 跳到菜单路由：<router-link to="/menu">去点餐</router-link> -->
+                <!-- TODO_C_END -->
+            </nav>
+            <div class="page-body">
+                <!-- TODO_D 写 <router-view></router-view>，路由匹配到的页面显示在这里 -->
+                <!-- TODO_D_END -->
+            </div>
+        </div>
+
+        <p class="tip">提示：<code>router-link</code> 负责「点我跳到哪里」，<code>router-view</code> 负责「跳到的页面显示在哪里」，两者缺一不可。预览环境用 createMemoryHistory()，真实项目里换成 createWebHashHistory()。</p>
+    </div>
+
+    <!-- 首页组件模板 -->
+    <template id="home-tpl">
+        <div class="home-card">
+            <div class="big">🍜</div>
+            <h2>欢迎光临智慧食堂</h2>
+            <p>8 号桌已就座？点顶部的「去点餐」进入今日菜单。</p>
+        </div>
+    </template>
+
+    <!-- 菜单页组件模板 -->
+    <template id="menu-tpl">
+        <div>
+            <div class="menu-title">今日菜单（{{ dishes.length }} 道）</div>
+            <div class="dish" v-for="dish in dishes" :key="dish.id">
+                <span class="emoji">{{ dish.emoji }}</span>
+                <div>
+                    <div class="name">{{ dish.name }}</div>
+                    <div class="meta">{{ dish.category }} · 今日现做</div>
+                </div>
+                <span class="price">¥{{ dish.price }}</span>
+            </div>
+        </div>
+    </template>
+
+    <script src="./vue.global.js"></script>
+    <script>
+        if (!window.Vue) {
+            document.write('<script src="../vue.global.js"><\/script>');
+        }
+    </script>
+    <script src="./vue-router.global.js"></script>
+    <script>
+        if (!window.VueRouter && document.readyState === 'loading') {
+            document.write('<script src="../vue-router.global.js"><\/script>');
+        }
+    </script>
+    <script>
+    (function () {
+        'use strict';
+
+        function start() {
+            const { createApp, ref } = Vue;
+            const { createRouter, createMemoryHistory } = VueRouter;
+
+            const dishes = [
+                { id: 1, name: '宫保鸡丁', category: '热菜', price: 16, emoji: '🍗' },
+                { id: 2, name: '番茄炒蛋', category: '热菜', price: 12, emoji: '🍅' },
+                { id: 3, name: '清炒时蔬', category: '素菜', price: 8, emoji: '🥬' },
+                { id: 4, name: '紫菜蛋花汤', category: '汤品', price: 5, emoji: '🥣' }
+            ];
+
+            const Home = { template: '#home-tpl' };
+            const Menu = {
+                template: '#menu-tpl',
+                setup() {
+                    return { dishes: dishes };
+                }
+            };
+
+            const routes = [
+                // TODO_A：给 '/' 配 Home 组件、给 '/menu' 配 Menu 组件
+                // 参考写法：
+                // { path: '/', name: 'home', component: Home },
+                // { path: '/menu', name: 'menu', component: Menu }
+            ];
+
+            const router = createRouter({
+                // 预览环境（srcdoc / 离线页面）用内存历史更稳定；真实项目里换成 createWebHashHistory()
+                history: createMemoryHistory(),
+                routes: routes
+            });
+
+            const routePath = ref('/');
+            router.afterEach(function (to) {
+                routePath.value = to.fullPath;
+            });
+
+            const app = createApp({
+                setup() {
+                    return { routePath: routePath };
+                }
+            });
+
+            // TODO_B：调用 app.use(router) 把路由装上
+            // TODO_B_END
+
+            app.mount('#app');
+        }
+
+        /* 兜底：srcdoc 整页直跑时外链 vue-router 可能在 Vue 之前加载失败，Vue 就绪后按顺序动态补加载 */
+        function ensureRouter() {
+            if (!window.Vue) { return; }
+            if (window.VueRouter) { start(); return; }
+            var list = ['./vue-router.global.js', '../vue-router.global.js', '/vue-router.global.js'];
+            var tried = 0;
+            (function next() {
+                if (window.VueRouter) { start(); return; }
+                if (tried >= list.length) { return; }
+                var s = document.createElement('script');
+                s.src = list[tried++];
+                s.onload = function () { if (window.VueRouter) start(); else next(); };
+                s.onerror = function () { next(); };
+                document.head.appendChild(s);
+            })();
+        }
+
+        ensureRouter();
+    })();
+    </script>
+</body>
+</html>
