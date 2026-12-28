@@ -379,10 +379,16 @@ function moduleUrl(taskKey, moduleKey) {
 
 const MODULE_EMOJI = { guide: '🧭', assist: '📚', train: '🎯', extend: '🚀', ethics: '🚩' };
 
+/* 当前任务实际展示的环节：尚未做完的思政环节直接隐藏，不占卡片位置 */
+function visibleModules(t) {
+    const ethicsOn = !!(t.ready && t.modules && t.modules.ethics);
+    return MODULES.filter(function (m) { return m.key !== 'ethics' || ethicsOn; });
+}
+
 function moduleCards(t) {
     let html = '';
     const taskModuleDescs = MODULE_DESCS[t.key] || {};
-    MODULES.forEach(function (m) {
+    visibleModules(t).forEach(function (m) {
         const on = t.ready && t.modules && t.modules[m.key];
         const desc = (MODULE_EMOJI[m.key] ? MODULE_EMOJI[m.key] + ' ' : '') + (taskModuleDescs[m.key] || m.desc);
         let progressText = on ? '开始学习' : '待开放';
@@ -421,6 +427,7 @@ function moduleCards(t) {
 }
 
 function taskRow(t, i) {
+    const modCount = visibleModules(t).length;
     return '<section class="course-task-card' + (t.ready ? '' : ' off') + '">' +
         '<header class="course-task-head">' +
         '<span class="course-task-no">任务' + (i + 1) + '</span>' +
@@ -432,7 +439,7 @@ function taskRow(t, i) {
         '<span class="course-task-state">' + (t.ready ? '已开放' : '待开放') + '</span>' +
         '</header>' +
         '<div class="task-stage-caption"><b>任务学习路径</b><span>建议按顺序学习，也可点击已开放环节直接进入</span></div>' +
-        '<div class="course-task-mods">' + moduleCards(t) + '</div>' +
+        '<div class="course-task-mods mods-' + modCount + '">' + moduleCards(t) + '</div>' +
         '</section>';
 }
 
@@ -472,6 +479,15 @@ function projBlock(p) {
 function render() {
     const list = document.getElementById('projList');
     const tasks = currentProject.tasks || [];
+    const hasEthics = tasks.some(function (t) { return !!(t.ready && t.modules && t.modules.ethics); });
+    const lgEthics = document.getElementById('lgEthics');
+    const guideEthics = document.getElementById('guideEthics');
+    const guideEthicsArrow = document.getElementById('guideEthicsArrow');
+    const guideTitle = document.getElementById('projectGuideTitle');
+    if (lgEthics) lgEthics.style.display = hasEthics ? '' : 'none';
+    if (guideEthics) guideEthics.style.display = hasEthics ? '' : 'none';
+    if (guideEthicsArrow) guideEthicsArrow.style.display = hasEthics ? '' : 'none';
+    if (guideTitle) guideTitle.textContent = hasEthics ? 'AI 五步引导' : 'AI 四步引导';
     document.getElementById('courseMeta').textContent =
         currentProject.noCn + ' · ' + currentProject.biz + ' · ' + tasks.length + ' 个任务 · ' +
         (currentProject.ready ? '已开放' : '待开放');
