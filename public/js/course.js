@@ -588,12 +588,20 @@ async function boot() {
     await loadProgress();
 
     const who = document.getElementById('who');
+    const userIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.2-3.6 4-5.4 7-5.4s5.8 1.8 7 5.4"/></svg>';
     if (student) {
-        who.innerHTML = student.name + '<small>' + student.stuNo + '</small>' +
-            '<span class="who-link">个人中心</span><span class="who-arrow">→</span>';
+        who.className = 'who who-profile';
+        who.innerHTML =
+            '<span class="who-avatar">' + String(student.name || '我').slice(0, 1) + '</span>' +
+            '<span class="who-info"><b>' + student.name + '</b><small>' + student.stuNo + '</small></span>' +
+            '<span class="who-entry">' + userIcon + '个人中心</span>';
         who.title = '进入个人中心：巩固题库 · 学情分析 · 我的成绩 · 问卷 · 修改密码';
     } else {
-        who.innerHTML = '<span class="who-link">未登录 · 去登录</span><span class="who-arrow">→</span>';
+        who.className = 'who who-profile';
+        who.innerHTML =
+            '<span class="who-avatar">?</span>' +
+            '<span class="who-info"><b>未登录</b><small>点击登录账号</small></span>' +
+            '<span class="who-entry">' + userIcon + '去登录</span>';
         who.setAttribute('href', '/');
         who.title = '返回课程封面登录';
     }

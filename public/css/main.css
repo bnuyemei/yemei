@@ -87,19 +87,44 @@ body {
     font-weight: 600; white-space: nowrap;
 }
 .topbar .who small { font-weight: 400; color: var(--ink3); font-size: 11px; }
-/* 姓名 + 学号 + 「个人中心 →」：纯文字入口，不做按钮样式，靠文字和箭头指明去哪儿 */
+/* 顶栏个人中心入口：头像 + 姓名/学号 + 「个人中心」胶囊，整体可点，不再用含义不明的箭头 */
 .topbar a.who { text-decoration: none; cursor: pointer; transition: box-shadow .15s; }
-.topbar .who-plain {
-    background: none; border: none; padding: 0; border-radius: 0;
-    color: inherit; font-weight: 700; gap: 8px;
+.topbar a.who.who-profile {
+    display: flex; align-items: center; gap: 9px;
+    padding: 5px 7px 5px 6px; border-radius: 999px;
+    background: rgba(255, 255, 255, .10);
+    border: 1px solid rgba(255, 255, 255, .22);
+    color: #fff;
+    transition: background .16s, border-color .16s, transform .16s, box-shadow .16s;
 }
-.topbar .who-plain .who-link {
-    position: relative; font-weight: 700; padding-bottom: 2px;
-    border-bottom: 1px solid currentColor;
+.who-profile .who-avatar {
+    flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 800; color: #0B3B37;
+    background: linear-gradient(135deg, #BDF8EC, #7FE2D2);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .55);
 }
-.topbar .who-plain .who-arrow { font-weight: 800; transition: transform .16s; }
-.topbar .who-plain:hover .who-arrow { transform: translateX(4px); }
-.topbar .who-plain:hover .who-link { opacity: .86; }
+.who-profile .who-info { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
+.who-profile .who-info b {
+    max-width: 112px; font-size: 12.5px; font-weight: 700; color: #fff;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.who-profile .who-info small { margin-top: 2px; font-size: 10.5px; color: rgba(255, 255, 255, .68); letter-spacing: .2px; }
+.who-profile .who-entry {
+    flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px;
+    margin-left: 1px; padding: 4px 9px; border-radius: 999px;
+    background: rgba(255, 255, 255, .14);
+    color: #D9FBF3; font-size: 11.5px; font-weight: 700; white-space: nowrap;
+    transition: background .16s, color .16s;
+}
+.who-profile .who-entry svg { width: 13px; height: 13px; display: block; }
+a.who-profile:hover {
+    background: rgba(255, 255, 255, .19);
+    border-color: rgba(154, 242, 228, .68);
+    box-shadow: 0 5px 16px rgba(0, 0, 0, .18);
+    transform: translateY(-1px);
+}
+a.who-profile:hover .who-entry { background: rgba(154, 242, 228, .26); color: #fff; }
 
 /* 学习环节切换（任务首页 / AI 导学 / AI 助学 / AI 助训 / AI 拓学 / AI 思政） */
 .nav-tabs { display: flex; align-items: center; gap: 3px; padding: 3px; border-radius: 10px; background: #EAF6F2; border: 1px solid var(--line); }
@@ -1775,15 +1800,25 @@ body.ethics-page {
 .course-page .topbar .who small,
 .guide-body .topbar .who small,
 .quiz-body .topbar .who small { color: rgba(255, 255, 255, .66); }
-/* 个人中心文字入口在深色顶栏上不加底色和边框，保持纯文字 */
-.course-page .topbar .who.who-plain,
-.guide-body .topbar .who.who-plain,
-.quiz-body .topbar .who.who-plain {
-    background: none; border: none; padding: 0; border-radius: 0; color: #fff;
+/* 深色顶栏上的个人中心胶囊：头像 + 白字信息 + 浅色「个人中心」标签 */
+.course-page .topbar a.who.who-profile {
+    background: rgba(255, 255, 255, .11);
+    border: 1px solid rgba(255, 255, 255, .24);
+    color: #fff;
+    padding: 5px 7px 5px 6px;
 }
-.course-page .topbar .who.who-plain small,
-.guide-body .topbar .who.who-plain small,
-.quiz-body .topbar .who.who-plain small { color: rgba(255, 255, 255, .7); }
+.course-page .topbar .who-profile .who-info b { color: #fff; }
+.course-page .topbar .who-profile .who-info small { color: rgba(255, 255, 255, .7); }
+.course-page .topbar .who-profile .who-avatar {
+    color: #0B3B37;
+    background: linear-gradient(135deg, #C6FBF0, #7FE2D2);
+}
+.course-page .topbar .who-profile .who-entry { color: #D9FBF3; background: rgba(255, 255, 255, .14); }
+.course-page .topbar a.who-profile:hover {
+    background: rgba(255, 255, 255, .2);
+    border-color: rgba(154, 242, 228, .7);
+}
+.course-page .topbar a.who-profile:hover .who-entry { background: rgba(154, 242, 228, .28); color: #fff; }
 
 /* 顶栏按钮：窄屏时整体换行，按钮文字保持单行，避免被压成竖排字 */
 .course-page .topbar .right,
