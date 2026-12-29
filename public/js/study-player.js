@@ -220,10 +220,11 @@
             uid = 0;
             order = 0;
             const script = skill.script;
-            flat.push({ kind: 'welcome', say: script.welcome || '', _say: '', _id: uid++ });
+            /* 知识卡放在最前面：进页面先看知识卡，点「下一步」才开始小智的助学话术 */
             if (script.knowledgeCard) {
                 flat.push({ kind: 'card', card: script.knowledgeCard, _id: uid++ });
             }
+            flat.push({ kind: 'welcome', say: script.welcome || '', _say: '', _id: uid++ });
             script.steps.forEach(function (st, si) {
                 flat.push({ kind: 'head', step: si, title: st.title, intro: st.intro || '', _id: uid++ });
                 st.lines.forEach(function (ln) {
@@ -525,25 +526,20 @@
                 afterReveal();
                 return;
             }
-            /* 小结卡、开场白、步尾总结：整块出现 */
-            if (item.kind === 'welcome' || item.kind === 'outro') {
-                item._say = item.say;
+            /* 知识卡：放在最前面，进入页面先展示，不占小智对话 */
+            if (item.kind === 'card') {
                 study.feed.push(item);
-                /* 开场白后紧跟知识卡：一开始就一起亮出来，学生看完再点「下一步」看代码 */
-                if (item.kind === 'welcome') {
-                    const nextItem = flat[study.feed.length];
-                    if (nextItem && nextItem.kind === 'card') study.feed.push(nextItem);
-                }
                 rebuild();
-                if (window.track) window.track.dialogue('assist', 'preset', sectionId);
                 scrollChat();
                 afterReveal();
                 return;
             }
-            /* 知识卡：单独出现（例如回退后再前进） */
-            if (item.kind === 'card') {
+            /* 小结卡、开场白、步尾总结：整块出现 */
+            if (item.kind === 'welcome' || item.kind === 'outro') {
+                item._say = item.say;
                 study.feed.push(item);
                 rebuild();
+                if (window.track) window.track.dialogue('assist', 'preset', sectionId);
                 scrollChat();
                 afterReveal();
                 return;
