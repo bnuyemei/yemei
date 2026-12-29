@@ -821,13 +821,18 @@
                 saveFile(text, name + '.txt', 'text/plain;charset=utf-8');
                 return;
             }
-            /* 基础样式取自效果页的公共样式，不带效果页的标注、演示按钮等；取不到就不加样式 */
+            /* 样式取自效果页：公共样式 + 效果图标注样式全部带上，
+               保证下载出来的页面和「先看效果」里看到的一模一样；取不到就不加样式 */
             let css = '';
             if (script.buildDemo) {
                 try {
-                    const demo = script.buildDemo(script.steps.length);
-                    const m = /<style[^>]*>([\s\S]*?)<\/style>/i.exec(String(demo || ''));
-                    if (m) css = m[1].trim();
+                    const demo = String(script.buildDemo(script.steps.length) || '');
+                    const blocks = [];
+                    demo.replace(/<style[^>]*>([\s\S]*?)<\/style>/gi, function (all, body) {
+                        if (body && body.trim()) blocks.push(body.trim());
+                        return all;
+                    });
+                    css = blocks.join('\n');
                 } catch (e) { css = ''; }
             }
             let out = [
