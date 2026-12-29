@@ -111,6 +111,54 @@
     .cl.bad { background: #FDECEC; border-radius: 4px; }
     .study-run-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .study-run-tip { font-size: 12.5px; color: #7B938D; }
+    /* ===== 知识卡：技能学习开场先在对话框亮出，可点击放大到屏幕中间 ===== */
+    .study-kcard-msg { display: flex; gap: 8px; align-items: flex-start; animation: msgIn .22s ease both; }
+    .kcard { flex: 1; min-width: 0; background: linear-gradient(180deg, #F6FCFA, #FFFFFF); border: 1px solid #C9E6DE; border-radius: 14px; padding: 12px 14px; cursor: zoom-in; transition: box-shadow .18s, transform .18s, border-color .18s; }
+    .kcard:hover { border-color: #8CC9BA; box-shadow: 0 8px 20px rgba(14,90,80,.12); transform: translateY(-1px); }
+    .kcard:focus-visible { outline: 2px solid #3E8F83; outline-offset: 2px; }
+    .kc-head { display: flex; align-items: center; gap: 8px; padding-bottom: 9px; margin-bottom: 10px; border-bottom: 1px dashed #CFE6DF; }
+    .kc-tag { flex: 0 0 auto; display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; background: #0E5A50; color: #fff; font-size: 11px; font-weight: 700; letter-spacing: .5px; }
+    .kc-title { flex: 1; min-width: 0; font-size: 14px; font-weight: 800; color: #17332E; }
+    .kc-zoom { flex: 0 0 auto; font-size: 11px; color: #2F7A6F; background: #E6F5F1; border-radius: 999px; padding: 2px 8px; }
+    .kc-sec { margin-top: 10px; }
+    .kc-sec:first-of-type { margin-top: 0; }
+    .kc-sec-head { display: flex; align-items: center; gap: 7px; margin-bottom: 6px; }
+    .kc-no { flex: 0 0 auto; min-width: 26px; text-align: center; font: 800 11px/20px Consolas, monospace; color: #0E5A50; background: #E0F4EE; border: 1px solid #B9DDD3; border-radius: 6px; padding: 0 4px; }
+    .kc-sec-title { font-size: 13px; font-weight: 800; color: #0E5A50; }
+    .kc-list { margin: 0; padding-left: 16px; }
+    .kc-list li { font-size: 12px; line-height: 1.7; color: #3B4F4A; margin: 3px 0; }
+    .kc-list li::marker { color: #3E8F83; }
+    .kc-hot { color: #C0392B; font-weight: 800; }
+    .kc-code { margin: 8px 0 2px; padding: 8px 10px; border-radius: 8px; background: #EDF8F4; border: 1px solid #CDE7DF; font-family: Consolas, "Courier New", Monaco, monospace; font-size: 12px; line-height: 1.7; color: #C0392B; font-weight: 700; overflow-x: auto; }
+    .kc-code code { font-family: inherit; }
+    /* 放大遮罩：知识卡居中显示 */
+    .kc-mask { position: fixed; inset: 0; z-index: 3000; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(8, 35, 31, .58); backdrop-filter: blur(3px); animation: kcMaskIn .18s ease both; }
+    .kc-modal { position: relative; width: min(760px, 100%); max-height: 88vh; overflow-y: auto; background: #fff; border-radius: 20px; padding: 26px 30px 22px; box-shadow: 0 28px 80px rgba(4, 32, 29, .35); animation: kcModalIn .2s ease both; }
+    .kc-close { position: absolute; top: 16px; right: 16px; width: 34px; height: 34px; border: 1px solid #D6EAE4; border-radius: 50%; background: #F4FBF8; color: #3B5852; font-size: 14px; cursor: pointer; transition: background .16s, color .16s; }
+    .kc-close:hover { background: #E0F4EE; color: #0E5A50; }
+    .kc-modal .kc-head { padding-bottom: 12px; margin-bottom: 10px; padding-right: 42px; }
+    .kc-modal .kc-tag { font-size: 12px; padding: 3px 10px; }
+    .kc-modal .kc-title { font-size: 22px; font-weight: 900; }
+    .kc-sub { margin: 0 0 4px; font-size: 13px; line-height: 1.7; color: #6B817B; }
+    .kc-modal .kc-sec { margin-top: 14px; padding: 14px 16px; border-radius: 12px; background: #F7FCFA; border: 1px solid #DCEFE9; }
+    .kc-modal .kc-sec-head { gap: 10px; margin-bottom: 9px; }
+    .kc-modal .kc-no { min-width: 34px; font-size: 13px; line-height: 24px; border-radius: 7px; }
+    .kc-modal .kc-sec-title { font-size: 17px; }
+    .kc-modal .kc-list { padding-left: 20px; }
+    .kc-modal .kc-list li { font-size: 14.5px; line-height: 1.9; margin: 5px 0; }
+    .kc-modal .kc-code { margin-top: 12px; padding: 12px 14px; font-size: 15px; }
+    .kc-foot { margin-top: 16px; text-align: center; font-size: 12.5px; color: #7B938D; }
+    @keyframes kcMaskIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes kcModalIn { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @media (max-width: 560px) {
+        .kc-mask { padding: 12px; }
+        .kc-modal { padding: 20px 16px 18px; border-radius: 16px; }
+        .kc-modal .kc-title { font-size: 18px; }
+        .kc-modal .kc-sec { padding: 12px; }
+        .kc-modal .kc-list li { font-size: 13.5px; }
+        .kc-modal .kc-code { font-size: 13px; }
+    }
+
     /* 知识测评：分选项卡（如 p4-6 默认/具名/作用域插槽） */
     .quiz-tabs { display: flex; gap: 10px; }
     .quiz-tab { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 9px 8px; border: 1px solid #D2E8E1; background: #fff; color: #3B5852; border-radius: 11px; font: inherit; cursor: pointer; transition: border-color .15s, background .15s; }
@@ -136,7 +184,7 @@
         .study-chat { height: 420px; }
     }
 </style>
-  <script type="module" crossorigin src="/assets/quiz-4e3FpDzf.js"></script>
+  <script type="module" crossorigin src="/assets/quiz-BXP3yR9i.js"></script>
   <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-B5Qt9EMX.js">
   <link rel="modulepreload" crossorigin href="/assets/track-QNYwSziz.js">
   <link rel="modulepreload" crossorigin href="/assets/fab-drag-DYyxxy4e.js">
@@ -219,6 +267,29 @@
                             <div v-if="it.kind === 'welcome'" class="msg coach-msg">
                                 <div class="study-v">智</div>
                                 <div class="bubble"><div class="msg-text" v-html="fmtSay(it._say)"></div></div>
+                            </div>
+                            <div v-else-if="it.kind === 'card'" class="study-kcard-msg">
+                                <div class="study-v">智</div>
+                                <div class="kcard" role="button" tabindex="0" title="点击放大查看知识卡"
+                                     @click="studyOpenCard" @keyup.enter="studyOpenCard">
+                                    <div class="kc-head">
+                                        <span class="kc-tag">知识卡</span>
+                                        <span class="kc-title">{{ it.card.title }}</span>
+                                        <span class="kc-zoom">点击放大 ⤢</span>
+                                    </div>
+                                    <div class="kc-sec" v-for="s in it.card.sections" :key="s.no">
+                                        <div class="kc-sec-head">
+                                            <span class="kc-no">{{ s.no }}</span>
+                                            <span class="kc-sec-title">{{ s.title }}</span>
+                                        </div>
+                                        <ul class="kc-list">
+                                            <li v-for="(li, li_i) in s.items" :key="li_i">
+                                                <b v-if="li.hot" class="kc-hot">{{ li.hot }}</b>{{ li.text }}
+                                            </li>
+                                        </ul>
+                                        <div v-if="s.code" class="kc-code"><code>{{ s.code }}</code></div>
+                                    </div>
+                                </div>
                             </div>
                             <div v-else-if="it.kind === 'head'" class="study-step-head">
                                 <span class="sh-no">第 {{ it.step + 1 }} 步</span>{{ it.title }}
@@ -426,6 +497,31 @@
             </div>
         </div>
     </main>
+
+    <!-- 知识卡放大遮罩：居中显示，点击遮罩 / 关闭按钮 / ESC 收起 -->
+    <div v-if="study.cardOpen && study.kc" class="kc-mask" @click.self="studyCloseCard">
+        <div class="kc-modal" role="dialog" aria-modal="true" :aria-label="study.kc.title + '知识卡'">
+            <button class="kc-close" type="button" aria-label="关闭知识卡" @click="studyCloseCard">✕</button>
+            <div class="kc-head">
+                <span class="kc-tag">知识卡</span>
+                <span class="kc-title">{{ study.kc.title }}</span>
+            </div>
+            <p class="kc-sub" v-if="study.kc.subtitle">{{ study.kc.subtitle }}</p>
+            <div class="kc-sec" v-for="s in study.kc.sections" :key="s.no">
+                <div class="kc-sec-head">
+                    <span class="kc-no">{{ s.no }}</span>
+                    <span class="kc-sec-title">{{ s.title }}</span>
+                </div>
+                <ul class="kc-list">
+                    <li v-for="(li, li_i) in s.items" :key="li_i">
+                        <b v-if="li.hot" class="kc-hot">{{ li.hot }}</b>{{ li.text }}
+                    </li>
+                </ul>
+                <div v-if="s.code" class="kc-code"><code>{{ s.code }}</code></div>
+            </div>
+            <div class="kc-foot">看完这张知识卡，点右上角关闭，再点「下一步」听小智一行行讲代码</div>
+        </div>
+    </div>
 
     <footer class="quiz-foot" v-if="mode === 'quiz' && finished">
         <button class="btn-primary" @click="restart">再测一次</button>

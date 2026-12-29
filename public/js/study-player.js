@@ -198,7 +198,10 @@
             demoEnabled: false,
             demoHtml: '',
             /* 台词重点高亮：技能点声明 highlights 关键词，小智台词里出现即高亮 */
-            hlWords: []
+            hlWords: [],
+            /* 知识卡：开场白后先在对话框亮出，可点击放大到屏幕中间（遮罩） */
+            kc: null,
+            cardOpen: false
         });
 
         /* 已揭示的「整块替换」项：tag → 替换项（不在 feed 里，单独维护以保持 feed/flat 长度对齐） */
@@ -218,6 +221,9 @@
             order = 0;
             const script = skill.script;
             flat.push({ kind: 'welcome', say: script.welcome || '', _say: '', _id: uid++ });
+            if (script.knowledgeCard) {
+                flat.push({ kind: 'card', card: script.knowledgeCard, _id: uid++ });
+            }
             script.steps.forEach(function (st, si) {
                 flat.push({ kind: 'head', step: si, title: st.title, intro: st.intro || '', _id: uid++ });
                 st.lines.forEach(function (ln) {
@@ -523,8 +529,21 @@
             if (item.kind === 'welcome' || item.kind === 'outro') {
                 item._say = item.say;
                 study.feed.push(item);
+                /* 开场白后紧跟知识卡：一开始就一起亮出来，学生看完再点「下一步」看代码 */
+                if (item.kind === 'welcome') {
+                    const nextItem = flat[study.feed.length];
+                    if (nextItem && nextItem.kind === 'card') study.feed.push(nextItem);
+                }
                 rebuild();
                 if (window.track) window.track.dialogue('assist', 'preset', sectionId);
+                scrollChat();
+                afterReveal();
+                return;
+            }
+            /* 知识卡：单独出现（例如回退后再前进） */
+            if (item.kind === 'card') {
+                study.feed.push(item);
+                rebuild();
                 scrollChat();
                 afterReveal();
                 return;
@@ -693,6 +712,7 @@
             study.finished = false;
             study.previewHtml = '';
             study.demoHtml = '';
+            study.cardOpen = false;
             rebuild();
             begin();
         }
@@ -791,6 +811,8 @@
             study.demoHtml = '';
             study.demoEnabled = !!skill.script.buildDemo && skill.script.previewDemo !== false;
             study.hlWords = (skill.script.highlights || []).slice();
+            study.kc = skill.script.knowledgeCard || null;
+            study.cardOpen = false;
             buildFlat();
             rebuild();
         }
@@ -808,6 +830,15 @@
 
         function toggleMenu() {
             study.menuOpen = !study.menuOpen;
+        }
+
+        function openCard() {
+            if (!study.kc) return;
+            study.cardOpen = true;
+            if (window.track) window.track.action('study_kcard_open', sectionId);
+        }
+        function closeCard() {
+            study.cardOpen = false;
         }
 
         /* 进页面默认落在第一个技能点：骨架先出来，再出开场白等学生点「下一步」 */
@@ -828,7 +859,9 @@
             toggleDemo: toggleDemo,
             download: download,
             switchSkill: switchSkill,
-            toggleMenu: toggleMenu
+            toggleMenu: toggleMenu,
+            openCard: openCard,
+            closeCard: closeCard
         };
     }
 

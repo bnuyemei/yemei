@@ -746,6 +746,11 @@ createApp({
 
         document.title = '技能学习 · ' + state.sectionMeta.title;
 
+        /* 知识卡放大后可点遮罩、关闭按钮或按 ESC 退出 */
+        window.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && studyMod && studyMod.state.cardOpen) studyMod.closeCard();
+        });
+
         /* 进页面直接开演，学生不用为进入正题连点好几次 */
         nextTick(function () {
             if (studyMod && mode.value === 'learn') studyMod.begin();
@@ -756,7 +761,7 @@ createApp({
             mode: mode,
             modeTitle: modeTitle,
             switchMode: switchMode,
-            study: studyMod ? studyMod.state : { has: false, menuOpen: false, skills: [], skillIndex: 0, skillName: '', feed: [], htmlLines: [], jsLines: [], busy: false, finished: false, auto: false, stepIdx: 0, stepCount: 0, fileTitle: '', previewHtml: '', demoEnabled: false, demoHtml: '', hlWords: [] },
+            study: studyMod ? studyMod.state : { has: false, menuOpen: false, skills: [], skillIndex: 0, skillName: '', feed: [], htmlLines: [], jsLines: [], busy: false, finished: false, auto: false, stepIdx: 0, stepCount: 0, fileTitle: '', previewHtml: '', demoEnabled: false, demoHtml: '', hlWords: [], kc: null, cardOpen: false },
             studyChat: studyMod ? studyMod.chatBody : null,
             studyHtml: studyMod ? studyMod.htmlBody : null,
             studyCode: studyMod ? studyMod.codeBody : null,
@@ -770,6 +775,8 @@ createApp({
             studyDownload: studyMod ? studyMod.download : function () {},
             studyToggleMenu: studyMod ? studyMod.toggleMenu : function () {},
             studySwitchSkill: studyMod ? studyMod.switchSkill : function () {},
+            studyOpenCard: studyMod ? studyMod.openCard : function () {},
+            studyCloseCard: studyMod ? studyMod.closeCard : function () {},
             fmtSay: function (s) { return sayHl(s, (state.study && state.study.hlWords) || []); },
             switchTab: switchTab,
             answer: answer,
