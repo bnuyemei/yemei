@@ -5038,5 +5038,137 @@ module.exports = {
                 explain: '清理定时器要用到 setInterval 返回的那个 ID，所以 timer 必须放在 setup 顶层或 ref 里，让启动函数、停止函数和 onUnmounted 共享；写成 startPolling 内部局部变量，外面根本拿不到，也就清不掉。'
             }
         ]
+    },
+    'p7-4': {
+        title: '用 axios 并发请求菜单与桌台信息',
+        topics: {
+            A: 'Promise.all 并发请求',
+            B: '并发加载的合并渲染与状态'
+        },
+        questions: [
+            /* ---------- A Promise.all 并发请求 ---------- */
+            {
+                id: 'A1', topic: 'A',
+                stem: '点餐页要同时拿到菜单（GET /api/menu）和桌台信息（GET /api/table/8），下面哪种写法能让两个请求真正同时发出去？',
+                options: [
+                    'const menu = await axios.get("/api/menu"); const table = await axios.get("/api/table/8");',
+                    'const results = await Promise.all([axios.get("/api/menu"), axios.get("/api/table/8")]);',
+                    'const results = await Promise.all(axios.get("/api/menu"), axios.get("/api/table/8"));',
+                    'const results = Promise.all([axios.get("/api/menu"), axios.get("/api/table/8")]);'
+                ],
+                answer: 1,
+                explain: 'Promise.all 接收一个「装着 Promise 的数组」：数组里第一个 axios.get 一执行请求就发出去了，紧接着第二个也发出去，两个同时在飞。选项 A 是两个 await 接龙，必须等第一个回来才发第二个，是串行；选项 C 少写了数组方括号；选项 D 漏了 await，results 是 Promise 不是结果数组。'
+            },
+            {
+                id: 'A2', topic: 'A',
+                stem: 'await Promise.all([axios.get("/api/menu"), axios.get("/api/table/8")]) 得到的结果数组，顺序是？',
+                options: [
+                    '谁先回来谁在前，按接口响应快慢排',
+                    '按接口地址的字母顺序排',
+                    '固定先菜单、再桌台，和传入顺序无关',
+                    '和传入顺序完全一致：results[0] 是菜单的响应，results[1] 是桌台的响应'
+                ],
+                answer: 3,
+                explain: 'Promise.all 的结果数组按「传入时的顺序」排，不是按谁先回来。就算桌台接口 300 毫秒就回来了、菜单要 600 毫秒，results[0] 依然是菜单，results[1] 依然是桌台，所以按下标取数据不会乱。'
+            },
+            {
+                id: 'A3', topic: 'A',
+                stem: '桌台接口 300 毫秒就回来了，菜单接口要 600 毫秒。用 await Promise.all([...]) 之后，紧接着的下一行代码大概什么时候执行？',
+                options: [
+                    '等最慢的菜单也回来（约 600 毫秒）之后才继续向下走，先回来的桌台结果会先存着',
+                    '最快的桌台一回来（约 300 毫秒）就继续向下走',
+                    '两个请求各自跑各自的，后面的代码不等它们',
+                    '会一直卡住，因为两个接口返回时间不同步'
+                ],
+                answer: 0,
+                explain: 'Promise.all 的规则是「全部成功才算成功」，并且把结果按传入顺序凑成数组一起给你。所以要等最慢的那个也回来，await 后面的代码才继续执行；快的结果不会丢，只是先存着等慢的。'
+            },
+            {
+                id: 'A4', topic: 'A',
+                stem: '菜单接口要 1 秒，桌台接口也要 1 秒。改成用 Promise.all 并发请求后，拿到两个数据的总耗时大约是？',
+                options: [
+                    '约 2 秒，两个接口的时间要加起来',
+                    '0 秒，因为两个请求是同时发出去的',
+                    '约 1 秒，两个请求同时在飞，总时间取决于最慢的那个',
+                    '约 0.5 秒，并发会把请求时间平分'
+                ],
+                answer: 2,
+                explain: '两个请求同时发出、同时在等服务器，总耗时由最慢的那个决定，大约是 1 秒；要是写两个 await 串行等，才是 1+1=2 秒。并发不会让单个请求变快，只是把两段等待时间叠在一起用。'
+            },
+            {
+                id: 'A5', topic: 'A',
+                stem: '写了 const results = Promise.all([axios.get("/api/menu"), axios.get("/api/table/8")]); 就马上读 results[0].data，会发生什么？',
+                options: [
+                    '读不到数据：results 还是 Promise 对象，results[0] 是 undefined，再取 .data 会报错',
+                    '正常拿到菜单数据，写不写 await 都一样',
+                    'results 是数组，但两个元素都是 undefined',
+                    '代码会一直停在这一行，等接口返回后再继续'
+                ],
+                answer: 0,
+                explain: 'Promise.all 返回的也是 Promise，不写 await 拿到的就还是这个 Promise 本身，它没有 [0] 这种下标，results[0] 是 undefined，读 .data 直接报错。记住：await Promise.all([...]) 才能拿到结果数组。'
+            },
+
+            /* ---------- B 并发加载的合并渲染与状态 ---------- */
+            {
+                id: 'B1', topic: 'B',
+                stem: '并发加载函数里 loading 应该怎么写，才能保证接口失败时页面不会一直卡在「加载中…」？',
+                options: [
+                    '请求前 loading.value = true，请求成功后 loading.value = false，失败时不用管',
+                    '请求前 loading.value = true，请求结束后（放在 finally 里）不管成功失败都 loading.value = false',
+                    '请求前 loading.value = false，请求结束后再改成 true',
+                    '不用 loading，v-if 会自动判断请求有没有完成'
+                ],
+                answer: 1,
+                explain: 'loading 的规律是「开始请求打开，请求结束关掉」。接口失败时 try 里后面的代码不会执行，所以关 loading 这一句必须写在 finally 里（或 try/catch 之后），保证成功失败都会走到；写在 try 末尾的话，一失败页面就永远转圈。'
+            },
+            {
+                id: 'B2', topic: 'B',
+                stem: '用 Promise.all 同时请求菜单和桌台，菜单成功、桌台 500 失败。接下来会怎样？',
+                options: [
+                    'Promise.all 只返回成功的那一个，菜单数据照常拿到',
+                    '桌台的失败被忽略，等菜单回来就当作成功',
+                    '两个请求都算失败，连菜单数据也拿不到',
+                    '只要有一个请求失败，整个 Promise.all 就 reject，直接跳到 catch 统一提示'
+                ],
+                answer: 3,
+                explain: 'Promise.all 是「一荣俱荣、一损俱损」：全部成功才成功；只要其中任何一个 reject，整体立刻 reject，await 的地方抛错跳到 catch。所以两个请求的失败可以用一个 catch 统一处理。'
+            },
+            {
+                id: 'B3', topic: 'B',
+                stem: '桌台接口失败了（菜单其实成功了）。在 catch 里给出提示之后，页面怎么处理最合适？',
+                options: [
+                    '把只有菜单、桌台空着的数据继续渲染出来，当作正常页面',
+                    '把菜单也清空，页面什么都不显示，让用户自己刷新',
+                    '整块显示错误提示（比如「桌台信息加载失败，请稍后重试」），不要把只回来一半的数据当成完整页面渲染，等重新加载成功再一起显示',
+                    '忽略错误，让页面一直保持「加载中…」的画面'
+                ],
+                answer: 2,
+                explain: '两个接口是一起等的，缺了桌台用户就不知道自己在哪张桌点餐，把半成品当完整页面渲染容易出问题（桌号空白还照样显示菜单）。正确做法是模板用 v-else-if 显示统一错误提示，内容区先不渲染，等重试成功后菜单和桌台一起出来。'
+            },
+            {
+                id: 'B4', topic: 'B',
+                stem: 'const results = await Promise.all([axios.get("/api/menu"), axios.get("/api/table/8")]); 下面取数据的写法正确的是？',
+                options: [
+                    'menu.value = results[0].data.data; table.value = results[1].data.data;',
+                    'menu.value = results[1].data.data; table.value = results[0].data.data;',
+                    'menu.value = results.menu.data; table.value = results.table.data;',
+                    'menu.value = results[0].data; table.value = results[1].data;'
+                ],
+                answer: 0,
+                explain: 'results 是数组，按下标取：第 1 个请求是菜单所以在 results[0]，第 2 个是桌台所以在 results[1]。每个元素是 axios 的响应对象，接口数据在 response.data 里，而接口格式是 { code, message, data }，还要再点一层 .data，写成 results[0].data.data。'
+            },
+            {
+                id: 'B5', topic: 'B',
+                stem: '点「模拟桌台接口失败」后页面出现错误提示，再点「重新加载」却还停在错误提示，最可能漏了哪一步？',
+                options: [
+                    '漏写了 finally，loading 一直没关',
+                    '漏了给按钮加 disabled，按钮还能点',
+                    '漏了在请求开始时把 error 清空（error.value = ""），并把 loading 重新打开走一遍加载流程',
+                    '漏了把接口地址改成新的'
+                ],
+                answer: 2,
+                explain: '重新加载时要先把上一次的错误提示清掉（error.value = ""）、把 loading 重新打开，请求成功后 error 是空的，模板才会从错误分支切回内容分支。如果不清空 error，就算数据回来成功了，v-else-if="error" 还成立，页面会一直卡在错误提示上。'
+            }
+        ]
     }
 };

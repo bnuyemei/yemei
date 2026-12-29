@@ -9456,6 +9456,496 @@ window.__app__ = app;
     }
 ];
 
+/* ==================== p7-4：用 axios 并发请求菜单与桌台信息 ==================== */
+const P7_4_LEVELS = [
+    {
+        no: 1,
+        title: '并发发起菜单与桌台请求',
+        kind: 'basic',
+        file: 'p7-4-1.html',
+        prop: 'Promise.all 并发请求与结果赋值',
+        holeTip: "TODO_A：在 loadPage 里写 const [menuRes, tableRes] = await Promise.all([axios.get('/api/menu'), axios.get('/api/table/8')]);；TODO_B：把占位行替换成 dishes.value = menuRes.data.dishes; 和 tableInfo.value = tableRes.data;",
+        codeTemplate: `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>第 1 关 · 并发发起菜单与桌台请求</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 16px; line-height: 1.7; }
+    #app { max-width: 560px; margin: 0 auto; }
+    h1 { font-size: 17px; color: #2F6F65; text-align: center; margin-bottom: 10px; }
+    .task { font-size: 12.5px; background: #fff; border: 1px solid #DFEDE8; border-left: 4px solid #3E8F83; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; }
+    .panel { background: #fff; border: 1px solid #DFEDE8; border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; }
+    .panel h3 { font-size: 12.5px; color: #3E8F83; letter-spacing: 1px; margin-bottom: 8px; font-weight: 700; }
+    .btn { padding: 8px 14px; border: none; border-radius: 8px; background: #3E8F83; color: #fff; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; margin-top: 8px; }
+    .btn:disabled { opacity: .55; cursor: not-allowed; }
+    .loading { font-size: 12px; color: #3E8F83; }
+    .error { font-size: 12px; color: #E8574F; background: #FDEDEB; border-radius: 6px; padding: 6px 10px; margin: 6px 0; }
+    .empty { font-size: 12px; color: #93A8A3; }
+    .table-line { font-size: 12.5px; color: #2F6F65; background: #EAF7F3; border: 1px solid #BFE3D9; border-radius: 8px; padding: 6px 10px; margin-bottom: 8px; }
+    .table-line b { color: #3E8F83; }
+    .dish-list { list-style: none; margin: 8px 0; }
+    .dish { display: flex; justify-content: space-between; font-size: 13px; padding: 7px 10px; border: 1px solid #DFEDE8; border-radius: 8px; background: #F7FCFA; margin-bottom: 6px; }
+    .dish-price { color: #3E8F83; font-weight: 700; }
+    .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div id="app">
+    <h1>第 1 关 · 并发发起菜单与桌台请求</h1>
+    <p class="task">任务说明：点餐页同时需要菜单和桌台信息。点「加载点餐页」后，用 Promise.all 同时发出 GET /api/menu 和 GET /api/table/8 两个请求，再把菜单数组赋给 dishes、把桌台数据赋给 tableInfo，页面就会把 4 道菜和「8 号桌 · 二楼大厅」一起渲染出来。本页内置了离线模拟接口，不需要真实后端。</p>
+
+    <div class="panel">
+        <h3>点餐页</h3>
+        <p class="loading" v-if="loading">加载中...</p>
+        <p class="error" v-if="error">{{ error }}</p>
+        <div v-if="!loading && !error">
+            <p class="table-line" id="table-line" v-if="tableInfo">桌台：<b>{{ tableInfo.tableNo }} 号桌 · {{ tableInfo.hall }}</b>（{{ tableInfo.seats }} 人桌）</p>
+            <ul class="dish-list">
+                <li class="dish" v-for="item in dishes" :key="item.id">
+                    <span class="dish-name">{{ item.name }}</span>
+                    <span class="dish-price">¥{{ item.price }}</span>
+                </li>
+            </ul>
+            <p class="empty" v-if="dishes.length === 0 && !tableInfo">还没有加载点餐页</p>
+        </div>
+        <button class="btn" id="load-page" :disabled="loading" @click="loadPage">加载点餐页</button>
+    </div>
+
+    <p class="tip">通关要点：两个接口互不依赖时，用 Promise.all([axios.get('/api/menu'), axios.get('/api/table/8')]) 同时发出请求，再用 const [menuRes, tableRes] = await ... 按顺序接住两个响应；每个响应的数据还在各自的 res.data 里，菜单是 menuRes.data.dishes，桌台是 tableRes.data。</p>
+</div>
+
+<script src="/axios.min.js"><\/script>
+<script>
+if (typeof axios === 'undefined') {
+    try {
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', '/axios.min.js', false);
+        xhr.send(null);
+        if (xhr.status === 200 || xhr.status === 0) window.eval(xhr.responseText);
+    } catch (e) { }
+}
+const { createApp, ref } = Vue;
+
+// ===== 模拟后端接口（离线 adapter） =====
+const menuDishes = [
+    { id: 1, name: '宫保鸡丁', price: 22 },
+    { id: 2, name: '番茄炒蛋', price: 16 },
+    { id: 3, name: '扬州炒饭', price: 14 },
+    { id: 4, name: '柠檬茶', price: 6 }
+];
+const tableData = { tableNo: 8, hall: '二楼大厅', seats: 4 };
+const mockState = { requestLog: [], menuCalls: 0, tableCalls: 0 };
+
+const mockAdapter = function (config) {
+    const url = String(config && config.url ? config.url : '');
+    const entry = { url: url, method: String(config && config.method ? config.method : 'get').toLowerCase(), start: Date.now(), end: 0 };
+    mockState.requestLog.push(entry);
+    return new Promise(function (resolve, reject) {
+        const delay = url.indexOf('/table') !== -1 ? 90 : 120;
+        setTimeout(function () {
+            entry.end = Date.now();
+            if (url.indexOf('/menu') !== -1) {
+                mockState.menuCalls = mockState.menuCalls + 1;
+                resolve({ data: { dishes: menuDishes }, status: 200, statusText: 'OK', headers: { 'content-type': 'application/json' }, config: config, request: {} });
+                return;
+            }
+            if (url.indexOf('/api/table/8') !== -1) {
+                mockState.tableCalls = mockState.tableCalls + 1;
+                resolve({ data: tableData, status: 200, statusText: 'OK', headers: { 'content-type': 'application/json' }, config: config, request: {} });
+                return;
+            }
+            const err404 = new Error('Request failed with status code 404');
+            err404.config = config;
+            err404.response = { data: { message: '接口不存在' }, status: 404, statusText: 'Not Found', headers: {}, config: config };
+            reject(err404);
+        }, delay);
+    });
+};
+axios.defaults.adapter = mockAdapter;
+
+createApp({
+    setup: function () {
+        const dishes = ref([]);
+        const tableInfo = ref(null);
+        const loading = ref(false);
+        const error = ref('');
+
+        const loadPage = async function () {
+            loading.value = true;
+            error.value = '';
+            try {
+                // TODO_A 用 Promise.all 并发请求菜单与桌台，写成一行：
+                // const [menuRes, tableRes] = await Promise.all([axios.get('/api/menu'), axios.get('/api/table/8')]);
+                // TODO_A_END
+                // ② 把下面这一行整个替换成两行赋值：
+                // dishes.value = menuRes.data.dishes;
+                // tableInfo.value = tableRes.data;
+                TODO_B
+            } catch (e) {
+                error.value = '桌台信息加载失败，请稍后重试';
+            } finally {
+                loading.value = false;
+            }
+        };
+
+        return { dishes, tableInfo, loading, error, loadPage, mockState: mockState };
+    }
+}).mount('#app');
+<\/script>
+</body>
+</html>`,
+        goal: '点「加载点餐页」时用 Promise.all 同时发出 GET /api/menu 与 GET /api/table/8，把 menuRes.data.dishes 赋给 dishes、tableRes.data 赋给 tableInfo，页面渲染 4 道菜与「8 号桌 · 二楼大厅」',
+        points: [
+            "TODO_A：在 loadPage 里写 const [menuRes, tableRes] = await Promise.all([axios.get('/api/menu'), axios.get('/api/table/8')]);",
+            'TODO_B：把占位行替换成 dishes.value = menuRes.data.dishes; 和 tableInfo.value = tableRes.data;',
+            '两个请求都实际发出，而且是并发（不是串行）',
+            '页面渲染 4 道菜（含宫保鸡丁）与「8 号桌 · 二楼大厅」，加载结束后 loading 恢复为 false'
+        ],
+        hints: {
+            1: "两个互不依赖的接口不用一个 await 完再发下一个：Promise.all([axios.get('/api/menu'), axios.get('/api/table/8')]) 会同时发出两个请求，await 它的结果按顺序解构给 menuRes、tableRes。拿到响应后，菜单数组在 menuRes.data.dishes，桌台对象在 tableRes.data（template 里用 tableInfo.tableNo 和 tableInfo.hall）。",
+            2: "try 里写：\nconst [menuRes, tableRes] = await Promise.all([axios.get('/api/menu'), axios.get('/api/table/8')]);\n dishes.value = menuRes.data.dishes;\n tableInfo.value = tableRes.data;",
+            3: "完整写法：\n\nconst [menuRes, tableRes] = await Promise.all([\n    axios.get('/api/menu'),\n    axios.get('/api/table/8')\n]);\ndishes.value = menuRes.data.dishes;\ntableInfo.value = tableRes.data;\n\n注意：两个 axios.get 要一起放进 Promise.all 的数组里同时发出，不要写成两个 await 串行；菜单是 menuRes.data.dishes，桌台是 tableRes.data。"
+        },
+        check: async function (win, doc, tick) {
+            const checks = [];
+            const wait = function (ms) {
+                return new Promise(function (resolve) { setTimeout(resolve, ms); });
+            };
+            const t = win.__test__ || {};
+            const mock = t.mockState || {};
+            const loadingVal = function () {
+                const l = t.loading;
+                return l && typeof l === 'object' ? l.value : l;
+            };
+            const dishesOf = function () {
+                const out = [];
+                const items = doc.querySelectorAll('.dish .dish-name');
+                for (let i = 0; i < items.length; i++) out.push(String(items[i].textContent || '').trim());
+                return out;
+            };
+
+            const btn = doc.querySelector('#load-page');
+            if (!btn) {
+                checks.push({ name: '页面有「加载点餐页」按钮', ok: false, detail: '页面没有找到加载点餐页按钮：检查模板是否被改坏' });
+                return { checks: checks };
+            }
+            checks.push({ name: '页面有「加载点餐页」按钮', ok: true, detail: '按钮正常渲染' });
+
+            btn.click();
+            await tick();
+            await wait(260);
+
+            const log = Array.isArray(mock.requestLog) ? mock.requestLog : [];
+            const menuReq = log.filter(function (x) { return String(x.url || '').indexOf('/api/menu') !== -1; })[0];
+            const tableReq = log.filter(function (x) { return String(x.url || '').indexOf('/api/table/8') !== -1; })[0];
+            const both = !!menuReq && !!tableReq;
+            checks.push({
+                name: '同时发出 GET /api/menu 与 GET /api/table/8 两个请求',
+                ok: both,
+                detail: both
+                    ? '两个请求都实际发出：' + menuReq.method.toUpperCase() + ' ' + menuReq.url + '、' + tableReq.method.toUpperCase() + ' ' + tableReq.url
+                    : '只记录到 ' + log.length + ' 个请求（' + (log.map(function (x) { return x.url; }).join('、') || '无') + '）：TODO_A 要写 const [menuRes, tableRes] = await Promise.all([axios.get(\'/api/menu\'), axios.get(\'/api/table/8\')]);'
+            });
+
+            const overlap = both && Number(menuReq.start) < Number(tableReq.end) && Number(tableReq.start) < Number(menuReq.end);
+            let concDetail = '请求没有发全，无法验证是否并发：先按 TODO_A 用 Promise.all 把两个请求都发出去';
+            if (both && overlap) concDetail = '两个请求的起止时间重叠，是并发发出的（菜单 ' + menuReq.start + '→' + menuReq.end + '，桌台 ' + tableReq.start + '→' + tableReq.end + '）';
+            else if (both && !overlap) concDetail = '两个请求是串行的（后一个在前一个结束后才开始）：不要一个 await 完再发下一个，要把两个 axios.get 一起放进 Promise.all([...]) 并发发出';
+            checks.push({
+                name: '两个请求并发发出，而不是串行等待',
+                ok: !!overlap,
+                detail: concDetail
+            });
+
+            const names = dishesOf();
+            const okDishes = names.length === 4 && names.indexOf('宫保鸡丁') !== -1;
+            checks.push({
+                name: '页面渲染出 4 道菜（含宫保鸡丁）',
+                ok: okDishes,
+                detail: okDishes
+                    ? '菜单渲染出 4 道菜：' + names.join('、')
+                    : '页面显示 ' + names.length + ' 道菜（含宫保鸡丁：' + (names.indexOf('宫保鸡丁') !== -1 ? '是' : '否') + '）：TODO_B 要写 dishes.value = menuRes.data.dishes;'
+            });
+
+            const tableEl = doc.querySelector('#table-line');
+            const tableText = tableEl ? String(tableEl.textContent || '').trim() : '';
+            const okTable = tableText.indexOf('8 号桌') !== -1 && tableText.indexOf('二楼大厅') !== -1;
+            checks.push({
+                name: '页面显示「8 号桌 · 二楼大厅」',
+                ok: okTable,
+                detail: okTable
+                    ? '桌台信息已渲染：' + tableText
+                    : '页面没有显示「8 号桌 · 二楼大厅」（现在读到：' + (tableText || '空') + '）：TODO_B 要写 tableInfo.value = tableRes.data;（桌号在 tableRes.data.tableNo，大厅在 tableRes.data.hall）'
+            });
+
+            const idle = loadingVal() === false && !doc.querySelector('.loading') && btn.disabled === false;
+            checks.push({
+                name: '加载结束后 loading 恢复为 false，按钮恢复可点击',
+                ok: idle,
+                detail: idle ? '请求结束后 loading 已关闭，按钮恢复可点击' : '加载结束后 loading 或按钮状态没有恢复（loading：' + loadingVal() + '）：检查 loadPage 的 finally 是否保留 loading.value = false;'
+            });
+
+            return { checks: checks };
+        }
+    },
+    {
+        no: 2,
+        title: '统一 loading 与错误处理',
+        kind: 'basic',
+        file: 'p7-4-2.html',
+        prop: 'try / catch / finally 统一处理并发请求',
+        holeTip: "TODO_A：把并发请求与渲染放进 try，并补 catch (err) { error.value = '桌台信息加载失败，请稍后重试'; }；TODO_B：在 try/catch 后面补 finally { loading.value = false; }",
+        codeTemplate: `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>第 2 关 · 统一 loading 与错误处理</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #F7FCFA; color: #3F4A4A; padding: 16px; line-height: 1.7; }
+    #app { max-width: 560px; margin: 0 auto; }
+    h1 { font-size: 17px; color: #2F6F65; text-align: center; margin-bottom: 10px; }
+    .task { font-size: 12.5px; background: #fff; border: 1px solid #DFEDE8; border-left: 4px solid #3E8F83; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; }
+    .panel { background: #fff; border: 1px solid #DFEDE8; border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; }
+    .panel h3 { font-size: 12.5px; color: #3E8F83; letter-spacing: 1px; margin-bottom: 8px; font-weight: 700; }
+    .btn { padding: 8px 14px; border: none; border-radius: 8px; background: #3E8F83; color: #fff; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; margin: 8px 8px 0 0; }
+    .btn:disabled { opacity: .55; cursor: not-allowed; }
+    .btn.ghost { background: #EAF5F3; color: #2F6F65; }
+    .btn.warn { background: #E8574F; }
+    .loading { font-size: 12px; color: #3E8F83; }
+    .error { font-size: 12px; color: #E8574F; background: #FDEDEB; border-radius: 6px; padding: 6px 10px; margin: 6px 0; }
+    .empty { font-size: 12px; color: #93A8A3; }
+    .table-line { font-size: 12.5px; color: #2F6F65; background: #EAF7F3; border: 1px solid #BFE3D9; border-radius: 8px; padding: 6px 10px; margin-bottom: 8px; }
+    .table-line b { color: #3E8F83; }
+    .dish-list { list-style: none; margin: 8px 0; }
+    .dish { display: flex; justify-content: space-between; font-size: 13px; padding: 7px 10px; border: 1px solid #DFEDE8; border-radius: 8px; background: #F7FCFA; margin-bottom: 6px; }
+    .dish-price { color: #3E8F83; font-weight: 700; }
+    .tip { font-size: 12px; color: #93A8A3; line-height: 1.7; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div id="app">
+    <h1>第 2 关 · 统一 loading 与错误处理</h1>
+    <p class="task">任务说明：点餐页一打开就自动并发请求菜单与桌台。请把「并发请求 + 渲染」写进 try 里，并补上 catch（桌台接口失败时提示「桌台信息加载失败，请稍后重试」）和 finally（关闭 loading）。点「模拟桌台接口失败」验证失败提示，点「重新加载」验证还能恢复。</p>
+
+    <div class="panel">
+        <h3>点餐页</h3>
+        <p class="loading" v-if="loading">加载中...</p>
+        <p class="error" id="load-error" v-if="error">{{ error }}</p>
+        <div v-if="!error">
+            <p class="table-line" id="table-line" v-if="tableInfo">桌台：<b>{{ tableInfo.tableNo }} 号桌 · {{ tableInfo.hall }}</b>（{{ tableInfo.seats }} 人桌）</p>
+            <ul class="dish-list">
+                <li class="dish" v-for="item in dishes" :key="item.id">
+                    <span class="dish-name">{{ item.name }}</span>
+                    <span class="dish-price">¥{{ item.price }}</span>
+                </li>
+            </ul>
+            <p class="empty" v-if="!loading && dishes.length === 0 && !tableInfo">还没有加载点餐页</p>
+        </div>
+        <button class="btn warn" id="fail-table" :disabled="loading" @click="simulateFail">模拟桌台接口失败</button>
+        <button class="btn" id="reload" :disabled="loading" @click="reload">重新加载</button>
+    </div>
+
+    <p class="tip">通关要点：async 函数里用 try 包住「可能失败的请求 + 渲染」，失败时进 catch 给 error 赋统一提示「桌台信息加载失败，请稍后重试」；loading 的关闭写在 finally 里，这样成功失败都会执行 loading.value = false。</p>
+</div>
+
+<script src="/axios.min.js"><\/script>
+<script>
+if (typeof axios === 'undefined') {
+    try {
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', '/axios.min.js', false);
+        xhr.send(null);
+        if (xhr.status === 200 || xhr.status === 0) window.eval(xhr.responseText);
+    } catch (e) { }
+}
+const { createApp, ref, onMounted } = Vue;
+
+// ===== 模拟后端接口（可切换桌台接口失败） =====
+const menuDishes = [
+    { id: 1, name: '宫保鸡丁', price: 22 },
+    { id: 2, name: '番茄炒蛋', price: 16 },
+    { id: 3, name: '扬州炒饭', price: 14 },
+    { id: 4, name: '柠檬茶', price: 6 }
+];
+const tableData = { tableNo: 8, hall: '二楼大厅', seats: 4 };
+const mockState = { failTable: false, menuCalls: 0, tableCalls: 0, requestLog: [] };
+
+const mockAdapter = function (config) {
+    const url = String(config && config.url ? config.url : '');
+    const entry = { url: url, start: Date.now(), end: 0 };
+    mockState.requestLog.push(entry);
+    return new Promise(function (resolve, reject) {
+        setTimeout(function () {
+            entry.end = Date.now();
+            if (url.indexOf('/menu') !== -1) {
+                mockState.menuCalls = mockState.menuCalls + 1;
+                resolve({ data: { dishes: menuDishes }, status: 200, statusText: 'OK', headers: { 'content-type': 'application/json' }, config: config, request: {} });
+                return;
+            }
+            if (url.indexOf('/api/table/8') !== -1) {
+                mockState.tableCalls = mockState.tableCalls + 1;
+                if (mockState.failTable) {
+                    const err = new Error('Request failed with status code 500');
+                    err.config = config;
+                    err.response = { data: { message: '桌台服务异常' }, status: 500, statusText: 'Internal Server Error', headers: {}, config: config };
+                    reject(err);
+                    return;
+                }
+                resolve({ data: tableData, status: 200, statusText: 'OK', headers: { 'content-type': 'application/json' }, config: config, request: {} });
+                return;
+            }
+            const err404 = new Error('Request failed with status code 404');
+            err404.config = config;
+            err404.response = { data: { message: '接口不存在' }, status: 404, statusText: 'Not Found', headers: {}, config: config };
+            reject(err404);
+        }, 60);
+    });
+};
+axios.defaults.adapter = mockAdapter;
+
+createApp({
+    setup: function () {
+        const dishes = ref([]);
+        const tableInfo = ref(null);
+        const loading = ref(false);
+        const error = ref('');
+
+        const loadPage = async function () {
+            loading.value = true;
+            error.value = '';
+            // TODO_A 在这里写 try / catch：把并发请求和渲染放进 try，catch (err) 里写 error.value = '桌台信息加载失败，请稍后重试';
+            // TODO_A_END
+            // TODO_B 在 try/catch 后面补 finally，关闭 loading：finally { loading.value = false }
+            // TODO_B_END
+        };
+
+        const simulateFail = function () {
+            mockState.failTable = true;
+            loadPage();
+        };
+
+        const reload = function () {
+            mockState.failTable = false;
+            loadPage();
+        };
+
+        onMounted(function () {
+            loadPage();
+        });
+
+        return { dishes, tableInfo, loading, error, simulateFail, reload, mockState: mockState };
+    }
+}).mount('#app');
+<\/script>
+</body>
+</html>`,
+        goal: '页面挂载后自动并发加载菜单与桌台；用 try/catch 统一提示「桌台信息加载失败，请稍后重试」，用 finally 关闭 loading，点「模拟桌台接口失败」能看到提示、点「重新加载」能恢复',
+        points: [
+            "TODO_A：把并发请求与渲染写进 try，并补 catch (err) { error.value = '桌台信息加载失败，请稍后重试'; }",
+            'TODO_B：在 try/catch 后面补 finally { loading.value = false; }',
+            '页面挂载后自动显示 4 道菜与「8 号桌 · 二楼大厅」，loading 为 false',
+            '点「模拟桌台接口失败」后显示「桌台信息加载失败，请稍后重试」且 loading 为 false；点「重新加载」后恢复显示菜品和桌台'
+        ],
+        hints: {
+            1: "async 函数里把可能失败的代码放进 try：并发请求用 const [menuRes, tableRes] = await Promise.all([axios.get('/api/menu'), axios.get('/api/table/8')]);，渲染写 dishes.value = menuRes.data.dishes; 和 tableInfo.value = tableRes.data;。请求失败会跳到 catch (err)，在里面把提示写进 error.value；无论成功失败都要关 loading，所以要在 try/catch 后面接 finally { loading.value = false; }。",
+            2: "loadPage 里写：\ntry {\n    const [menuRes, tableRes] = await Promise.all([axios.get('/api/menu'), axios.get('/api/table/8')]);\n    dishes.value = menuRes.data.dishes;\n    tableInfo.value = tableRes.data;\n} catch (err) {\n    error.value = '桌台信息加载失败，请稍后重试';\n} finally {\n    loading.value = false;\n}",
+            3: "完整写法：\n\nconst loadPage = async function () {\n    loading.value = true;\n    error.value = '';\n    try {\n        const [menuRes, tableRes] = await Promise.all([\n            axios.get('/api/menu'),\n            axios.get('/api/table/8')\n        ]);\n        dishes.value = menuRes.data.dishes;\n        tableInfo.value = tableRes.data;\n    } catch (err) {\n        error.value = '桌台信息加载失败，请稍后重试';\n    } finally {\n        loading.value = false;\n    }\n};\n\n注意：finally 紧跟在 try/catch 后面写，不要写成单独的 finally 块；catch 里的提示文案要与要求完全一致。"
+        },
+        check: async function (win, doc, tick) {
+            const checks = [];
+            const wait = function (ms) {
+                return new Promise(function (resolve) { setTimeout(resolve, ms); });
+            };
+            const t = win.__test__ || {};
+            const mock = t.mockState || {};
+            const loadingVal = function () {
+                const l = t.loading;
+                return l && typeof l === 'object' ? l.value : l;
+            };
+            const dishesOf = function () {
+                const out = [];
+                const items = doc.querySelectorAll('.dish .dish-name');
+                for (let i = 0; i < items.length; i++) out.push(String(items[i].textContent || '').trim());
+                return out;
+            };
+            const errorOf = function () {
+                const el = doc.querySelector('#load-error');
+                return el ? String(el.textContent || '').trim() : '';
+            };
+            const tableOf = function () {
+                const el = doc.querySelector('#table-line');
+                return el ? String(el.textContent || '').trim() : '';
+            };
+
+            await wait(220);
+            const names0 = dishesOf();
+            const table0 = tableOf();
+            const err0 = errorOf();
+            const log0 = Array.isArray(mock.requestLog) ? mock.requestLog : [];
+            const okInitial = names0.length === 4 && names0.indexOf('宫保鸡丁') !== -1 && table0.indexOf('8 号桌') !== -1 && table0.indexOf('二楼大厅') !== -1 && err0 === '';
+            let initDetail = '页面挂载后自动显示 4 道菜和「8 号桌 · 二楼大厅」';
+            if (!okInitial) {
+                if (log0.length === 0) initDetail = '页面挂载后没有发出任何请求（当前 loading：' + loadingVal() + '）：TODO_A 要把并发请求和渲染写进 try 里：const [menuRes, tableRes] = await Promise.all([axios.get(\'/api/menu\'), axios.get(\'/api/table/8\')]); dishes.value = menuRes.data.dishes; tableInfo.value = tableRes.data;';
+                else if (err0) initDetail = '初始加载显示了错误提示「' + err0 + '」：检查 TODO_A 里 try 中的请求与渲染代码是否写对';
+                else if (names0.length !== 4) initDetail = '初始加载只渲染出 ' + names0.length + ' 道菜：检查 TODO_A 里的 dishes.value = menuRes.data.dishes;';
+                else initDetail = '初始加载没有渲染出桌台「8 号桌 · 二楼大厅」（现在读到：' + (table0 || '空') + '）：检查 TODO_A 里的 tableInfo.value = tableRes.data;';
+            }
+            checks.push({ name: '页面挂载后自动加载出 4 道菜与「8 号桌 · 二楼大厅」', ok: okInitial, detail: initDetail });
+
+            const idle0 = loadingVal() === false && !doc.querySelector('.loading');
+            checks.push({
+                name: '初始加载完成后 loading 为 false',
+                ok: idle0,
+                detail: idle0 ? '首屏加载结束，loading 已关闭' : '初始加载结束后 loading 还是 true 或加载提示还在：TODO_B 要在 try/catch 后面补 finally { loading.value = false; }'
+            });
+
+            const failBtn = doc.querySelector('#fail-table');
+            if (!failBtn) {
+                checks.push({ name: '页面有「模拟桌台接口失败」按钮', ok: false, detail: '页面没有找到模拟桌台接口失败按钮：检查模板是否被改坏' });
+                return { checks: checks };
+            }
+            failBtn.click();
+            await wait(220);
+            const errF = errorOf();
+            const okErr = errF.indexOf('桌台信息加载失败，请稍后重试') !== -1;
+            let errDetail = '桌台接口失败时没有显示「桌台信息加载失败，请稍后重试」（现在读到：' + (errF || '空') + '）';
+            if (okErr) errDetail = 'catch 里的统一错误提示生效';
+            else if (errF === '' && loadingVal() === true) errDetail = '点「模拟桌台接口失败」后没有错误提示、loading 仍是 true：TODO_A 还没把「try { 并发请求与渲染 } catch (err) { error.value = \'桌台信息加载失败，请稍后重试\'; }」写好';
+            else if (errF === '') errDetail = '点「模拟桌台接口失败」后页面没有任何错误提示：TODO_A 的 catch (err) 里要写 error.value = \'桌台信息加载失败，请稍后重试\';';
+            else errDetail = '失败提示文案不对（现在读到：' + errF + '）：TODO_A 的 catch (err) 里要写 error.value = \'桌台信息加载失败，请稍后重试\';';
+            checks.push({ name: '桌台接口失败时显示「桌台信息加载失败，请稍后重试」', ok: okErr, detail: errDetail });
+
+            const idleF = loadingVal() === false && !doc.querySelector('.loading');
+            checks.push({
+                name: '请求失败后 loading 恢复为 false',
+                ok: idleF,
+                detail: idleF ? '失败后 loading 已关闭，加载提示消失' : '请求失败后 loading 仍为 true 或加载提示还在：TODO_B 要在 try/catch 后面补 finally { loading.value = false; }'
+            });
+
+            const reloadBtn = doc.querySelector('#reload');
+            if (reloadBtn) reloadBtn.click();
+            await wait(220);
+            const namesR = dishesOf();
+            const tableR = tableOf();
+            const errR = errorOf();
+            const idleR = loadingVal() === false && !doc.querySelector('.loading');
+            const okRecover = namesR.length === 4 && tableR.indexOf('8 号桌') !== -1 && errR === '' && idleR;
+            let recDetail = '点「重新加载」后恢复显示 4 道菜与桌台，错误提示消失';
+            if (!okRecover) {
+                if (loadingVal() === true) recDetail = '点「重新加载」后 loading 仍是 true（加载中按钮处于禁用状态，可能点不动）：先补 TODO_B 的 finally { loading.value = false; }';
+                else if (errR) recDetail = '点「重新加载」后仍显示错误提示「' + errR + '」：确认 reload 里把 failTable 复位成 false 并重新调用 loadPage';
+                else recDetail = '点「重新加载」后没有恢复出 4 道菜与桌台（现在 ' + namesR.length + ' 道菜，桌台：' + (tableR || '空') + '）：检查 reload 是否重新调用 loadPage 并渲染数据';
+            }
+            checks.push({ name: '点「重新加载」后恢复显示菜品与桌台', ok: okRecover, detail: recDetail });
+
+            return { checks: checks };
+        }
+    }
+];
+
 window.LEVELS_BY_SECTION = {
     'p1-1': P1_1_LEVELS,
     'p1-2': P1_2_LEVELS,
@@ -9481,7 +9971,8 @@ window.LEVELS_BY_SECTION = {
     'p6-4': P6_4_LEVELS,
     'p7-1': P7_1_LEVELS,
     'p7-2': P7_2_LEVELS,
-    'p7-3': P7_3_LEVELS
+    'p7-3': P7_3_LEVELS,
+    'p7-4': P7_4_LEVELS
 };
 
 /* 向后兼容：默认指向 p3-1 */
@@ -9601,5 +10092,9 @@ window.LEVEL_TALK = {
     'p7-3': [
         '第 1 关：提交订单用 axios.post(\'/api/orders\', { tableNo: 8, dishId: currentId })，再把 res.data.orderId 存到 orderId.value 显示出来。提交过程中按钮本来就是禁用的，可以顺手验证防重复提交。',
         '第 2 关：用 timer = setInterval(checkStatus, 200) 启动轮询；状态变成「已出餐」时 clearInterval(timer) 停止；别忘了在 onUnmounted 里也清理定时器，否则组件卸载了它还在后台跑。'
+    ],
+    'p7-4': [
+        '第 1 关：两个接口互不依赖，用 const [menuRes, tableRes] = await Promise.all([axios.get(\'/api/menu\'), axios.get(\'/api/table/8\')]) 同时发出去；再把 dishes.value = menuRes.data.dishes、tableInfo.value = tableRes.data 赋好，点「加载点餐页」看 4 道菜和「8 号桌 · 二楼大厅」一起出来。',
+        '第 2 关：页面挂载就自动加载，把并发请求和渲染写进 try，catch 里给 error.value 写「桌台信息加载失败，请稍后重试」，finally 里关 loading；点「模拟桌台接口失败」验证错误提示，点「重新加载」确认能恢复。'
     ]
 };

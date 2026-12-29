@@ -207,7 +207,8 @@ const TRAIN_SECTION_TITLES = {
     'p6-4': 'Vue Router · 路由守卫拦截未扫码访问',
     'p7-1': 'axios · 拉取菜单并渲染',
     'p7-2': 'axios · 拦截器统一请求与错误提示',
-    'p7-3': 'axios · 提交订单并轮询状态'
+    'p7-3': 'axios · 提交订单并轮询状态',
+    'p7-4': 'axios · 并发请求菜单与桌台信息'
 };
 
 /* 每个 section 的关卡总数：用于解锁逻辑、进度统计、接口校验上限 */
@@ -228,7 +229,7 @@ const SECTION_MODULE_COUNTS = {
     'p4-6': 3,
     'p5-1': 2, 'p5-2': 2, 'p5-3': 2,
     'p6-1': 2, 'p6-2': 2, 'p6-3': 2, 'p6-4': 2,
-    'p7-1': 2, 'p7-2': 2, 'p7-3': 2
+    'p7-1': 2, 'p7-2': 2, 'p7-3': 2, 'p7-4': 2
 };
 /* 强制闯关的任务：关卡有严格前后时序，不开放自由通关，后端也按顺序校验防绕过 */
 const FORCE_CHALLENGE_SECTIONS = {
@@ -236,7 +237,7 @@ const FORCE_CHALLENGE_SECTIONS = {
     'p4-1': 1, 'p4-2': 1, 'p4-3': 1, 'p4-4': 1, 'p4-6': 1,
     'p5-1': 1, 'p5-2': 1, 'p5-3': 1,
     'p6-1': 1, 'p6-2': 1, 'p6-3': 1, 'p6-4': 1,
-    'p7-1': 1, 'p7-2': 1, 'p7-3': 1
+    'p7-1': 1, 'p7-2': 1, 'p7-3': 1, 'p7-4': 1
 };
 /* 报错后调试时长：只统计「上次失败提交 → 本次提交」间隔在 60 分钟内的，避免隔夜挂机污染均值 */
 const DEBUG_MS_MAX = 60 * 60 * 1000;
@@ -790,6 +791,21 @@ const BASIC_META = {
             { title: '提交与轮询自测', point: '点提交出现订单号，轮询后状态变已出餐且请求次数不再增加' }
         ],
         ruleTip: '提交订单用 axios.post(url, data)，返回结果在 res.data；轮询用 setInterval/setTimeout 定时查询，达到「已出餐」等终态时 clearInterval/clearTimeout 停止并置空 timer；组件卸载（onUnmounted）也要清理定时器。'
+    },
+    'p7-4': {
+        topic: 'axios 并发请求与统一状态', biz: '智慧食堂 · 并发拉取菜单与桌台信息',
+        levels: [
+            { title: '用 Promise.all 并发请求', goal: '同时发起菜单与桌台两个 axios.get 请求，并按顺序拿到结果', point: "await Promise.all([axios.get('/api/menu'), axios.get('/api/table/8')]) 返回结果数组，顺序与传入顺序一致；分别从 res.data 取菜品与桌台数据" },
+            { title: '统一 loading 与错误处理', goal: 'try/catch/finally 统一处理并发失败与 loading 关闭，并可重新加载', point: '任一请求失败会进入 catch，给出统一错误提示；finally 里把 loading 置为 false；重新加载前清空 error' }
+        ],
+        extendName: '并发拉取菜单与桌台信息',
+        extendSteps: [
+            { title: '看清目标', point: '点餐页同时需要菜单与 8 号桌桌台信息，要并发加载并合并显示' },
+            { title: '用 Promise.all 并发请求', point: "Promise.all([axios.get('/api/menu'), axios.get('/api/table/8')]) 同时发出两个请求" },
+            { title: '合并渲染与统一错误', point: '分别取出 res.data 的菜品和桌台信息；catch 统一提示，finally 关闭 loading' },
+            { title: '失败与重试自测', point: '模拟桌台接口失败看到统一提示；重新加载后菜单与桌台信息恢复显示' }
+        ],
+        ruleTip: '并发请求用 Promise.all([axios.get(...), axios.get(...)])，await 后按传入顺序拿到结果数组，分别用 res.data 取数据；用 try/catch 统一处理失败，finally 里一定把 loading 置为 false。'
     }
 };
 
@@ -1297,7 +1313,8 @@ const QUIZ_SECTION_TITLE = {
     'p3-1': '计算属性', 'p3-2': '侦听器', 'p3-3': '生命周期函数', 'p4-6': '组件插槽',
     'p5-1': 'Node 活动报名数据接口', 'p5-2': 'Vue CLI 活动报名页面', 'p5-3': 'Vite 迁移与构建',
     'p6-1': '路由跳转首页到菜单', 'p6-2': '动态路由按桌号进入菜单', 'p6-3': 'query 参数切换菜品分类', 'p6-4': '路由守卫拦截未扫码访问',
-    'p7-1': 'axios 拉取菜单并渲染', 'p7-2': 'axios 拦截器统一请求与错误提示', 'p7-3': 'axios 提交订单并轮询状态'
+    'p7-1': 'axios 拉取菜单并渲染', 'p7-2': 'axios 拦截器统一请求与错误提示', 'p7-3': 'axios 提交订单并轮询状态',
+    'p7-4': 'axios 并发请求菜单与桌台信息'
 };
 const QUIZ_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
 
@@ -6349,6 +6366,7 @@ const ACTION_SECTION_HINTS = [
     { key: 'p7-1', words: ['axios', '拉取菜单', 'onMounted', '菜品渲染'] },
     { key: 'p7-2', words: ['axios', '拦截器', 'interceptors', '统一错误提示'] },
     { key: 'p7-3', words: ['axios', '提交订单', '轮询', 'setInterval'] },
+    { key: 'p7-4', words: ['Promise.all', '并发', '桌台信息', 'axios.get'] },
     { key: 'p4-3', words: ['父向子', 'props', '运单列表', '父传子'] },
     { key: 'p4-2', words: ['组件切换', '运单详情', '标签切换', 'keep-alive'] },
     { key: 'p4-1', words: ['组件注册', '运单卡片', '运单卡', '包裹卡'] },
@@ -6758,12 +6776,12 @@ function evaluationConfig() {
         guideSections: [
             'p1-1', 'p1-2', 'p1-3', 'p2-1', 'p2-2', 'p2-3',
             'p3-1', 'p3-3', 'p4-1', 'p4-2', 'p4-3', 'p4-4', 'p4-6',
-            'p5-1', 'p5-2', 'p5-3', 'p6-1', 'p6-2', 'p6-3', 'p6-4', 'p7-1', 'p7-2', 'p7-3'
+            'p5-1', 'p5-2', 'p5-3', 'p6-1', 'p6-2', 'p6-3', 'p6-4', 'p7-1', 'p7-2', 'p7-3', 'p7-4'
         ],
         studySections: [
             'p1-1', 'p1-2', 'p1-3', 'p2-1', 'p2-2', 'p2-3',
             'p3-1', 'p4-1', 'p4-2', 'p4-3', 'p4-4', 'p4-6',
-            'p5-1', 'p5-2', 'p5-3', 'p6-1', 'p6-2', 'p6-3', 'p6-4', 'p7-1', 'p7-2', 'p7-3'
+            'p5-1', 'p5-2', 'p5-3', 'p6-1', 'p6-2', 'p6-3', 'p6-4', 'p7-1', 'p7-2', 'p7-3', 'p7-4'
         ],
         titles: titles
     };
@@ -6926,7 +6944,8 @@ const EXTEND_SECTION_TITLES = {
     'p6-4': 'Vue Router · 路由守卫拦截未扫码访问',
     'p7-1': 'axios · 拉取菜单并渲染',
     'p7-2': 'axios · 拦截器统一请求与错误提示',
-    'p7-3': 'axios · 提交订单并轮询状态'
+    'p7-3': 'axios · 提交订单并轮询状态',
+    'p7-4': 'axios · 并发请求菜单与桌台信息'
 };
 
 const EXTEND_TRANSFER_LABELS = {
@@ -7286,6 +7305,9 @@ const EXTEND_TASKS = {
     },
     'p7-3': {
         1: { extendNo: 1, title: EXTEND_SECTION_TITLES['p7-3'], analyze: extendRuleAnalyzer('p7-3', 1) }
+    },
+    'p7-4': {
+        1: { extendNo: 1, title: EXTEND_SECTION_TITLES['p7-4'], analyze: extendRuleAnalyzer('p7-4', 1) }
     }
 };
 

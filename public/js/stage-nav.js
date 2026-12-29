@@ -28,7 +28,8 @@
         'p6-4': 'guide-basic.html',
         'p7-1': 'guide-basic.html',
         'p7-2': 'guide-basic.html',
-        'p7-3': 'guide-basic.html'
+        'p7-3': 'guide-basic.html',
+        'p7-4': 'guide-basic.html'
     };
     var PAGE_KIND = {
         'course.html': 'home',
@@ -62,7 +63,8 @@
         'p6-4': { guide: true, assist: true, train: true, extend: true, ethics: false },
         'p7-1': { guide: true, assist: true, train: true, extend: true, ethics: false },
         'p7-2': { guide: true, assist: true, train: true, extend: true, ethics: false },
-        'p7-3': { guide: true, assist: true, train: true, extend: true, ethics: false }
+        'p7-3': { guide: true, assist: true, train: true, extend: true, ethics: false },
+        'p7-4': { guide: true, assist: true, train: true, extend: true, ethics: false }
     };
 
     function currentPage() {

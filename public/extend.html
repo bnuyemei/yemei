@@ -1158,6 +1158,53 @@ function stopPolling() {
             </details>
         </article>
 
+        <!-- ============ 拓学 · axios 并发请求 ============ -->
+        <article class="extend-card" data-section="p7-4">
+            <img class="extend-preview" src="images/extend-p7-4-concurrent.svg?v=1" alt="并发拉取菜单与桌台信息效果预览">
+
+            <h3>拓学 · 并发拉取菜单与桌台信息<span class="lv">⭐⭐⭐</span></h3>
+            <p class="scene">
+                智慧食堂点餐准备页：同时请求 <code>GET /api/menu</code> 和 <code>GET /api/table/8</code>，
+                两份数据都回来后一起渲染菜单与桌台信息「8 号桌 · 二楼大厅 · 4 人桌」；任一接口失败就统一提示，并且无论成功失败都要关闭 loading。
+                素材里页面、模拟后端（可模拟桌台接口失败）和按钮都写好了，你要补 Promise.all 并发请求、菜单与桌台数据赋值、catch 统一错误提示和 finally 关闭 loading。
+            </p>
+            <ul class="extend-tasks">
+                <li data-n="①"><code>并发请求（TODO_A）</code>：在 loadAll 里写 <code>Promise.all([axios.get('/api/menu'), axios.get('/api/table/8')])</code> 同时发出两个请求</li>
+                <li data-n="②"><code>菜单数据（TODO_B）</code>：then 里写 <code>dishes.value = menuRes.data.dishes;</code>，把菜品列表交给 dishes</li>
+                <li data-n="③"><code>桌台数据（TODO_C）</code>：then 里写 <code>tableInfo.value = tableRes.data;</code>，把桌台信息交给 tableInfo</li>
+                <li data-n="④"><code>统一兜错与收尾（TODO_D）</code>：catch 里写 <code>errorMsg.value = '桌台信息加载失败，请稍后重试';</code>，finally 里写 <code>loading.value = false;</code></li>
+            </ul>
+            <div class="extend-acts">
+                <a class="btn primary" href="materials/extend-p7-4-concurrent.html" download>下载素材</a>
+            </div>
+            <details class="extend-ans">
+                <summary>查看参考答案</summary>
+<pre>// ①②③④ 并发请求 → 分别取数据 → 统一兜错 → 关闭 loading
+function loadAll() {
+    loading.value = true;
+    errorMsg.value = '';
+    Promise.all([
+        axios.get('/api/menu'),
+        axios.get('/api/table/8')
+    ]).then(function (results) {
+        // 两个请求都成功后，results 按传入顺序对应两个响应
+        const menuRes = results[0];
+        const tableRes = results[1];
+        // ② 菜单数据在 menuRes.data.dishes
+        dishes.value = menuRes.data.dishes;
+        // ③ 桌台数据在 tableRes.data
+        tableInfo.value = tableRes.data;
+    }).catch(function (err) {
+        // ④ 任一接口失败都统一提示
+        errorMsg.value = '桌台信息加载失败，请稍后重试';
+    }).finally(function () {
+        // ④ 无论成功失败都关闭 loading
+        loading.value = false;
+    });
+}</pre>
+            </details>
+        </article>
+
         <!-- ============ 拓学 · 校园二手集市在售看板（插值表达式） ============ -->
         <article class="extend-card" data-section="p1-1">
             <img class="extend-preview" src="images/extend-p1-1-market.svg?v=1" alt="校园二手集市在售看板效果预览">
@@ -1833,13 +1880,31 @@ return goods.value.filter(function (item) {
                     '③ 已出餐后再等一会儿，轮询次数不再增加（定时器已经清理）。';
                 var draft73 = document.getElementById('coachDraft');
                 if (draft73) draft73.placeholder = '有疑问随时问，例如：setInterval 为什么会停不下来？';
+            } else if (SECTION_ID === 'p7-4') {
+                pageTitle.textContent = '拓学 · axios 接口请求 · 并发请求';
+                brandTitle.innerHTML = 'axios 接口请求 · 课后拓展任务<small>一个进阶任务，用 Promise.all 并发拉取菜单与桌台信息</small>';
+                lead.innerHTML =
+                    '本模块是<b>课后拓展</b>，可直接在页面下方在线编辑区补完代码并运行、提交。素材用真实 axios：' +
+                    '点餐准备页、模拟后端（桌台接口可以模拟 500 失败）和按钮都已经写好并可以运行，只差 4 处 TODO。' +
+                    '你要补：<code>Promise.all([axios.get(\'/api/menu\'), axios.get(\'/api/table/8\')])</code> 并发请求、' +
+                    'then 里把 <code>menuRes.data.dishes</code> 赋给菜品列表、把 <code>tableRes.data</code> 赋给桌台信息、' +
+                    'catch 里统一提示「桌台信息加载失败，请稍后重试」并在 <code>finally</code> 里关闭 loading。' +
+                    '打开同时出现 4 道菜和「8 号桌 · 二楼大厅 · 4 人桌」，点「模拟桌台接口失败」出现提示且 loading 关闭，就算通关。';
+                var foot74 = document.getElementById('extendFoot');
+                if (foot74) foot74.innerHTML =
+                    '<b>交作业前自查三件事：</b>' +
+                    '① 打开页面自动同时加载出 4 道菜（宫保鸡丁、番茄炒蛋、清炒时蔬、紫菜蛋花汤）和「8 号桌 · 二楼大厅 · 4 人桌」；' +
+                    '② 点「模拟桌台接口失败」，出现「桌台信息加载失败，请稍后重试」且不再显示加载中；' +
+                    '③ 点「重新加载」，错误提示消失，4 道菜和桌台信息恢复显示。';
+                var draft74 = document.getElementById('coachDraft');
+                if (draft74) draft74.placeholder = '有疑问随时问，例如：Promise.all 和先后 await 有什么区别？';
             } else {
                 /* p3-1 默认文案 */
                 pageTitle.textContent = '拓学 · 计算属性 · 课后拓展任务';
             }
 
             /* 单个任务的 section：提示语里不要再说"两个任务" */
-            if (SECTION_ID === 'p3-2' || SECTION_ID === 'p3-3' || SECTION_ID === 'p4-1' || SECTION_ID === 'p4-2' || SECTION_ID === 'p4-3' || SECTION_ID === 'p4-4' || SECTION_ID === 'p4-5' || SECTION_ID === 'p4-6' || SECTION_ID === 'p1-1' || SECTION_ID === 'p1-2' || SECTION_ID === 'p1-3' || SECTION_ID === 'p2-1' || SECTION_ID === 'p2-2' || SECTION_ID === 'p2-3' || SECTION_ID === 'p5-1' || SECTION_ID === 'p5-2' || SECTION_ID === 'p5-3' || SECTION_ID === 'p6-1' || SECTION_ID === 'p6-2' || SECTION_ID === 'p6-3' || SECTION_ID === 'p6-4' || SECTION_ID === 'p7-1' || SECTION_ID === 'p7-2' || SECTION_ID === 'p7-3') {
+            if (SECTION_ID === 'p3-2' || SECTION_ID === 'p3-3' || SECTION_ID === 'p4-1' || SECTION_ID === 'p4-2' || SECTION_ID === 'p4-3' || SECTION_ID === 'p4-4' || SECTION_ID === 'p4-5' || SECTION_ID === 'p4-6' || SECTION_ID === 'p1-1' || SECTION_ID === 'p1-2' || SECTION_ID === 'p1-3' || SECTION_ID === 'p2-1' || SECTION_ID === 'p2-2' || SECTION_ID === 'p2-3' || SECTION_ID === 'p5-1' || SECTION_ID === 'p5-2' || SECTION_ID === 'p5-3' || SECTION_ID === 'p6-1' || SECTION_ID === 'p6-2' || SECTION_ID === 'p6-3' || SECTION_ID === 'p6-4' || SECTION_ID === 'p7-1' || SECTION_ID === 'p7-2' || SECTION_ID === 'p7-3' || SECTION_ID === 'p7-4') {
                 var hintText = document.querySelector('.hint-text');
                 if (hintText) hintText.textContent = '拓学任务不知道从哪下手？点右下角问我，我带你一步一步改。';
             }
@@ -2428,6 +2493,33 @@ return goods.value.filter(function (item) {
                     ]
                 }
             },
+            'p7-4': {
+                1: {
+                    tag: '拓学 · axios 并发请求',
+                    steps: [
+                        {
+                            title: '看清目标',
+                            text: '打开素材：页面一直停在「菜单与桌台加载中…」，菜单和桌台信息都不显示——因为 loadAll 里还没写 Promise.all 并发请求、数据赋值、错误提示和关闭 loading。点餐准备页要同时拿到 GET /api/menu 的菜品和 GET /api/table/8 的桌台信息，再一起渲染。',
+                            pit: '两个接口互不依赖，适合并发：用 Promise.all 一次发出两个 axios.get，等两个都成功后再一起赋值；不要先发一个等它回来再发另一个。'
+                        },
+                        {
+                            title: 'Promise.all 并发发请求',
+                            text: 'TODO_A 在 loadAll 里写 `Promise.all([axios.get("/api/menu"), axios.get("/api/table/8")]).then(function (results) { ... })`。Promise.all 接收一个 Promise 数组，返回的新 Promise 在全部成功时 resolve，结果数组 results 的顺序和传入顺序一致：results[0] 是菜单响应、results[1] 是桌台响应。',
+                            pit: '写成 Promise.all(axios.get(...), axios.get(...)) 漏了方括号会拿不到数组；结果顺序按传入顺序，不要凭感觉认为谁先返回谁在前。'
+                        },
+                        {
+                            title: '分别取两份数据',
+                            text: 'TODO_B 在 then 里写 `const menuRes = results[0]; const tableRes = results[1]; dishes.value = menuRes.data.dishes;`；TODO_C 写 `tableInfo.value = tableRes.data;`。两份数据都在各自响应的 data 里：菜单的菜品数组是 res.data.dishes，桌台信息是 res.data。',
+                            pit: '写成 dishes.value = menuRes.data 会把整个响应数据对象当成菜品列表；写成 menuRes.dishes 拿到 undefined——axios 的数据在 res.data 里，改动 ref 要写 .value。'
+                        },
+                        {
+                            title: 'catch 统一报错 + finally 关闭 loading',
+                            text: 'TODO_D 在 `.catch(function (err) { errorMsg.value = "桌台信息加载失败，请稍后重试"; })` 里设置统一错误提示，并在 `.finally(function () { loading.value = false; })` 里关闭 loading。Promise.all 只要有一个请求失败就会进 catch；finally 无论成功失败都会执行。自测：打开出现 4 道菜和「8 号桌 · 二楼大厅 · 4 人桌」；点「模拟桌台接口失败」出现错误提示且加载结束；点「重新加载」数据恢复。',
+                            pit: '只把 loading.value = false 写在 then 里，失败时页面会一直卡在加载中；catch 里漏写提示，失败后什么也看不到；finally 别忘了写。'
+                        }
+                    ]
+                }
+            },
             'p4-1': {
                 1: {
                     tag: '拓学 · 驿站包裹寄存架',
@@ -2690,7 +2782,8 @@ return goods.value.filter(function (item) {
                 'p6-4': { max: 1, names: { 1: '拓学 · 路由守卫扫码拦截' } },
                 'p7-1': { max: 1, names: { 1: '拓学 · axios 拉取菜单' } },
                 'p7-2': { max: 1, names: { 1: '拓学 · axios 拦截器' } },
-                'p7-3': { max: 1, names: { 1: '拓学 · axios 订单轮询' } }
+                'p7-3': { max: 1, names: { 1: '拓学 · axios 订单轮询' } },
+                'p7-4': { max: 1, names: { 1: '拓学 · 并发拉取菜单与桌台信息' } }
             }[SECTION_ID] || { max: 2, names: { 1: '拓学一 · 体积重', 2: '拓学二 · 智能识别' } };
             var names = conf.names;
             var max = conf.max;
@@ -2787,7 +2880,7 @@ return goods.value.filter(function (item) {
         function greet() {
             if (state.booted) return;
             state.booted = true;
-            var bizMap = { 'p3-2': '侦听器', 'p3-3': '生命周期', 'p4-1': '组件注册', 'p4-2': '组件切换', 'p4-3': '父向子传值', 'p4-4': '子向父通信', 'p4-5': '双向通信', 'p4-6': '组件插槽', 'p1-1': '插值表达式', 'p1-2': 'v-bind 属性绑定', 'p1-3': '事件绑定', 'p2-1': 'v-for 列表渲染', 'p2-2': '条件渲染', 'p2-3': 'v-model 双向绑定', 'p5-1': 'Node 报名数据接口', 'p5-2': 'Vue CLI 活动报名页面', 'p5-3': 'Vite 工程迁移', 'p6-1': '路由首页跳转菜单', 'p6-2': '动态路由桌号', 'p6-3': 'query 分类切换', 'p6-4': '路由守卫扫码拦截', 'p7-1': 'axios 拉取菜单', 'p7-2': 'axios 拦截器', 'p7-3': 'axios 订单轮询' };
+            var bizMap = { 'p3-2': '侦听器', 'p3-3': '生命周期', 'p4-1': '组件注册', 'p4-2': '组件切换', 'p4-3': '父向子传值', 'p4-4': '子向父通信', 'p4-5': '双向通信', 'p4-6': '组件插槽', 'p1-1': '插值表达式', 'p1-2': 'v-bind 属性绑定', 'p1-3': '事件绑定', 'p2-1': 'v-for 列表渲染', 'p2-2': '条件渲染', 'p2-3': 'v-model 双向绑定', 'p5-1': 'Node 报名数据接口', 'p5-2': 'Vue CLI 活动报名页面', 'p5-3': 'Vite 工程迁移', 'p6-1': '路由首页跳转菜单', 'p6-2': '动态路由桌号', 'p6-3': 'query 分类切换', 'p6-4': '路由守卫扫码拦截', 'p7-1': 'axios 拉取菜单', 'p7-2': 'axios 拦截器', 'p7-3': 'axios 订单轮询', 'p7-4': 'axios 并发请求菜单与桌台信息' };
             var biz = bizMap[SECTION_ID] || '计算属性';
             coachSay('同学你好，我是小智老师。这里是「' + biz + '」的答疑间：点下面的序号听单步讲解，或点「演示 4 步」连播；想问什么直接打字。');
         }

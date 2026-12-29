@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" font-family="Microsoft YaHei,PingFang SC,sans-serif">
+  <rect width="640" height="360" rx="18" fill="#F2FAF8"/>
+  <rect x="24" y="20" width="592" height="44" rx="10" fill="#E3F3EF"/>
+  <text x="44" y="48" font-size="16" font-weight="700" fill="#2F4A45">Promise.all 并发请求 · 菜单和 8 号桌一起加载出来</text>
+  <rect x="24" y="80" width="310" height="256" rx="14" fill="#FFFFFF" stroke="#D8EBE6"/>
+  <text x="44" y="110" font-size="13" font-weight="700" fill="#2F4A45">8 号桌 · 二楼大厅</text>
+  <text x="44" y="128" font-size="11" fill="#93A8A3">4 人桌 · 点餐页加载完成</text>
+  <rect x="44" y="138" width="270" height="26" rx="8" fill="#F7FCFA" stroke="#DFEDE8"/>
+  <text x="56" y="156" font-size="11.5" fill="#3F4A4A">宫保鸡丁</text>
+  <text x="302" y="156" text-anchor="end" font-size="11.5" font-weight="700" fill="#E8574F">¥22</text>
+  <rect x="44" y="168" width="270" height="26" rx="8" fill="#F7FCFA" stroke="#DFEDE8"/>
+  <text x="56" y="186" font-size="11.5" fill="#3F4A4A">番茄炒蛋</text>
+  <text x="302" y="186" text-anchor="end" font-size="11.5" font-weight="700" fill="#E8574F">¥16</text>
+  <rect x="44" y="198" width="270" height="26" rx="8" fill="#F7FCFA" stroke="#DFEDE8"/>
+  <text x="56" y="216" font-size="11.5" fill="#3F4A4A">扬州炒饭</text>
+  <text x="302" y="216" text-anchor="end" font-size="11.5" font-weight="700" fill="#E8574F">¥14</text>
+  <rect x="44" y="228" width="270" height="26" rx="8" fill="#F7FCFA" stroke="#DFEDE8"/>
+  <text x="56" y="246" font-size="11.5" fill="#3F4A4A">柠檬茶</text>
+  <text x="302" y="246" text-anchor="end" font-size="11.5" font-weight="700" fill="#E8574F">¥6</text>
+  <rect x="44" y="266" width="270" height="54" rx="8" fill="#20302E"/>
+  <text x="56" y="288" font-family="Consolas,monospace" font-size="10.5" fill="#8FE3CF">Promise.all([menu, table]) 同时发出</text>
+  <text x="56" y="306" font-family="Consolas,monospace" font-size="10.5" fill="#7FE3B4">菜单 ✓ 桌台 ✓ 一次渲染完成</text>
+  <rect x="350" y="80" width="266" height="256" rx="14" fill="#EAF7F3" stroke="#BFE3D9"/>
+  <text x="368" y="110" font-size="13" font-weight="700" fill="#2F8F6F">关键步骤</text>
+  <text x="368" y="140" font-family="Consolas,monospace" font-size="10.5" fill="#3F4A4A">await Promise.all([</text>
+  <text x="368" y="162" font-family="Consolas,monospace" font-size="10.5" fill="#3F4A4A">  axios.get('/api/menu'),</text>
+  <text x="368" y="184" font-family="Consolas,monospace" font-size="10.5" fill="#3F4A4A">  axios.get('/api/table/8')</text>
+  <text x="368" y="206" font-family="Consolas,monospace" font-size="10.5" fill="#3F4A4A">])</text>
+  <text x="368" y="238" font-family="Consolas,monospace" font-size="10.5" fill="#3E8F83">menuRes.data.dishes</text>
+  <text x="368" y="258" font-family="Consolas,monospace" font-size="10.5" fill="#3E8F83">tableRes.data.tableNo</text>
+  <text x="368" y="290" font-size="11.5" fill="#6B807B">任一请求失败 → 进 catch</text>
+  <text x="368" y="312" font-size="11.5" fill="#6B807B">finally 统一关闭 loading</text>
+</svg>

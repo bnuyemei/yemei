@@ -129,6 +129,11 @@ const SECTION_META = {
         title: '用 axios 提交订单并轮询状态',
         crumb: '项目7 axios 接口请求 · 点餐菜单与订单接口对接 › 任务3 用 axios 提交订单并轮询状态 › 助学',
         tagline: 'axios.post 提交订单 · 防重复提交 · 定时轮询与清理专项'
+    },
+    'p7-4': {
+        title: '用 axios 并发请求菜单与桌台信息',
+        crumb: '项目7 axios 接口请求 · 「智慧食堂」点餐菜单与订单接口对接 › 任务4 用 axios 并发请求菜单与桌台信息 › 助学',
+        tagline: 'Promise.all 并发请求 · 结果顺序与耗时 · loading / error 合并渲染专项'
     }
 };
 
@@ -263,6 +268,10 @@ const TOPIC_NAMES = {
     'p7-3': {
         A: '提交订单请求',
         B: '轮询订单状态'
+    },
+    'p7-4': {
+        A: 'Promise.all 并发请求',
+        B: '并发加载的合并渲染与状态'
     }
 };
 

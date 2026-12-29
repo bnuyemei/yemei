@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>拓学素材 · 用 axios 并发请求菜单与桌台信息</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            background: linear-gradient(135deg, #eaf7f2 0%, #edf4fd 100%);
+            padding: 24px 16px 40px;
+            color: #3f4a4a;
+        }
+        .wrap { max-width: 480px; margin: 0 auto; }
+        .page-title { text-align: center; margin-bottom: 16px; }
+        .page-title h1 { font-size: 21px; letter-spacing: 1px; }
+        .page-title p { margin-top: 8px; font-size: 13px; color: #6b807b; line-height: 1.8; }
+        .page-title .warn { display: block; margin-top: 8px; font-size: 12px; color: #c0504a; }
+
+        .board-card {
+            background: #fff; border: 1px solid #dfede8; border-radius: 14px;
+            padding: 14px 16px 16px; box-shadow: 0 6px 20px rgba(63, 120, 110, .10);
+        }
+        .board-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+        .board-title { font-size: 16px; font-weight: 700; color: #2f4a45; }
+        .board-sub { margin-top: 3px; font-size: 11px; color: #93a8a3; font-family: Consolas, "Courier New", monospace; }
+
+        .table-box { margin-bottom: 10px; }
+        .table-info {
+            display: flex; align-items: center; justify-content: space-between; gap: 10px;
+            padding: 10px 12px; border: 1px solid #cfe3dd; border-radius: 10px;
+            background: #f5fbf9;
+        }
+        .table-info .table-main { font-size: 14px; font-weight: 700; color: #2f4a45; }
+        .table-info .table-sub { font-size: 12px; color: #4f9b88; }
+        .table-empty {
+            padding: 10px 12px; border: 1px dashed #cfe3dd; border-radius: 10px;
+            background: #fbfefd; font-size: 12px; color: #93a8a3; line-height: 1.7;
+        }
+
+        .state-line {
+            padding: 22px 10px; text-align: center; font-size: 12.5px; color: #4f9b88;
+            background: #f5fbf9; border: 1px solid #dfede8; border-radius: 10px;
+        }
+        .error-line {
+            padding: 16px 12px; font-size: 12.5px; color: #a9423d; line-height: 1.7;
+            background: #fdf1ef; border: 1px solid #f3cfca; border-radius: 10px;
+        }
+        .dish-list { display: flex; flex-direction: column; gap: 8px; }
+        .dish {
+            display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+            border: 1px solid #dfede8; border-radius: 10px; background: #fbfefd;
+        }
+        .dish .dish-main { flex: 1 1 auto; min-width: 0; }
+        .dish .name { font-size: 13.5px; font-weight: 600; color: #2f4a45; }
+        .dish .meta { margin-top: 2px; font-size: 11.5px; color: #93a8a3; }
+        .dish .price { font-size: 14px; font-weight: 700; color: #3b7ddd; white-space: nowrap; }
+        .empty {
+            margin-top: 8px; padding: 14px 10px; text-align: center; font-size: 12px;
+            color: #93a8a3; border: 1px dashed #cfe3dd; border-radius: 10px; line-height: 1.7;
+        }
+
+        .btn-row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+        .btn {
+            padding: 8px 16px; border: none; border-radius: 9px;
+            background: #3e8f83; color: #fff; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;
+        }
+        .btn:hover { background: #337c71; }
+        .btn.ghost { background: #fff; color: #c0504a; border: 1px solid #f3cfca; }
+        .btn.ghost:hover { background: #fdf1ef; }
+
+        .log-box { margin-top: 12px; background: #f7fcfa; border: 1px solid #dfede8; border-radius: 10px; padding: 10px 12px; }
+        .log-title { font-size: 11.5px; font-weight: 700; color: #3e8f83; margin-bottom: 4px; }
+        .log-item { font-size: 11.5px; color: #5c716c; line-height: 1.85; font-family: Consolas, "Courier New", monospace; }
+
+        .tip { margin-top: 14px; font-size: 12px; color: #93a8a3; line-height: 1.8; }
+        .tip code { background: #eef5f2; border-radius: 4px; padding: 0 4px; color: #4f9b88; }
+    </style>
+</head>
+<body>
+    <div class="wrap" id="app">
+        <div class="page-title">
+            <h1>📚 用 axios 并发请求菜单与桌台信息</h1>
+            <p>智慧食堂点餐准备页：同时请求 <code>GET /api/menu</code> 和 <code>GET /api/table/8</code>，两份数据都回来后一起渲染今日菜单和桌台信息；任一接口失败就统一提示，并且无论成功失败都要关闭 loading。</p>
+            <p class="warn">本文件共 4 处 TODO：Promise.all 并发请求（TODO_A）、读取 menuRes.data.dishes（TODO_B）、读取 tableRes.data（TODO_C）、catch 统一错误提示 + finally 关闭 loading（TODO_D）。补完保存刷新即可看到效果。</p>
+        </div>
+
+        <div class="board-card">
+            <div class="board-head">
+                <div>
+                    <div class="board-title">🍱 点餐准备 · 8 号桌</div>
+                    <div class="board-sub">Promise.all([GET /api/menu, GET /api/table/8])</div>
+                </div>
+            </div>
+
+            <div class="table-box">
+                <div class="table-info" v-if="tableInfo">
+                    <span class="table-main">🪑 {{ tableInfo.tableNo }} 号桌</span>
+                    <span class="table-sub">{{ tableInfo.hall }} · {{ tableInfo.seats }} 人桌</span>
+                </div>
+                <div class="table-empty" v-else>🪑 桌台信息还没加载出来：补完 TODO_A ~ TODO_D 后这里会显示桌号、区域和座位数</div>
+            </div>
+
+            <div class="state-line" v-if="loading">⏳ 菜单与桌台加载中…</div>
+            <div class="error-line" v-else-if="errorMsg">⚠ {{ errorMsg }}</div>
+            <div class="dish-list" v-else>
+                <div class="dish" v-for="dish in dishes" :key="dish.id">
+                    <div class="dish-main">
+                        <div class="name">{{ dish.name }}</div>
+                        <div class="meta">{{ dish.cat }}</div>
+                    </div>
+                    <span class="price">¥{{ dish.price }}</span>
+                </div>
+            </div>
+
+            <div class="empty" v-if="dishes.length === 0 && !errorMsg">菜单与桌台还是空的：补完 TODO_A ~ TODO_D，这里会出现接口返回的 4 道菜</div>
+
+            <div class="btn-row">
+                <button class="btn" id="reloadBtn" type="button" @click="loadAll">🔄 重新加载</button>
+                <button class="btn ghost" id="failBtn" type="button" @click="simulateFail">模拟桌台接口失败</button>
+            </div>
+
+            <div class="log-box">
+                <div class="log-title">并发请求日志</div>
+                <div class="log-item" v-for="(ev, i) in requestEvents" :key="i">GET {{ ev.url }}</div>
+                <div class="log-item" v-if="requestEvents.length === 0">还没有发出请求</div>
+            </div>
+        </div>
+
+        <p class="tip">提示：页面已经用 <code>axios.defaults.adapter</code> 接上「模拟后端」，两个请求会同时发出，日志里能看到 <code>GET /api/menu</code> 与 <code>GET /api/table/8</code> 几乎同时出现。点「模拟桌台接口失败」会用 500 模拟桌台接口异常，用来验证 catch 的统一错误提示和 finally 关闭 loading。</p>
+    </div>
+
+    <script src="./vue.global.js"></script>
+    <script>
+        if (!window.Vue) {
+            document.write('<script src="../vue.global.js"><\/script>');
+        }
+    </script>
+    <script src="./axios.min.js"></script>
+    <script>
+        if (!window.axios && document.readyState === 'loading') {
+            document.write('<script src="../axios.min.js"><\/script>');
+        }
+    </script>
+    <script>
+    (function () {
+        'use strict';
+
+        function start() {
+            const { createApp, ref, onMounted } = Vue;
+
+            /* ---------- 模拟后端接口（离线沙盘，不用联网） ---------- */
+            const menuData = [
+                { id: 1, name: '宫保鸡丁', price: 16, cat: '热菜' },
+                { id: 2, name: '番茄炒蛋', price: 12, cat: '热菜' },
+                { id: 3, name: '清炒时蔬', price: 8, cat: '素菜' },
+                { id: 4, name: '紫菜蛋花汤', price: 5, cat: '汤品' }
+            ];
+            const tableData = { tableNo: 8, hall: '二楼大厅', seats: 4 };
+            const mockState = { failTable: false, onRequest: null };
+
+            function makeResponse(data, config) {
+                return {
+                    data: data,
+                    status: 200, statusText: 'OK',
+                    headers: { 'content-type': 'application/json' },
+                    config: config, request: {}
+                };
+            }
+
+            function makeError(config, status) {
+                const err = new Error('Request failed with status code ' + status);
+                err.isAxiosError = true;
+                err.config = config;
+                err.response = {
+                    data: { code: status, message: '服务器开小差了' },
+                    status: status, statusText: 'Internal Server Error',
+                    headers: {}, config: config
+                };
+                return err;
+            }
+
+            function mockAdapter(config) {
+                return new Promise(function (resolve, reject) {
+                    const method = (config.method || 'get').toLowerCase();
+                    const url = String((config.baseURL || '')).replace(/\/+$/, '') + '/' + String(config.url || '').replace(/^\/+/, '');
+                    if (typeof mockState.onRequest === 'function') {
+                        mockState.onRequest(url, Date.now());
+                    }
+                    setTimeout(function () {
+                        if (method === 'get' && url === '/api/menu') {
+                            resolve(makeResponse({ code: 0, message: 'ok', dishes: menuData }, config));
+                            return;
+                        }
+                        if (method === 'get' && url === '/api/table/8') {
+                            const shouldFail = mockState.failTable;
+                            mockState.failTable = false;   // 只失败一次，方便点「重新加载」恢复
+                            if (shouldFail) {
+                                reject(makeError(config, 500));
+                                return;
+                            }
+                            resolve(makeResponse({
+                                code: 0, message: 'ok',
+                                tableNo: tableData.tableNo,
+                                hall: tableData.hall,
+                                seats: tableData.seats
+                            }, config));
+                            return;
+                        }
+                        reject(makeError(config, 404));
+                    }, 120);
+                });
+            }
+            /* 沙盘把模拟后端挂到 axios 默认 adapter 上，学生写的 axios.get(...) 依然走真实 axios API */
+            axios.defaults.adapter = mockAdapter;
+
+            const app = createApp({
+                setup() {
+                    const dishes = ref([]);
+                    const tableInfo = ref(null);
+                    const loading = ref(false);
+                    const errorMsg = ref('');
+                    const requestEvents = ref([]);
+
+                    mockState.onRequest = function (url, at) {
+                        requestEvents.value.push({ url: url, at: at });
+                    };
+
+                    function loadAll() {
+                        loading.value = true;
+                        errorMsg.value = '';
+                        // TODO_A：用 Promise.all([axios.get('/api/menu'), axios.get('/api/table/8')]) 同时发出两个请求
+                        // TODO_B：在 then 里把 menuRes.data.dishes 赋给 dishes.value
+                        // TODO_C：在 then 里把 tableRes.data 赋给 tableInfo.value
+                        // TODO_D：在 catch 里把 errorMsg.value 设成「桌台信息加载失败，请稍后重试」，并在 finally 里把 loading.value 置回 false
+                    }
+
+                    function simulateFail() {
+                        mockState.failTable = true;
+                        loadAll();
+                    }
+
+                    onMounted(function () {
+                        loadAll();
+                    });
+
+                    return { dishes, tableInfo, loading, errorMsg, requestEvents, loadAll, simulateFail };
+                }
+            });
+            app.mount('#app');
+        }
+
+        /* 兜底：srcdoc 整页直跑时外链脚本可能在离线页面加载失败，Vue 就绪后按顺序动态补加载 axios */
+        function ensureAxios() {
+            if (!window.Vue) { return; }
+            if (window.axios) { start(); return; }
+            var list = ['./axios.min.js', '../axios.min.js', '/axios.min.js'];
+            var tried = 0;
+            (function next() {
+                if (window.axios) { start(); return; }
+                if (tried >= list.length) { return; }
+                var s = document.createElement('script');
+                s.src = list[tried++];
+                s.onload = function () { if (window.axios) start(); else next(); };
+                s.onerror = function () { next(); };
+                document.head.appendChild(s);
+            })();
+        }
+
+        ensureAxios();
+    })();
+    </script>
+</body>
+</html>

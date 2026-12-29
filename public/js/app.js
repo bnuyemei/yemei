@@ -58,6 +58,11 @@
             propLabel: '本关要写的请求代码', propTip: '（axios.post / 轮询 / 清理定时器）', todoLabel: '订单代码',
             component: true, forceChallenge: true, forceChallengeNote: '必须使用闯关模式：先会提交订单，再实现轮询与清理。'
         },
+        'p7-4': {
+            name: 'axios 并发请求', biz: '智慧食堂 · 并发拉取菜单与桌台信息',
+            propLabel: '本关要写的请求代码', propTip: '（Promise.all / 合并数据 / try-catch-finally）', todoLabel: '并发请求代码',
+            component: true, forceChallenge: true, forceChallengeNote: '必须使用闯关模式：先会并发发起请求，再统一 loading 与错误处理。'
+        },
         'p1-1': {
             name: '插值表达式',
             biz: '首页在售看板',

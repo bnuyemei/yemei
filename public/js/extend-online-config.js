@@ -2928,5 +2928,166 @@ window.EXTEND_ONLINE_CONFIG = {
 
             return { checks: checks };
         }
+    },
+
+    /* ============ p7-4:1 axios 并发请求菜单与桌台信息 ============ */
+    'p7-4:1': {
+        material: '/materials/extend-p7-4-concurrent.html',
+        behaviorCheck: async function (win, doc, tick) {
+            var checks = [];
+            function txt(el) {
+                return el ? String(el.textContent || '').replace(/\s+/g, ' ').trim() : '';
+            }
+            async function waitFor(cond, ms) {
+                var steps = Math.max(1, Math.ceil((ms || 700) / 40));
+                for (var i = 0; i < steps; i++) {
+                    if (cond()) return true;
+                    await tick();
+                }
+                return !!cond();
+            }
+            function dishEls() { return doc.querySelectorAll('.dish'); }
+            function dishNames() {
+                return Array.prototype.map.call(dishEls(), function (el) { return txt(el.querySelector('.name')); });
+            }
+            function loadingEl() { return doc.querySelector('.state-line'); }
+            function errorEl() { return doc.querySelector('.error-line'); }
+            function errorText() { return txt(errorEl()); }
+            function tableEl() { return doc.querySelector('.table-info'); }
+            function tableText() { return txt(tableEl()); }
+            function tableOk() {
+                var s = tableText();
+                return s.indexOf('8 号桌') >= 0 && s.indexOf('二楼大厅') >= 0 && s.indexOf('4 人桌') >= 0;
+            }
+            function hasAllDishes(names) {
+                return names.indexOf('宫保鸡丁') >= 0 && names.indexOf('番茄炒蛋') >= 0 &&
+                    names.indexOf('清炒时蔬') >= 0 && names.indexOf('紫菜蛋花汤') >= 0;
+            }
+            function findButton(label) {
+                var btns = doc.querySelectorAll('button');
+                for (var i = 0; i < btns.length; i++) {
+                    if (txt(btns[i]).indexOf(label) >= 0) return btns[i];
+                }
+                return null;
+            }
+            function logText() {
+                return Array.prototype.map.call(doc.querySelectorAll('.log-item'), function (el) { return txt(el); }).join(' | ');
+            }
+            function events() {
+                var t = (win && win.__test__) || {};
+                var ev = t.requestEvents;
+                return (ev && Array.isArray(ev.value)) ? ev.value : [];
+            }
+
+            await waitFor(function () {
+                return (dishEls().length === 4 && !loadingEl() && !!tableEl()) || !!errorEl();
+            }, 800);
+            await tick();
+
+            var names0 = dishNames();
+            var okInit = dishEls().length === 4 && hasAllDishes(names0) && tableOk() && !loadingEl() && errorText() === '';
+            checks.push({
+                name: '页面一打开就同时加载出 4 道菜（含宫保鸡丁）和桌台信息「8 号桌 · 二楼大厅 · 4 人桌」，loading 关闭',
+                ok: okInit,
+                detail: okInit
+                    ? '首次加载成功：4 道菜与桌台信息一起渲染，加载状态已结束'
+                    : '首次加载后：菜品 ' + dishEls().length + ' 道（' + (names0.join('、') || '空') + '）、桌台信息「' + (tableText() || '空') + '」' +
+                        (loadingEl() ? '、还停在「' + txt(loadingEl()) + '」' : '') +
+                        (errorText() ? '、错误提示「' + errorText() + '」' : '') +
+                        '；检查 TODO_A 是否用 Promise.all 同时发 axios.get("/api/menu") 和 axios.get("/api/table/8")、TODO_B 是否 dishes.value = menuRes.data.dishes、TODO_C 是否 tableInfo.value = tableRes.data、TODO_D 是否在 finally 里 loading.value = false'
+            });
+
+            var reloadBtn = findButton('重新加载');
+            if (reloadBtn) reloadBtn.click();
+            await tick();
+            var loadingShown = !!loadingEl() && txt(loadingEl()).indexOf('加载中') >= 0;
+            await waitFor(function () {
+                return (dishEls().length === 4 && tableOk() && !loadingEl() && !errorEl()) || !!errorEl();
+            }, 800);
+            await tick();
+            var names1 = dishNames();
+            var okReload = !!reloadBtn && loadingShown && dishEls().length === 4 && hasAllDishes(names1) &&
+                tableOk() && !loadingEl() && errorText() === '';
+            checks.push({
+                name: '点「🔄 重新加载」先出现「菜单与桌台加载中…」，请求结束后重新显示 4 道菜和桌台信息',
+                ok: okReload,
+                detail: okReload
+                    ? '重新加载时 loading 出现→消失，4 道菜和桌台信息再次渲染'
+                    : (reloadBtn ? '' : '页面里没找到「重新加载」按钮；') +
+                        '点按钮后 ' + (loadingShown ? '能看到加载中状态' : '没有出现「菜单与桌台加载中…」加载态') +
+                        '，最终显示 ' + dishEls().length + ' 道菜、桌台信息「' + (tableText() || '空') + '」' +
+                        (loadingEl() ? '（还卡在加载中）' : '') +
+                        '；检查 TODO_A 的 Promise.all 是否真的发出两个请求、TODO_B / TODO_C 是否在 then 里赋值、TODO_D 的 finally 是否把 loading.value 置回 false'
+            });
+
+            var evs = events();
+            var lastTwo = evs.slice(-2);
+            var hasMenuEv = false;
+            var hasTableEv = false;
+            for (var i = 0; i < lastTwo.length; i++) {
+                var u = String((lastTwo[i] && lastTwo[i].url) || '');
+                if (u.indexOf('/api/menu') >= 0) hasMenuEv = true;
+                if (u.indexOf('/api/table/8') >= 0) hasTableEv = true;
+            }
+            var bothLogged = hasMenuEv && hasTableEv;
+            var gap = 99999;
+            if (lastTwo.length === 2 && bothLogged) {
+                gap = Math.abs((Number(lastTwo[0].at) || 0) - (Number(lastTwo[1].at) || 0));
+            }
+            var concurrent = bothLogged && gap <= 80;
+            var logs = logText();
+            var logDomOk = logs.indexOf('/api/menu') >= 0 && logs.indexOf('/api/table/8') >= 0;
+            var okConcurrent = concurrent && logDomOk;
+            checks.push({
+                name: '两个请求都被发出且并发执行：/api/menu 与 /api/table/8 几乎同时发出（请求日志里两条都在）',
+                ok: okConcurrent,
+                detail: okConcurrent
+                    ? '已发出 GET /api/menu 与 GET /api/table/8，两次请求发起间隔约 ' + gap + 'ms，属于并发请求'
+                    : '最近一次加载只记录到 ' + lastTwo.length + ' 条请求记录（' +
+                        lastTwo.map(function (e) { return String((e && e.url) || ''); }).join('、') + '），请求日志「' + (logs || '空') + '」' +
+                        (bothLogged ? '，但两次发起的间隔约 ' + gap + 'ms，像是先后等待而不是同时发出' : '') +
+                        '；检查 TODO_A 是否用 Promise.all([axios.get("/api/menu"), axios.get("/api/table/8")]) 一次性发出两个请求'
+            });
+
+            var failBtn = findButton('模拟桌台接口失败');
+            if (failBtn) failBtn.click();
+            await tick();
+            await waitFor(function () { return !!errorEl() && !loadingEl(); }, 800);
+            await tick();
+            var err2 = errorText();
+            var okFail = !!failBtn && err2.indexOf('桌台信息加载失败，请稍后重试') >= 0 && !loadingEl();
+            checks.push({
+                name: '点「模拟桌台接口失败」后：显示统一错误提示「桌台信息加载失败，请稍后重试」，loading 关闭',
+                ok: okFail,
+                detail: okFail
+                    ? '桌台接口 500 时 catch 给出统一提示，finally 结束了加载'
+                    : (failBtn ? '' : '页面里没找到「模拟桌台接口失败」按钮；') +
+                        '点击后错误提示「' + (err2 || '空') + '」，加载状态' +
+                        (loadingEl() ? '还没结束（仍显示「' + txt(loadingEl()) + '」）' : '已结束') +
+                        '；检查 TODO_D 是否在 catch 里写 errorMsg.value = "桌台信息加载失败，请稍后重试"，并在 finally 里写 loading.value = false'
+            });
+
+            var reloadBtn2 = findButton('重新加载');
+            if (reloadBtn2) reloadBtn2.click();
+            await tick();
+            await waitFor(function () {
+                return dishEls().length === 4 && tableOk() && !loadingEl() && !errorEl();
+            }, 800);
+            await tick();
+            var names3 = dishNames();
+            var okRecover = !!reloadBtn2 && dishEls().length === 4 && hasAllDishes(names3) && tableOk() &&
+                !loadingEl() && errorText() === '';
+            checks.push({
+                name: '点「🔄 重新加载」恢复成功：错误提示消失，重新显示 4 道菜和桌台信息',
+                ok: okRecover,
+                detail: okRecover
+                    ? '从失败状态恢复后重新拉到 4 道菜和桌台信息，错误提示已清空'
+                    : '重新加载后：菜品 ' + dishEls().length + ' 道（' + (names3.join('、') || '空') + '）、桌台信息「' + (tableText() || '空') + '」、错误提示「' + (errorText() || '空') + '」、加载状态' +
+                        (loadingEl() ? '还没结束' : '已结束') +
+                        '；检查 TODO_B / TODO_C 成功回调是否重新赋值、finally 是否关闭 loading，以及 loadAll 开头 errorMsg.value = "" 是否被执行（素材已写）'
+            });
+
+            return { checks: checks };
+        }
     }
 };

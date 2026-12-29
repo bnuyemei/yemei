@@ -3538,3 +3538,401 @@ window.GUIDE_BASIC['p7-3'] = {
         }
     ]
 };
+
+/* ==================== p7-4 axios 并发请求 · 菜单与桌台一起加载 ==================== */
+window.GUIDE_BASIC['p7-4'] = {
+    title: 'axios 并发请求 · 菜单与桌台信息',
+    subtitle: '先体会：菜单加载完再等桌台，两个接口串行等太久',
+    codeTitle: 'src/views/Order.vue · 并发请求菜单与桌台',
+    chatPlaceholder: '有疑问随时问，例如：为什么用 Promise.all 而不是两个 await？',
+    coachHint: '这一页用智慧食堂点餐页认识 axios 并发请求：用 Promise.all 同时发 /api/menu 与 /api/table/8，按顺序拿到两个响应再合并渲染，并用一套 try/catch/finally 统一 loading 与错误提示。',
+    coachGreeting: '我是小智老师。这一页点餐页要同时拿菜单和桌台信息：两个接口串行等太慢，我们让它们并发跑起来，再统一处理加载中和出错。先看效果图，再填四个空，运行预览看加载、失败和恢复。',
+    chips: [
+        { q: '为什么用 Promise.all 而不是两个 await？', a: '两个 await 写在同一个函数里是串行：第一个请求回来后才发起第二个，总耗时是两者相加。Promise.all([...]) 会同时发起数组里所有请求，全部完成后一起返回结果数组，总耗时取最慢的那个。' },
+        { q: 'Promise.all 的结果怎么取？', a: '它返回一个数组，顺序和传入的 Promise 顺序一致。const [menuRes, tableRes] = await Promise.all([...]) 按顺序解构出两个响应对象，每个都还是 axios 的响应，数据在各自的 .data 里。' },
+        { q: '其中一个接口失败了会怎样？', a: 'Promise.all 是「一损俱损」：只要有一个请求 reject，整体立刻 reject 进 catch。所以两个接口可以共用一套 try/catch，错误提示写「桌台信息加载失败，请稍后重试」，loading 在 finally 里统一关闭。' },
+        { q: '四个空分别怎么填？', a: "空① Promise.all；空② axios.get('/api/table/8')；空③ menuRes.data.dishes；空④ tableRes.data.tableNo。" }
+    ],
+    codeLines: [
+        '// src/views/Order.vue · 点餐页并发加载菜单与桌台',
+        "import { ref, onMounted } from 'vue'",
+        "import axios from 'axios'",
+        '',
+        'const dishes = ref([])',
+        "const tableInfo = ref({ tableNo: '', hall: '' })",
+        'const loading = ref(false)',
+        "const error = ref('')",
+        '',
+        'async function loadPage() {',
+        '  loading.value = true',
+        "  error.value = ''",
+        '  try {',
+        '    const [menuRes, tableRes] = await [[0]]([      // 空① 并发等待两个请求',
+        "      axios.get('/api/menu'),",
+        '      [[1]]                                         // 空② 同时请求 8 号桌信息',
+        '    ])',
+        '    dishes.value = [[2]]                            // 空③ 菜单数组在哪个字段？',
+        '    tableInfo.value = {',
+        '      tableNo: [[3]],                               // 空④ 桌号从 tableRes 里取',
+        '      hall: tableRes.data.hall',
+        '    }',
+        '  } catch (e) {',
+        "    error.value = '桌台信息加载失败，请稍后重试'",
+        '  } finally {',
+        '    loading.value = false',
+        '  }',
+        '}',
+        '',
+        'onMounted(loadPage)',
+        '',
+        '<!-- 模板：同一套 loading / error，成功后一起渲染 -->',
+        '<div v-if="loading" class="tip loading">页面加载中…</div>',
+        '<div v-else-if="error" class="empty">{{ error }}</div>',
+        '<template v-else>',
+        '  <p class="table-text">{{ tableInfo.tableNo }} 号桌 · {{ tableInfo.hall }}</p>',
+        '  <ul class="dishes">',
+        '    <li v-for="d in dishes" :key="d.id" class="dish">{{ d.name }} ¥{{ d.price }}</li>',
+        '  </ul>',
+        '</template>'
+    ],
+    holes: [
+        { def: 'Promise.all', placeholder: '并发等待两个请求', width: '150px', tip: '空①样板：Promise.all，传入多个请求 Promise 组成的数组，全部完成后按顺序返回结果。' },
+        { placeholder: '第二个请求：请求 8 号桌信息', width: '270px', tip: "空②：axios.get('/api/table/8')，桌台接口地址是 /api/table/8，桌号写在路径里。" },
+        { placeholder: '取菜单数组', width: '200px', tip: '空③：menuRes.data.dishes，axios 把数据放在 res.data 里，菜单数组在 dishes 字段。' },
+        { placeholder: '取桌号', width: '200px', tip: '空④：tableRes.data.tableNo，桌号在桌台响应的 tableNo 字段里。' }
+    ],
+    buildPreview: function (holes) {
+        const h = (holes || []).map(function (x) { return gbTrim(x); });
+        const body = '<div class="mock">' +
+            '<div class="mock-head"><span>智慧食堂 · 点餐页</span><span class="tag">并发请求</span></div>' +
+            '<div class="mock-err" v-if="errTip">{{ errTip }}</div>' +
+            '<div class="tip loading" v-if="loading">页面加载中…（菜单与桌台同时请求）</div>' +
+            '<div class="empty" v-else-if="error">{{ error }}</div>' +
+            '<div v-else class="loaded">' +
+            '<div class="status-line">当前桌台：<b class="table-text">{{ tableText }}</b></div>' +
+            '<ul class="dishes">' +
+            '<li class="dish" v-for="d in dishes" :key="d.id"><span>{{ d.name }}</span><span class="price">¥{{ d.price }}</span></li>' +
+            '</ul>' +
+            '</div>' +
+            '<div class="url-bar">请求日志：<span class="req-log">{{ reqLog }}</span></div>' +
+            '<div class="bar">' +
+            '<button class="btn btn-reload" @click="reload">重新加载</button>' +
+            '<button class="btn ghost-btn btn-fail" @click="simulateFail">模拟失败</button>' +
+            '</div>' +
+            '</div>';
+        const js = [
+            '(function () {',
+            '  var H = [' + gbJsLit(h[0]) + ', ' + gbJsLit(h[1]) + ', ' + gbJsLit(h[2]) + ', ' + gbJsLit(h[3]) + '];',
+            '  var Vue3 = Vue;',
+            '  var errMsg = "";',
+            '  var setErr = null;',
+            '  function mark(t) { if (!t) return; if (!errMsg) errMsg = t; if (setErr) setErr(errMsg); }',
+            '  var mock = { failTable: false, log: [] };',
+            '  window.__gbReqs = mock.log;',
+            '  function adapter(config) {',
+            '    var full = config.baseURL ? String(config.baseURL).replace(/\\/+$/, "") + "/" + String(config.url || "").replace(/^\\/+/, "") : String(config.url || "");',
+            '    var entry = { url: full, start: Date.now(), end: 0 };',
+            '    mock.log.push(entry);',
+            '    return new Promise(function (resolve, reject) {',
+            '      setTimeout(function () {',
+            '        entry.end = Date.now();',
+            '        if (full === "/api/menu") {',
+            '          resolve({ data: { dishes: [',
+            "            { id: 1, name: '宫保鸡丁', price: 22 },",
+            "            { id: 2, name: '番茄炒蛋', price: 16 },",
+            "            { id: 3, name: '扬州炒饭', price: 14 },",
+            "            { id: 4, name: '柠檬茶', price: 6 }",
+            '          ] }, status: 200, statusText: "OK", headers: {}, config: config, request: {} });',
+            '          return;',
+            '        }',
+            '        if (full === "/api/table/8" && !mock.failTable) {',
+            "          resolve({ data: { tableNo: 8, hall: '二楼大厅', seats: 4 }, status: 200, statusText: \"OK\", headers: {}, config: config, request: {} });",
+            '          return;',
+            '        }',
+            '        var e = new Error("Request failed with status code 500");',
+            '        e.config = config;',
+            '        e.response = { status: 500, statusText: "Server Error", data: { message: "桌台接口开小差了" }, headers: {}, config: config };',
+            '        reject(e);',
+            '      }, 500);',
+            '    });',
+            '  }',
+            '  var plain = axios.create({ adapter: adapter, timeout: 5000 });',
+            '  var app = Vue3.createApp({',
+            '    setup: function () {',
+            '      var dishes = Vue3.ref([]);',
+            '      var tableText = Vue3.ref("");',
+            '      var loading = Vue3.ref(false);',
+            '      var error = Vue3.ref("");',
+            "      var errTipValue = Vue3.ref('');",
+            '      var reqLog = Vue3.ref("暂无请求");',
+            '      setErr = function (t) { if (!errTipValue.value) errTipValue.value = t; };',
+            '      function updateLog() {',
+            '        var arr = mock.log || [];',
+            '        if (!arr.length) { reqLog.value = "暂无请求"; return; }',
+            '        var parts = [];',
+            '        for (var i = 0; i < arr.length; i++) parts.push(String(arr[i].url) + (arr[i].end ? " ✓" : " …"));',
+            '        reqLog.value = parts.join(" | ");',
+            '      }',
+            '      function evalHole(src, names, args) {',
+            '        var body = "return (" + String(src == null ? "" : src).replace(/;\\s*$/, "") + ");";',
+            '        var fn = Function.apply(null, (names || []).concat([body]));',
+            '        return fn.apply(null, args || []);',
+            '      }',
+            '      async function loadPage() {',
+            '        loading.value = true;',
+            '        error.value = "";',
+            '        try {',
+            '          var allFn;',
+            '          try {',
+            '            allFn = evalHole(H[0], [], []);',
+            '          } catch (e0) {',
+            '            mark("空①写法有误：" + (e0 && e0.message ? e0.message : e0));',
+            '            throw e0;',
+            '          }',
+            '          if (typeof allFn !== "function") {',
+            '            mark("空①要写成一个能调用的方法：Promise.all");',
+            '            throw new Error("空①不是函数");',
+            '          }',
+            '          var second;',
+            '          try {',
+            '            second = evalHole(H[1], ["axios"], [plain]);',
+            '          } catch (e1) {',
+            '            mark("空②写法有误：" + (e1 && e1.message ? e1.message : e1));',
+            '            throw e1;',
+            '          }',
+            '          if (!second || typeof second.then !== "function") {',
+            "            mark(\"空②要写 axios.get('/api/table/8')，它返回 Promise 请求\");",
+            '            throw new Error("空②不是请求");',
+            '          }',
+            '          var pair = await allFn.call(Promise, [plain.get("/api/menu"), second]);',
+            '          var menuRes = pair && pair[0];',
+            '          var tableRes = pair && pair[1];',
+            '          var list;',
+            '          try {',
+            '            list = evalHole(H[2], ["menuRes"], [menuRes]);',
+            '          } catch (e2) {',
+            '            mark("空③写法有误：" + (e2 && e2.message ? e2.message : e2));',
+            '            throw e2;',
+            '          }',
+            '          if (!Array.isArray(list)) {',
+            '            mark("空③取到的不是菜单数组：菜单在 menuRes.data.dishes 里");',
+            '            throw new Error("菜单数组没取到");',
+            '          }',
+            '          var tableNo;',
+            '          try {',
+            '            tableNo = evalHole(H[3], ["tableRes"], [tableRes]);',
+            '          } catch (e3) {',
+            '            mark("空④写法有误：" + (e3 && e3.message ? e3.message : e3));',
+            '            throw e3;',
+            '          }',
+            '          dishes.value = list;',
+            '          var hall = tableRes && tableRes.data && tableRes.data.hall ? tableRes.data.hall : "";',
+            '          tableText.value = (tableNo === undefined || tableNo === null || tableNo === "") ? "桌台信息缺失" : (String(tableNo) + " 号桌 · " + hall);',
+            '        } catch (e) {',
+            '          error.value = "桌台信息加载失败，请稍后重试";',
+            '          dishes.value = [];',
+            '          tableText.value = "";',
+            '        } finally {',
+            '          loading.value = false;',
+            '          updateLog();',
+            '        }',
+            '      }',
+            '      function reload() { mock.failTable = false; loadPage(); }',
+            '      function simulateFail() { mock.failTable = true; loadPage(); }',
+            '      Vue3.onMounted(function () { loadPage(); });',
+            '      return { dishes: dishes, tableText: tableText, loading: loading, error: error, errTip: errTipValue, reqLog: reqLog, reload: reload, simulateFail: simulateFail };',
+            '    }',
+            '  });',
+            '  app.mount("#app");',
+            '})();'
+        ].join('\n');
+        const probe = [
+            '(function () {',
+            '  function txt(s) { var e = document.querySelector(s); return e ? e.textContent.trim() : ""; }',
+            '  function has(s) { return !!document.querySelector(s); }',
+            '  function list() { var ns = document.querySelectorAll(".dishes .dish"); var a = []; for (var i = 0; i < ns.length; i++) { a.push(ns[i].textContent.replace(/\\s+/g, " ").trim()); } return a; }',
+            '  function waitUntil(fn, cb) {',
+            '    var t0 = Date.now();',
+            '    (function loop() {',
+            '      if (fn()) { cb(); return; }',
+            '      if (Date.now() - t0 > 2000) { cb(); return; }',
+            '      setTimeout(loop, 20);',
+            '    })();',
+            '  }',
+            '  function clickAndWait(btn, cb) {',
+            '    if (!btn) { cb(); return; }',
+            '    btn.click();',
+            '    waitUntil(function () { return has(".tip.loading"); }, function () {',
+            '      waitUntil(function () { return !has(".tip.loading"); }, cb);',
+            '    });',
+            '  }',
+            '  var startLoading = has(".tip.loading");',
+            '  var failBtn = document.querySelector(".btn-fail");',
+            '  var reloadBtn = document.querySelector(".btn-reload");',
+            '  waitUntil(function () { return !has(".tip.loading") && (has(".table-text") || has(".empty")); }, function () {',
+            '    var firstDishes = list();',
+            '    var firstTable = txt(".table-text");',
+            '    var firstError = txt(".empty");',
+            '    clickAndWait(failBtn, function () {',
+            '      var errorAfterFail = txt(".empty");',
+            '      var loadingAfterFail = has(".tip.loading");',
+            '      clickAndWait(reloadBtn, function () {',
+            '        var reqLog = [];',
+            '        var raw = window.__gbReqs || [];',
+            '        for (var i = 0; i < raw.length; i++) reqLog.push({ url: String(raw[i].url || ""), start: Number(raw[i].start || 0), end: Number(raw[i].end || 0) });',
+            '        send({ startLoading: startLoading, firstDishes: firstDishes, firstTable: firstTable, firstError: firstError, errorAfterFail: errorAfterFail, loadingAfterFail: loadingAfterFail, recoveredDishes: list(), recoveredTable: txt(".table-text"), recoveredError: txt(".empty"), err: txt(".mock-err"), reqLog: reqLog, hasFailBtn: !!failBtn, hasReloadBtn: !!reloadBtn });',
+            '      });',
+            '    });',
+            '  });',
+            '})();'
+        ].join('\n');
+        return gbPage(body, js, probe, ['axios']);
+    },
+    judge: function (data, holes) {
+        const d = data || {};
+        const h = (holes || []).map(function (x) { return gbTrim(x); });
+        const lines = [];
+        let ok = true;
+
+        const t0 = gbTight(h[0]);
+        if (t0 !== 'Promise.all') {
+            ok = false;
+            if (t0 === '') lines.push('空①还没填：两个请求要并发等待，用 Promise.all 把请求放进一个数组里。');
+            else if (/promise\.allsettled/i.test(t0)) lines.push('空①写成了 Promise.allSettled：它不会因为一个请求失败就进 catch，这里要写 Promise.all，任一请求失败整体进 catch 统一提示。');
+            else if (/promise\.race/i.test(t0)) lines.push('空①写成了 Promise.race：race 只返回最快的那一个，拿不到两个响应，要写 Promise.all。');
+            else if (/axios\.get/.test(t0)) lines.push('空①把请求写进来了：这里只填并发方法 Promise.all，两个 axios.get 在后面的数组里已经写好了。');
+            else if (/^promise\.all\(/i.test(t0)) lines.push('空①多写了括号和数组：后面已经写好了 ([...])，空里只填 Promise.all。');
+            else if (/await/.test(t0)) lines.push('空①不用写 await：前面的 await 已经写好了，空里只填 Promise.all。');
+            else if (/promise/i.test(t0)) lines.push('空①写法不太对：两个请求并发等待要用 Promise.all。');
+            else lines.push('空①还没有用 Promise.all：两个请求并发等待要写 Promise.all。');
+        }
+
+        const t1 = gbTight(h[1]);
+        const t1q = t1.replace(/"/g, "'");
+        if (t1q !== "axios.get('/api/table/8')") {
+            ok = false;
+            const urlMatch = /axios\.get\(['"]([^'"]*)['"]\)/.exec(t1);
+            if (/fetch/.test(t1)) lines.push('空②用的是 fetch：这一页统一用 axios 发请求，写 axios.get(\'/api/table/8\')。');
+            else if (/axios\.post/.test(t1)) lines.push('空②用了 axios.post：查询桌台信息是 GET 请求，写 axios.get(\'/api/table/8\')。');
+            else if (!/axios\.get/.test(t1)) lines.push('空②没有用 axios.get 发请求：写 axios.get(\'/api/table/8\')。');
+            else if (urlMatch) {
+                const u = urlMatch[1];
+                if (u === '/api/menu') lines.push('空②又请求了一次菜单接口 /api/menu：菜单请求已经写在数组第一行了，空②要请求桌台 axios.get(\'/api/table/8\')。');
+                else if (u === '/api/table') lines.push('空②桌台接口少了桌号：桌台接口是 /api/table/8，桌号要写在路径里。');
+                else if (u === '/api/tables/8') lines.push('空②接口路径写错了：是 /api/table/8（table 不加 s）。');
+                else lines.push('空②接口地址不对：现在写的是 ' + u + '，桌台接口地址是 /api/table/8（桌号写在路径里）。');
+            } else lines.push('空②写法不太对：应该是 axios.get(\'/api/table/8\')，地址要加引号作为参数传给 axios.get。');
+        }
+
+        const t2 = gbTight(h[2]);
+        if (t2 !== 'menuRes.data.dishes') {
+            ok = false;
+            if (t2 === '') lines.push('空③还没填：菜单数组要从第一个响应 menuRes 里取。');
+            else if (/^tableRes/i.test(t2)) lines.push('空③取错了响应：菜单是第一个请求的返回，变量名是 menuRes，应该写 menuRes.data.dishes。');
+            else if (/^res\./.test(t2)) lines.push('空③响应变量名写成了 res：解构出来的名字是 menuRes，要写 menuRes.data.dishes。');
+            else if (t2 === 'menuRes') lines.push('空③只写了 menuRes：它是 axios 的响应对象，菜单在 menuRes.data.dishes 里。');
+            else if (t2 === 'menuRes.data') lines.push('空③只取到 menuRes.data：菜单接口返回的是 { dishes: [...] }，还要再取 .dishes。');
+            else if (/menuRes\.dishes/i.test(t2)) lines.push('空③漏了 .data：axios 把接口数据放在 res.data 里，菜单数组是 menuRes.data.dishes。');
+            else if (/dishes/.test(t2) && !/menuRes/.test(t2)) lines.push('空③响应变量不对：菜单来自第一个请求 menuRes，写 menuRes.data.dishes。');
+            else lines.push('空③取菜单的路径不对：写 menuRes.data.dishes。');
+        }
+
+        const t3 = gbTight(h[3]);
+        if (t3 !== 'tableRes.data.tableNo') {
+            ok = false;
+            if (t3 === '') lines.push('空④还没填：桌号要从第二个响应 tableRes 里取。');
+            else if (/^menuRes/.test(t3)) lines.push('空④取错了响应：桌台信息是第二个请求的返回，变量名是 tableRes，写 tableRes.data.tableNo。');
+            else if (/^res\./.test(t3)) lines.push('空④响应变量名写成了 res：解构出来的名字是 tableRes，要写 tableRes.data.tableNo。');
+            else if (t3 === 'tableRes' || t3 === 'tableRes.data') lines.push('空④只取到 ' + t3 + '：桌号还要再往下取 .tableNo，写 tableRes.data.tableNo。');
+            else if (/tableRes\.tableNo/.test(t3)) lines.push('空④漏了 .data：接口数据都在 res.data 里，桌号是 tableRes.data.tableNo。');
+            else if (/tableRes\.data\.(table_no|table_number|no)/i.test(t3)) lines.push('空④字段名不对：桌台接口返回的是 tableNo（驼峰命名），写 tableRes.data.tableNo。');
+            else if (/hall/.test(t3)) lines.push('空④要取的是桌号 tableNo（不是 hall 大厅），写 tableRes.data.tableNo。');
+            else lines.push('空④取桌号的路径不对：写 tableRes.data.tableNo。');
+        }
+
+        if (ok) {
+            const first = d.firstDishes || [];
+            const table = String(d.firstTable || '');
+            const reqs = d.reqLog || [];
+            const menuReq = reqs.filter(function (x) { return String(x.url || '').indexOf('/api/menu') !== -1; })[0];
+            const tableReq = reqs.filter(function (x) { return String(x.url || '').indexOf('/api/table/8') !== -1; })[0];
+            const overlap = !!(menuReq && tableReq && Number(menuReq.start) < Number(tableReq.end) && Number(tableReq.start) < Number(menuReq.end));
+            if (!d.startLoading) {
+                ok = false;
+                lines.push('预览一开始没有出现「页面加载中…」：检查空①是否用了 Promise.all 并发等待两个请求（写法不对会提前进入错误分支）。');
+            } else if (!menuReq) {
+                ok = false;
+                lines.push('请求日志里没有 /api/menu：菜单请求没有真正发出去，检查数组第一行的 axios.get(\'/api/menu\') 与空①的 Promise.all。');
+            } else if (!tableReq) {
+                ok = false;
+                lines.push('请求日志里没有 /api/table/8：桌台请求没有真正发出去，检查空②是否写 axios.get(\'/api/table/8\')。');
+            } else if (!overlap) {
+                ok = false;
+                lines.push('两个请求没有并发：桌台请求在菜单请求结束后才开始。空①要用 Promise.all 把两个请求同时发出去，而不是一个 await 完再发下一个。');
+            } else if (first.length !== 4) {
+                ok = false;
+                const er = String(d.err || '');
+                const fe = String(d.firstError || '');
+                if (er.indexOf('空③') !== -1) lines.push('菜单没有渲染出来（' + er + '）：空③要写 menuRes.data.dishes。');
+                else if (er) lines.push('菜单没有渲染出来（' + er + '）：检查空①空②的请求写法。');
+                else if (fe) lines.push('初始加载直接显示了错误提示「' + fe + '」：说明请求链里有一步失败，检查空①空②的写法。');
+                else lines.push('页面只渲染出 ' + first.length + ' 道菜（应该是 4 道）：检查空③是否写 menuRes.data.dishes。');
+            } else if (table.indexOf('8 号桌') === -1 || table.indexOf('二楼大厅') === -1) {
+                ok = false;
+                lines.push('桌台信息没有渲染成「8 号桌 · 二楼大厅」（预览显示：' + (table || '空') + '）：检查空④是否写 tableRes.data.tableNo，空②是否请求了 /api/table/8。');
+            } else if (String(d.errorAfterFail || '').indexOf('桌台信息加载失败，请稍后重试') === -1) {
+                ok = false;
+                lines.push('点「模拟失败」后没有显示「桌台信息加载失败，请稍后重试」（预览提示：' + (d.errorAfterFail || '空') + '）：Promise.all 只要一个请求失败就整体进 catch，catch 里的错误提示要保留。');
+            } else if (d.loadingAfterFail === true) {
+                ok = false;
+                lines.push('桌台接口失败后「页面加载中…」还没有消失：关闭 loading 要写在 finally 里，成功失败都会执行。');
+            } else if ((d.recoveredDishes || []).length !== 4) {
+                ok = false;
+                lines.push('点「重新加载」后没有恢复出 4 道菜：重新加载时要重新走一遍 Promise.all 并发请求与渲染。');
+            } else if (String(d.recoveredTable || '').indexOf('8 号桌') === -1) {
+                ok = false;
+                lines.push('点「重新加载」后桌台信息没有恢复：检查空④ tableRes.data.tableNo 与重新加载逻辑。');
+            } else if (String(d.recoveredError || '') !== '') {
+                ok = false;
+                lines.push('点「重新加载」成功后错误提示没有清空：每次发请求前要先 error.value = \'\'。');
+            }
+        }
+        if (ok) lines.push('✓ 通过：Promise.all 同时请求 /api/menu 与 /api/table/8，两个请求并发执行；菜单 4 道菜与「8 号桌 · 二楼大厅」一起渲染；桌台接口失败时统一提示「桌台信息加载失败，请稍后重试」并在 finally 关闭 loading，重新加载后恢复。');
+        return { pass: ok, lines: lines };
+    },
+    passLines: [
+        '导学完成！两个互不依赖的接口用 **`Promise.all([请求1, 请求2])`** 同时发出去，`const [menuRes, tableRes] = await Promise.all([...])` 按顺序拿到两个响应，总耗时取最慢的那个。',
+        '每个响应还是各取各的 `res.data`：菜单是 `menuRes.data.dishes`，桌号是 `tableRes.data.tableNo`；`Promise.all` 一损俱损，任一请求失败整体进 `catch`，所以统一在 `catch` 提示、在 `finally` 关 loading。',
+        '去助学看并发请求的完整写法，然后到助训闯关。'
+    ],
+    acts: [
+        {
+            step: 1,
+            image: 'images/guide-p7-4-before.svg',
+            caption: '这是现在的点餐页：先等菜单接口返回，再等桌台接口返回，两个请求串行等待，页面要转两倍时间才出来。',
+            paragraphs: [
+                ['先看效果图：进入点餐页要同时拿菜单和桌台信息。现在代码先 `await` 菜单，拿到之后再 `await` 桌台，两个接口串行等待，总耗时是两者相加。', '菜单 1 秒、桌台 1 秒，页面就要转 2 秒；桌台接口再慢一点，用户只能干等。'],
+                ['前面学过用 `axios.get` 一次请求一个接口；这一页要让两个互不依赖的接口**同时发出去**，等全部回来再一起渲染。']
+            ]
+        },
+        {
+            step: 2,
+            image: 'images/guide-p7-4-after.svg',
+            caption: '目标效果：进入页面用 Promise.all 同时请求 /api/menu 与 /api/table/8，两个请求并发进行，菜单 4 道菜和「8 号桌 · 二楼大厅」一起出现。',
+            paragraphs: [
+                ["空①的样板 `Promise.all`：它接收一个由多个请求 Promise 组成的数组，全部成功后才返回结果数组，按顺序对应 `[menuRes, tableRes]`。", "空②写 `axios.get('/api/table/8')`：菜单请求已经在数组里了，第二个请求是 8 号桌信息，桌号写在路径里。"],
+                ['两个请求是**同时**发出去的：`Promise.all` 一拿到数组就并发发起，总耗时只取最慢的那一个，而不是两个相加。']
+            ]
+        },
+        {
+            step: 3,
+            image: 'images/guide-p7-4-after.svg',
+            caption: '再看合并渲染与统一错误：桌台接口失败时两个结果都不要，统一提示「桌台信息加载失败，请稍后重试」，并在 finally 里关掉 loading。',
+            paragraphs: [
+                ['空③写 `menuRes.data.dishes`：axios 每个响应的数据都在各自的 `.data` 里，菜单数组在 `dishes` 字段。', '空④写 `tableRes.data.tableNo`：桌号在桌台响应的 `tableNo` 里，配合同样的 `data.hall` 拼出「8 号桌 · 二楼大厅」。'],
+                ['`Promise.all` 只要有一个请求失败，整体就会直接进 `catch`；所以 try/catch/finally 可以**统一**处理 loading 和错误提示，不用两个接口各写一套。'],
+                ['四个空填完后点「运行预览」：小智会先看「页面加载中…」→ 4 道菜 + 「8 号桌 · 二楼大厅」，再点「模拟失败」看错误提示，最后点「重新加载」确认能恢复。']
+            ]
+        }
+    ]
+};

@@ -86,7 +86,8 @@ const COURSE = [
         tasks: [
             { key: 'p7-1', title: '用 axios 拉取菜单并渲染', ready: true, modules: { guide: true, assist: true, train: true, extend: true } },
             { key: 'p7-2', title: '用 axios 拦截器统一请求与错误提示', ready: true, modules: { guide: true, assist: true, train: true, extend: true } },
-            { key: 'p7-3', title: '用 axios 提交订单并轮询状态', ready: true, modules: { guide: true, assist: true, train: true, extend: true } }
+            { key: 'p7-3', title: '用 axios 提交订单并轮询状态', ready: true, modules: { guide: true, assist: true, train: true, extend: true } },
+            { key: 'p7-4', title: '用 axios 并发请求菜单与桌台信息', ready: true, modules: { guide: true, assist: true, train: true, extend: true } }
         ]
     }
 ];
@@ -251,6 +252,12 @@ const MODULE_DESCS = {
         assist: 'axios.post、轮询与定时器清理',
         train: '2 关：提交订单 → 轮询直到已出餐',
         extend: '在线补完「提交订单并轮询状态」'
+    },
+    'p7-4': {
+        guide: '菜单与桌台信息要一起加载，认识并发请求',
+        assist: 'Promise.all、并发结果合并与统一报错',
+        train: '2 关：并发发起请求 → 统一 loading 与错误',
+        extend: '在线补完「并发拉取菜单与桌台信息」'
     }
 };
 
@@ -280,7 +287,8 @@ const TASK_DESCS = {
     'p6-4': '用全局路由守卫检查扫码状态，未扫码时拦截并跳转到扫码页。',
     'p7-1': '用 axios 请求菜单接口，把返回的菜品数据渲染到页面上，并处理加载与失败状态。',
     'p7-2': '用 axios 实例与拦截器统一加请求头、统一处理错误提示。',
-    'p7-3': '用 axios 提交点餐订单，并定时轮询订单状态直到出餐后停止。'
+    'p7-3': '用 axios 提交点餐订单，并定时轮询订单状态直到出餐后停止。',
+    'p7-4': '用 Promise.all 同时请求菜单与桌台信息，合并渲染并统一处理加载中与失败状态。'
 };
 
 /* 各小节的闯关关卡数：和后端 SECTION_MODULE_COUNTS 保持一致，没有记录时也能显示正确的总关数 */
@@ -309,7 +317,8 @@ const SECTION_LEVEL_TOTALS = {
     'p6-4': 2,
     'p7-1': 2,
     'p7-2': 2,
-    'p7-3': 2
+    'p7-3': 2,
+    'p7-4': 2
 };
 
 let student = null;
@@ -368,6 +377,7 @@ function moduleUrl(taskKey, moduleKey) {
         if (taskKey === 'p7-1') return 'guide-basic.html?section=' + taskKey;
         if (taskKey === 'p7-2') return 'guide-basic.html?section=' + taskKey;
         if (taskKey === 'p7-3') return 'guide-basic.html?section=' + taskKey;
+        if (taskKey === 'p7-4') return 'guide-basic.html?section=' + taskKey;
         return 'guide.html?section=' + taskKey;
     }
     if (moduleKey === 'train') return 'train.html?section=' + taskKey + '&module=train';

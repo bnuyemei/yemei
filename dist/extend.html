@@ -119,12 +119,12 @@
     }
     .extend-ans[data-locked="1"] summary { color: #93a8a3; }
 </style>
-  <script type="module" crossorigin src="/assets/extend-DgPsKOo4.js"></script>
+  <script type="module" crossorigin src="/assets/extend-DlbJl6Oa.js"></script>
   <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-B5Qt9EMX.js">
   <link rel="modulepreload" crossorigin href="/assets/fab-drag-DYyxxy4e.js">
   <link rel="modulepreload" crossorigin href="/assets/runner-CqN5FUWv.js">
   <link rel="modulepreload" crossorigin href="/assets/track-QNYwSziz.js">
-  <link rel="modulepreload" crossorigin href="/assets/stage-nav-BkqqS_st.js">
+  <link rel="modulepreload" crossorigin href="/assets/stage-nav-lRhWzPyX.js">
   <link rel="stylesheet" crossorigin href="/assets/main-BjvXHGBK.css">
 </head>
 <body class="extend-body">
@@ -1159,6 +1159,53 @@ function stopPolling() {
         clearInterval(pollTimer);
         pollTimer = null;
     }
+}</pre>
+            </details>
+        </article>
+
+        <!-- ============ 拓学 · axios 并发请求 ============ -->
+        <article class="extend-card" data-section="p7-4">
+            <img class="extend-preview" src="images/extend-p7-4-concurrent.svg?v=1" alt="并发拉取菜单与桌台信息效果预览">
+
+            <h3>拓学 · 并发拉取菜单与桌台信息<span class="lv">⭐⭐⭐</span></h3>
+            <p class="scene">
+                智慧食堂点餐准备页：同时请求 <code>GET /api/menu</code> 和 <code>GET /api/table/8</code>，
+                两份数据都回来后一起渲染菜单与桌台信息「8 号桌 · 二楼大厅 · 4 人桌」；任一接口失败就统一提示，并且无论成功失败都要关闭 loading。
+                素材里页面、模拟后端（可模拟桌台接口失败）和按钮都写好了，你要补 Promise.all 并发请求、菜单与桌台数据赋值、catch 统一错误提示和 finally 关闭 loading。
+            </p>
+            <ul class="extend-tasks">
+                <li data-n="①"><code>并发请求（TODO_A）</code>：在 loadAll 里写 <code>Promise.all([axios.get('/api/menu'), axios.get('/api/table/8')])</code> 同时发出两个请求</li>
+                <li data-n="②"><code>菜单数据（TODO_B）</code>：then 里写 <code>dishes.value = menuRes.data.dishes;</code>，把菜品列表交给 dishes</li>
+                <li data-n="③"><code>桌台数据（TODO_C）</code>：then 里写 <code>tableInfo.value = tableRes.data;</code>，把桌台信息交给 tableInfo</li>
+                <li data-n="④"><code>统一兜错与收尾（TODO_D）</code>：catch 里写 <code>errorMsg.value = '桌台信息加载失败，请稍后重试';</code>，finally 里写 <code>loading.value = false;</code></li>
+            </ul>
+            <div class="extend-acts">
+                <a class="btn primary" href="materials/extend-p7-4-concurrent.html" download>下载素材</a>
+            </div>
+            <details class="extend-ans">
+                <summary>查看参考答案</summary>
+<pre>// ①②③④ 并发请求 → 分别取数据 → 统一兜错 → 关闭 loading
+function loadAll() {
+    loading.value = true;
+    errorMsg.value = '';
+    Promise.all([
+        axios.get('/api/menu'),
+        axios.get('/api/table/8')
+    ]).then(function (results) {
+        // 两个请求都成功后，results 按传入顺序对应两个响应
+        const menuRes = results[0];
+        const tableRes = results[1];
+        // ② 菜单数据在 menuRes.data.dishes
+        dishes.value = menuRes.data.dishes;
+        // ③ 桌台数据在 tableRes.data
+        tableInfo.value = tableRes.data;
+    }).catch(function (err) {
+        // ④ 任一接口失败都统一提示
+        errorMsg.value = '桌台信息加载失败，请稍后重试';
+    }).finally(function () {
+        // ④ 无论成功失败都关闭 loading
+        loading.value = false;
+    });
 }</pre>
             </details>
         </article>

@@ -7471,3 +7471,364 @@ window.STUDY_SECTIONS['p7-3'] = {
         }
     ]
 };
+
+/* ---------- p7-4 · 用 axios 并发请求菜单与桌台信息 ---------- */
+
+/* 演示页公用的模拟接口：/api/menu 返回 4 道菜（600ms），/api/table/8 返回桌台（400ms），可模拟桌台 500 */
+function studyP74MockLines() {
+    return [
+        '// ↓ 演示页离线，用 axios 的 adapter 模拟服务器返回；真实项目不用写这一段，直接请求真实接口',
+        'const mockMenu = [',
+        "  { id: 1, name: '番茄牛腩饭', category: '主食', price: 18 },",
+        "  { id: 2, name: '香菇滑鸡饭', category: '主食', price: 16 },",
+        "  { id: 3, name: '柠檬茶', category: '饮品', price: 8 },",
+        "  { id: 4, name: '现磨豆浆', category: '饮品', price: 5 }",
+        '];',
+        "const mockTable = { name: '8 号桌', area: '二楼大厅', seats: 4 };",
+        'let mockTableFail = false;',
+        'function mockOkReply(config, data, delay) {',
+        '  return new Promise(function (resolve) {',
+        '    setTimeout(function () {',
+        "      resolve({ data: data, status: 200, statusText: 'OK', headers: {}, config: config });",
+        '    }, delay);',
+        '  });',
+        '}',
+        'function mockFailReply(config, status) {',
+        '  return new Promise(function (resolve, reject) {',
+        '    setTimeout(function () {',
+        "      const err = new Error('Request failed with status code ' + status);",
+        "      err.response = { data: { code: status, message: '服务器开小差了' }, status: status, statusText: 'Error', headers: {}, config: config };",
+        '      reject(err);',
+        '    }, 300);',
+        '  });',
+        '}',
+        'function mockAdapter(config) {',
+        "  const url = String(config.url || '');",
+        "  if (url.indexOf('/menu') >= 0) {",
+        "    return mockOkReply(config, { code: 0, message: 'ok', data: mockMenu }, 600);",
+        '  }',
+        "  if (url.indexOf('/table') >= 0) {",
+        '    if (mockTableFail) {',
+        '      return mockFailReply(config, 500);',
+        '    }',
+        "    return mockOkReply(config, { code: 0, message: 'ok', data: mockTable }, 400);",
+        '  }',
+        '  return mockFailReply(config, 404);',
+        '}',
+        'axios.defaults.adapter = mockAdapter;'
+    ];
+}
+
+function buildP74Demo1() {
+    const head = [
+        '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">',
+        '<title>Promise.all 并发请求菜单与桌台</title>',
+        '<style>' + studyBizStyle() + '</style></head><body>',
+        '<div id="app">',
+        '  <h1>🚀 Promise.all · 并发请求菜单与桌台</h1>',
+        '  <p class="sub">点「加载菜单与桌台」，两个请求同时发出，等最慢的回来一起用</p>',
+        '  <div class="term">',
+        '    <div class="bar"><i></i><i></i><i></i></div>',
+        '    <div v-for="(ln, i) in logs" :key="i" :class="ln.cls">{{ ln.text }}</div>',
+        '  </div>',
+        '  <div class="btn-row">',
+        '    <button :disabled="loading" @click="loadAll">{{ loading ? \'加载中…\' : \'加载菜单与桌台\' }}</button>',
+        '  </div>',
+        '  <div class="panel" v-if="table">',
+        '    <h3>合并后的结果</h3>',
+        '    <div class="row"><span class="k">桌台</span><span class="v">{{ table.name }} · {{ table.area }}</span></div>',
+        '    <div class="row"><span class="k">菜单</span><span class="v">共 {{ menu.length }} 道菜</span></div>',
+        '    <div class="dish" v-for="item in menu" :key="item.id">',
+        '      <span>{{ item.name }} <span class="tip">· {{ item.category }}</span></span>',
+        '      <span class="price">￥{{ item.price }}</span>',
+        '    </div>',
+        '  </div>',
+        '</div>',
+        '<script src="vue.global.js"><\/script>',
+        '<script src="axios.min.js"><\/script>',
+        '<script>',
+        'const { createApp, ref } = Vue;'
+    ];
+    const tail = [
+        'createApp({',
+        '  setup() {',
+        '    const menu = ref([]);',
+        '    const table = ref(null);',
+        '    const loading = ref(false);',
+        "    const logs = ref([{ text: '点「加载菜单与桌台」，两个请求会同时发出', cls: 'dim' }]);",
+        '    function pushLog(text, cls) {',
+        '      logs.value.push({ text: text, cls: cls });',
+        '    }',
+        '    async function loadAll() {',
+        '      if (loading.value) {',
+        '        return;',
+        '      }',
+        '      loading.value = true;',
+        "      logs.value = [{ text: '$ const results = await Promise.all([axios.get(\\'/api/menu\\'), axios.get(\\'/api/table/8\\')])', cls: 'cmd' }];",
+        "      pushLog('→ 发出请求 GET /api/menu（不等待，马上发下一个）', 'dim');",
+        "      pushLog('→ 发出请求 GET /api/table/8（两个请求同时在飞）', 'dim');",
+        '      const startAt = Date.now();',
+        '      try {',
+        "        const results = await Promise.all([axios.get('/api/menu'), axios.get('/api/table/8')]);",
+        '        menu.value = results[0].data.data;',
+        '        table.value = results[1].data.data;',
+        "        pushLog('✓ GET /api/menu 结果：共 ' + menu.value.length + ' 道菜', 'ok');",
+        "        pushLog('✓ GET /api/table/8 结果：' + table.value.name + ' · ' + table.value.area, 'ok');",
+        "        pushLog('✓ 全部完成，总耗时约 ' + (Date.now() - startAt) + ' 毫秒（约等于最慢的那个，不是两个相加）', 'ok');",
+        "        pushLog('→ 桌台其实比菜单先回来，但 results[1] 仍然是桌台：顺序按传入顺序排，不按快慢', 'dim');",
+        '      } catch (err) {',
+        "        pushLog('✗ 任一请求失败，Promise.all 整体进入 catch：' + err.message, 'warn');",
+        '      }',
+        '      loading.value = false;',
+        '    }',
+        '    return { menu, table, loading, logs, loadAll };',
+        '  }',
+        '}).mount("#app");',
+        '<\/script>',
+        '</body></html>'
+    ];
+    return head.concat(studyP74MockLines(), tail).join('\n');
+}
+
+function buildP74Demo2() {
+    const head = [
+        '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">',
+        '<title>合并渲染与统一错误处理</title>',
+        '<style>' + studyBizStyle() + '</style></head><body>',
+        '<div id="app">',
+        '  <h1>🍱 8 号桌点餐页 · 菜单 + 桌台信息</h1>',
+        '  <p class="sub">Promise.all 一起请求，loading / error / 内容 三态切换</p>',
+        '  <p v-if="loading" class="tip">加载中…</p>',
+        '  <p v-else-if="error" class="msg err">{{ error }}</p>',
+        '  <div v-else>',
+        '    <div class="card">',
+        '      <h3>桌台信息</h3>',
+        '      <div class="row">',
+        '        <span class="k">桌台</span>',
+        '        <span class="v" v-if="table">{{ table.name }} · {{ table.area }}</span>',
+        '        <span class="v" v-else>—</span>',
+        '      </div>',
+        '    </div>',
+        '    <div class="card">',
+        '      <h3>今日菜单 · 共 {{ menu.length }} 道菜</h3>',
+        '      <div class="dish" v-for="item in menu" :key="item.id">',
+        '        <span>{{ item.name }} <span class="tip">· {{ item.category }}</span></span>',
+        '        <span class="price">￥{{ item.price }}</span>',
+        '      </div>',
+        '    </div>',
+        '  </div>',
+        '  <div class="btn-row">',
+        '    <button :disabled="loading" @click="reload">重新加载</button>',
+        '    <button class="ghost" :disabled="loading" @click="simulateFail">模拟桌台接口失败</button>',
+        '  </div>',
+        '  <div class="term">',
+        '    <div class="bar"><i></i><i></i><i></i></div>',
+        '    <div v-for="(ln, i) in logs" :key="i" :class="ln.cls">{{ ln.text }}</div>',
+        '  </div>',
+        '</div>',
+        '<script src="vue.global.js"><\/script>',
+        '<script src="axios.min.js"><\/script>',
+        '<script>',
+        'const { createApp, ref, onMounted } = Vue;'
+    ];
+    const tail = [
+        'createApp({',
+        '  setup() {',
+        '    const menu = ref([]);',
+        '    const table = ref(null);',
+        '    const loading = ref(false);',
+        "    const error = ref('');",
+        "    const logs = ref([{ text: '页面打开会自动加载一次菜单与桌台', cls: 'dim' }]);",
+        '    function pushLog(text, cls) {',
+        '      if (logs.value.length >= 8) {',
+        '        logs.value.shift();',
+        '      }',
+        '      logs.value.push({ text: text, cls: cls });',
+        '    }',
+        '    async function loadAll() {',
+        '      if (loading.value) {',
+        '        return;',
+        '      }',
+        '      loading.value = true;',
+        "      error.value = '';",
+        "      logs.value = [{ text: '$ const results = await Promise.all([axios.get(\\'/api/menu\\'), axios.get(\\'/api/table/8\\')])', cls: 'cmd' }];",
+        "      pushLog('loading = true，页面显示「加载中…」', 'dim');",
+        '      try {',
+        "        const results = await Promise.all([axios.get('/api/menu'), axios.get('/api/table/8')]);",
+        '        menu.value = results[0].data.data;',
+        '        table.value = results[1].data.data;',
+        "        pushLog('两个请求都成功：共 ' + menu.value.length + ' 道菜 + ' + table.value.name + ' · ' + table.value.area, 'ok');",
+        "        pushLog('菜单和桌台信息一起渲染到页面上', 'ok');",
+        '      } catch (err) {',
+        "        error.value = '桌台信息加载失败，请稍后重试';",
+        "        pushLog('桌台接口 500：任一请求失败，Promise.all 整体跳到 catch', 'warn');",
+        "        pushLog('error = ' + error.value + '，整块显示错误提示，不渲染只回来一半的数据', 'warn');",
+        '      } finally {',
+        '        loading.value = false;',
+        "        pushLog('finally：loading = false，不会一直卡在「加载中…」', 'ok');",
+        '      }',
+        '    }',
+        '    function reload() {',
+        '      mockTableFail = false;',
+        '      loadAll();',
+        '    }',
+        '    function simulateFail() {',
+        '      mockTableFail = true;',
+        '      loadAll();',
+        '    }',
+        '    onMounted(function () {',
+        '      loadAll();',
+        '    });',
+        '    return { menu, table, loading, error, logs, reload, simulateFail };',
+        '  }',
+        '}).mount("#app");',
+        '<\/script>',
+        '</body></html>'
+    ];
+    return head.concat(studyP74MockLines(), tail).join('\n');
+}
+
+window.STUDY_SECTIONS['p7-4'] = {
+    skills: [
+        {
+            id: 'p74-promise-all',
+            name: 'Promise.all 并发请求 · 同时发出、按传入顺序取结果',
+            desc: 'Promise.all([axios.get(菜单), axios.get(桌台)]) 两个请求同时发，结果数组顺序和传入顺序一致，比串行 await 省时间',
+            level: '重点',
+            script: {
+                fileTitle: 'index.html',
+                highlights: ['Promise.all', '并发', '同时发出', 'results', '顺序', 'axios.get', 'await', '串行', 'menu', 'table'],
+                welcome: '点餐页打开时要两样东西：菜单和桌台信息。要是一个 await 接一个 await，就得等第一个回来才发第二个，白白多等一倍时间。这一节学 Promise.all：把两个 axios.get 一起放进数组，请求同时发出，结果按传入顺序装进一个结果数组里。',
+                skeleton: {
+                    htmlTop: [
+                        '<div id="app">',
+                        '  <h1>🚀 Promise.all · 并发请求菜单与桌台</h1>',
+                        '  <div class="term">',
+                        '    <div class="bar"><i></i><i></i><i></i></div>'
+                    ],
+                    htmlBottom: '  </div>\n</div>',
+                    jsTop: [
+                        '<script src="vue.global.js"></script>',
+                        '<script src="axios.min.js"></script>',
+                        '<script>',
+                        'const { createApp, ref } = Vue;'
+                    ],
+                    jsBottom: '</script>'
+                },
+                buildDemo: function () { return buildP74Demo1(); },
+                steps: [
+                    {
+                        title: '准备两个容器：menu 和 table',
+                        intro: '菜单是数组、桌台是一个对象，各用一个 ref 装起来，初始值分别是空数组和 null。',
+                        lines: [
+                            { region: 'js', code: 'const menu = ref([]);', ann: '菜单数组：初始空数组，请求成功后装 4 道菜', say: 'menu 存菜单数组，初始给空数组——还没请求，菜单当然是空的。' },
+                            { region: 'js', code: 'const table = ref(null);', ann: '桌台信息是个对象，还没请求到先用 null 占位', say: 'table 存桌台信息对象（桌名、区域、座位数），还没请求到就用 null 占位，模板里判断 table 有没有值就行。' }
+                        ],
+                        recap: ['菜单是数组：ref([])', '桌台是对象：ref(null)', '两个容器分开存，请求回来再分别赋值'],
+                        outro: '容器备好了。接下来是关键：别一个等一个，把两个请求一起发出去。'
+                    },
+                    {
+                        title: 'Promise.all：两个请求同时发出',
+                        intro: 'Promise.all 接收一个数组，数组里放的就是一个个 Promise；axios.get 的返回值正好就是 Promise。',
+                        lines: [
+                            { region: 'js', code: 'async function loadAll() {', ann: '函数里要用 await，所以 function 前面加 async', say: '写加载函数 loadAll，里面要用 await，所以 function 前面加 async。' },
+                            { region: 'js', code: "  const results = await Promise.all([axios.get('/api/menu'), axios.get('/api/table/8')]);", cls: 'i1', ann: 'Promise.all 收一个数组：两个 axios.get 一放进数组就同时发出，await 等全部回来', say: 'Promise.all 的参数是一个数组，数组里放两个 axios.get。注意 axios.get 不用先 await，它一执行请求就发出去了，所以两个请求是同时在飞的。前面的 await 等的是 Promise.all 整体：两个都成功，它才把结果数组交给你；只要有一个失败，就整体失败跳到 catch。' }
+                        ],
+                        recap: ['Promise.all([...]) 接收一个装着 Promise 的数组', '数组里每个 axios.get 一执行就发出请求，所以两个同时在飞', 'await Promise.all([...]) 等全部成功才继续，拿到的是结果数组'],
+                        outro: '请求发出去了，结果数组也拿到了。最后一步：按下标把数据取出来。'
+                    },
+                    {
+                        title: '按下标取结果：和传入顺序一致',
+                        intro: 'results 是数组：第 0 个对应传入的第 1 个请求（菜单），第 1 个对应传入的第 2 个请求（桌台）——按传入顺序排，不按谁先回来。',
+                        lines: [
+                            { region: 'js', code: '  menu.value = results[0].data.data;', cls: 'i1', ann: 'results[0] 是菜单接口的响应；响应对象的 .data 是接口返回，里面再加一层 .data 才是菜品数组', say: 'results[0] 就是传入的第 1 个请求（菜单）的响应。响应对象里 .data 是接口返回的 { code, message, data }，真正的菜品数组在最里面那层 data，所以写 results[0].data.data。' },
+                            { region: 'js', code: '  table.value = results[1].data.data;', cls: 'i1', ann: 'results[1] 是桌台接口的响应：顺序按传入顺序，不按快慢', say: 'results[1] 是传入的第 2 个请求（桌台）的响应。就算桌台接口比菜单先回来，results[1] 也仍然是桌台——Promise.all 的结果顺序永远和传入顺序一致，所以按下标取不会张冠李戴。' },
+                            { region: 'js', code: '}', say: '' }
+                        ],
+                        recap: ['results 按下标取，顺序 = 传入顺序', '每一项是 axios 的响应对象，接口数据在 .data 里', '接口格式 { code, message, data }，所以是 results[0].data.data'],
+                        outro: '点「运行看看」：点「加载菜单与桌台」，终端里两行请求日志同时冒出来——两个请求是同时发出的；很快出现「共 4 道菜」「8 号桌 · 二楼大厅」，总耗时大约等于最慢的那个接口，而不是两个相加。'
+                    }
+                ]
+            },
+            recap: ['并发用 Promise.all([...])，数组里放多个 axios.get', '结果数组顺序和传入顺序一致，不按快慢', '按下标取：results[0].data.data、results[1].data.data'],
+            outro: '这一节记住三件事：数组里放请求 → 请求同时发出；await 等两个都成功；结果按下标取，顺序就是传入顺序。'
+        },
+        {
+            id: 'p74-merge-states',
+            name: '合并渲染与统一错误处理 · loading、catch、finally',
+            desc: '两个接口一起等：成功一起渲染菜单和桌台；任一失败进 catch 统一提示；finally 里一定关 loading',
+            level: '难点',
+            script: {
+                fileTitle: 'index.html',
+                highlights: ['Promise.all', 'loading', 'error', 'try', 'catch', 'finally', '统一提示', '合并渲染', '加载中', '重新加载'],
+                welcome: '两个请求一起等，页面就得回答三个问题：正在加载吗？出错了怎么办？都成功了吗？这一节用 loading、error 两个状态控制三种画面，用 try / catch / finally 把失败提示和 loading 收尾安顿好，并且保证失败时不会把只回来一半的数据当成完整页面渲染。',
+                skeleton: {
+                    htmlTop: [
+                        '<div id="app">',
+                        '  <h1>🍱 8 号桌点餐页 · 菜单 + 桌台信息</h1>',
+                        '  <p class="tip">加载中…</p>',
+                        '  <div class="card">',
+                        '    <h3>桌台信息</h3>'
+                    ],
+                    htmlBottom: '  </div>\n</div>',
+                    jsTop: [
+                        '<script src="vue.global.js"></script>',
+                        '<script src="axios.min.js"></script>',
+                        '<script>',
+                        'const { createApp, ref, onMounted } = Vue;'
+                    ],
+                    jsBottom: '</script>'
+                },
+                buildDemo: function () { return buildP74Demo2(); },
+                steps: [
+                    {
+                        title: 'loading 和 error：一个管「转圈」，一个管「提示」',
+                        intro: 'loading 为 true 页面显示加载中；error 有内容页面显示错误提示；两个都没内容才渲染菜单和桌台。',
+                        lines: [
+                            { region: 'js', code: 'const loading = ref(false);', ann: 'loading：正在加载就是 true，页面显示「加载中…」', say: 'loading 记录是不是正在加载，初始 false，请求一开始就改成 true。' },
+                            { region: 'js', code: "const error = ref('');", ann: 'error：存统一错误提示，初始空字符串', say: 'error 存统一错误提示，初始空字符串。有内容就说明出错了，模板显示提示；空字符串说明没出错，才渲染内容。' }
+                        ],
+                        recap: ['loading 管「加载中」画面', 'error 管「出错」画面', '两个都是空的，才渲染菜单和桌台'],
+                        outro: '两个状态备好了。下一步写 loadAll：先把状态重置，再去并发请求。'
+                    },
+                    {
+                        title: '请求开始重置状态，try 里并发请求并合并渲染',
+                        intro: '每次加载先把上一次的错误清空、把 loading 打开；try 里两个请求一起等，全部成功才把菜单和桌台分别写进 menu 和 table。',
+                        lines: [
+                            { region: 'js', code: 'async function loadAll() {', ann: 'async：函数里要用 await', say: '写加载函数 loadAll。' },
+                            { region: 'js', code: '  loading.value = true;', cls: 'i1', ann: '先把 loading 打开，页面马上切到「加载中…」', say: '请求一开始就把 loading 设成 true，页面马上显示「加载中…」。' },
+                            { region: 'js', code: "  error.value = '';", cls: 'i1', ann: '重置：把上一次的错误清掉，否则成功后页面还挂在错误画面', say: '每次重新加载都要先把上一次的错误清空。不然上一次的错误提示还在，就算这次成功了，模板里的 v-else-if="error" 依然成立，页面会一直卡在错误提示上。' },
+                            { region: 'js', code: '  try {', cls: 'i1', say: '把可能出错的请求放进 try。' },
+                            { region: 'js', code: "    const results = await Promise.all([axios.get('/api/menu'), axios.get('/api/table/8')]);", cls: 'i2', ann: '两个请求一起发、一起等：全部成功才往下走，任一失败直接跳到 catch', say: '两个请求一起发、一起等。全部成功才继续往下走；只要有一个失败，Promise.all 整体失败，会直接跳到 catch，下面两行不会执行。' },
+                            { region: 'js', code: '    menu.value = results[0].data.data;', cls: 'i2', say: '成功：按下标取出菜单写进 menu。' },
+                            { region: 'js', code: '    table.value = results[1].data.data;', cls: 'i2', say: '成功：按下标取出桌台写进 table。两个都拿到，页面才一起渲染。' }
+                        ],
+                        recap: ['每次加载先 loading = true、error = ""（重置状态）', 'try 里 await Promise.all([...]) 一起等', '只有全部成功，才把菜单和桌台一起赋值渲染'],
+                        outro: '成功分支写好了。还差失败怎么提示、loading 什么时候关——就是 catch 和 finally。'
+                    },
+                    {
+                        title: 'catch 统一提示 + finally 关 loading + 模板三态',
+                        intro: '任一请求失败都会进 catch：设置统一错误提示；finally 不管成功失败都会执行，把 loading 关掉。模板用 v-if / v-else-if / v-else 分三种画面。',
+                        lines: [
+                            { region: 'js', code: '  } catch (err) {', cls: 'i1', ann: '任一请求失败都跳到这儿，用同一个 catch 统一处理', say: 'catch 接住 Promise.all 的失败——不管是菜单还是桌台出错，都在这儿统一处理。' },
+                            { region: 'js', code: "    error.value = '桌台信息加载失败，请稍后重试';", cls: 'i2', ann: '统一给一句用户看得懂的提示，写进 error', say: '把提示写进 error。用户不需要看懂 500 是什么意思，给一句「桌台信息加载失败，请稍后重试」就好。' },
+                            { region: 'js', code: '  } finally {', cls: 'i1', ann: 'finally：不管成功还是失败，都会执行', say: 'finally 里的代码不管成功还是失败都会执行。' },
+                            { region: 'js', code: '    loading.value = false;', cls: 'i2', ann: '关 loading 写在 finally：失败时也不会卡在「加载中…」', say: '把 loading 设回 false 写在 finally 里：成功要关，失败也要关，这样页面永远不会卡在「加载中…」。' },
+                            { region: 'js', code: '  }', cls: 'i1', say: '' },
+                            { region: 'js', code: '}', say: '' },
+                            { region: 'tags', lang: 'html', code: '    <p v-if="loading" class="tip">加载中…</p>', cls: 'i2', say: '模板第一态：loading 为真，显示「加载中…」。' },
+                            { region: 'tags', lang: 'html', code: '    <p v-else-if="error" class="msg err">{{ error }}</p>', cls: 'i2', ann: '第二态：有错误就整块显示提示，不渲染半成品数据', say: '不在加载中、但有 error，就整块显示错误提示。注意这里不会去渲染菜单——缺了桌台不能当完整页面用。' },
+                            { region: 'tags', lang: 'html', code: '    <div v-else>', cls: 'i2', say: '既不在加载、也没出错，才渲染桌台信息和菜单。' },
+                            { region: 'tags', lang: 'html', code: '      <span class="v">{{ table.name }} · {{ table.area }}</span>', cls: 'i3', say: '桌台信息显示「8 号桌 · 二楼大厅」。' },
+                            { region: 'tags', lang: 'html', code: '      <div class="dish" v-for="item in menu" :key="item.id">', cls: 'i3', say: '菜单用 v-for 一道道渲染，key 用唯一的 id。' }
+                        ],
+                        recap: ['任一请求失败都进同一个 catch', 'catch 里把统一提示写进 error', 'finally 里 loading = false，成功失败都关 loading', '模板 v-if 加载中 / v-else-if 错误 / v-else 内容'],
+                        outro: '点「运行看看」：页面先显示「加载中…」，很快出现「8 号桌 · 二楼大厅」和 4 道菜；点「模拟桌台接口失败」，页面整块变成「桌台信息加载失败，请稍后重试」，loading 也关掉了（不会卡在加载中），菜单不会只渲染一半；点「重新加载」，错误清空、loading 重新打开，成功后桌台和菜单又一起回来了。'
+                    }
+                ]
+            },
+            recap: ['loading、error 两个状态控制「加载中 / 出错 / 内容」三种画面', '任一请求失败进同一个 catch 统一提示，不把半成品当完整页面渲染', 'finally 里 loading = false，重新加载前先重置 error 和 loading'],
+            outro: '这一节记住：成功一起渲染、失败统一提示、收尾交给 finally；重新加载先把 error 清空、loading 打开。'
+        }
+    ]
+};
