@@ -19,7 +19,7 @@ const COURSE = [
         ]
     },
     {
-        key: 'p3', no: '项目3', noCn: '项目三', biz: 'Vue 数据联动实战 · 快递驿站寄件业务办理', tag: 'AI技能：审查与优化', ready: true,
+        key: 'p3', no: '项目3', noCn: '项目三', biz: 'Vue 数据联动实战 · 「快递驿站」寄件业务办理', tag: 'AI技能：审查与优化', ready: true,
         tasks: [
             {
                 key: 'p3-1', title: '用计算属性实现面单费用自动核算', badge: '课堂革命典型案例', ready: true,
@@ -36,7 +36,7 @@ const COURSE = [
         ]
     },
     {
-        key: 'p4', no: '项目4', noCn: '项目四', biz: 'Vue 组件化开发 · 运单卡片组件封装', tag: 'AI技能：组件设计与接口契约', ready: true,
+        key: 'p4', no: '项目4', noCn: '项目四', biz: 'Vue 组件化开发 · 「运单卡片」组件封装', tag: 'AI技能：组件设计与接口契约', ready: true,
         tasks: [
             {
                 key: 'p4-1', title: '用组件注册封装运单卡片', ready: true,
@@ -73,7 +73,7 @@ const COURSE = [
         ]
     },
     {
-        key: 'p6', no: '项目6', noCn: '项目六', biz: 'Vue Router 路由 · 智慧食堂扫码点餐导航', tag: 'AI技能：配置生成与最佳实践', ready: true,
+        key: 'p6', no: '项目6', noCn: '项目六', biz: 'Vue Router 路由 · 「智慧食堂」扫码点餐导航', tag: 'AI技能：配置生成与最佳实践', ready: true,
         tasks: [
             { key: 'p6-1', title: '用路由跳转实现首页到菜单', ready: true, modules: { guide: true, assist: true, train: true, extend: true } },
             { key: 'p6-2', title: '用动态路由按桌号进入菜单', ready: true, modules: { guide: true, assist: true, train: true, extend: true } },
@@ -82,7 +82,7 @@ const COURSE = [
         ]
     },
     {
-        key: 'p7', no: '项目7', noCn: '项目七', biz: 'axios 接口请求 · 点餐菜单与订单接口对接', tag: 'AI技能：请求封装与最佳实践', ready: true,
+        key: 'p7', no: '项目7', noCn: '项目七', biz: 'axios 接口请求 · 「智慧食堂」点餐菜单与订单接口对接', tag: 'AI技能：请求封装与最佳实践', ready: true,
         tasks: [
             { key: 'p7-1', title: '用 axios 拉取菜单并渲染', ready: true, modules: { guide: true, assist: true, train: true, extend: true } },
             { key: 'p7-2', title: '用 axios 拦截器统一请求与错误提示', ready: true, modules: { guide: true, assist: true, train: true, extend: true } },
