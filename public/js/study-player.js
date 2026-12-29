@@ -751,33 +751,134 @@
             if (window.track) window.track.action('study_demo_preview', sectionId);
         }
 
-        /* 下载当前步骤的源码：生成完整 HTML，并把 Vue 运行时内联进去，离线双击也能直接打开 */
+        /* 把剧本里学生要学的代码收成最终成品：骨架 + 每一步写出的行，自动应用回填与整块替换。
+           只保留学生学的那部分 HTML 结构和 script，不包含演示页的模拟数据、按钮和日志。 */
+        function lessonCode(script) {
+            const sk = script.skeleton || {};
+            const revisions = {};
+            const replacements = {};
+            const lines = [];
+            (script.steps || []).forEach(function (st) {
+                (st.lines || []).forEach(function (ln) {
+                    if (ln.replace) { replacements[ln.replace] = ln; return; }
+                    if (ln.revise) { revisions[ln.revise] = ln; return; }
+                    lines.push({ region: ln.region || 'js', code: ln.code, id: ln.id || '', tag: ln.tag || '' });
+                });
+            });
+            lines.forEach(function (it) {
+                if (it.id && revisions[it.id]) it.code = revisions[it.id].code;
+            });
+            function staticCode(item) {
+                if (typeof item === 'string') return item;
+                if (item && item.id && revisions[item.id]) return revisions[item.id].code;
+                return (item && item.code != null) ? item.code : '';
+            }
+            function collect(regions) {
+                const out = [];
+                const emitted = {};
+                lines.forEach(function (it) {
+                    if (regions.indexOf(it.region) < 0) return;
+                    const rep = it.tag ? replacements[it.tag] : null;
+                    if (rep) {
+                        if (!emitted[rep.tag]) { out.push(rep.code); emitted[rep.tag] = true; }
+                        return;
+                    }
+                    out.push(it.code);
+                });
+                return out;
+            }
+            const html = [];
+            (sk.htmlTop || []).forEach(function (it) { html.push(staticCode(it)); });
+            collect(['tags']).forEach(function (c) { html.push(c); });
+            if (sk.htmlBottom) html.push(sk.htmlBottom);
+            collect(['tpl']).forEach(function (c) { html.push(c); });
+            const js = [];
+            (sk.jsTop || []).forEach(function (it) { js.push(staticCode(it)); });
+            collect(['js']).forEach(function (c) { js.push(c); });
+            if (sk.jsBottom) js.push(sk.jsBottom);
+            return { html: html.join('\n'), js: js.join('\n') };
+        }
+
+        /* 下载本技能点学生学到的完整代码：只含代码面板里学的那部分，离线双击也能运行 */
         function download() {
-            if (!skill || !skill.script.buildDemo) return;
+            if (!skill) return;
+            const script = skill.script;
             const name = ('技能点' + (study.skillIndex + 1) + '-' + study.skillName)
                 .replace(/[\\/:*?"<>|·\s]+/g, '-')
                 .replace(/-+/g, '-')
                 .replace(/^-+|-+$/g, '') || 'index';
-            const html = skill.script.buildDemo(study.stepIdx);
+            const code = lessonCode(script);
+            const isBrowserPage = /<script/i.test(code.js);
+            if (!isBrowserPage) {
+                /* 非浏览器单页的课（如 Node 接口、工程化命令）：原样导出代码面板里的内容 */
+                const text = [
+                    '/* ===== HTML 结构 ===== */',
+                    code.html,
+                    '',
+                    '/* ===== script · 页面代码 ===== */',
+                    code.js
+                ].join('\n');
+                saveFile(text, name + '.txt', 'text/plain;charset=utf-8');
+                return;
+            }
+            /* 基础样式取自效果页的公共样式，不带效果页的标注、演示按钮等；取不到就不加样式 */
+            let css = '';
+            if (script.buildDemo) {
+                try {
+                    const demo = script.buildDemo(script.steps.length);
+                    const m = /<style[^>]*>([\s\S]*?)<\/style>/i.exec(String(demo || ''));
+                    if (m) css = m[1].trim();
+                } catch (e) { css = ''; }
+            }
+            let out = [
+                '<!DOCTYPE html>',
+                '<html lang="zh-CN">',
+                '<head>',
+                '<meta charset="UTF-8">',
+                '<title>' + esc(skill.name || '技能学习') + '</title>',
+                css ? '<style>\n' + css + '\n</style>' : '',
+                '</head>',
+                '<body>',
+                code.html,
+                code.js,
+                '</body>',
+                '</html>'
+            ].filter(function (s) { return s !== ''; }).join('\n');
             if (window.track) window.track.action('study_download', sectionId);
-            fetch('/vue.global.js').then(function (res) {
-                return res.ok ? res.text() : '';
-            }).catch(function () { return ''; }).then(function (vueCode) {
-                let out = html;
-                if (vueCode && vueCode.indexOf('createApp') >= 0) {
-                    const inline = '<script>' + vueCode.replace(/<\/script>/gi, '<\\/script>') + '<\/script>';
-                    out = out.replace(/<script\s+src=["']vue\.global\.js["']\s*><\/script>/i, inline);
-                }
-                const blob = new Blob([out], { type: 'text/html;charset=utf-8' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = name + '.html';
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+
+            const libs = [
+                { src: 'vue.global.js', re: /<script\s+src=["']vue\.global\.js["']\s*><\/script>/i },
+                { src: 'vue-router.global.js', re: /<script\s+src=["']vue-router\.global\.js["']\s*><\/script>/i },
+                { src: 'axios.min.js', re: /<script\s+src=["']axios\.min\.js["']\s*><\/script>/i }
+            ];
+            const jobs = libs.map(function (lib) {
+                if (!lib.re.test(out)) return Promise.resolve({ lib: lib, code: '' });
+                return fetch('/' + lib.src).then(function (res) {
+                    return res.ok ? res.text() : '';
+                }).catch(function () { return ''; }).then(function (txt) {
+                    return { lib: lib, code: txt };
+                });
             });
+            Promise.all(jobs).then(function (results) {
+                results.forEach(function (r) {
+                    if (!r.code) return;
+                    const inline = '<script>' + r.code.replace(/<\/script>/gi, '<\\/script>') + '<\/script>';
+                    out = out.replace(r.lib.re, inline);
+                });
+                saveFile(out, name + '.html', 'text/html;charset=utf-8');
+            });
+        }
+
+        function saveFile(text, fileName, mime) {
+            const blob = new Blob([text], { type: mime });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = fileName;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
         }
 
         /* 载入某个技能点：清掉上一个技能点的播放状态，重新铺骨架和剧本 */
