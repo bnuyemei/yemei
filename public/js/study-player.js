@@ -847,28 +847,9 @@
                 '</html>'
             ].filter(function (s) { return s !== ''; }).join('\n');
             if (window.track) window.track.action('study_download', sectionId);
-
-            const libs = [
-                { src: 'vue.global.js', re: /<script\s+src=["']vue\.global\.js["']\s*><\/script>/i },
-                { src: 'vue-router.global.js', re: /<script\s+src=["']vue-router\.global\.js["']\s*><\/script>/i },
-                { src: 'axios.min.js', re: /<script\s+src=["']axios\.min\.js["']\s*><\/script>/i }
-            ];
-            const jobs = libs.map(function (lib) {
-                if (!lib.re.test(out)) return Promise.resolve({ lib: lib, code: '' });
-                return fetch('/' + lib.src).then(function (res) {
-                    return res.ok ? res.text() : '';
-                }).catch(function () { return ''; }).then(function (txt) {
-                    return { lib: lib, code: txt };
-                });
-            });
-            Promise.all(jobs).then(function (results) {
-                results.forEach(function (r) {
-                    if (!r.code) return;
-                    const inline = '<script>' + r.code.replace(/<\/script>/gi, '<\\/script>') + '<\/script>';
-                    out = out.replace(r.lib.re, inline);
-                });
-                saveFile(out, name + '.html', 'text/html;charset=utf-8');
-            });
+            /* 不内联 vue.global.js：下载下来就是代码面板里那点 HTML + Vue 代码，
+               需要直接运行时，把文件与 vue.global.js 放在同一目录即可 */
+            saveFile(out, name + '.html', 'text/html;charset=utf-8');
         }
 
         function saveFile(text, fileName, mime) {
