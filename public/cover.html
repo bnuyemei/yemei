@@ -26,6 +26,111 @@
 
     <!-- ============ 主视觉区 ============ -->
     <section class="cv-hero">
+        <div class="cv-hero-bg" aria-hidden="true">
+            <svg class="cv-hero-art" viewBox="0 0 1080 440" preserveAspectRatio="xMidYMid slice">
+                <defs>
+                    <radialGradient id="heroOrbA" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stop-color="#7CF7E1" stop-opacity=".42"/>
+                        <stop offset="100%" stop-color="#7CF7E1" stop-opacity="0"/>
+                    </radialGradient>
+                    <radialGradient id="heroOrbB" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stop-color="#FFD166" stop-opacity=".26"/>
+                        <stop offset="100%" stop-color="#FFD166" stop-opacity="0"/>
+                    </radialGradient>
+                    <linearGradient id="heroBeam" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0" stop-color="#7CF7E1" stop-opacity="0"/>
+                        <stop offset=".5" stop-color="#7CF7E1" stop-opacity=".2"/>
+                        <stop offset="1" stop-color="#7CF7E1" stop-opacity="0"/>
+                    </linearGradient>
+                    <linearGradient id="heroPanel" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0" stop-color="#072E2A" stop-opacity=".94"/>
+                        <stop offset="1" stop-color="#0F4B45" stop-opacity=".72"/>
+                    </linearGradient>
+                    <pattern id="heroGrid" width="38" height="38" patternUnits="userSpaceOnUse">
+                        <path d="M38 0H0V38" fill="none" stroke="#9AF2E4" stroke-opacity=".08" stroke-width="1"/>
+                    </pattern>
+                </defs>
+
+                <!-- 网格与光晕 -->
+                <rect width="1080" height="440" fill="url(#heroGrid)"/>
+                <circle class="cv-glow cv-glow-1" cx="860" cy="96" r="250" fill="url(#heroOrbA)"/>
+                <circle class="cv-glow cv-glow-2" cx="1010" cy="382" r="220" fill="url(#heroOrbB)"/>
+                <path d="M520 -40 L920 460" stroke="url(#heroBeam)" stroke-width="92" opacity=".55"/>
+                <path d="M650 -60 L1010 460" stroke="url(#heroBeam)" stroke-width="30" opacity=".5"/>
+
+                <!-- 中央旋转轨道与 V 形节点 -->
+                <g transform="translate(850 212)">
+                    <circle r="196" fill="none" stroke="#7CF7E1" stroke-opacity=".12"/>
+                    <g class="cv-ring cv-ring-1">
+                        <circle r="162" fill="none" stroke="#8FF3E3" stroke-opacity=".42" stroke-width="2" stroke-dasharray="30 18"/>
+                    </g>
+                    <g class="cv-ring cv-ring-2">
+                        <circle r="118" fill="none" stroke="#FFD166" stroke-opacity=".42" stroke-width="2" stroke-dasharray="4 15"/>
+                    </g>
+                    <circle r="78" fill="#7CF7E1" fill-opacity=".07" stroke="#8FF3E3" stroke-opacity=".3"/>
+                    <path d="M-36 -24 L0 40 L36 -24 L17 -24 L0 10 L-17 -24 Z" fill="#8FF3E3" opacity=".9"/>
+                    <path d="M-17 -24 L0 10 L17 -24 L9 -24 L0 -6 L-9 -24 Z" fill="#0B433D"/>
+                </g>
+
+                <!-- 浮动代码窗口 -->
+                <g transform="translate(588 54)">
+                    <g class="cv-float cv-f1">
+                        <rect width="268" height="156" rx="14" fill="url(#heroPanel)" stroke="#6AE0D0" stroke-opacity=".42"/>
+                        <rect width="268" height="32" rx="14" fill="#082F2B" opacity=".88"/>
+                        <circle cx="19" cy="16" r="4" fill="#FF8A7A"/>
+                        <circle cx="34" cy="16" r="4" fill="#FFD166"/>
+                        <circle cx="49" cy="16" r="4" fill="#7CF7E1"/>
+                        <text x="72" y="20" font-size="10.5" fill="#A6F5E6" font-family="Consolas, monospace">OrderCard.vue</text>
+                        <text x="18" y="60" font-size="10.5" font-family="Consolas, monospace" fill="#E8FFFB"><tspan fill="#9AF2E4">const</tspan> <tspan fill="#FFD166">items</tspan> = ref([...])</text>
+                        <text x="18" y="82" font-size="10.5" font-family="Consolas, monospace" fill="#E8FFFB"><tspan fill="#9AF2E4">watch</tspan>(weight, check)</text>
+                        <text x="18" y="104" font-size="10.5" font-family="Consolas, monospace" fill="#E8FFFB"><tspan fill="#9AF2E4">computed</tspan>(<tspan fill="#FFD166">total</tspan>)</text>
+                        <text x="18" y="126" font-size="10.5" font-family="Consolas, monospace" fill="#E8FFFB"><tspan fill="#9AF2E4">&lt;router-link</tspan> to=<tspan fill="#FFD166">"/menu"</tspan></text>
+                        <g class="cv-typing">
+                            <rect x="18" y="134" width="118" height="4" rx="2" fill="#7CF7E1" opacity=".55"/>
+                        </g>
+                    </g>
+                </g>
+
+                <!-- 浮动进度与参数卡 -->
+                <g transform="translate(884 232)">
+                    <g class="cv-float cv-f2">
+                        <rect width="156" height="126" rx="13" fill="url(#heroPanel)" stroke="#FFD166" stroke-opacity=".4"/>
+                        <text x="16" y="25" font-size="10.5" fill="#FFE3A1" font-family="Consolas, monospace">progress.json</text>
+                        <rect x="16" y="40" width="104" height="8" rx="4" fill="#FFFFFF" fill-opacity=".12"/>
+                        <rect class="cv-bar-fill" x="16" y="40" width="68" height="8" rx="4" fill="#8FF3E3"/>
+                        <text x="16" y="70" font-size="10" fill="#D9FBF3" font-family="Consolas, monospace">3 / 6 关已通过</text>
+                        <rect x="16" y="84" width="76" height="5" rx="2.5" fill="#8FF3E3" opacity=".45"/>
+                        <rect x="16" y="96" width="102" height="5" rx="2.5" fill="#FFFFFF" opacity=".16"/>
+                        <rect x="16" y="108" width="58" height="5" rx="2.5" fill="#FFD166" opacity=".55"/>
+                    </g>
+                </g>
+
+                <!-- 散落节点与代码符号 -->
+                <g class="cv-nodes" stroke="#8FF3E3" stroke-opacity=".24" fill="none">
+                    <path d="M544 118 L588 92 L620 160"/>
+                    <path d="M596 270 L636 304 L698 286"/>
+                    <path d="M976 176 L1034 138 L1052 224"/>
+                    <circle cx="544" cy="118" r="4" fill="#8FF3E3" stroke="none" opacity=".8"/>
+                    <circle cx="588" cy="92" r="3" fill="#FFD166" stroke="none" opacity=".85"/>
+                    <circle cx="620" cy="160" r="4" fill="#8FF3E3" stroke="none" opacity=".55"/>
+                    <circle cx="596" cy="270" r="3" fill="#FFD166" stroke="none" opacity=".8"/>
+                    <circle cx="636" cy="304" r="4" fill="#8FF3E3" stroke="none" opacity=".6"/>
+                    <circle cx="698" cy="286" r="3" fill="#8FF3E3" stroke="none" opacity=".8"/>
+                    <circle cx="976" cy="176" r="3" fill="#8FF3E3" stroke="none" opacity=".7"/>
+                    <circle cx="1034" cy="138" r="4" fill="#FFD166" stroke="none" opacity=".75"/>
+                    <circle cx="1052" cy="224" r="3" fill="#8FF3E3" stroke="none" opacity=".6"/>
+                </g>
+                <text class="cv-float cv-glyph cv-glyph-1" x="542" y="236" font-size="30" fill="#8FF3E3" opacity=".28" font-family="Consolas, monospace">{ }</text>
+                <text class="cv-float cv-glyph cv-glyph-2" x="1002" y="142" font-size="24" fill="#FFD166" opacity=".3" font-family="Consolas, monospace">&lt;/&gt;</text>
+                <g class="cv-particles" fill="#B8F6EC">
+                    <circle class="cv-dot cv-d1" cx="528" cy="64" r="2.6"/>
+                    <circle class="cv-dot cv-d2" cx="742" cy="36" r="2.2" fill="#FFD166"/>
+                    <circle class="cv-dot cv-d3" cx="1062" cy="86" r="2.5"/>
+                    <circle class="cv-dot cv-d4" cx="706" cy="384" r="2.2" fill="#FFD166"/>
+                    <circle class="cv-dot cv-d5" cx="1006" cy="396" r="2.6"/>
+                </g>
+            </svg>
+        </div>
         <div class="cv-hero-inner">
             <div class="cv-kicker cv-kicker-4a">
                 <span>AI导学</span><b>·</b><span>AI助学</span><b>·</b><span>AI助训</span><b>·</b><span>AI拓学</span><b>·</b><span>思政浸润</span>
