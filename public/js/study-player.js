@@ -821,18 +821,15 @@
                 saveFile(text, name + '.txt', 'text/plain;charset=utf-8');
                 return;
             }
-            /* 样式取自效果页：公共样式 + 效果图标注样式全部带上，
-               保证下载出来的页面和「先看效果」里看到的一模一样；取不到就不加样式 */
+            /* 导出的是代码面板里讲解的 HTML 结构 + Vue 脚本，打开就和预览看到的内容一样。
+               样式只取效果页的基础样式（第一段 <style>）；效果页后面叠加的标注层
+               （虚线框、左侧标签、额外留白）一律不要 */
             let css = '';
             if (script.buildDemo) {
                 try {
                     const demo = String(script.buildDemo(script.steps.length) || '');
-                    const blocks = [];
-                    demo.replace(/<style[^>]*>([\s\S]*?)<\/style>/gi, function (all, body) {
-                        if (body && body.trim()) blocks.push(body.trim());
-                        return all;
-                    });
-                    css = blocks.join('\n');
+                    const m = /<style[^>]*>([\s\S]*?)<\/style>/i.exec(demo);
+                    if (m) css = m[1].trim();
                 } catch (e) { css = ''; }
             }
             let out = [
