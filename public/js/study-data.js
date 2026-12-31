@@ -2526,7 +2526,7 @@ function buildP46ScopedDemo() {
         '.mask{padding-left:150px}',
         '.mask .modal-card{overflow:visible}',
         '.mask .modal-foot{position:relative;outline:1.5px dashed #7C5CE0;outline-offset:-4px;border-radius:8px}',
-        '.mask .modal-foot::before{content:"底部按钮区\\A footer 插槽（作用域插槽）";position:absolute;right:calc(100% + 12px);top:50%;transform:translateY(-50%);width:96px;padding:5px 8px;border-radius:8px;border:1.5px solid #7C5CE0;background:#F5F1FF;color:#6D4FD6;font-size:10px;font-weight:700;line-height:1.5;text-align:center;white-space:pre}',
+        '.mask .modal-foot::before{content:"底部按钮区\\A footer 插槽\\A （作用域插槽）";position:absolute;right:calc(100% + 12px);top:50%;transform:translateY(-50%);width:104px;padding:5px 8px;border-radius:8px;border:1.5px solid #7C5CE0;background:#F5F1FF;color:#6D4FD6;font-size:10px;font-weight:700;line-height:1.6;text-align:center;white-space:pre}',
         '</style>'
     ].join('\n');
     const script = [
