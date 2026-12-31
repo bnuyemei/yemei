@@ -2541,8 +2541,8 @@ function buildP46ScopedDemo() {
         'const app = createApp({',
         '  setup() {',
         "    const order = { no: 'SF20260612001', status: '待揽收' };",
-        '    const dialogVisible = ref(true);',
-        "    const notice = ref('请选择取消原因，再点确认');",
+        '    const dialogVisible = ref(false);',
+        "    const notice = ref('点右侧「取消寄件」，打开弹窗试试');",
         '    function confirm(reason) {',
         "      notice.value = order.no + ' 已取消（' + reason + '）';",
         '      dialogVisible.value = false;',
@@ -2799,7 +2799,7 @@ window.STUDY_SECTIONS['p4-6'] = {
             level: '难点',
             script: {
                 fileTitle: 'index.html',
-                welcome: '看完上面的**知识卡**，你已经知道作用域插槽是「带数据的插槽」。前两个技能点，插槽里填的内容父组件自己就能写出来；这一节不一样：取消寄件弹窗自己存着「可选的取消原因」和「用户选了哪条原因」，可弹窗底部的确认按钮要由父组件来写——父组件拿不到「选了哪条」，就不知道按钮该不该亮、该写什么字。于是弹窗用 <slot name="footer" :picked="picked"> 把选中的原因传出来。动笔之前先点「**先看效果**」，看看这一节最终做出来长什么样。我们从弹窗组件开始写：取消原因和选中状态放它自己身上，作用域插槽把选中的原因交给父组件。',
+                welcome: '这一节只解决一个矛盾：**按钮写在父组件，数据却在弹窗组件里**。取消寄件弹窗自己管着三条取消原因和「用户选了哪条」；可底部那个确认按钮得由父组件来写，父组件看不见「选了哪条」，就不知道按钮该不该亮、该写什么字。办法很简单——让弹窗把这条数据递出来：**slot 上加一个 :picked="picked"**，父组件用 **#footer="{ picked }"** 接住，按钮就活了。先点「**先看效果**」看一眼成品，再从弹窗组件开始写。',
                 /* 知识卡：小智一开始先在对话框里亮出来，学生看完再进入代码学习 */
                 knowledgeCard: {
                     title: '作用域插槽',
@@ -2891,8 +2891,8 @@ window.STUDY_SECTIONS['p4-6'] = {
                             { region: 'js', code: 'const app = createApp({', say: '写父组件。' },
                             { region: 'js', code: '  setup() {', cls: 'i1', say: '' },
                             { region: 'js', code: "    const order = { no: 'SF20260612001', status: '待揽收' };", cls: 'i2', ann: '运单信息这一节不会变，直接写成普通对象', say: '运单信息这一节不会变，直接写成普通对象就行，不用 ref。' },
-                            { region: 'js', code: '    const dialogVisible = ref(true);', cls: 'i2', ann: '弹窗开不开，由父组件掌握', say: '弹窗开不开由父组件掌握，一开始是开着——打开页面就能看到弹窗。' },
-                            { region: 'js', code: "    const notice = ref('请选择取消原因，再点确认');", cls: 'i2', say: '再来一行提示。' },
+                            { region: 'js', code: '    const dialogVisible = ref(false);', cls: 'i2', ann: '弹窗开不开，由父组件掌握，默认关着', say: '弹窗开不开由父组件掌握，默认关着——页面一打开先看到工作台，点按钮才弹出来。' },
+                            { region: 'js', code: "    const notice = ref('点右侧「取消寄件」，打开弹窗试试');", cls: 'i2', say: '再来一行提示，先引导学生点按钮打开弹窗。' },
                             { region: 'js', code: '    function confirm(reason) {', cls: 'i2', ann: 'reason 是父组件模板从插槽里接住、再传进来的', say: '写确认取消的函数，参数 reason 就是从插槽里接住的取消原因。' },
                             { region: 'js', code: "      notice.value = order.no + ' 已取消（' + reason + '）';", cls: 'i3', say: '把提示改成「运单号 已取消（原因）」。' },
                             { region: 'js', code: '      dialogVisible.value = false;', cls: 'i3', say: '顺手把弹窗关掉。' },
@@ -2914,7 +2914,7 @@ window.STUDY_SECTIONS['p4-6'] = {
                             { region: 'tags', lang: 'html', code: '      <p class="name">{{ order.no }}</p>', cls: 'i2', say: '左边显示运单号和状态。' },
                             { region: 'tags', lang: 'html', code: '      <p class="status">状态：{{ order.status }}</p>', cls: 'i2', say: '' },
                             { region: 'tags', lang: 'html', code: '    </div>', cls: 'i1', say: '' },
-                            { region: 'tags', lang: 'html', code: '    <button class="btn danger" v-if="!dialogVisible" @click="dialogVisible = true">取消寄件</button>', cls: 'i1', say: '弹窗关掉以后，这里重新出现「取消寄件」按钮，点一下再把弹窗打开。' },
+                            { region: 'tags', lang: 'html', code: '    <button class="btn danger" v-if="!dialogVisible" @click="dialogVisible = true">取消寄件</button>', cls: 'i1', say: '弹窗关着时显示「取消寄件」按钮，点一下把弹窗打开。' },
                             { region: 'tags', lang: 'html', code: '    <span class="done-tag" v-else>待处理</span>', cls: 'i1', say: '弹窗开着的时候，右边显示「待处理」。' },
                             { region: 'tags', lang: 'html', code: '  </div>', say: '' },
                             { region: 'tags', lang: 'html', code: '  <div class="mask" v-if="dialogVisible">', cls: 'i1', say: '弹窗开着时套一层遮罩，弹窗居中显示。' },
@@ -2928,7 +2928,7 @@ window.STUDY_SECTIONS['p4-6'] = {
                             { region: 'js', code: 'app.mount("#app");', say: '挂载到页面上。' }
                         ],
                         recap: ['#footer="{ picked }" 接住弹窗传出来的选中原因', '按钮能不能点、写什么文案，由父组件按 picked 决定', '取消原因在弹窗组件里，父组件只负责显示按钮'],
-                        outro: '点「运行看看」：弹窗里先点一条取消原因，「确认取消」按钮才会亮；点它，弹窗关掉，提示行变成「SF20260612001 已取消（信息填错了）」。'
+                        outro: '点「运行看看」：先点右上角「取消寄件」把弹窗打开，再点一条取消原因，「确认取消」按钮才会亮；点它，弹窗关掉，提示行变成「SF20260612001 已取消（信息填错了）」。'
                     }
                 ]
             }
