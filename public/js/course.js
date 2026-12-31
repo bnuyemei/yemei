@@ -56,7 +56,7 @@ const COURSE = [
             },
             {
                 key: 'p4-5', title: '用双向通信实现面单备注同步', ready: true,
-                modules: {}
+                modules: { guide: true, assist: true, train: true, extend: true }
             },
             {
                 key: 'p4-6', title: '用插槽定制弹窗内容与列表操作区', ready: true,
