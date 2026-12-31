@@ -2477,7 +2477,7 @@ function buildP46NamedDemo() {
     return p46Page('具名插槽 · 快递弹窗', body, script, extra);
 }
 
-/* 技能点 3：作用域插槽 · 取消寄件弹窗的底部按钮 */
+/* 技能点 3：综合案例 · 取消寄件弹窗的底部按钮（作用域插槽） */
 function buildP46ScopedDemo() {
     const body = [
         '  <h1>取消寄件弹窗 · 作用域插槽</h1>',
@@ -2794,8 +2794,8 @@ window.STUDY_SECTIONS['p4-6'] = {
         },
         {
             id: 'p46-slot-scoped',
-            name: '作用域插槽 · 取消寄件弹窗的底部按钮',
-            desc: '取消原因和「选了哪条」都存弹窗组件里；弹窗用 <slot name="footer" :picked="picked"> 把选中原因传给父组件，父组件据此决定底部按钮亮不亮、写什么字',
+            name: '综合案例 · 取消寄件弹窗的底部按钮',
+            desc: '综合案例：把组件注册、子向父通信、具名插槽和作用域插槽都用上——取消原因在弹窗组件里，用 <slot name="footer" :picked="picked"> 交给父组件，由父组件决定底部按钮亮不亮、写什么字',
             level: '难点',
             script: {
                 fileTitle: 'index.html',
