@@ -2521,11 +2521,12 @@ function buildP46ScopedDemo() {
         '    </div>',
         '  </div>',
         '</template>',
-        '<!-- 效果预览标注：弹窗打开后，用虚线框框出 footer 插槽的位置 -->',
+        '<!-- 效果预览标注：弹窗打开后，在弹窗左侧用虚线框框出 footer 插槽的位置 -->',
         '<style>',
+        '.mask{padding-left:150px}',
         '.mask .modal-card{overflow:visible}',
         '.mask .modal-foot{position:relative;outline:1.5px dashed #7C5CE0;outline-offset:-4px;border-radius:8px}',
-        '.mask .modal-foot::before{content:"底部按钮区 · footer 插槽（作用域插槽）";position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);padding:4px 9px;border-radius:8px;border:1.5px solid #7C5CE0;background:#F5F1FF;color:#6D4FD6;font-size:10px;font-weight:700;line-height:1.45;white-space:nowrap}',
+        '.mask .modal-foot::before{content:"底部按钮区\\A footer 插槽（作用域插槽）";position:absolute;right:calc(100% + 12px);top:50%;transform:translateY(-50%);width:96px;padding:5px 8px;border-radius:8px;border:1.5px solid #7C5CE0;background:#F5F1FF;color:#6D4FD6;font-size:10px;font-weight:700;line-height:1.5;text-align:center;white-space:pre}',
         '</style>'
     ].join('\n');
     const script = [
