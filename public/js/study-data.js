@@ -2520,7 +2520,13 @@ function buildP46ScopedDemo() {
         '      </slot>',
         '    </div>',
         '  </div>',
-        '</template>'
+        '</template>',
+        '<!-- 效果预览标注：弹窗打开后，用虚线框框出 footer 插槽的位置 -->',
+        '<style>',
+        '.mask .modal-card{overflow:visible}',
+        '.mask .modal-foot{position:relative;outline:1.5px dashed #7C5CE0;outline-offset:-4px;border-radius:8px}',
+        '.mask .modal-foot::before{content:"底部按钮区 · footer 插槽（作用域插槽）";position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);padding:4px 9px;border-radius:8px;border:1.5px solid #7C5CE0;background:#F5F1FF;color:#6D4FD6;font-size:10px;font-weight:700;line-height:1.45;white-space:nowrap}',
+        '</style>'
     ].join('\n');
     const script = [
         'const { createApp, ref } = Vue;',
