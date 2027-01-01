@@ -4,6 +4,20 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>课程封面 · 前端框架应用开发</title>
+<style>
+.cv-auth-tip {
+    margin-right: 10px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    color: #0d3b34;
+    background: #7cf7e1;
+    opacity: 0;
+    transition: opacity .25s ease;
+    pointer-events: none;
+}
+.cv-auth-tip.show { opacity: 1; }
+</style>
   <script type="module" crossorigin src="/assets/modulepreload-polyfill-B5Qt9EMX.js"></script>
   <script type="module" crossorigin src="/assets/track-QNYwSziz.js"></script>
   <script type="module" crossorigin src="/assets/fab-drag-DYyxxy4e.js"></script>
@@ -20,6 +34,7 @@
     </div>
     <div class="cv-right">
         <div class="cv-auth-actions">
+            <span class="cv-auth-tip" id="coverAuthTip">登录成功</span>
             <button class="cv-auth-btn primary" id="coverLoginBtn" type="button">登录</button>
             <a class="cv-auth-btn" href="/teacher">教师入口</a>
         </div>
@@ -297,6 +312,9 @@ window.PAGE_COACH = {
     var forceSubmit = document.getElementById('coverForceSubmit');
     var pending = null;
     var targetProject = null;
+    var loginBtn = document.getElementById('coverLoginBtn');
+    var authTip = document.getElementById('coverAuthTip');
+    var tipTimer = null;
 
     async function postJSON(url, body) {
         try {
@@ -309,6 +327,31 @@ window.PAGE_COACH = {
         } catch (e) {
             return { ok: false, message: '服务没有响应，请稍后重试' };
         }
+    }
+
+    function readSaved() {
+        try { return JSON.parse(localStorage.getItem('wb_student') || 'null'); } catch (e) { return null; }
+    }
+
+    /* 已登录时把右上角按钮换成学生姓名，未登录保持“登录” */
+    function updateAuthUI() {
+        var saved = readSaved();
+        if (saved && saved.name) {
+            loginBtn.textContent = saved.name;
+            loginBtn.title = '学号 ' + (saved.stuNo || '') + ' · 点击进入课程地图';
+            loginBtn.setAttribute('data-logged-in', '1');
+        } else {
+            loginBtn.textContent = '登录';
+            loginBtn.title = '';
+            loginBtn.removeAttribute('data-logged-in');
+        }
+    }
+
+    function showAuthTip(text) {
+        authTip.textContent = text;
+        authTip.classList.add('show');
+        clearTimeout(tipTimer);
+        tipTimer = setTimeout(function () { authTip.classList.remove('show'); }, 2400);
     }
 
     function openLogin() {
@@ -325,7 +368,7 @@ window.PAGE_COACH = {
         loginErr.textContent = '';
         forceErr.textContent = '';
         loginSubmit.disabled = false;
-        loginSubmit.textContent = '进入课程';
+        loginSubmit.textContent = targetProject ? '进入课程' : '登录';
         document.body.style.overflow = 'hidden';
         noInput.focus();
     }
@@ -349,7 +392,7 @@ window.PAGE_COACH = {
         forceConfirm.value = '';
         forceErr.textContent = '';
         forceSubmit.disabled = false;
-        forceSubmit.textContent = '确认修改并进入';
+        forceSubmit.textContent = targetProject ? '确认修改并进入' : '确认修改';
         forceNew.focus();
     }
 
@@ -362,7 +405,8 @@ window.PAGE_COACH = {
         pwdInput.focus();
     });
 
-    document.getElementById('coverLoginBtn').addEventListener('click', function () {
+    loginBtn.addEventListener('click', function () {
+        if (loginBtn.getAttribute('data-logged-in')) { location.href = '/course.html'; return; }
         targetProject = null;
         openLogin();
     });
@@ -396,10 +440,10 @@ window.PAGE_COACH = {
         }
         loginErr.textContent = '';
         loginSubmit.disabled = true;
-        loginSubmit.textContent = '正在进入…';
+        loginSubmit.textContent = '正在登录…';
         var r = await postJSON('/api/login', { stu_no: stuNo, pwd: pwd });
         loginSubmit.disabled = false;
-        loginSubmit.textContent = '进入课程';
+        loginSubmit.textContent = targetProject ? '进入课程' : '登录';
         if (!r.ok) {
             loginErr.textContent = r.message || '登录失败，稍后再试';
             return;
@@ -409,7 +453,10 @@ window.PAGE_COACH = {
             return;
         }
         localStorage.setItem('wb_student', JSON.stringify(r.student));
-        enterCourse();
+        if (targetProject) { enterCourse(); return; }
+        closeLogin();
+        updateAuthUI();
+        showAuthTip('登录成功，点击项目即可进入');
     });
 
     document.getElementById('coverForceCancel').addEventListener('click', function () {
@@ -445,14 +492,19 @@ window.PAGE_COACH = {
             newPwd: newPwd
         });
         forceSubmit.disabled = false;
-        forceSubmit.textContent = '确认修改并进入';
+        forceSubmit.textContent = targetProject ? '确认修改并进入' : '确认修改';
         if (!r.ok) {
             forceErr.textContent = r.message || '修改失败，请重试';
             return;
         }
         localStorage.setItem('wb_student', JSON.stringify(r.student));
-        enterCourse();
+        if (targetProject) { enterCourse(); return; }
+        closeLogin();
+        updateAuthUI();
+        showAuthTip('密码已修改，可以进入课程了');
     });
+
+    updateAuthUI();
 })();
 </script>
 </body>
