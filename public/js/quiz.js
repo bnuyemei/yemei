@@ -1,5 +1,5 @@
 /* 助学页：① 技能学习（小智逐行写代码剧本） ② 知识测评 */
-const { createApp, reactive, ref, nextTick } = window.Vue;
+const { createApp, reactive, ref, computed, nextTick } = window.Vue;
 
 const LETTERS = ['A', 'B', 'C', 'D'];
 
@@ -756,10 +756,20 @@ createApp({
             if (studyMod && mode.value === 'learn') studyMod.begin();
         });
 
+        /* 顶栏副标题：从长面包屑里只取业务场景，例如「面单费用自动核算」，避免顶栏文字挤压 */
+        const crumbShort = computed(function () {
+            const meta = state.sectionMeta || {};
+            const segs = String(meta.crumb || '').split('›');
+            const task = segs.length >= 3 ? segs[segs.length - 2].trim() : '';
+            const m = task.match(/（(.+?)）/);
+            return (m ? m[1] : task).trim() || (meta.tagline || '');
+        });
+
         return Object.assign(state, {
             flow: flowEl,
             mode: mode,
             modeTitle: modeTitle,
+            crumbShort: crumbShort,
             switchMode: switchMode,
             study: studyMod ? studyMod.state : { has: false, menuOpen: false, skills: [], skillIndex: 0, skillName: '', feed: [], htmlLines: [], jsLines: [], busy: false, finished: false, auto: false, stepIdx: 0, stepCount: 0, fileTitle: '', previewHtml: '', demoEnabled: false, demoHtml: '', hlWords: [], kc: null, cardOpen: false },
             studyChat: studyMod ? studyMod.chatBody : null,

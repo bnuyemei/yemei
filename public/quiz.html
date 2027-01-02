@@ -192,11 +192,9 @@
 <body class="quiz-body">
 <div id="app" class="quiz-shell" v-cloak>
     <header class="topbar">
-        <div class="brand course-brand">
-            <div class="course-head-text">
-                <h1 class="course-name">{{ modeTitle }} · {{ sectionMeta.title }}</h1>
-                <p class="course-intro">{{ sectionMeta.crumb }}</p>
-            </div>
+        <div class="brand">
+            <span class="mark">{{ mode === 'learn' ? '助学' : '测评' }}</span>
+            <span class="title">{{ sectionMeta.title }} · {{ modeTitle }}<small>{{ crumbShort }}</small></span>
         </div>
         <nav class="nav-tabs" data-stage-nav></nav>
         <div class="right">
