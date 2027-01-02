@@ -314,7 +314,7 @@
         }
     }
 
-    function send(text) {
+    function send(text, extra) {
         var msg = (text == null ? draftInput.value : text).trim();
         if (!msg || state.sending) return;
         if (!student) {
@@ -322,10 +322,20 @@
             return;
         }
         draftInput.value = '';
-        pushStudent(msg);
+        var show = msg;
+        if (extra && extra.selectedCode) {
+            var sc = String(extra.selectedCode);
+            show = msg + '\n' + (sc.length > 160 ? sc.slice(0, 160) + ' …' : sc);
+        }
+        pushStudent(show);
         state.sending = true;
         sendBtn.disabled = true;
         var typingRow = pushTyping();
+
+        var ctx = window.__quizContext || null;
+        if (extra && extra.selectedCode) {
+            ctx = Object.assign({}, ctx || {}, { selectedCode: String(extra.selectedCode).slice(0, 3000) });
+        }
 
         fetch('/api/chat', {
             method: 'POST',
@@ -336,7 +346,7 @@
                 moduleNo: 99,
                 sectionId: SECTION_ID,
                 message: msg,
-                context: window.__quizContext || null
+                context: ctx
             })
         }).then(function (r) { return r.json(); }).then(function (r) {
             if (typingRow && typingRow.parentNode) typingRow.parentNode.removeChild(typingRow);
@@ -367,4 +377,78 @@
     applyMode();
     renderQuick();
     setTimeout(function () { hint.classList.add('show'); }, 1500);
+
+    /* ===== 选中代码 → 浮出按钮 → 小智针对这段代码逐行讲解 ===== */
+    var askBtn = null;
+    var pickedCode = '';
+
+    function hideAskBtn() { if (askBtn) askBtn.style.display = 'none'; }
+
+    /* 从选区涉及的代码行里取纯代码（不带行号、不带旁注），按行拼接 */
+    function collectCode(sel) {
+        try {
+            if (!sel || !sel.rangeCount) return '';
+            var range = sel.getRangeAt(0);
+            var node = range.commonAncestorContainer;
+            var el = node && (node.nodeType === 1 ? node : node.parentNode);
+            if (!el || !el.closest) return '';
+            var scope = el.closest('.study-code-panel');
+            if (!scope) return '';
+            var rows = scope.querySelectorAll('.cl');
+            var out = [];
+            for (var i = 0; i < rows.length; i++) {
+                if (!sel.containsNode(rows[i], true)) continue;
+                var codeEl = rows[i].querySelector('.cl-code');
+                var t = (codeEl ? codeEl.textContent : rows[i].textContent) || '';
+                t = t.replace(/\s+$/, '');
+                if (t.trim()) out.push(t);
+            }
+            return out.join('\n').trim();
+        } catch (e) { return ''; }
+    }
+
+    function ensureAskBtn() {
+        if (askBtn) return askBtn;
+        askBtn = document.createElement('button');
+        askBtn.type = 'button';
+        askBtn.className = 'code-ask-btn';
+        askBtn.textContent = '问小智讲这段';
+        askBtn.style.cssText = 'position:fixed;z-index:9998;display:none;padding:7px 13px;border:0;border-radius:18px;' +
+            'background:#2f6f5e;color:#fff;font-size:13px;line-height:1.2;cursor:pointer;white-space:nowrap;' +
+            'box-shadow:0 6px 18px rgba(47,111,94,.32);';
+        askBtn.addEventListener('mousedown', function (e) { e.preventDefault(); e.stopPropagation(); });
+        askBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            var code = pickedCode;
+            hideAskBtn();
+            if (!code) return;
+            setOpen(true);
+            send('请讲解我选中的这段代码', { selectedCode: code });
+        });
+        document.body.appendChild(askBtn);
+        return askBtn;
+    }
+
+    document.addEventListener('mouseup', function (e) {
+        setTimeout(function () {
+            var sel = window.getSelection();
+            if (!sel || sel.isCollapsed) { hideAskBtn(); return; }
+            var code = collectCode(sel);
+            if (code.length < 8) { hideAskBtn(); return; }
+            pickedCode = code;
+            var b = ensureAskBtn();
+            b.style.display = 'inline-block';
+            var x = Math.min(e.clientX + 10, window.innerWidth - 140);
+            var y = Math.min(e.clientY + 14, window.innerHeight - 46);
+            b.style.left = Math.max(8, x) + 'px';
+            b.style.top = Math.max(8, y) + 'px';
+        }, 10);
+    });
+
+    document.addEventListener('mousedown', function (e) {
+        if (askBtn && e.target !== askBtn) hideAskBtn();
+    }, true);
+    document.addEventListener('scroll', hideAskBtn, true);
+    window.addEventListener('resize', hideAskBtn);
 })();

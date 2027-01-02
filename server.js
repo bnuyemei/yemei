@@ -1353,6 +1353,13 @@ function buildQuizPrompt(sectionId, ctx) {
     } else {
         lines.push('当前没有具体题目上下文，按通用《' + title + '》知识点答疑。');
     }
+    if (ctx && ctx.selectedCode) {
+        lines.push('【学生在技能学习代码面板里选中了下面这段代码，要你针对它讲解】');
+        lines.push('----- 选中代码开始 -----');
+        lines.push(String(ctx.selectedCode).slice(0, 3000));
+        lines.push('----- 选中代码结束 -----');
+        lines.push('讲解要求：这次是讲代码，不是做题，可以放开讲。1) 先用一句话说清这段代码整体在做什么；2) 再按执行顺序分行讲清关键行的作用（变量/函数/模板绑定分别是什么意思、为什么要这么写）；3) 最后一句点明它在这一步（当前技能点）的作用。不要泛泛讲整节内容，也不要评价代码风格。');
+    }
     return lines.join('\n');
 }
 
