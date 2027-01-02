@@ -1732,93 +1732,128 @@ body.ethics-page {
 
 /* ==================== 深浅层次配色升级（课程地图 / 导学 / 助学，对齐封面深青绿） ==================== */
 
-/* ==================== 顶栏统一浅色简洁（对齐助训/拓学），仅首页 banner 保留动态光效 ==================== */
+/* ==================== 顶栏配色：任务首页保持深青绿（带动态光效），四个环节统一浅色 ==================== */
 
-/* 首页（项目地图）banner：浅青绿底 + 缓慢流动的光带 + 呼吸光晕 */
-.course-page .topbar {
+/* ---- 任务首页（项目地图）：深青绿渐变 + 缓慢流动的光带 + 呼吸光晕 ---- */
+.course-page:not(.ethics-page) .topbar {
     position: relative;
     overflow: hidden;
     isolation: isolate;
-    background: linear-gradient(100deg, #FFFFFF 0%, #F1FAF7 52%, #E6F6F2 100%);
-    border: 1px solid rgba(27, 138, 122, .14);
-    box-shadow: 0 6px 20px rgba(63, 120, 110, .10);
+    color: #fff;
+    background: linear-gradient(100deg, #0B3B37 0%, #12554F 46%, #1B6F65 100%);
+    border: 1px solid rgba(124, 235, 217, .16);
+    box-shadow: 0 10px 28px rgba(11, 59, 55, .26);
 }
-.course-page .topbar::before {
+.course-page:not(.ethics-page) .topbar::before {
     content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none;
     background-image: linear-gradient(105deg,
         transparent 34%,
-        rgba(94, 184, 168, .13) 45%,
-        rgba(255, 255, 255, .70) 50%,
-        rgba(94, 184, 168, .13) 55%,
+        rgba(124, 235, 217, .14) 45%,
+        rgba(255, 255, 255, .10) 50%,
+        rgba(124, 235, 217, .14) 55%,
         transparent 66%);
     background-size: 220% 100%;
     background-position: -80% 0;
     animation: topbarSheen 18s linear infinite;
 }
-.course-page .topbar::after {
+.course-page:not(.ethics-page) .topbar::after {
     content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none;
     background:
-        radial-gradient(340px 120px at 88% -30%, rgba(124, 235, 217, .34), transparent 70%),
-        radial-gradient(280px 100px at 6% 130%, rgba(94, 184, 168, .22), transparent 70%);
+        radial-gradient(360px 130px at 88% -30%, rgba(124, 235, 217, .32), transparent 70%),
+        radial-gradient(300px 110px at 8% 130%, rgba(79, 169, 155, .40), transparent 70%);
     animation: topbarGlow 9s ease-in-out infinite alternate;
 }
-.course-page .topbar > * { position: relative; z-index: 1; }
+.course-page:not(.ethics-page) .topbar > * { position: relative; z-index: 1; }
 @keyframes topbarSheen {
     0% { background-position: -80% 0; }
     100% { background-position: 180% 0; }
 }
 @keyframes topbarGlow {
-    from { opacity: .45; transform: translate3d(-2%, 0, 0) scale(1); }
-    to { opacity: .95; transform: translate3d(2%, 0, 0) scale(1.06); }
+    from { opacity: .5; transform: translate3d(-2%, 0, 0) scale(1); }
+    to { opacity: 1; transform: translate3d(2%, 0, 0) scale(1.07); }
 }
 @media (prefers-reduced-motion: reduce) {
-    .course-page .topbar::before,
-    .course-page .topbar::after { animation: none; }
+    .course-page:not(.ethics-page) .topbar::before,
+    .course-page:not(.ethics-page) .topbar::after { animation: none; }
 }
 
-/* 标题：去掉生硬的分隔线，靠字号和颜色区分 */
-.course-page .topbar .plat-name,
-.quiz-body .topbar .course-name {
-    color: var(--brand-deep);
+/* 首页标题：去掉生硬的分隔线，靠字号和光晕区分 */
+.course-page:not(.ethics-page) .topbar .plat-name {
+    color: #fff;
     background: none;
     padding: 0;
+    text-shadow: 0 2px 14px rgba(0, 0, 0, .30);
 }
-.course-page .topbar .course-intro { color: var(--ink3); }
-.course-page .topbar .course-intro b { color: var(--brand-deep); }
-
-/* 顶栏个人中心胶囊：浅底深绿字 */
-.course-page .topbar a.who.who-profile {
-    background: var(--brand-soft);
-    border: 1px solid rgba(27, 138, 122, .18);
-    color: var(--brand-deep);
+.course-page:not(.ethics-page) .topbar .course-intro { color: rgba(255, 255, 255, .72); }
+.course-page:not(.ethics-page) .topbar .course-intro b { color: #B4F4E8; }
+.course-page:not(.ethics-page) .topbar .course-logo {
+    background: #fff;
+    border-color: rgba(255, 255, 255, .5);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .22);
 }
-.course-page .topbar .who-profile .who-info b { color: var(--brand-deep); }
-.course-page .topbar .who-profile .who-info small { color: var(--ink3); }
-.course-page .topbar .who-profile .who-avatar {
+.course-page:not(.ethics-page) .topbar .right { color: rgba(255, 255, 255, .84); }
+.course-page:not(.ethics-page) .topbar .right b { color: #9AF2E4; }
+.course-page:not(.ethics-page) .topbar .link-btn {
     color: #fff;
-    background: linear-gradient(135deg, #5EB8A8, #1B6F65);
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35);
+    background: rgba(255, 255, 255, .10);
+    border: 1px solid rgba(255, 255, 255, .22);
+    border-radius: 9px;
+    padding: 5px 11px;
+    font-size: 12px;
 }
-.course-page .topbar .who-profile .who-entry { color: var(--brand-deep); background: rgba(27, 138, 122, .12); }
-.course-page .topbar a.who-profile:hover {
-    background: #DFF3EC;
-    border-color: rgba(27, 138, 122, .38);
+.course-page:not(.ethics-page) .topbar .link-btn:hover {
+    background: rgba(255, 255, 255, .22); color: #fff; text-decoration: none;
 }
-.course-page .topbar a.who-profile:hover .who-entry { background: rgba(27, 138, 122, .2); color: var(--brand-deep); }
+.course-page:not(.ethics-page) .topbar .nav-home { color: #fff; }
+.course-page:not(.ethics-page) .topbar .who {
+    background: rgba(255, 255, 255, .14);
+    border: 1px solid rgba(255, 255, 255, .18);
+    color: #fff;
+}
+.course-page:not(.ethics-page) .topbar .who small { color: rgba(255, 255, 255, .66); }
 
-/* 思政页：浅暖色底 + 红色徽标，保持环节辨识度 */
+/* 首页顶栏个人中心胶囊：玻璃质感 + 白字 */
+.course-page:not(.ethics-page) .topbar a.who.who-profile {
+    background: rgba(255, 255, 255, .11);
+    border: 1px solid rgba(255, 255, 255, .24);
+    color: #fff;
+}
+.course-page:not(.ethics-page) .topbar .who-profile .who-info b { color: #fff; }
+.course-page:not(.ethics-page) .topbar .who-profile .who-info small { color: rgba(255, 255, 255, .7); }
+.course-page:not(.ethics-page) .topbar .who-profile .who-avatar {
+    color: #0B3B37;
+    background: linear-gradient(135deg, #C6FBF0, #7FE2D2);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .55);
+}
+.course-page:not(.ethics-page) .topbar .who-profile .who-entry { color: #D9FBF3; background: rgba(255, 255, 255, .14); }
+.course-page:not(.ethics-page) .topbar a.who-profile:hover {
+    background: rgba(255, 255, 255, .2);
+    border-color: rgba(154, 242, 228, .7);
+}
+.course-page:not(.ethics-page) .topbar a.who-profile:hover .who-entry { background: rgba(154, 242, 228, .28); color: #fff; }
+/* 首页顶栏页签：玻璃质感 */
+.course-page:not(.ethics-page) .topbar .nav-tabs {
+    background: rgba(255, 255, 255, .10);
+    border-color: rgba(255, 255, 255, .16);
+}
+.course-page:not(.ethics-page) .topbar .nav-tabs a { color: rgba(255, 255, 255, .80); }
+.course-page:not(.ethics-page) .topbar .nav-tabs a:hover { color: #fff; background: rgba(255, 255, 255, .14); }
+.course-page:not(.ethics-page) .topbar .nav-tabs a.on {
+    color: #0C3834;
+    font-weight: 700;
+    background: linear-gradient(120deg, #FFFFFF, #D9F5EE);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, .18);
+}
+
+/* ---- 思政页：浅暖色底 + 红色徽标，和四个环节一起走浅色 ---- */
 .course-page.ethics-page .topbar {
     background: linear-gradient(100deg, #FFFFFF 0%, #FDF4F3 55%, #FBE9E7 100%);
-    border-color: rgba(176, 58, 54, .16);
+    border: 1px solid rgba(176, 58, 54, .16);
+    box-shadow: 0 6px 20px rgba(63, 120, 110, .10);
 }
 .course-page.ethics-page .topbar .mark { background: #B03A36; }
-.course-page.ethics-page .topbar::after {
-    background:
-        radial-gradient(340px 120px at 88% -30%, rgba(238, 139, 130, .26), transparent 70%),
-        radial-gradient(280px 100px at 6% 130%, rgba(217, 83, 79, .18), transparent 70%);
-}
 
-/* 助学页顶栏进度条：浅底色 */
+/* ---- 助学页顶栏进度条：浅底色 ---- */
 .quiz-body .topbar .quiz-prog-bar { background: rgba(27, 138, 122, .16); }
 .quiz-body .topbar .quiz-prog-txt { color: var(--brand-deep); }
 
